@@ -79,3 +79,4 @@ export const ensureWikipediaRegionalAtlasLoaded = wikipediaRegionalAtlasStore.en
 export const isWikipediaRegionalAtlasLoaded = wikipediaRegionalAtlasStore.isLoaded;
 export const subscribeWikipediaRegionalAtlas = wikipediaRegionalAtlasStore.subscribe;
 export const useWikipediaRegionalAtlasLoaded = wikipediaRegionalAtlasStore.useLoaded;
+export const useWikipediaRegionalAtlasStatus = wikipediaRegionalAtlasStore.useStatus;

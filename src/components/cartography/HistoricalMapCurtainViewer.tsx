@@ -359,7 +359,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams();
-    if (selectedPlate.id !== HISTORICAL_MAP_PLATES[0].id) {
+    if (HISTORICAL_MAP_PLATES[0] && selectedPlate.id !== HISTORICAL_MAP_PLATES[0].id) {
       params.set('plate', selectedPlate.id);
     }
     if (comparisonMode !== 'curtain') {
@@ -2635,3 +2635,5 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     </div>
   );
 };
+
+export default HistoricalMapCurtainViewer;

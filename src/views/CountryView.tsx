@@ -22,7 +22,7 @@ import {
   ensureUnescoHeritageSitesLoaded,
   subscribeUnescoHeritageSites
 } from '../data/unescoHeritageRegistry';
-import { PRE_COLONIAL_ENTITIES } from '../data/archivalCartographyData';
+import { PRE_COLONIAL_ENTITIES, ensureArchivalCartographyLoaded, subscribeArchivalCartography } from '../data/archivalCartographyData';
 import {
   DETAILED_KINGDOMS_DATA,
   ensureDetailedKingdomsLoaded,
@@ -170,13 +170,16 @@ export const CountryView: React.FC<CountryViewProps> = ({
     const unsubUnesco = subscribeUnescoHeritageSites(bump);
     const unsubKingdoms = subscribeDetailedKingdoms(bump);
     const unsubPorts = subscribeSlaveVoyagesPorts(bump);
+    const unsubArchival = subscribeArchivalCartography(bump);
     ensureUnescoHeritageSitesLoaded();
     ensureDetailedKingdomsLoaded();
     ensureSlaveVoyagesPortsLoaded();
+    ensureArchivalCartographyLoaded();
     return () => {
       unsubUnesco();
       unsubKingdoms();
       unsubPorts();
+      unsubArchival();
     };
   }, [entityId]);
   

@@ -145,7 +145,16 @@ export default defineConfig(({ command }) => {
       VitePWA({
         injectRegister: null,
         registerType: 'prompt',
-        includeAssets: ['favicon.svg', 'favicon-32x32.png', 'apple-touch-icon.png', 'icon.svg'],
+        includeAssets: [
+          'favicon.svg',
+          'favicon-32x32.png',
+          'apple-touch-icon.png',
+          'icon.svg',
+          'icon-192.png',
+          'icon-512.png',
+          'icon-maskable-192.png',
+          'icon-maskable-512.png',
+        ],
         manifest: {
           id: './',
           name: 'Afriata: Africa Data Atlas',
@@ -271,7 +280,7 @@ export default defineConfig(({ command }) => {
               options: {
                 cacheName: 'deferred-atlas-data-cache',
                 expiration: {
-                  maxEntries: 40,
+                  maxEntries: 50,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {

@@ -18,7 +18,7 @@ An interactive atlas of geography, curated socioeconomic indicators (2015–2024
 [![Live Demo](https://img.shields.io/badge/Live_Demo-GitHub_Pages-064e3b?style=flat&logo=github)](https://zeluis.github.io/Africa-Digital-Atlas/)
 
 <div align="center">
-  <img src="public/hero-preview.jpg" alt="Africa Data Atlas & Intelligence Platform Interface" width="100%" style="border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);" />
+  <img src="public/hero-preview.webp" alt="Africa Data Atlas & Intelligence Platform Interface" width="100%" style="border-radius: 16px; box-shadow: 0 20px 50px rgba(0,0,0,0.3);" />
   <p><em>Interactive vector cartography, macroeconomic indicators, 3D historical voyage flows, and multi-source multilateral data ingestion.</em></p>
 </div>
 
@@ -44,7 +44,7 @@ The production application is deployed on GitHub Pages:
    - [Country Dossiers & Comprehensive National Profiles](#7-country-dossiers--comprehensive-national-profiles)
    - [Comparative Analytics & Correlation Engine](#8-comparative-analytics--correlation-engine)
    - [Regional Geopolitical & Economic Blocs (RECs)](#9-regional-geopolitical--economic-blocs-recs)
-   - [Multilateral Data APIs & Ingestion Hub (16 Active Connectors)](#10-multilateral-data-apis--ingestion-hub-16-active-connectors)
+   - [Multilateral Data APIs & Ingestion Hub (17 Active Connectors)](#10-multilateral-data-apis--ingestion-hub-17-active-connectors)
    - [Data Provenance, Quality Audits & Cryptographic Verification](#11-data-provenance-quality-audits--cryptographic-verification)
    - [Visual Identity & Japandi Design System](#12-visual-identity--japandi-design-system)
    - [African Ethnic Tree & Ancestral Lineages Explorer](#13-african-ethnic-tree--ancestral-lineages-explorer)
@@ -73,7 +73,7 @@ The production application is deployed on GitHub Pages:
 The **Africa Data Atlas** is a pan-African geospatial intelligence platform and research workspace. It consolidates complex macroeconomic indicators, demographic shifts, health metrics, educational outcomes, energy development trajectories, climate vulnerability indices, and historical maritime records across the African continent into an accessible web interface.
 
 ### Why does it matter?
-Understanding Africa's demographic and economic trajectory is critical for policymakers, academic researchers, international development organizations, investors, and educators. Too often, pan-African data is fragmented across disparate international agencies, published behind paywalls, or presented through rigid reporting tools that obscure cross-regional correlations. The Africa Data Atlas bridges this gap by unifying **16 multilateral and international open data APIs** into a single harmonized schema, paired with zero-latency vector cartography, interactive 3D WebGL visualizations, and multi-country benchmarking tooling.
+Understanding Africa's demographic and economic trajectory is critical for policymakers, academic researchers, international development organizations, investors, and educators. Too often, pan-African data is fragmented across disparate international agencies, published behind paywalls, or presented through rigid reporting tools that obscure cross-regional correlations. The Africa Data Atlas bridges this gap by unifying **17 multilateral and international open data APIs** into a single harmonized schema, paired with zero-latency vector cartography, interactive 3D WebGL visualizations, and multi-country benchmarking tooling.
 
 ### Scope at a Glance:
 - **54 Sovereign Nations & Island States**: Complete geospatial and statistical coverage across Northern, Western, Central, Eastern, and Southern Africa.
@@ -249,8 +249,8 @@ The atlas models pan-African regional integration by organizing countries into r
 
 ---
 
-### 10. Multilateral Data APIs & Ingestion Hub (16 Active Connectors)
-A dedicated API ingestion subsystem standardizes data feeds from 16 international institutions. Accessible directly via the **"16 DATA APIs"** button in the navigation bar:
+### 10. Multilateral Data APIs & Ingestion Hub (17 Active Connectors)
+A dedicated API ingestion subsystem standardizes data feeds from 17 international institutions. Accessible directly via the **"17 DATA APIs"** button in the navigation bar:
 
 - **Live Handshake & Latency Testing**: Users and administrators can trigger real-time ping requests against external API endpoints (or validated fallback caches) to inspect response status codes, payload sizes (in bytes), and millisecond latency.
 - **Dynamic Category Filtering**: Browse connectors across *Governance & Rights*, *Macro & Debt*, *Social & Health*, *Education & Science*, *Climate & Environment*, and *Trade & Competitiveness*.
@@ -272,13 +272,13 @@ To ensure academic credibility and transparency, the platform includes a **Prove
 ### 12. Visual Identity & Japandi Design System
 The UI adheres to a refined **Japandi aesthetic**—blending Japanese minimalism with Scandinavian functionalism:
 
-- **Organic Warm Palette**: Rooted in warm, natural neutrals (`#FAF8F5` light canvas, `#121310` dark canvas, with terracotta `#D97706`, sage `#059669`, and deep slate accents).
+- **Organic Warm Palette**: Rooted in warm, natural neutrals (`#FBFBF9` light canvas over `#F6F4EE` parchment root, `#0F1218` dark obsidian canvas and `#181D26` surface cards, with terracotta `#D97706`, sage `#059669`, and deep slate accents).
 - **Strict WCAG AA Accessibility**: All text-to-background contrast ratios strictly meet or exceed 4.5:1 for body copy and 3:1 for large headers.
-- **Typographic Hierarchy**: Paired display typography (*Syne* / *Plus Jakarta Sans*) with high-legibility regional fonts (*Noto Sans Arabic*, *Noto Sans Ethiopic*).
+- **Typographic Hierarchy**: Paired self-hosted variable typography (*Noto Serif Display* / *Plus Jakarta Sans* / *Noto Serif*) and *JetBrains Mono* tabular numerals alongside high-legibility regional fonts (*Noto Sans Arabic*, *Noto Sans Ethiopic*).
 - **Dynamic Density Switching**: A persistent density toggle allows users to switch between three spatial display modes:
-  - **Compact**: Maximizes data density for multi-monitor workstations and intensive analytical audits.
-  - **Standard**: The default balanced configuration with generous optical padding.
-  - **Spacious**: Relaxed touch-friendly layout optimized for presentations, tablets, and kiosks.
+  - **Analytical (Compact Density)**: Maximizes data density for multi-monitor workstations and intensive econometric audits.
+  - **Standard (Default)**: The default balanced configuration with generous optical padding.
+  - **Editorial (Spacious Density)**: Relaxed typography and rhythm optimized for longform reading, presentations, and tablets.
 
 ---
 
@@ -347,26 +347,27 @@ A publication-quality export suite enabling researchers to extract data and cart
 
 ## 📊 Indicators & Multilateral Data Sources Catalog
 
-The Africa Data Atlas harmonizes data across **16 international connectors** and **over 90 indicators**. Below is the complete catalog of integrated sources:
+The Africa Data Atlas harmonizes data across **17 international connectors** (`src/data/externalApisIngestion.json`) and **over 90 indicators**. Below is the complete catalog of integrated sources:
 
 | Connector / Source | Sponsoring Organization | Category | Coverage / Indicators Provided | Primary Documentation Link |
 | :--- | :--- | :--- | :--- | :--- |
 | **FH_FIW** | Freedom House | Governance & Rights | Civil Liberties Score (0–60), Political Rights (0–40), Global Freedom Status (F/PF/NF) | [Freedom House API](https://freedomhouse.org/report/freedom-world) |
 | **WGI** | World Bank & Brookings | Governance & Rights | Rule of Law, Control of Corruption, Government Effectiveness, Voice & Accountability, Regulatory Quality, Political Stability | [World Bank WGI](https://info.worldbank.org/governance/wgi/) |
-| **AII** | Global Integrity | Governance & Rights | Judicial Independence Index, Anti-Corruption Agency Autonomy, Public Asset Disclosure Frameworks | [Africa Integrity Indicators](https://www.globalintegrity.org/) |
-| **WB Gender** | World Bank Group | Social & Labor | Female Labor Force Participation (%), Maternal Mortality Ratio (per 100k), Gender Wage Gap Index | [WB Gender Data Portal](https://genderdata.worldbank.org/) |
-| **Scorecard** | World Bank Group | Macro & Operations | Multi-Sector Development Outcome Index, IDA Operational Delivery Efficiency Score | [WB Corporate Scorecard](https://scorecard.worldbank.org/) |
-| **GSAP** | World Bank & UNSD | Governance & Stats | Statistical Capacity Index (0–100), Open Data Openness Score, Civil Registration Completeness | [Global Statistical Action Plan](https://www.worldbank.org/en/programs/statistical-capacity) |
-| **SPID** | World Bank & ILO | Social & Labor | Social Safety Net Coverage (% of poorest quintile), Social Insurance Penetration, Active Labor Market Programs | [Social Protection & Labor](https://datacatalog.worldbank.org/) |
-| **WHO GHO** | World Health Organization | Health & Nutrition | Universal Health Coverage (UHC) Index, Under-5 Mortality Rate (per 1k), Primary Healthcare Physicians (per 10k) | [WHO GHO OData API](https://www.who.int/data/gho) |
-| **UNESCO UIS** | UNESCO | Education & Science | Primary School Completion Rate (%), Adult Literacy Rate (%), Gross Domestic R&D Expenditure (% of GDP) | [UNESCO Institute for Statistics](https://uis.unesco.org/) |
-| **WB PIP** | World Bank | Poverty & Equity | International Poverty Headcount ($2.15/day PPP), National Poverty Headcount (%), Gini Inequality Coefficient | [WB Poverty & Inequality Platform](https://pip.worldbank.org/) |
-| **ASPIRE** | World Bank Group | Social & Equity | Social Assistance Transfer Adequacy (% of beneficiary income), Poverty Reduction Impact of Social Transfers (%) | [World Bank ASPIRE](https://www.worldbank.org/en/topic/socialprotection/brief/aspire) |
-| **WB IDS** | World Bank | Macro & Debt | Total External Debt Stock (Current US$), External Debt-to-GNI Ratio (%), Public External Debt Service (% of exports) | [International Debt Statistics](https://databank.worldbank.org/source/international-debt-statistics) |
-| **UN Comtrade** | United Nations Statistics Division | Trade & Commerce | Total Merchandise Exports (US$), Non-Resource Export Share (%), Intra-African Trade Volume (AfCFTA Flow) | [UN Comtrade API v1](https://comtradeapi.un.org/) |
-| **IMF WEO** | International Monetary Fund | Macroeconomics | Real GDP Annual Growth Forecast (%), General Government Gross Debt (% of GDP), Consumer Price Inflation Rate (%) | [IMF Data Portal / SDMX](https://www.imf.org/en/Data) |
-| **WB CPIA** | World Bank Group | Policy & Institutions | Economic Management Cluster (1–6), Structural Policies Cluster (1–6), Social Inclusion/Equity (1–6), Public Sector Management (1–6) | [World Bank CPIA](https://datacatalog.worldbank.org/dataset/country-policy-and-institutional-assessment) |
-| **WB Climate** | World Bank (CCKP) | Climate & Energy | Mean Annual Temperature Projections (°C change), Drought Risk Vulnerability Index, Renewable Energy Capacity (% of grid) | [Climate Change Knowledge Portal](https://climateknowledgeportal.worldbank.org/) |
+| **AII** | Global Integrity & Mo Ibrahim | Governance & Rights | Judicial Independence Index, Anti-Corruption Agency Autonomy, Public Asset Disclosure Frameworks | [Africa Integrity Indicators](https://www.globalintegrity.org/) |
+| **Gender Stats** | World Bank Group | Social & Health | Female Labor Force Participation (%), Women Business & the Law (WBL), Parliamentary Seats, Secondary Parity | [WB Gender Data Portal](https://genderdata.worldbank.org/) |
+| **WBG Scorecard** | World Bank Group | Trade & Competitiveness | Climate-Resilient Services, Private Capital Mobilized, Crisis Preparedness, Jobs Supported | [WB Corporate Scorecard](https://scorecard.worldbank.org/) |
+| **GSAP** | World Bank & Partners | Social & Health | Citizen Engagement Score, Community-Based Health Oversight, Public Grievance Redress Rate | [World Bank Social Development](https://www.worldbank.org/en/topic/socialdevelopment) |
+| **SPID** | World Bank & ILO | Social & Health | Social Safety Net Coverage, Active Labor Market Program Participation, Cash Transfer Coverage | [Social Protection & Labor](https://www.worldbank.org/en/topic/socialprotection) |
+| **GHO** | World Health Organization | Social & Health | Universal Health Coverage (UHC) Index, Physician & Nursing Density, Premature NCD Mortality, Malaria Incidence | [WHO GHO OData API](https://www.who.int/data/gho) |
+| **UNESCO** | UNESCO | Education & Science | Learning Poverty Rate (%), Primary Out-of-School Rate (%), STEM Graduate Share, Pupil-Trained Teacher Ratio | [UNESCO Institute for Statistics](https://uis.unesco.org/) |
+| **PIP** | World Bank Group | Social & Health | International Poverty Headcounts ($2.15 / $3.65 / $6.85 PPP), Poverty Gap, Palma Inequality Ratio | [WB Poverty & Inequality Platform](https://pip.worldbank.org/) |
+| **ASPIRE** | World Bank Group | Social & Health | Social Assistance Adequacy (%), Benefit Incidence in Poorest 20% Quintile, Social Insurance Coverage | [World Bank ASPIRE](https://www.worldbank.org/en/data/datatopics/aspire) |
+| **IDS** | World Bank Group | Macro & Debt | Total External Debt Stock (PPG US$), Debt Service (% of Exports), Concessional Debt Share, PV of Debt-to-GNI | [International Debt Statistics](https://databank.worldbank.org/source/international-debt-statistics) |
+| **UN Comtrade** | United Nations Statistics Division | Trade & Competitiveness | Intra-African Trade Volume (AfCFTA Flow), Agricultural Trade Balance, High-Tech Exports, Diversification Index | [UN Comtrade API v1](https://comtradeapi.un.org/) |
+| **IMF WEO** | International Monetary Fund | Macro & Debt | Real GDP Annual Growth Forecast (%), General Government Gross Debt (% of GDP), Current Account Balance, CPI Inflation | [IMF Data Portal / SDMX](https://www.imf.org/en/Data) |
+| **WB CPIA** | World Bank Group (IDA) | Governance & Rights | Economic Management, Structural Policies, Social Inclusion/Equity, Public Sector Management (1–6) | [World Bank CPIA](https://www.worldbank.org/en/data/datatopics/cpia) |
+| **WB Climate** | World Bank (CCKP) / ND-GAIN | Climate & Environment | Mean Annual Temperature Projections (°C), Precipitation Variability, ND-GAIN Vulnerability, Renewable Share | [Climate Change Knowledge Portal](https://climateknowledgeportal.worldbank.org/) |
+| **EC JRC AKP** | European Commission JRC & African Union | Trade & Competitiveness | Master Registry of 241 Datasets across Demographics, Energy, Environment, Agriculture & Water, and Macroeconomics | [Africa Knowledge Platform](https://africa-knowledge-platform.ec.europa.eu/) |
 
 ---
 
@@ -374,9 +375,9 @@ The Africa Data Atlas harmonizes data across **16 international connectors** and
 
 The cartographic engine avoids heavyweight raster map tiles (e.g., Mapbox or Google Maps) in favor of **pure mathematical SVG vector topology**:
 
-### 1. Coordinate Space & Boundary Normalization
-- **Viewport Dimensions**: Calibrated SVG coordinate space (`viewBox="45 50 900 1000"`), tailored to capture Africa's exact geographic envelope from Cape Blanc (Tunisia) in the north to Cape Agulhas (South Africa) in the south, and from Santo Antão (Cabo Verde) in the west to Rodrigues (Mauritius) in the east.
-- **Topological Precision**: Built from verified TopoJSON boundaries with simplified polygon vertices to deliver sub-millisecond DOM render times while maintaining recognizable coastal, riverine, and border contours.
+### 1. High-Precision Authentic Canvas & Schematic Layer
+- **Authentic Continental Canvas (`africa-final.svg` / `AfricaMapFinalLayer.tsx`)**: Native Cartesian `viewBox="0 0 5796 5867"` geometry encompassing all 54 sovereign states alongside **1,017 Admin-1 internal provincial and state boundary paths**, centroid-anchored country labels, and hairline graticule overlays.
+- **Schematic Regional Layer (`AfricaVectorContinent.tsx`)**: Lightweight calibrated coordinate space (`viewBox="45 50 900 1000"`) tailored to capture Africa's geographic envelope for schematic UN Geoscheme and silhouette displays with sub-millisecond DOM render times.
 
 ### 2. Micro-State Island Callout Projection
 Small island states in the Atlantic and Indian Oceans are difficult to target on standard continental projections. The SVG engine incorporates dedicated **Geodesic Micro-State Anchors**:
@@ -392,24 +393,27 @@ Each island anchor renders an interactive pulse target with full state synchroni
 
 ## 🌐 Multilingual Translation Engine (i18n)
 
-The platform features an embedded, zero-dependency multilingual internationalization engine (`src/i18n.ts`):
+The platform features a modular, code-split, zero-dependency multilingual internationalization engine (`src/i18n/`, with `LanguageContext.tsx`, `languages.ts`, `translations.ts`, and 15 locale dictionaries under `src/i18n/locales/`):
 
-- **Supported Languages**:
+- **Supported UI Languages (15 Locales)**:
   - 🇬🇧 **English (EN)** — Default international lingua franca
-  - 🇫🇷 **French (FR)** — Official administrative tongue across West & Central Africa
-  - 🇸🇦 **Arabic (AR)** — Official language across North Africa & the Horn of Africa, with dynamic **Right-to-Left (RTL)** layout switching
-  - 🇵🇹 **Portuguese (PT)** — Official language for PALOP nations (Angola, Mozambique, Guinea-Bissau, Cabo Verde, São Tomé)
-  - 🇹🇿 **Swahili (SW)** — Major regional trade language of the East African Community (EAC)
+  - 🇫🇷 **French (FR)** — Official administrative language across West & Central Africa
+  - 🇸🇦 **Arabic (AR)** — Official across North Africa & the Horn, with automatic **Right-to-Left (`dir="rtl"`)** layout switching and *Noto Sans Arabic*
+  - 🇪🇹 **Amharic (AM)** — Ethiopian federal working language rendered in Ge'ez script (*Noto Sans Ethiopic*)
+  - 🇵🇹 **Portuguese (PT)** — PALOP nations (Angola, Mozambique, Guinea-Bissau, Cabo Verde, São Tomé and Príncipe)
   - 🇪🇸 **Spanish (ES)** — Official language of Equatorial Guinea
-  - 🇩🇪 **German (DE)** — Standard international research locale
+  - 🇩🇪 **German (DE)**, 🇮🇹 **Italian (IT)**, 🇳🇱 **Dutch (NL)** — European & Horn comparative research locales
+  - 🇳🇬 **Hausa (HA)**, **Igbo (IG)**, **Yoruba (YO)** & 🇸🇳 **Wolof (WO)** — Major West African national & vehicular languages
+  - 🇿🇦 **Zulu (ZU)** & **Xhosa (XH)** — Nguni languages of Southern Africa
 
+- **46-Clip Offline African Mother-Tongue Audio Pack (`public/audio/tongues/`)**: Alongside UI localization, the Languages & Phonemic Typology Lab ships curated offline audio clips with computed RMS waveform profiles covering **Kiswahili (SW)**, Somali, Afaan Oromo, Amazigh/Tamazight, Malagasy, Akan, Fon, Lingala, Amharic, Yoruba, Zulu, Hausa, and related languages.
 - **Dynamic Number & Currency Localization**: Formatting of GDP numbers, population counts, percentages, and currencies automatically adapts to the chosen language (e.g., `,` vs. `.` decimal separators, Latin vs. Arabic numerals).
 
 ---
 
 ## 📱 Offline PWA Architecture & Caching Strategy
 
-The Africa Data Atlas is configured as a fully compliant **Progressive Web App (PWA)**, engineered for resilience in low-bandwidth or offline environments:
+The Africa Data Atlas is configured as a fully compliant **Progressive Web App (PWA)** using `vite-plugin-pwa` and Workbox, engineered for resilience in low-bandwidth or offline environments:
 
 ```
                                PWA SERVICE WORKER ARCHITECTURE
@@ -432,10 +436,10 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
 ```
 
 ### Multi-Tiered Caching Strategy:
-1. **Cache-First (Immutable Assets)**: Pre-caches the core SVG geographic geometries, web fonts (Plus Jakarta Sans, Noto Sans), and static icon bundles.
-2. **Stale-While-Revalidate (Application Shell)**: Ensures instant application startup while asynchronously checking for newer bundle releases in the background.
-3. **Network-First with Deterministic Fallback (API Calls)**: Attempts live queries against multilateral APIs; if the user is offline or the remote server times out, the engine seamlessly serves verified historical baseline observations without displaying broken UI states.
-4. **App Manifest (`manifest.json`)**: Configures standalone display mode, maskable home screen icons (192px and 512px), theme colors (`#121310`), and deep-link shortcuts.
+1. **Cache-First (Core Precache)**: Pre-caches `index.html`, core JS/CSS bundles, `public/africa-final.svg`, subsetted variable web fonts, PWA icons, and Tier-1 African mother-tongue audio clips.
+2. **Deferred JSON & Extended Media (`deferred-atlas-data-cache` & `local-media`)**: Lazily hydrated JSON datasets loaded via `createLazyAssetStore` cache on first use (`CacheFirst`, up to 50 JSON entries) alongside extended audio clips (`audio/tongues/extended/`).
+3. **Network-First with Deterministic Fallback (API Calls)**: Attempts live queries against multilateral APIs; if offline or timed out, serves embedded static snapshot observations without broken UI states.
+4. **App Manifest (`manifest.webmanifest`)**: Generated at build time with standalone display mode, maskable home screen icons (`192px` and `512px`), theme colors (`#4e5e51` / `#18181b`), and deep-link shortcuts (`#map`, `#explore`, `#analytics`).
 
 ---
 
@@ -467,9 +471,9 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
        │                                                                  │
        ▼                                                                  ▼
 +───────────────────────────────────+             +───────────────────────────────────────────────────────+
-|        LOCAL OFFLINE CACHE        |             |            16 MULTILATERAL API CONNECTORS             |
+|        LOCAL OFFLINE CACHE        |             |            17 MULTILATERAL API CONNECTORS             |
 | Service Worker (sw.js)            |             | World Bank • IMF WEO • UN Comtrade • WHO GHO          |
-| localStorage Data Cache           |             | UNESCO UIS • Freedom House • WGI • WB Climate CCKP    |
+| Deferred JSON & Audio Cache       |             | UNESCO UIS • Freedom House • WGI • EC JRC AKP         |
 +───────────────────────────────────+             +───────────────────────────────────────────────────────+
 ```
 
@@ -485,7 +489,7 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
 ### Dynamic Chunk Resilience & Dual Export Architecture:
 To prevent React runtime hook dispatcher collisions (`Cannot read properties of null (reading 'useState')`) during on-demand chunk loading and client-side code splitting, the application enforces:
 - **Dual Export Pattern**: Every view module in `src/views/` and all dynamically imported modals in `src/components/` supply both a named component export (`export const ViewName = ...`) and a standard default export (`export default ViewName;`), ensuring seamless interoperability across Vite, Rollup, and React's `lazyWithRetry` loader.
-- **Pre-Bundling Optimization**: In `vite.config.ts`, all JavaScript/TypeScript runtime dependencies (`react`, `react-dom`, `lucide-react`, `motion`, `recharts`, `d3`, `@iconify/react`, `jspdf`) are declared in `optimizeDeps.include`. Pure data packages (such as `world-atlas`) are excluded from prebundling to maintain clean resolution.
+- **Pre-Bundling Optimization**: In `vite.config.ts`, JavaScript/TypeScript runtime dependencies (`react`, `react-dom`, `lucide-react`, `motion`, `recharts`, `d3`, `topojson-client`, `jspdf`, `html-to-image`, `@floating-ui/dom`, `minisearch`, `fflate`, `valibot`) are declared in `optimizeDeps.include`. Pure data packages (such as `world-atlas`) are excluded from prebundling to maintain clean resolution.
 - **Automated View Guardrail (`scripts/verify-views-and-chunks.mjs`)**: Integrated directly into `npm run lint` and CI gates to verify every module provides compliant exports and prevents module loading degradation.
 - **Resilient Error Boundaries (`src/utils/lazyWithRetry.tsx`)**: The top-level `ViewErrorBoundary` detects chunk mismatches and hook dispatcher disruptions across version deployments, offering instant one-click reload and local cache clearance.
 

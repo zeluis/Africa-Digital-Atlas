@@ -858,5 +858,26 @@ describe('Afriata Core Test Suite', () => {
       }
     });
   });
+
+  // =========================================================================
+  // 11. MULTI-SCRIPT UI LOCALIZATION KEY PARITY
+  // =========================================================================
+  describe('UI Localization Key Parity', () => {
+    it('ensures all 15 UI locales implement every key defined in en.ts', async () => {
+      const { LANGUAGE_OPTIONS } = await import('../i18n/languages');
+      const enModule = await import('../i18n/locales/en');
+      const enKeys = Object.keys(enModule.default).sort();
+      expect(LANGUAGE_OPTIONS.length).toBe(15);
+      expect(enKeys.length).toBeGreaterThanOrEqual(112);
+
+      for (const option of LANGUAGE_OPTIONS) {
+        const localeModule = await import(`../i18n/locales/${option.code}.ts`);
+        const dict = localeModule.default as Record<string, string>;
+        const missing = enKeys.filter((k) => !(k in dict) || typeof dict[k] !== 'string' || dict[k].trim().length === 0);
+        expect(missing, `Missing keys in locale ${option.code}`).toEqual([]);
+      }
+    });
+  });
 });
+
 

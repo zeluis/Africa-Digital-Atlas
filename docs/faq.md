@@ -10,7 +10,7 @@ Socioeconomic indicators in the Atlas form a curated 2015–2024 snapshot drawn 
 
 ### Can I trust the numbers for academic work?
 
-The Atlas is a visualization and aggregation layer over primary data from 16 multilateral institutions; indicators are a curated snapshot (2015–2024) with per-value status flags rather than a live feed. Use the built-in **Provenance & Data Quality** console to check any figure's source and status before relying on it, and use the citation generator to produce a formatted reference (APA, Harvard, Chicago, or BibTeX). Always cite the original source for any figure you rely on. See [Data & Methodology](/data/data-sources-catalog) for the full source catalog.
+The Atlas is a visualization and aggregation layer over primary data from 17 multilateral and institutional data sources; indicators are a curated snapshot (2015–2024) with per-value status flags rather than a live feed. Use the built-in **Provenance & Data Quality** console to check any figure's source and status before relying on it, and use the citation generator to produce a formatted reference (APA, Harvard, Chicago, or BibTeX). Always cite the original source for any figure you rely on. See [Data & Methodology](/data/data-sources-catalog) for the full source catalog.
 
 ### What's the Transatlantic Slave Voyages globe based on?
 
@@ -18,7 +18,7 @@ Headline totals come from the SlaveVoyages trans-Atlantic database (2024.1 relea
 
 ### What languages is the Atlas available in?
 
-English, French, Arabic (with right-to-left layout), Portuguese, Swahili, Spanish, and German. See [Languages](/guide/languages) in the User Guide for details.
+15 UI languages: English, French, German, Portuguese, Spanish, Italian, Dutch, Arabic (with right-to-left layout), Amharic, Hausa, Igbo, Yoruba, Wolof, Zulu, and Xhosa — alongside a 46-clip offline African mother-tongue audio archive covering Kiswahili, Somali, Oromo, Tamazight, Malagasy, and more. See [Languages](/guide/languages) in the User Guide for details.
 
 ### How do I report a bug or request a feature?
 

@@ -21,7 +21,7 @@ import {
   ensureSlaveTradeIllustrationsHydrated,
   subscribeSlaveTradeIllustrations
 } from '../data/slaveTradeIllustrations';
-import { CASTAS_ARCHIVE_ITEMS } from '../data/castasArchive';
+import { CASTAS_ARCHIVE_ITEMS, useCastasArchiveLoaded } from '../data/castasArchive';
 import { SlaveTradeIconography } from '../components/slaveVoyages/SlaveTradeIconography';
 import { ArchivalLoupeModal } from '../components/slaveVoyages/ArchivalLoupeModal';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
@@ -30,25 +30,6 @@ import { resolveAssetPath, getAssetCandidateUrls } from '../utils/assetPath';
 
 // Curated selection of locally archived, visually striking, high-detail plates
 const HERO_IMAGE_CANDIDATES = [17, 18, 19, 20, 21, 22, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
-
-// Converted Castas archive items (32 plates from the public/castas repository)
-const castasIllustrations: SlaveTradeIllustration[] = CASTAS_ARCHIVE_ITEMS.map((item, idx) => ({
-  objectId: 9000 + idx,
-  sourceFile: `castas-${item.id}.html`,
-  sourceSha256: `castas-sha256-${idx}`,
-  regId: `C-${idx + 1}`,
-  identifier: item.id,
-  title: item.title,
-  date: item.date,
-  source: `${item.creator} • Preserved at ${item.institution}`,
-  imageUrls: [item.imageUrl],
-  collectionNames: [item.category],
-  collectionIds: [999],
-  itemSets: ['Castas & Colonial Visual Archive'],
-  researchers: [item.creator, item.institution],
-  description: `${item.description}\n\nHistorical Significance: ${item.historicalSignificance}`,
-  slaveryImagesPage: ''
-}));
 
 interface HeroState {
   illustration: SlaveTradeIllustration | undefined;
@@ -99,6 +80,29 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
     return unsub;
   }, []);
   
+  const castasLoaded = useCastasArchiveLoaded();
+  const castasIllustrations = React.useMemo<SlaveTradeIllustration[]>(
+    () =>
+      CASTAS_ARCHIVE_ITEMS.map((item, idx) => ({
+        objectId: 9000 + idx,
+        sourceFile: `castas-${item.id}.html`,
+        sourceSha256: `castas-sha256-${idx}`,
+        regId: `C-${idx + 1}`,
+        identifier: item.id,
+        title: item.title,
+        date: item.date,
+        source: `${item.creator} • Preserved at ${item.institution}`,
+        imageUrls: [item.imageUrl],
+        collectionNames: [item.category],
+        collectionIds: [999],
+        itemSets: ['Castas & Colonial Visual Archive'],
+        researchers: [item.creator, item.institution],
+        description: `${item.description}\n\nHistorical Significance: ${item.historicalSignificance}`,
+        slaveryImagesPage: ''
+      })),
+    [castasLoaded]
+  );
+
   // Navigation tabs state ('registry' vs 'ingestion' / 'castas')
   const [activeTab, setActiveTab] = useState<'registry' | 'ingestion'>('registry');
 
@@ -108,7 +112,8 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   }, [activeTab, onIngestionModeChange]);
 
   // Active Castas Item in embedded viewer
-  const [activeCastasItem, setActiveCastasItem] = useState<SlaveTradeIllustration>(castasIllustrations[0]);
+  const [activeCastasItem, setActiveCastasItem] = useState<SlaveTradeIllustration | null>(null);
+  const currentCastasItem = activeCastasItem || castasIllustrations[0] || null;
 
   // Deep-linking: Automatically select and open initialPlateId if requested via search / URL
   useEffect(() => {
@@ -137,7 +142,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       setActiveCastasItem(foundCastas);
       setInspectedIllustration(foundCastas);
     }
-  }, [initialPlateId, illustrationsVersion]);
+  }, [initialPlateId, illustrationsVersion, castasLoaded, castasIllustrations]);
 
   const rotateHeroImage = useCallback(() => {
     setHeroState(prev => getCandidateState(prev.id));
@@ -152,6 +157,21 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
 
   // Full-bleed workbench mode for Castas & Colonial Archive
   if (activeTab === 'ingestion') {
+    if (!currentCastasItem) {
+      return (
+        <section
+          aria-label="Castas and Colonial Visual Archive"
+          aria-busy="true"
+          className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-[#FAF8F5] dark:bg-stone-950 p-6 gap-4"
+        >
+          <div className="h-12 w-full rounded-xl bg-stone-200/70 dark:bg-stone-800/70" />
+          <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div className="lg:col-span-8 rounded-2xl bg-stone-200/50 dark:bg-stone-900/60 border border-stone-200/80 dark:border-stone-800" />
+            <div className="lg:col-span-4 rounded-2xl bg-stone-200/40 dark:bg-stone-900/40 border border-stone-200/80 dark:border-stone-800" />
+          </div>
+        </section>
+      );
+    }
     return (
       <section aria-label="Castas and Colonial Visual Archive" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-[#FAF8F5] dark:bg-stone-950 select-none">
         {/* Full-Bleed Workbench Top Integrated Controls Bar (in the vein of HistoricalMapCurtainViewer) */}
@@ -168,10 +188,10 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                   Castas &amp; Colonial Visual Archive
                 </h1>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-[9.5px] font-bold border border-amber-500/30 whitespace-nowrap">
-                  Plate {activeCastasItem.regId} of {castasIllustrations.length}
+                  Plate {currentCastasItem.regId} of {castasIllustrations.length}
                 </span>
                 <span className="text-[11px] font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden lg:inline">
-                  • {activeCastasItem.title}
+                  • {currentCastasItem.title}
                 </span>
               </div>
               <p className="text-[10px] font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
@@ -238,7 +258,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             )}
           />
           <div role="status" aria-live="polite" className="sr-only">
-            Castas and Colonial Visual Archive active. Viewing Plate {activeCastasItem.regId}: {activeCastasItem.title}.
+            Castas and Colonial Visual Archive active. Viewing Plate {currentCastasItem.regId}: {currentCastasItem.title}.
           </div>
         </header>
 
@@ -250,10 +270,10 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
           className="flex-1 w-full min-h-0 overflow-hidden relative"
         >
           <ArchivalImageViewer
-            illustration={activeCastasItem}
+            illustration={currentCastasItem}
             illustrationsList={castasIllustrations}
             onSelectIllustration={item => setActiveCastasItem(item)}
-            onOpenModal={() => setInspectedIllustration(activeCastasItem)}
+            onOpenModal={() => setInspectedIllustration(currentCastasItem)}
             mode="embedded"
             showThumbnails={true}
             academiaVariant="castas"

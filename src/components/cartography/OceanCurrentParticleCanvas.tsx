@@ -1419,3 +1419,5 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
 };
 
 export const OceanCurrentParticleCanvas = React.memo(OceanCurrentParticleCanvasComponent);
+
+export default OceanCurrentParticleCanvas;

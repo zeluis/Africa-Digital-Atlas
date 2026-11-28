@@ -1,3 +1,5 @@
+import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
+
 export interface CompactIllustrationRecord {
   objectId: number;
   title: string;
@@ -6,10 +8,9 @@ export interface CompactIllustrationRecord {
   thumb: string;
 }
 
-export const extendedIllustrationsJsonAssetUrl = new URL(
-  './slaveTradeIllustrationsExtended.json',
-  import.meta.url
-).href;
+export const extendedIllustrationsJsonAssetUrl = resolveLazyAssetUrl(
+  () => new URL('./slaveTradeIllustrationsExtended.json', import.meta.url).href
+);
 
 export const EXTENDED_ILLUSTRATION_RECORDS: CompactIllustrationRecord[] = [];
 

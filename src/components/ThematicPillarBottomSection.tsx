@@ -1322,3 +1322,5 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
 
   return null;
 };
+
+export default ThematicPillarBottomSection;

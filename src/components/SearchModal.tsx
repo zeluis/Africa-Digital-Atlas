@@ -8,7 +8,12 @@ import {
   ensureSlaveTradeIllustrationsHydrated,
   subscribeSlaveTradeIllustrations
 } from '../data/slaveTradeIllustrations';
-import { CASTAS_ARCHIVE_ITEMS, CastasArchivalItem } from '../data/castasArchive';
+import {
+  CASTAS_ARCHIVE_ITEMS,
+  CastasArchivalItem,
+  ensureCastasArchiveLoaded,
+  subscribeCastasArchive
+} from '../data/castasArchive';
 import { ResearchReport } from '../data/reportsData';
 import { getAllReports } from '../data/reportsDataLoader';
 import { CountryFlag } from './CountryFlag';
@@ -17,7 +22,9 @@ import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText, tokenizeSearchText } from '../utils/textNormalize';
 import {
   PRE_COLONIAL_ENTITIES,
-  PreColonialEntity
+  PreColonialEntity,
+  ensureArchivalCartographyLoaded,
+  subscribeArchivalCartography
 } from '../data/archivalCartographyData';
 import {
   DETAILED_KINGDOMS_DATA,
@@ -178,12 +185,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     setSelectedIndex(0);
     const bump = () => setLazyDataVersion(v => v + 1);
     const unsubIllustrations = subscribeSlaveTradeIllustrations(bump);
+    const unsubCastas = subscribeCastasArchive(bump);
     const unsubKingdoms = subscribeDetailedKingdoms(bump);
+    const unsubArchival = subscribeArchivalCartography(bump);
     const unsubUnesco = subscribeUnescoHeritageSites(bump);
     return () => {
       window.clearTimeout(timer);
       unsubIllustrations();
+      unsubCastas();
       unsubKingdoms();
+      unsubArchival();
       unsubUnesco();
     };
   }, [isOpen]);
@@ -193,6 +204,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const hasQuery = query.trim().length >= 2;
     if (selectedCategory === 'iconography' || hasQuery) {
       ensureSlaveTradeIllustrationsHydrated();
+    }
+    if (selectedCategory === 'iconography' || selectedCategory === 'all' || hasQuery) {
+      ensureCastasArchiveLoaded();
+    }
+    if (selectedCategory === 'kingdoms' || selectedCategory === 'all' || hasQuery) {
+      ensureArchivalCartographyLoaded();
     }
     if (selectedCategory === 'kingdoms' || hasQuery) {
       ensureDetailedKingdomsLoaded();

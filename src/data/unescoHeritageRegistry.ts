@@ -1,8 +1,8 @@
 import { SlaveTradeIllustration, UnescoSiteMetadata } from './slaveTradeIllustrations';
-import { fetchWithTimeout } from '../utils/apiClient';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
-const unescoSitesJsonUrl = new URL('./unescoHeritageSites.json', import.meta.url).href;
-const unescoPhotoRegistryUrl = new URL('./unescoPhotoRegistry.json', import.meta.url).href;
+const unescoSitesJsonUrl = resolveLazyAssetUrl(() => new URL('./unescoHeritageSites.json', import.meta.url).href);
+const unescoPhotoRegistryUrl = resolveLazyAssetUrl(() => new URL('./unescoPhotoRegistry.json', import.meta.url).href);
 
 /**
  * ISO-2 to ISO-3 mapping for African & Arab States Parties
@@ -289,48 +289,28 @@ export const unescoSiteToIllustration = (site: UnescoSiteMetadata): SlaveTradeIl
  */
 export const INITIAL_UNESCO_HERITAGE_SITES: UnescoSiteMetadata[] = [];
 
-let unescoLoadPromise: Promise<UnescoSiteMetadata[]> | null = null;
-let unescoLoadedFlag = false;
-const unescoListeners = new Set<() => void>();
-
-export function isUnescoHeritageSitesLoaded(): boolean {
-  return unescoLoadedFlag;
-}
-
-export function subscribeUnescoHeritageSites(listener: () => void): () => void {
-  unescoListeners.add(listener);
-  return () => {
-    unescoListeners.delete(listener);
-  };
-}
-
-export function ensureUnescoHeritageSitesLoaded(): Promise<UnescoSiteMetadata[]> {
-  if (unescoLoadedFlag) return Promise.resolve(INITIAL_UNESCO_HERITAGE_SITES);
-  if (unescoLoadPromise) return unescoLoadPromise;
-  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
-    return Promise.resolve(INITIAL_UNESCO_HERITAGE_SITES);
-  }
-
-  unescoLoadPromise = Promise.all([
-    fetchWithTimeout(unescoSitesJsonUrl, { timeoutMs: 15000 }).then(r => (r.ok ? r.json() : [])),
-    fetchWithTimeout(unescoPhotoRegistryUrl, { timeoutMs: 15000 }).then(r => (r.ok ? r.json() : null)).catch(() => null)
-  ])
-    .then(([sitesRaw, photoRaw]: [UnescoSiteMetadata[], any]) => {
-      if (photoRaw && Array.isArray(photoRaw.sites)) {
-        for (const s of photoRaw.sites) {
-          photoMap.set(s.whcId, s);
-        }
+const unescoHeritageStore = createLazyAssetStore<UnescoSiteMetadata[]>(
+  [unescoSitesJsonUrl, unescoPhotoRegistryUrl],
+  (payloads) => {
+    const [sitesRaw, photoRaw] = payloads as [UnescoSiteMetadata[], any];
+    if (photoRaw && Array.isArray(photoRaw.sites)) {
+      for (const s of photoRaw.sites) {
+        photoMap.set(s.whcId, s);
       }
-      const enriched = (Array.isArray(sitesRaw) ? sitesRaw : []).map(enrichWithPhotoRegistry);
-      INITIAL_UNESCO_HERITAGE_SITES.splice(0, INITIAL_UNESCO_HERITAGE_SITES.length, ...enriched);
-      unescoLoadedFlag = true;
-      unescoListeners.forEach(fn => fn());
-      return INITIAL_UNESCO_HERITAGE_SITES;
-    })
-    .catch(() => INITIAL_UNESCO_HERITAGE_SITES);
+    }
+    const enriched = (Array.isArray(sitesRaw) ? sitesRaw : []).map(enrichWithPhotoRegistry);
+    INITIAL_UNESCO_HERITAGE_SITES.splice(0, INITIAL_UNESCO_HERITAGE_SITES.length, ...enriched);
+    return INITIAL_UNESCO_HERITAGE_SITES;
+  },
+  () => INITIAL_UNESCO_HERITAGE_SITES
+);
 
-  return unescoLoadPromise;
-}
+export const isUnescoHeritageSitesLoaded = unescoHeritageStore.isLoaded;
+export const subscribeUnescoHeritageSites = unescoHeritageStore.subscribe;
+export const ensureUnescoHeritageSitesLoaded = unescoHeritageStore.ensureLoaded;
+export const retryUnescoHeritageSitesLoaded = unescoHeritageStore.retry;
+export const useUnescoHeritageSitesLoaded = unescoHeritageStore.useLoaded;
+export const useUnescoHeritageSitesStatus = unescoHeritageStore.useStatus;
 
 export const BIOME_OPTIONS = [
   'All Biomes',

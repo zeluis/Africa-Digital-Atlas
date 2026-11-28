@@ -134,7 +134,8 @@ export const getTopArchivalImageUrls = async (): Promise<string[]> => {
 
   // 1. Castas 32 plates and thumbnails (loaded on demand)
   try {
-    const { CASTAS_ARCHIVE_ITEMS } = await import('../data/castasArchive');
+    const { CASTAS_ARCHIVE_ITEMS, ensureCastasArchiveLoaded } = await import('../data/castasArchive');
+    await ensureCastasArchiveLoaded();
     CASTAS_ARCHIVE_ITEMS.forEach(item => {
       if (item.thumbnailUrl && !urls.includes(item.thumbnailUrl)) {
         urls.push(item.thumbnailUrl);
@@ -150,7 +151,7 @@ export const getTopArchivalImageUrls = async (): Promise<string[]> => {
   // 2. Pre-packaged local archive fallbacks (resolved via resolveAssetPath)
   const localArchiveIds = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
   localArchiveIds.forEach(id => {
-    const localUrl = resolveAssetPath(`assets/archives/SI-OB-${id}.jpg`);
+    const localUrl = resolveAssetPath(`assets/archives/SI-OB-${id}.webp`);
     if (!urls.includes(localUrl)) {
       urls.push(localUrl);
     }

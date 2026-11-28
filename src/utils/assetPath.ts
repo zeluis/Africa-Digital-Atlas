@@ -212,26 +212,29 @@ export const getAssetCandidateUrls = (path: string | undefined | null): string[]
     const regMatch = primary.match(/SI-OB-(\d+)/i);
     if (regMatch) {
       const regId = `SI-OB-${regMatch[1]}`;
-      const localByRegId = resolveAssetPath(`/assets/archives/${regId}.jpg`);
-      const relByRegId = `./assets/archives/${regId}.jpg`;
-      const rootByRegId = `/assets/archives/${regId}.jpg`;
-      if (!candidates.includes(localByRegId)) candidates.push(localByRegId);
-      if (!candidates.includes(relByRegId)) candidates.push(relByRegId);
-      if (!candidates.includes(rootByRegId)) candidates.push(rootByRegId);
+      const localByRegIdWebp = resolveAssetPath(`/assets/archives/${regId}.webp`);
+      const relByRegIdWebp = `./assets/archives/${regId}.webp`;
+      const rootByRegIdWebp = `/assets/archives/${regId}.webp`;
+      const localByRegIdJpg = resolveAssetPath(`/assets/archives/${regId}.jpg`);
+      if (!candidates.includes(localByRegIdWebp)) candidates.push(localByRegIdWebp);
+      if (!candidates.includes(relByRegIdWebp)) candidates.push(relByRegIdWebp);
+      if (!candidates.includes(rootByRegIdWebp)) candidates.push(rootByRegIdWebp);
+      if (!candidates.includes(localByRegIdJpg)) candidates.push(localByRegIdJpg);
     }
-    // Extract raw filename (e.g., 1-4.jpg) and resolve to canonical SI-OB-{id}.jpg if numeric
+    // Extract raw filename (e.g., 1-4.jpg) and resolve to canonical SI-OB-{id}.webp if numeric
     const urlParts = primary.split('?')[0].split('/');
     const filename = urlParts[urlParts.length - 1];
     if (filename && filename.endsWith('.jpg')) {
       const numMatch = filename.match(/^(\d+)-\d+\.jpg$/i);
       if (numMatch && !regMatch) {
-        const canonicalName = `SI-OB-${numMatch[1]}.jpg`;
+        const canonicalName = `SI-OB-${numMatch[1]}.webp`;
         const localCanonical = resolveAssetPath(`/assets/archives/${canonicalName}`);
         if (!candidates.includes(localCanonical)) candidates.push(localCanonical);
       }
-      const localByName = resolveAssetPath(`/assets/archives/${filename}`);
-      const relByName = `./assets/archives/${filename}`;
-      const rootByName = `/assets/archives/${filename}`;
+      const webpFilename = filename.replace(/\.jpg$/i, '.webp');
+      const localByName = resolveAssetPath(`/assets/archives/${webpFilename}`);
+      const relByName = `./assets/archives/${webpFilename}`;
+      const rootByName = `/assets/archives/${webpFilename}`;
       if (!candidates.includes(localByName)) candidates.push(localByName);
       if (!candidates.includes(relByName)) candidates.push(relByName);
       if (!candidates.includes(rootByName)) candidates.push(rootByName);

@@ -17,13 +17,20 @@ import {
   HistoricalMapPlate, 
   PreColonialEntity, 
   OceanCurrentDef, 
-  SeasonalWindRegime 
+  SeasonalWindRegime,
+  useArchivalCartographyStatus
 } from '../data/archivalCartographyData';
-import { HistoricalMapCurtainViewer } from '../components/cartography/HistoricalMapCurtainViewer';
-import { OceanCurrentParticleCanvas, TelemetryData } from '../components/cartography/OceanCurrentParticleCanvas';
-import { AntiquePlateCanvas } from '../components/cartography/AntiquePlateCanvas';
+import type { TelemetryData } from '../components/cartography/OceanCurrentParticleCanvas';
 import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, ToponymConcordanceItem, useDetailedKingdomsLoaded, ensureDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
 
+const HistoricalMapCurtainViewer = lazyWithRetry(
+  () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer || (m as any).default })),
+  'HistoricalMapCurtainViewer'
+);
+const OceanCurrentParticleCanvas = lazyWithRetry(
+  () => import('../components/cartography/OceanCurrentParticleCanvas').then(m => ({ default: m.OceanCurrentParticleCanvas || (m as any).default })),
+  'OceanCurrentParticleCanvas'
+);
 const KingdomDynasticTreeModal = lazyWithRetry(() => import('../components/cartography/KingdomDynasticTreeModal').then(m => ({ default: m.KingdomDynasticTreeModal })), 'KingdomDynasticTreeModal');
 const KingdomArtifact3DViewerModal = lazyWithRetry(() => import('../components/cartography/KingdomArtifact3DViewerModal').then(m => ({ default: m.KingdomArtifact3DViewerModal })), 'KingdomArtifact3DViewerModal');
 const ToponymConcordanceModal = lazyWithRetry(() => import('../components/cartography/ToponymConcordanceModal').then(m => ({ default: m.ToponymConcordanceModal })), 'ToponymConcordanceModal');
@@ -84,12 +91,14 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   onOpenWorkingPapers,
   onOpenMethodologyAudit
 }) => {
+  const { loaded: archivalLoaded, error: archivalError, retry: retryArchival } = useArchivalCartographyStatus();
+  const prefersReducedMotion = usePrefersReducedMotion();
+
   const initialData = React.useMemo(() => {
-    if (typeof window === 'undefined') return { plate: HISTORICAL_MAP_PLATES[0], tab: 'curtain' as CartographyWorkbenchTab, kingdomId: initialKingdomId };
+    if (typeof window === 'undefined') return { plateId: initialPlateId, tab: 'curtain' as CartographyWorkbenchTab, kingdomId: initialKingdomId };
     const hash = window.location.hash.replace(/^#\/?/, '').trim();
     const params = new URLSearchParams(hash.includes('?') ? hash.split('?')[1] : '');
     const pId = params.get('plate') || initialPlateId;
-    const foundPlate = pId ? HISTORICAL_MAP_PLATES.find(p => p.id === pId) : undefined;
     const kId = params.get('kingdom') || initialKingdomId;
     const tabParam = params.get('tab');
     const validTab: CartographyWorkbenchTab =
@@ -99,7 +108,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           ? 'kingdoms'
           : 'curtain';
     return {
-      plate: foundPlate || HISTORICAL_MAP_PLATES[0],
+      plateId: pId,
       tab: validTab,
       kingdomId: kId
     };
@@ -117,7 +126,21 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   }, [initialKingdomId]);
 
   const reducedMotion = usePrefersReducedMotion();
-  const [selectedPlate, setSelectedPlate] = useState<HistoricalMapPlate>(initialData.plate);
+  const [selectedPlate, setSelectedPlate] = useState<HistoricalMapPlate | null>(() => {
+    if (HISTORICAL_MAP_PLATES.length === 0) return null;
+    const match = initialData.plateId ? HISTORICAL_MAP_PLATES.find(p => p.id === initialData.plateId) : undefined;
+    return match || HISTORICAL_MAP_PLATES[0];
+  });
+
+  React.useEffect(() => {
+    if (!archivalLoaded || HISTORICAL_MAP_PLATES.length === 0) return;
+    setSelectedPlate((prev) => {
+      if (prev && HISTORICAL_MAP_PLATES.some(p => p.id === prev.id)) return prev;
+      const match = initialData.plateId ? HISTORICAL_MAP_PLATES.find(p => p.id === initialData.plateId) : undefined;
+      return match || HISTORICAL_MAP_PLATES[0];
+    });
+  }, [archivalLoaded, initialData.plateId]);
+
   const [focusedEntity, setFocusedEntity] = useState<PreColonialEntity | null>(null);
   const [selectedDynastyKingdom, setSelectedDynastyKingdom] = useState<KingdomDetailedRecord | null>(null);
   const [selectedArtifactKingdom, setSelectedArtifactKingdom] = useState<KingdomDetailedRecord | null>(null);
@@ -152,6 +175,51 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
     }
   };
 
+  if (!archivalLoaded || !selectedPlate || HISTORICAL_MAP_PLATES.length === 0) {
+    const pulse = reducedMotion ? '' : 'animate-pulse';
+    return (
+      <section
+        aria-label="Archival Cartography and Oceanic Streamlines Observatory"
+        aria-busy={!archivalError}
+        className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex flex-col relative bg-[#FAF8F5] dark:bg-stone-950 p-4 sm:p-6 gap-4 overflow-hidden"
+      >
+        <div className="h-12 w-full max-w-4xl mx-auto rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex items-center justify-between px-4">
+          <div className={`h-4 w-52 rounded bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+          <div className="flex items-center gap-2">
+            <div className={`h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+            <div className={`h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+          </div>
+        </div>
+        <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
+          <div className="lg:col-span-8 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 flex flex-col items-center justify-center gap-3">
+            {archivalError ? (
+              <div className="text-center space-y-3 max-w-md">
+                <p className="text-sm font-serif text-stone-700 dark:text-stone-300">
+                  Unable to load archival cartographic plates ({archivalError.message}).
+                </p>
+                <button
+                  type="button"
+                  onClick={() => void retryArchival()}
+                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-mono font-bold cursor-pointer"
+                >
+                  Retry Loading Plates
+                </button>
+              </div>
+            ) : (
+              <div className={`w-full h-full rounded-2xl bg-stone-200/40 dark:bg-stone-800/40 ${pulse}`} />
+            )}
+          </div>
+          <div className="lg:col-span-4 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 space-y-4">
+            <div className={`h-6 w-2/3 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+            <div className={`h-4 w-full rounded bg-stone-200/70 dark:bg-stone-800/60 ${pulse}`} />
+            <div className={`h-4 w-5/6 rounded bg-stone-200/70 dark:bg-stone-800/60 ${pulse}`} />
+            <div className={`h-32 w-full rounded-2xl bg-stone-200/50 dark:bg-stone-800/50 ${pulse}`} />
+          </div>
+        </div>
+      </section>
+    );
+  }
+
   return (
     <section aria-label="Archival Cartography and Oceanic Streamlines Observatory" className={`w-full ${activeTab === 'curtain' || activeTab === 'streamlines' ? 'h-[calc(100dvh-64px)] min-h-[600px] overflow-hidden' : 'min-h-[calc(100dvh-64px)]'} flex flex-col relative bg-[#FAF8F5] dark:bg-stone-950 select-none`}>
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
@@ -161,15 +229,32 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           (No window scrollbar, no footer, edge-to-edge GIS workbench)
           ========================================================================= */}
       {activeTab === 'curtain' && (
-        <HistoricalMapCurtainViewer
-          selectedPlate={selectedPlate}
-          onSelectPlate={setSelectedPlate}
-          activeWorkbenchTab={activeTab}
-          onSelectWorkbenchTab={setActiveTab}
-          focusedEntity={focusedEntity}
-          onClearFocusedEntity={() => setFocusedEntity(null)}
-          onNavigateToCountry={onSelectCountry}
-        />
+        <Suspense
+          fallback={
+            <div
+              className={`w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-[#FAF8F5] dark:bg-stone-950 ${
+                prefersReducedMotion ? '' : 'animate-pulse'
+              }`}
+              role="status"
+              aria-label="Loading archival map curtain workbench"
+            >
+              <div className="w-72 h-24 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex flex-col items-center justify-center gap-2 p-4">
+                <div className="h-3 w-40 rounded bg-stone-200 dark:bg-stone-800" />
+                <div className="h-2.5 w-28 rounded bg-stone-200/70 dark:bg-stone-800/70" />
+              </div>
+            </div>
+          }
+        >
+          <HistoricalMapCurtainViewer
+            selectedPlate={selectedPlate}
+            onSelectPlate={setSelectedPlate}
+            activeWorkbenchTab={activeTab}
+            onSelectWorkbenchTab={setActiveTab}
+            focusedEntity={focusedEntity}
+            onClearFocusedEntity={() => setFocusedEntity(null)}
+            onNavigateToCountry={onSelectCountry}
+          />
+        </Suspense>
       )}
 
       {activeTab !== 'curtain' && (
@@ -892,17 +977,29 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             </m.div>
           </div>
 
-          <OceanCurrentParticleCanvas
-            activeSeasonId={activeSeasonId}
-            showCurrents={showCurrents}
-            showWinds={showWinds}
-            isPlaying={isStreamlinesPlaying}
-            speedMultiplier={speedMultiplier}
-            particleDensity={particleDensity}
-            theme={streamlinesTheme}
-            className="w-full h-full flex-1"
-            onTelemetryChange={handleTelemetryChange}
-          />
+          <Suspense
+            fallback={
+              <div
+                className={`w-full h-full flex-1 min-h-[520px] ${
+                  streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-[#FAF7F2]'
+                } ${prefersReducedMotion ? '' : 'animate-pulse'}`}
+                role="status"
+                aria-label="Loading oceanic streamlines simulation"
+              />
+            }
+          >
+            <OceanCurrentParticleCanvas
+              activeSeasonId={activeSeasonId}
+              showCurrents={showCurrents}
+              showWinds={showWinds}
+              isPlaying={isStreamlinesPlaying}
+              speedMultiplier={speedMultiplier}
+              particleDensity={particleDensity}
+              theme={streamlinesTheme}
+              className="w-full h-full flex-1"
+              onTelemetryChange={handleTelemetryChange}
+            />
+          </Suspense>
         </div>
       )}
 

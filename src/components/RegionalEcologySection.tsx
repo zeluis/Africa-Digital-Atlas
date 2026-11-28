@@ -195,3 +195,5 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
     </div>
   );
 };
+
+export default RegionalEcologySection;

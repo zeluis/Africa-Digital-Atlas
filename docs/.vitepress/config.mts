@@ -25,7 +25,7 @@ const liveAppUrl = process.env.ATLAS_APP_URL || '../';
 // https://vitepress.dev/reference/site-config
 export default defineConfig({
   title: 'Afriata: Africa Data Atlas',
-  description: 'A pan-African data and cartography platform — 54 countries, 90+ indicators, 16 institutional data sources.',
+  description: 'A pan-African data and cartography platform — 54 countries, 90+ indicators, 17 institutional data sources, 15 UI languages.',
   base: docsBase,
   
   head: [
@@ -83,6 +83,20 @@ export default defineConfig({
         }
       ],
       '/developer/': [
+        {
+          text: 'Developer Guide',
+          items: [
+            { text: 'Architecture & Tech Stack', link: '/developer/architecture' },
+            { text: 'Universal Audit Specification', link: '/UNIVERSAL_AUDIT_SPECIFICATION' },
+            { text: 'Universal Style Guide', link: '/UNIVERSAL_STYLE_GUIDE' },
+            { text: 'Installation & Local Dev', link: '/developer/installation' },
+            { text: 'Offline PWA Strategy', link: '/developer/offline-pwa' },
+            { text: 'Deployment', link: '/developer/deployment' },
+            { text: 'Contributing', link: '/developer/contributing' }
+          ]
+        }
+      ],
+      '/UNIVERSAL_': [
         {
           text: 'Developer Guide',
           items: [

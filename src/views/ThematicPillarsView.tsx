@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence, useReducedMotion } from 'motion/react';
 import { atlas } from '../data/atlas-store';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
@@ -17,7 +18,10 @@ import {
   getCuratedPillarNarrative 
 } from '../services/wikipediaService';
 import { ThematicPillarNav } from '../components/ThematicPillarNav';
-import { ThematicPillarBottomSection } from '../components/ThematicPillarBottomSection';
+const ThematicPillarBottomSection = lazyWithRetry(
+  () => import('../components/ThematicPillarBottomSection').then(m => ({ default: m.ThematicPillarBottomSection || (m as any).default })),
+  'ThematicPillarBottomSection'
+);
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
 import { AtlasDialog } from '../components/common/AtlasDialog';
@@ -1116,12 +1120,24 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
       {/* Bottom Section: Dynamic Thematic-Pillar Tailored Content */}
       <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
-        <ThematicPillarBottomSection
-          activePillar={activePillar}
-          currentEntity={currentEntity}
-          onSelectCountry={handleCountrySwitch}
-          onNavigateTab={onNavigateTab}
-        />
+        <Suspense
+          fallback={
+            <div
+              className={`min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${
+                prefersReducedMotion ? '' : 'animate-pulse'
+              }`}
+              role="status"
+              aria-label="Loading thematic pillar briefing"
+            />
+          }
+        >
+          <ThematicPillarBottomSection
+            activePillar={activePillar}
+            currentEntity={currentEntity}
+            onSelectCountry={handleCountrySwitch}
+            onNavigateTab={onNavigateTab}
+          />
+        </Suspense>
       </div>
 
       {/* High-Resolution SVG Silhouette Inspection Modal */}

@@ -1,13 +1,15 @@
 @import "tailwindcss" source(none);
 @source "./components";
 @source "./views";
-@source "./contexts";
-@source "./utils";
+@source "./utils/motion.tsx";
+@source "./utils/lazyWithRetry.tsx";
 @source "./App.tsx";
 @source "../index.html";
 @source "./data/africaData.ts";
 @source "./data/unGeoschemeColors.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.ts";
+@source not "./components/slaveVoyages/atlanticNaturalEarthPaths.json";
+@source not "./components/slaveVoyages/atlanticMapGeometry.ts";
 
 @custom-variant dark (.dark &);
 
@@ -291,6 +293,25 @@
 .editorial-reading-lane p {
   margin-top: 1.4em;
   margin-bottom: 1.4em;
+}
+
+/* Information Density Modes (wired to DensityContext) */
+html.density-analytical .editorial-reading-lane {
+  max-width: 72ch;
+  font-size: clamp(0.92rem, 0.89rem + 0.2vw, 1.04rem);
+  line-height: 1.62;
+}
+html.density-analytical main table :is(th, td) {
+  padding-block: 0.4rem;
+  font-size: 0.78rem;
+}
+html.density-editorial .editorial-reading-lane {
+  max-width: 62ch;
+  font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.25rem);
+  line-height: 1.92;
+}
+html.density-editorial main table :is(th, td) {
+  padding-block: 0.85rem;
 }
 
 /* High-Precision Tabular Numbers for Indicators & Matrices */

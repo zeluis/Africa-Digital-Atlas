@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
@@ -13,7 +14,7 @@ import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable'
 import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
-import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasLoaded } from '../data/wikipediaRegionalAtlas';
+import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
 import { 
   PieChart, 
   ResponsiveContainer, 
@@ -53,10 +54,22 @@ import {
   TableProperties,
   Zap
 } from 'lucide-react';
-import { RegionalAfcftaTradeSection } from '../components/RegionalAfcftaTradeSection';
-import { RegionalHistoricCorridorsSection } from '../components/RegionalHistoricCorridorsSection';
-import { RegionalEcologySection } from '../components/RegionalEcologySection';
-import { RegionalPowerPoolsSection } from '../components/RegionalPowerPoolsSection';
+const RegionalAfcftaTradeSection = lazyWithRetry(
+  () => import('../components/RegionalAfcftaTradeSection').then(m => ({ default: m.RegionalAfcftaTradeSection || (m as any).default })),
+  'RegionalAfcftaTradeSection'
+);
+const RegionalHistoricCorridorsSection = lazyWithRetry(
+  () => import('../components/RegionalHistoricCorridorsSection').then(m => ({ default: m.RegionalHistoricCorridorsSection || (m as any).default })),
+  'RegionalHistoricCorridorsSection'
+);
+const RegionalEcologySection = lazyWithRetry(
+  () => import('../components/RegionalEcologySection').then(m => ({ default: m.RegionalEcologySection || (m as any).default })),
+  'RegionalEcologySection'
+);
+const RegionalPowerPoolsSection = lazyWithRetry(
+  () => import('../components/RegionalPowerPoolsSection').then(m => ({ default: m.RegionalPowerPoolsSection || (m as any).default })),
+  'RegionalPowerPoolsSection'
+);
 import { getRegionCalmColor } from '../data/unGeoschemeColors';
 
 interface RegionalViewProps {
@@ -120,7 +133,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   onSelectRegion
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const wikiAtlasLoaded = useWikipediaRegionalAtlasLoaded();
+  const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();
   const [viewMode, setViewMode] = useState<RegionalTabMode>('region-dossier');
   const [selectedRegion, setSelectedRegion] = useState<AfricanRegion>(initialRegion);
   const [activeSection, setActiveSection] = useState<RegionSectionId>('overview');
@@ -296,9 +309,69 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   };
 
   if (!wikiAtlasLoaded || !wikiDossier) {
+    const pulse = prefersReducedMotion ? '' : 'animate-pulse';
     return (
-      <section aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory" className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-12 text-center text-sm font-mono text-zinc-500">
-        Loading UN M49 regional encyclopedia dossiers…
+      <section
+        aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory"
+        aria-busy={!wikiAtlasError}
+        className="space-y-6 min-h-[760px]"
+      >
+        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 shadow-sm">
+          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+            <div className="space-y-2">
+              <div className={`h-3.5 w-52 rounded bg-zinc-200 dark:bg-zinc-800 ${pulse}`} />
+              <div className={`h-4 w-72 rounded bg-zinc-200/70 dark:bg-zinc-800/70 ${pulse}`} />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div key={i} className={`h-9 w-28 rounded-xl bg-zinc-200/80 dark:bg-zinc-800/80 ${pulse}`} />
+              ))}
+            </div>
+          </div>
+        </div>
+
+        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 sm:p-8 shadow-sm space-y-6">
+          {wikiAtlasError ? (
+            <div className="py-16 text-center space-y-3">
+              <p className="text-sm font-mono text-zinc-600 dark:text-zinc-300">
+                Unable to load UN M49 regional encyclopedia dossiers ({wikiAtlasError.message}).
+              </p>
+              <button
+                type="button"
+                onClick={() => void retryWikiAtlas()}
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer"
+              >
+                Retry Loading Regional Dossiers
+              </button>
+            </div>
+          ) : (
+            <>
+              <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="space-y-3 max-w-2xl w-full">
+                  <div className={`h-3.5 w-44 rounded bg-zinc-200 dark:bg-zinc-800 ${pulse}`} />
+                  <div className={`h-9 w-72 rounded-xl bg-zinc-200 dark:bg-zinc-800 ${pulse}`} />
+                  <div className={`h-4 w-full rounded bg-zinc-200/70 dark:bg-zinc-800/60 ${pulse}`} />
+                  <div className={`h-4 w-5/6 rounded bg-zinc-200/70 dark:bg-zinc-800/60 ${pulse}`} />
+                </div>
+                <div className={`w-full lg:w-64 h-44 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 ${pulse}`} />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                {[1, 2, 3, 4].map((i) => (
+                  <div key={i} className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 h-24 flex flex-col justify-between">
+                    <div className={`h-3 w-24 rounded bg-zinc-200 dark:bg-zinc-800 ${pulse}`} />
+                    <div className={`h-6 w-28 rounded bg-zinc-200 dark:bg-zinc-800 ${pulse}`} />
+                  </div>
+                ))}
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <div className={`lg:col-span-8 h-72 rounded-2xl bg-zinc-100/90 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800 ${pulse}`} />
+                <div className={`lg:col-span-4 h-72 rounded-2xl bg-zinc-100/90 dark:bg-zinc-900/70 border border-zinc-200/70 dark:border-zinc-800 ${pulse}`} />
+              </div>
+            </>
+          )}
+        </div>
       </section>
     );
   }
@@ -821,31 +894,55 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
           {/* Section: AfCFTA & Trade Corridors (Suggestion 1) */}
           {activeSection === 'afcfta' && (
-            <RegionalAfcftaTradeSection
-              region={selectedRegion}
-              onSelectCountry={onSelectCountry}
-            />
+            <Suspense
+              fallback={
+                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+              }
+            >
+              <RegionalAfcftaTradeSection
+                region={selectedRegion}
+                onSelectCountry={onSelectCountry}
+              />
+            </Suspense>
           )}
 
           {/* Section: Historical Trade Corridors (Suggestion 2) */}
           {activeSection === 'historic-routes' && (
-            <RegionalHistoricCorridorsSection
-              region={selectedRegion}
-            />
+            <Suspense
+              fallback={
+                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+              }
+            >
+              <RegionalHistoricCorridorsSection
+                region={selectedRegion}
+              />
+            </Suspense>
           )}
 
           {/* Section: Cross-Border Ecological Infrastructure & River Basins (Suggestion 3) */}
           {activeSection === 'ecology' && (
-            <RegionalEcologySection
-              region={selectedRegion}
-            />
+            <Suspense
+              fallback={
+                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+              }
+            >
+              <RegionalEcologySection
+                region={selectedRegion}
+              />
+            </Suspense>
           )}
 
           {/* Section: Regional Power Pools & Energy Grids (Suggestion 4) */}
           {activeSection === 'power-pools' && (
-            <RegionalPowerPoolsSection
-              region={selectedRegion}
-            />
+            <Suspense
+              fallback={
+                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+              }
+            >
+              <RegionalPowerPoolsSection
+                region={selectedRegion}
+              />
+            </Suspense>
           )}
 
           {/* Section: Demographics */}

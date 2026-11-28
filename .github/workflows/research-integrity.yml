@@ -32,11 +32,5 @@ jobs:
             npm install
           fi
 
-      - name: Run Research Rules & Warning Ratchet Check
-        run: npm run research:check
-
-      - name: Run Deep Dataset Checksum & Status Flag Integrity Check
-        run: npm run research:integrity
-
-      - name: Run TypeScript Typecheck
+      - name: Run Typecheck, View Exports, Research Rules & Dataset Checksums
         run: npm run lint

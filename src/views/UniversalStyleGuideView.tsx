@@ -253,9 +253,9 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   </div>
                 </div>
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-                  The Africa Data Atlas exists to dismantle pan-African data asymmetries. By harmonizing 16 multilateral reporting bodies into an open, offline-resilient Progressive Web Application, Afriata provides planning ministries, university lecture halls, and global scholars with an unassailable evidentiary baseline.
+                  The Africa Data Atlas exists to dismantle pan-African data asymmetries. By harmonizing 17 multilateral reporting bodies into an open, offline-resilient Progressive Web Application, Afriata provides planning ministries, university lecture halls, and global scholars with an unassailable evidentiary baseline.
                 </p>
-                <div className="p-3 rounded-2xl bg-[#FAF8F5] dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400">
+                <div className="p-3 rounded-2xl bg-[#FBFBF9] dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400">
                   <strong className="text-stone-900 dark:text-stone-200">Editorial Voice:</strong> Rigorous, measured, and dignified. We reject techno-solutionist buzzwords in favor of empirical historiography and econometric precision.
                 </div>
               </div>
@@ -312,11 +312,11 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 {Object.entries(UN_M49_REGIONAL_PALETTES).map(([region, palette]) => (
                   <div key={region} className="p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-2.5 bg-stone-50/50 dark:bg-stone-950/50">
                     <div className="w-full h-12 rounded-xl shadow-inner flex items-center justify-center" style={{ backgroundColor: palette.warmAccent }}>
-                      <span className="text-[11px] font-mono font-bold text-white drop-shadow-sm">{palette.warmAccent}</span>
+                      <span className="text-[11px] font-mono font-bold text-white drop-shadow-sm">Accent {palette.warmAccent}</span>
                     </div>
                     <div>
                       <h3 className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">{region}</h3>
-                      <p className="text-[10px] text-stone-500 font-mono truncate">M49 Code: {palette.m49Code}</p>
+                      <p className="text-[10px] text-stone-500 font-mono truncate">M49 {palette.m49Code} · UN Base {palette.unBaseColor}</p>
                     </div>
                   </div>
                 ))}
@@ -329,21 +329,21 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Typographic Polyphony</h2>
                 <div className="space-y-3 text-xs">
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Display & Headings</span>
+                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Display &amp; Headings</span>
                     <p className="text-base font-extrabold tracking-tight text-stone-900 dark:text-stone-100 font-serif">
-                      Plus Jakarta Sans & Syne
+                      Noto Serif Display &amp; Plus Jakarta Sans
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Body Text & Historical Narratives</span>
+                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Body Text &amp; Historical Narratives</span>
                     <p className="text-xs font-normal text-stone-700 dark:text-stone-300 leading-relaxed">
-                      Inter / Plus Jakarta Sans — Optimized for sustained reading on low-contrast screens.
+                      Plus Jakarta Sans &amp; Noto Serif — Optimized for UI clarity and sustained scholarly reading.
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Econometric Series & Coordinates</span>
+                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Econometric Series &amp; Coordinates</span>
                     <p className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                      JetBrains Mono / Fira Code • 5796 x 5867 px • $6,842 GDP
+                      JetBrains Mono • 5796 x 5867 px • $6,842 GDP
                     </p>
                   </div>
                 </div>
@@ -354,24 +354,24 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <div className="space-y-2.5 text-xs text-stone-600 dark:text-stone-300">
                   <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
-                      <strong className="block text-stone-900 dark:text-stone-100">Compact Density</strong>
-                      <span className="text-[11px] text-stone-500">6px padding, 11px text for multi-monitor audits.</span>
+                      <strong className="block text-stone-900 dark:text-stone-100">Analytical (Compact Density)</strong>
+                      <span className="text-[11px] text-stone-500">Compact table grids and higher reading-lane density for workstation audits.</span>
                     </div>
                     <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">Workstation</span>
                   </div>
                   <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Standard Density (Default)</strong>
-                      <span className="text-[11px] text-stone-500">16px padding, balanced optical reading flow.</span>
+                      <span className="text-[11px] text-stone-500">Balanced spacing, table padding, and optical reading flow.</span>
                     </div>
                     <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Default</span>
                   </div>
                   <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
-                      <strong className="block text-stone-900 dark:text-stone-100">Spacious Density</strong>
-                      <span className="text-[11px] text-stone-500">24px padding, 48px min touch-targets for kiosks.</span>
+                      <strong className="block text-stone-900 dark:text-stone-100">Editorial (Spacious Density)</strong>
+                      <span className="text-[11px] text-stone-500">Relaxed line-height and wider row breathing room for long-form reading.</span>
                     </div>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">Touch / Tablet</span>
+                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">Scholarly</span>
                   </div>
                 </div>
               </div>
@@ -504,8 +504,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
             <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">16 Harmonized Multilateral Data Connectors</h2>
-                  <p className="text-xs text-stone-500">Live API ingestion, fallback caches, and deterministic SHA-256 integrity audits</p>
+                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">17 Harmonized Multilateral Data Connectors (Representative Sample)</h2>
+                  <p className="text-xs text-stone-500">Live API ingestion, fallback caches, and deterministic SHA-256 checksum verification</p>
                 </div>
                 <button
                   onClick={() => onNavigateTab('provenance')}

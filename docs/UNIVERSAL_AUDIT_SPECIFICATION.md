@@ -2,7 +2,7 @@
 **A Rigorous Standard for Semantic HTML, Responsive CSS, Web Vitals, Typography & WCAG 2.2 Accessibility**
 
 *Author & Scientific Curator: **ZéLuis F. Correia***  
-*Standard Version: 2026.2 • Updated 2026-11-18*
+*Standard Version: 2026.1 • Updated 2026-11-18*
 
 ---
 
@@ -183,7 +183,7 @@ useEffect(() => {
 ## 🌈 PILLAR V: COLOR FIDELITY & CONTRAST RATIOS (WCAG AAA)
 
 ### 5.1 Strict WCAG Contrast Thresholds
-- **Primary Ink (Light)**: `--text-primary: #191816` on `--surface-canvas: #FAF8F5` achieves **16.2:1** (WCAG AAA).
+- **Primary Ink (Light)**: `--text-primary: #191816` / `#111827` on `--bg-primary: #FBFBF9` (`#F6F4EE` warm parchment root) exceeds **16:1** (WCAG AAA).
 - **Secondary Ink (Light)**: `--text-secondary: #4E5E51` on `--surface-card: #FFFFFF` achieves **6.8:1** (WCAG AA).
 - **Primary Ink (Dark)**: `--text-primary: #F8FAFC` on `--surface-canvas: #0F1218` achieves **17.4:1** (WCAG AAA).
 - **Card Backgrounds (Dark)**: Distinct $+5.5\%$ lightness elevation step (`#181D26`) over viewport canvas (`#0F1218`).

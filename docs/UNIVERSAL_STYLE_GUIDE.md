@@ -2,7 +2,7 @@
 **The Sovereign Design System, Cartographic Geodesy, and Technical Architecture of the Africa Data Atlas**
 
 *Under the scientific direction and cartographic curation of **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-11-18*
+*Observatory Edition: 2026.1 • Updated 2026-11-18*
 
 ---
 
@@ -35,10 +35,10 @@ The visual architecture of Afriata departs from generic tech-startup conventions
 ### 2.2 Color Constellation & Curated Palettes
 
 #### Canvas Foundations:
-- **Museum Light Canvas (Primary Default)**: `#FAF8F5` (Soft warm parchment with 0% eye-fatigue)
-- **Obsidian Dark Canvas**: `#121310` (Warm obsidian charcoal; strictly avoids harsh `#000000`)
-- **Card & Surface Background (Light)**: `#FFFFFF` with hairline border `rgba(230, 225, 218, 0.85)`
-- **Card & Surface Background (Dark)**: `#1A1916` with hairline border `rgba(255, 255, 255, 0.08)`
+- **Museum Light Canvas (Primary Default)**: `#FBFBF9` (`html.light` active `--bg-primary`) over `#F6F4EE` warm parchment (`:root`)
+- **Obsidian Dark Canvas**: `#0F1218` (`html.dark` `--bg-primary`, strictly avoids harsh `#000000`)
+- **Card & Surface Background (Light)**: `#FFFFFF` with strong border `--border-strong: #C8C2B3`
+- **Card & Surface Background (Dark)**: `#181D26` with $+5.5\%$ lightness elevation and `--border-strong: #3D475C`
 
 #### Curated African Tonal Accents:
 - **Terracotta & Sahel Ochre**: `#D97706` / `#E67E48` (Primary brand accent, energetic lineages)
@@ -47,28 +47,28 @@ The visual architecture of Afriata departs from generic tech-startup conventions
 - **Kigali Amethyst**: `#7C3AED` / `#9333EA` (Governance, rule of law, institutional integrity)
 - **Bight Coral**: `#E11D48` / `#F43F5E` (Historical extraction, demographic stress, vulnerability)
 
-#### United Nations M49 Geoscheme Cartographic Scale:
-To eliminate geopolitical distortion, the 5 African macro-regions are strictly color-anchored:
-- **Northern Africa**: Imperial Sand `#C99436`
-- **Western Africa**: Guinea Rainforest Emerald `#1B8A5A`
-- **Central Africa**: Congo Basin Viridian `#157347`
-- **Eastern Africa**: Rift Valley Ochre `#C25E2E`
-- **Southern Africa**: Kalahari Terracotta `#9B3E2B`
+#### United Nations M49 Geoscheme Cartographic Scale (`src/data/unGeoschemeColors.ts`):
+The 5 African macro-regions anchor both schematic region layers (`unBaseColor`) and accessible UI hover surfaces (`warmAccent`):
+- **Northern Africa (`M49 015`)**: Royal Blue `#1802FF` (UI Warm Accent `#4B5EFC`)
+- **Western Africa (`M49 011`)**: Emerald Green `#00FF00` (UI Warm Accent `#22C55E`)
+- **Central Africa (`M49 017`)**: Magenta `#FF00FE` (UI Warm Accent `#FF55FE`)
+- **Eastern Africa (`M49 014`)**: Rift Ochre `#FFA500` (UI Warm Accent `#FFA500`)
+- **Southern Africa (`M49 018`)**: Crimson `#FF0A0A` (UI Warm Accent `#FF4D4D`)
 
-### 2.3 Typographic Hierarchy
-The platform employs a multi-script typographic pairing designed for legibility across Roman, Ge'ez, and Arabic alphabets:
-- **Display Typography (Dossiers & Titles)**: *Plus Jakarta Sans* / *Syne* (`font-extrabold tracking-tight`)
-- **Body Text & Analytical Prose**: *Inter* / *Plus Jakarta Sans* (`font-normal leading-relaxed text-zinc-700 dark:text-zinc-300`)
-- **Technical Metrics & Econometric Tables**: *JetBrains Mono* / *Fira Code* (`font-mono tabular-nums tracking-wider`)
+### 2.3 Typographic Hierarchy (`src/fonts.css` & `src/index.css`)
+The platform employs a self-hosted multi-script variable font pairing designed for legibility across Latin, Latin-Extended (Yoruba/Igbo underdots), Ge'ez, and Arabic alphabets:
+- **Display Typography (Dossiers & Titles)**: *Noto Serif Display Variable* & *Plus Jakarta Sans Variable* (`font-extrabold tracking-tight`)
+- **Body Text & Analytical Prose**: *Plus Jakarta Sans Variable* & *Noto Serif Variable* (`editorial-reading-lane`)
+- **Technical Metrics & Econometric Tables**: *JetBrains Mono* (`font-mono tabular-nums tracking-wider`)
 - **Non-Latin Script Extensions**:
   - Arabic (Maghreb, Egypt, Sudan): *Noto Sans Arabic*
   - Ge'ez (Amharic, Tigrinya): *Noto Sans Ethiopic*
 
 ### 2.4 Ergonomic Density Switching (3 Viewport Modes)
-A persistent UI toggle allows users to adapt spatial density to their hardware context:
-- **Compact**: 6px gutters, 11px micro-typography for multi-monitor financial and econometric audits.
-- **Standard (Default)**: 16px gutters, balanced optical padding for desktop and laptop reading.
-- **Spacious**: 24px gutters, enlarged touch targets (minimum 48px) for tablets, presentations, and touchscreen kiosks.
+A persistent UI toggle (`html.density-analytical`, default, `html.density-editorial`) adapts spatial density to hardware context:
+- **Analytical (`density-analytical`)**: Compact table row padding (`padding-block: 0.4rem`), `0.78rem` tabular cells, and `1.62` line-height in `.editorial-reading-lane` (`max-width: 72ch`) for multi-monitor econometric audits.
+- **Standard (Default)**: Balanced optical padding (`16px` gutters) for desktop and laptop reading.
+- **Editorial (`density-editorial`)**: Generous table padding (`padding-block: 0.85rem`), `1.92` line-height in `.editorial-reading-lane` (`max-width: 62ch`), and enlarged touch targets for longform reading, tablets, and presentations.
 
 ---
 
@@ -123,23 +123,24 @@ All multilateral emblems are embedded as mathematical inline vector components. 
 ## 📊 SECTION V: MULTILATERAL DATA ARCHITECTURE & API REPOSITORY
 
 ### 5.1 The 17 Multilateral & Specialized Connectors
-The platform harmonizes curated snapshot datasets with on-demand API handshake checks across 17 international institutions and knowledge platforms:
-1. **World Bank WDI**: Macroeconomic accounts, GDP, GNI, external debt stocks.
-2. **IMF WEO**: Fiscal balances, inflation forecasts, balance of payments.
-3. **UN Comtrade**: Bilateral trade matrices, mineral extractions, agricultural flows.
-4. **WHO Global Health Observatory**: Maternal health, disease burdens, life expectancies.
-5. **UNESCO UIS**: Literacy rates, primary-to-tertiary school progression, STEM parity.
-6. **Freedom House FIW**: Civil liberties scores (0–60), political rights ratings (0–40).
-7. **World Bank WGI**: Governance indicators (Rule of Law, Control of Corruption, Government Effectiveness).
-8. **Africa Integrity Indicators (AII)**: Judicial autonomy, anti-corruption agency transparency.
-9. **World Bank Gender Data Portal**: Female labor participation, gender wage gaps.
-10. **World Bank Corporate Scorecard**: IDA delivery outcomes, public expenditure efficiency.
-11. **World Bank Climate CCKP**: CMIP6 rainfall anomalies, agricultural drought indices.
-12. **AfDB Africa Information Highway**: Continental infrastructure development indices.
-13. **UNCTAD Trade Data Portal**: Port container throughput, value-added trade shares.
-14. **Mo Ibrahim Foundation (IIAG)**: Continental security, human development, and rights index.
-15. **AfCFTA Secretariat Data**: Intra-African tariff schedules and rule-of-origin implementation.
-16. **SlaveVoyages Research Consortium**: 36,000+ documented historical Middle Passage voyage records.
+The platform harmonizes curated snapshot datasets with on-demand API handshake checks across 17 international institutions and knowledge platforms (`src/data/externalApisIngestion.json`):
+1. **Freedom House (`FH_FIW`)**: Political rights (0–40) and civil liberties (0–60).
+2. **World Bank WGI (`WGI`)**: Six aggregate governance dimensions (Rule of Law, Control of Corruption, Government Effectiveness, Voice, Stability, Regulatory Quality).
+3. **Africa Integrity Indicators (`AII`)**: Judicial autonomy, public procurement transparency, anti-corruption enforcement.
+4. **World Bank Gender Statistics (`Gender Stats`)**: Women, Business & the Law (WBL), female labor participation, parliamentary seats.
+5. **World Bank Group Corporate Scorecard (`WBG Scorecard`)**: Climate-resilient services, private capital mobilized, jobs supported.
+6. **Gender & Social Accountability Platform (`GSAP`)**: Citizen engagement, community health oversight, grievance redress.
+7. **Social Protection & Labor Database (`SPID`)**: Social safety net coverage, active labor market programs, cash transfers.
+8. **WHO Global Health Observatory (`GHO`)**: Universal Health Coverage (UHC), physician/nursing density, NCD and malaria rates.
+9. **UNESCO Institute for Statistics (`UNESCO`)**: Learning poverty, primary out-of-school rates, STEM graduation, pupil-teacher ratios.
+10. **Poverty & Inequality Platform (`PIP`)**: International $2.15 / $3.65 / $6.85 PPP poverty headcounts, poverty gap, Palma ratio.
+11. **Atlas of Social Protection (`ASPIRE`)**: Social assistance adequacy, poorest-quintile targeting, social insurance coverage.
+12. **International Debt Statistics (`IDS`)**: PPG external debt stocks, debt service-to-exports, concessional creditor share.
+13. **UN Comtrade Database (`UN Comtrade`)**: Intra-African AfCFTA trade flows, agricultural balance, high-tech exports, diversification.
+14. **IMF World Economic Outlook (`IMF WEO`)**: Real GDP growth forecasts, general government gross debt, current account balance, CPI inflation.
+15. **Country Policy & Institutional Assessment (`WB CPIA`)**: Economic management, structural policies, social inclusion, public sector ratings (1–6).
+16. **World Bank Climate CCKP (`WB Climate`)**: CMIP6 temperature anomalies, precipitation variability, ND-GAIN vulnerability, renewables.
+17. **Africa Knowledge Platform (`EC JRC AKP`)**: European Commission JRC & AU 241-dataset spatial and statistical registry.
 
 ### 5.2 Deterministic Cryptographic Immutability
 - **SHA-256 Verification Engine**: Each foundational dataset has a published SHA-256 checksum computed at build time so you can confirm your copy matches the release via the Web Crypto API verifier in the Methodology & Provenance Dossier.

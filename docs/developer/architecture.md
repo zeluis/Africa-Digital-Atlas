@@ -7,7 +7,7 @@
 - **Tailwind CSS 4** for styling and fluid typographical clamp math
 - **motion/react (Framer Motion)** for physics-based tactile transitions and shared layout animations
 - Pure **SVG** for all cartographic rendering (no external map-tile dependency)
-- A lightweight, dependency-free custom **i18n engine** (`src/i18n/LanguageContext.tsx`) for multilingual support across 7 languages
+- A lightweight, dependency-free custom **i18n engine** (`src/i18n/LanguageContext.tsx`) for multilingual support across 15 UI languages (with RTL Arabic and Ge'ez script support)
 - **Service worker** based offline caching for complete PWA support
 
 ## Structure
@@ -26,4 +26,4 @@ Tactile interaction throughout the application is powered by the Universal Motio
 
 ## Data flow
 
-At build and runtime, the app pulls from 16 external institutional APIs (World Bank, IMF, WHO, UNESCO, SlaveVoyages Consortium, etc.), normalizes their responses into a common indicator schema, and caches them for offline use with per-value observation status flags (`observed`, `estimated`, `forecast`, `derived`). See the [Data Sources Catalog](../data/data-sources-catalog.md) for the full connector list.
+At build and runtime, the app pulls from 17 external institutional APIs (World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, etc., alongside SlaveVoyages historical records), normalizes their responses into a common indicator schema, and caches them for offline use with per-value observation status flags (`observed`, `estimated`, `forecast`, `derived`). See the [Data Sources Catalog](../data/data-sources-catalog.md) for the full connector list.

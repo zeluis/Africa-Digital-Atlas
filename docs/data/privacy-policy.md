@@ -27,29 +27,31 @@ They are not institutional affiliates, sponsors, or commercial partners of the p
 
 ---
 
-## Pillar 3: Data Provenance, 16-Connector API Registry & Licensing
+## Pillar 3: Data Provenance, 17-Connector API Registry & Licensing
 
-### 16 Institutional Data Connectors
-The Atlas aggregates indicators from 16 verified multilateral and academic repositories:
+### 17 Institutional Data Connectors
+The Atlas aggregates indicators from 17 documented multilateral and institutional API connectors (`src/data/externalApisIngestion.json`), alongside supplementary historical and heritage registries (SlaveVoyages Consortium, UNESCO World Heritage Centre, and the internal `africa-final.svg` boundary geometry):
 
-| Connector | Provider | Indicator Families |
-|---|---|---|
-| World Bank Open Data | The World Bank Group | GDP, GNI, poverty headcount, inflation, trade balance |
-| IMF World Economic Outlook | International Monetary Fund | Fiscal balance, public debt, GDP forecasts |
-| WHO Global Health Observatory | World Health Organization | Life expectancy, maternal mortality, immunization coverage |
-| UNESCO Institute for Statistics | UNESCO | Literacy rates, school enrollment, education expenditure |
-| UN Comtrade | United Nations Statistics Division | Bilateral trade flows, export/import composition |
-| Freedom House | Freedom House | Political rights & civil liberties indices |
-| UNDP Human Development Reports | UN Development Programme | Human Development Index (HDI), inequality-adjusted HDI |
-| UNHCR Refugee Data Finder | UN Refugee Agency | Refugee & IDP populations |
-| ILOSTAT | International Labour Organization | Labor force participation, youth unemployment |
-| FAO STAT | Food and Agriculture Organization | Agricultural output, food security indices |
-| ITU | International Telecommunication Union | Internet penetration, mobile subscriptions |
-| World Bank Governance Indicators | The World Bank Group | Rule of law, control of corruption, government effectiveness |
-| Global Peace Index | Institute for Economics & Peace | Peace & conflict scoring |
-| UNESCO World Heritage Centre | UNESCO | World Heritage Site inventories |
-| Slave Voyages Database | Slave Voyages research consortium | Historical transatlantic voyage records |
-| Natural Earth / Cartography Engine | Internal GeoJSON / TopoJSON | Coastlines, borders, and regional economic communities (RECs) |
+| # | Connector | Provider | Indicator Families |
+|---|---|---|---|
+| 1 | Freedom in the World (`FH_FIW`) | Freedom House | Political rights & civil liberties scores |
+| 2 | Worldwide Governance Indicators (`WGI`) | World Bank / Brookings | Rule of law, control of corruption, government effectiveness |
+| 3 | Africa Integrity Indicators (`AII`) | Global Integrity & Mo Ibrahim Foundation | Judicial independence, public budget transparency, anti-corruption |
+| 4 | World Bank Gender Statistics (`Gender Stats`) | The World Bank Group | Female labor participation, WBL legal index, parliamentary seats |
+| 5 | World Bank Group Corporate Scorecard (`WBG Scorecard`) | The World Bank Group | Climate-resilient services, private capital mobilized, jobs supported |
+| 6 | Gender & Social Accountability Platform (`GSAP`) | World Bank & Multilateral Partners | Citizen engagement, community health oversight, grievance redress |
+| 7 | Social Protection & Labor Database (`SPID`) | World Bank & ILO | Social safety net coverage, labor market programs, cash transfers |
+| 8 | Global Health Observatory (`GHO`) | World Health Organization | UHC coverage index, physician/nursing density, NCD & malaria rates |
+| 9 | UNESCO Institute for Statistics (`UNESCO`) | UNESCO | Learning poverty, out-of-school rates, STEM graduates, teacher ratios |
+| 10 | Poverty and Inequality Platform (`PIP`) | The World Bank Group | $2.15 / $3.65 / $6.85 PPP poverty headcounts, poverty gap, Palma ratio |
+| 11 | Atlas of Social Protection (`ASPIRE`) | The World Bank Group | Social assistance adequacy, Q1 targeting, social insurance coverage |
+| 12 | International Debt Statistics (`IDS`) | The World Bank Group | External PPG debt stock, debt service-to-exports, concessional share |
+| 13 | UN Comtrade Database (`UN Comtrade`) | UN Statistics Division | Intra-African AfCFTA trade, agricultural balance, high-tech exports |
+| 14 | IMF World Economic Outlook (`IMF WEO`) | International Monetary Fund | Real GDP growth forecasts, gross government debt, CPI inflation |
+| 15 | Country Policy & Institutional Assessment (`WB CPIA`) | World Bank Group (IDA) | Economic management, structural, social inclusion, public sector ratings |
+| 16 | World Bank Climate Change Knowledge Portal (`WB Climate`) | World Bank Group / ND-GAIN | CMIP6 temperature anomaly, precipitation variability, ND-GAIN index |
+| 17 | Africa Knowledge Platform (`EC JRC AKP`) | European Commission JRC & African Union | 241-dataset registry across demographics, energy, environment, agriculture, trade |
+
 
 ### Dual Licensing Model
 - **Creative Assets & Visualizations (`LICENSE-ASSETS`)**: Licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). **ZéLuis F. Correia** is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.

@@ -234,3 +234,5 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
     </div>
   );
 };
+
+export default RegionalPowerPoolsSection;

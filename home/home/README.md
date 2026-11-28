@@ -27,7 +27,7 @@ layout:
 
 ![Afriata: Africa Data Atlas](.gitbook/assets/hero-preview.jpg)
 
-**Afriata (Africa Data Atlas)** is an open-source, interactive data platform covering all 54 African sovereign nations and territories. It combines a pure-SVG vector cartography engine, 90+ harmonized socioeconomic indicators from 16 multilateral data sources, a 3D historical voyages globe, and comparative analytics tooling into a single offline-capable web app.
+**Afriata (Africa Data Atlas)** is an open-source, interactive data platform covering all 54 African sovereign nations and territories. It combines a pure-SVG vector cartography engine, 90+ harmonized socioeconomic indicators from 17 multilateral data sources, a 3D historical voyages globe, and comparative analytics tooling into a single offline-capable web app.
 
 **Live app:** [zeluis.github.io/Africa-Digital-Atlas](https://zeluis.github.io/Africa-Digital-Atlas/) **Source code:** [github.com/zeluis/Africa-Digital-Atlas](https://github.com/zeluis/Africa-Digital-Atlas)
 
@@ -35,8 +35,9 @@ layout:
 
 * **54** sovereign nations and island states across Northern, Western, Central, Eastern, and Southern Africa
 * **8** thematic pillars and **90+** harmonized indicators (2015–2024 curated snapshot with per-value status flags)
-* **16** multilateral API connectors (World Bank, IMF, WHO, UNESCO, UN Comtrade, Freedom House, and more)
+* **17** multilateral API connectors (World Bank, IMF, WHO, UNESCO, UN Comtrade, Freedom House, EC JRC AKP, and more)
 * **36,108** documented historical voyages (1514–1866; demographic estimates 1501–1866) and **18** curated voyage dossiers in the Transatlantic Slave Voyages 3D globe
+* **15** UI languages (including Arabic RTL and Amharic Ge'ez script) + a **46-clip** offline African mother-tongue audio pack
 * **100%** offline-capable as a Progressive Web App, built with React 19, TypeScript, and Vite
 
 ## Where to go next

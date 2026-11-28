@@ -201,3 +201,5 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
     </div>
   );
 };
+
+export default RegionalHistoricCorridorsSection;

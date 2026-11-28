@@ -7,9 +7,9 @@
  * Hydrated lazily from a Workbox-precached JSON bundle to keep runtime JS bundles lean.
  */
 
-import { createLazyAssetStore } from '../../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../../utils/lazyDataLoader';
 
-const nePathsUrl = new URL('./atlanticNaturalEarthPaths.json', import.meta.url).href;
+const nePathsUrl = resolveLazyAssetUrl(() => new URL('./atlanticNaturalEarthPaths.json', import.meta.url).href);
 
 export let NATURAL_EARTH_SOUTH_AMERICA_PATH = '';
 export let NATURAL_EARTH_NORTH_AMERICA_PATH = '';
@@ -56,6 +56,8 @@ const atlanticPathsStore = createLazyAssetStore<Record<string, string>>(
 );
 
 export const ensureAtlanticPathsLoaded = atlanticPathsStore.ensureLoaded;
+export const retryAtlanticPathsLoaded = atlanticPathsStore.retry;
 export const isAtlanticPathsLoaded = atlanticPathsStore.isLoaded;
 export const subscribeAtlanticPaths = atlanticPathsStore.subscribe;
 export const useAtlanticPathsLoaded = atlanticPathsStore.useLoaded;
+export const useAtlanticPathsStatus = atlanticPathsStore.useStatus;

@@ -332,3 +332,5 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 </div>
 );
 };
+
+export default RegionalAfcftaTradeSection;

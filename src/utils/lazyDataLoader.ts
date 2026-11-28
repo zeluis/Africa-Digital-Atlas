@@ -1,11 +1,35 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { fetchWithTimeout } from './apiClient';
+
+export interface LazyAssetStatus<T> {
+  loaded: boolean;
+  error: Error | null;
+  retry: () => Promise<T>;
+}
 
 export interface LazyAssetStore<T> {
   isLoaded: () => boolean;
+  getError: () => Error | null;
   ensureLoaded: () => Promise<T>;
+  retry: () => Promise<T>;
   subscribe: (listener: () => void) => () => void;
   useLoaded: () => boolean;
+  useStatus: () => LazyAssetStatus<T>;
+}
+
+/**
+ * Guards `new URL('./foo.json', import.meta.url).href` calls so modules can be
+ * safely imported in CommonJS or Node tooling where `import.meta.url` is absent.
+ */
+export function resolveLazyAssetUrl(factory: () => string): string {
+  if (typeof import.meta === 'undefined' || !import.meta.url) {
+    return '';
+  }
+  try {
+    return factory();
+  } catch {
+    return '';
+  }
 }
 
 /**
@@ -18,10 +42,16 @@ export function createLazyAssetStore<T>(
   getCurrent: () => T
 ): LazyAssetStore<T> {
   let loaded = false;
+  let lastError: Error | null = null;
   let loadPromise: Promise<T> | null = null;
   const listeners = new Set<() => void>();
 
   const isLoaded = () => loaded;
+  const getError = () => lastError;
+
+  const notify = () => {
+    listeners.forEach((fn) => fn());
+  };
 
   const subscribe = (listener: () => void): (() => void) => {
     listeners.add(listener);
@@ -37,21 +67,49 @@ export function createLazyAssetStore<T>(
       return Promise.resolve(getCurrent());
     }
 
+    lastError = null;
+
     loadPromise = Promise.all(
-      urls.map((u) => fetchWithTimeout(u, { timeoutMs: 15000 }).then((r) => (r.ok ? r.json() : null)))
+      urls.map(async (u) => {
+        if (!u) {
+          throw new Error('Lazy asset URL is unavailable in this environment');
+        }
+        const response = await fetchWithTimeout(u, { timeoutMs: 15000 });
+        if (!response.ok) {
+          throw new Error(
+            `Failed to load lazy asset (${response.status}${response.statusText ? ` ${response.statusText}` : ''})`
+          );
+        }
+        const payload = await response.json();
+        if (payload === null || payload === undefined) {
+          throw new Error('Lazy asset payload was unexpectedly null');
+        }
+        return payload;
+      })
     )
       .then((payloads) => {
         const result = hydrate(payloads);
         loaded = true;
-        listeners.forEach((fn) => fn());
+        lastError = null;
+        notify();
         return result;
       })
-      .catch(() => {
+      .catch((err) => {
         loadPromise = null;
+        lastError = err instanceof Error ? err : new Error(String(err));
+        notify();
         return getCurrent();
       });
 
     return loadPromise;
+  };
+
+  const retry = (): Promise<T> => {
+    if (loaded) return Promise.resolve(getCurrent());
+    lastError = null;
+    loadPromise = null;
+    notify();
+    return ensureLoaded();
   };
 
   const useLoaded = (): boolean => {
@@ -62,7 +120,7 @@ export function createLazyAssetStore<T>(
         if (!ready) setReady(true);
         return;
       }
-      const unsub = subscribe(() => setReady(true));
+      const unsub = subscribe(() => setReady(loaded));
       void ensureLoaded();
       return unsub;
     }, [ready]);
@@ -70,5 +128,31 @@ export function createLazyAssetStore<T>(
     return ready;
   };
 
-  return { isLoaded, ensureLoaded, subscribe, useLoaded };
+  const useStatus = (): LazyAssetStatus<T> => {
+    const [snapshot, setSnapshot] = useState<{ loaded: boolean; error: Error | null }>(() => ({
+      loaded,
+      error: lastError,
+    }));
+
+    useEffect(() => {
+      setSnapshot({ loaded, error: lastError });
+      const unsub = subscribe(() => {
+        setSnapshot({ loaded, error: lastError });
+      });
+      if (!loaded && !lastError) {
+        void ensureLoaded();
+      }
+      return unsub;
+    }, []);
+
+    const handleRetry = useCallback(() => retry(), []);
+
+    return {
+      loaded: snapshot.loaded,
+      error: snapshot.error,
+      retry: handleRetry,
+    };
+  };
+
+  return { isLoaded, getError, ensureLoaded, retry, subscribe, useLoaded, useStatus };
 }

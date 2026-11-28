@@ -33,7 +33,7 @@ import { OnboardingContinentVisualizer } from './OnboardingContinentVisualizer';
 import { PersonaSelector, PersonaTrack } from './onboarding/PersonaSelector';
 import { InteractiveFeatureSpotlight } from './onboarding/InteractiveFeatureSpotlight';
 import { speakAfriataGreeting, stopAfriataSpeech, playWarmAfricanChime } from '../utils/afriataVoiceEngine';
-import { ONBOARDING_TRANSLATIONS } from '../data/onboardingTranslations';
+import { ONBOARDING_TRANSLATIONS, ensureOnboardingTranslationsLoaded, subscribeOnboardingTranslations } from '../data/onboardingTranslations';
 import { resolveAssetPath } from '../utils/assetPath';
 import { writeStorageString } from '../utils/storageCache';
 
@@ -282,6 +282,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
   const [selectedPersonaId, setSelectedPersonaId] = useState<string | undefined>(undefined);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState<boolean>(false);
+
+  const [, setTranslationsVersion] = useState<number>(0);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const unsub = subscribeOnboardingTranslations(() => setTranslationsVersion(v => v + 1));
+    void ensureOnboardingTranslationsLoaded();
+    return unsub;
+  }, [isOpen]);
 
   const baseActiveScreen = ONBOARDING_SCREENS[currentStepIndex];
   

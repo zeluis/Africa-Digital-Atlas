@@ -161,3 +161,4 @@ export const ensureAfricanDevelopmentMasterLoaded = masterDataStore.ensureLoaded
 export const isAfricanDevelopmentMasterLoaded = masterDataStore.isLoaded;
 export const subscribeAfricanDevelopmentMaster = masterDataStore.subscribe;
 export const useAfricanDevelopmentMasterLoaded = masterDataStore.useLoaded;
+export const useAfricanDevelopmentMasterStatus = masterDataStore.useStatus;

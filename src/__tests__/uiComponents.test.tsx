@@ -18,7 +18,61 @@ import { JapandiTooltip } from '../components/JapandiTooltip';
 import { OfflineIndicator } from '../components/OfflineIndicator';
 import { SearchModal } from '../components/SearchModal';
 import { SavedEntitiesProvider } from '../contexts/SavedEntitiesContext';
+import { readFileSync } from 'node:fs';
+import { resolve as pathResolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import type { ResearchReport } from '../data/reportsData';
+
+function resolveTestJsonPath(rawUrl: string): string | null {
+  const cleanUrl = rawUrl.split('?')[0].split('#')[0];
+  if (!cleanUrl.endsWith('.json')) return null;
+  if (cleanUrl.startsWith('file://')) {
+    return fileURLToPath(cleanUrl);
+  }
+  if (cleanUrl.startsWith('/@fs/')) {
+    return cleanUrl.slice(4);
+  }
+  if (cleanUrl.startsWith('/src/')) {
+    return pathResolve(process.cwd(), cleanUrl.slice(1));
+  }
+  if (/^https?:\/\/[^/]+\/@fs\//.test(cleanUrl)) {
+    return new URL(cleanUrl).pathname.slice(4);
+  }
+  if (/^https?:\/\/[^/]+\/src\//.test(cleanUrl)) {
+    return pathResolve(process.cwd(), new URL(cleanUrl).pathname.slice(1));
+  }
+  return null;
+}
+
+function mockLocalJsonFetch() {
+  return vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+    const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+    if (url.startsWith('data:application/json')) {
+      const commaIdx = url.indexOf(',');
+      const meta = url.slice(0, commaIdx);
+      const body = url.slice(commaIdx + 1);
+      const jsonText = meta.includes(';base64')
+        ? Buffer.from(body, 'base64').toString('utf8')
+        : decodeURIComponent(body);
+      return new Response(jsonText, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const diskPath = resolveTestJsonPath(url);
+    if (diskPath) {
+      const jsonText = readFileSync(diskPath, 'utf8');
+      return new Response(jsonText, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(JSON.stringify({ error: `Unexpected fetch in jsdom test: ${url}` }), {
+      status: 404,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  });
+}
 
 afterEach(() => {
   cleanup();
@@ -154,6 +208,7 @@ describe('Interactive UI Components & Accessibility', () => {
   });
 
   it('finds accented countries via ASCII queries in SearchModal and respects IME composition & button Enter', async () => {
+    mockLocalJsonFetch();
     const onClose = vi.fn();
     const onSelectCountry = vi.fn();
     const onSelectIndicator = vi.fn();
@@ -297,6 +352,7 @@ describe('Interactive UI Components & Accessibility', () => {
   });
 
   it('indexes Pre-Colonial Kingdoms, Mother Tongues, Working Papers, and Utility Commands in SearchModal', async () => {
+    mockLocalJsonFetch();
     const onClose = vi.fn();
     const onSelectCountry = vi.fn();
     const onSelectIndicator = vi.fn();
@@ -459,5 +515,238 @@ describe('Interactive UI Components & Accessibility', () => {
     }
   });
 });
+
+describe('LazyAssetStore & Hydration Edge Cases', () => {
+  it('deduplicates concurrent ensureLoaded() calls and caches hydrated payloads', async () => {
+    const { createLazyAssetStore, resolveLazyAssetUrl } = await import('../utils/lazyDataLoader');
+    expect(resolveLazyAssetUrl(() => 'https://example.test/data.json')).toBe('https://example.test/data.json');
+    expect(
+      resolveLazyAssetUrl(() => {
+        throw new Error('CJS environment error');
+      })
+    ).toBe('');
+
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      await new Promise((r) => setTimeout(r, 15));
+      return new Response(JSON.stringify({ items: ['a', 'b'] }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const target: string[] = [];
+    const store = createLazyAssetStore<string[]>(
+      ['https://example.test/items.json'],
+      ([payload]) => {
+        target.splice(0, target.length, ...(payload?.items ?? []));
+        return target;
+      },
+      () => target
+    );
+
+    const [res1, res2, res3] = await Promise.all([
+      store.ensureLoaded(),
+      store.ensureLoaded(),
+      store.ensureLoaded(),
+    ]);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect(store.isLoaded()).toBe(true);
+    expect(store.getError()).toBeNull();
+    expect(res1).toBe(target);
+    expect(res2).toEqual(['a', 'b']);
+    expect(res3).toEqual(['a', 'b']);
+
+    // Already loaded -> should not re-fetch
+    await store.ensureLoaded();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it('rejects non-OK HTTP responses and null payloads without latching loaded=true, then recovers on retry', async () => {
+    const { createLazyAssetStore } = await import('../utils/lazyDataLoader');
+
+    let phase: 'http-503' | 'null-json' | 'ok' = 'http-503';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      if (phase === 'http-503') {
+        return new Response('Service Unavailable', { status: 503, statusText: 'Service Unavailable' });
+      }
+      if (phase === 'null-json') {
+        return new Response('null', {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify([{ id: 'kongo' }]), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const items: Array<{ id: string }> = [];
+    const store = createLazyAssetStore(
+      ['https://example.test/resilient.json'],
+      ([payload]) => {
+        items.splice(0, items.length, ...payload);
+        return items;
+      },
+      () => items
+    );
+
+    // 1. Non-OK HTTP 503
+    await store.ensureLoaded();
+    expect(store.isLoaded()).toBe(false);
+    expect(store.getError()?.message).toContain('503');
+    expect(items).toHaveLength(0);
+
+    // 2. Null JSON payload
+    phase = 'null-json';
+    await store.ensureLoaded();
+    expect(store.isLoaded()).toBe(false);
+    expect(store.getError()?.message).toContain('null');
+
+    // 3. Recovery via retry()
+    phase = 'ok';
+    const recovered = await store.retry();
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+    expect(store.isLoaded()).toBe(true);
+    expect(store.getError()).toBeNull();
+    expect(recovered).toEqual([{ id: 'kongo' }]);
+  });
+
+  it('updates useLoaded() and useStatus() subscribers across failure and retry recovery', async () => {
+    const { createLazyAssetStore } = await import('../utils/lazyDataLoader');
+
+    let shouldFail = true;
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      if (shouldFail) {
+        return new Response('Not Found', { status: 404, statusText: 'Not Found' });
+      }
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    let state = { ok: false };
+    const store = createLazyAssetStore(
+      ['https://example.test/status-hook.json'],
+      ([payload]) => {
+        state = payload;
+        return state;
+      },
+      () => state
+    );
+
+    const HookProbe = () => {
+      const loaded = store.useLoaded();
+      const status = store.useStatus();
+      return (
+        <div>
+          <span data-testid="hook-loaded">{String(loaded)}</span>
+          <span data-testid="status-loaded">{String(status.loaded)}</span>
+          <span data-testid="status-error">{status.error ? status.error.message : 'none'}</span>
+          <button type="button" onClick={() => void status.retry()}>
+            Retry Asset
+          </button>
+        </div>
+      );
+    };
+
+    render(<HookProbe />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('status-error').textContent).toContain('404');
+    });
+    expect(screen.getByTestId('hook-loaded').textContent).toBe('false');
+    expect(screen.getByTestId('status-loaded').textContent).toBe('false');
+
+    shouldFail = false;
+    fireEvent.click(screen.getByRole('button', { name: 'Retry Asset' }));
+
+    await waitFor(() => {
+      expect(screen.getByTestId('status-loaded').textContent).toBe('true');
+      expect(screen.getByTestId('hook-loaded').textContent).toBe('true');
+      expect(screen.getByTestId('status-error').textContent).toBe('none');
+    });
+  });
+
+  it('preserves exported container references when externalized JSON stores hydrate', async () => {
+    mockLocalJsonFetch();
+
+    const archival = await import('../data/archivalCartographyData');
+    const castas = await import('../data/castasArchive');
+    const landmarks = await import('../data/countryLandmarkImages');
+    const onboarding = await import('../data/onboardingTranslations');
+
+    const platesRef = archival.HISTORICAL_MAP_PLATES;
+    const entitiesRef = archival.PRE_COLONIAL_ENTITIES;
+    const castasRef = castas.CASTAS_ARCHIVE_ITEMS;
+    const landmarksRef = landmarks.COUNTRY_LANDMARK_IMAGES;
+    const onboardingRef = onboarding.ONBOARDING_TRANSLATIONS;
+
+    await Promise.all([
+      archival.ensureArchivalCartographyLoaded(),
+      castas.ensureCastasArchiveLoaded(),
+      landmarks.ensureCountryLandmarkImagesLoaded(),
+      onboarding.ensureOnboardingTranslationsLoaded(),
+    ]);
+
+    expect(archival.isArchivalCartographyLoaded()).toBe(true);
+    expect(archival.HISTORICAL_MAP_PLATES).toBe(platesRef);
+    expect(archival.HISTORICAL_MAP_PLATES.length).toBeGreaterThanOrEqual(15);
+    expect(archival.PRE_COLONIAL_ENTITIES).toBe(entitiesRef);
+    expect(archival.PRE_COLONIAL_ENTITIES.length).toBeGreaterThanOrEqual(10);
+
+    expect(castas.isCastasArchiveLoaded()).toBe(true);
+    expect(castas.CASTAS_ARCHIVE_ITEMS).toBe(castasRef);
+    expect(castas.CASTAS_ARCHIVE_ITEMS.length).toBeGreaterThanOrEqual(30);
+
+    expect(landmarks.isCountryLandmarkImagesLoaded()).toBe(true);
+    expect(landmarks.COUNTRY_LANDMARK_IMAGES).toBe(landmarksRef);
+    expect(landmarks.getCountryLandmarkImage('NGA').country).toBeTruthy();
+
+    expect(onboarding.isOnboardingTranslationsLoaded()).toBe(true);
+    expect(onboarding.ONBOARDING_TRANSLATIONS).toBe(onboardingRef);
+    expect(onboarding.ONBOARDING_TRANSLATIONS.en).toBeTruthy();
+  });
+
+  it('hydrates externalized slaveTradeIllustrationsBase, unescoHeritageRegistry, and atlanticNaturalEarthPaths stores and prefers WebP archive fallbacks', async () => {
+    mockLocalJsonFetch();
+
+    const illustrations = await import('../data/slaveTradeIllustrations');
+    const unesco = await import('../data/unescoHeritageRegistry');
+    const atlantic = await import('../components/slaveVoyages/atlanticNaturalEarthPaths');
+    const { getAssetCandidateUrls } = await import('../utils/assetPath');
+
+    const baseRef = illustrations.BASE_SLAVE_TRADE_ILLUSTRATIONS;
+    const allRef = illustrations.SLAVE_TRADE_ILLUSTRATIONS;
+    const unescoRef = unesco.INITIAL_UNESCO_HERITAGE_SITES;
+    const atlanticRef = atlantic.ATLANTIC_NATURAL_EARTH_PATHS;
+
+    await Promise.all([
+      illustrations.ensureSlaveTradeIllustrationsHydrated(),
+      unesco.ensureUnescoHeritageSitesLoaded(),
+      atlantic.ensureAtlanticPathsLoaded(),
+    ]);
+
+    expect(illustrations.isSlaveTradeIllustrationsHydrated()).toBe(true);
+    expect(illustrations.BASE_SLAVE_TRADE_ILLUSTRATIONS).toBe(baseRef);
+    expect(illustrations.BASE_SLAVE_TRADE_ILLUSTRATIONS).toHaveLength(15);
+    expect(illustrations.SLAVE_TRADE_ILLUSTRATIONS).toBe(allRef);
+    expect(illustrations.SLAVE_TRADE_ILLUSTRATIONS.length).toBeGreaterThanOrEqual(1220);
+
+    expect(unesco.isUnescoHeritageSitesLoaded()).toBe(true);
+    expect(unesco.INITIAL_UNESCO_HERITAGE_SITES).toBe(unescoRef);
+    expect(unesco.INITIAL_UNESCO_HERITAGE_SITES.length).toBeGreaterThan(50);
+
+    expect(atlantic.isAtlanticPathsLoaded()).toBe(true);
+    expect(atlantic.ATLANTIC_NATURAL_EARTH_PATHS).toBe(atlanticRef);
+    expect(atlantic.NATURAL_EARTH_SOUTH_AMERICA_PATH).toBeTruthy();
+
+    const candidates = getAssetCandidateUrls('https://si.regeneratedidentities.org/project/DataFiles/SI-OB-7/7-4.jpg');
+    expect(candidates.some((u) => u.endsWith('/assets/archives/SI-OB-7.webp'))).toBe(true);
+  });
+});
+
 
 

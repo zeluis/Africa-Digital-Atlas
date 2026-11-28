@@ -140,7 +140,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
           </div>
 
           {/* Modal Scrollable Content Body - Complete Editorial Typography & Markdown Text */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-10 space-y-8 sm:space-y-10 bg-[#FAF8F5] dark:bg-stone-950 font-serif text-stone-800 dark:text-stone-200">
+          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-10 space-y-8 sm:space-y-10 bg-[#FBFBF9] dark:bg-[#0F1218] font-serif text-stone-800 dark:text-stone-200">
             {/* Masthead Banner */}
             <div className="rounded-3xl p-5 sm:p-8 border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm space-y-4">
               <div className="inline-flex items-center gap-2 text-amber-800 dark:text-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
@@ -216,10 +216,10 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">2.2 Color Constellation & Curated Palettes</h3>
                   <p><strong>Canvas Foundations:</strong></p>
                   <ul className="list-disc pl-5 space-y-1">
-                    <li><strong>Museum Light Canvas (Primary Default)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#FAF8F5</code> (Soft warm parchment with 0% eye-fatigue)</li>
-                    <li><strong>Obsidian Dark Canvas</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#121310</code> (Warm obsidian charcoal; strictly avoids harsh #000000)</li>
-                    <li><strong>Card & Surface Background (Light)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#FFFFFF</code> with hairline border <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">rgba(230, 225, 218, 0.85)</code></li>
-                    <li><strong>Card & Surface Background (Dark)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#1A1916</code> with hairline border <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">rgba(255, 255, 255, 0.08)</code></li>
+                    <li><strong>Light Canvas (Primary Default)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#FBFBF9</code> over <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#F6F4EE</code> warm parchment base</li>
+                    <li><strong>Dark Slate Canvas</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#0F1218</code> (Deep slate canvas; avoids harsh #000000)</li>
+                    <li><strong>Card &amp; Surface Background (Light)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#FFFFFF</code> with hairline border <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#C8C2B3</code></li>
+                    <li><strong>Card &amp; Surface Background (Dark)</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#181D26</code> with hairline border <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">#3D475C</code></li>
                   </ul>
 
                   <p className="pt-2"><strong>United Nations M49 Geoscheme Cartographic Scale:</strong></p>
@@ -238,9 +238,9 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                     ))}
                   </div>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4">2.3 Typographic Hierarchy & Density Switching</h3>
+                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4">2.3 Typographic Hierarchy &amp; Density Switching</h3>
                   <p>
-                    The platform employs a multi-script typographic pairing (Plus Jakarta Sans, Inter, JetBrains Mono) with Noto Sans Arabic and Noto Sans Ethiopic extensions. Furthermore, users can toggle between Compact, Standard, and Spacious density modes instantly.
+                    The platform employs a multi-script typographic pairing (Plus Jakarta Sans, Noto Serif Display, Noto Serif, JetBrains Mono) with Noto Sans Arabic and Noto Sans Ethiopic extensions. Furthermore, users can toggle between Standard, Analytical, and Editorial density modes instantly.
                   </p>
                 </div>
               </section>
@@ -319,24 +319,25 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
                 <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">5.1 The 17 Multilateral &amp; Specialized Connectors</h3>
-                  <p>The platform harmonizes curated snapshot datasets with on-demand API handshake checks across 17 international institutions and knowledge platforms:</p>
+                  <p>The platform harmonizes curated snapshot datasets with on-demand API handshake checks across 17 international institutions and knowledge platforms (<code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">externalApisIngestion.json</code>):</p>
                   <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
-                    <li><strong>World Bank WDI</strong>: Macroeconomic accounts, GDP, external debt stocks.</li>
-                    <li><strong>IMF WEO</strong>: Fiscal balances, inflation forecasts, balance of payments.</li>
-                    <li><strong>UN Comtrade</strong>: Bilateral trade matrices and mineral extractions.</li>
-                    <li><strong>WHO Global Health Observatory</strong>: Maternal health and disease burdens.</li>
-                    <li><strong>UNESCO UIS</strong>: Literacy rates and school progression.</li>
-                    <li><strong>Freedom House FIW</strong>: Civil liberties scores and political rights.</li>
-                    <li><strong>World Bank WGI</strong>: Rule of Law and Control of Corruption.</li>
-                    <li><strong>Africa Integrity Indicators (AII)</strong>: Judicial autonomy.</li>
-                    <li><strong>World Bank Gender Data Portal</strong>: Female labor participation.</li>
-                    <li><strong>World Bank Corporate Scorecard</strong>: IDA delivery outcomes.</li>
-                    <li><strong>World Bank Climate CCKP</strong>: CMIP6 rainfall anomalies.</li>
-                    <li><strong>AfDB Africa Information Highway</strong>: Infrastructure indices.</li>
-                    <li><strong>UNCTAD Trade Data Portal</strong>: Port container throughput.</li>
-                    <li><strong>Mo Ibrahim Foundation (IIAG)</strong>: Governance index.</li>
-                    <li><strong>AfCFTA Secretariat Data</strong>: Intra-African tariff schedules.</li>
-                    <li><strong>SlaveVoyages Research Consortium</strong>: 36,000+ voyage records.</li>
+                    <li><strong>Freedom House (FH_FIW)</strong>: Political rights (0–40) and civil liberties (0–60).</li>
+                    <li><strong>World Bank WGI</strong>: Rule of Law, Control of Corruption, and Governance dimensions.</li>
+                    <li><strong>Africa Integrity Indicators (AII)</strong>: Judicial autonomy and public budget transparency.</li>
+                    <li><strong>World Bank Gender Statistics</strong>: WBL equality index, female labor participation, parliamentary seats.</li>
+                    <li><strong>WBG Corporate Scorecard</strong>: Climate-resilient services, private capital mobilized, jobs supported.</li>
+                    <li><strong>Gender &amp; Social Accountability (GSAP)</strong>: Citizen engagement and grievance redress.</li>
+                    <li><strong>Social Protection &amp; Labor (SPID)</strong>: Safety net coverage and cash transfers.</li>
+                    <li><strong>WHO Global Health Observatory (GHO)</strong>: UHC index, physician/nursing density, NCD &amp; malaria rates.</li>
+                    <li><strong>UNESCO Institute for Statistics (UNESCO)</strong>: Learning poverty, out-of-school rates, STEM graduates.</li>
+                    <li><strong>Poverty &amp; Inequality Platform (PIP)</strong>: $2.15 / $3.65 / $6.85 PPP poverty and Palma ratio.</li>
+                    <li><strong>Atlas of Social Protection (ASPIRE)</strong>: Transfer adequacy, Q1 targeting, social insurance.</li>
+                    <li><strong>International Debt Statistics (IDS)</strong>: External PPG debt stocks and debt service-to-exports.</li>
+                    <li><strong>UN Comtrade Database</strong>: Intra-African AfCFTA trade flows and diversification.</li>
+                    <li><strong>IMF World Economic Outlook (WEO)</strong>: Real GDP growth forecasts, gross debt, CPI inflation.</li>
+                    <li><strong>Country Policy &amp; Institutional Assessment (WB CPIA)</strong>: IDA policy cluster ratings (1–6).</li>
+                    <li><strong>World Bank Climate CCKP</strong>: CMIP6 warming anomalies, precipitation variability, ND-GAIN index.</li>
+                    <li><strong>Africa Knowledge Platform (EC JRC AKP)</strong>: 241-dataset spatial and continental registry.</li>
                   </ol>
                 </div>
               </section>

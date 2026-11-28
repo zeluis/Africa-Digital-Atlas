@@ -71,30 +71,73 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
   if (!baseTab) return;
   if (baseTab === 'regions' || baseTab.startsWith('region-')) {
     RegionalView.preload();
+    void import('./data/wikipediaRegionalAtlas').then(m => m.ensureWikipediaRegionalAtlasLoaded());
     return;
   }
   if (isReportOrPaperTab(baseTab)) {
     ResearchReportArticleView.preload();
+    void import('./data/reportsData').then(m => m.ensureReportsBodiesLoaded());
     return;
   }
   switch (baseTab) {
-    case 'overview': OverviewView.preload(); break;
-    case 'explore': ExploreView.preload(); break;
-    case 'countries': CountryView.preload(); break;
+    case 'overview':
+      OverviewView.preload();
+      void import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded());
+      break;
+    case 'explore':
+      ExploreView.preload();
+      void import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded());
+      break;
+    case 'countries':
+      CountryView.preload();
+      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
+      void import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded());
+      void import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded());
+      break;
     case 'analytics': AnalyticsView.preload(); break;
-    case 'heritage': HeritageView.preload(); break;
+    case 'heritage':
+      HeritageView.preload();
+      void import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded());
+      break;
     case 'compare': CompareView.preload(); break;
     case 'provenance': ProvenanceQualityView.preload(); break;
-    case 'map': MapView.preload(); break;
+    case 'map':
+      MapView.preload();
+      void import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded());
+      break;
     case 'languages': LanguagesView.preload(); break;
-    case 'slave-trade': SlaveTradeView.preload(); break;
-    case 'iconography': IconographyView.preload(); break;
-    case 'archival-cartography': ArchivalCartographyView.preload(); break;
+    case 'slave-trade':
+      SlaveTradeView.preload();
+      void import('./data/slaveVoyagesPorts').then(m => m.ensureSlaveVoyagesPortsLoaded());
+      void import('./data/slaveVoyagesEssays').then(m => m.ensureSlaveVoyagesEssaysLoaded());
+      void import('./components/slaveVoyages/atlanticNaturalEarthPaths').then(m => m.ensureAtlanticPathsLoaded());
+      void import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated());
+      break;
+    case 'iconography':
+      IconographyView.preload();
+      void import('./data/castasArchive').then(m => m.ensureCastasArchiveLoaded());
+      void import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated());
+      break;
+    case 'archival-cartography':
+      ArchivalCartographyView.preload();
+      void import('./components/cartography/HistoricalMapCurtainViewer');
+      void import('./data/archivalCartographyData').then(m => m.ensureArchivalCartographyLoaded());
+      void import('./data/preColonialKingdomsDetailed').then(m => m.ensureDetailedKingdomsLoaded());
+      break;
     case 'molecular-legacies': MolecularLegaciesArticleView.preload(); break;
-    case 'african-development-foundations': AfricanDevelopmentMasterReportView.preload(); break;
+    case 'african-development-foundations':
+      AfricanDevelopmentMasterReportView.preload();
+      void import('./data/africanDevelopmentMasterData').then(m => m.ensureAfricanDevelopmentMasterLoaded());
+      break;
     case 'pillars': ThematicPillarsView.preload(); break;
-    case 'blocs': EntityBlocsBrowser.preload(); break;
-    case 'ethnic-tree': EthnicTreeOfLifeView.preload(); break;
+    case 'blocs':
+      EntityBlocsBrowser.preload();
+      void import('./data/wikipediaBlocAtlas').then(m => m.ensureWikipediaBlocAtlasLoaded());
+      break;
+    case 'ethnic-tree':
+      EthnicTreeOfLifeView.preload();
+      void import('./data/ethnicTreeData').then(m => m.ensureEthnicTreeDataLoaded());
+      break;
     case 'style-guide': UniversalStyleGuideView.preload(); break;
     case 'research-directory': ResearchReportsDirectoryView.preload(); break;
     case 'privacy': PrivacySectionView.preload(); break;
@@ -346,10 +389,16 @@ function AppContent() {
     } else if (currentTab === 'map') {
       targetHash = selectedEntityId ? `map?country=${selectedEntityId}` : 'map';
     } else if (currentTab === 'archival-cartography') {
-      const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
-      if (currentHash.startsWith('cartography') || currentHash.startsWith('archival-cartography')) {
-        shouldPushHistoryRef.current = false;
-        return;
+      if (activeArchivalKingdomId) {
+        targetHash = `archival-cartography?tab=kingdoms&kingdom=${activeArchivalKingdomId}`;
+      } else if (activeArchivalPlateId) {
+        targetHash = `archival-cartography?plate=${activeArchivalPlateId}`;
+      } else {
+        const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
+        if (currentHash.startsWith('cartography') || currentHash.startsWith('archival-cartography')) {
+          shouldPushHistoryRef.current = false;
+          return;
+        }
       }
     } else if (currentTab === 'slave-trade') {
       const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -359,12 +408,6 @@ function AppContent() {
       }
     } else if (currentTab === 'heritage') {
       targetHash = selectedHeritageSiteId ? `heritage?id=${selectedHeritageSiteId}` : 'heritage';
-    } else if (currentTab === 'archival-cartography') {
-      if (activeArchivalKingdomId) {
-        targetHash = `archival-cartography?tab=kingdoms&kingdom=${activeArchivalKingdomId}`;
-      } else if (activeArchivalPlateId) {
-        targetHash = `archival-cartography?plate=${activeArchivalPlateId}`;
-      }
     } else if (currentTab === 'languages') {
       targetHash = activeLanguageId ? `languages?lang=${activeLanguageId}` : 'languages';
     }

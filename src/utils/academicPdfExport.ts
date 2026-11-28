@@ -1467,7 +1467,8 @@ export const exportCustomBriefingDossierPDF = async (
 ): Promise<void> => {
   const { jsPDF } = await import('jspdf');
   const { atlas } = await import('../data/atlas-store');
-  const { HISTORICAL_MAP_PLATES } = await import('../data/archivalCartographyData');
+  const { HISTORICAL_MAP_PLATES, ensureArchivalCartographyLoaded } = await import('../data/archivalCartographyData');
+  await ensureArchivalCartographyLoaded();
 
   const doc = new jsPDF({
     orientation: 'portrait',

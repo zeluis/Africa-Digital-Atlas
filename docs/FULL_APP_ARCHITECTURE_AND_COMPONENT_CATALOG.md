@@ -2,7 +2,7 @@
 **Comprehensive Technical Specification, View Registry, Component Directory, Services, Data Pipelines & API Reference**
 
 *Scientific Direction & Cartographic Curation: **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-11-18*  
+*Observatory Edition: 2026.1 • Updated 2026-11-18*  
 *DOI: [10.6084/m9.figshare.34065711](https://doi.org/10.6084/m9.figshare.34065711) • Dual-Licensed: MIT (Code) & CC BY 4.0 (Cartography & SVG Assets)*
 
 ---
@@ -14,11 +14,11 @@ Afriata (the Africa Data Atlas) is a full-stack, client-first cartographic obser
 ### Current System Health Matrix
 | Verification Domain | Standard / Tool | Status | Metrics / Details |
 | :--- | :--- | :---: | :--- |
-| **TypeScript Compilation** | `tsc --noEmit` (TypeScript 5.8.2) | **PASSED** | 0 type errors, 100% strict type safety across 276 codebase files. |
-| **Research Provenance Check** | `scripts/research-check.mjs` | **PASSED** | 0 errors, 0 warnings across 276 scanned files; strict ratchet baseline locked. |
+| **TypeScript Compilation** | `tsc --noEmit` (TypeScript 5.8.2) | **PASSED** | 0 type errors, 100% strict type safety across the codebase. |
+| **Research Provenance Check** | `scripts/research-check.mjs` | **PASSED** | 0 errors, 0 warnings across scanned UI & docs; strict ratchet baseline locked. |
 | **Cryptographic Integrity** | `scripts/research-integrity.mjs` | **PASSED** | 8 tracked datasets verified with SHA-256 Web Crypto checksums. |
 | **Dual-Licensing Compliance** | `LICENSE-CODE` & `LICENSE-ASSETS` | **PASSED** | MIT License for application code; CC BY 4.0 for cartographic SVG assets. |
-| **Production Bundler** | Vite 6.2.3 & VitePress 1.6.4 | **PASSED** | Client bundles, service worker precache (129 entries), and SSR docs generated. |
+| **Production Bundler** | Vite 6.2.3 & VitePress 1.6.4 | **PASSED** | Client bundles, Workbox service worker precache, deferred JSON caches, and VitePress docs generated. |
 | **Server Runtime** | Express 4.21.2 + Node.js 22 | **PASSED** | Server proxy, multilateral connector probes, and Gemini speech API operational. |
 | **Accessibility Audit** | WCAG 2.2 AAA / AA | **PASSED** | High-contrast focus rings, keyboard cartography, `@media (prefers-reduced-motion)`. |
 
@@ -102,10 +102,10 @@ The application features 21 modular views dynamically routed via URL hash fragme
 - **Core Function**: Cartography and taxonomy of Africa's 2,000+ living languages.
 - **Key Modules**:
   - 4 Major Phyla classification: Niger-Congo, Afroasiatic, Nilo-Saharan, and Khoisan.
-  - Mother Tongues interactive waveform scrubber with indigenous language audio samples.
+  - Mother Tongues interactive waveform scrubber with a 46-clip offline indigenous audio pack and real PCM RMS energy waveforms.
   - Language & Phonemic Typology Lab: Reader-optimized, high-contrast typological cards analyzing phoneme inventories, click consonants (Khoisan / Bantu borrowings), tonal registers (level vs contour), noun class systems, and grammatical alignment.
-  - Cross-border vehicular languages (Swahili, Hausa, Fulfulde, Manding, Lingala).
-  - Multilingual localized interface switching (Arabic, Amharic, Swahili, Hausa, French, Portuguese, English).
+  - Cross-border vehicular languages (Kiswahili, Hausa, Fulfulde, Manding, Lingala).
+  - Multilingual localized interface switching across **15 UI languages** (`en`, `fr`, `de`, `pt`, `es`, `it`, `nl`, `ar` RTL, `am` Ge'ez, `ha`, `ig`, `yo`, `wo`, `zu`, `xh`).
 - **Data Hook**: `motherTonguesAudioData.ts`, `africanLinguisticTypology.ts`, `afriataGeographyData.ts`.
 
 ### 9. `HeritageView.tsx` — UNESCO World Heritage & Sacred Cultural Sites
@@ -212,8 +212,8 @@ The application features 21 modular views dynamically routed via URL hash fragme
 - **Key Modules**:
   - Live Web Crypto SHA-256 verification of all 8 core datasets against published registry hashes.
   - Full audit of observation status flags (`observed`, `imputed`, `estimated`, `derived`).
-  - Catalog of 16 multilateral API connectors with protocol specifications and rate limits.
-- **Data Hook**: `methodologyDossierData.ts`, `externalApisIngestion.ts`.
+  - Catalog of 17 multilateral API connectors with protocol specifications and rate limits.
+- **Data Hook**: `methodologyDossierData.ts`, `externalApisIngestion.ts` & `externalApisIngestion.json`.
 
 ### 20. `PrivacySectionView.tsx` — Sovereign Privacy & Zero-Surveillance Charter
 - **Core Function**: Transparency portal and client-side storage management.
@@ -278,35 +278,36 @@ The application features 21 modular views dynamically routed via URL hash fragme
 1. **`academicExport.ts`**: Generates standardized academic citations formatted in APA 7th, Chicago 17th (Author-Date), Harvard, and BibTeX.
 2. **`afriataVoiceEngine.ts`**: High-quality speech synthesis engine coordinating browser Web Speech API and Gemini audio streams for article narration.
 3. **`assetPath.ts`**: Resolves base paths across development preview, production subdirectories, and GitHub Pages deployments.
-4. **`indexedDbSearch.ts`**: Fast, client-side IndexedDB full-text indexing engine for offline voyage searches.
+4. **`lazyDataLoader.ts`**: Provides `createLazyAssetStore` with fetch retry recovery, concurrent promise deduplication, and SSR/Node-safe URL resolution for externalized JSON datasets.
 5. **`lazyWithRetry.tsx`**: Resilient dynamic import wrapper that handles network interruptions during chunk fetching with automatic retry logic.
-6. **`nativeTranslationBridge.ts`**: Bi-directional translation helper interfacing with localized dictionaries for Swahili, Hausa, Arabic, and Amharic.
+6. **`nativeTranslationBridge.ts`**: Translation and phonological bridge supporting localized metadata across African regional scripts and languages.
 7. **`motion.tsx`**: Universal Motion & Animation Engine powered by `motion/react` (Framer Motion). Provides standardized spring physics (`SPRING_TACTILE`, `SPRING_SNAPPY`, `SPRING_GENTLE`, `SPRING_BOUNCE`), reusable layout animated primitives (`SlidingPill`, `AnimatedTabPanel`, `AnimatedSection`, `StaggerGrid`), regional card tonal hover dynamics (`getRegionCardTonalStyle`), and strict `@media (prefers-reduced-motion)` accessibility support across all 4 implementation phases.
 
 ---
 
 ## 🌐 SECTION 5: EXTERNAL MULTILATERAL API CONNECTORS
 
-The application integrates 16 multilateral and institutional open-data connectors documented in `src/data/externalApisIngestion.ts`:
+The application integrates **17 multilateral and institutional open-data connectors** cataloged in `src/data/externalApisIngestion.json`:
 
 | Connector Name | Acronym | Organization | Protocol / Format | Sample Endpoint |
 | :--- | :--- | :--- | :--- | :--- |
-| **Freedom in the World** | `FH_FIW` | Freedom House | REST / JSON | `https://freedomhouse.org/api/v1/fiw/country/{iso3}/latest` |
-| **Worldwide Governance Indicators** | `WGI` | World Bank / Brookings | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/VA.PER.RNK?format=json` |
-| **World Bank WDI** | `WB_WDI` | World Bank Group | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/{indicator}?format=json` |
-| **Poverty & Inequality Platform** | `WB_PIP` | World Bank Group | REST / JSON | `https://api.worldbank.org/pip/v1/pip?country={iso3}&year=2022&format=json` |
-| **Africa Integrity Indicators** | `AII` | Global Integrity / Mo Ibrahim | REST / JSON | `https://integrity.globalintegrity.org/api/v2/africa` |
-| **World Bank Gender Data** | `WB_GENDER` | World Bank Group | REST / JSON | `https://api.worldbank.org/v2/sources/14/country/{iso3}/data?format=json` |
-| **Global Health Observatory** | `WHO_GHO` | World Health Organization | OData / REST | `https://ghoapi.azureedge.net/api/{dimension}` |
-| **UNESCO Institute for Statistics** | `UNESCO_UIS` | UNESCO | SDMX 2.1 / JSON | `https://api.uis.unesco.org/sdmx/v2/data/UNESCO,EDU_NON_FINANCE` |
-| **International Monetary Fund** | `IMF_WEO` | IMF | SDMX / JSON | `https://dataservices.imf.org/REST/SDMX_JSON.svc/CompactData/WEO/` |
-| **UN Comtrade** | `UN_COMTRADE` | United Nations Statistics Div. | REST / JSON | `https://comtradeapi.un.org/public/v1/preview/C/A/HS` |
-| **SlaveVoyages Consortium** | `TAST_DB` | SlaveVoyages Consortium | REST / JSON | `https://api.slavevoyages.org/voyage/database` |
-| **UNCTADstat Maritime** | `UNCTAD_MAR`| UNCTAD | SDMX / JSON | `https://unctadstat-api.unctad.org/api/v1/` |
-| **Climate Change Portal** | `WB_CCKP` | World Bank Group | REST / JSON | `https://cckpapi.worldbank.org/cckp/v1/` |
-| **AfDB Data Portal** | `AFDB_AIH` | African Development Bank | REST / JSON | `https://dataportal.opendataforafrica.org/api/` |
-| **FAOSTAT Agriculture** | `FAOSTAT` | FAO | REST / JSON | `https://fenixservices.fao.org/faostat/api/v1/` |
-| **Mo Ibrahim Governance** | `IIAG` | Mo Ibrahim Foundation | REST / CSV | `https://mo.ibrahim.foundation/iiag/data/` |
+| **Freedom in the World (FIW)** | `FH_FIW` | Freedom House | REST / JSON | `https://freedomhouse.org/api/v1/fiw/country/{iso3}/latest` |
+| **Worldwide Governance Indicators** | `WGI` | World Bank / Brookings | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/VA.PER.RNK?format=json&per_page=5` |
+| **Africa Integrity Indicators** | `AII` | Global Integrity & Mo Ibrahim | REST / JSON | `https://integrity.globalintegrity.org/api/v2/africa/{iso3}` |
+| **World Bank Gender Statistics** | `Gender Stats` | World Bank Group | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/SG.LAW.INDX?format=json&per_page=5` |
+| **WBG Corporate Scorecard** | `WBG Scorecard` | World Bank Group | REST / JSON | `https://scorecard.worldbank.org/api/v1/country/{iso3}/summary` |
+| **Gender & Social Accountability (GSAP)** | `GSAP` | World Bank & Partners | REST / JSON | `https://api.worldbank.org/v2/gsap/{iso3}/governance` |
+| **Social Protection & Labor (SPID)** | `SPID` | World Bank & ILO | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/SP.SPL.COV.TOTL?format=json&per_page=5` |
+| **Global Health Observatory** | `GHO` | World Health Organization | OData / REST | `https://ghoapi.azureedge.net/api/UHC_INDEX_REPORTED?$filter=SpatialDim%20eq%20'{iso3}'&$top=5` |
+| **UNESCO Institute for Statistics** | `UNESCO` | UNESCO | SDMX 2.1 / JSON | `https://api.uis.unesco.org/sdmx/v2/data/UNESCO,EDU_NON_FINANCE/all` |
+| **Poverty & Inequality Platform** | `PIP` | World Bank Group | REST / JSON | `https://api.worldbank.org/pip/v1/pip?country={iso3}&year=2022&format=json` |
+| **Atlas of Social Protection (ASPIRE)** | `ASPIRE` | World Bank Group | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/per_sa_allsa.adq_pop_tot?format=json&per_page=5` |
+| **International Debt Statistics** | `IDS` | World Bank Group | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/DT.DOD.DECT.CD?format=json&per_page=5` |
+| **UN Comtrade Database** | `UN Comtrade` | United Nations Statistics Div. | REST / JSON | `https://comtradeapi.un.org/public/v1/preview/C/A/HS?reporterCode=566&period=2023` |
+| **IMF World Economic Outlook** | `IMF WEO` | International Monetary Fund | SDMX 2.1 / JSON | `https://www.imf.org/external/datamapper/api/v1/NGDP_RPCH/{iso3}` |
+| **Country Policy & Institutional Assessment** | `WB CPIA` | World Bank Group (IDA) | REST / JSON | `https://api.worldbank.org/v2/country/{iso3}/indicator/IQ.CPA.OVRL.XQ?format=json&per_page=5` |
+| **Climate Change Knowledge Portal** | `WB Climate` | World Bank Group / ND-GAIN | REST / JSON | `https://climateknowledgeportal.worldbank.org/api/data/v1/cru-x0.5/climatology/tas/1991-2020/country/{iso3}` |
+| **Africa Knowledge Platform (AKP 241)** | `EC JRC AKP` | European Commission JRC & AU | OpenData CSV/JSON | `https://africa-knowledge-platform.ec.europa.eu/api/v1/datasets/AKP-241/summary` |
 
 ---
 
@@ -325,7 +326,7 @@ The application includes an Express 4 backend running on Node.js 22 (`server.ts`
 ## 🎨 SECTION 7: DESIGN TOKENS, TYPOGRAPHY & ACCESSIBILITY SPECIFICATION
 
 ### 1. The Japandi-Sahel & TAST Color Constellations
-- **Parchment Surface (Light)**: `--surface-canvas: #FAF8F5`, `--bg-primary: #FAF6EE`.
+- **Parchment Surface (Light)**: `--bg-primary: #FBFBF9` (`html.light` active) / `#F6F4EE` (`:root`), `--surface-card: #FFFFFF`.
 - **Obsidian Surface (Dark)**: `--surface-canvas: #0F1218`, `--surface-card: #181D26` (+5.5% lightness elevation step).
 - **Ink Primary (Light)**: `--text-primary: #191816` (Sumi Ink, >16:1 contrast over canvas, WCAG AAA).
 - **Ink Primary (Dark)**: `--text-primary: #F8FAFC` (>17:1 contrast over slate, WCAG AAA).
