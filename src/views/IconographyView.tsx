@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { SlidingPill, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -23,8 +24,12 @@ import {
 } from '../data/slaveTradeIllustrations';
 import { CASTAS_ARCHIVE_ITEMS, useCastasArchiveLoaded } from '../data/castasArchive';
 import { SlaveTradeIconography } from '../components/slaveVoyages/SlaveTradeIconography';
-import { ArchivalLoupeModal } from '../components/slaveVoyages/ArchivalLoupeModal';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
+
+const ArchivalLoupeModal = lazyWithRetry(
+  () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
+  'ArchivalLoupeModal'
+);
 import { DynamicIcon } from '../components/DynamicIcon';
 import { resolveAssetPath, getAssetCandidateUrls } from '../utils/assetPath';
 
@@ -281,16 +286,20 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
         </div>
 
         {/* Fullscreen Loupe / Modal Viewer */}
-        <ArchivalLoupeModal
-          illustration={inspectedIllustration}
-          illustrationsList={castasIllustrations}
-          onSelectIllustration={item => {
-            setInspectedIllustration(item);
-            setActiveCastasItem(item);
-          }}
-          onClose={() => setInspectedIllustration(null)}
-          academiaVariant="castas"
-        />
+        {inspectedIllustration && (
+          <Suspense fallback={null}>
+            <ArchivalLoupeModal
+              illustration={inspectedIllustration}
+              illustrationsList={castasIllustrations}
+              onSelectIllustration={item => {
+                setInspectedIllustration(item);
+                setActiveCastasItem(item);
+              }}
+              onClose={() => setInspectedIllustration(null)}
+              academiaVariant="castas"
+            />
+          </Suspense>
+        )}
       </section>
     );
   }
@@ -451,15 +460,19 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       />
 
       {/* Fullscreen Loupe / Modal Viewer */}
-      <ArchivalLoupeModal
-        illustration={inspectedIllustration}
-        illustrationsList={SLAVE_TRADE_ILLUSTRATIONS}
-        onSelectIllustration={item => {
-          setInspectedIllustration(item);
-        }}
-        onClose={() => setInspectedIllustration(null)}
-        academiaVariant="slavery-images"
-      />
+      {inspectedIllustration && (
+        <Suspense fallback={null}>
+          <ArchivalLoupeModal
+            illustration={inspectedIllustration}
+            illustrationsList={SLAVE_TRADE_ILLUSTRATIONS}
+            onSelectIllustration={item => {
+              setInspectedIllustration(item);
+            }}
+            onClose={() => setInspectedIllustration(null)}
+            academiaVariant="slavery-images"
+          />
+        </Suspense>
+      )}
       <div role="status" aria-live="polite" className="sr-only">
         Archival Plates Grid active. Featured plate SI-OB-{heroState.id}: {heroState.title}.
       </div>

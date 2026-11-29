@@ -45,6 +45,11 @@ class AtlasDataStore {
   private observationsByEntityAndIndicator: Map<string, Observation[]> = new Map();
 
   private isInitialized = false;
+  private extendedCatalogLoaded = false;
+  private extendedCatalogPromise: Promise<void> | null = null;
+  private extendedCatalogListeners = new Set<() => void>();
+  private rawEntitiesCache: AtlasEntity[] = [];
+  private existingObsKeys: Set<string> = new Set();
   private apiConnectors: ExternalApiConnector[] = [];
 
   constructor() {
@@ -87,6 +92,7 @@ class AtlasDataStore {
 
     // Load entities
     const rawEntities = getInitialEntities();
+    this.rawEntitiesCache = rawEntities;
     for (const ent of rawEntities) {
       this.entities.set(ent.id, ent);
     }
@@ -152,15 +158,32 @@ class AtlasDataStore {
       }
     }
 
+    this.existingObsKeys = existingObsKeys;
     this.indexObservations(allObservations);
     this.isInitialized = true;
+  }
 
-    // Asynchronously hydrate extended World Bank & External API catalogs off the critical path
-    if (typeof window !== 'undefined') {
-      Promise.all([
-        import('./worldBankComprehensiveData'),
-        import('./externalApisIngestion')
-      ]).then(async ([wbMod, extMod]) => {
+  public isExtendedCatalogLoaded(): boolean {
+    return this.extendedCatalogLoaded;
+  }
+
+  public subscribeExtendedCatalog(listener: () => void): () => void {
+    this.extendedCatalogListeners.add(listener);
+    return () => {
+      this.extendedCatalogListeners.delete(listener);
+    };
+  }
+
+  public ensureExtendedCatalogLoaded(): Promise<void> {
+    if (this.extendedCatalogLoaded) return Promise.resolve();
+    if (this.extendedCatalogPromise) return this.extendedCatalogPromise;
+    if (typeof window === 'undefined') return Promise.resolve();
+
+    this.extendedCatalogPromise = Promise.all([
+      import('./worldBankComprehensiveData'),
+      import('./externalApisIngestion')
+    ])
+      .then(async ([wbMod, extMod]) => {
         await Promise.all([
           wbMod.ensureWorldBankComprehensiveLoaded(),
           extMod.ensureExternalApisLoaded()
@@ -172,11 +195,17 @@ class AtlasDataStore {
           this.indicators.set(ind.id, ind);
         }
         this.apiConnectors = extMod.EXTERNAL_API_CONNECTORS;
-        const wbObs = wbMod.generateAllWorldBankObservations(rawEntities, existingObsKeys);
-        const extObs = extMod.generateExternalApisObservations(rawEntities, existingObsKeys);
+        const wbObs = wbMod.generateAllWorldBankObservations(this.rawEntitiesCache, this.existingObsKeys);
+        const extObs = extMod.generateExternalApisObservations(this.rawEntitiesCache, this.existingObsKeys);
         this.indexObservations([...wbObs, ...extObs]);
-      }).catch(() => {});
-    }
+        this.extendedCatalogLoaded = true;
+        this.extendedCatalogListeners.forEach((fn) => fn());
+      })
+      .catch(() => {
+        this.extendedCatalogPromise = null;
+      });
+
+    return this.extendedCatalogPromise;
   }
 
   public getManifest(): AtlasManifest {

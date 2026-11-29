@@ -3,7 +3,7 @@
 // - Wikipedia: List of contemporary ethnic groups of Africa (https://en.wikipedia.org/wiki/List_of_contemporary_ethnic_groups_of_Africa)
 // - Wikipedia REST API v1 (https://en.wikipedia.org/api/rest_v1/)
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface WikipediaEthnicEntry {
   name: string;
@@ -19,8 +19,8 @@ export interface WikipediaEthnicEntry {
   url?: string;
 }
 
-const tableEntriesUrl = new URL('./wikipediaTableEntries.json', import.meta.url).href;
-const preCacheUrl = new URL('./wikipediaPreCache.json', import.meta.url).href;
+const tableEntriesUrl = resolveLazyAssetUrl(() => new URL('./wikipediaTableEntries.json', import.meta.url).href);
+const preCacheUrl = resolveLazyAssetUrl(() => new URL('./wikipediaPreCache.json', import.meta.url).href);
 
 export const WIKIPEDIA_TABLE_ENTRIES: WikipediaEthnicEntry[] = [];
 export const WIKIPEDIA_PRE_CACHE: Record<string, Partial<WikipediaEthnicEntry>> = {};
@@ -143,6 +143,7 @@ export const ensureWikipediaAtlasLoaded = wikipediaAtlasStore.ensureLoaded;
 export const isWikipediaAtlasLoaded = wikipediaAtlasStore.isLoaded;
 export const subscribeWikipediaAtlas = wikipediaAtlasStore.subscribe;
 export const useWikipediaAtlasLoaded = wikipediaAtlasStore.useLoaded;
+export const useWikipediaAtlasStatus = wikipediaAtlasStore.useStatus;
 
 function enrichEntry(entry: WikipediaEthnicEntry): WikipediaEthnicEntry {
   const cached = WIKIPEDIA_PRE_CACHE[entry.article] ||

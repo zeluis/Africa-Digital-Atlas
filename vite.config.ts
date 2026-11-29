@@ -101,7 +101,13 @@ export default defineConfig(({ command }) => {
                 if (sel.startsWith('@media')) {
                   atBlocks.push(`${sel}{${dedupBlock(body)}}`);
                 } else if (!sel.startsWith('@') && !body.includes('{') && !sel.includes('::')) {
-                  if (body.includes('--tw-gradient-') && body.includes(';')) {
+                  const shouldSplit =
+                    body.includes(';') &&
+                    (body.includes('--tw-gradient-') ||
+                      body.includes('box-shadow:var(--tw-inset-shadow)') ||
+                      body.includes('filter:var(--tw-blur,)') ||
+                      body.includes('backdrop-filter:var(--tw-backdrop-blur,)'));
+                  if (shouldSplit) {
                     for (const part of body.split(';')) {
                       if (part.trim()) addRule(sel, part.trim());
                     }

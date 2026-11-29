@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { IndicatorDefinition } from '../data/types';
 import { Search, ChevronDown, Check, X, Sparkles } from 'lucide-react';
 
@@ -59,7 +60,8 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
-  const allIndicators = useMemo(() => atlas.getAllIndicators(), []);
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded]);
   const currentIndicator = useMemo(
     () => atlas.getIndicator(selectedIndicatorId) || allIndicators[0],
     [selectedIndicatorId, allIndicators]

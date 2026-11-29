@@ -90,22 +90,43 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
       break;
     case 'countries':
       CountryView.preload();
+      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
       void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
       void import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded());
       void import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded());
+      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
+      void import('./data/climateData').then(m => m.ensureClimateDataLoaded());
+      void import('./data/criticalMineralsData').then(m => m.ensureCriticalMineralsLoaded());
       break;
-    case 'analytics': AnalyticsView.preload(); break;
+    case 'analytics':
+      AnalyticsView.preload();
+      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
+      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
+      break;
     case 'heritage':
       HeritageView.preload();
       void import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded());
       break;
-    case 'compare': CompareView.preload(); break;
-    case 'provenance': ProvenanceQualityView.preload(); break;
+    case 'compare':
+      CompareView.preload();
+      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
+      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
+      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
+      break;
+    case 'provenance':
+      ProvenanceQualityView.preload();
+      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
+      break;
     case 'map':
       MapView.preload();
+      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
+      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
       void import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded());
       break;
-    case 'languages': LanguagesView.preload(); break;
+    case 'languages':
+      LanguagesView.preload();
+      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
+      break;
     case 'slave-trade':
       SlaveTradeView.preload();
       void import('./data/slaveVoyagesPorts').then(m => m.ensureSlaveVoyagesPortsLoaded());

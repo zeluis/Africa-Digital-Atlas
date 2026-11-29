@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -14,6 +15,7 @@ import {
 import { AtlasDialog } from '../components/common/AtlasDialog';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { getContinentalSummary } from '../data/atlas-selectors';
 import { useIsDarkTheme } from '../utils/a11y';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -51,7 +53,10 @@ import {
 } from 'lucide-react';
 import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
 import { MultiCountryRadarMatrix } from '../components/MultiCountryRadarMatrix';
-import { CountryFactsheetModal } from '../components/CountryFactsheetModal';
+const CountryFactsheetModal = lazyWithRetry(
+  () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
+  'CountryFactsheetModal'
+);
 import { BilateralTradeComplementaritySection } from '../components/afcfta/BilateralTradeComplementaritySection';
 import { 
   ResponsiveContainer, 
@@ -88,6 +93,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   initialCountries = ['NGA', 'ZAF', 'EGY', 'KEN'],
   onCountriesChange
 }) => {
+  const extendedLoaded = useAtlasExtendedLoaded();
   useCountryHistoricalLoaded();
   const [selectedIds, setSelectedIds] = useState<string[]>(initialCountries);
 
@@ -198,7 +204,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
   const convergenceData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedIds, convergenceMetricId);
-  }, [selectedIds, convergenceMetricId]);
+  }, [selectedIds, convergenceMetricId, extendedLoaded]);
 
   const COUNTRY_CHART_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'];
 
@@ -1121,11 +1127,13 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
       {/* 1-Page Printable Country Factsheet Modal */}
       {factsheetCountryId && (
-        <CountryFactsheetModal
-          entityId={factsheetCountryId}
-          isOpen={true}
-          onClose={() => setFactsheetCountryId(null)}
-        />
+        <Suspense fallback={null}>
+          <CountryFactsheetModal
+            entityId={factsheetCountryId}
+            isOpen={true}
+            onClose={() => setFactsheetCountryId(null)}
+          />
+        </Suspense>
       )}
     </section>
   );

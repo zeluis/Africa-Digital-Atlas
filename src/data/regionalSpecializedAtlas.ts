@@ -1,5 +1,5 @@
 import { AfricanRegion } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 // ==========================================
 // 1. AfCFTA INTRA-REGIONAL TRADE FLOWS
@@ -104,7 +104,7 @@ export interface RegionalPowerPool {
 
 export const REGIONAL_POWER_POOLS: Record<AfricanRegion, RegionalPowerPool> = {} as Record<AfricanRegion, RegionalPowerPool>;
 
-const regionalSpecializedAtlasUrl = new URL('./regionalSpecializedAtlas.json', import.meta.url).href;
+const regionalSpecializedAtlasUrl = resolveLazyAssetUrl(() => new URL('./regionalSpecializedAtlas.json', import.meta.url).href);
 
 const regionalSpecializedAtlasStore = createLazyAssetStore<{
   tradeProfiles: Record<AfricanRegion, RegionalTradeProfile>;
@@ -139,3 +139,4 @@ export const ensureRegionalSpecializedAtlasLoaded = regionalSpecializedAtlasStor
 export const isRegionalSpecializedAtlasLoaded = regionalSpecializedAtlasStore.isLoaded;
 export const subscribeRegionalSpecializedAtlas = regionalSpecializedAtlasStore.subscribe;
 export const useRegionalSpecializedAtlasLoaded = regionalSpecializedAtlasStore.useLoaded;
+export const useRegionalSpecializedAtlasStatus = regionalSpecializedAtlasStore.useStatus;

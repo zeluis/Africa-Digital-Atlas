@@ -1,12 +1,17 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasEntity, AfricanRegion } from '../data/types';
 import { atlas } from '../data/atlas-store';
 import { CountryFlag } from './CountryFlag';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { AfriataAdmin1 } from '../data/types';
-import { CountryFactsheetModal } from './CountryFactsheetModal';
 import { usePrefersReducedMotion } from '../utils/motion';
+
+const CountryFactsheetModal = lazyWithRetry(
+  () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
+  'CountryFactsheetModal'
+);
 import {
   X,
   Sparkles,
@@ -289,12 +294,18 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         </div>
 
         {/* 1-Page Executive Factsheet Modal */}
-        <CountryFactsheetModal
-          entityId={entity.id}
-          isOpen={showFactsheet}
-          onClose={() => setShowFactsheet(false)}
-        />
+        {showFactsheet && (
+          <Suspense fallback={null}>
+            <CountryFactsheetModal
+              entityId={entity.id}
+              isOpen={showFactsheet}
+              onClose={() => setShowFactsheet(false)}
+            />
+          </Suspense>
+        )}
       </m.aside>
     </AnimatePresence>
   );
 };
+
+export default UnifiedInspectorDrawer;

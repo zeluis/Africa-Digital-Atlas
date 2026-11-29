@@ -13,7 +13,7 @@
  */
 
 import { ThematicPillarId } from '../services/wikipediaService';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface PillarThematicImage {
   id: string; // ISO3
@@ -26,7 +26,7 @@ export interface PillarThematicImage {
   credit: string;
 }
 
-const countryPillarImagesUrl = new URL('./countryPillarImages.json', import.meta.url).href;
+const countryPillarImagesUrl = resolveLazyAssetUrl(() => new URL('./countryPillarImages.json', import.meta.url).href);
 
 export const COUNTRY_PILLAR_IMAGERY: Record<string, Partial<Record<ThematicPillarId, PillarThematicImage>>> = {};
 
@@ -45,6 +45,7 @@ export const ensureCountryPillarImagesLoaded = countryPillarImagesStore.ensureLo
 export const isCountryPillarImagesLoaded = countryPillarImagesStore.isLoaded;
 export const subscribeCountryPillarImages = countryPillarImagesStore.subscribe;
 export const useCountryPillarImagesLoaded = countryPillarImagesStore.useLoaded;
+export const useCountryPillarImagesStatus = countryPillarImagesStore.useStatus;
 
 /**
  * Universal Pillar Thematic Archetypes (High-resolution, contextual fallbacks for any African nation)

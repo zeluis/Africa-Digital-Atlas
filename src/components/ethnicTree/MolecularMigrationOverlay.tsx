@@ -568,3 +568,6 @@ export const MolecularMigrationCanvasLayer: React.FC<{
   );
 };
 
+export default MolecularMigrationDrawer;
+
+

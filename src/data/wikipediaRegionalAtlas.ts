@@ -1,5 +1,5 @@
 import { AfricanRegion } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface RegionalWikiDossier {
   region: AfricanRegion;
@@ -60,7 +60,7 @@ export interface RegionalWikiDossier {
   };
 }
 
-const wikipediaRegionalAtlasUrl = new URL('./wikipediaRegionalAtlas.json', import.meta.url).href;
+const wikipediaRegionalAtlasUrl = resolveLazyAssetUrl(() => new URL('./wikipediaRegionalAtlas.json', import.meta.url).href);
 
 export const WIKIPEDIA_REGIONAL_ATLAS: Record<AfricanRegion, RegionalWikiDossier> = {} as Record<AfricanRegion, RegionalWikiDossier>;
 

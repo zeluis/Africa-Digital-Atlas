@@ -66,8 +66,6 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.loca
       navigator.serviceWorker
         .register(resolveAssetPath('sw.js'))
         .then((reg) => {
-          console.log('[PWA] Service worker registered successfully with scope:', reg.scope);
-
           if (reg.waiting && navigator.serviceWorker.controller) {
             notifyUpdateAvailable(reg);
           }

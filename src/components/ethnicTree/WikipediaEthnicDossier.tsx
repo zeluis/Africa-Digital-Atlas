@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   BookOpen, 
@@ -21,7 +22,10 @@ import {
 } from 'lucide-react';
 import { WikipediaEthnicEntry } from '../../data/wikipediaEthnicAtlas';
 import { getEthnicDossier, parseLanguageChain } from '../../services/wikipediaService';
-import { RichEditorialCountryDevelopmentPanel } from './RichEditorialCountryDevelopmentPanel';
+const RichEditorialCountryDevelopmentPanel = lazyWithRetry(
+  () => import('./RichEditorialCountryDevelopmentPanel').then(m => ({ default: m.RichEditorialCountryDevelopmentPanel })),
+  'RichEditorialCountryDevelopmentPanel'
+);
 import { AFRICAN_MOTHER_TONGUES, playMotherTongueAudio } from '../../data/motherTonguesAudioData';
 import { useTranslation } from '../../i18n';
 
@@ -595,16 +599,18 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         })()}
 
         {/* Rich Historical & TAST Sovereign Development Panel */}
-        <RichEditorialCountryDevelopmentPanel
-          countryName={countryName || dossier?.homeland?.split('(')[0]?.trim() || 'Nigeria'}
-          regionName={regionName}
-          tastVolumeShare={tastVolumeShare}
-          onNavigateToMolecular={onNavigateToMolecular}
-          onNavigateToFoundations={onNavigateToFoundations}
-          onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-          onSelectReport={onSelectReport}
-          compact={true}
-        />
+        <Suspense fallback={null}>
+          <RichEditorialCountryDevelopmentPanel
+            countryName={countryName || dossier?.homeland?.split('(')[0]?.trim() || 'Nigeria'}
+            regionName={regionName}
+            tastVolumeShare={tastVolumeShare}
+            onNavigateToMolecular={onNavigateToMolecular}
+            onNavigateToFoundations={onNavigateToFoundations}
+            onNavigateToSlaveTrade={onNavigateToSlaveTrade}
+            onSelectReport={onSelectReport}
+            compact={true}
+          />
+        </Suspense>
         </div>
 
         {/* Click-Through Bottom Fade Overlay */}
@@ -643,3 +649,6 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
     </m.aside>
   );
 };
+
+export default WikipediaEthnicDossier;
+

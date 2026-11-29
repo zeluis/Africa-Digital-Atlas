@@ -35,8 +35,9 @@ const KingdomDynasticTreeModal = lazyWithRetry(() => import('../components/carto
 const KingdomArtifact3DViewerModal = lazyWithRetry(() => import('../components/cartography/KingdomArtifact3DViewerModal').then(m => ({ default: m.KingdomArtifact3DViewerModal })), 'KingdomArtifact3DViewerModal');
 const ToponymConcordanceModal = lazyWithRetry(() => import('../components/cartography/ToponymConcordanceModal').then(m => ({ default: m.ToponymConcordanceModal })), 'ToponymConcordanceModal');
 import { SEASONAL_HYDRO_METRICS } from '../services/oceanHydrodynamicsService';
-import { Footer } from '../components/Footer';
 import { CanonicalNavTab } from '../components/NavigationDrawer';
+
+const Footer = lazyWithRetry(() => import('../components/Footer').then(m => ({ default: m.Footer || (m as any).default })), 'Footer');
 import { 
   Map as MapIcon, 
   Wind, 
@@ -1251,13 +1252,15 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           </Suspense>
 
           {/* Structured Credibility Footer */}
-          <Footer
-            onNavigateTab={handleFooterNavigate}
-            onOpenColophon={onOpenColophon}
-            onOpenCitationModal={onOpenCitationModal}
-            onOpenWorkingPapers={onOpenWorkingPapers}
-            onOpenMethodologyAudit={onOpenMethodologyAudit}
-          />
+          <Suspense fallback={null}>
+            <Footer
+              onNavigateTab={handleFooterNavigate}
+              onOpenColophon={onOpenColophon}
+              onOpenCitationModal={onOpenCitationModal}
+              onOpenWorkingPapers={onOpenWorkingPapers}
+              onOpenMethodologyAudit={onOpenMethodologyAudit}
+            />
+          </Suspense>
         </div>
       )}
     </section>

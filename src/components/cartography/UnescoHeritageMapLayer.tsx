@@ -40,7 +40,7 @@ export const UNESCO_CATEGORY_PALETTES = {
   }
 };
 
-export const UnescoHeritageMapLayer: React.FC<UnescoHeritageMapLayerProps> = ({
+export const UnescoHeritageMapLayer: React.FC<UnescoHeritageMapLayerProps> = React.memo(({
   sites,
   selectedSite,
   hoveredSite,
@@ -219,4 +219,6 @@ export const UnescoHeritageMapLayer: React.FC<UnescoHeritageMapLayerProps> = ({
       })}
     </g>
   );
-};
+});
+
+export default UnescoHeritageMapLayer;

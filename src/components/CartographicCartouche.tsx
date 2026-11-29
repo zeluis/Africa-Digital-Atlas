@@ -9,7 +9,7 @@ interface CartographicCartoucheProps {
   onOpenModal?: () => void;
 }
 
-export const CartographicCartouche: React.FC<CartographicCartoucheProps> = ({
+export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React.memo(({
   x = 120,
   y = 4680,
   scale = 1.12,
@@ -348,4 +348,6 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = ({
       </g>
     </g>
   );
-};
+});
+
+export default CartographicCartouche;

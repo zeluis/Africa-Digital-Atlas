@@ -1,6 +1,7 @@
 import React, { useState, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { runAtlasIntegrityAudit, IntegrityAuditResult } from '../data/atlas-diagnostics';
 import { INITIAL_PIPELINE_STEPS, PipelineStep } from '../data/atlas-pipeline';
 import { refreshLocalCache, getCacheStatus } from '../data/atlas-cache';
@@ -85,12 +86,13 @@ export const ProvenanceQualityView: React.FC = () => {
     }
   };
 
+  const extendedLoaded = useAtlasExtendedLoaded();
   const apisLoaded = useExternalApisLoaded();
   const manifest = atlas.getManifest();
-  const sources = atlas.getAllSources();
+  const sources = React.useMemo(() => atlas.getAllSources(), [extendedLoaded]);
   const apiConnectors = React.useMemo(
-    () => (apisLoaded || atlas.getApiConnectors().length > 0 ? atlas.getApiConnectors() : []),
-    [apisLoaded]
+    () => (apisLoaded || extendedLoaded || atlas.getApiConnectors().length > 0 ? atlas.getApiConnectors() : []),
+    [apisLoaded, extendedLoaded]
   );
   const qualityFlags = atlas.getQualityFlags();
   const geoStats = getSvgGeographySystemStats();

@@ -1,7 +1,9 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
@@ -84,7 +86,10 @@ import {
   Anchor,
   GitCompare
 } from 'lucide-react';
-import { CountryFactsheetModal } from '../components/CountryFactsheetModal';
+const CountryFactsheetModal = lazyWithRetry(
+  () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
+  'CountryFactsheetModal'
+);
 import { getCountryMineralsProfile, getCountryTradeFlows, useCriticalMineralsLoaded } from '../data/criticalMineralsData';
 import { 
   exportCountryIntelligenceBriefingPDF,
@@ -149,6 +154,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   onNavigateTab
 }) => {
   const { t } = useTranslation();
+  useAtlasExtendedLoaded();
   useCountryHeaderDataLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const prefersReducedMotion = useReducedMotion();
@@ -1771,11 +1777,15 @@ export const CountryView: React.FC<CountryViewProps> = ({
       </div>
 
       {/* 1-Page Printable Executive Country Factsheet Modal */}
-      <CountryFactsheetModal
-        entityId={entity.id}
-        isOpen={showFactsheet}
-        onClose={() => setShowFactsheet(false)}
-      />
+      {showFactsheet && (
+        <Suspense fallback={null}>
+          <CountryFactsheetModal
+            entityId={entity.id}
+            isOpen={showFactsheet}
+            onClose={() => setShowFactsheet(false)}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

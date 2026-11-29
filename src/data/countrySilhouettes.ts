@@ -4,7 +4,7 @@
  * Covering all 54 sovereign African states + Western Sahara
  */
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CountrySilhouetteData {
   id: string; // ISO3
@@ -19,7 +19,7 @@ export interface CountrySilhouetteData {
   borderNeighborCount?: number;
 }
 
-const countrySilhouettesUrl = new URL('./countrySilhouettes.json', import.meta.url).href;
+const countrySilhouettesUrl = resolveLazyAssetUrl(() => new URL('./countrySilhouettes.json', import.meta.url).href);
 
 export const COUNTRY_SILHOUETTES: Record<string, CountrySilhouetteData> = {};
 
@@ -38,6 +38,7 @@ export const ensureCountrySilhouettesLoaded = countrySilhouettesStore.ensureLoad
 export const isCountrySilhouettesLoaded = countrySilhouettesStore.isLoaded;
 export const subscribeCountrySilhouettes = countrySilhouettesStore.subscribe;
 export const useCountrySilhouettesLoaded = countrySilhouettesStore.useLoaded;
+export const useCountrySilhouettesStatus = countrySilhouettesStore.useStatus;
 
 export function getCountrySilhouette(iso3: string): CountrySilhouetteData | undefined {
   return COUNTRY_SILHOUETTES[iso3.toUpperCase()];

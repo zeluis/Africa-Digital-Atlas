@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { 
   BookOpen, 
   Search, 
@@ -19,8 +20,11 @@ import {
 } from 'lucide-react';
 import { RESEARCH_REPORTS, ResearchReport, ReportCategory } from '../data/reportsData';
 import { getAllReports } from '../data/reportsDataLoader';
-import { NotebookIngestionModal } from '../components/NotebookIngestionModal';
-import { IngestionResult } from '../data/notebookIngestionPipeline';
+const NotebookIngestionModal = lazyWithRetry(
+  () => import('../components/NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
+  'NotebookIngestionModal'
+);
+import type { IngestionResult } from '../data/notebookIngestionPipeline';
 import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 
@@ -322,12 +326,16 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
       </div>
 
       {/* Universal Markdown Ingestion Modal */}
-      <NotebookIngestionModal
-        isOpen={isIngestionModalOpen}
-        onClose={() => setIsIngestionModalOpen(false)}
-        defaultTargetPipeline={ingestionTargetMode}
-        onIngestComplete={handleReportIngested}
-      />
+      {isIngestionModalOpen && (
+        <Suspense fallback={null}>
+          <NotebookIngestionModal
+            isOpen={isIngestionModalOpen}
+            onClose={() => setIsIngestionModalOpen(false)}
+            defaultTargetPipeline={ingestionTargetMode}
+            onIngestComplete={handleReportIngested}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

@@ -1,4 +1,5 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback } from 'react';
+import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { 
   ZoomIn, 
   ZoomOut, 
@@ -24,7 +25,15 @@ import {
   CoreClusterNode,
   useEthnicTreeDataLoaded
 } from '../../data/ethnicTreeData';
-import { MolecularMigrationDrawer, MolecularMigrationCanvasLayer, MolecularDivergenceNode } from './MolecularMigrationOverlay';
+import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
+const MolecularMigrationDrawer = lazyWithRetry(
+  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationDrawer })),
+  'MolecularMigrationDrawer'
+);
+const MolecularMigrationCanvasLayer = lazyWithRetry(
+  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationCanvasLayer })),
+  'MolecularMigrationCanvasLayer'
+);
 import { VBW, VBH, CX, CY } from '../../data/afriataMasterTreeData';
 
 interface EthnicTreeCanvasProps {
@@ -830,40 +839,46 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
         {/* 5. Molecular Migration Overlay scaled to SVG dimensions */}
         {isMolecularOverlayOpen && (
           <g transform={`scale(${2000 / VBW})`} className="pointer-events-auto">
-            <MolecularMigrationCanvasLayer
-              isVisible={isMolecularOverlayOpen}
-              selectedNode={selectedMolecularNode}
-              onSelectNode={setSelectedMolecularNode}
-              zoomToCoords={(x, y) => {
-                const scaledX = (x * 2000) / VBW;
-                const scaledY = (y * 2000) / VBW;
-                setScale(1.6);
-                setPosition({
-                  x: (CENTER_X - scaledX) * 0.6,
-                  y: (CENTER_Y - scaledY) * 0.6
-                });
-              }}
-            />
+            <Suspense fallback={null}>
+              <MolecularMigrationCanvasLayer
+                isVisible={isMolecularOverlayOpen}
+                selectedNode={selectedMolecularNode}
+                onSelectNode={setSelectedMolecularNode}
+                zoomToCoords={(x, y) => {
+                  const scaledX = (x * 2000) / VBW;
+                  const scaledY = (y * 2000) / VBW;
+                  setScale(1.6);
+                  setPosition({
+                    x: (CENTER_X - scaledX) * 0.6,
+                    y: (CENTER_Y - scaledY) * 0.6
+                  });
+                }}
+              />
+            </Suspense>
           </g>
         )}
       </svg>
 
       {/* Screen-Space Molecular Migration Drawer */}
-      <MolecularMigrationDrawer
-        isVisible={isMolecularOverlayOpen}
-        onToggle={handleToggleMolecularOverlay}
-        selectedNode={selectedMolecularNode}
-        onSelectNode={setSelectedMolecularNode}
-        zoomToCoords={(x, y) => {
-          const scaledX = (x * 2000) / VBW;
-          const scaledY = (y * 2000) / VBW;
-          setScale(1.6);
-          setPosition({
-            x: (CENTER_X - scaledX) * 0.6,
-            y: (CENTER_Y - scaledY) * 0.6
-          });
-        }}
-      />
+      {isMolecularOverlayOpen && (
+        <Suspense fallback={null}>
+          <MolecularMigrationDrawer
+            isVisible={isMolecularOverlayOpen}
+            onToggle={handleToggleMolecularOverlay}
+            selectedNode={selectedMolecularNode}
+            onSelectNode={setSelectedMolecularNode}
+            zoomToCoords={(x, y) => {
+              const scaledX = (x * 2000) / VBW;
+              const scaledY = (y * 2000) / VBW;
+              setScale(1.6);
+              setPosition({
+                x: (CENTER_X - scaledX) * 0.6,
+                y: (CENTER_Y - scaledY) * 0.6
+              });
+            }}
+          />
+        </Suspense>
+      )}
 
       {/* Floating Desktop Info Surface Card */}
       {selectedNode && (

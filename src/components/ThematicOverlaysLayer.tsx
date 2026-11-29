@@ -59,7 +59,7 @@ export interface ThematicOverlaysLayerProps {
   onClickThematicItem?: (item: AnyThematicItem, event?: React.MouseEvent) => void;
 }
 
-export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = ({
+export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React.memo(({
   activeThematicTheme,
   showAllThematicLayers = true,
   layerVisibility = DEFAULT_LAYER_VISIBILITY,
@@ -971,4 +971,6 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = ({
       </g>
     </g>
   );
-};
+});
+
+export default ThematicOverlaysLayer;

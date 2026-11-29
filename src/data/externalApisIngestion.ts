@@ -1,5 +1,5 @@
 import { DataSource, IndicatorDefinition, Observation, ObservationStatus } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import { fetchWithTimeout, isBackendApiAvailable, resolveApiUrl } from '../utils/apiClient';
 
 export interface ExternalApiConnector {
@@ -19,7 +19,7 @@ export interface ExternalApiConnector {
   indicatorsProvided: string[];
 }
 
-const externalApisJsonUrl = new URL('./externalApisIngestion.json', import.meta.url).href;
+const externalApisJsonUrl = resolveLazyAssetUrl(() => new URL('./externalApisIngestion.json', import.meta.url).href);
 
 export const EXTERNAL_API_CONNECTORS: ExternalApiConnector[] = [];
 export const EXTERNAL_DATA_SOURCES: DataSource[] = [];
@@ -68,6 +68,7 @@ export const ensureExternalApisLoaded = externalApisStore.ensureLoaded;
 export const isExternalApisLoaded = externalApisStore.isLoaded;
 export const subscribeExternalApis = externalApisStore.subscribe;
 export const useExternalApisLoaded = externalApisStore.useLoaded;
+export const useExternalApisStatus = externalApisStore.useStatus;
 // External connector & indicator definitions are lazily hydrated from externalApisIngestion.json
 
 // Seed detailed observations across all 54 African countries for all 17 External APIs

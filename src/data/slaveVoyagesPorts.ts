@@ -4,7 +4,7 @@
  * Geographically mapped across the 8 coastal regions of the Atlantic Slave Trade.
  */
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface AfricanEmbarkationPort {
   id: string;
@@ -93,7 +93,7 @@ export const CALIBRATED_PORT_SVG_COORDINATES: Record<string, { x: number; y: num
   'port-sainte-marie': { x: 5410, y: 4420 }
 };
 
-const slaveVoyagesPortsUrl = new URL('./slaveVoyagesPorts.json', import.meta.url).href;
+const slaveVoyagesPortsUrl = resolveLazyAssetUrl(() => new URL('./slaveVoyagesPorts.json', import.meta.url).href);
 
 export const AFRICAN_EMBARKATION_PORTS: AfricanEmbarkationPort[] = [];
 
@@ -117,6 +117,7 @@ export const ensureSlaveVoyagesPortsLoaded = slaveVoyagesPortsStore.ensureLoaded
 export const isSlaveVoyagesPortsLoaded = slaveVoyagesPortsStore.isLoaded;
 export const subscribeSlaveVoyagesPorts = slaveVoyagesPortsStore.subscribe;
 export const useSlaveVoyagesPortsLoaded = slaveVoyagesPortsStore.useLoaded;
+export const useSlaveVoyagesPortsStatus = slaveVoyagesPortsStore.useStatus;
 
 /**
  * Calibrated Continental Projection:

@@ -7,6 +7,14 @@ const LazyRetryEpochContext = React.createContext<number>(0);
  * Retries transient module load failures smoothly before delegating to the ErrorBoundary.
  */
 export function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  componentName?: string
+): React.LazyExoticComponent<T> & { preload: () => Promise<any> };
+export function lazyWithRetry<T extends React.ComponentType<any>>(
+  factory: () => Promise<{ default: T } | T | any>,
+  componentName?: string
+): React.LazyExoticComponent<T> & { preload: () => Promise<any> };
+export function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T } | T | any>,
   componentName: string = 'Component'
 ): React.LazyExoticComponent<T> & { preload: () => Promise<any> } {

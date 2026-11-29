@@ -1,4 +1,4 @@
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CountryHistoricalDevelopmentDossier {
   id: string;
@@ -24,7 +24,7 @@ export interface CountryHistoricalDevelopmentDossier {
   foundationsReportTopic: string;
 }
 
-const countryHistoricalUrl = new URL('./countryHistoricalDevelopmentData.json', import.meta.url).href;
+const countryHistoricalUrl = resolveLazyAssetUrl(() => new URL('./countryHistoricalDevelopmentData.json', import.meta.url).href);
 
 export const COUNTRY_HISTORICAL_DOSSIERS: Record<string, CountryHistoricalDevelopmentDossier> = {};
 
@@ -43,6 +43,7 @@ export const ensureCountryHistoricalLoaded = countryHistoricalStore.ensureLoaded
 export const isCountryHistoricalLoaded = countryHistoricalStore.isLoaded;
 export const subscribeCountryHistorical = countryHistoricalStore.subscribe;
 export const useCountryHistoricalLoaded = countryHistoricalStore.useLoaded;
+export const useCountryHistoricalStatus = countryHistoricalStore.useStatus;
 
 /**
  * Universal fallback builder for any country without an explicit manual override.

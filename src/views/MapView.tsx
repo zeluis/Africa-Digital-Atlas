@@ -1,7 +1,13 @@
-import React, { useState } from 'react';
+import React, { useState, Suspense } from 'react';
 import { AfricaMap, MapDisplayMode } from '../components/AfricaMap';
 import { AfricanRegion } from '../data/types';
-import { MobileCountryPeekSheet } from '../components/MobileCountryPeekSheet';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+
+const MobileCountryPeekSheet = lazyWithRetry(
+  () => import('../components/MobileCountryPeekSheet').then(m => ({ default: m.MobileCountryPeekSheet })),
+  'MobileCountryPeekSheet'
+);
 
 interface MapViewProps {
   onSelectCountry: (entityId: string) => void;
@@ -18,6 +24,7 @@ export const MapView: React.FC<MapViewProps> = ({
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites: externalOnToggleUnescoSites
 }) => {
+  useAtlasExtendedLoaded();
   const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>('All');
   const [mapMode, setMapMode] = useState<MapDisplayMode>('authentic_palette');
   const [activeMetric, setActiveMetric] = useState<string>('NY.GDP.MKTP.CD');
@@ -63,17 +70,21 @@ export const MapView: React.FC<MapViewProps> = ({
         />
 
         {/* Standardized 3-Snap Mobile Country Peek Sheet */}
-        <MobileCountryPeekSheet
-          countryId={peekCountryId}
-          isOpen={isPeekOpen}
-          onClose={() => setIsPeekOpen(false)}
-          onOpenDossier={(cid) => {
-            onSelectCountry(cid);
-          }}
-          onOpenCompare={(cid) => {
-            window.location.hash = `#compare?countries=${cid}`;
-          }}
-        />
+        {isPeekOpen && (
+          <Suspense fallback={null}>
+            <MobileCountryPeekSheet
+              countryId={peekCountryId}
+              isOpen={isPeekOpen}
+              onClose={() => setIsPeekOpen(false)}
+              onOpenDossier={(cid) => {
+                onSelectCountry(cid);
+              }}
+              onOpenCompare={(cid) => {
+                window.location.hash = `#compare?countries=${cid}`;
+              }}
+            />
+          </Suspense>
+        )}
       </div>
     </section>
   );

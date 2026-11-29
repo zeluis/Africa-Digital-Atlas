@@ -1,5 +1,5 @@
 import React from 'react';
-import { AFRICA_FINAL_MAP, AFRICA_FINAL_TRANSFORM, AfricaFinalCountryPath } from '../data/africaFinalGeometry';
+import { AFRICA_FINAL_MAP, AFRICA_FINAL_TRANSFORM, AfricaFinalCountryPath, AfricaFinalAdmin1Path } from '../data/africaFinalGeometry';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { AfricanRegion } from '../data/types';
 import { AKP_INFRASTRUCTURE_POINTS, AKP_PROTECTED_AREAS, AkpInfrastructurePoint, AkpProtectedArea, AkpCategory, useAkpDatasetsLoaded } from '../data/akpDatasets';
@@ -51,7 +51,333 @@ export interface AfricaMapFinalLayerProps {
   isolatedCountryId?: string | null;
 }
 
-export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = ({
+interface CountryVectorGroupFinalProps {
+  country: AfricaFinalCountryPath;
+  admin1: AfricaFinalAdmin1Path[];
+  fill: string;
+  isSelected: boolean;
+  isHovered: boolean;
+  isDimmed: boolean;
+  showAdmin1Borders: boolean;
+  hoveredAdmin1Id: string | null;
+  selectedAdmin1Id: string | null;
+  selectedAdmin1NameLower: string | null;
+  handleCountryHover: (countryId: string, event: React.MouseEvent) => void;
+  handleCountryLeave: () => void;
+  handleCountryClick: (countryId: string, event: React.MouseEvent) => void;
+  handleAdmin1Click?: (admin1: { id: string; name: string; countryId: string }, event: React.MouseEvent) => void;
+  setHoveredAdmin1: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
+}
+
+const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
+  country,
+  admin1,
+  fill,
+  isSelected,
+  isHovered,
+  isDimmed,
+  showAdmin1Borders,
+  hoveredAdmin1Id,
+  selectedAdmin1Id,
+  selectedAdmin1NameLower,
+  handleCountryHover,
+  handleCountryLeave,
+  handleCountryClick,
+  handleAdmin1Click,
+  setHoveredAdmin1
+}) => {
+  return (
+    <g
+      id={`country-group-${country.id}`}
+      style={{
+        opacity: isDimmed ? 0.08 : 1,
+        transition: 'opacity 0.25s ease, fill 0.2s ease'
+      }}
+      className={isDimmed ? 'pointer-events-none' : ''}
+    >
+      {/* Country Boundary Halo when Hovered or Selected */}
+      {(isHovered || isSelected) && admin1 && admin1.length > 0 && (
+        <g className="pointer-events-none">
+          {admin1.map(sub => (
+            <path
+              key={`halo-${sub.id}`}
+              d={sub.d}
+              fill="none"
+              stroke={isSelected ? '#10b981' : '#38bdf8'}
+              strokeWidth={isSelected ? 14 : 9}
+              strokeOpacity={isSelected ? 0.6 : 0.45}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+            />
+          ))}
+        </g>
+      )}
+
+      {/* Admin-1 subdivision paths streamed from public/africa-final.svg */}
+      {admin1 && admin1.length > 0 ? (
+        admin1.map(sub => {
+          const isSubSelected =
+            selectedAdmin1Id === sub.id ||
+            (selectedAdmin1NameLower !== null && selectedAdmin1NameLower === sub.name.toLowerCase());
+          const isSubHovered = hoveredAdmin1Id === sub.id;
+          return (
+            <path
+              key={sub.id}
+              id={sub.id}
+              d={sub.d}
+              fill={isSubSelected ? '#10b981' : isSubHovered ? '#38bdf8' : fill}
+              stroke={
+                isSubSelected
+                  ? '#ffffff'
+                  : isSelected
+                  ? '#059669'
+                  : isSubHovered
+                  ? '#ffffff'
+                  : isHovered
+                  ? '#0f172a'
+                  : showAdmin1Borders
+                  ? 'rgba(30, 41, 59, 0.45)'
+                  : 'rgba(30, 41, 59, 0.15)'
+              }
+              strokeWidth={
+                isSubSelected
+                  ? 5
+                  : isSelected
+                  ? 4.5
+                  : isSubHovered
+                  ? 3.8
+                  : isHovered
+                  ? 2.8
+                  : showAdmin1Borders
+                  ? 1.2
+                  : 0.4
+              }
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              className="cursor-pointer transition-colors duration-150"
+              onMouseEnter={(e) => {
+                setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: country.id });
+                handleCountryHover(country.id, e);
+              }}
+              onMouseLeave={() => {
+                setHoveredAdmin1(null);
+                handleCountryLeave();
+              }}
+              onClick={(e) => {
+                if (handleAdmin1Click) {
+                  handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e);
+                } else {
+                  handleCountryClick(country.id, e);
+                }
+              }}
+            >
+              <title>{`${sub.name}, ${country.name} (${country.id})`}</title>
+            </path>
+          );
+        })
+      ) : (
+        /* Sleek placeholder while streaming */
+        country.centroid && (
+          <circle
+            cx={country.centroid.x}
+            cy={country.centroid.y}
+            r={24}
+            fill={fill}
+            opacity={0.3}
+          />
+        )
+      )}
+
+      {/* Generous Target Hit Area for Small Island States */}
+      {['CPV', 'STP', 'SYC', 'MUS', 'COM'].includes(country.id) && country.centroid && (
+        <circle
+          cx={country.centroid.x}
+          cy={country.centroid.y}
+          r={country.id === 'CPV' ? 180 : 130}
+          fill="transparent"
+          className="cursor-pointer"
+          onMouseEnter={(e) => handleCountryHover(country.id, e)}
+          onMouseLeave={handleCountryLeave}
+          onClick={(e) => handleCountryClick(country.id, e)}
+        />
+      )}
+
+      {/* Dedicated Cabo Verde Oceanic Locator Beacon */}
+      {country.id === 'CPV' && country.centroid && (
+        <g
+          transform={`translate(${country.centroid.x}, ${country.centroid.y})`}
+          className="cursor-pointer"
+          onMouseEnter={(e) => handleCountryHover('CPV', e)}
+          onMouseLeave={handleCountryLeave}
+          onClick={(e) => handleCountryClick('CPV', e)}
+        >
+          {(isSelected || isHovered) && (
+            <circle r="170" fill="#81dc05" opacity="0.22" className="pointer-events-none" />
+          )}
+          <circle
+            r="150"
+            fill="transparent"
+            stroke={isSelected ? '#059669' : isHovered ? '#10b981' : 'rgba(129, 220, 5, 0.75)'}
+            strokeWidth={isSelected ? 8 : 5}
+            strokeDasharray="16 12"
+          />
+          {/* Positioned between Barlavento (north) and Sotavento (south), aligned left */}
+          <rect
+            x="-205"
+            y="-38"
+            width="115"
+            height="76"
+            rx="16"
+            fill="#81dc05"
+            stroke={isSelected ? '#059669' : isHovered ? '#0f172a' : '#4d8a03'}
+            strokeWidth="4"
+          />
+          <text
+            x="-147.5"
+            y="2"
+            textAnchor="middle"
+            dominantBaseline="middle"
+            fill="#111827"
+            fontSize="42"
+            fontFamily="monospace"
+            fontWeight="900"
+            className="pointer-events-none"
+          >
+            CV
+          </text>
+        </g>
+      )}
+    </g>
+  );
+});
+
+const NAME_OVERRIDES: Record<string, string> = {
+  'COD': 'D.R. CONGO',
+  'COG': 'CONGO',
+  'CAF': 'C.A.R.',
+  'TZA': 'TANZANIA',
+  'CIV': "CÔTE D'IVOIRE",
+  'GNQ': 'EQ. GUINEA',
+  'SWZ': 'ESWATINI',
+  'ZAF': 'SOUTH AFRICA',
+  'SSD': 'S. SUDAN',
+  'MDG': 'MADAGASCAR',
+  'MOZ': 'MOZAMBIQUE',
+  'MRT': 'MAURITANIA',
+  'ETH': 'ETHIOPIA',
+  'NGA': 'NIGERIA',
+  'DZA': 'ALGERIA',
+  'LBY': 'LIBYA',
+  'SDN': 'SUDAN',
+  'EGY': 'EGYPT',
+  'AGO': 'ANGOLA',
+  'NAM': 'NAMIBIA',
+  'BWA': 'BOTSWANA',
+  'ZMB': 'ZAMBIA',
+  'MLI': 'MALI',
+  'NER': 'NIGER',
+  'TCD': 'CHAD',
+  'SOM': 'SOMALIA',
+  'KEN': 'KENYA',
+  'MAR': 'MOROCCO',
+  'CMR': 'CAMEROON',
+  'GAB': 'GABON',
+  'GHA': 'GHANA',
+  'GIN': 'GUINEA',
+  'SEN': 'SENEGAL'
+};
+
+interface CountryCentroidLabelProps {
+  country: AfricaFinalCountryPath;
+  isSelected: boolean;
+  isHovered: boolean;
+}
+
+const CountryCentroidLabel = React.memo<CountryCentroidLabelProps>(({ country, isSelected, isHovered }) => {
+  if (!country.centroid || country.id === 'CPV') return null;
+
+  const bbox = country.bbox;
+  const boxWidth = bbox ? (bbox.maxX - bbox.minX) : 0;
+  const boxHeight = bbox ? (bbox.maxY - bbox.minY) : 0;
+  const area = country.area || (boxWidth * boxHeight);
+
+  const isHuge = area > 1200000;
+  const isLarge = area > 450000 && !isHuge;
+  const isMedium = area > 100000 && !isLarge && !isHuge;
+  const isSmall = !isMedium && !isLarge && !isHuge;
+
+  if (isSmall && !isSelected && !isHovered) return null;
+
+  let fontSize = 22;
+  if (isHuge) fontSize = 42;
+  else if (isLarge) fontSize = 32;
+  else if (isMedium) fontSize = 26;
+  else fontSize = 20;
+
+  let displayName = country.id;
+  if (isHuge || isLarge) {
+    displayName = NAME_OVERRIDES[country.id] || country.name.toUpperCase();
+  }
+
+  if (isSmall && (isSelected || isHovered)) {
+    const badgeW = displayName.length * 18 + 24;
+    return (
+      <g transform={`translate(${country.centroid.x}, ${country.centroid.y})`}>
+        <rect
+          x={-badgeW / 2}
+          y="-18"
+          width={badgeW}
+          height="36"
+          rx="10"
+          fill="#ffffff"
+          stroke={isSelected ? '#059669' : '#0f172a'}
+          strokeWidth="3"
+          className="shadow-sm"
+        />
+        <text
+          x="0"
+          y="2"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill={isSelected ? '#059669' : '#0f172a'}
+          fontSize="18"
+          fontFamily="sans-serif"
+          fontWeight="900"
+          letterSpacing="0.05em"
+        >
+          {displayName}
+        </text>
+      </g>
+    );
+  }
+
+  return (
+    <g>
+      <text
+        x={country.centroid.x}
+        y={country.centroid.y}
+        textAnchor="middle"
+        dominantBaseline="middle"
+        fill={isSelected ? '#047857' : isHovered ? '#0f172a' : '#1e293b'}
+        fontSize={fontSize}
+        fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
+        fontWeight="900"
+        letterSpacing={isHuge ? '0.14em' : isLarge ? '0.09em' : '0.05em'}
+        paintOrder="stroke fill"
+        stroke="#ffffff"
+        strokeWidth={isHuge ? '8px' : isLarge ? '6.5px' : '5px'}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        opacity={isSelected || isHovered ? 1 : 0.88}
+        className="cartographic-label select-none"
+      >
+        {displayName}
+      </text>
+    </g>
+  );
+});
+
+export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.memo(({
   mapData,
   selectedEntityId,
   activeTooltipEntityId,
@@ -211,168 +537,34 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = ({
           const isDimmedByIsolation = Boolean(isolatedCountryId && !isIsolated);
           const isDimmed = isDimmedByIsolation || !isRegionVisible || isRegionFiltered || isBlocFiltered;
           const fill = getCountryFill(country, isSelected, isHovered);
+          const hoveredAdmin1Id = hoveredAdmin1?.countryId === country.id ? hoveredAdmin1.id : null;
+          const selAdminCountry = selectedAdmin1?.countryId || (selectedAdmin1 as { iso3?: string } | null | undefined)?.iso3;
+          const matchesSelectedCountry = Boolean(selectedAdmin1 && (!selAdminCountry || selAdminCountry === country.id));
+          const selectedAdmin1Id = matchesSelectedCountry ? (selectedAdmin1?.id ?? null) : null;
+          const selectedAdmin1NameLower =
+            selectedAdmin1 && selectedAdmin1.name && selectedAdmin1.countryId === country.id
+              ? selectedAdmin1.name.toLowerCase()
+              : null;
 
           return (
-            <g 
+            <CountryVectorGroupFinal
               key={country.id}
-              id={`country-group-${country.id}`}
-              style={{
-                opacity: isDimmed ? 0.08 : 1,
-                transition: 'opacity 0.25s ease, fill 0.2s ease'
-              }}
-              className={isDimmed ? 'pointer-events-none' : ''}
-            >
-              {/* Country Boundary Halo when Hovered or Selected */}
-              {(isHovered || isSelected) && country.admin1 && country.admin1.length > 0 && (
-                <g className="pointer-events-none">
-                  {country.admin1.map(sub => (
-                    <path
-                      key={`halo-${sub.id}`}
-                      d={sub.d}
-                      fill="none"
-                      stroke={isSelected ? '#10b981' : '#38bdf8'}
-                      strokeWidth={isSelected ? 14 : 9}
-                      strokeOpacity={isSelected ? 0.6 : 0.45}
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                    />
-                  ))}
-                </g>
-              )}
-
-              {/* Admin-1 subdivision paths streamed from public/africa-final.svg */}
-              {country.admin1 && country.admin1.length > 0 ? (
-                country.admin1.map(sub => {
-                  const isSubSelected = selectedAdmin1?.id === sub.id || (selectedAdmin1?.name && selectedAdmin1.name.toLowerCase() === sub.name.toLowerCase() && selectedAdmin1.countryId === country.id);
-                  const isSubHovered = hoveredAdmin1?.id === sub.id;
-                  return (
-                    <path
-                      key={sub.id}
-                      id={sub.id}
-                      d={sub.d}
-                      fill={isSubSelected ? '#10b981' : isSubHovered ? '#38bdf8' : fill}
-                      stroke={
-                        isSubSelected
-                          ? '#ffffff'
-                          : isSelected 
-                          ? '#059669' 
-                          : isSubHovered
-                          ? '#ffffff'
-                          : isHovered 
-                          ? '#0f172a' 
-                          : showAdmin1Borders 
-                          ? 'rgba(30, 41, 59, 0.45)' 
-                          : 'rgba(30, 41, 59, 0.15)'
-                      }
-                      strokeWidth={
-                        isSubSelected
-                          ? 5
-                          : isSelected 
-                          ? 4.5 
-                          : isSubHovered
-                          ? 3.8
-                          : isHovered 
-                          ? 2.8 
-                          : showAdmin1Borders 
-                          ? 1.2 
-                          : 0.4
-                      }
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                      className="cursor-pointer transition-colors duration-150"
-                      onMouseEnter={(e) => {
-                        setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: country.id });
-                        handleCountryHover(country.id, e);
-                      }}
-                      onMouseLeave={() => {
-                        setHoveredAdmin1(null);
-                        handleCountryLeave();
-                      }}
-                      onClick={(e) => {
-                        if (handleAdmin1Click) {
-                          handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e);
-                        } else {
-                          handleCountryClick(country.id, e);
-                        }
-                      }}
-                    >
-                      <title>{`${sub.name}, ${country.name} (${country.id})`}</title>
-                    </path>
-                  );
-                })
-              ) : (
-                /* Sleek placeholder while streaming */
-                country.centroid && (
-                  <circle
-                    cx={country.centroid.x}
-                    cy={country.centroid.y}
-                    r={24}
-                    fill={fill}
-                    opacity={0.3}
-                  />
-                )
-              )}
-
-              {/* Generous Target Hit Area for Small Island States */}
-              {['CPV', 'STP', 'SYC', 'MUS', 'COM'].includes(country.id) && country.centroid && (
-                <circle
-                  cx={country.centroid.x}
-                  cy={country.centroid.y}
-                  r={country.id === 'CPV' ? 180 : 130}
-                  fill="transparent"
-                  className="cursor-pointer"
-                  onMouseEnter={(e) => handleCountryHover(country.id, e)}
-                  onMouseLeave={handleCountryLeave}
-                  onClick={(e) => handleCountryClick(country.id, e)}
-                />
-              )}
-
-              {/* Dedicated Cabo Verde Oceanic Locator Beacon */}
-              {country.id === 'CPV' && country.centroid && (
-                <g 
-                  transform={`translate(${country.centroid.x}, ${country.centroid.y})`}
-                  className="cursor-pointer"
-                  onMouseEnter={(e) => handleCountryHover('CPV', e)}
-                  onMouseLeave={handleCountryLeave}
-                  onClick={(e) => handleCountryClick('CPV', e)}
-                >
-                  {(isSelected || isHovered) && (
-                    <circle r="170" fill="#81dc05" opacity="0.22" className="pointer-events-none" />
-                  )}
-                  <circle
-                    r="150"
-                    fill="transparent"
-                    stroke={isSelected ? '#059669' : isHovered ? '#10b981' : 'rgba(129, 220, 5, 0.75)'}
-                    strokeWidth={isSelected ? 8 : 5}
-                    strokeDasharray="16 12"
-                  />
-                  {/* Positioned between Barlavento (north) and Sotavento (south), aligned left */}
-                  <rect
-                    x="-205"
-                    y="-38"
-                    width="115"
-                    height="76"
-                    rx="16"
-                    fill="#81dc05"
-                    stroke={isSelected ? '#059669' : isHovered ? '#0f172a' : '#4d8a03'}
-                    strokeWidth="4"
-                  />
-                  <text
-                    x="-147.5"
-                    y="2"
-                    textAnchor="middle"
-                    dominantBaseline="middle"
-                    fill="#111827"
-                    fontSize="42"
-                    fontFamily="monospace"
-                    fontWeight="900"
-                    className="pointer-events-none"
-                  >
-                    CV
-                  </text>
-                </g>
-              )}
-            </g>
+              country={country}
+              admin1={country.admin1}
+              fill={fill}
+              isSelected={isSelected}
+              isHovered={isHovered}
+              isDimmed={isDimmed}
+              showAdmin1Borders={showAdmin1Borders}
+              hoveredAdmin1Id={hoveredAdmin1Id}
+              selectedAdmin1Id={selectedAdmin1Id}
+              selectedAdmin1NameLower={selectedAdmin1NameLower}
+              handleCountryHover={handleCountryHover}
+              handleCountryLeave={handleCountryLeave}
+              handleCountryClick={handleCountryClick}
+              handleAdmin1Click={handleAdmin1Click}
+              setHoveredAdmin1={setHoveredAdmin1}
+            />
           );
         })}
       </g>
@@ -389,120 +581,13 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = ({
           const isSelected = selectedEntityId === country.id || activeTooltipEntityId === country.id;
           const isHovered = hoveredEntityId === country.id;
 
-          const bbox = country.bbox;
-          const boxWidth = bbox ? (bbox.maxX - bbox.minX) : 0;
-          const boxHeight = bbox ? (bbox.maxY - bbox.minY) : 0;
-          const area = country.area || (boxWidth * boxHeight);
-
-          const isHuge = area > 1200000;
-          const isLarge = area > 450000 && !isHuge;
-          const isMedium = area > 100000 && !isLarge && !isHuge;
-          const isSmall = !isMedium && !isLarge && !isHuge;
-
-          // Always show large and medium countries, or small countries when hovered/selected
-          if (isSmall && !isSelected && !isHovered) return null;
-
-          let fontSize = 22;
-          if (isHuge) fontSize = 42;
-          else if (isLarge) fontSize = 32;
-          else if (isMedium) fontSize = 26;
-          else fontSize = 20;
-
-          let displayName = country.id;
-          if (isHuge || isLarge) {
-            const nameOverrides: Record<string, string> = {
-              'COD': 'D.R. CONGO',
-              'COG': 'CONGO',
-              'CAF': 'C.A.R.',
-              'TZA': 'TANZANIA',
-              'CIV': "CÔTE D'IVOIRE",
-              'GNQ': 'EQ. GUINEA',
-              'SWZ': 'ESWATINI',
-              'ZAF': 'SOUTH AFRICA',
-              'SSD': 'S. SUDAN',
-              'MDG': 'MADAGASCAR',
-              'MOZ': 'MOZAMBIQUE',
-              'MRT': 'MAURITANIA',
-              'ETH': 'ETHIOPIA',
-              'NGA': 'NIGERIA',
-              'DZA': 'ALGERIA',
-              'LBY': 'LIBYA',
-              'SDN': 'SUDAN',
-              'EGY': 'EGYPT',
-              'AGO': 'ANGOLA',
-              'NAM': 'NAMIBIA',
-              'BWA': 'BOTSWANA',
-              'ZMB': 'ZAMBIA',
-              'MLI': 'MALI',
-              'NER': 'NIGER',
-              'TCD': 'CHAD',
-              'SOM': 'SOMALIA',
-              'KEN': 'KENYA',
-              'MAR': 'MOROCCO',
-              'CMR': 'CAMEROON',
-              'GAB': 'GABON',
-              'GHA': 'GHANA',
-              'GIN': 'GUINEA',
-              'SEN': 'SENEGAL'
-            };
-            displayName = nameOverrides[country.id] || country.name.toUpperCase();
-          }
-
-          if (isSmall && (isSelected || isHovered)) {
-            const badgeW = displayName.length * 18 + 24;
-            return (
-              <g key={`final-label-${country.id}`} transform={`translate(${country.centroid.x}, ${country.centroid.y})`}>
-                <rect
-                  x={-badgeW / 2}
-                  y="-18"
-                  width={badgeW}
-                  height="36"
-                  rx="10"
-                  fill="#ffffff"
-                  stroke={isSelected ? '#059669' : '#0f172a'}
-                  strokeWidth="3"
-                  className="shadow-sm"
-                />
-                <text
-                  x="0"
-                  y="2"
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill={isSelected ? '#059669' : '#0f172a'}
-                  fontSize="18"
-                  fontFamily="sans-serif"
-                  fontWeight="900"
-                  letterSpacing="0.05em"
-                >
-                  {displayName}
-                </text>
-              </g>
-            );
-          }
-
           return (
-            <g key={`final-label-${country.id}`}>
-              <text
-                x={country.centroid.x}
-                y={country.centroid.y}
-                textAnchor="middle"
-                dominantBaseline="middle"
-                fill={isSelected ? '#047857' : isHovered ? '#0f172a' : '#1e293b'}
-                fontSize={fontSize}
-                fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif"
-                fontWeight="900"
-                letterSpacing={isHuge ? "0.14em" : isLarge ? "0.09em" : "0.05em"}
-                paintOrder="stroke fill"
-                stroke="#ffffff"
-                strokeWidth={isHuge ? "8px" : isLarge ? "6.5px" : "5px"}
-                strokeLinejoin="round"
-                strokeLinecap="round"
-                opacity={isSelected || isHovered ? 1 : 0.88}
-                className="cartographic-label select-none"
-              >
-                {displayName}
-              </text>
-            </g>
+            <CountryCentroidLabel
+              key={`final-label-${country.id}`}
+              country={country}
+              isSelected={isSelected}
+              isHovered={isHovered}
+            />
           );
         })}
       </g>
@@ -842,4 +927,6 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = ({
       )}
     </>
   );
-};
+});
+
+export default AfricaMapFinalLayer;

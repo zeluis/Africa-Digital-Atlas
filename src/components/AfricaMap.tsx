@@ -79,26 +79,26 @@ import { getAdmin1ForCountry, searchAdmin1Subdivisions, ALL_ADMIN1_SUBDIVISIONS,
 import { AfriataAdmin1 } from '../data/types';
 import { getCanonicalCountryColor } from '../data/africaCanonicalColorPalette';
 import { AfricaMapFinalLayer } from './AfricaMapFinalLayer';
-import { UnifiedInspectorDrawer } from './UnifiedInspectorDrawer';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { ThematicLayerDeck } from './ThematicLayerDeck';
 import {
-  BivariateMapTray,
   BIVARIATE_PRESETS,
   BIVARIATE_INDICATORS,
   BIVARIATE_MATRIX_COLORS,
   BivariateThresholds,
   BivariateCountryRow,
   formatBivariateValue
-} from './BivariateMapTray';
+} from '../data/bivariateConstants';
 
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 
 const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
 const UnescoSiteDetailModal = lazyWithRetry(() => import('./cartography/UnescoSiteDetailModal').then(m => ({ default: m.UnescoSiteDetailModal })), 'UnescoSiteDetailModal');
-import { ChoroplethTimelineScrubber } from './ChoroplethTimelineScrubber';
+const UnifiedInspectorDrawer = lazyWithRetry(() => import('./UnifiedInspectorDrawer').then(m => ({ default: m.UnifiedInspectorDrawer })), 'UnifiedInspectorDrawer');
+const BivariateMapTray = lazyWithRetry(() => import('./BivariateMapTray').then(m => ({ default: m.BivariateMapTray })), 'BivariateMapTray');
+const ChoroplethTimelineScrubber = lazyWithRetry(() => import('./ChoroplethTimelineScrubber').then(m => ({ default: m.ChoroplethTimelineScrubber })), 'ChoroplethTimelineScrubber');
 import {
   ThematicOverlaysLayer,
   AnyThematicItem,
@@ -225,6 +225,17 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const svgMapLoaded = useAfricaSvgMapLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
   const akpDatasetsLoaded = useAkpDatasetsLoaded();
+  const [extendedCatalogLoaded, setExtendedCatalogLoaded] = useState<boolean>(() => atlas.isExtendedCatalogLoaded());
+
+  useEffect(() => {
+    if (atlas.isExtendedCatalogLoaded()) {
+      setExtendedCatalogLoaded(true);
+      return;
+    }
+    return atlas.subscribeExtendedCatalog(() => {
+      setExtendedCatalogLoaded(atlas.isExtendedCatalogLoaded());
+    });
+  }, []);
 
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -307,7 +318,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
     const atlasVal = atlas.getIndicatorValue(id, metricId);
     return atlasVal !== null && !isNaN(atlasVal) ? atlasVal : null;
-  }, [akpDatasetsLoaded]);
+  }, [akpDatasetsLoaded, extendedCatalogLoaded]);
 
   const bivariateData = useMemo(() => {
     const entities = atlas.getAllEntities();
@@ -962,7 +973,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       modeledEntityIds: modeledIds,
       totalMappedCount: count
     };
-  }, [activeMetric, choroplethYear, svgMapLoaded, akpDatasetsLoaded]);
+  }, [activeMetric, choroplethYear, svgMapLoaded, akpDatasetsLoaded, extendedCatalogLoaded]);
 
   // Visibility toggle handlers
   const handleToggleRegion = (region: AfricanRegion) => {
@@ -1140,7 +1151,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   }, []);
 
   // Color resolver for each country across Authentic, Choropleth, and Schematic modes
-  const getCountryFill = (country: { id: string; unRegion: AfricanRegion; originalColor?: string }, isSelected: boolean, isHovered: boolean): string => {
+  const getCountryFill = useCallback((country: { id: string; unRegion: AfricanRegion; originalColor?: string }, isSelected: boolean, isHovered: boolean): string => {
     if (isSelected) {
       return '#10b981'; // Bright emerald highlight
     }
@@ -1213,12 +1224,30 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
     const canonicalColor = getCanonicalCountryColor(country.id);
     return canonicalColor || AFRICA_FINAL_MAP[country.id]?.originalColor || country.originalColor || '#0a9bc3';
-  };
+  }, [
+    mapMode,
+    metricValues,
+    minVal,
+    maxVal,
+    activeMetric,
+    currentMetricDef,
+    bivariateData,
+    hoveredBivariateCell,
+    lockedBivariateCell,
+    cartographySource,
+    activeRegionHover
+  ]);
 
   const [activeTooltipEntityId, setActiveTooltipEntityId] = useState<string | null>(null);
   const [fixedTooltipCoords, setFixedTooltipCoords] = useState<{ x: number; y: number } | null>(null);
   const isInteractingWithTooltipRef = useRef<boolean>(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {
+      void atlas.ensureExtendedCatalogLoaded();
+    }
+  }, [mapMode, activeTooltipEntityId]);
 
   // Target entity for tooltip: either pinned/active or hovered
   const displayEntityId = activeTooltipEntityId || hoveredEntityId;
@@ -1235,7 +1264,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     };
   }, []);
 
-  const handleCountryHover = (countryId: string, e?: React.MouseEvent) => {
+  const handleCountryHover = useCallback((countryId: string, e?: React.MouseEvent) => {
     if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
       return;
     }
@@ -1250,9 +1279,9 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       const y = e.clientY - rect.top;
       setCursorPos({ x, y });
     }
-  };
+  }, [activeTooltipEntityId]);
 
-  const handleCountryLeave = () => {
+  const handleCountryLeave = useCallback(() => {
     if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
       return;
     }
@@ -1264,9 +1293,9 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         setHoveredEntityId(null);
       }
     }, 600);
-  };
+  }, [activeTooltipEntityId]);
 
-  const handleCountryClick = (countryId: string, e: React.MouseEvent) => {
+  const handleCountryClick = useCallback((countryId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     triggerHaptic('selection');
     if (containerRef.current) {
@@ -1278,7 +1307,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     setActiveTooltipEntityId(countryId);
     setHoveredEntityId(countryId);
     zoomToCountry(countryId);
-  };
+  }, [zoomToCountry]);
 
   const handleAdmin1Focus = (admin1: AfriataAdmin1) => {
     setSelectedAdmin1(admin1);
@@ -1290,7 +1319,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
   };
 
-  const handleAdmin1Click = (sub: { id: string; name: string; countryId: string }, e: React.MouseEvent) => {
+  const handleAdmin1Click = useCallback((sub: { id: string; name: string; countryId: string }, e: React.MouseEvent) => {
     e.stopPropagation();
     if (containerRef.current) {
       const rect = containerRef.current.getBoundingClientRect();
@@ -1313,7 +1342,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     setActiveTooltipEntityId(sub.countryId);
     setHoveredEntityId(sub.countryId);
     zoomToCountry(sub.countryId);
-  };
+  }, [zoomToCountry]);
+
+  const handleOpenColophonModal = useCallback(() => {
+    atlasModalStore.openColophon();
+  }, []);
 
   const handleTooltipMouseEnter = () => {
     isInteractingWithTooltipRef.current = true;
@@ -2320,48 +2353,50 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           )}
 
           {mapMode === 'choropleth' && (
-            <ChoroplethTimelineScrubber
-              key="choropleth-timeline-scrubber"
-              currentYear={choroplethYear}
-              onYearChange={(yr) => setChoroplethYear(yr)}
-              isPlaying={isPlayingChoroplethTimeline}
-              onTogglePlay={() => setIsPlayingChoroplethTimeline(!isPlayingChoroplethTimeline)}
-              metricName={currentMetricDef.label}
-              metricUnit={currentMetricDef.unit}
-              continentalMean={continentalMean}
-              isModeledTrajectory={modeledEntityIds.size > 0}
-              modeledCount={modeledEntityIds.size}
-              totalCount={totalMappedCount}
-            />
+            <Suspense key="choropleth-timeline-scrubber" fallback={null}>
+              <ChoroplethTimelineScrubber
+                currentYear={choroplethYear}
+                onYearChange={(yr) => setChoroplethYear(yr)}
+                isPlaying={isPlayingChoroplethTimeline}
+                onTogglePlay={() => setIsPlayingChoroplethTimeline(!isPlayingChoroplethTimeline)}
+                metricName={currentMetricDef.label}
+                metricUnit={currentMetricDef.unit}
+                continentalMean={continentalMean}
+                isModeledTrajectory={modeledEntityIds.size > 0}
+                modeledCount={modeledEntityIds.size}
+                totalCount={totalMappedCount}
+              />
+            </Suspense>
           )}
 
           {mapMode === 'bivariate' && (
-            <BivariateMapTray
-              key="bivariate-sliding-tray"
-              activePresetId={selectedBivariatePresetId}
-              onSelectPreset={(id) => {
-                setSelectedBivariatePresetId(id);
-                setCustomBivariateVars(null);
-                setLockedBivariateCell(null);
-              }}
-              customVarX={customBivariateVars?.varX ?? null}
-              customVarY={customBivariateVars?.varY ?? null}
-              onCustomAxesChange={(varX, varY) => {
-                setCustomBivariateVars({ varX, varY });
-                setLockedBivariateCell(null);
-              }}
-              hoveredCell={hoveredBivariateCell}
-              onHoverCell={(cell) => setHoveredBivariateCell(cell)}
-              lockedCell={lockedBivariateCell}
-              onSelectCell={(cell) => setLockedBivariateCell(cell)}
-              cellCounts={bivariateData.cellCounts}
-              thresholds={bivariateThresholds}
-              onThresholdsChange={(t) => setBivariateThresholds(t)}
-              cutoffs={bivariateData.cutoffs}
-              pearsonR={bivariateData.pearsonR}
-              sampleSize={bivariateData.sampleSize}
-              countryRows={bivariateData.countryRows}
-            />
+            <Suspense key="bivariate-sliding-tray" fallback={null}>
+              <BivariateMapTray
+                activePresetId={selectedBivariatePresetId}
+                onSelectPreset={(id) => {
+                  setSelectedBivariatePresetId(id);
+                  setCustomBivariateVars(null);
+                  setLockedBivariateCell(null);
+                }}
+                customVarX={customBivariateVars?.varX ?? null}
+                customVarY={customBivariateVars?.varY ?? null}
+                onCustomAxesChange={(varX, varY) => {
+                  setCustomBivariateVars({ varX, varY });
+                  setLockedBivariateCell(null);
+                }}
+                hoveredCell={hoveredBivariateCell}
+                onHoverCell={(cell) => setHoveredBivariateCell(cell)}
+                lockedCell={lockedBivariateCell}
+                onSelectCell={(cell) => setLockedBivariateCell(cell)}
+                cellCounts={bivariateData.cellCounts}
+                thresholds={bivariateThresholds}
+                onThresholdsChange={(t) => setBivariateThresholds(t)}
+                cutoffs={bivariateData.cutoffs}
+                pearsonR={bivariateData.pearsonR}
+                sampleSize={bivariateData.sampleSize}
+                countryRows={bivariateData.countryRows}
+              />
+            </Suspense>
           )}
         </AnimatePresence>
       </div>
@@ -2516,16 +2551,16 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
                 activeThematicTheme={activeAkpCategory}
                 layerVisibility={layerVisibility}
                 hoveredThematicItem={hoveredThematicItem}
-                onHoverThematicItem={(item) => setHoveredThematicItem(item)}
-                onClickThematicItem={(item) => setSelectedThematicItem(item)}
+                onHoverThematicItem={setHoveredThematicItem}
+                onClickThematicItem={setSelectedThematicItem}
                 hoveredAkpNode={hoveredAkpNode}
-                onHoverAkpNode={(node) => setHoveredAkpNode(node)}
+                onHoverAkpNode={setHoveredAkpNode}
                 showUnescoSites={showUnescoSites}
                 unescoSites={unescoSites}
                 selectedUnescoSite={selectedUnescoSite}
                 hoveredUnescoSite={hoveredUnescoSite}
-                onHoverUnescoSite={(site) => setHoveredUnescoSite(site)}
-                onSelectUnescoSite={(site) => setSelectedUnescoSite(site)}
+                onHoverUnescoSite={setHoveredUnescoSite}
+                onSelectUnescoSite={setSelectedUnescoSite}
                 visibleRegions={visibleRegions}
                 activeRegionFilter={activeRegionFilter}
                 activeBlocFilter={selectedBlocId}
@@ -2536,7 +2571,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
                 handleCountryClick={handleCountryClick}
                 handleAdmin1Click={handleAdmin1Click}
                 setHoveredAdmin1={setHoveredAdmin1}
-                onOpenColophonModal={() => atlasModalStore.openColophon()}
+                onOpenColophonModal={handleOpenColophonModal}
                 isolatedCountryId={isolatedCountryId}
               />
 
@@ -2800,20 +2835,22 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
         {/* Top-Docked Unified Tactical Inspector Drawer (Parchment / Editorial Light Theme) */}
         {activeTooltipEntityId && (
-          <UnifiedInspectorDrawer
-            entityId={activeTooltipEntityId}
-            isOpen={true}
-            onClose={() => {
-              setActiveTooltipEntityId(null);
-              setFixedTooltipCoords(null);
-            }}
-            onOpenDossier={(id) => {
-              handleSelectCountry(id);
-              setActiveTooltipEntityId(null);
-            }}
-            selectedAdmin1={selectedAdmin1}
-            hoveredAdmin1={hoveredAdmin1}
-          />
+          <Suspense fallback={null}>
+            <UnifiedInspectorDrawer
+              entityId={activeTooltipEntityId}
+              isOpen={true}
+              onClose={() => {
+                setActiveTooltipEntityId(null);
+                setFixedTooltipCoords(null);
+              }}
+              onOpenDossier={(id) => {
+                handleSelectCountry(id);
+                setActiveTooltipEntityId(null);
+              }}
+              selectedAdmin1={selectedAdmin1}
+              hoveredAdmin1={hoveredAdmin1}
+            />
+          </Suspense>
         )}
 
         {/* Lightweight Floating Preview Card for Unpinned Hover State */}

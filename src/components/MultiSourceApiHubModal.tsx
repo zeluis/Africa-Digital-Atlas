@@ -1,6 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import {
   EXTERNAL_API_CONNECTORS,
   ExternalApiConnector,
@@ -56,11 +57,12 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   const [inspectedConnector, setInspectedConnector] = useState<ExternalApiConnector | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
+  const extendedLoaded = useAtlasExtendedLoaded();
   const apisLoaded = useExternalApisLoaded();
   const connectors = useMemo(() => {
     const storeConnectors = atlas.getApiConnectors();
     return storeConnectors.length > 0 ? storeConnectors : EXTERNAL_API_CONNECTORS;
-  }, [apisLoaded]);
+  }, [apisLoaded, extendedLoaded]);
   const entities = useMemo(() => atlas.getAllEntities().filter(e => e.sovereign), []);
 
   const categories = [

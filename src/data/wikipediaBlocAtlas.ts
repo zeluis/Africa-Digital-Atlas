@@ -1,5 +1,5 @@
 import { EntityBlocId } from './entityBlocs';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface BlocWikiDossier {
   blocId: EntityBlocId;
@@ -44,7 +44,7 @@ export interface BlocWikiDossier {
   };
 }
 
-const wikipediaBlocAtlasUrl = new URL('./wikipediaBlocAtlas.json', import.meta.url).href;
+const wikipediaBlocAtlasUrl = resolveLazyAssetUrl(() => new URL('./wikipediaBlocAtlas.json', import.meta.url).href);
 
 export const WIKIPEDIA_BLOC_DOSSIERS = {} as Record<EntityBlocId, BlocWikiDossier>;
 
@@ -63,3 +63,4 @@ export const ensureWikipediaBlocAtlasLoaded = wikipediaBlocAtlasStore.ensureLoad
 export const isWikipediaBlocAtlasLoaded = wikipediaBlocAtlasStore.isLoaded;
 export const subscribeWikipediaBlocAtlas = wikipediaBlocAtlasStore.subscribe;
 export const useWikipediaBlocAtlasLoaded = wikipediaBlocAtlasStore.useLoaded;
+export const useWikipediaBlocAtlasStatus = wikipediaBlocAtlasStore.useStatus;

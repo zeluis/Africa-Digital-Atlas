@@ -68,3 +68,6 @@ export const ArchivalLoupeModal: React.FC<ArchivalLoupeModalProps> = ({
     />
   );
 };
+
+export default ArchivalLoupeModal;
+

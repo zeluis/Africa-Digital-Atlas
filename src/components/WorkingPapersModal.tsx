@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AtlasDialog } from './common/AtlasDialog';
 import { 
   FileText, 
@@ -15,7 +16,10 @@ import {
 } from 'lucide-react';
 import { WorkingPaperEntry } from '../data/methodologyDossierData';
 import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded } from '../data/reportsDataLoader';
-import { NotebookIngestionModal } from './NotebookIngestionModal';
+const NotebookIngestionModal = lazyWithRetry(
+  () => import('./NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
+  'NotebookIngestionModal'
+);
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { exportPublicationPDF } from '../utils/academicExport';
 import { usePrefersReducedMotion } from '../utils/motion';
@@ -348,15 +352,19 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
       </AtlasDialog>
 
       {/* Working Paper Markdown Ingestion Modal */}
-      <NotebookIngestionModal
-        isOpen={isIngestionOpen}
-        onClose={() => setIsIngestionOpen(false)}
-        defaultTargetPipeline="working-papers"
-        onIngestComplete={(newWp) => {
-          setRefreshTick(t => t + 1);
-          setSelectedPaperId(newWp.id);
-        }}
-      />
+      {isIngestionOpen && (
+        <Suspense fallback={null}>
+          <NotebookIngestionModal
+            isOpen={isIngestionOpen}
+            onClose={() => setIsIngestionOpen(false)}
+            defaultTargetPipeline="working-papers"
+            onIngestComplete={(newWp) => {
+              setRefreshTick(t => t + 1);
+              setSelectedPaperId(newWp.id);
+            }}
+          />
+        </Suspense>
+      )}
     </>
   );
 };

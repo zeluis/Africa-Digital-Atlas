@@ -24,7 +24,7 @@ import {
   Clock,
   Layers
 } from 'lucide-react';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export type AkpCategory = 'all' | 'energy_infra' | 'environment' | 'agriculture' | 'demographics' | 'economic';
 
@@ -320,7 +320,7 @@ export interface AkpProtectedArea {
   labelOffset?: { x: number; y: number };
 }
 
-const akpDatasetsDataUrl = new URL('./akpDatasetsData.json', import.meta.url).href;
+const akpDatasetsDataUrl = resolveLazyAssetUrl(() => new URL('./akpDatasetsData.json', import.meta.url).href);
 
 export const AKP_COUNTRY_INDICATOR_VALUES: Record<string, Record<string, number>> = {};
 export const AKP_INFRASTRUCTURE_POINTS: AkpInfrastructurePoint[] = [];
@@ -361,6 +361,7 @@ export const ensureAkpDatasetsLoaded = akpDatasetsStore.ensureLoaded;
 export const isAkpDatasetsLoaded = akpDatasetsStore.isLoaded;
 export const subscribeAkpDatasets = akpDatasetsStore.subscribe;
 export const useAkpDatasetsLoaded = akpDatasetsStore.useLoaded;
+export const useAkpDatasetsStatus = akpDatasetsStore.useStatus;
 
 /**
  * Lookup helper for any country indicator in AKP

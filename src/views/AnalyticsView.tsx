@@ -3,6 +3,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { 
   getCorrelationDataset, 
   getMultiCountryTimeSeries 
@@ -89,7 +90,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // Time Series state
   const [selectedCountries, setSelectedCountries] = useState<string[]>(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA']);
 
-  const allIndicators = useMemo(() => atlas.getAllIndicators(), []);
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded]);
   const allEntities = useMemo(() => atlas.getAllEntities(), []);
 
   const handleDownloadChartSvg = (filename: string) => {
@@ -190,12 +192,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       year: item.obs.period,
       source: item.obs.sourceId
     }));
-  }, [selectedIndicatorId, sortAscending, timelineYear]);
+  }, [selectedIndicatorId, sortAscending, timelineYear, extendedLoaded]);
 
   // Correlation Dataset
   const correlationData = useMemo(() => {
     return getCorrelationDataset(corrIndicatorX, corrIndicatorY);
-  }, [corrIndicatorX, corrIndicatorY]);
+  }, [corrIndicatorX, corrIndicatorY, extendedLoaded]);
 
   // Statistical Regression & Correlation Calculations
   const correlationStats = useMemo(() => {
@@ -268,7 +270,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // Time Series Dataset
   const timeSeriesData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedCountries, selectedIndicatorId);
-  }, [selectedCountries, selectedIndicatorId]);
+  }, [selectedCountries, selectedIndicatorId, extendedLoaded]);
 
   // Export CSV
   const handleExportCSV = () => {

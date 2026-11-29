@@ -3,7 +3,7 @@
  * Curated Critical Minerals, Clean Energy Metals & AfCFTA Intra-Continental Trade Flows
  * Data synthesized from USGS Mineral Commodity Summaries, UN Comtrade, AfDB & African Mining Vision.
  */
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CriticalMineralDeposit {
   mineral: string;
@@ -39,7 +39,7 @@ export interface CountryTradeProfile {
   afcftaCorridorNote: string;
 }
 
-const criticalMineralsUrl = new URL('./criticalMineralsData.json', import.meta.url).href;
+const criticalMineralsUrl = resolveLazyAssetUrl(() => new URL('./criticalMineralsData.json', import.meta.url).href);
 
 export const CRITICAL_MINERALS_REGISTRY: Record<string, CountryMineralsProfile> = {};
 
@@ -58,6 +58,7 @@ export const ensureCriticalMineralsLoaded = criticalMineralsStore.ensureLoaded;
 export const isCriticalMineralsLoaded = criticalMineralsStore.isLoaded;
 export const subscribeCriticalMinerals = criticalMineralsStore.subscribe;
 export const useCriticalMineralsLoaded = criticalMineralsStore.useLoaded;
+export const useCriticalMineralsStatus = criticalMineralsStore.useStatus;
 
 /**
  * Fallback synthesizer for any country not explicitly in the mega-registry

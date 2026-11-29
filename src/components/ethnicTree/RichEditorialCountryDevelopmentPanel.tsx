@@ -300,3 +300,6 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
     </section>
   );
 };
+
+export default RichEditorialCountryDevelopmentPanel;
+

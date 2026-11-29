@@ -9,7 +9,7 @@
  * - IANA Timezone, GMT offset, and Climatological temperature baseline
  */
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CountryHeaderMetadata {
   id: string; // ISO3
@@ -43,7 +43,7 @@ export interface CountryHeaderMetadata {
   };
 }
 
-const countryHeaderDataUrl = new URL('./countryHeaderData.json', import.meta.url).href;
+const countryHeaderDataUrl = resolveLazyAssetUrl(() => new URL('./countryHeaderData.json', import.meta.url).href);
 
 export const COUNTRY_HEADER_DATA: Record<string, CountryHeaderMetadata> = {};
 
@@ -62,6 +62,7 @@ export const ensureCountryHeaderDataLoaded = countryHeaderDataStore.ensureLoaded
 export const isCountryHeaderDataLoaded = countryHeaderDataStore.isLoaded;
 export const subscribeCountryHeaderData = countryHeaderDataStore.subscribe;
 export const useCountryHeaderDataLoaded = countryHeaderDataStore.useLoaded;
+export const useCountryHeaderDataStatus = countryHeaderDataStore.useStatus;
 
 export function getCountryHeaderData(iso3: string): CountryHeaderMetadata {
   return COUNTRY_HEADER_DATA[iso3] || {

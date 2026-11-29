@@ -632,3 +632,6 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
     </AtlasDialog>
   );
 };
+
+export default CountryFactsheetModal;
+

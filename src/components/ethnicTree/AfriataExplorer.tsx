@@ -1,4 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { 
@@ -36,7 +37,15 @@ import {
   Award
 } from 'lucide-react';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
-import { MolecularMigrationDrawer, MolecularMigrationCanvasLayer, MolecularDivergenceNode } from './MolecularMigrationOverlay';
+import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
+const MolecularMigrationDrawer = lazyWithRetry(
+  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationDrawer })),
+  'MolecularMigrationDrawer'
+);
+const MolecularMigrationCanvasLayer = lazyWithRetry(
+  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationCanvasLayer })),
+  'MolecularMigrationCanvasLayer'
+);
 import { sanitizeSvgMarkup } from '../../utils/sanitizeSvg';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { 
@@ -48,8 +57,14 @@ import {
   AfriataCountryConduit
 } from '../../data/afriataMasterTreeData';
 import { AFRIATA_REGIONS } from '../../data/afriataSourceData';
-import { WikipediaEthnicDossier } from './WikipediaEthnicDossier';
-import { RichEditorialCountryDevelopmentPanel } from './RichEditorialCountryDevelopmentPanel';
+const WikipediaEthnicDossier = lazyWithRetry(
+  () => import('./WikipediaEthnicDossier').then(m => ({ default: m.WikipediaEthnicDossier })),
+  'WikipediaEthnicDossier'
+);
+const RichEditorialCountryDevelopmentPanel = lazyWithRetry(
+  () => import('./RichEditorialCountryDevelopmentPanel').then(m => ({ default: m.RichEditorialCountryDevelopmentPanel })),
+  'RichEditorialCountryDevelopmentPanel'
+);
 import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
 import { findWikipediaEntry, WIKIPEDIA_TABLE_ENTRIES, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
 import { ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
@@ -3020,24 +3035,30 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
               className="absolute inset-0 pointer-events-auto z-50 overflow-visible"
               viewBox={`0 0 ${VBW} ${VBH}`}
             >
-              <MolecularMigrationCanvasLayer
-                isVisible={isMolecularOverlayOpen}
-                selectedNode={selectedMolecularNode}
-                onSelectNode={setSelectedMolecularNode}
-                zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
-              />
+              <Suspense fallback={null}>
+                <MolecularMigrationCanvasLayer
+                  isVisible={isMolecularOverlayOpen}
+                  selectedNode={selectedMolecularNode}
+                  onSelectNode={setSelectedMolecularNode}
+                  zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
+                />
+              </Suspense>
             </svg>
           )}
         </div>
 
         {/* Floating Screen-Space Migration Drawer & Information Card */}
-        <MolecularMigrationDrawer
-          isVisible={isMolecularOverlayOpen}
-          onToggle={handleToggleMolecularOverlay}
-          selectedNode={selectedMolecularNode}
-          onSelectNode={setSelectedMolecularNode}
-          zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
-        />
+        {isMolecularOverlayOpen && (
+          <Suspense fallback={null}>
+            <MolecularMigrationDrawer
+              isVisible={isMolecularOverlayOpen}
+              onToggle={handleToggleMolecularOverlay}
+              selectedNode={selectedMolecularNode}
+              onSelectNode={setSelectedMolecularNode}
+              zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
+            />
+          </Suspense>
+        )}
 
         {/* Radial Tree Geometry Skeleton Indicator Overlay on Initial Master Render */}
         <AnimatePresence>
@@ -3129,61 +3150,63 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
           if (currentEthnicIndex < 0) currentEthnicIndex = 0;
 
           return (
-            <WikipediaEthnicDossier
-              key={`ethnic-${selectedEntity.name}`}
-              ethnicName={selectedEntity.name}
-              countryName={conduit?.name || selectedEntity.country}
-              regionName={conduit?.region || selectedEntity.region}
-              tastVolumeShare={conduit?.tastVolumeShare || selectedEntity.tastVolumeShare}
-              siblingEthnicGroups={siblingEthnicGroups}
-              currentEthnicIndex={currentEthnicIndex}
-              isCollapsed={isDossierCollapsed}
-              onToggleCollapse={() => setIsDossierCollapsed(prev => !prev)}
-              onSelectEthnicIndex={(newIndex) => {
-                if (conduit && conduit.ethnicGroups[newIndex]) {
-                  const eg = conduit.ethnicGroups[newIndex];
-                  const wiki = findWikipediaEntry(eg.name);
-                  const newEntity: SelectedEntityData = {
-                    id: `${conduit.id}-${eg.name.toLowerCase().replace(/\s+/g, '-')}`,
-                    name: eg.name,
-                    type: 'ethnic',
-                    country: conduit.name,
-                    region: conduit.region,
-                    tastVolumeShare: conduit.tastVolumeShare,
-                    linguisticFamily: wiki?.languages,
-                    description: wiki?.extract || `Documented historical ethnic lineage for ${eg.name}.`,
-                    coords: { x: eg.nodeX, y: eg.nodeY, r: 14 }
-                  };
-                  setSelectedEntity(newEntity);
-                  zoomToCountryRegion(conduit.name, { x: eg.nodeX, y: eg.nodeY });
+            <Suspense fallback={null}>
+              <WikipediaEthnicDossier
+                key={`ethnic-${selectedEntity.name}`}
+                ethnicName={selectedEntity.name}
+                countryName={conduit?.name || selectedEntity.country}
+                regionName={conduit?.region || selectedEntity.region}
+                tastVolumeShare={conduit?.tastVolumeShare || selectedEntity.tastVolumeShare}
+                siblingEthnicGroups={siblingEthnicGroups}
+                currentEthnicIndex={currentEthnicIndex}
+                isCollapsed={isDossierCollapsed}
+                onToggleCollapse={() => setIsDossierCollapsed(prev => !prev)}
+                onSelectEthnicIndex={(newIndex) => {
+                  if (conduit && conduit.ethnicGroups[newIndex]) {
+                    const eg = conduit.ethnicGroups[newIndex];
+                    const wiki = findWikipediaEntry(eg.name);
+                    const newEntity: SelectedEntityData = {
+                      id: `${conduit.id}-${eg.name.toLowerCase().replace(/\s+/g, '-')}`,
+                      name: eg.name,
+                      type: 'ethnic',
+                      country: conduit.name,
+                      region: conduit.region,
+                      tastVolumeShare: conduit.tastVolumeShare,
+                      linguisticFamily: wiki?.languages,
+                      description: wiki?.extract || `Documented historical ethnic lineage for ${eg.name}.`,
+                      coords: { x: eg.nodeX, y: eg.nodeY, r: 14 }
+                    };
+                    setSelectedEntity(newEntity);
+                    zoomToCountryRegion(conduit.name, { x: eg.nodeX, y: eg.nodeY });
+                  }
+                }}
+                cohortLabel={
+                  selectedEntity.tastVolumeShare !== undefined
+                    ? selectedEntity.tastVolumeShare > 40
+                      ? '1st Cohort · West Central Africa'
+                      : selectedEntity.tastVolumeShare > 15
+                      ? '2nd Cohort · Bights of Benin & Biafra'
+                      : '3rd Cohort · Gold Coast & Senegambia'
+                    : undefined
                 }
-              }}
-              cohortLabel={
-                selectedEntity.tastVolumeShare !== undefined
-                  ? selectedEntity.tastVolumeShare > 40
-                    ? '1st Cohort · West Central Africa'
-                    : selectedEntity.tastVolumeShare > 15
-                    ? '2nd Cohort · Bights of Benin & Biafra'
-                    : '3rd Cohort · Gold Coast & Senegambia'
-                  : undefined
-              }
-              cohortColor={selectedEntity.color}
-              onClose={handleClearFocus}
-              onFocusCoordinates={
-                selectedEntity.coords
-                  ? () => panToCoordinates(selectedEntity.coords!.x, selectedEntity.coords!.y, 2.4)
-                  : undefined
-              }
-              onSelectLinguisticFamily={(fam) => {
-                setSelectedLinguisticFamily(fam);
-                setIsLeftDockOpen(true);
-              }}
-              onNavigateToMolecular={onNavigateToMolecular}
-              onNavigateToFoundations={onNavigateToFoundations}
-              onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-              onSelectReport={onSelectReport}
-              onNavigateToLanguages={onNavigateToLanguages}
-            />
+                cohortColor={selectedEntity.color}
+                onClose={handleClearFocus}
+                onFocusCoordinates={
+                  selectedEntity.coords
+                    ? () => panToCoordinates(selectedEntity.coords!.x, selectedEntity.coords!.y, 2.4)
+                    : undefined
+                }
+                onSelectLinguisticFamily={(fam) => {
+                  setSelectedLinguisticFamily(fam);
+                  setIsLeftDockOpen(true);
+                }}
+                onNavigateToMolecular={onNavigateToMolecular}
+                onNavigateToFoundations={onNavigateToFoundations}
+                onNavigateToSlaveTrade={onNavigateToSlaveTrade}
+                onSelectReport={onSelectReport}
+                onNavigateToLanguages={onNavigateToLanguages}
+              />
+            </Suspense>
           );
         })()}
 
@@ -3344,17 +3367,19 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
               )}
 
               {/* Rich Editorial Country Development & TAST Foundations Panel */}
-              <RichEditorialCountryDevelopmentPanel
-                countryName={selectedEntity.country || selectedEntity.name}
-                countryCode={selectedEntity.name}
-                regionName={selectedEntity.region}
-                tastVolumeShare={selectedEntity.tastVolumeShare}
-                onNavigateToMolecular={onNavigateToMolecular}
-                onNavigateToFoundations={onNavigateToFoundations}
-                onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-                onSelectReport={onSelectReport}
-                compact={false}
-              />
+              <Suspense fallback={null}>
+                <RichEditorialCountryDevelopmentPanel
+                  countryName={selectedEntity.country || selectedEntity.name}
+                  countryCode={selectedEntity.name}
+                  regionName={selectedEntity.region}
+                  tastVolumeShare={selectedEntity.tastVolumeShare}
+                  onNavigateToMolecular={onNavigateToMolecular}
+                  onNavigateToFoundations={onNavigateToFoundations}
+                  onNavigateToSlaveTrade={onNavigateToSlaveTrade}
+                  onSelectReport={onSelectReport}
+                  compact={false}
+                />
+              </Suspense>
 
               {/* Cabo Verde Crucible Linkage */}
               <div className="p-3 rounded-2xl bg-[#E67E48]/10 border border-[#E67E48]/25 space-y-1">

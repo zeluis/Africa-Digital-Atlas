@@ -4,7 +4,7 @@
  */
 
 import { AfricanRegion } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface M49EntityMetadata {
   iso3: string;
@@ -65,7 +65,7 @@ export const UN_M49_NUMERIC_CODES: Record<string, string> = {
   TUN: '788', UGA: '800', ESH: '732', ZMB: '894', ZWE: '716'
 };
 
-const regionalSilhouettesUrl = new URL('./unRegionalSilhouettes.json', import.meta.url).href;
+const regionalSilhouettesUrl = resolveLazyAssetUrl(() => new URL('./unRegionalSilhouettes.json', import.meta.url).href);
 
 // Documented UN M49 Regional Silhouettes hydrated lazily from Workbox-precached JSON
 export const UN_REGIONAL_SILHOUETTES: Partial<Record<AfricanRegion, RegionalSilhouetteData>> = {};
@@ -86,6 +86,7 @@ export const ensureRegionalSilhouettesLoaded = regionalSilhouettesStore.ensureLo
 export const isRegionalSilhouettesLoaded = regionalSilhouettesStore.isLoaded;
 export const subscribeRegionalSilhouettes = regionalSilhouettesStore.subscribe;
 export const useRegionalSilhouettesLoaded = regionalSilhouettesStore.useLoaded;
+export const useRegionalSilhouettesStatus = regionalSilhouettesStore.useStatus;
 
 export function getRegionalSilhouette(region: AfricanRegion): RegionalSilhouetteData | undefined {
   return UN_REGIONAL_SILHOUETTES[region];

@@ -1,5 +1,5 @@
 import { AfricanRegion } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface EthnicNode {
   id: string;
@@ -45,7 +45,7 @@ export interface CoreClusterNode {
   description: string;
 }
 
-const ethnicTreeDataUrl = new URL('./ethnicTreeData.json', import.meta.url).href;
+const ethnicTreeDataUrl = resolveLazyAssetUrl(() => new URL('./ethnicTreeData.json', import.meta.url).href);
 
 export const COUNTRY_BRANCHES: Record<string, CountryBranch> = {};
 export const CORE_CLUSTERS: CoreClusterNode[] = [];
@@ -91,3 +91,4 @@ export const ensureEthnicTreeDataLoaded = ethnicTreeDataStore.ensureLoaded;
 export const isEthnicTreeDataLoaded = ethnicTreeDataStore.isLoaded;
 export const subscribeEthnicTreeData = ethnicTreeDataStore.subscribe;
 export const useEthnicTreeDataLoaded = ethnicTreeDataStore.useLoaded;
+export const useEthnicTreeDataStatus = ethnicTreeDataStore.useStatus;

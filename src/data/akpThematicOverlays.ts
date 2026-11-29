@@ -3,7 +3,7 @@
  * Mapped in exact native 5796 x 5867 SVG coordinate space of africa-final.svg.
  * Provides Trade Corridors, Ecological Biomes/Basins, Demographic Nodes, and Metric Choropleth Ramps.
  */
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import type { AkpCategory } from './akpDatasets';
 
 export interface ThematicPath {
@@ -52,7 +52,7 @@ export interface ThematicAreaAura {
   source: string;
 }
 
-const akpThematicOverlaysUrl = new URL('./akpThematicOverlays.json', import.meta.url).href;
+const akpThematicOverlaysUrl = resolveLazyAssetUrl(() => new URL('./akpThematicOverlays.json', import.meta.url).href);
 
 export const THEMATIC_CORRIDORS: ThematicPath[] = [];
 export const THEMATIC_AURAS: ThematicAreaAura[] = [];
@@ -93,6 +93,7 @@ export const ensureAkpThematicOverlaysLoaded = akpThematicOverlaysStore.ensureLo
 export const isAkpThematicOverlaysLoaded = akpThematicOverlaysStore.isLoaded;
 export const subscribeAkpThematicOverlays = akpThematicOverlaysStore.subscribe;
 export const useAkpThematicOverlaysLoaded = akpThematicOverlaysStore.useLoaded;
+export const useAkpThematicOverlaysStatus = akpThematicOverlaysStore.useStatus;
 
 /**
  * Enhanced Indicator Color Ramp Definitions with High Contrast and High Opacity Tints

@@ -1,4 +1,4 @@
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface DynasticNode {
   id: string;
@@ -135,7 +135,7 @@ export interface KingdomDetailedRecord {
   economicBridge: ModernEconomicBridge;
 }
 
-const detailedKingdomsUrl = new URL('./preColonialKingdomsDetailed.json', import.meta.url).href;
+const detailedKingdomsUrl = resolveLazyAssetUrl(() => new URL('./preColonialKingdomsDetailed.json', import.meta.url).href);
 
 export const DETAILED_KINGDOMS_DATA: Record<string, KingdomDetailedRecord> = {};
 export const TOPONYM_CONCORDANCE_INDEX: ToponymConcordanceItem[] = [];
@@ -163,6 +163,7 @@ export const ensureDetailedKingdomsLoaded = detailedKingdomsStore.ensureLoaded;
 export const isDetailedKingdomsLoaded = detailedKingdomsStore.isLoaded;
 export const subscribeDetailedKingdoms = detailedKingdomsStore.subscribe;
 export const useDetailedKingdomsLoaded = detailedKingdomsStore.useLoaded;
+export const useDetailedKingdomsStatus = detailedKingdomsStore.useStatus;
 
 export function getTradeCorridorById(id: string): TradeCorridorPath | undefined {
   return ALL_TRADE_CORRIDORS.find(c => c.id === id);

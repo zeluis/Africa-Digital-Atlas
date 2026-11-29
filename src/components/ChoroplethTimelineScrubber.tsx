@@ -232,3 +232,5 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
     </m.div>
   );
 };
+
+export default ChoroplethTimelineScrubber;

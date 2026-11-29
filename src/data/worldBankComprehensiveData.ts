@@ -1,5 +1,5 @@
 import { Observation, ObservationStatus } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CountryWBProfile {
   // Macro & Demographic
@@ -71,7 +71,7 @@ export interface CountryWBProfile {
   peace: number;
 }
 
-const worldBankDataUrl = new URL('./worldBankComprehensiveData.json', import.meta.url).href;
+const worldBankDataUrl = resolveLazyAssetUrl(() => new URL('./worldBankComprehensiveData.json', import.meta.url).href);
 
 export const WB_COUNTRY_PROFILES: Record<string, CountryWBProfile> = {};
 
@@ -88,6 +88,8 @@ const worldBankStore = createLazyAssetStore<Record<string, CountryWBProfile>>(
 
 export const ensureWorldBankComprehensiveLoaded = worldBankStore.ensureLoaded;
 export const isWorldBankComprehensiveLoaded = worldBankStore.isLoaded;
+export const subscribeWorldBankComprehensive = worldBankStore.subscribe;
+export const useWorldBankComprehensiveStatus = worldBankStore.useStatus;
 
 // Fallback generator for remaining nations ensuring consistent, high-fidelity data
 export function getOrCreateCountryWBProfile(entityId: string, baseEstimated?: any): CountryWBProfile {

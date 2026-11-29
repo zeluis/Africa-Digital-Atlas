@@ -4,7 +4,7 @@
  * 54 Sovereign African States + Western Sahara with Natural Earth 50m Geographic Boundaries
  */
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CountrySvgPath {
   id: string; // ISO3
@@ -39,7 +39,7 @@ export interface RegionStructureData {
   labelY: number;
 }
 
-const africaSvgMapUrl = new URL('./africaSvgMap.json', import.meta.url).href;
+const africaSvgMapUrl = resolveLazyAssetUrl(() => new URL('./africaSvgMap.json', import.meta.url).href);
 
 // 1000x1100 Unified Continental Coordinate System for Africa (Natural Earth 50m / UN Geoscheme)
 export const AFRICA_SVG_MAP: Record<string, CountrySvgPath> = {};
@@ -85,3 +85,4 @@ export const ensureAfricaSvgMapLoaded = africaSvgMapStore.ensureLoaded;
 export const isAfricaSvgMapLoaded = africaSvgMapStore.isLoaded;
 export const subscribeAfricaSvgMap = africaSvgMapStore.subscribe;
 export const useAfricaSvgMapLoaded = africaSvgMapStore.useLoaded;
+export const useAfricaSvgMapStatus = africaSvgMapStore.useStatus;

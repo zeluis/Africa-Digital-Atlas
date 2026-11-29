@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -13,7 +14,10 @@ import { atlas } from '../data/atlas-store';
 import { CountryFlag } from '../components/CountryFlag';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
-import { ArchivalLoupeModal } from '../components/slaveVoyages/ArchivalLoupeModal';
+const ArchivalLoupeModal = lazyWithRetry(
+  () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
+  'ArchivalLoupeModal'
+);
 import { DynamicIcon } from '../components/DynamicIcon';
 import {
   INITIAL_UNESCO_HERITAGE_SITES,
@@ -697,16 +701,20 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
       />
 
       {/* Fullscreen Loupe Modal when popped out */}
-      <ArchivalLoupeModal
-        illustration={inspectedModalIllustration}
-        illustrationsList={illustrationsList}
-        onSelectIllustration={item => {
-          setInspectedModalIllustration(item);
-          setActiveIllustration(item);
-        }}
-        onClose={() => setInspectedModalIllustration(null)}
-        academiaVariant="unesco"
-      />
+      {inspectedModalIllustration && (
+        <Suspense fallback={null}>
+          <ArchivalLoupeModal
+            illustration={inspectedModalIllustration}
+            illustrationsList={illustrationsList}
+            onSelectIllustration={item => {
+              setInspectedModalIllustration(item);
+              setActiveIllustration(item);
+            }}
+            onClose={() => setInspectedModalIllustration(null)}
+            academiaVariant="unesco"
+          />
+        </Suspense>
+      )}
 
       {/* UNESCO XML Ingestion Modal */}
       {isXmlModalOpen && (

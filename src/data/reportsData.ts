@@ -1,5 +1,5 @@
 import type { AfriataClassification } from '../types/afriataReport';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface ReportSection {
   id: string;
@@ -235,7 +235,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
   }
 };
 
-const reportsBodiesUrl = new URL('./reportsDataBodies.json', import.meta.url).href;
+const reportsBodiesUrl = resolveLazyAssetUrl(() => new URL('./reportsDataBodies.json', import.meta.url).href);
 
 const reportsBodiesStore = createLazyAssetStore<Record<string, ResearchReport>>(
   [reportsBodiesUrl],
@@ -260,3 +260,4 @@ export const ensureReportsBodiesLoaded = reportsBodiesStore.ensureLoaded;
 export const isReportsBodiesLoaded = reportsBodiesStore.isLoaded;
 export const subscribeReportsBodies = reportsBodiesStore.subscribe;
 export const useReportsBodiesLoaded = reportsBodiesStore.useLoaded;
+export const useReportsBodiesStatus = reportsBodiesStore.useStatus;

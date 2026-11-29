@@ -3,7 +3,7 @@
  * Curated climatology, precipitation cycles, multi-decadal historical warming trends,
  * temperature anomaly trajectories, ND-GAIN vulnerability indices, and ecological resilience narratives.
  */
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface MonthlyClimatology {
   month: string;
@@ -79,7 +79,7 @@ export interface CountryClimateData {
 
 const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
-const climateDataUrl = new URL('./climateData.json', import.meta.url).href;
+const climateDataUrl = resolveLazyAssetUrl(() => new URL('./climateData.json', import.meta.url).href);
 
 export const CLIMATE_DATA_STORE: Record<string, CountryClimateData> = {};
 
@@ -98,6 +98,7 @@ export const ensureClimateDataLoaded = climateDataStore.ensureLoaded;
 export const isClimateDataLoaded = climateDataStore.isLoaded;
 export const subscribeClimateData = climateDataStore.subscribe;
 export const useClimateDataLoaded = climateDataStore.useLoaded;
+export const useClimateDataStatus = climateDataStore.useStatus;
 
 /**
  * Fallback generator for all 54 African countries to guarantee full 100% coverage

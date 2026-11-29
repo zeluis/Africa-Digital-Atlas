@@ -5,7 +5,7 @@
  * Acemoglu, Johnson & Robinson (2001), Henn & Robinson (2024), Tadei (2020),
  * Michalopoulos & Papaioannou (2016), and the 2026 AU/UN Global Geopolitical Accords.
  */
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface MasterReportSection {
   id: string;
@@ -100,7 +100,7 @@ export const PRE_COLONIAL_GOVERNANCE_DATA: PreColonialGovernanceData = {
 export const MASTER_REPORT_SECTIONS: MasterReportSection[] = [];
 export const COMPOUNDING_STRUCTURAL_EPOCHS: CompoundingStructuralEpoch[] = [];
 
-const masterDataUrl = new URL('./africanDevelopmentMasterData.json', import.meta.url).href;
+const masterDataUrl = resolveLazyAssetUrl(() => new URL('./africanDevelopmentMasterData.json', import.meta.url).href);
 
 const masterDataStore = createLazyAssetStore<{
   geonomicDiversityGradient: GeonomicDiversityDataPoint[];

@@ -1,4 +1,5 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -44,7 +45,10 @@ import {
   ensureSlaveTradeIllustrationsHydrated,
   subscribeSlaveTradeIllustrations
 } from '../../data/slaveTradeIllustrations';
-import { ArchivalLoupeModal } from './ArchivalLoupeModal';
+const ArchivalLoupeModal = lazyWithRetry(
+  () => import('./ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
+  'ArchivalLoupeModal'
+);
 import { DynamicIcon } from '../DynamicIcon';
 import { ProgressiveImage } from '../common/ProgressiveImage';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
@@ -936,13 +940,17 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
       )}
 
       {/* Archival Deep Zoom & Citation Loupe Modal */}
-      <ArchivalLoupeModal
-        illustration={activeIllustration}
-        illustrationsList={filteredIllustrations}
-        onSelectIllustration={(item) => setActiveIllustration(item)}
-        onClose={() => setActiveIllustration(null)}
-        academiaVariant="slavery-images"
-      />
+      {activeIllustration && (
+        <Suspense fallback={null}>
+          <ArchivalLoupeModal
+            illustration={activeIllustration}
+            illustrationsList={filteredIllustrations}
+            onSelectIllustration={(item) => setActiveIllustration(item)}
+            onClose={() => setActiveIllustration(null)}
+            academiaVariant="slavery-images"
+          />
+        </Suspense>
+      )}
     </div>
   );
 };

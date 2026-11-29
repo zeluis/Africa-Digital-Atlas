@@ -4,7 +4,7 @@
  * Grounded in the SlaveVoyages Consortium corpus (Eltis, Richardson, Klein, Lovejoy, Ferreira, Marques)
  */
 
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface SlaveVoyagesEssay {
   id: string;
@@ -31,7 +31,7 @@ export interface SlaveVoyagesEssay {
   sourcesAndFootnotes: string[];
 }
 
-const slaveVoyagesEssaysUrl = new URL('./slaveVoyagesEssays.json', import.meta.url).href;
+const slaveVoyagesEssaysUrl = resolveLazyAssetUrl(() => new URL('./slaveVoyagesEssays.json', import.meta.url).href);
 
 export const SLAVEVOYAGES_ESSAYS: SlaveVoyagesEssay[] = [];
 
@@ -50,3 +50,4 @@ export const ensureSlaveVoyagesEssaysLoaded = slaveVoyagesEssaysStore.ensureLoad
 export const isSlaveVoyagesEssaysLoaded = slaveVoyagesEssaysStore.isLoaded;
 export const subscribeSlaveVoyagesEssays = slaveVoyagesEssaysStore.subscribe;
 export const useSlaveVoyagesEssaysLoaded = slaveVoyagesEssaysStore.useLoaded;
+export const useSlaveVoyagesEssaysStatus = slaveVoyagesEssaysStore.useStatus;

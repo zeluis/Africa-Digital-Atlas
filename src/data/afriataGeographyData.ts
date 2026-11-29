@@ -5,9 +5,9 @@
  */
 
 import { AfriataGeographyHierarchy, AfriataAdmin1 } from './types';
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
-const afriataGeographyUrl = new URL('./afriataGeographyData.json', import.meta.url).href;
+const afriataGeographyUrl = resolveLazyAssetUrl(() => new URL('./afriataGeographyData.json', import.meta.url).href);
 
 export const AFRIATA_GEOGRAPHY_DATA: AfriataGeographyHierarchy = {
   schema: 'afriata-geography/1',
@@ -50,6 +50,7 @@ export const ensureAfriataGeographyLoaded = afriataGeographyStore.ensureLoaded;
 export const isAfriataGeographyLoaded = afriataGeographyStore.isLoaded;
 export const subscribeAfriataGeography = afriataGeographyStore.subscribe;
 export const useAfriataGeographyLoaded = afriataGeographyStore.useLoaded;
+export const useAfriataGeographyStatus = afriataGeographyStore.useStatus;
 
 export function getAdmin1ForCountry(iso3: string): AfriataAdmin1[] {
   return ALL_ADMIN1_SUBDIVISIONS.filter(a => a.iso3 === iso3);

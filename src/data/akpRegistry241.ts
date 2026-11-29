@@ -3,7 +3,7 @@
  * Curated 241 Datasets Master Registry
  * Sourced from EC JRC, BIOPAMA, Copernicus, Eurostat, World Bank, WHO, UNESCO, FAO, UNEP, ACLED, ITU & AfDB.
  */
-import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface AkpDatasetRecord {
   id: string;
@@ -32,7 +32,7 @@ export interface AkpPillarMeta {
   icon: string;
 }
 
-const akpRegistry241Url = new URL('./akpRegistry241.json', import.meta.url).href;
+const akpRegistry241Url = resolveLazyAssetUrl(() => new URL('./akpRegistry241.json', import.meta.url).href);
 
 export const AKP_PILLARS_META: AkpPillarMeta[] = [];
 export const AKP_REGISTRY_241_DATASETS: AkpDatasetRecord[] = [];
@@ -66,3 +66,4 @@ export const ensureAkpRegistry241Loaded = akpRegistry241Store.ensureLoaded;
 export const isAkpRegistry241Loaded = akpRegistry241Store.isLoaded;
 export const subscribeAkpRegistry241 = akpRegistry241Store.subscribe;
 export const useAkpRegistry241Loaded = akpRegistry241Store.useLoaded;
+export const useAkpRegistry241Status = akpRegistry241Store.useStatus;
