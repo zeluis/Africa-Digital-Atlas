@@ -954,6 +954,7 @@ function AppContent() {
                     <MapView
                       onSelectCountry={handleSelectCountry}
                       selectedEntityId={selectedEntityId}
+                      onOpenCompare={(entityId: string) => handleSelectTab(`compare?countries=${entityId}`)}
                       onNavigateToHeritage={(siteId: number) => {
                         setSelectedHeritageSiteId(siteId);
                         handleSelectTab(`heritage?id=${siteId}`);

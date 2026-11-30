@@ -23,6 +23,7 @@ import { AFRICAN_TYPOLOGICAL_FEATURES } from '../data/africanLinguisticTypology'
 import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 
 interface LanguageFamily {
   id: string;
@@ -226,27 +227,6 @@ const LANG_TAB_TO_GROUP: Record<LangSubTab, LangPrimaryGroup> = {
   countries: 'countries',
 };
 
-const handleLangTabKeyDown = (
-  e: React.KeyboardEvent<HTMLButtonElement>,
-  ids: string[],
-  currentIndex: number,
-  onSelect: (id: string) => void
-) => {
-  if (ids.length === 0) return;
-  let nextIdx = -1;
-  if (e.key === 'ArrowRight') nextIdx = (currentIndex + 1) % ids.length;
-  else if (e.key === 'ArrowLeft') nextIdx = (currentIndex - 1 + ids.length) % ids.length;
-  else if (e.key === 'Home') nextIdx = 0;
-  else if (e.key === 'End') nextIdx = ids.length - 1;
-
-  if (nextIdx !== -1) {
-    e.preventDefault();
-    onSelect(ids[nextIdx]);
-    const nextBtn = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIdx];
-    nextBtn?.focus();
-  }
-};
-
 export const LanguagesView: React.FC<LanguagesViewProps> = ({
   onSelectCountry,
   initialLanguageId
@@ -334,94 +314,67 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
           </div>
 
           {/* Primary 4-Section WAI-ARIA Tablist */}
-          <div
-            role="tablist"
-            aria-label="Linguistic sections"
+          <AtlasTabList
+            ariaLabel="Linguistic sections"
+            value={activeGroup}
+            onChange={selectPrimaryGroup}
             className="flex flex-nowrap lg:flex-wrap items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar shrink-0"
-          >
-            {primaryGroups.map((group, idx) => {
-              const isActive = activeGroup === group.id;
-              return (
-                <button
-                  key={group.id}
-                  type="button"
-                  id={`lang-group-tab-${group.id}`}
-                  role="tab"
-                  aria-selected={isActive}
-                  aria-controls={`lang-group-panel-${group.id}`}
-                  tabIndex={isActive ? 0 : -1}
-                  onClick={() => selectPrimaryGroup(group.id)}
-                  onKeyDown={(e) =>
-                    handleLangTabKeyDown(
-                      e,
-                      primaryGroups.map((g) => g.id),
-                      idx,
-                      (id) => selectPrimaryGroup(id as LangPrimaryGroup)
-                    )
-                  }
-                  className={`relative px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer select-none flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                    isActive
-                      ? 'text-white shadow-xs'
-                      : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  {isActive && (
-                    <m.div
-                      layoutId="languagesViewTabPill"
-                      className="absolute inset-0 rounded-xl bg-emerald-700 shadow-md shadow-emerald-950/20"
-                      transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
-                    />
-                  )}
-                  <span className="relative z-10 flex items-center gap-1.5">
-                    {group.icon}
-                    <span>{group.label}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
+            items={primaryGroups.map(group => ({
+              id: group.id,
+              tabId: `lang-group-tab-${group.id}`,
+              controlsId: `lang-group-panel-${group.id}`,
+              icon: group.icon,
+              label: group.label,
+            }))}
+            getTabClassName={(_item, isActive) =>
+              `relative px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors cursor-pointer select-none flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                isActive
+                  ? 'text-white shadow-xs'
+                  : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }`
+            }
+            renderActiveIndicator={() => (
+              <m.div
+                layoutId="languagesViewTabPill"
+                className="absolute inset-0 rounded-xl bg-emerald-700 shadow-md shadow-emerald-950/20"
+                transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
+              />
+            )}
+            renderItem={({ item, activeIndicator }) => (
+              <>
+                {activeIndicator}
+                <span className="relative z-10 flex items-center gap-1.5">
+                  {item.icon}
+                  <span>{item.label}</span>
+                </span>
+              </>
+            )}
+          />
         </div>
 
         {/* Contextual Sub-Switcher for Phonetics & Typology Labs */}
         {activeGroup === 'phonetics-labs' && (
           <div className="pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
-            <div
-              role="tablist"
-              aria-label="Phonetics and typology laboratory tools"
+            <AtlasTabList
+              ariaLabel="Phonetics and typology laboratory tools"
+              value={activeTab}
+              onChange={selectSubTab}
               className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-            >
-              {labSubTabs.map((sub, idx) => {
-                const isSelected = activeTab === sub.id;
-                return (
-                  <button
-                    key={sub.id}
-                    type="button"
-                    id={`lang-subtab-${sub.id}`}
-                    role="tab"
-                    aria-selected={isSelected}
-                    aria-controls={`lang-subpanel-${sub.id}`}
-                    tabIndex={isSelected ? 0 : -1}
-                    onClick={() => selectSubTab(sub.id)}
-                    onKeyDown={(e) =>
-                      handleLangTabKeyDown(
-                        e,
-                        labSubTabs.map((s) => s.id),
-                        idx,
-                        (id) => selectSubTab(id as LangSubTab)
-                      )
-                    }
-                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                      isSelected
-                        ? 'bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-300 shadow-2xs'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    {sub.icon}
-                    <span>{sub.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              items={labSubTabs.map(sub => ({
+                id: sub.id,
+                tabId: `lang-subtab-${sub.id}`,
+                controlsId: `lang-subpanel-${sub.id}`,
+                icon: sub.icon,
+                label: sub.label,
+              }))}
+              getTabClassName={(_item, isSelected) =>
+                `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  isSelected
+                    ? 'bg-white dark:bg-zinc-800 text-emerald-700 dark:text-emerald-300 shadow-2xs'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`
+              }
+            />
           </div>
         )}
       </header>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import {
   MASTER_REPORT_SECTIONS,
   GEONOMIC_DIVERSITY_GRADIENT,
@@ -79,7 +79,25 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   const [activeEpochIndex, setActiveEpochIndex] = useState<number>(0);
   const [activeCommodityIndex, setActiveCommodityIndex] = useState<number>(0);
   const [fontSizeClass, setFontSizeClass] = useState<'normal' | 'large'>('normal');
+  const [readingProgress, setReadingProgress] = useState<number>(0);
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
+
+  useEffect(() => {
+    const supportsScrollTimeline = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
+    if (supportsScrollTimeline) return;
+
+    const handleScroll = () => {
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalHeight > 0) {
+        const progress = Math.min(Math.max((window.scrollY / totalHeight) * 100, 0), 100);
+        setReadingProgress(progress);
+      }
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const activeEpoch = COMPOUNDING_STRUCTURAL_EPOCHS[activeEpochIndex] || COMPOUNDING_STRUCTURAL_EPOCHS[0];
   const activeCommodity = TADEI_MONOPSONY_CASE_STUDIES[activeCommodityIndex];
@@ -178,7 +196,10 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
     <article aria-label="The Structural and Evolutionary Foundations of African Development Master Treatise" className={`report-frame w-full min-w-0 max-w-[1440px] mx-auto border-x border-[#D7D6CD] dark:border-[#2D2E2A] px-4 sm:px-8 lg:px-12 py-10 sm:py-14 transition-colors duration-300 relative overflow-x-clip ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="african-development-master-report-view">
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       {/* Top Reading Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 w-0 h-1 bg-amber-600 dark:bg-amber-400 z-50 transition-all duration-150 no-print scroll-reading-progress" />
+      <div
+        className="fixed top-0 left-0 right-0 h-1 bg-amber-600 dark:bg-amber-400 z-50 transition-all duration-150 no-print scroll-reading-progress"
+        style={{ width: `${readingProgress}%` }}
+      />
       
       {/* 1. ASYMMETRIC EDITORIAL HEADER BLOCK */}
       <header className="border-b-2 border-[#181816] dark:border-[#E6E3DB] pb-10 mb-14 relative">

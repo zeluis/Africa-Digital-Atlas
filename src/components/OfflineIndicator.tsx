@@ -90,7 +90,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('afriata-sw-apply-update'))}
-            className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold transition-colors cursor-pointer"
+            className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold transition-colors cursor-pointer"
           >
             Reload
           </button>
@@ -111,7 +111,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           id="network-status-restored-toast"
           role="status"
           aria-live="polite"
-          className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-600 text-white shadow-xl text-xs font-medium animate-in slide-in-from-bottom-5 duration-300"
+          className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-700 text-white shadow-xl text-xs font-medium animate-in slide-in-from-bottom-5 duration-300"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-200" />
           <span>Connection Restored — Live Sync Active</span>

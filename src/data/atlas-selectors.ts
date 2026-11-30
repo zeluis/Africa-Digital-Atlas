@@ -4,10 +4,10 @@ import { AfricanRegion, RegionalBloc, AtlasEntity, IndicatorDefinition, Observat
 export interface ContinentalSummary {
   totalPopulationMillion: number;
   totalGdpBillionUsd: number;
-  weightedGdpPerCapitaUsd: number;
-  weightedHdi: number;
-  weightedLifeExpectancy: number;
-  averageElectricityAccessPct: number;
+  weightedGdpPerCapitaUsd: number | null;
+  weightedHdi: number | null;
+  weightedLifeExpectancy: number | null;
+  averageElectricityAccessPct: number | null;
   totalHeritageSites: number;
   totalSovereignCountries: number;
   fastestGrowingNations: { entity: AtlasEntity; growth: number }[];
@@ -18,9 +18,9 @@ export interface RegionSummary {
   region: AfricanRegion;
   totalPopulation: number;
   totalGdp: number;
-  averageHdi: number;
-  averageGrowth: number;
-  averageLifeExpectancy: number;
+  averageHdi: number | null;
+  averageGrowth: number | null;
+  averageLifeExpectancy: number | null;
   countryCount: number;
   countries: AtlasEntity[];
   leadingEconomy: AtlasEntity | null;
@@ -33,7 +33,7 @@ export interface BlocSummary {
   name: string;
   totalPopulation: number;
   totalGdp: number;
-  averageHdi: number;
+  averageHdi: number | null;
   countriesCount: number;
   countries: AtlasEntity[];
 }
@@ -113,19 +113,19 @@ export function getContinentalSummary(): ContinentalSummary {
   growthList.sort((a, b) => b.growth - a.growth);
   gdpCapList.sort((a, b) => b.gdpPerCapita - a.gdpPerCapita);
 
-  const weightedGdpPerCapita = totalPop > 0 ? Math.round((totalGdp * 1e9) / (totalPop * 1e6)) : 0;
-  const weightedHdi = validHdiPop > 0 ? weightedHdiSum / validHdiPop : 0.58;
-  const weightedLife = validLifePop > 0 ? weightedLifeSum / validLifePop : 64.5;
-  const avgElec = validElectrCount > 0 ? totalElectrSum / validElectrCount : 56.2;
+  const weightedGdpPerCapita = totalPop > 0 ? Math.round((totalGdp * 1e9) / (totalPop * 1e6)) : null;
+  const weightedHdi = validHdiPop > 0 ? Math.round((weightedHdiSum / validHdiPop) * 1000) / 1000 : null;
+  const weightedLife = validLifePop > 0 ? Math.round((weightedLifeSum / validLifePop) * 10) / 10 : null;
+  const avgElec = validElectrCount > 0 ? Math.round((totalElectrSum / validElectrCount) * 10) / 10 : null;
   const totalHeritage = atlas.getHeritageSites().length;
 
   return {
     totalPopulationMillion: Math.round(totalPop * 10) / 10,
     totalGdpBillionUsd: Math.round(totalGdp * 10) / 10,
     weightedGdpPerCapitaUsd: weightedGdpPerCapita,
-    weightedHdi: Math.round(weightedHdi * 1000) / 1000,
-    weightedLifeExpectancy: Math.round(weightedLife * 10) / 10,
-    averageElectricityAccessPct: Math.round(avgElec * 10) / 10,
+    weightedHdi,
+    weightedLifeExpectancy: weightedLife,
+    averageElectricityAccessPct: avgElec,
     totalHeritageSites: totalHeritage,
     totalSovereignCountries: sovereign.length,
     fastestGrowingNations: growthList.slice(0, 5),
@@ -199,9 +199,9 @@ export function getRegionalSummaries(): RegionSummary[] {
       region,
       totalPopulation: Math.round(totalPop * 10) / 10,
       totalGdp: Math.round(totalGdp * 10) / 10,
-      averageHdi: hdiPop > 0 ? Math.round((hdiSum / hdiPop) * 1000) / 1000 : 0.55,
-      averageGrowth: validGrowth > 0 ? Math.round((growthSum / validGrowth) * 10) / 10 : 4.0,
-      averageLifeExpectancy: lifePop > 0 ? Math.round((lifeSum / lifePop) * 10) / 10 : 63.5,
+      averageHdi: hdiPop > 0 ? Math.round((hdiSum / hdiPop) * 1000) / 1000 : null,
+      averageGrowth: validGrowth > 0 ? Math.round((growthSum / validGrowth) * 10) / 10 : null,
+      averageLifeExpectancy: lifePop > 0 ? Math.round((lifeSum / lifePop) * 10) / 10 : null,
       countryCount: countries.length,
       countries,
       leadingEconomy: leadEcon,
@@ -248,7 +248,7 @@ export function getBlocSummaries(): BlocSummary[] {
       name,
       totalPopulation: Math.round(totalPop * 10) / 10,
       totalGdp: Math.round(totalGdp * 10) / 10,
-      averageHdi: hdiPop > 0 ? Math.round((hdiSum / hdiPop) * 1000) / 1000 : 0.58,
+      averageHdi: hdiPop > 0 ? Math.round((hdiSum / hdiPop) * 1000) / 1000 : null,
       countriesCount: countries.length,
       countries
     };

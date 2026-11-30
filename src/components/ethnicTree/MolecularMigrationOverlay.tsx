@@ -147,7 +147,7 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
                     <span className="text-[10px] font-bold uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573]">
                       {node.haplogroup}
                     </span>
-                    <span className="text-[9px] font-mono px-2 py-0.5 rounded-full bg-[#2B241E]/10 dark:bg-white/10 text-[#7D6B5A] dark:text-[#B5A492]">
+                    <span className="text-[10px] font-mono text-[#7D6B5A] dark:text-[#B5A492]">
                       {node.timeframe}
                     </span>
                   </div>
@@ -528,7 +528,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
 
                   <div className="flex flex-col gap-2 my-1 overflow-y-auto drawer-cozy-scrollbar pr-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#E67E48]/15 text-[#B8571A] dark:text-[#FFA573] font-bold">
+                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573] font-bold">
                         {node.haplogroup}
                       </span>
                       <span className="text-[10px] font-mono text-[#7D6B5A] dark:text-[#B5A492]">

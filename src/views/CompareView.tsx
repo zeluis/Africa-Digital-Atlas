@@ -95,15 +95,46 @@ export const CompareView: React.FC<CompareViewProps> = ({
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
   useCountryHistoricalLoaded();
-  const [selectedIds, setSelectedIds] = useState<string[]>(initialCountries);
+  const DEFAULT_COMPARE_IDS = ['NGA', 'ZAF', 'EGY', 'KEN'];
+
+  const resolveCountrySelection = (rawIds?: string[]): { valid: string[]; invalid: string[] } => {
+    const valid: string[] = [];
+    const invalid: string[] = [];
+    for (const raw of rawIds || []) {
+      const normalized = String(raw || '').trim().toUpperCase();
+      if (!normalized) continue;
+      if (atlas.getEntity(normalized)) {
+        if (!valid.includes(normalized) && valid.length < 4) {
+          valid.push(normalized);
+        }
+      } else if (!invalid.includes(normalized)) {
+        invalid.push(normalized);
+      }
+    }
+    for (const fallbackId of DEFAULT_COMPARE_IDS) {
+      if (valid.length >= 2) break;
+      if (!valid.includes(fallbackId) && atlas.getEntity(fallbackId)) {
+        valid.push(fallbackId);
+      }
+    }
+    return { valid, invalid };
+  };
+
+  const initialResolved = resolveCountrySelection(initialCountries);
+  const [selectedIds, setSelectedIds] = useState<string[]>(initialResolved.valid);
+  const [invalidRequestedIds, setInvalidRequestedIds] = useState<string[]>(initialResolved.invalid);
 
   // Sync external initialCountries (e.g., from deep link or browser navigation)
   useEffect(() => {
     if (initialCountries && initialCountries.length > 0) {
+      const resolved = resolveCountrySelection(initialCountries);
+      setInvalidRequestedIds(resolved.invalid);
       setSelectedIds(prev => {
-        const isSame = prev.length === initialCountries.length && prev.every((id, idx) => id === initialCountries[idx]);
-        return isSame ? prev : initialCountries;
+        const isSame = prev.length === resolved.valid.length && prev.every((id, idx) => id === resolved.valid[idx]);
+        return isSame ? prev : resolved.valid;
       });
+    } else {
+      setInvalidRequestedIds([]);
     }
   }, [initialCountries]);
 
@@ -192,7 +223,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
     }
   };
 
-  const countries = selectedIds.map(id => atlas.getEntity(id) || atlas.getEntity('NGA')!);
+  const countries = useMemo(
+    () => selectedIds.map(id => atlas.getEntity(id)).filter((e): e is NonNullable<typeof e> => Boolean(e)),
+    [selectedIds]
+  );
 
   const convergenceMetrics = [
     { id: 'NY.GDP.MKTP.CD', label: 'Nominal GDP ($B)', unit: '$B' },
@@ -215,8 +249,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
       label: string;
       indicatorId?: string;
       format: (id: string) => string;
-      isLeader: (values: number[]) => number;
-      getValue: (id: string) => number;
+      isLeader: (values: (number | null)[]) => number | null;
+      getValue: (id: string) => number | null;
     }>;
   }> = [
     {
@@ -226,48 +260,106 @@ export const CompareView: React.FC<CompareViewProps> = ({
           label: valuationMode === 'ppp' ? 'GDP (PPP Int\'l $, 2024)' : 'Nominal GDP (USD, 2024)', 
           indicatorId: 'NY.GDP.MKTP.CD',
           format: (id: string) => {
-            const nominal = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD') || 0;
+            const nominal = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
+            if (nominal === null) return '—';
             if (valuationMode === 'ppp') {
-              const factor = PPP_PRICE_LEVEL_FACTORS[id] || 2.6;
+              const factor = PPP_PRICE_LEVEL_FACTORS[id];
+              if (factor === undefined) return `${formatGDP(nominal)} (Nominal only)`;
               return `${formatGDP(nominal * factor)} (PPP)`;
             }
             return formatGDP(nominal);
           }, 
-          isLeader: (values: number[]) => Math.max(...values), 
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          }, 
           getValue: (id: string) => {
-            const nominal = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD') || 0;
-            return valuationMode === 'ppp' ? nominal * (PPP_PRICE_LEVEL_FACTORS[id] || 2.6) : nominal;
+            const nominal = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
+            if (nominal === null) return null;
+            if (valuationMode === 'ppp') {
+              const factor = PPP_PRICE_LEVEL_FACTORS[id];
+              return factor !== undefined ? nominal * factor : null;
+            }
+            return nominal;
           } 
         },
         { 
           label: valuationMode === 'ppp' ? 'GDP per Capita (PPP Int\'l $)' : 'GDP per Capita (Nominal USD)', 
           indicatorId: 'NY.GDP.MKTP.CD',
           format: (id: string) => {
-            const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD') || 0;
-            const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL') || 0;
-            if (pop === 0 || gdp === 0) return '—';
-            const multiplier = valuationMode === 'ppp' ? (PPP_PRICE_LEVEL_FACTORS[id] || 2.6) : 1;
-            const perCap = Math.round((gdp * multiplier * 1e9) / (pop * 1e6));
-            return `${formatCurrency(perCap)}${valuationMode === 'ppp' ? ' (PPP)' : ''}`;
+            const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
+            const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
+            if (pop === null || gdp === null || pop <= 0 || gdp <= 0) return '—';
+            if (valuationMode === 'ppp') {
+              const factor = PPP_PRICE_LEVEL_FACTORS[id];
+              if (factor === undefined) {
+                const nominalPerCap = Math.round((gdp * 1e9) / (pop * 1e6));
+                return `${formatCurrency(nominalPerCap)} (Nominal only)`;
+              }
+              const pppPerCap = Math.round((gdp * factor * 1e9) / (pop * 1e6));
+              return `${formatCurrency(pppPerCap)} (PPP)`;
+            }
+            const perCap = Math.round((gdp * 1e9) / (pop * 1e6));
+            return formatCurrency(perCap);
           }, 
-          isLeader: (values: number[]) => Math.max(...values), 
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          }, 
           getValue: (id: string) => {
-            const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD') || 0;
-            const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL') || 0;
-            if (pop === 0 || gdp === 0) return 0;
-            const multiplier = valuationMode === 'ppp' ? (PPP_PRICE_LEVEL_FACTORS[id] || 2.6) : 1;
-            return (gdp * multiplier * 1e9) / (pop * 1e6);
+            const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
+            const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
+            if (pop === null || gdp === null || pop <= 0 || gdp <= 0) return null;
+            if (valuationMode === 'ppp') {
+              const factor = PPP_PRICE_LEVEL_FACTORS[id];
+              if (factor === undefined) return null;
+              return (gdp * factor * 1e9) / (pop * 1e6);
+            }
+            return (gdp * 1e9) / (pop * 1e6);
           }
         },
         {
-          label: 'Purchasing Power Multiplier (ICP 2021 Derived)',
-          format: (id: string) => `${(PPP_PRICE_LEVEL_FACTORS[id] || 2.6).toFixed(2)}× local purchasing power`,
-          isLeader: (values: number[]) => Math.max(...values),
-          getValue: (id: string) => PPP_PRICE_LEVEL_FACTORS[id] || 2.6
+          label: 'Purchasing Power Multiplier (Derived — World Bank ICP 2021)',
+          format: (id: string) => {
+            const factor = PPP_PRICE_LEVEL_FACTORS[id];
+            return factor !== undefined ? `${factor.toFixed(2)}× local purchasing power` : '—';
+          },
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => PPP_PRICE_LEVEL_FACTORS[id] ?? null
         },
-        { label: 'Real GDP Growth Rate', indicatorId: 'NY.GDP.MKTP.KD.ZG', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG') || 0 },
-        { label: 'Inflation Rate (CPI)', indicatorId: 'FP.CPI.TOTL.ZG', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG')), isLeader: (values: number[]) => Math.min(...values.filter(v => v > 0)), getValue: (id: string) => atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG') || 0 },
-        { label: 'Govt Debt to GDP %', indicatorId: 'GC.DOD.TOTL.GD.ZS', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'GC.DOD.TOTL.GD.ZS')), isLeader: (values: number[]) => Math.min(...values.filter(v => v > 0)), getValue: (id: string) => atlas.getIndicatorValue(id, 'GC.DOD.TOTL.GD.ZS') || 0 },
+        {
+          label: 'Real GDP Growth Rate',
+          indicatorId: 'NY.GDP.MKTP.KD.ZG',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG')
+        },
+        {
+          label: 'Inflation Rate (CPI)',
+          indicatorId: 'FP.CPI.TOTL.ZG',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v) && v >= 0);
+            return nums.length > 0 ? Math.min(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG')
+        },
+        {
+          label: 'Govt Debt to GDP %',
+          indicatorId: 'GC.DOD.TOTL.GD.ZS',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'GC.DOD.TOTL.GD.ZS')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v) && v >= 0);
+            return nums.length > 0 ? Math.min(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'GC.DOD.TOTL.GD.ZS')
+        },
       ]
     },
     {
@@ -277,20 +369,63 @@ export const CompareView: React.FC<CompareViewProps> = ({
           label: normalizationScale === 'perCapita' ? 'Population Share of Africa %' : 'Total National Population', 
           indicatorId: 'SP.POP.TOTL',
           format: (id: string) => {
-            const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL') || 0;
+            const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
+            if (p === null) return '—';
             if (normalizationScale === 'perCapita') {
               const continentalTotal = getContinentalSummary().totalPopulationMillion || 1480;
               return `${((p / continentalTotal) * 100).toFixed(2)}% of Africa`;
             }
             return formatPopulation(p);
           }, 
-          isLeader: (values: number[]) => Math.max(...values), 
-          getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.POP.TOTL') || 0 
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          }, 
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.POP.TOTL') 
         },
-        { label: 'Human Development (HDI)', indicatorId: 'UNDP.HDI.INDEX', format: (id: string) => formatHDI(atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX') || 0 },
-        { label: 'Life Expectancy at Birth', indicatorId: 'SP.DYN.LE00.IN', format: (id: string) => `${(atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN') || 0).toFixed(1)} yrs`, isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN') || 0 },
-        { label: 'Adult Literacy Rate', indicatorId: 'SE.ADT.LITR.ZS', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS') || 0 },
-        { label: 'Urban Population Share', indicatorId: 'SP.URB.TOTL.IN.ZS', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS') || 0 },
+        {
+          label: 'Human Development (HDI)',
+          indicatorId: 'UNDP.HDI.INDEX',
+          format: (id: string) => formatHDI(atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX')
+        },
+        {
+          label: 'Life Expectancy at Birth',
+          indicatorId: 'SP.DYN.LE00.IN',
+          format: (id: string) => {
+            const le = atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN');
+            return le !== null ? `${le.toFixed(1)} yrs` : '—';
+          },
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN')
+        },
+        {
+          label: 'Adult Literacy Rate',
+          indicatorId: 'SE.ADT.LITR.ZS',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS')
+        },
+        {
+          label: 'Urban Population Share',
+          indicatorId: 'SP.URB.TOTL.IN.ZS',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS')
+        },
         { 
           label: 'CO2 Emissions (Metric Tons / Person)', 
           indicatorId: 'EN.ATM.CO2E.PC',
@@ -298,11 +433,11 @@ export const CompareView: React.FC<CompareViewProps> = ({
             const co2 = atlas.getIndicatorValue(id, 'EN.ATM.CO2E.PC');
             return co2 !== null ? `${co2.toFixed(2)} MT/capita` : 'Unavailable';
           }, 
-          isLeader: (values: number[]) => {
-            const positive = values.filter(v => v > 0);
-            return positive.length > 0 ? Math.min(...positive) : 0;
+          isLeader: (values) => {
+            const positive = values.filter((v): v is number => v !== null && !Number.isNaN(v) && v >= 0);
+            return positive.length > 0 ? Math.min(...positive) : null;
           }, 
-          getValue: (id: string) => atlas.getIndicatorValue(id, 'EN.ATM.CO2E.PC') || 0 
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'EN.ATM.CO2E.PC') 
         },
       ]
     },
@@ -312,21 +447,51 @@ export const CompareView: React.FC<CompareViewProps> = ({
         { 
           label: normalizationScale === 'perCapita' ? 'Land Area per Inhabitant' : 'Total Land Area (km²)', 
           format: (id: string) => {
-            const area = atlas.getEntity(id)?.landAreaKm2 || 0;
-            const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL') || 1;
+            const area = atlas.getEntity(id)?.landAreaKm2;
+            const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
             if (normalizationScale === 'perCapita') {
+              if (!area || p === null || p <= 0) return '—';
               return `${((area / (p * 1e6)) * 1000).toFixed(2)} km² / 1k people`;
             }
             return formatArea(area);
           }, 
-          isLeader: (values: number[]) => Math.max(...values), 
-          getValue: (id: string) => atlas.getEntity(id)?.landAreaKm2 || 0 
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          }, 
+          getValue: (id: string) => atlas.getEntity(id)?.landAreaKm2 ?? null 
         },
-        { label: 'UN M49 Numeric ID', format: (id: string) => UN_M49_NUMERIC_CODES[id] || '—', isLeader: () => 0, getValue: (id: string) => Number(UN_M49_NUMERIC_CODES[id]) || 0 },
-        { label: 'Shape Topology', format: (id: string) => getEntityGeographyMetadata(id)?.shapeType.toUpperCase() || 'CONTINENTAL', isLeader: () => 0, getValue: () => 0 },
-        { label: 'UNESCO Heritage Sites', format: (id: string) => `${atlas.getHeritageSites(id).length} Sites`, isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getHeritageSites(id).length },
-        { label: 'Electricity Access %', indicatorId: 'EG.ELC.ACCS.ZS', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS') || 0 },
-        { label: 'Renewable Energy Share %', indicatorId: 'EG.FEC.RNEW.ZS', format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.FEC.RNEW.ZS')), isLeader: (values: number[]) => Math.max(...values), getValue: (id: string) => atlas.getIndicatorValue(id, 'EG.FEC.RNEW.ZS') || 0 },
+        { label: 'UN M49 Numeric ID', format: (id: string) => UN_M49_NUMERIC_CODES[id] || '—', isLeader: () => null, getValue: (id: string) => Number(UN_M49_NUMERIC_CODES[id]) || null },
+        { label: 'Shape Topology', format: (id: string) => getEntityGeographyMetadata(id)?.shapeType.toUpperCase() || 'CONTINENTAL', isLeader: () => null, getValue: () => null },
+        {
+          label: 'UNESCO Heritage Sites',
+          format: (id: string) => `${atlas.getHeritageSites(id).length} Sites`,
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getHeritageSites(id).length
+        },
+        {
+          label: 'Electricity Access %',
+          indicatorId: 'EG.ELC.ACCS.ZS',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS')
+        },
+        {
+          label: 'Renewable Energy Share %',
+          indicatorId: 'EG.FEC.RNEW.ZS',
+          format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.FEC.RNEW.ZS')),
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          },
+          getValue: (id: string) => atlas.getIndicatorValue(id, 'EG.FEC.RNEW.ZS')
+        },
       ]
     },
     {
@@ -339,8 +504,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
             return dossier.historicalTastRegion;
           }, 
-          isLeader: () => 0, 
-          getValue: () => 0 
+          isLeader: () => null, 
+          getValue: () => null 
         },
         { 
           label: 'Archival Embarkation Ports', 
@@ -349,7 +514,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
             return dossier.portsOfEmbarkation.length > 0 ? `${dossier.portsOfEmbarkation.length} documented ports` : 'None (Interior/Inland)';
           }, 
-          isLeader: (values: number[]) => Math.max(...values), 
+          isLeader: (values) => {
+            const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
+            return nums.length > 0 ? Math.max(...nums) : null;
+          }, 
           getValue: (id: string) => {
             const country = atlas.getEntity(id);
             return getCountryHistoricalDevelopmentDossier(country?.name || id).portsOfEmbarkation.length;
@@ -362,8 +530,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
             return dossier.tastVolumeEstimate.length > 45 ? `${dossier.tastVolumeEstimate.slice(0, 42)}...` : dossier.tastVolumeEstimate;
           }, 
-          isLeader: () => 0, 
-          getValue: () => 0 
+          isLeader: () => null, 
+          getValue: () => null 
         },
         { 
           label: 'Colonial Power & Mandate', 
@@ -372,8 +540,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
             return dossier.colonialPower.split('(')[0].trim();
           }, 
-          isLeader: () => 0, 
-          getValue: () => 0 
+          isLeader: () => null, 
+          getValue: () => null 
         }
       ]
     }
@@ -426,12 +594,32 @@ export const CompareView: React.FC<CompareViewProps> = ({
         </div>
       </div>
 
+      {/* Invalid Requested Country Alert */}
+      {invalidRequestedIds.length > 0 && (
+        <div
+          role="alert"
+          className="rounded-2xl border border-amber-300 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/50 px-4 py-3 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center justify-between gap-3"
+        >
+          <span>
+            Unrecognized country code(s) omitted from comparison link: <span className="font-mono font-bold">{invalidRequestedIds.join(', ')}</span>.
+          </span>
+          <button
+            type="button"
+            onClick={() => setInvalidRequestedIds([])}
+            aria-label="Dismiss warning"
+            className="text-amber-700 dark:text-amber-300 hover:underline font-mono text-[11px] shrink-0 cursor-pointer"
+          >
+            Dismiss
+          </button>
+        </div>
+      )}
+
       {/* Active Comparison Lineup Ribbon */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {countries.map((country, idx) => {
           const tonal = getRegionCardTonalStyle(country.region);
-          const pop = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL') || 0;
-          const gdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD') || 0;
+          const pop = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL');
+          const gdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD');
 
           return (
             <m.div
@@ -803,7 +991,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         <div className="w-full pt-2 border-t border-zinc-100 dark:border-zinc-800 text-[11px] font-mono flex items-center justify-between gap-2 text-zinc-500 dark:text-zinc-400">
           <span>
             {valuationMode === 'ppp' 
-              ? 'PPP Mode: Macro values adjusted via World Bank ICP 2021/2024 price level parity multipliers (reflects real domestic consumer & capital purchasing volume).'
+              ? 'Derived (World Bank ICP 2021): Macro values adjusted via 2021/2024 price level parity multipliers to reflect real domestic consumer & capital purchasing volume.'
               : 'Nominal USD Mode: Values converted using official market exchange rates.'}
           </span>
           <span className="hidden md:inline text-[10px] text-zinc-600 dark:text-zinc-400 shrink-0">
@@ -909,7 +1097,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
                           {countries.map(country => {
                             const val = item.getValue(country.id);
-                            const isLeading = leaderVal !== 0 && val === leaderVal;
+                            const nonNullCount = values.filter(v => v !== null && !Number.isNaN(v)).length;
+                            const isLeading = nonNullCount > 1 && leaderVal !== null && val !== null && val === leaderVal;
                             const obsStatus = item.indicatorId
                               ? atlas.getLatestObservation(country.id, item.indicatorId)?.status
                               : undefined;
@@ -1061,8 +1250,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     {candidateCountries.map(entity => {
                       const isCurrentlyCompared = selectedIds.includes(entity.id);
                       const isTargetSlotCountry = swapTargetIndex !== null && selectedIds[swapTargetIndex] === entity.id;
-                      const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL') || 0;
-                      const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD') || 0;
+                      const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL');
+                      const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD');
 
                       return (
                         <StaggerGridItem key={entity.id}>

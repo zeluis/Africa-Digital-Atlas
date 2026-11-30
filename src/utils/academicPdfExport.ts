@@ -18,6 +18,69 @@ export interface LoadedImageData {
   format: 'JPEG' | 'PNG';
 }
 
+const NON_WINANSI_REGEX = /[^\u0000-\u00FF\u20AC\u2013\u2014\u2018\u2019\u201C\u201D\u2022]/;
+
+/**
+ * Renders text lines cleanly to jsPDF. Pure WinAnsi uses vector doc.text; lines containing
+ * Ethiopic/Ge'ez, Arabic, Yoruba dot-under, or IPA glyphs render via a crisp 3x canvas strip
+ * so non-WinAnsi characters do not garble when generating academic PDFs in browser runtime.
+ */
+function drawPdfTextLines(
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  doc: any,
+  lines: string[],
+  x: number,
+  y: number,
+  lineHeightMm: number,
+  options?: { fontSizePt?: number; colorRgb?: [number, number, number]; maxWidthMm?: number; italic?: boolean; bold?: boolean }
+): number {
+  let cursorY = y;
+  const fontSizePt = options?.fontSizePt ?? 8.5;
+  const maxWidthMm = options?.maxWidthMm ?? 174;
+  const [r, g, b] = options?.colorRgb ?? [50, 45, 40];
+
+  for (const line of lines) {
+    if (!NON_WINANSI_REGEX.test(line)) {
+      doc.text(line, x, cursorY);
+      cursorY += lineHeightMm;
+      continue;
+    }
+
+    let renderedAsImage = false;
+    if (typeof document !== 'undefined') {
+      try {
+        const pxPerMm = 11.81; // ~300 DPI
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(64, Math.ceil(maxWidthMm * pxPerMm));
+        canvas.height = Math.max(24, Math.ceil(lineHeightMm * pxPerMm * 1.25));
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          const weight = options?.bold ? '700 ' : '';
+          const style = options?.italic ? 'italic ' : '';
+          const fontPx = Math.round(fontSizePt * 4.16);
+          ctx.font = `${style}${weight}${fontPx}px "Noto Sans", "Noto Sans Ethiopic", "Noto Naskh Arabic", "DejaVu Sans", serif`;
+          ctx.fillStyle = `rgb(${r}, ${g}, ${b})`;
+          ctx.textBaseline = 'middle';
+          ctx.fillText(line, 0, canvas.height * 0.52);
+          const stripDataUrl = canvas.toDataURL('image/png');
+          doc.addImage(stripDataUrl, 'PNG', x, cursorY - lineHeightMm * 0.72, maxWidthMm, lineHeightMm * 1.15);
+          renderedAsImage = true;
+        }
+      } catch {
+        renderedAsImage = false;
+      }
+    }
+
+    if (!renderedAsImage) {
+      doc.text(line.normalize('NFKD').replace(/[^\x20-\xFF]/g, '?'), x, cursorY);
+    }
+    cursorY += lineHeightMm;
+  }
+
+  return cursorY;
+}
+
 /**
  * Loads an image from a URL or array of candidate URLs,
  * draws it to an offscreen canvas to avoid taint/format issues in jsPDF,
@@ -207,10 +270,10 @@ export async function composeCountryHeaderCanvas(country: {
   if (!ctx) return null;
 
   const palette = getCountryRegionTonalPalette(country.id);
-  const nominalGdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD') || country.gdpNominalUsd || 0;
-  const population = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL') || country.population || 0;
-  const hdi = atlas.getIndicatorValue(country.id, 'UNDP.HDI.INDEX') || country.hdi || 0;
-  const gdpPerCapita = population > 0 && nominalGdp > 0 ? Math.round((nominalGdp * 1e9) / (population * 1e6)) : 0;
+  const nominalGdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD') ?? country.gdpNominalUsd ?? null;
+  const population = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL') ?? country.population ?? null;
+  const hdi = atlas.getIndicatorValue(country.id, 'UNDP.HDI.INDEX') ?? country.hdi ?? null;
+  const gdpPerCapita = population && population > 0 && nominalGdp && nominalGdp > 0 ? Math.round((nominalGdp * 1e9) / (population * 1e6)) : null;
   const entity = atlas.getEntity(country.id);
   const iso2 = (entity?.iso2 || country.id.slice(0, 2)).toLowerCase();
 
@@ -286,8 +349,8 @@ export async function composeCountryHeaderCanvas(country: {
   const stats = [
     { label: 'POPULATION', val: formatPopulation(population), color: '#047857' },
     { label: 'NOMINAL GDP', val: formatGDP(nominalGdp), color: '#0284C7' },
-    { label: 'GDP PER CAPITA', val: gdpPerCapita > 0 ? formatCurrency(gdpPerCapita) : '—', color: '#059669' },
-    { label: 'HUMAN DEV. (HDI)', val: hdi > 0 ? hdi.toFixed(3) : '—', color: '#B45309' },
+    { label: 'GDP PER CAPITA', val: gdpPerCapita !== null && gdpPerCapita > 0 ? formatCurrency(gdpPerCapita) : '—', color: '#059669' },
+    { label: 'HUMAN DEV. (HDI)', val: hdi !== null && hdi > 0 ? hdi.toFixed(3) : '—', color: '#B45309' },
   ];
 
   stats.forEach((stat, idx) => {
@@ -528,14 +591,36 @@ export const exportHighDpiPlatePDF = async (
   doc.setTextColor(60, 50, 45);
   const descText = illustration.description || 'Archival plate documenting the iconography and material culture of the transatlantic crossing.';
   const descLines = doc.splitTextToSize(descText, contentWidth);
-  doc.text(descLines.slice(0, 12), margin, currentY);
-  currentY += Math.min(descLines.length, 12) * 4.2 + 6;
+  const drawPlateFooter = () => {
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Academic Curation: Dr. Kathryn Burns, UNC Chapel Hill • Curatorial Database: Slavery Images Archive', margin, pageHeight - margin + 2);
+  };
+  const lineH = 4.2;
+  const maxContentBottom = pageHeight - margin - 10;
+
+  for (const line of descLines) {
+    if (currentY + lineH > maxContentBottom) {
+      drawPlateFooter();
+      doc.addPage();
+      doc.setFillColor(250, 248, 245);
+      doc.rect(0, 0, pageWidth, pageHeight, 'F');
+      doc.setFont('times', 'italic');
+      doc.setFontSize(8);
+      doc.setTextColor(120, 100, 80);
+      doc.text(`${illustration.title} — Archival Context (cont.)`, margin, margin + 4);
+      doc.setFont('times', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(60, 50, 45);
+      currentY = margin + 12;
+    }
+    currentY = drawPdfTextLines(doc, [line], margin, currentY, lineH, { fontSizePt: 8.5, colorRgb: [60, 50, 45], maxWidthMm: contentWidth });
+  }
+  currentY += 4;
 
   // Academic Lead Note
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 100, 100);
-  doc.text('Academic Curation: Dr. Kathryn Burns, UNC Chapel Hill • Curatorial Database: Slavery Images Archive', margin, pageHeight - margin + 2);
+  drawPlateFooter();
 
   // Save the PDF
   const filename = `Plate_${illustration.regId.replace(/[^a-zA-Z0-9]/g, '_')}_Dossier.pdf`;
@@ -655,15 +740,42 @@ export const exportHistoricalPlatePDF = async (
   doc.text('Historical & Epistemological Significance', margin, currentY);
   currentY += 4.5;
 
+  const drawHistFooter = () => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(120, 115, 110);
+    doc.text('Afriata Cartographic Observatory • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0 Open Access', margin, pageHeight - margin + 2);
+  };
+  const ensureHistPageSpace = (neededMm: number) => {
+    if (currentY + neededMm > pageHeight - margin - 10) {
+      drawHistFooter();
+      doc.addPage();
+      doc.setFillColor(250, 248, 245);
+      doc.rect(0, 0, pageWidth, pageHeight, 'F');
+      doc.setFont('times', 'italic');
+      doc.setFontSize(8);
+      doc.setTextColor(120, 100, 80);
+      doc.text(`${plate.title} — Archival Dossier (cont.)`, margin, margin + 4);
+      currentY = margin + 12;
+    }
+  };
+
   doc.setFont('times', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(50, 45, 40);
   const descLines = doc.splitTextToSize(plate.description, contentWidth);
-  doc.text(descLines.slice(0, 5), margin, currentY);
-  currentY += (Math.min(descLines.length, 5) * 4) + 4;
+  for (const line of descLines) {
+    ensureHistPageSpace(4.2);
+    doc.setFont('times', 'normal');
+    doc.setFontSize(8.5);
+    doc.setTextColor(50, 45, 40);
+    currentY = drawPdfTextLines(doc, [line], margin, currentY, 4.0, { fontSizePt: 8.5, colorRgb: [50, 45, 40], maxWidthMm: contentWidth });
+  }
+  currentY += 4;
 
   // Key Toponyms Observed
   if (plate.toponymsToObserve && plate.toponymsToObserve.length > 0) {
+    ensureHistPageSpace(8);
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8);
     doc.setTextColor(140, 70, 20);
@@ -672,12 +784,14 @@ export const exportHistoricalPlatePDF = async (
     doc.setFont('courier', 'normal');
     doc.setFontSize(7.5);
     doc.setTextColor(60, 60, 60);
-    doc.text(plate.toponymsToObserve.join('   •   '), margin + 50, currentY);
-    currentY += 6;
+    const toponymLines = doc.splitTextToSize(plate.toponymsToObserve.join('   •   '), contentWidth - 50);
+    currentY = drawPdfTextLines(doc, toponymLines, margin + 50, currentY, 3.8, { fontSizePt: 7.5, colorRgb: [60, 60, 60], maxWidthMm: contentWidth - 50 });
+    currentY += 2;
   }
 
   // Georeferenced Coordinates
   if (plate.homographyBounds) {
+    ensureHistPageSpace(6);
     doc.setFont('courier', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(120, 115, 110);
@@ -686,10 +800,7 @@ export const exportHistoricalPlatePDF = async (
   }
 
   // Running Footer
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
-  doc.setTextColor(120, 115, 110);
-  doc.text('Afriata Cartographic Observatory • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0 Open Access', margin, pageHeight - margin + 2);
+  drawHistFooter();
 
   const cleanFilename = `Plate_${plate.id}_Archival_Dossier.pdf`;
   doc.save(cleanFilename);
@@ -740,17 +851,24 @@ export const exportMonographPDF = async (
   doc.setFontSize(16);
   doc.setTextColor(30, 25, 20);
   const titleLines = doc.splitTextToSize(title, contentWidth);
-  doc.text(titleLines, margin, margin + 20);
-
-  let currentY = margin + 22 + (titleLines.length * 6);
+  let currentY = drawPdfTextLines(doc, titleLines, margin, margin + 20, 6.2, {
+    fontSizePt: 16,
+    colorRgb: [30, 25, 20],
+    maxWidthMm: contentWidth,
+    bold: true
+  }) + 2;
 
   if (subtitle) {
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(10);
     doc.setTextColor(90, 80, 70);
     const subLines = doc.splitTextToSize(subtitle, contentWidth);
-    doc.text(subLines, margin, currentY);
-    currentY += subLines.length * 5 + 4;
+    currentY = drawPdfTextLines(doc, subLines, margin, currentY, 5, {
+      fontSizePt: 10,
+      colorRgb: [90, 80, 70],
+      maxWidthMm: contentWidth,
+      italic: true
+    }) + 4;
   }
 
   // Body paragraphs
@@ -759,15 +877,21 @@ export const exportMonographPDF = async (
   doc.setTextColor(50, 45, 40);
 
   for (const paragraph of bodyContent) {
-    if (currentY > pageHeight - 45) {
-      doc.addPage();
-      doc.setFillColor(250, 248, 245);
-      doc.rect(0, 0, pageWidth, pageHeight, 'F');
-      currentY = margin;
-    }
     const paraLines = doc.splitTextToSize(paragraph, contentWidth);
-    doc.text(paraLines, margin, currentY);
-    currentY += (paraLines.length * 4.5) + 5;
+    for (const line of paraLines) {
+      if (currentY > pageHeight - 25) {
+        doc.addPage();
+        doc.setFillColor(250, 248, 245);
+        doc.rect(0, 0, pageWidth, pageHeight, 'F');
+        currentY = margin;
+      }
+      currentY = drawPdfTextLines(doc, [line], margin, currentY, 4.5, {
+        fontSizePt: 9.5,
+        colorRgb: [50, 45, 40],
+        maxWidthMm: contentWidth
+      });
+    }
+    currentY += 4.5;
   }
 
   // Citations section
@@ -792,22 +916,31 @@ export const exportMonographPDF = async (
 
     for (const cite of citations) {
       const citeLines = doc.splitTextToSize(`• ${cite}`, contentWidth);
-      if (currentY > pageHeight - 25) {
+      if (currentY + citeLines.length * 3.8 > pageHeight - 25) {
         doc.addPage();
         doc.setFillColor(250, 248, 245);
         doc.rect(0, 0, pageWidth, pageHeight, 'F');
         currentY = margin;
       }
-      doc.text(citeLines, margin, currentY);
-      currentY += (citeLines.length * 3.8) + 3;
+      currentY = drawPdfTextLines(doc, citeLines, margin, currentY, 3.8, {
+        fontSizePt: 7.5,
+        colorRgb: [60, 60, 60],
+        maxWidthMm: contentWidth
+      }) + 3;
     }
   }
 
-  // Footer Note
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(7.5);
-  doc.setTextColor(100, 100, 100);
-  doc.text('Africa Data Atlas • Cartographic Observatory & Research Repository • CC-BY 4.0', margin, pageHeight - margin + 2);
+  // Running Footer across all pages
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7.5);
+    doc.setTextColor(100, 100, 100);
+    doc.text('Africa Data Atlas • Cartographic Observatory & Research Repository • CC-BY 4.0', margin, pageHeight - margin + 2);
+    doc.setFont('courier', 'bold');
+    doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin - 20, pageHeight - margin + 2);
+  }
 
   const cleanFilename = `${title.replace(/[^a-zA-Z0-9]/g, '_').slice(0, 40)}_Monograph.pdf`;
   doc.save(cleanFilename);
@@ -895,32 +1028,48 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
   doc.setFontSize(16);
   doc.setTextColor(28, 25, 23);
   const titleLines = doc.splitTextToSize(pub.title, contentWidth);
-  doc.text(titleLines, margin, currentY);
-  currentY += (titleLines.length * 6.5) + 2;
+  currentY = drawPdfTextLines(doc, titleLines, margin, currentY, 6.5, {
+    fontSizePt: 16,
+    colorRgb: [28, 25, 23],
+    maxWidthMm: contentWidth,
+    bold: true
+  }) + 2;
 
   if (pub.subtitle) {
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(9.5);
     doc.setTextColor(87, 83, 78);
     const subLines = doc.splitTextToSize(pub.subtitle, contentWidth);
-    doc.text(subLines, margin, currentY);
-    currentY += (subLines.length * 4.5) + 3;
+    currentY = drawPdfTextLines(doc, subLines, margin, currentY, 4.5, {
+      fontSizePt: 9.5,
+      colorRgb: [87, 83, 78],
+      maxWidthMm: contentWidth,
+      italic: true
+    }) + 3;
   }
 
   // 3. Authors & Metadata Block
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(8.5);
   doc.setTextColor(41, 37, 36);
-  doc.text(authorsList.join('  •  '), margin, currentY);
-  currentY += 4.5;
+  const authorLines = doc.splitTextToSize(authorsList.join('  •  '), contentWidth);
+  currentY = drawPdfTextLines(doc, authorLines, margin, currentY, 4.5, {
+    fontSizePt: 8.5,
+    colorRgb: [41, 37, 36],
+    maxWidthMm: contentWidth,
+    bold: true
+  });
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8);
   doc.setTextColor(120, 113, 108);
   const metaLine = `${institutionsList.join('  |  ')}  •  ${pubDate}  •  ${classificationStr} ${jelStr ? ' • ' + jelStr : ''}`;
   const metaLines = doc.splitTextToSize(metaLine, contentWidth);
-  doc.text(metaLines, margin, currentY);
-  currentY += (metaLines.length * 4) + 4;
+  currentY = drawPdfTextLines(doc, metaLines, margin, currentY, 4, {
+    fontSizePt: 8,
+    colorRgb: [120, 113, 108],
+    maxWidthMm: contentWidth
+  }) + 4;
 
   // Thin separator line before abstract
   doc.setDrawColor(220, 215, 205);
@@ -956,7 +1105,11 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
     doc.setFont('times', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(41, 37, 36);
-    doc.text(abstractLines, margin + 4, currentY + 10);
+    drawPdfTextLines(doc, abstractLines, margin + 4, currentY + 10, 4.2, {
+      fontSizePt: 8.5,
+      colorRgb: [41, 37, 36],
+      maxWidthMm: contentWidth - 8
+    });
 
     currentY += boxHeight + 7;
   }
@@ -974,8 +1127,12 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
       doc.setFontSize(11.5);
       doc.setTextColor(28, 25, 23);
       const secTitleLines = doc.splitTextToSize(sec.title, contentWidth);
-      doc.text(secTitleLines, margin, currentY);
-      currentY += (secTitleLines.length * 5) + 3;
+      currentY = drawPdfTextLines(doc, secTitleLines, margin, currentY, 5, {
+        fontSizePt: 11.5,
+        colorRgb: [28, 25, 23],
+        maxWidthMm: contentWidth,
+        bold: true
+      }) + 3;
 
       // Clean Paragraphs
       const rawContent = sec.content
@@ -992,25 +1149,29 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
         if (!cleanP) continue;
 
         const pLines = doc.splitTextToSize(cleanP, contentWidth);
-        if (currentY + (pLines.length * 4.2) > pageHeight - 20) {
-          doc.addPage();
-          currentY = margin + 12;
+        for (const line of pLines) {
+          if (currentY > pageHeight - 20) {
+            doc.addPage();
+            currentY = margin + 12;
+          }
+          currentY = drawPdfTextLines(doc, [line], margin, currentY, 4.2, {
+            fontSizePt: 9,
+            colorRgb: [41, 37, 36],
+            maxWidthMm: contentWidth
+          });
         }
-
-        doc.text(pLines, margin, currentY);
-        currentY += (pLines.length * 4.2) + 3.5;
+        currentY += 3.5;
       }
 
       // Key Takeaway callout if present
       if (sec.keyTakeaway) {
-        if (currentY > pageHeight - 25) {
-          doc.addPage();
-          currentY = margin + 12;
-        }
-
         const cleanTakeaway = sec.keyTakeaway.replace(/[*_`]/g, '').trim();
         const takeawayLines = doc.splitTextToSize(`Key Takeaway: ${cleanTakeaway}`, contentWidth - 6);
         const takeawayBoxHeight = (takeawayLines.length * 4) + 6;
+        if (currentY + takeawayBoxHeight > pageHeight - 20) {
+          doc.addPage();
+          currentY = margin + 12;
+        }
 
         doc.setFillColor(245, 243, 239);
         doc.rect(margin, currentY, contentWidth, takeawayBoxHeight, 'F');
@@ -1020,7 +1181,12 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
         doc.setFont('helvetica', 'italic');
         doc.setFontSize(8);
         doc.setTextColor(68, 64, 60);
-        doc.text(takeawayLines, margin + 4, currentY + 4.5);
+        drawPdfTextLines(doc, takeawayLines, margin + 4, currentY + 4.5, 4, {
+          fontSizePt: 8,
+          colorRgb: [68, 64, 60],
+          maxWidthMm: contentWidth - 6,
+          italic: true
+        });
 
         currentY += takeawayBoxHeight + 5;
       }
@@ -1065,8 +1231,11 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
         currentY = margin + 12;
       }
 
-      doc.text(citeLines, margin, currentY);
-      currentY += (citeLines.length * 3.6) + 2.5;
+      currentY = drawPdfTextLines(doc, citeLines, margin, currentY, 3.6, {
+        fontSizePt: 7.5,
+        colorRgb: [68, 64, 60],
+        maxWidthMm: contentWidth
+      }) + 2.5;
     }
   }
 
@@ -1081,7 +1250,11 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
       doc.setFontSize(7);
       doc.setTextColor(140, 130, 120);
       const headerTitle = pub.title.length > 55 ? `${pub.title.slice(0, 52)}...` : pub.title;
-      doc.text(headerTitle, margin, margin - 4);
+      drawPdfTextLines(doc, [headerTitle], margin, margin - 4, 3.5, {
+        fontSizePt: 7,
+        colorRgb: [140, 130, 120],
+        maxWidthMm: contentWidth - 50
+      });
       doc.text(`DOI: ${cleanDoi}`, pageWidth - margin - 45, margin - 4);
 
       doc.setDrawColor(220, 215, 205);
@@ -1146,10 +1319,10 @@ export const exportCountryIntelligenceBriefingPDF = async (
   const margin = 16;
   const contentWidth = pageWidth - (margin * 2);
 
-  const nominalGdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD') || country.gdpNominalUsd || 0;
-  const population = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL') || country.population || 0;
-  const hdi = atlas.getIndicatorValue(country.id, 'UNDP.HDI.INDEX') || country.hdi || 0;
-  const gdpPerCapita = population > 0 && nominalGdp > 0 ? Math.round((nominalGdp * 1e9) / (population * 1e6)) : 0;
+  const nominalGdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD') ?? country.gdpNominalUsd ?? null;
+  const population = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL') ?? country.population ?? null;
+  const hdi = atlas.getIndicatorValue(country.id, 'UNDP.HDI.INDEX') ?? country.hdi ?? null;
+  const gdpPerCapita = population && population > 0 && nominalGdp && nominalGdp > 0 ? Math.round((nominalGdp * 1e9) / (population * 1e6)) : null;
   const tradeProfile = getCountryTradeFlows(country.id, country.name);
   const mineralsProfile = getCountryMineralsProfile(country.id, country.name);
   const allHeritageSites = await ensureUnescoHeritageSitesLoaded();
@@ -1188,16 +1361,24 @@ export const exportCountryIntelligenceBriefingPDF = async (
       doc.setFont('times', 'bold');
       doc.setFontSize(22);
       doc.setTextColor(24, 24, 27);
-      doc.text(country.name, margin, currentY + 12);
-      currentY += 18;
+      currentY = drawPdfTextLines(doc, [country.name], margin, currentY + 12, 8, {
+        fontSizePt: 22,
+        colorRgb: [24, 24, 27],
+        maxWidthMm: contentWidth,
+        bold: true
+      }) + 4;
     }
   } catch (err) {
     console.warn('Failed to embed header image in PDF:', err);
     doc.setFont('times', 'bold');
     doc.setFontSize(22);
     doc.setTextColor(24, 24, 27);
-    doc.text(country.name, margin, currentY + 12);
-    currentY += 18;
+    currentY = drawPdfTextLines(doc, [country.name], margin, currentY + 12, 8, {
+      fontSizePt: 22,
+      colorRgb: [24, 24, 27],
+      maxWidthMm: contentWidth,
+      bold: true
+    }) + 4;
   }
 
   // Dividing line
@@ -1216,8 +1397,8 @@ export const exportCountryIntelligenceBriefingPDF = async (
   const statBoxes = [
     { label: 'Nominal GDP (2024)', value: formatGDP(nominalGdp) },
     { label: 'Total Population', value: formatPopulation(population) },
-    { label: 'GDP per Capita (Nominal)', value: gdpPerCapita > 0 ? formatCurrency(gdpPerCapita) : '—' },
-    { label: 'Human Development (HDI)', value: hdi > 0 ? hdi.toFixed(3) : '—' },
+    { label: 'GDP per Capita (Nominal)', value: gdpPerCapita !== null && gdpPerCapita > 0 ? formatCurrency(gdpPerCapita) : '—' },
+    { label: 'Human Development (HDI)', value: hdi !== null && hdi > 0 ? hdi.toFixed(3) : '—' },
   ];
 
   let boxX = margin;
@@ -1308,15 +1489,13 @@ export const exportCountryIntelligenceBriefingPDF = async (
   doc.setFontSize(8.5);
   doc.setTextColor(50, 45, 40);
 
-  const narrativeText = `${country.name} represents a key sovereign economy within ${country.region}. With a demographic base of ${formatPopulation(population)} citizens and a total domestic output of ${formatGDP(nominalGdp)}, the nation is strategically positioned across continental supply corridors. Under the African Continental Free Trade Area (AfCFTA), the country maintains bilateral trade relationships with regional peers and multilateral trading partners.`;
+  const narrativeText = `${country.name} represents a sovereign jurisdiction within ${country.region}. With a demographic base of ${formatPopulation(population)} citizens and a total domestic output of ${formatGDP(nominalGdp)}, the nation participates across continental trade corridors. Under the African Continental Free Trade Area (AfCFTA), the country maintains bilateral trade relationships with regional peers and multilateral trading partners.`;
   const splitNarrative = doc.splitTextToSize(narrativeText, contentWidth);
-  doc.text(splitNarrative, margin, currentY);
-
-  // Page 1 Footer
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Africa Data Atlas • Sovereign Intelligence Dossier • Page 1 of 2', margin, pageHeight - margin);
+  drawPdfTextLines(doc, splitNarrative, margin, currentY, 4.2, {
+    fontSizePt: 8.5,
+    colorRgb: [50, 45, 40],
+    maxWidthMm: contentWidth
+  });
 
   // ================= PAGE 2 =================
   doc.addPage();
@@ -1336,99 +1515,148 @@ export const exportCountryIntelligenceBriefingPDF = async (
   doc.setFont('courier', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(110, 110, 110);
-  doc.text(`ISO-3: ${country.id} • Page 2 of 2`, pageWidth - margin - 40, margin + 2);
+  doc.text(`ISO-3: ${country.id}`, pageWidth - margin - 24, margin + 2);
+
+  const startSubPage = () => {
+    doc.addPage();
+    doc.setFillColor(252, 250, 247);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
+    doc.setFillColor(14, 165, 233);
+    doc.rect(margin, margin - 4, contentWidth, 2, 'F');
+    return margin + 10;
+  };
 
   // Section 4: Critical Minerals & Energy Transition
+  let page2Y = margin + 14;
   doc.setFont('times', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(30, 25, 20);
-  doc.text('4. Strategic Critical Minerals & Beneficiation Status', margin, margin + 14);
+  doc.text('4. Strategic Critical Minerals & Beneficiation Status', margin, page2Y);
+  page2Y += 6;
 
   if (mineralsProfile && mineralsProfile.keyMinerals.length > 0) {
     doc.setFont('times', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(60, 55, 50);
     const summaryLines = doc.splitTextToSize(mineralsProfile.summary, contentWidth);
-    doc.text(summaryLines, margin, margin + 20);
+    page2Y = drawPdfTextLines(doc, summaryLines, margin, page2Y, 4, {
+      fontSizePt: 8.5,
+      colorRgb: [60, 55, 50],
+      maxWidthMm: contentWidth
+    }) + 3;
 
-    let mineralY = margin + 22 + (summaryLines.length * 4);
     mineralsProfile.keyMinerals.slice(0, 3).forEach(mineral => {
+      if (page2Y + 14 > pageHeight - 25) page2Y = startSubPage();
       doc.setFillColor(242, 238, 232);
-      doc.roundedRect(margin, mineralY, contentWidth, 12, 1, 1, 'F');
+      doc.roundedRect(margin, page2Y, contentWidth, 12, 1, 1, 'F');
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(8.5);
       doc.setTextColor(20, 20, 20);
-      doc.text(`${mineral.mineral} (${mineral.chemicalSymbol}) — ${mineral.category}`, margin + 3, mineralY + 5);
+      drawPdfTextLines(doc, [`${mineral.mineral} (${mineral.chemicalSymbol}) — ${mineral.category}`], margin + 3, page2Y + 5, 4, {
+        fontSizePt: 8.5,
+        colorRgb: [20, 20, 20],
+        maxWidthMm: contentWidth - 6,
+        bold: true
+      });
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.5);
       doc.setTextColor(100, 90, 80);
       const appText = `Application: ${mineral.strategicApplication} • Status: ${mineral.refiningStatus}`;
-      doc.text(doc.splitTextToSize(appText, contentWidth - 6)[0], margin + 3, mineralY + 9.5);
+      drawPdfTextLines(doc, doc.splitTextToSize(appText, contentWidth - 6).slice(0, 1), margin + 3, page2Y + 9.5, 3.5, {
+        fontSizePt: 7.5,
+        colorRgb: [100, 90, 80],
+        maxWidthMm: contentWidth - 6
+      });
 
-      mineralY += 14;
+      page2Y += 14;
     });
   } else {
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(8.5);
     doc.setTextColor(100, 100, 100);
-    doc.text('National minerals profile under indexing or non-primary mineral exporter.', margin, margin + 20);
+    doc.text('National minerals profile under indexing or non-primary mineral exporter.', margin, page2Y);
+    page2Y += 8;
   }
 
   // Section 5: AfCFTA Trade Corridors & Partners
-  const tradeY = margin + 74;
+  page2Y += 4;
+  if (page2Y > pageHeight - 40) page2Y = startSubPage();
   doc.setFont('times', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(30, 25, 20);
-  doc.text('5. AfCFTA Continental Trade Profile & Top Partners', margin, tradeY);
+  doc.text('5. AfCFTA Continental Trade Profile & Top Partners', margin, page2Y);
+  page2Y += 6;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(8.5);
   doc.setTextColor(60, 55, 50);
-  doc.text(`Intra-African Trade Share: ${tradeProfile.intraAfricanSharePct}% • Corridor Integration: ${tradeProfile.afcftaCorridorNote}`, margin, tradeY + 6);
+  const corridorLines = doc.splitTextToSize(`Intra-African Trade Share: ${tradeProfile.intraAfricanSharePct}% • Corridor Integration: ${tradeProfile.afcftaCorridorNote}`, contentWidth);
+  page2Y = drawPdfTextLines(doc, corridorLines, margin, page2Y, 4, {
+    fontSizePt: 8.5,
+    colorRgb: [60, 55, 50],
+    maxWidthMm: contentWidth
+  }) + 3;
 
-  let partnerY = tradeY + 12;
   tradeProfile.topPartners.slice(0, 3).forEach(p => {
+    if (page2Y > pageHeight - 25) page2Y = startSubPage();
     doc.setFont('courier', 'bold');
     doc.setFontSize(8);
     doc.setTextColor(40, 40, 40);
-    doc.text(`• ${p.name} (${p.role}): ${p.sharePct}% of total trade volume`, margin + 3, partnerY);
-    partnerY += 5;
+    page2Y = drawPdfTextLines(doc, [`• ${p.name} (${p.role}): ${p.sharePct}% of total trade volume`], margin + 3, page2Y, 4.5, {
+      fontSizePt: 8,
+      colorRgb: [40, 40, 40],
+      maxWidthMm: contentWidth - 6,
+      bold: true
+    });
   });
 
   // Section 6: UNESCO Cultural & Natural Heritage
-  const unescoY = partnerY + 6;
+  page2Y += 5;
+  if (page2Y > pageHeight - 40) page2Y = startSubPage();
   doc.setFont('times', 'bold');
   doc.setFontSize(11);
   doc.setTextColor(30, 25, 20);
-  doc.text('6. Designated UNESCO World Heritage Sites', margin, unescoY);
+  doc.text('6. Designated UNESCO World Heritage Sites', margin, page2Y);
+  page2Y += 6;
 
   if (heritageSites.length > 0) {
-    let siteY = unescoY + 6;
-    heritageSites.slice(0, 4).forEach(site => {
+    heritageSites.slice(0, 6).forEach(site => {
+      if (page2Y + 11 > pageHeight - 36) page2Y = startSubPage();
       doc.setFont('times', 'bold');
       doc.setFontSize(8.5);
       doc.setTextColor(120, 53, 15);
-      doc.text(`• ${site.site} (${site.dateInscribed})`, margin + 2, siteY);
+      drawPdfTextLines(doc, [`• ${site.site} (${site.dateInscribed})`], margin + 2, page2Y, 4, {
+        fontSizePt: 8.5,
+        colorRgb: [120, 53, 15],
+        maxWidthMm: contentWidth - 6,
+        bold: true
+      });
 
       doc.setFont('times', 'normal');
       doc.setFontSize(7.5);
       doc.setTextColor(60, 60, 60);
       const siteDesc = site.shortDescription || site.criteriaTxt || '';
-      const descLine = doc.splitTextToSize(siteDesc, contentWidth - 10)[0] || '';
-      doc.text(descLine, margin + 6, siteY + 4);
-      siteY += 9;
+      const descLine = doc.splitTextToSize(siteDesc, contentWidth - 10).slice(0, 1);
+      if (descLine.length > 0) {
+        drawPdfTextLines(doc, descLine, margin + 6, page2Y + 4, 3.6, {
+          fontSizePt: 7.5,
+          colorRgb: [60, 60, 60],
+          maxWidthMm: contentWidth - 10
+        });
+      }
+      page2Y += 9;
     });
   } else {
     doc.setFont('helvetica', 'italic');
     doc.setFontSize(8.5);
     doc.setTextColor(100, 100, 100);
-    doc.text('No current UNESCO World Heritage Sites inscribed in official catalog.', margin, unescoY + 6);
+    doc.text('No current UNESCO World Heritage Sites inscribed in official catalog.', margin, page2Y);
   }
 
   // Section 7: Epistemic Provenance & Scholarly Citation
-  const provenanceY = pageHeight - margin - 30;
+  const provenanceY = pageHeight - margin - 26;
   doc.setDrawColor(210, 200, 190);
   doc.setLineWidth(0.3);
   doc.line(margin, provenanceY, pageWidth - margin, provenanceY);
@@ -1447,11 +1675,15 @@ export const exportCountryIntelligenceBriefingPDF = async (
   doc.setFontSize(7);
   doc.text('Dual License: MIT (Code) & Open Data Commons Attribution License (ODC-By v1.0) (Data).', margin, provenanceY + 17);
 
-  // Page 2 Footer
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7.5);
-  doc.setTextColor(120, 120, 120);
-  doc.text('Africa Data Atlas • Sovereign Intelligence Dossier • Page 2 of 2', margin, pageHeight - margin);
+  // Running Footers across all generated pages
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7.5);
+    doc.setTextColor(120, 120, 120);
+    doc.text(`Africa Data Atlas • Sovereign Intelligence Dossier • Page ${p} of ${totalPages}`, margin, pageHeight - margin);
+  }
 
   const cleanFilename = `${country.id}_${country.name.replace(/[^a-zA-Z0-9]/g, '_')}_Intelligence_Dossier.pdf`;
   doc.save(cleanFilename);
@@ -1555,7 +1787,12 @@ export const exportCustomBriefingDossierPDF = async (
       doc.setFont('times', 'bold');
       doc.setFontSize(9.5);
       doc.setTextColor(20, 20, 20);
-      doc.text(`${idx + 1}. ${entity.name} (${entity.id}) — ${entity.region}`, margin + 3, currentY + 6);
+      drawPdfTextLines(doc, [`${idx + 1}. ${entity.name} (${entity.id}) — ${entity.region}`], margin + 3, currentY + 6, 4.2, {
+        fontSizePt: 9.5,
+        colorRgb: [20, 20, 20],
+        maxWidthMm: contentWidth - 30,
+        bold: true
+      });
 
       const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
       const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
@@ -1567,11 +1804,22 @@ export const exportCustomBriefingDossierPDF = async (
       const popTxt = pop ? `${(pop / 1_000_000).toFixed(1)}M` : '—';
       const gdpTxt = gdp ? `$${(gdp / 1_000_000_000).toFixed(1)}B` : '—';
       const hdiTxt = hdi ? hdi.toFixed(3) : '—';
-      doc.text(`Capital: ${entity.capital} • Population: ${popTxt} • Nominal GDP: ${gdpTxt} • HDI: ${hdiTxt}`, margin + 3, currentY + 12);
+      drawPdfTextLines(doc, [`Capital: ${entity.capital} • Population: ${popTxt} • Nominal GDP: ${gdpTxt} • HDI: ${hdiTxt}`], margin + 3, currentY + 12, 3.8, {
+        fontSizePt: 7.5,
+        colorRgb: [80, 80, 80],
+        maxWidthMm: contentWidth - 30
+      });
 
       const official = entity.officialName ? `Official: ${entity.officialName}` : '';
       const blocs = entity.blocs?.length ? ` • Blocs: ${entity.blocs.join(', ')}` : '';
-      doc.text(doc.splitTextToSize(`${official}${blocs}`, contentWidth - 30)[0] || '', margin + 3, currentY + 18);
+      const officialLine = doc.splitTextToSize(`${official}${blocs}`, contentWidth - 30).slice(0, 1);
+      if (officialLine.length > 0) {
+        drawPdfTextLines(doc, officialLine, margin + 3, currentY + 18, 3.8, {
+          fontSizePt: 7.5,
+          colorRgb: [80, 80, 80],
+          maxWidthMm: contentWidth - 30
+        });
+      }
 
       currentY += cardH + 4;
     }
@@ -1638,36 +1886,59 @@ export const exportCustomBriefingDossierPDF = async (
       doc.setFont('times', 'bold');
       doc.setFontSize(9);
       doc.setTextColor(30, 20, 10);
-      doc.text(`Plate ${pIdx + 1}: ${plate.shortTitle || plate.title} (${plate.year})`, textOffsetLeft, currentY + 6);
+      drawPdfTextLines(doc, doc.splitTextToSize(`Plate ${pIdx + 1}: ${plate.shortTitle || plate.title} (${plate.year})`, availableTextWidth).slice(0, 1), textOffsetLeft, currentY + 6, 4.2, {
+        fontSizePt: 9,
+        colorRgb: [30, 20, 10],
+        maxWidthMm: availableTextWidth,
+        bold: true
+      });
 
       doc.setFont('helvetica', 'normal');
       doc.setFontSize(7.5);
       doc.setTextColor(80, 70, 60);
-      doc.text(`Cartographer: ${plate.cartographer} • Century: ${plate.century} • Institution: ${plate.institution}`, textOffsetLeft, currentY + 12);
+      drawPdfTextLines(doc, doc.splitTextToSize(`Cartographer: ${plate.cartographer} • Century: ${plate.century} • Institution: ${plate.institution}`, availableTextWidth).slice(0, 1), textOffsetLeft, currentY + 12, 3.8, {
+        fontSizePt: 7.5,
+        colorRgb: [80, 70, 60],
+        maxWidthMm: availableTextWidth
+      });
 
       const desc = doc.splitTextToSize(plate.description, availableTextWidth);
-      doc.text(desc.slice(0, 2), textOffsetLeft, currentY + 18);
+      drawPdfTextLines(doc, desc.slice(0, 2), textOffsetLeft, currentY + 18, 3.8, {
+        fontSizePt: 7.5,
+        colorRgb: [80, 70, 60],
+        maxWidthMm: availableTextWidth
+      });
 
       if (plate.toponymsToObserve && plate.toponymsToObserve.length > 0) {
         doc.setFont('courier', 'normal');
         doc.setFontSize(6.5);
         doc.setTextColor(120, 80, 40);
-        doc.text(`Toponyms: ${plate.toponymsToObserve.slice(0, 4).join(' • ')}`, textOffsetLeft, currentY + 28);
+        drawPdfTextLines(doc, doc.splitTextToSize(`Toponyms: ${plate.toponymsToObserve.slice(0, 4).join(' • ')}`, availableTextWidth).slice(0, 1), textOffsetLeft, currentY + 28, 3.4, {
+          fontSizePt: 6.5,
+          colorRgb: [120, 80, 40],
+          maxWidthMm: availableTextWidth
+        });
       }
 
       currentY += cardH + 4;
     }
   }
 
-  // Footer & Provenance Signoff
-  doc.setDrawColor(210, 205, 195);
-  doc.setLineWidth(0.2);
-  doc.line(margin, pageHeight - margin - 10, pageWidth - margin, pageHeight - margin - 10);
+  // Footer & Provenance Signoff across all pages
+  const totalPages = doc.getNumberOfPages();
+  for (let p = 1; p <= totalPages; p++) {
+    doc.setPage(p);
+    doc.setDrawColor(210, 205, 195);
+    doc.setLineWidth(0.2);
+    doc.line(margin, pageHeight - margin - 10, pageWidth - margin, pageHeight - margin - 10);
 
-  doc.setFont('helvetica', 'normal');
-  doc.setFontSize(7);
-  doc.setTextColor(120, 115, 110);
-  doc.text('Afriata Cartographic Observatory & Research Repository • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0', margin, pageHeight - margin - 5);
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(120, 115, 110);
+    doc.text('Afriata Cartographic Observatory & Research Repository • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0', margin, pageHeight - margin - 5);
+    doc.setFont('courier', 'bold');
+    doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin - 20, pageHeight - margin - 5);
+  }
 
   doc.save('Afriata_Briefing_Dossier_Compilation.pdf');
 };

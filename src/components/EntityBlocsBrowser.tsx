@@ -6,6 +6,7 @@ import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/country
 import { atlas } from '../data/atlas-store';
 import { CountryFlag } from './CountryFlag';
 import { AtlasSelect } from './common/AtlasSelect';
+import { AtlasTabList } from './common/AtlasTabList';
 import { formatPopulation, formatGDP, formatCurrency } from '../data/atlas-formatters';
 import { 
   Layers, 
@@ -527,42 +528,39 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 {/* Rich Wikipedia Dossier Section Tabs */}
                 <div className="border-t border-zinc-200/80 dark:border-zinc-800 pt-5 space-y-4">
                   <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div 
-                      role="tablist" 
-                      aria-label="Regional bloc dossier modules" 
+                    <AtlasTabList
+                      ariaLabel="Regional bloc dossier modules"
+                      value={activeWikiTab}
+                      onChange={setActiveWikiTab}
                       className="flex items-center gap-1.5 p-1 rounded-2xl bg-zinc-100/90 dark:bg-zinc-800/90 overflow-x-auto custom-scrollbar max-w-full"
-                    >
-                      {[
-                        { id: 'overview', label: 'Summary', icon: BookOpen },
-                        { id: 'indicators', label: 'Indicators & Trade', icon: TrendingUp },
-                        { id: 'demographics', label: 'Demographics', icon: Users },
-                        { id: 'geography', label: 'Geography & Biomes', icon: Compass },
-                        { id: 'landmarks', label: 'Landmarks & Ecology', icon: Trees },
-                        { id: 'institutions', label: 'Treaties & Organs', icon: Scale }
-                      ].map(tab => {
-                        const Icon = tab.icon;
-                        const isActive = activeWikiTab === tab.id;
-                        return (
-                          <button
-                            key={tab.id}
-                            role="tab"
-                            id={`bloc-tab-${tab.id}`}
-                            aria-selected={isActive}
-                            aria-controls={`bloc-panel-${tab.id}`}
-                            tabIndex={isActive ? 0 : -1}
-                            onClick={() => setActiveWikiTab(tab.id as WikiTabId)}
-                            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer ${
-                              isActive
-                                ? 'bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs font-bold'
-                                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                            }`}
-                          >
-                            <Icon className={`w-3.5 h-3.5 ${isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}`} />
-                            <span>{tab.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
+                      items={[
+                        { id: 'overview' as const, label: 'Summary', icon: <BookOpen className="w-3.5 h-3.5" /> },
+                        { id: 'indicators' as const, label: 'Indicators & Trade', icon: <TrendingUp className="w-3.5 h-3.5" /> },
+                        { id: 'demographics' as const, label: 'Demographics', icon: <Users className="w-3.5 h-3.5" /> },
+                        { id: 'geography' as const, label: 'Geography & Biomes', icon: <Compass className="w-3.5 h-3.5" /> },
+                        { id: 'landmarks' as const, label: 'Landmarks & Ecology', icon: <Trees className="w-3.5 h-3.5" /> },
+                        { id: 'institutions' as const, label: 'Treaties & Organs', icon: <Scale className="w-3.5 h-3.5" /> },
+                      ].map(t => ({
+                        ...t,
+                        tabId: `bloc-tab-${t.id}`,
+                        controlsId: `bloc-panel-${t.id}`,
+                      }))}
+                      getTabClassName={(_item, isActive) =>
+                        `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                          isActive
+                            ? 'bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs font-bold'
+                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                        }`
+                      }
+                      renderItem={({ item, isActive }) => (
+                        <>
+                          <span className={isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}>
+                            {item.icon}
+                          </span>
+                          <span>{item.label}</span>
+                        </>
+                      )}
+                    />
                   </div>
 
                   {/* Tab Content Display */}

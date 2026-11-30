@@ -21,6 +21,7 @@ import {
 } from '../utils/academicExport';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import {
   AFRIATA_DOI,
   AFRIATA_SITE_URL,
@@ -196,156 +197,61 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
         </div>
 
         {/* Primary Mode Switcher (Citation vs Custom Dossier Builder) */}
-        <div
-          role="tablist"
-          aria-label="Export workspace modes"
+        <AtlasTabList
+          ariaLabel="Export workspace modes"
+          value={activeMainTab}
+          onChange={setActiveMainTab}
           className="px-4 sm:px-6 pt-3 bg-stone-50 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-shadow-x shrink-0"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeMainTab === 'citation'}
-            onClick={() => setActiveMainTab('citation')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeMainTab === 'citation'
-                ? 'border-amber-600 text-amber-700 dark:text-amber-400'
+          items={[
+            {
+              id: 'citation' as const,
+              icon: <Quote className="w-3.5 h-3.5" />,
+              label: 'Citation & Bibliographic Indices',
+            },
+            {
+              id: 'dossier_builder' as const,
+              icon: <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+              label: `Briefing Dossier Builder (${savedCountries.length} countries, ${savedPlates.length} plates)`,
+            },
+          ]}
+          getTabClassName={(item, isSelected) =>
+            `pb-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              isSelected
+                ? item.id === 'dossier_builder'
+                  ? 'border-purple-600 text-purple-700 dark:text-purple-400'
+                  : 'border-amber-600 text-amber-700 dark:text-amber-400'
                 : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-            }`}
-          >
-            <Quote className="w-3.5 h-3.5" />
-            <span>Citation &amp; Bibliographic Indices</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeMainTab === 'dossier_builder'}
-            onClick={() => setActiveMainTab('dossier_builder')}
-            className={`pb-2.5 px-3 text-xs font-bold border-b-2 transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap shrink-0 ${
-              activeMainTab === 'dossier_builder'
-                ? 'border-purple-600 text-purple-700 dark:text-purple-400'
-                : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-            }`}
-          >
-            <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            <span>Briefing Dossier Builder ({savedCountries.length} countries, {savedPlates.length} plates)</span>
-          </button>
-        </div>
+            }`
+          }
+        />
 
         {activeMainTab === 'citation' ? (
           <>
             {/* Tab Selectors & Quick Copy Bar */}
             <div className="px-4 sm:px-6 pt-3.5 pb-2.5 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
-              <div
-                role="tablist"
-                aria-label="Citation styles"
+              <AtlasTabList
+                ariaLabel="Citation styles"
+                value={citationTab}
+                onChange={setCitationTab}
                 className="p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar scroll-shadow-x"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={citationTab === 'apa'}
-                  onClick={() => setCitationTab('apa')}
-                  className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                    citationTab === 'apa'
+                items={[
+                  { id: 'apa' as const, label: 'APA 7th' },
+                  { id: 'chicago' as const, label: 'Chicago' },
+                  { id: 'mla' as const, label: 'MLA 9th' },
+                  { id: 'harvard' as const, label: 'Harvard' },
+                  { id: 'bibtex' as const, label: 'BibTeX' },
+                  { id: 'ris' as const, label: 'RIS' },
+                  { id: 'cff' as const, label: 'CFF (YAML)' },
+                  { id: 'enw' as const, label: 'EndNote (.enw)' },
+                ]}
+                getTabClassName={(_item, isSelected) =>
+                  `px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    isSelected
                       ? 'bg-amber-600 text-white shadow-xs font-bold'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-                  }`}
-                >
-                  APA 7th
-                </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'chicago'}
-              onClick={() => setCitationTab('chicago')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'chicago'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              Chicago
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'mla'}
-              onClick={() => setCitationTab('mla')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'mla'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              MLA 9th
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'harvard'}
-              onClick={() => setCitationTab('harvard')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'harvard'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              Harvard
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'bibtex'}
-              onClick={() => setCitationTab('bibtex')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'bibtex'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              BibTeX
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'ris'}
-              onClick={() => setCitationTab('ris')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'ris'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              RIS
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'cff'}
-              onClick={() => setCitationTab('cff')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'cff'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              CFF (YAML)
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={citationTab === 'enw'}
-              onClick={() => setCitationTab('enw')}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                citationTab === 'enw'
-                  ? 'bg-amber-600 text-white shadow-xs font-bold'
-                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-              }`}
-            >
-              EndNote (.enw)
-            </button>
-          </div>
+                  }`
+                }
+              />
 
           {/* Quick Copy Pills */}
           <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0 overflow-x-auto no-scrollbar">

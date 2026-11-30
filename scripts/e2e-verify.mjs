@@ -265,6 +265,33 @@ async function verifyNodeServer(mountBase) {
     const api404Json = await api404Res.json();
     assert(api404Json.error === 'API endpoint not found', 'Expected structured JSON 404 for unknown /api/*');
     logPass(`${prefix || ''}/api/nonexistent-route -> 404 JSON`);
+
+    const ttsEmptyRes = await fetch(`${base}/api/tts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: '   ' }),
+    });
+    assert(ttsEmptyRes.status === 400, `Expected 400 for empty /api/tts payload, got ${ttsEmptyRes.status}`);
+
+    const ttsLongRes = await fetch(`${base}/api/tts`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'a'.repeat(5000) }),
+    });
+    assert(ttsLongRes.status === 400, `Expected 400 for oversized /api/tts payload, got ${ttsLongRes.status}`);
+    logPass(`${prefix || ''}/api/tts rejects empty & oversized payloads with 400`);
+
+    const connectorUnknownRes = await fetch(`${base}/api/ingest/test-connector`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ connectorId: 'unknown-connector', countryIso3: 'NGA' }),
+    });
+    assert(connectorUnknownRes.status === 404, `Expected 404 for unknown connector, got ${connectorUnknownRes.status}`);
+    assert(
+      (connectorUnknownRes.headers.get('cache-control') || '').includes('no-store'),
+      'Expected Cache-Control: no-store on /api/ingest/test-connector'
+    );
+    logPass(`${prefix || ''}/api/ingest/test-connector enforces Cache-Control: no-store and 404 on unknown connector`);
   } finally {
     child.kill('SIGTERM');
     await new Promise((r) => child.once('exit', r));
@@ -704,6 +731,82 @@ async function runBrowserSuite(origin, mountBase) {
       logPass('Offline navigation resilience verified under context.setOffline(true)');
     } finally {
       await context.setOffline(false);
+    }
+
+    // 11. Keyboard ArrowRight tab navigation on #languages
+    resetMonitors();
+    await page.goto(`${origin}${mountBase}#languages`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('[role="tablist"] [role="tab"]', { timeout: 15000 });
+    const firstLangTab = page.locator('[role="tablist"]').first().locator('[role="tab"]').first();
+    const secondLangTab = page.locator('[role="tablist"]').first().locator('[role="tab"]').nth(1);
+    if ((await page.locator('[role="tablist"]').first().locator('[role="tab"]').count()) >= 2) {
+      await firstLangTab.focus();
+      await page.keyboard.press('ArrowRight');
+      await page.waitForFunction(
+        () => {
+          const tabs = document.querySelector('[role="tablist"]')?.querySelectorAll('[role="tab"]');
+          return tabs && tabs.length >= 2 && tabs[1].getAttribute('aria-selected') === 'true';
+        },
+        undefined,
+        { timeout: 5000 }
+      );
+      assert(
+        (await secondLangTab.getAttribute('aria-selected')) === 'true',
+        'Expected ArrowRight to activate second tab in #languages AtlasTabList'
+      );
+      logPass('Keyboard ArrowRight navigation verified on #languages AtlasTabList');
+    }
+
+    // 12. Dark-mode WCAG 2.0 AA check
+    resetMonitors();
+    await page.goto(`${origin}${mountBase}#countries/NGA`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('main h1', { timeout: 15000 });
+    await page.evaluate(() => {
+      document.documentElement.classList.add('dark');
+      document.documentElement.classList.remove('light');
+    });
+    await page.waitForTimeout(800);
+    try {
+      const { AxeBuilder } = require('@axe-core/playwright');
+      const darkAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+      const darkBlocking = darkAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+      assert(
+        darkBlocking.length === 0,
+        `Dark-mode WCAG violations on #countries/NGA: ${darkBlocking
+          .map((v) => `${v.id}(${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('; ')})`)
+          .join(', ')}`
+      );
+      logPass('Dark-mode @axe-core/playwright check passed on #countries/NGA (0 critical/serious violations)');
+    } catch (axeErr) {
+      if (axeErr?.code !== 'MODULE_NOT_FOUND') throw axeErr;
+    } finally {
+      await page.evaluate(() => {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+      });
+    }
+
+    // 13. Mobile viewport (375x812) horizontal overflow audit across key routes
+    await page.setViewportSize({ width: 375, height: 812 });
+    try {
+      for (const mobileHash of ['#map', '#countries/NGA', '#ethnic-tree']) {
+        resetMonitors();
+        await page.goto(`${origin}${mountBase}${mobileHash}`, { waitUntil: 'load', timeout: 30000 });
+        await page.waitForSelector('main', { timeout: 15000 });
+        await page.waitForTimeout(300);
+        const overflow = await page.evaluate(() => ({
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        }));
+        assert(
+          overflow.scrollWidth <= overflow.innerWidth + 1,
+          `Mobile 375x812 horizontal overflow on ${mobileHash}: scrollWidth=${overflow.scrollWidth} > innerWidth=${overflow.innerWidth}`
+        );
+        assertCleanMonitors(`Mobile 375x812 ${mobileHash}`);
+      }
+      logPass('Mobile 375x812 zero-horizontal-overflow verified across #map, #countries/NGA, #ethnic-tree');
+    } finally {
+      await page.setViewportSize({ width: 1280, height: 800 });
     }
 
   } finally {

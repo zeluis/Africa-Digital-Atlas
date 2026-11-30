@@ -23,6 +23,7 @@ import {
 } from '../utils/motion';
 import { useIsDarkTheme } from '../utils/a11y';
 import { triggerHaptic } from '../utils/mobileHaptics';
+import { AtlasTabItem, AtlasTabList } from './common/AtlasTabList';
 import { 
   Search, 
   ArrowUpDown, 
@@ -58,7 +59,7 @@ interface CountryMosaicItem {
   perCapitaUsd: number;
 }
 
-interface RegionTabItem {
+interface RegionTabItem extends AtlasTabItem<AfricanRegion | 'All'> {
   id: AfricanRegion | 'All';
   label: string;
   count: number;
@@ -226,55 +227,54 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
       {/* Control Strip: Region Tabs + Metric Toggle + Sort + Search */}
       <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs backdrop-blur-md">
         {/* 1. Interactive UN Geoscheme Filters with Snappy Sliding Pill */}
-        <div 
-          className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 scrollbar-none" 
-          role="tablist" 
-          aria-label="Filter mosaic by region"
-        >
-          {REGION_TABS.map(tab => {
-            const isSelected = selectedRegion === tab.id;
+        <AtlasTabList<AfricanRegion | 'All'>
+          items={REGION_TABS}
+          value={selectedRegion}
+          onChange={(tabId) => {
+            triggerHaptic('light');
+            setSelectedRegion(tabId);
+          }}
+          ariaLabel="Filter mosaic by region"
+          className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 scrollbar-none"
+          getTabClassName={(_item, isSelected) =>
+            `relative px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1.5 select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+              isSelected
+                ? 'text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
+            }`
+          }
+          renderActiveIndicator={(item) => {
+            const tab = item as RegionTabItem;
             return (
-              <button
-                key={tab.id}
-                role="tab"
-                aria-selected={isSelected}
-                onClick={() => {
-                  triggerHaptic('light');
-                  setSelectedRegion(tab.id);
-                }}
-                className={`relative px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1.5 select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                  isSelected
-                    ? 'text-white font-bold shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800/60'
-                }`}
-              >
-                {/* Snappy sliding animated background pill with regional color */}
-                {isSelected && (
-                  <m.div
-                    layoutId="mosaicRegionPill"
-                    className="absolute inset-0 rounded-xl shadow-xs"
-                    style={{ backgroundColor: tab.color }}
-                    transition={SPRING_TACTILE}
-                  />
-                )}
-
-                {/* Content placed above the sliding pill */}
+              <m.div
+                layoutId="mosaicRegionPill"
+                className="absolute inset-0 rounded-xl shadow-xs"
+                style={{ backgroundColor: tab.color }}
+                transition={SPRING_TACTILE}
+              />
+            );
+          }}
+          renderItem={({ item, isActive: isSelected, activeIndicator }) => {
+            const tab = item as RegionTabItem;
+            return (
+              <>
+                {activeIndicator}
                 <span className="relative z-10 flex items-center gap-1.5">
-                  <span 
+                  <span
                     className={`w-2 h-2 rounded-full shrink-0 transition-opacity ${
                       isSelected ? 'bg-white opacity-90' : ''
                     }`}
-                    style={!isSelected ? { backgroundColor: tab.color } : undefined} 
+                    style={!isSelected ? { backgroundColor: tab.color } : undefined}
                   />
                   <span>{tab.label}</span>
                   <span className={`text-[10px] font-mono ${isSelected ? 'text-white/90' : 'text-zinc-600 dark:text-zinc-400'}`}>
                     {tab.count}
                   </span>
                 </span>
-              </button>
+              </>
             );
-          })}
-        </div>
+          }}
+        />
 
         {/* Right side controls: Metric Switcher + Sort + Quick Search */}
         <div className="flex flex-wrap items-center gap-2">

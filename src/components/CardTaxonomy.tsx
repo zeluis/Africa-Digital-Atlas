@@ -250,7 +250,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
       <div>
         <div className="flex items-center justify-between gap-3 mb-3">
           <span 
-            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-mono font-bold uppercase tracking-wider bg-emerald-50 dark:bg-emerald-500/15 text-emerald-900 dark:text-emerald-200 border border-emerald-200/80 dark:border-emerald-400/35"
+            className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
           >
             <Compass className="w-3 h-3 text-emerald-500" />
             {badge}

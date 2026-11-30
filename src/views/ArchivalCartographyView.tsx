@@ -1113,20 +1113,16 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   }`}
                 >
                   <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center justify-between gap-2 text-[11px]">
                       <span
-                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-sans font-bold border shadow-2xs"
-                        style={{
-                          backgroundColor: `${entity.color}18`,
-                          borderColor: `${entity.color}45`,
-                          color: entity.color
-                        }}
+                        className="inline-flex items-center gap-1.5 font-sans font-bold"
+                        style={{ color: entity.color }}
                       >
                         <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: entity.color }} />
-                        <span className="truncate max-w-[125px]">{entity.regionBadge}</span>
+                        <span className="truncate max-w-[140px]">{entity.regionBadge}</span>
                       </span>
 
-                      <span className="px-2.5 py-1 rounded-full text-[10px] font-mono font-bold text-stone-700 dark:text-stone-300 bg-stone-100 dark:bg-stone-800 border border-stone-200/90 dark:border-stone-700 shrink-0 text-right">
+                      <span className="text-[10px] font-mono font-bold text-stone-600 dark:text-stone-400 shrink-0 text-right">
                         {entity.period}
                       </span>
                     </div>

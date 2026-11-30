@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { 
@@ -111,32 +112,24 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
           {/* Modal Section Tabs Selector - Horizontally scrollable on mobile */}
           <div className="bg-white/95 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-2.5 shrink-0 shadow-xs">
-            <div
-              role="tablist"
-              aria-label="Universal Monograph Sections"
+            <AtlasTabList
+              ariaLabel="Universal Monograph Sections"
+              value={activeSection}
+              onChange={setActiveSection}
               className="p-1.5 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x items-center gap-1.5"
-            >
-              {navSections.map(tab => {
-                const isActive = activeSection === tab.id;
-                return (
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={isActive}
-                    key={tab.id}
-                    onClick={() => setActiveSection(tab.id)}
-                    className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                      isActive
-                        ? 'bg-amber-600 text-white shadow-sm font-bold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
-                    }`}
-                  >
-                    {tab.icon}
-                    <span>{tab.label}</span>
-                  </button>
-                );
-              })}
-            </div>
+              items={navSections.map(tab => ({
+                id: tab.id,
+                icon: tab.icon,
+                label: tab.label,
+              }))}
+              getTabClassName={(_item, isActive) =>
+                `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isActive
+                    ? 'bg-amber-600 text-white shadow-sm font-bold'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
+                }`
+              }
+            />
           </div>
 
           {/* Modal Scrollable Content Body - Complete Editorial Typography & Markdown Text */}

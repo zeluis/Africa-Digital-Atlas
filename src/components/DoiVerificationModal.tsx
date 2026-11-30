@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { 
   X, 
   CheckCircle2, 
@@ -258,56 +259,36 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
         </div>
 
         {/* Navigation Tabs */}
-        <div
-          role="tablist"
-          aria-label="DOI Verification Sections"
+        <AtlasTabList
+          ariaLabel="DOI Verification Sections"
+          value={activeTab}
+          onChange={setActiveTab}
           className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 bg-white dark:bg-zinc-900 text-xs font-medium shrink-0"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'audit'}
-            onClick={() => setActiveTab('audit')}
-            className={`py-3 px-3 sm:px-4 border-b-2 font-semibold transition-all cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
-              activeTab === 'audit'
+          items={[
+            {
+              id: 'audit' as const,
+              icon: <Database className="w-3.5 h-3.5" />,
+              label: `Live Crossref Audit (${allReports.length})`,
+            },
+            {
+              id: 'upload' as const,
+              icon: <Upload className="w-3.5 h-3.5" />,
+              label: `Upload JSON ${Object.keys(userOverrides).length > 0 ? `(${Object.keys(userOverrides).length})` : ''}`.trim(),
+            },
+            {
+              id: 'template' as const,
+              icon: <FileText className="w-3.5 h-3.5" />,
+              label: 'Template & Schema',
+            },
+          ]}
+          getTabClassName={(_item, isSelected) =>
+            `py-3 px-3 sm:px-4 border-b-2 font-semibold transition-all cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              isSelected
                 ? 'border-amber-500 text-amber-600 dark:text-amber-400'
                 : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-            }`}
-          >
-            <Database className="w-3.5 h-3.5" />
-            <span>Live Crossref Audit ({allReports.length})</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'upload'}
-            onClick={() => setActiveTab('upload')}
-            className={`py-3 px-3 sm:px-4 border-b-2 font-semibold transition-all cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
-              activeTab === 'upload'
-                ? 'border-amber-500 text-amber-600 dark:text-amber-400'
-                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-            }`}
-          >
-            <Upload className="w-3.5 h-3.5" />
-            <span>Upload JSON {Object.keys(userOverrides).length > 0 && `(${Object.keys(userOverrides).length})`}</span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeTab === 'template'}
-            onClick={() => setActiveTab('template')}
-            className={`py-3 px-3 sm:px-4 border-b-2 font-semibold transition-all cursor-pointer flex items-center gap-2 shrink-0 whitespace-nowrap ${
-              activeTab === 'template'
-                ? 'border-amber-500 text-amber-600 dark:text-amber-400'
-                : 'border-transparent text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-            }`}
-          >
-            <FileText className="w-3.5 h-3.5" />
-            <span>Template &amp; Schema</span>
-          </button>
-        </div>
+            }`
+          }
+        />
 
         {/* Modal Scrollable Body */}
         <div className="p-4 sm:p-6 overflow-y-auto overscroll-contain sleek-scrollbar flex-1 min-h-0 space-y-6">

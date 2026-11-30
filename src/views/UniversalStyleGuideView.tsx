@@ -24,6 +24,7 @@ import { UN_GEOSCHEME_TONAL_PALETTES as UN_M49_REGIONAL_PALETTES } from '../data
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 
 interface UniversalStyleGuideViewProps {
   onNavigateTab: (tab: CanonicalNavTab) => void;
@@ -40,27 +41,6 @@ const GUIDE_TAB_TO_SECTION: Record<GuideTab, PrimarySection> = {
   assets: 'cartography-assets',
   'multilateral-apis': 'multilateral-apis',
   'ethics-governance': 'ethics-governance',
-};
-
-const handleTabKeyDown = (
-  e: React.KeyboardEvent<HTMLButtonElement>,
-  ids: string[],
-  currentIndex: number,
-  onSelect: (id: string) => void
-) => {
-  if (ids.length === 0) return;
-  let nextIdx = -1;
-  if (e.key === 'ArrowRight') nextIdx = (currentIndex + 1) % ids.length;
-  else if (e.key === 'ArrowLeft') nextIdx = (currentIndex - 1 + ids.length) % ids.length;
-  else if (e.key === 'Home') nextIdx = 0;
-  else if (e.key === 'End') nextIdx = ids.length - 1;
-
-  if (nextIdx !== -1) {
-    e.preventDefault();
-    onSelect(ids[nextIdx]);
-    const nextBtn = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIdx];
-    nextBtn?.focus();
-  }
 };
 
 export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = ({ onNavigateTab, onOpenMonographModal }) => {
@@ -140,93 +120,60 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
 
       {/* Consolidated 5-Section WAI-ARIA Navigation Bar */}
       <div className="space-y-3">
-        <div
-          role="tablist"
-          aria-label="Universal style guide chapters"
+        <AtlasTabList
+          ariaLabel="Universal style guide chapters"
+          value={activeSection}
+          onChange={selectSection}
           className="p-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 shadow-sm flex flex-nowrap lg:flex-wrap items-center gap-1.5 overflow-x-auto no-scrollbar"
-        >
-          {primarySections.map((sec, idx) => {
-            const isActive = activeSection === sec.id;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                id={`style-guide-tab-${sec.id}`}
-                role="tab"
-                aria-selected={isActive}
-                aria-controls={`style-guide-panel-${sec.id}`}
-                tabIndex={isActive ? 0 : -1}
-                onClick={() => selectSection(sec.id)}
-                onKeyDown={(e) =>
-                  handleTabKeyDown(
-                    e,
-                    primarySections.map((s) => s.id),
-                    idx,
-                    (id) => selectSection(id as PrimarySection)
-                  )
-                }
-                className={`relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                  isActive
-                    ? 'text-white font-bold'
-                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
-                }`}
-              >
-                {isActive && (
-                  <m.div
-                    layoutId="styleGuidePrimaryTab"
-                    className="absolute inset-0 rounded-xl bg-amber-700 shadow-sm"
-                    transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
-                  />
-                )}
-                <span className="relative z-10">{sec.icon}</span>
-                <span className="relative z-10">{sec.label}</span>
-              </button>
-            );
-          })}
-        </div>
+          items={primarySections.map(sec => ({
+            id: sec.id,
+            tabId: `style-guide-tab-${sec.id}`,
+            controlsId: `style-guide-panel-${sec.id}`,
+            icon: sec.icon,
+            label: sec.label,
+          }))}
+          getTabClassName={(_item, isActive) =>
+            `relative flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              isActive
+                ? 'text-white font-bold'
+                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800'
+            }`
+          }
+          renderActiveIndicator={() => (
+            <m.div
+              layoutId="styleGuidePrimaryTab"
+              className="absolute inset-0 rounded-xl bg-amber-700 shadow-sm"
+              transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
+            />
+          )}
+          renderItem={({ item, activeIndicator }) => (
+            <>
+              {activeIndicator}
+              <span className="relative z-10">{item.icon}</span>
+              <span className="relative z-10">{item.label}</span>
+            </>
+          )}
+        />
 
         {/* Contextual In-Panel Sub-Switcher for Cartography & Vector Seals */}
         {activeSection === 'cartography-assets' && (
-          <div
-            role="tablist"
-            aria-label="Cartography and visual asset registries"
+          <AtlasTabList
+            ariaLabel="Cartography and visual asset registries"
+            value={activeTab === 'assets' ? 'assets' : 'cartography'}
+            onChange={selectCartographySubTab}
             className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800"
-          >
-            {[
-              { id: 'cartography' as const, label: 'Cartography & Geodesy', icon: <MapIcon className="w-3.5 h-3.5" /> },
-              { id: 'assets' as const, label: 'Vector Seals & Archives', icon: <Layers className="w-3.5 h-3.5" /> },
-            ].map((sub, idx, arr) => {
-              const isSelected = activeTab === sub.id;
-              return (
-                <button
-                  key={sub.id}
-                  type="button"
-                  id={`style-guide-subtab-${sub.id}`}
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-controls={`style-guide-subpanel-${sub.id}`}
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => selectCartographySubTab(sub.id)}
-                  onKeyDown={(e) =>
-                    handleTabKeyDown(
-                      e,
-                      arr.map((s) => s.id),
-                      idx,
-                      (id) => selectCartographySubTab(id as 'cartography' | 'assets')
-                    )
-                  }
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                    isSelected
-                      ? 'bg-white dark:bg-stone-800 text-amber-700 dark:text-amber-300 shadow-2xs'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                >
-                  {sub.icon}
-                  <span>{sub.label}</span>
-                </button>
-              );
-            })}
-          </div>
+            items={[
+              { id: 'cartography' as const, tabId: 'style-guide-subtab-cartography', controlsId: 'style-guide-subpanel-cartography', label: 'Cartography & Geodesy', icon: <MapIcon className="w-3.5 h-3.5" /> },
+              { id: 'assets' as const, tabId: 'style-guide-subtab-assets', controlsId: 'style-guide-subpanel-assets', label: 'Vector Seals & Archives', icon: <Layers className="w-3.5 h-3.5" /> },
+            ]}
+            getTabClassName={(_item, isSelected) =>
+              `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                isSelected
+                  ? 'bg-white dark:bg-stone-800 text-amber-700 dark:text-amber-300 shadow-2xs'
+                  : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
+              }`
+            }
+          />
         )}
       </div>
 

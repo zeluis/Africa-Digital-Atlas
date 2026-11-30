@@ -13,6 +13,7 @@ import { atlas } from '../data/atlas-store';
 import { AfricanRegion, AtlasEntity } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 import { formatPopulation, formatGDP, formatHDI, formatArea } from '../data/atlas-formatters';
 import { useTranslation } from '../i18n/LanguageContext';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
@@ -199,36 +200,37 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </div>
 
           {/* Grid / Table / Matrix Toggle */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-800 shrink-0 self-start md:self-auto gap-0.5">
-            {[
-              { id: 'grid', label: 'Grid', icon: Grid },
-              { id: 'table', label: 'Table', icon: List },
-              { id: 'matrix', label: 'Matrix', icon: TableProperties },
-            ].map(item => {
-              const Icon = item.icon;
-              const isActive = viewLayout === item.id;
-              return (
-                <button
-                  key={item.id}
-                  onClick={() => setViewLayout(item.id as any)}
-                  className={`relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                    isActive
-                      ? 'text-zinc-900 dark:text-zinc-100 shadow-xs'
-                      : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  {isActive && (
-                    <SlidingPill
-                      layoutId="exploreLayoutToggle"
-                      className="absolute inset-0 rounded-xl bg-white dark:bg-zinc-800 shadow-xs"
-                    />
-                  )}
-                  <Icon className="w-4 h-4 relative z-10" />
-                  <span className="relative z-10">{item.label}</span>
-                </button>
-              );
-            })}
-          </div>
+          <AtlasTabList<'grid' | 'table' | 'matrix'>
+            ariaLabel="Directory view layout"
+            className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-800 shrink-0 self-start md:self-auto gap-0.5"
+            value={viewLayout}
+            onChange={setViewLayout}
+            items={[
+              { id: 'grid', label: 'Grid', icon: <Grid className="w-4 h-4 relative z-10" /> },
+              { id: 'table', label: 'Table', icon: <List className="w-4 h-4 relative z-10" /> },
+              { id: 'matrix', label: 'Matrix', icon: <TableProperties className="w-4 h-4 relative z-10" /> },
+            ]}
+            getTabClassName={(_item, isActive) =>
+              `relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                isActive
+                  ? 'text-zinc-900 dark:text-zinc-100 shadow-xs'
+                  : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+              }`
+            }
+            renderActiveIndicator={() => (
+              <SlidingPill
+                layoutId="exploreLayoutToggle"
+                className="absolute inset-0 rounded-xl bg-white dark:bg-zinc-800 shadow-xs"
+              />
+            )}
+            renderItem={({ item, activeIndicator }) => (
+              <>
+                {activeIndicator}
+                {item.icon}
+                <span className="relative z-10">{item.label}</span>
+              </>
+            )}
+          />
         </div>
 
         {/* Filter & Search Bar */}

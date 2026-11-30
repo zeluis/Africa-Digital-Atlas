@@ -21,6 +21,8 @@ import {
   ExtendedArchivePinStatus,
   getExtendedArchivePinStatus,
   pinExtendedOfflineArchive,
+  unpinExtendedOfflineArchive,
+  getStorageEstimate,
   isExtendedArchivePinSupported
 } from '../utils/offlineArchivePin';
 
@@ -60,6 +62,7 @@ export const ProvenanceQualityView: React.FC = () => {
   const [apiTestResults, setApiTestResults] = useState<Record<string, LiveApiTestResult>>({});
   const [isAkpModalOpen, setIsAkpModalOpen] = useState(false);
   const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
+  const [storageEstimate, setStorageEstimate] = useState<{ usageMB: number; quotaMB: number } | null>(null);
   const [isPinningArchive, setIsPinningArchive] = useState(false);
 
   React.useEffect(() => {
@@ -67,6 +70,11 @@ export const ProvenanceQualityView: React.FC = () => {
     getExtendedArchivePinStatus()
       .then((status) => {
         if (active) setArchivePinStatus(status);
+      })
+      .catch(() => {});
+    getStorageEstimate()
+      .then((est) => {
+        if (active && est) setStorageEstimate(est);
       })
       .catch(() => {});
     return () => {
@@ -79,8 +87,28 @@ export const ProvenanceQualityView: React.FC = () => {
     setIsPinningArchive(true);
     try {
       await pinExtendedOfflineArchive();
-      const updated = await getExtendedArchivePinStatus();
+      const [updated, est] = await Promise.all([
+        getExtendedArchivePinStatus(),
+        getStorageEstimate(),
+      ]);
       setArchivePinStatus(updated);
+      if (est) setStorageEstimate(est);
+    } finally {
+      setIsPinningArchive(false);
+    }
+  };
+
+  const handleUnpinExtendedArchive = async () => {
+    if (!isExtendedArchivePinSupported() || isPinningArchive) return;
+    setIsPinningArchive(true);
+    try {
+      await unpinExtendedOfflineArchive();
+      const [updated, est] = await Promise.all([
+        getExtendedArchivePinStatus(),
+        getStorageEstimate(),
+      ]);
+      setArchivePinStatus(updated);
+      if (est) setStorageEstimate(est);
     } finally {
       setIsPinningArchive(false);
     }
@@ -171,7 +199,7 @@ export const ProvenanceQualityView: React.FC = () => {
       <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-700/60 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
               <ShieldCheck className="w-3.5 h-3.5" /> Provenance &amp; Quality Assurance Subsystem
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display">
@@ -252,10 +280,8 @@ export const ProvenanceQualityView: React.FC = () => {
             </p>
           </div>
 
-          <div className="flex items-center gap-2 font-mono text-xs">
-            <span className="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800/60 font-semibold">
-              54 Sovereign States + 4 Territories Verified
-            </span>
+          <div className="flex items-center gap-2 font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
+            <span>54 Sovereign States + 4 Territories Verified</span>
           </div>
         </div>
 
@@ -426,7 +452,7 @@ export const ProvenanceQualityView: React.FC = () => {
       <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
           <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-50 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-700/60 text-xs font-mono font-semibold text-amber-700 dark:text-amber-300 mb-2">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-700 dark:text-amber-300 mb-2">
               <Globe2 className="w-3.5 h-3.5" /> {apiConnectors.length} Multilateral &amp; Specialized Data Feeds
             </div>
             <h2 className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
@@ -436,7 +462,7 @@ export const ProvenanceQualityView: React.FC = () => {
               Curated snapshot datasets with on-demand API handshake checks from EC JRC AKP (241 Datasets), FH_FIW, WGI, UNESCO, GHO, PIP, IDS, UN Comtrade, IMF WEO, WB CPIA, and WB Climate.
             </p>
           </div>
-          <span className="px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/60 text-xs font-mono font-bold">
+          <span className="text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold shrink-0">
             Snapshot Harmonized
           </span>
         </div>
@@ -625,29 +651,46 @@ export const ProvenanceQualityView: React.FC = () => {
               <p className="text-xs text-[#66665E] dark:text-[#A8A499] leading-relaxed">
                 Pin large vector plates (<span className="font-mono">afriata-ethnic-tree.svg</span>, <span className="font-mono">africa-final.svg</span>) and archival JSON indexes for zero-connectivity research.
               </p>
-            </div>
-            <button
-              type="button"
-              onClick={handlePinExtendedArchive}
-              disabled={isPinningArchive || (archivePinStatus !== null && !archivePinStatus.supported)}
-              className={`shrink-0 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-60 ${
-                archivePinStatus?.isPinned
-                  ? 'bg-[#3F6955] text-white'
-                  : 'bg-[#2D2926] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#181816] hover:opacity-90'
-              }`}
-            >
-              {archivePinStatus?.isPinned ? (
-                <>
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Pinned (Ready Offline)</span>
-                </>
-              ) : (
-                <>
-                  <Download className="w-3.5 h-3.5" />
-                  <span>{isPinningArchive ? 'Pinning Archive...' : 'Pin Extended Offline Archive'}</span>
-                </>
+              {storageEstimate && (
+                <p className="text-[11px] font-mono tabular-nums text-[#66665E] dark:text-[#A8A499]">
+                  Cache Storage: {storageEstimate.usageMB.toFixed(1)} MB used{storageEstimate.quotaMB > 0 ? ` · ${storageEstimate.quotaMB.toLocaleString()} MB available quota` : ''}
+                </p>
               )}
-            </button>
+            </div>
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onClick={handlePinExtendedArchive}
+                disabled={isPinningArchive || (archivePinStatus !== null && !archivePinStatus.supported)}
+                className={`shrink-0 inline-flex items-center justify-center gap-2 py-2 px-3.5 rounded-xl text-xs font-semibold transition-opacity cursor-pointer disabled:opacity-60 ${
+                  archivePinStatus?.isPinned
+                    ? 'bg-[#3F6955] text-white'
+                    : 'bg-[#2D2926] dark:bg-[#FAF8F5] text-[#FAF8F5] dark:text-[#181816] hover:opacity-90'
+                }`}
+              >
+                {archivePinStatus?.isPinned ? (
+                  <>
+                    <CheckCircle2 className="w-3.5 h-3.5" />
+                    <span>Pinned (Ready Offline)</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-3.5 h-3.5" />
+                    <span>{isPinningArchive ? 'Pinning Archive...' : 'Pin Extended Offline Archive'}</span>
+                  </>
+                )}
+              </button>
+              {archivePinStatus?.isPinned && (
+                <button
+                  type="button"
+                  onClick={handleUnpinExtendedArchive}
+                  disabled={isPinningArchive}
+                  className="py-2 px-3 rounded-xl border border-[#DCD9CE] dark:border-[#2C2E2A] text-xs font-semibold text-[#1E1E1C] dark:text-[#FAF8F5] hover:bg-[#FAF8F5] dark:hover:bg-[#1E201B] transition-colors cursor-pointer disabled:opacity-60"
+                >
+                  Unpin
+                </button>
+              )}
+            </div>
           </div>
 
           <div className="rounded-2xl border border-[#E2DAD0] dark:border-[#2C2E2A] bg-[#FFFFFF] dark:bg-[#151613] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">

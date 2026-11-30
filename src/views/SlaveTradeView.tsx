@@ -22,6 +22,7 @@ import {
 } from '../data/slaveVoyagesTypes';
 import { filterVoyages, DEFAULT_FILTERS } from '../services/slaveVoyagesApi';
 import { EpistemicStatusBadge } from '../components/slaveVoyages/EpistemicStatusBadge';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 import {
   Anchor,
   Compass,
@@ -292,84 +293,52 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   const isMapActive = isPortsActive || isFlowMapActive;
   const isOverviewActive = activeSubTab === 'overview';
 
-  const handlePrimaryTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let nextIdx = idx;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % PRIMARY_SECTIONS.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + PRIMARY_SECTIONS.length) % PRIMARY_SECTIONS.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = PRIMARY_SECTIONS.length - 1;
-    else return;
-    e.preventDefault();
-    const target = PRIMARY_SECTIONS[nextIdx];
-    selectPrimarySection(target.id);
-    document.getElementById(`slavetrade-section-tab-${target.id}`)?.focus();
-  };
-
-  const renderSubSwitcherKeyDown = <T extends string>(
-    e: React.KeyboardEvent,
-    items: Array<{ id: T }>,
-    idx: number,
-    onSelect: (id: T) => void,
-    prefix: string
-  ) => {
-    let nextIdx = idx;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % items.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + items.length) % items.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = items.length - 1;
-    else return;
-    e.preventDefault();
-    const target = items[nextIdx];
-    onSelect(target.id);
-    document.getElementById(`${prefix}-${target.id}`)?.focus();
-  };
-
   const renderPrimaryTablist = () => (
-    <nav
-      role="tablist"
-      aria-label="Slave voyages research sections"
+    <AtlasTabList
+      ariaLabel="Slave voyages research sections"
+      value={activeSection}
+      onChange={selectPrimarySection}
       className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-[#EFE7D5]/80 dark:bg-zinc-900/90 border border-[#DCD3C1] dark:border-zinc-800"
-    >
-      {PRIMARY_SECTIONS.map((sec, idx) => {
+      items={PRIMARY_SECTIONS.map(sec => {
         const Icon = sec.icon;
-        const isActive = activeSection === sec.id;
-        return (
-          <button
-            key={sec.id}
-            type="button"
-            role="tab"
-            id={`slavetrade-section-tab-${sec.id}`}
-            aria-selected={isActive}
-            aria-controls={`slavetrade-section-panel-${sec.id}`}
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => selectPrimarySection(sec.id)}
-            onKeyDown={(e) => handlePrimaryTabKeyDown(e, idx)}
-            className={`relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-              isActive
-                ? 'text-white dark:text-zinc-950 font-bold'
-                : 'text-[#57534E] dark:text-zinc-400 hover:text-[#1C1917] dark:hover:text-zinc-100 hover:bg-white/60 dark:hover:bg-zinc-800/70'
-            }`}
-          >
-            {isActive && (
-              prefersReducedMotion ? (
-                <span className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-sm" aria-hidden="true" />
-              ) : (
-                <m.div
-                  layoutId="slaveVoyagesPrimaryTabPill"
-                  className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-sm"
-                  transition={SPRING_TACTILE}
-                />
-              )
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
+        return {
+          id: sec.id,
+          tabId: `slavetrade-section-tab-${sec.id}`,
+          controlsId: `slavetrade-section-panel-${sec.id}`,
+          label: (
+            <>
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{sec.label}</span>
               <span className="sm:hidden">{sec.shortLabel}</span>
-            </span>
-          </button>
-        );
+            </>
+          ),
+        };
       })}
-    </nav>
+      getTabClassName={(_item, isActive) =>
+        `relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors flex items-center gap-2 whitespace-nowrap shrink-0 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+          isActive
+            ? 'text-white dark:text-zinc-950 font-bold'
+            : 'text-[#57534E] dark:text-zinc-400 hover:text-[#1C1917] dark:hover:text-zinc-100 hover:bg-white/60 dark:hover:bg-zinc-800/70'
+        }`
+      }
+      renderActiveIndicator={() =>
+        prefersReducedMotion ? (
+          <span className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-sm" aria-hidden="true" />
+        ) : (
+          <m.div
+            layoutId="slaveVoyagesPrimaryTabPill"
+            className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-sm"
+            transition={SPRING_TACTILE}
+          />
+        )
+      }
+      renderItem={({ item, activeIndicator }) => (
+        <>
+          {activeIndicator}
+          <span className="relative z-10 flex items-center gap-1.5">{item.label}</span>
+        </>
+      )}
+    />
   );
 
   const companionLinks = [
@@ -921,37 +890,29 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
         >
           {/* Sub-View Segmented Switcher */}
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Archive registry datasets"
+            <AtlasTabList
+              ariaLabel="Archive registry datasets"
+              value={activeSubTab}
+              onChange={selectSubTab}
               className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-            >
-              {registryTabs.map((tab, idx) => {
+              items={registryTabs.map(tab => {
                 const Icon = tab.icon;
-                const isActive = activeSubTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`slavetrade-reg-tab-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`slavetrade-reg-panel-${tab.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => selectSubTab(tab.id)}
-                    onKeyDown={(e) => renderSubSwitcherKeyDown(e, registryTabs, idx, selectSubTab, 'slavetrade-reg-tab')}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      isActive
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
+                return {
+                  id: tab.id,
+                  tabId: `slavetrade-reg-tab-${tab.id}`,
+                  controlsId: `slavetrade-reg-panel-${tab.id}`,
+                  icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
+                  label: tab.label,
+                };
               })}
-            </div>
+              getTabClassName={(_item, isActive) =>
+                `px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isActive
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`
+              }
+            />
 
             <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
               Epistemic view: {filters.epistemicMode === 'observed' ? 'Observed logbook entries' : 'Observed + Imputed values'}
@@ -1602,37 +1563,29 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           className="space-y-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Analytics and query modes"
+            <AtlasTabList
+              ariaLabel="Analytics and query modes"
+              value={activeSubTab}
+              onChange={selectSubTab}
               className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-            >
-              {analyticsTabs.map((tab, idx) => {
+              items={analyticsTabs.map(tab => {
                 const Icon = tab.icon;
-                const isActive = activeSubTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`slavetrade-aq-tab-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`slavetrade-aq-panel-${tab.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => selectSubTab(tab.id)}
-                    onKeyDown={(e) => renderSubSwitcherKeyDown(e, analyticsTabs, idx, selectSubTab, 'slavetrade-aq-tab')}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      isActive
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
+                return {
+                  id: tab.id,
+                  tabId: `slavetrade-aq-tab-${tab.id}`,
+                  controlsId: `slavetrade-aq-panel-${tab.id}`,
+                  icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
+                  label: tab.label,
+                };
               })}
-            </div>
+              getTabClassName={(_item, isActive) =>
+                `px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isActive
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`
+              }
+            />
           </div>
 
           {activeSubTab === 'analytics' && (
@@ -1742,37 +1695,29 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           className="space-y-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <div
-              role="tablist"
-              aria-label="Scholarship and methodology views"
+            <AtlasTabList
+              ariaLabel="Scholarship and methodology views"
+              value={activeSubTab}
+              onChange={selectSubTab}
               className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-            >
-              {scholarshipTabs.map((tab, idx) => {
+              items={scholarshipTabs.map(tab => {
                 const Icon = tab.icon;
-                const isActive = activeSubTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    id={`slavetrade-sch-tab-${tab.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`slavetrade-sch-panel-${tab.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => selectSubTab(tab.id)}
-                    onKeyDown={(e) => renderSubSwitcherKeyDown(e, scholarshipTabs, idx, selectSubTab, 'slavetrade-sch-tab')}
-                    className={`px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      isActive
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{tab.label}</span>
-                  </button>
-                );
+                return {
+                  id: tab.id,
+                  tabId: `slavetrade-sch-tab-${tab.id}`,
+                  controlsId: `slavetrade-sch-panel-${tab.id}`,
+                  icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
+                  label: tab.label,
+                };
               })}
-            </div>
+              getTabClassName={(_item, isActive) =>
+                `px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isActive
+                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                }`
+              }
+            />
 
             {/* Companion Module Quick Links */}
             <div className="flex flex-wrap items-center gap-2 text-xs">

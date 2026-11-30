@@ -2562,8 +2562,8 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
                           <div>
                             <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                               <span>African Languages Atlas</span>
-                              <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-400 font-mono font-bold">
-                                6 Phyla
+                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
+                                · 6 Phyla
                               </span>
                             </div>
                             <div className="text-[10px] text-[#5E4F41] dark:text-[#B5A492]">
@@ -3230,8 +3230,8 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
                 <span className="text-xs font-serif font-bold text-[#2B241E] dark:text-[#F5EFE6]">
                   {selectedEntity.name}
                 </span>
-                <span className="text-[10px] uppercase font-mono tracking-wider text-[#9A4312] dark:text-[#FFA573] bg-[#E67E48]/15 px-2 py-0.5 rounded-full border border-[#E67E48]/30">
-                  Expand Dossier
+                <span className="text-[10px] uppercase font-mono tracking-wider text-[#9A4312] dark:text-[#FFA573]">
+                  · Expand Dossier
                 </span>
               </button>
             </m.div>
@@ -3248,7 +3248,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
               {/* Drawer Header */}
               <div className="flex items-start justify-between pb-3 border-b border-[#E5DDD0] dark:border-[#38322B]">
                 <div>
-                  <span className="text-[9px] font-mono font-bold uppercase tracking-wider text-[#9A4312] dark:text-[#FFA573] bg-[#E67E48]/15 px-2.5 py-0.5 rounded-full border border-[#E67E48]/30">
+                  <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#9A4312] dark:text-[#FFA573] block">
                     {selectedEntity.type.toUpperCase()} CONDUIT
                   </span>
                   <h2 className="text-lg font-serif font-bold text-[#2B241E] dark:text-[#F5EFE6] mt-1.5 leading-snug">

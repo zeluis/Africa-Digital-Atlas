@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
+import { AtlasTabList } from './common/AtlasTabList';
 import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
 import { 
   Globe, 
@@ -66,71 +67,52 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onSelectPillar]);
 
-  const handleTabKeyDown = (e: React.KeyboardEvent<HTMLButtonElement>, currentIndex: number) => {
-    const total = THEMATIC_PILLARS.length;
-    let nextIndex = -1;
-    if (e.key === 'ArrowRight') nextIndex = (currentIndex + 1) % total;
-    else if (e.key === 'ArrowLeft') nextIndex = (currentIndex - 1 + total) % total;
-    else if (e.key === 'Home') nextIndex = 0;
-    else if (e.key === 'End') nextIndex = total - 1;
-
-    if (nextIndex !== -1) {
-      e.preventDefault();
-      const target = THEMATIC_PILLARS[nextIndex];
-      onSelectPillar(target.id);
-      const nextBtn = e.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[nextIndex];
-      nextBtn?.focus();
-    }
-  };
-
   const pillsContent = (
-    <div
-      role="tablist"
-      aria-label="Eight thematic analysis pillars"
+    <AtlasTabList
+      ariaLabel="Eight thematic analysis pillars"
+      value={activePillar}
+      onChange={onSelectPillar}
       className="flex flex-nowrap lg:flex-wrap items-center gap-1.5 py-0.5 w-full overflow-x-auto no-scrollbar"
-    >
-      {THEMATIC_PILLARS.map((pillar, idx) => {
-        const isActive = activePillar === pillar.id;
-        return (
-          <button
-            key={pillar.id}
-            type="button"
-            id={`pillar-tab-${pillar.id}`}
-            role="tab"
-            aria-selected={isActive}
-            aria-controls="thematic-pillar-panel"
-            tabIndex={isActive ? 0 : -1}
-            onClick={() => onSelectPillar(pillar.id)}
-            onKeyDown={(e) => handleTabKeyDown(e, idx)}
-            className={`relative flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-              isActive
-                ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                : 'bg-zinc-100/90 dark:bg-zinc-900/90 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200/70 dark:border-zinc-800/70'
-            }`}
-            title={`Switch to Pillar ${pillar.number}: ${pillar.label} (Press ${pillar.number})`}
-          >
-            {isActive && (
-              <m.div
-                layoutId="thematicPillarActivePill"
-                className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-white shadow-xs"
-                transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
-              />
-            )}
-            <span className={`relative z-10 ${isActive ? 'text-amber-400 dark:text-amber-600' : 'text-zinc-400'}`}>
-              {PILLAR_ICONS[pillar.id]}
-            </span>
-            <span className="relative z-10">{pillar.shortLabel}</span>
-            <span className={`relative z-10 text-[10px] font-mono tabular-nums ${
-              isActive
-                ? 'text-zinc-300 dark:text-zinc-700'
-                : 'text-zinc-600 dark:text-zinc-400'
-            }`}>
-              {pillar.number}
-            </span>
-          </button>
-        );
-      })}
-    </div>
+      items={THEMATIC_PILLARS.map(pillar => ({
+        id: pillar.id,
+        tabId: `pillar-tab-${pillar.id}`,
+        controlsId: 'thematic-pillar-panel',
+        title: `Switch to Pillar ${pillar.number}: ${pillar.label} (Press ${pillar.number})`,
+        icon: PILLAR_ICONS[pillar.id],
+        label: pillar.shortLabel,
+        badge: pillar.number,
+      }))}
+      getTabClassName={(_item, isActive) =>
+        `relative flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+          isActive
+            ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
+            : 'bg-zinc-100/90 dark:bg-zinc-900/90 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 border border-zinc-200/70 dark:border-zinc-800/70'
+        }`
+      }
+      renderActiveIndicator={() => (
+        <m.div
+          layoutId="thematicPillarActivePill"
+          className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-white shadow-xs"
+          transition={prefersReducedMotion ? { duration: 0 } : SPRING_TACTILE}
+        />
+      )}
+      renderItem={({ item, isActive, activeIndicator }) => (
+        <>
+          {activeIndicator}
+          <span className={`relative z-10 ${isActive ? 'text-amber-400 dark:text-amber-600' : 'text-zinc-400'}`}>
+            {item.icon}
+          </span>
+          <span className="relative z-10">{item.label}</span>
+          <span className={`relative z-10 text-[10px] font-mono tabular-nums ${
+            isActive
+              ? 'text-zinc-300 dark:text-zinc-700'
+              : 'text-zinc-600 dark:text-zinc-400'
+          }`}>
+            {item.badge}
+          </span>
+        </>
+      )}
+    />
   );
 
   if (isEmbedded) {

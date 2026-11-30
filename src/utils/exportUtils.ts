@@ -1,6 +1,5 @@
 import { atlas } from '../data/atlas-store';
 import { AtlasEntity, IndicatorDefinition } from '../data/types';
-import { REGIONAL_ROUTE_FLOWS } from '../data/slaveVoyagesData';
 
 /**
  * Triggers a client-side Blob download with proper URL lifecycle cleanup
@@ -148,6 +147,11 @@ export function exportCountriesToCsv(selectedIndicatorIds?: string[]): void {
     ? allIndicators.filter(i => selectedIndicatorIds.includes(i.id))
     : allIndicators;
 
+  const indicatorHeaders = indicatorsToExport.flatMap(i => [
+    escapeCsvCell(`${i.name} [${i.id}] (${i.unit})`, { quoteAllStrings: true }),
+    escapeCsvCell(`${i.id}_Status`, { quoteAllStrings: true })
+  ]);
+
   const headers = [
     'ISO3_Code',
     'ISO2_Code',
@@ -160,18 +164,18 @@ export function exportCountriesToCsv(selectedIndicatorIds?: string[]): void {
     'Land_Area_Km2',
     'Languages',
     'Currency_Code',
-    ...indicatorsToExport.map(i => escapeCsvCell(`${i.name} [${i.id}] (${i.unit})`, { quoteAllStrings: true }))
+    ...indicatorHeaders
   ];
 
   const rows = entities.map(entity => {
     const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL');
-    const indicatorValues = indicatorsToExport.map(ind => {
+    const indicatorValues = indicatorsToExport.flatMap(ind => {
       const obs = atlas.getLatestObservation(entity.id, ind.id);
-      if (!obs || obs.value === null) return '';
-      if (obs.status && obs.status !== 'observed') {
-        return escapeCsvCell(`${obs.value} [${obs.status}]`);
-      }
-      return escapeCsvCell(obs.value);
+      if (!obs || obs.value === null) return ['', ''];
+      return [
+        escapeCsvCell(obs.value),
+        escapeCsvCell(obs.status || 'observed')
+      ];
     });
 
     const langStr = entity.languages?.official?.join('; ') || '';
@@ -198,7 +202,7 @@ export function exportCountriesToCsv(selectedIndicatorIds?: string[]): void {
     '# DOI: 10.6084/m9.figshare.34065711',
     '# License: CC BY 4.0 (Data/Assets) / MIT (Code)',
     `# Exported At: ${exportedAt}`,
-    '# Epistemic Flags: Cell suffixes [derived], [estimated], [forecast] denote non-observed series',
+    '# Epistemic Flags: Numeric values remain pure floats; companion *_Status columns record observed, derived, estimated, or forecast classification',
     '# Errata / Data Corrections: https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md',
     '#'
   ];
@@ -289,6 +293,9 @@ export function exportBivariateCorrelationToCsv(
 ): void {
   const metaLines = [
     `# Africa Data Atlas - Bivariate Correlation Export`,
+    `# DOI: 10.6084/m9.figshare.34065711`,
+    `# License: CC BY 4.0 (Data/Assets) / MIT (Code)`,
+    `# Errata / Data Corrections: https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md`,
     `# Generated At: ${new Date().toISOString()}`,
     `# Indicator X: ${indicatorX.name} [${indicatorX.id}] (${indicatorX.unit})`,
     `# Indicator Y: ${indicatorY.name} [${indicatorY.id}] (${indicatorY.unit})`,
@@ -329,7 +336,8 @@ export function exportBivariateCorrelationToCsv(
 /**
  * Exports Trans-Atlantic Slave Trade Route Flows to CSV
  */
-export function exportSlaveVoyagesToCsv(): void {
+export async function exportSlaveVoyagesToCsv(): Promise<void> {
+  const { REGIONAL_ROUTE_FLOWS } = await import('../data/slaveVoyagesData');
   const headers = [
     'Route_ID',
     'Source_African_Region',

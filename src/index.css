@@ -963,3 +963,36 @@ h3[id],
     opacity 130ms var(--ease-japandi);
 }
 
+@keyframes afriataScrollProgress {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+html[dir="rtl"] .scroll-reading-progress {
+  transform-origin: 100% 50%;
+}
+
+@supports (animation-timeline: scroll()) {
+  .scroll-reading-progress {
+    width: 100% !important;
+    transform: scaleX(0);
+    transform-origin: 0% 50%;
+    animation: afriataScrollProgress linear both;
+    animation-timeline: scroll(root block);
+  }
+
+  html[dir="rtl"] .scroll-reading-progress {
+    transform-origin: 100% 50%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scroll-reading-progress {
+    animation: none !important;
+    transform: none !important;
+  }
+}

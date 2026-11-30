@@ -78,11 +78,12 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
       {/* 1. Header Section */}
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-[#E67E48]/15 text-[#B8571A] dark:text-[#FFA573] border border-[#E67E48]/30">
+          <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono font-bold uppercase tracking-wider">
+            <span className="text-[#B8571A] dark:text-[#FFA573]">
               HISTORICAL FOUNDATIONS & TAST
             </span>
-            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">
+            <span className="text-[#7D6B5A] dark:text-[#B5A492]" aria-hidden="true">·</span>
+            <span className="text-emerald-700 dark:text-emerald-400">
               {dossier.countryCode}
             </span>
           </div>

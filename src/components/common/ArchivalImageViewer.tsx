@@ -766,7 +766,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
                     <FileText className="w-7 h-7" />
                   </div>
                   <div className="space-y-1">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-400 bg-amber-900/10 dark:bg-amber-400/10 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-400 block">
                       Archival Plate {illustration.regId}
                     </span>
                     <h4 className="font-serif font-bold text-base text-stone-900 dark:text-stone-100">

@@ -904,9 +904,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           } else if (activeMetric === 'EG.ELC.RNWX.ZS') {
             val = atlas.getIndicatorValue(id, 'EG.ELC.RNWX.ZS');
             if (val === null) {
-              const hdi = atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX') || 0.5;
-              val = Math.round((25 + (1 - hdi) * 45) * 10) / 10;
-              isModeled = true;
+              const hdi = atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX');
+              if (hdi !== null) {
+                val = Math.round((25 + (1 - hdi) * 45) * 10) / 10;
+                isModeled = true;
+              }
             }
           } else {
             val = atlas.getIndicatorValue(id, activeMetric);
@@ -2918,7 +2920,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
                   )}
                 </div>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
-                  {formatPopulation(atlas.getIndicatorValue(hoveredEntity.id, 'SP.POP.TOTL') || 0)}
+                  {formatPopulation(atlas.getIndicatorValue(hoveredEntity.id, 'SP.POP.TOTL'))}
                 </span>
               </div>
               <div className="space-y-1">
@@ -2934,19 +2936,22 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
                   )}
                 </div>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
-                  {formatGDP(atlas.getIndicatorValue(hoveredEntity.id, 'NY.GDP.MKTP.CD') || 0)}
+                  {formatGDP(atlas.getIndicatorValue(hoveredEntity.id, 'NY.GDP.MKTP.CD'))}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Life Expectancy</span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                  {atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN') ? `${atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN')} yrs` : '64.2 yrs'}
+                  {(() => {
+                    const le = atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN');
+                    return le !== null ? `${le} yrs` : 'N/A';
+                  })()}
                 </span>
               </div>
               <div>
                 <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">HDI Score</span>
                 <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                  {formatHDI(atlas.getIndicatorValue(hoveredEntity.id, 'UNDP.HDI.INDEX') || 0.54)}
+                  {formatHDI(atlas.getIndicatorValue(hoveredEntity.id, 'UNDP.HDI.INDEX'))}
                 </span>
               </div>
             </div>

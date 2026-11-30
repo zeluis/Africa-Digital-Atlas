@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { 
   Compass, 
@@ -128,55 +129,31 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
 
             {/* Tab Switcher & Desktop Close */}
             <div className="flex items-center gap-2 min-w-0">
-              <div
-                role="tablist"
-                aria-label="Cartographic Colophon Sections"
+              <AtlasTabList
+                ariaLabel="Cartographic Colophon Sections"
+                value={activeTab}
+                onChange={setActiveTab}
                 className="flex items-center flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/80 dark:border-stone-700/80 w-full sm:w-auto gap-1"
-              >
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'cartouche'}
-                  onClick={() => setActiveTab('cartouche')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                    activeTab === 'cartouche'
-                      ? 'bg-white dark:bg-stone-900 text-amber-800 dark:text-amber-300 shadow-xs'
+                items={[
+                  { id: 'cartouche' as const, icon: <Compass className="w-3.5 h-3.5" />, label: 'Cartouche' },
+                  { id: 'narrative' as const, icon: <Award className="w-3.5 h-3.5" />, label: 'Full Colophon' },
+                  {
+                    id: 'expedition' as const,
+                    icon: <Gauge className="w-3.5 h-3.5 text-emerald-500" />,
+                    label: 'Expedition Cache',
+                    title: 'Offline Field Expedition Cache Readiness & Diagnostics',
+                  },
+                ]}
+                getTabClassName={(item, isActive) =>
+                  `flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    isActive
+                      ? item.id === 'expedition'
+                        ? 'bg-emerald-700 text-white shadow-xs'
+                        : 'bg-white dark:bg-stone-900 text-amber-800 dark:text-amber-300 shadow-xs'
                       : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                >
-                  <Compass className="w-3.5 h-3.5" />
-                  <span>Cartouche</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'narrative'}
-                  onClick={() => setActiveTab('narrative')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                    activeTab === 'narrative'
-                      ? 'bg-white dark:bg-stone-900 text-amber-800 dark:text-amber-300 shadow-xs'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                >
-                  <Award className="w-3.5 h-3.5" />
-                  <span>Full Colophon</span>
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={activeTab === 'expedition'}
-                  onClick={() => setActiveTab('expedition')}
-                  className={`flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-lg text-xs font-bold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                    activeTab === 'expedition'
-                      ? 'bg-emerald-700 text-white shadow-xs'
-                      : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
-                  }`}
-                  title="Offline Field Expedition Cache Readiness & Diagnostics"
-                >
-                  <Gauge className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>Expedition Cache</span>
-                </button>
-              </div>
+                  }`
+                }
+              />
 
               <button
                 type="button"

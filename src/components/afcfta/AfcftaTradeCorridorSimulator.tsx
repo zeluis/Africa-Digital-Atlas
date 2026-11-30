@@ -11,6 +11,7 @@ import {
   TACTILE_BUTTON_INTERACTIONS 
 } from '../../utils/motion';
 import { AtlasSelect } from '../common/AtlasSelect';
+import { AtlasTabList } from '../common/AtlasTabList';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { downloadFile, escapeCsvCell } from '../../utils/exportUtils';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
@@ -278,71 +279,48 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
       {/* Simulator Perspective Navigation Tabs with SlidingPill */}
       <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 border-b border-stone-200/60 dark:border-stone-800/60 shrink-0 bg-stone-50/50 dark:bg-stone-950/50">
-        <div 
+        <AtlasTabList
+          ariaLabel="Simulator Perspective"
+          value={activeSimulatorTab}
+          onChange={setActiveSimulatorTab}
           className="flex items-center flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-stone-200/60 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 w-full sm:w-fit shrink-0"
-          role="tablist"
-          aria-label="Simulator Perspective"
-        >
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSimulatorTab === 'simulation'}
-            onClick={() => setActiveSimulatorTab('simulation')}
-            className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none ${
-              activeSimulatorTab === 'simulation'
+          items={[
+            {
+              id: 'simulation' as const,
+              icon: <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+              label: 'Tariff & Financial Simulation',
+            },
+            {
+              id: 'logistics' as const,
+              icon: <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+              label: 'Corridor Logistics & OSBPs',
+            },
+            {
+              id: 'modalities' as const,
+              icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+              label: 'Rules of Origin & Compliance',
+            },
+          ]}
+          getTabClassName={(_item, isSelected) =>
+            `relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              isSelected
                 ? 'text-stone-900 dark:text-stone-100'
                 : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-            }`}
-          >
-            {activeSimulatorTab === 'simulation' && (
-              <SlidingPill layoutId="simulatorActiveTabPill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-800 shadow-xs" />
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
-              <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Tariff &amp; Financial Simulation</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSimulatorTab === 'logistics'}
-            onClick={() => setActiveSimulatorTab('logistics')}
-            className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none ${
-              activeSimulatorTab === 'logistics'
-                ? 'text-stone-900 dark:text-stone-100'
-                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-            }`}
-          >
-            {activeSimulatorTab === 'logistics' && (
-              <SlidingPill layoutId="simulatorActiveTabPill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-800 shadow-xs" />
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
-              <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Corridor Logistics &amp; OSBPs</span>
-            </span>
-          </button>
-
-          <button
-            type="button"
-            role="tab"
-            aria-selected={activeSimulatorTab === 'modalities'}
-            onClick={() => setActiveSimulatorTab('modalities')}
-            className={`relative flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition-colors cursor-pointer select-none ${
-              activeSimulatorTab === 'modalities'
-                ? 'text-stone-900 dark:text-stone-100'
-                : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200'
-            }`}
-          >
-            {activeSimulatorTab === 'modalities' && (
-              <SlidingPill layoutId="simulatorActiveTabPill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-800 shadow-xs" />
-            )}
-            <span className="relative z-10 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Rules of Origin &amp; Compliance</span>
-            </span>
-          </button>
-        </div>
+            }`
+          }
+          renderActiveIndicator={() => (
+            <SlidingPill layoutId="simulatorActiveTabPill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-800 shadow-xs" />
+          )}
+          renderItem={({ item, activeIndicator }) => (
+            <>
+              {activeIndicator}
+              <span className="relative z-10 flex items-center gap-1.5">
+                {item.icon}
+                <span>{item.label}</span>
+              </span>
+            </>
+          )}
+        />
       </div>
 
       {/* Main Content Area */}

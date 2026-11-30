@@ -87,6 +87,7 @@ export async function pinExtendedOfflineArchive(): Promise<{ pinnedCount: number
 
   // Hydrate deferred archival JSON chunks so Workbox runtime cache stores them for offline inspection
   await Promise.allSettled([
+    import('../data/atlas-store').then((m) => m.atlas.ensureExtendedCatalogLoaded()),
     import('../data/slaveTradeIllustrations').then((m) => m.ensureSlaveTradeIllustrationsHydrated()),
     import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
     import('../data/unescoHeritageRegistry').then((m) => m.ensureUnescoHeritageSitesLoaded())
@@ -96,4 +97,27 @@ export async function pinExtendedOfflineArchive(): Promise<{ pinnedCount: number
     pinnedCount,
     totalCount: urls.length
   };
+}
+
+export async function unpinExtendedOfflineArchive(): Promise<boolean> {
+  if (!isExtendedArchivePinSupported()) return false;
+  try {
+    return await window.caches.delete(OFFLINE_ARCHIVE_CACHE_NAME);
+  } catch {
+    return false;
+  }
+}
+
+export async function getStorageEstimate(): Promise<{ usageMB: number; quotaMB: number } | null> {
+  if (typeof navigator === 'undefined' || !navigator.storage || typeof navigator.storage.estimate !== 'function') {
+    return null;
+  }
+  try {
+    const est = await navigator.storage.estimate();
+    const usageMB = typeof est.usage === 'number' ? Math.round((est.usage / (1024 * 1024)) * 10) / 10 : 0;
+    const quotaMB = typeof est.quota === 'number' ? Math.round(est.quota / (1024 * 1024)) : 0;
+    return { usageMB, quotaMB };
+  } catch {
+    return null;
+  }
 }

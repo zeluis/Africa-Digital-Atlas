@@ -878,6 +878,189 @@ describe('Afriata Core Test Suite', () => {
       }
     });
   });
+  // =========================================================================
+  // 12. ACADEMIC PROVENANCE, PROXY LABELS & EXPORT INTEGRITY
+  // =========================================================================
+  describe('Academic Provenance, Proxy Labels & Export Integrity', () => {
+    it('re-hydrates cached Crossref DOI records against each new expectedTitle without stale status leakage', async () => {
+      const origFetch = globalThis.fetch;
+      const fetchMock = vi.fn(async () =>
+        new Response(
+          JSON.stringify({
+            status: 'ok',
+            message: {
+              DOI: '10.1234/afriata.cache.test',
+              title: ['Structural Determinants of West African Port Trade'],
+              author: [{ given: 'Ada', family: 'Okafor' }],
+              'container-title': ['African Economic History Review'],
+              issued: { 'date-parts': [[2024]] },
+              type: 'journal-article'
+            }
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        )
+      );
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+      localStorage.removeItem('afriata_crossref_lru_v1');
+
+      try {
+        vi.resetModules();
+        const { verifyDoiWithCrossref } = await import('../services/crossrefService');
+
+        const first = await verifyDoiWithCrossref(
+          '10.1234/afriata.cache.test',
+          'Structural Determinants of West African Port Trade'
+        );
+        expect(first.status).toBe('verified');
+        expect(first.similarityScore).toBeGreaterThanOrEqual(0.8);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+
+        // Same DOI queried with an unrelated expectedTitle must hit cache (fetch count stays 1)
+        // AND compute a mismatch against the new expectedTitle
+        const second = await verifyDoiWithCrossref(
+          'https://doi.org/10.1234/afriata.cache.test',
+          'Completely Unrelated Quantum Lithography Paper'
+        );
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(second.status).toBe('mismatch');
+        expect(second.expectedTitle).toBe('Completely Unrelated Quantum Lithography Paper');
+        expect(second.similarityScore).toBeLessThan(0.35);
+      } finally {
+        globalThis.fetch = origFetch;
+        localStorage.removeItem('afriata_crossref_lru_v1');
+      }
+    });
+
+    it('annotates aliased thematic indicators with explicit [Proxy Series] provenance', () => {
+      for (const proxyId of ['CREATIVE_EXPORTS', 'INNOVATION_INDEX', 'CONFLICT_EVENTS', 'CLIMATE_VULNERABILITY']) {
+        const def = atlas.getIndicator(proxyId);
+        expect(def, `Missing definition for ${proxyId}`).toBeDefined();
+        expect(def?.definition).toContain('[Proxy Series');
+      }
+    });
+
+    it('preserves null instead of synthesizing fallback defaults in atlas-selectors when indicators are missing', async () => {
+      const { atlas: currentAtlas } = await import('../data/atlas-store');
+      const { getContinentalSummary, getRegionalSummaries, getBlocSummaries } = await import('../data/atlas-selectors');
+      const getValSpy = vi.spyOn(currentAtlas, 'getIndicatorValue').mockReturnValue(null);
+
+      try {
+        const cont = getContinentalSummary();
+        expect(cont.weightedHdi).toBeNull();
+        expect(cont.weightedLifeExpectancy).toBeNull();
+        expect(cont.weightedGdpPerCapitaUsd).toBeNull();
+        expect(cont.averageElectricityAccessPct).toBeNull();
+
+        const regions = getRegionalSummaries();
+        expect(regions.length).toBeGreaterThan(0);
+        for (const r of regions) {
+          expect(r.averageHdi).toBeNull();
+          expect(r.averageGrowth).toBeNull();
+          expect(r.averageLifeExpectancy).toBeNull();
+        }
+
+        const blocs = getBlocSummaries();
+        expect(blocs.length).toBeGreaterThan(0);
+        for (const b of blocs) {
+          expect(b.averageHdi).toBeNull();
+        }
+      } finally {
+        getValSpy.mockRestore();
+      }
+    });
+
+    it('validates Wikipedia summaries, filters non-photographic SVG/flag thumbnails, and deduplicates in-flight requests', async () => {
+      const origFetch = globalThis.fetch;
+      const fetchMock = vi.fn(async (input: RequestInfo | URL) => {
+        const url = String(input);
+        await new Promise((r) => setTimeout(r, 15));
+        if (url.includes('Disambig_Test')) {
+          return new Response(
+            JSON.stringify({
+              type: 'disambiguation',
+              title: 'Disambig Test',
+              extract: 'May refer to multiple items.',
+            }),
+            { status: 200, headers: { 'Content-Type': 'application/json' } }
+          );
+        }
+        return new Response(
+          JSON.stringify({
+            type: 'standard',
+            title: 'Timbuktu',
+            description: 'Historic city in Mali',
+            extract: 'Timbuktu was an intellectual and spiritual capital of Islamic scholarship.',
+            thumbnail: {
+              source: 'https://upload.wikimedia.org/wikipedia/commons/thumb/Flag_of_Mali.svg/320px-Flag_of_Mali.svg.png',
+              width: 320,
+              height: 213,
+            },
+            content_urls: { desktop: { page: 'https://en.wikipedia.org/wiki/Timbuktu' } },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      });
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+      try {
+        vi.resetModules();
+        const { fetchLiveWikipediaSummary } = await import('../services/wikipediaService');
+
+        const [a, b] = await Promise.all([
+          fetchLiveWikipediaSummary('Timbuktu'),
+          fetchLiveWikipediaSummary('Timbuktu'),
+        ]);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(a?.title).toBe('Timbuktu');
+        expect(b?.title).toBe('Timbuktu');
+        // Flag/SVG thumbnail must be filtered out
+        expect(a?.thumbnail).toBeNull();
+
+        const disambig = await fetchLiveWikipediaSummary('Disambig_Test');
+        expect(disambig).toBeNull();
+      } finally {
+        globalThis.fetch = origFetch;
+      }
+    });
+
+    it('deduplicates concurrent Crossref DOI lookups cleanly', async () => {
+      const origFetch = globalThis.fetch;
+      const fetchMock = vi.fn(async () => {
+        await new Promise((r) => setTimeout(r, 15));
+        return new Response(
+          JSON.stringify({
+            status: 'ok',
+            message: {
+              DOI: '10.1234/afriata.inflight.test',
+              title: ['Maritime Corridors of the Bight of Benin'],
+              author: [{ given: 'Kofi', family: 'Mensah' }],
+              'container-title': ['Journal of African History'],
+              issued: { 'date-parts': [[2025]] },
+              type: 'journal-article',
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } }
+        );
+      });
+      globalThis.fetch = fetchMock as unknown as typeof fetch;
+      localStorage.removeItem('afriata_crossref_lru_v1');
+
+      try {
+        vi.resetModules();
+        const { verifyDoiWithCrossref } = await import('../services/crossrefService');
+        const [r1, r2] = await Promise.all([
+          verifyDoiWithCrossref('10.1234/afriata.inflight.test', 'Maritime Corridors of the Bight of Benin'),
+          verifyDoiWithCrossref('https://doi.org/10.1234/afriata.inflight.test', 'Maritime Corridors of the Bight of Benin'),
+        ]);
+        expect(fetchMock).toHaveBeenCalledTimes(1);
+        expect(r1.status).toBe('verified');
+        expect(r2.status).toBe('verified');
+      } finally {
+        globalThis.fetch = origFetch;
+        localStorage.removeItem('afriata_crossref_lru_v1');
+      }
+    });
+  });
 });
 
 

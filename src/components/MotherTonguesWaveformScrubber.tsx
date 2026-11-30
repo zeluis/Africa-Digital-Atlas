@@ -26,6 +26,7 @@ import {
   speakAcademicNarration,
   stopAfriataSpeech
 } from '../utils/afriataVoiceEngine';
+import { AtlasTabList } from './common/AtlasTabList';
 import { useAnimationActive } from '../hooks/useAnimationActive';
 
 interface MotherTonguesWaveformScrubberProps {
@@ -390,36 +391,34 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
       </div>
 
       {/* Mother Tongue Selector Tabs */}
-      <div
-        role="tablist"
-        aria-label="Select African mother tongue"
+      <AtlasTabList
+        ariaLabel="Select African mother tongue"
+        value={selectedLangId}
+        onChange={handleSelectLanguage}
         className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
-      >
-        {Object.values(AFRICAN_MOTHER_TONGUES).map(lang => {
-          const isSelected = lang.id === selectedLangId;
-          return (
-            <button
-              key={lang.id}
-              type="button"
-              role="tab"
-              aria-selected={isSelected}
-              onClick={() => handleSelectLanguage(lang.id)}
-              className={`px-3 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                isSelected
-                  ? 'bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-700/20 scale-[1.02]'
-                  : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 dark:hover:border-emerald-700'
-              }`}
-            >
-              <span className="font-bold">{lang.language}</span>
-              <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
-                isSelected ? 'bg-emerald-800 text-emerald-100' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
-              }`}>
-                {lang.autonym}
-              </span>
-            </button>
-          );
-        })}
-      </div>
+        items={Object.values(AFRICAN_MOTHER_TONGUES).map(lang => ({
+          id: lang.id,
+          label: lang.language,
+          badge: lang.autonym,
+        }))}
+        getTabClassName={(_item, isSelected) =>
+          `px-3 py-2 rounded-2xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer flex items-center gap-2 border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            isSelected
+              ? 'bg-emerald-700 text-white border-emerald-600 shadow-md shadow-emerald-700/20 scale-[1.02]'
+              : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-300 dark:hover:border-emerald-700'
+          }`
+        }
+        renderItem={({ item, isActive: isSelected }) => (
+          <>
+            <span className="font-bold">{item.label}</span>
+            <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md ${
+              isSelected ? 'bg-emerald-800 text-emerald-100' : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
+            }`}>
+              {item.badge}
+            </span>
+          </>
+        )}
+      />
 
       {/* Active Language Greeting Banner */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4 bg-white/90 dark:bg-zinc-900/90 rounded-2xl p-4 sm:p-5 border border-emerald-500/20 shadow-xs">

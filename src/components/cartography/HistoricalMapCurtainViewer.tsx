@@ -1398,7 +1398,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
           tabIndex={0}
           aria-label="Historical map comparison viewport. Use arrow keys to pan, plus or minus to zoom, 0 to reset, F for fullscreen, and Alt plus arrows to switch plates."
           onWheel={handleWheelZoom}
-          className="flex-1 relative w-full h-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+          className={`flex-1 relative w-full ${isDossierOpen ? 'lg:w-7/12 xl:w-2/3' : ''} h-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
         >
           {comparisonMode === 'sideBySide' ? (
             /* Side-by-Side Dual Viewport Mode with Full Synchronized Zoom & Pan */
@@ -2284,7 +2284,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                   <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-stone-900 text-amber-400 border-2 border-amber-500 shadow-md flex items-center justify-center group-hover:scale-110 transition-transform">
                     <SlidersHorizontal className="w-3.5 h-3.5" />
                   </div>
-                  <div className="absolute top-4 -translate-x-1/2 px-2 py-0.5 rounded-full bg-stone-900/95 text-amber-300 text-[9.5px] font-mono font-bold font-tabular border border-amber-500/50 shadow-xs pointer-events-none">
+                  <div className="absolute top-4 -translate-x-1/2 px-2 py-0.5 rounded-md bg-stone-900/95 text-amber-300 text-[9.5px] font-mono font-bold font-tabular border border-amber-500/50 shadow-xs pointer-events-none">
                     {Math.round(curtainPosition)}%
                   </div>
                 </div>
@@ -2324,7 +2324,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 100 }}
               transition={{ type: "spring", damping: 28, stiffness: 350 }}
-              className="fixed inset-x-0 bottom-0 max-h-[85dvh] lg:static lg:max-h-none w-full lg:w-[380px] lg:h-full shrink-0 z-40 lg:z-20 rounded-t-3xl lg:rounded-none border-t lg:border-t-0 lg:border-l border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col shadow-2xl lg:shadow-md overflow-hidden touch-sheet"
+              className="fixed inset-x-0 bottom-0 max-h-[85dvh] lg:static lg:max-h-none w-full lg:w-5/12 xl:w-1/3 lg:h-full shrink-0 z-40 lg:z-20 rounded-t-3xl lg:rounded-none border-t lg:border-t-0 lg:border-l border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col shadow-2xl lg:shadow-md overflow-hidden touch-sheet"
               id="cartographic-dossier-panel"
             >
               {/* Mobile Tactile Grab Handle */}

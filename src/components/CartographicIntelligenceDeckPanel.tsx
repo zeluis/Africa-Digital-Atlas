@@ -1,5 +1,6 @@
 import React from 'react';
 import { m } from 'motion/react';
+import { AtlasTabList } from './common/AtlasTabList';
 import {
   SlidersHorizontal,
   Globe,
@@ -190,169 +191,88 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
 
         {/* Section Tabs & Close */}
         <div className="flex items-center gap-1.5 shrink-0 max-w-full overflow-x-auto scrollbar-none">
-          <nav
-            role="tablist"
-            aria-label="Cartographic Deck Sections"
-            onKeyDown={(e) => {
-              const tabs: UnifiedDeckTab[] = isFinalMode
-                ? ['regions', 'atlas', 'flows', 'inspector', 'deck', 'both']
-                : ['regions', 'atlas'];
-              const idx = tabs.indexOf(unifiedDeckTab);
-              if (idx === -1) return;
-              if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-                e.preventDefault();
-                const nextIdx = e.key === 'ArrowRight'
-                  ? (idx + 1) % tabs.length
-                  : (idx - 1 + tabs.length) % tabs.length;
-                const nextTab = tabs[nextIdx];
-                setUnifiedDeckTab(nextTab);
-                setIsUnifiedDeckOpen(true);
-                setIsAdmin1InspectorOpen(nextTab === 'inspector');
-                document.getElementById(`deck-tab-${nextTab}`)?.focus();
+          <AtlasTabList
+            ariaLabel="Cartographic Deck Sections"
+            value={unifiedDeckTab}
+            onChange={(nextTab) => {
+              setUnifiedDeckTab(nextTab);
+              setIsUnifiedDeckOpen(true);
+              if (nextTab === 'inspector') {
+                setIsAdmin1InspectorOpen(true);
+              } else if (nextTab !== 'both') {
+                setIsAdmin1InspectorOpen(false);
               }
             }}
             className="flex items-center bg-zinc-200/70 dark:bg-zinc-800/80 p-0.5 rounded-xl border border-zinc-300/60 dark:border-zinc-700/60 gap-0.5"
-          >
-            <button
-              type="button"
-              role="tab"
-              id="deck-tab-regions"
-              aria-selected={unifiedDeckTab === 'regions'}
-              aria-controls="deck-panel-regions"
-              tabIndex={unifiedDeckTab === 'regions' ? 0 : -1}
-              onClick={() => {
-                setUnifiedDeckTab('regions');
-                setIsUnifiedDeckOpen(true);
-                setIsAdmin1InspectorOpen(false);
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                unifiedDeckTab === 'regions'
-                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-emerald-300 shadow-xs'
+            items={[
+              {
+                id: 'regions' as const,
+                tabId: 'deck-tab-regions',
+                controlsId: 'deck-panel-regions',
+                icon: <Globe className="w-3 h-3 text-emerald-500" />,
+                label: 'Regions',
+              },
+              {
+                id: 'atlas' as const,
+                tabId: 'deck-tab-atlas',
+                controlsId: 'deck-panel-atlas',
+                icon: <Landmark className="w-3 h-3 text-amber-500" />,
+                label: 'Atlas',
+              },
+              ...(isFinalMode
+                ? [
+                    {
+                      id: 'flows' as const,
+                      tabId: 'deck-tab-flows',
+                      controlsId: 'deck-panel-flows',
+                      icon: <Zap className="w-3 h-3 text-teal-500" />,
+                      label: 'Power & Flows',
+                    },
+                    {
+                      id: 'inspector' as const,
+                      tabId: 'deck-tab-inspector',
+                      controlsId: 'deck-panel-inspector',
+                      icon: <MapPin className="w-3 h-3 text-emerald-500" />,
+                      label: 'Inspector',
+                    },
+                    {
+                      id: 'deck' as const,
+                      tabId: 'deck-tab-deck',
+                      controlsId: 'deck-panel-deck',
+                      icon: <Layers className="w-3 h-3 text-cyan-500" />,
+                      label: 'Layers',
+                    },
+                    {
+                      id: 'both' as const,
+                      tabId: 'deck-tab-both',
+                      controlsId: 'deck-panel-both',
+                      icon: <Columns className="w-3 h-3 text-amber-500" />,
+                      label: 'Split',
+                      title: '2-Column Split View (Inspector & Layers)',
+                    },
+                  ]
+                : []),
+            ]}
+            getTabClassName={(item, isActive) => {
+              const activeText =
+                item.id === 'regions'
+                  ? 'text-zinc-900 dark:text-emerald-300'
+                  : item.id === 'atlas'
+                    ? 'text-amber-800 dark:text-amber-300'
+                    : item.id === 'flows'
+                      ? 'text-teal-700 dark:text-teal-300'
+                      : item.id === 'inspector'
+                        ? 'text-emerald-700 dark:text-emerald-300'
+                        : item.id === 'deck'
+                          ? 'text-cyan-700 dark:text-cyan-300'
+                          : 'text-zinc-900 dark:text-zinc-100';
+              return `${item.id === 'both' ? 'hidden md:flex' : 'flex'} items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                isActive
+                  ? `bg-white dark:bg-zinc-900 ${activeText} shadow-xs`
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              <Globe className="w-3 h-3 text-emerald-500" />
-              <span>Regions</span>
-            </button>
-
-            <button
-              type="button"
-              role="tab"
-              id="deck-tab-atlas"
-              aria-selected={unifiedDeckTab === 'atlas'}
-              aria-controls="deck-panel-atlas"
-              tabIndex={unifiedDeckTab === 'atlas' ? 0 : -1}
-              onClick={() => {
-                setUnifiedDeckTab('atlas');
-                setIsUnifiedDeckOpen(true);
-                setIsAdmin1InspectorOpen(false);
-              }}
-              className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                unifiedDeckTab === 'atlas'
-                  ? 'bg-white dark:bg-zinc-900 text-amber-800 dark:text-amber-300 shadow-xs'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-            >
-              <Landmark className="w-3 h-3 text-amber-500" />
-              <span>Atlas</span>
-            </button>
-
-            {isFinalMode && (
-              <button
-                type="button"
-                role="tab"
-                id="deck-tab-flows"
-                aria-selected={unifiedDeckTab === 'flows'}
-                aria-controls="deck-panel-flows"
-                tabIndex={unifiedDeckTab === 'flows' ? 0 : -1}
-                onClick={() => {
-                  setUnifiedDeckTab('flows');
-                  setIsUnifiedDeckOpen(true);
-                  setIsAdmin1InspectorOpen(false);
-                }}
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                  unifiedDeckTab === 'flows'
-                    ? 'bg-white dark:bg-zinc-900 text-teal-700 dark:text-teal-300 shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-              >
-                <Zap className="w-3 h-3 text-teal-500" />
-                <span>Power &amp; Flows</span>
-              </button>
-            )}
-
-            {isFinalMode && (
-              <button
-                type="button"
-                role="tab"
-                id="deck-tab-inspector"
-                aria-selected={unifiedDeckTab === 'inspector'}
-                aria-controls="deck-panel-inspector"
-                tabIndex={unifiedDeckTab === 'inspector' ? 0 : -1}
-                onClick={() => {
-                  setUnifiedDeckTab('inspector');
-                  setIsUnifiedDeckOpen(true);
-                  setIsAdmin1InspectorOpen(true);
-                }}
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                  unifiedDeckTab === 'inspector'
-                    ? 'bg-white dark:bg-zinc-900 text-emerald-700 dark:text-emerald-300 shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-              >
-                <MapPin className="w-3 h-3 text-emerald-500" />
-                <span>Inspector</span>
-              </button>
-            )}
-
-            {isFinalMode && (
-              <button
-                type="button"
-                role="tab"
-                id="deck-tab-deck"
-                aria-selected={unifiedDeckTab === 'deck'}
-                aria-controls="deck-panel-deck"
-                tabIndex={unifiedDeckTab === 'deck' ? 0 : -1}
-                onClick={() => {
-                  setUnifiedDeckTab('deck');
-                  setIsUnifiedDeckOpen(true);
-                  setIsAdmin1InspectorOpen(false);
-                }}
-                className={`flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                  unifiedDeckTab === 'deck'
-                    ? 'bg-white dark:bg-zinc-900 text-cyan-700 dark:text-cyan-300 shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-              >
-                <Layers className="w-3 h-3 text-cyan-500" />
-                <span>Layers</span>
-              </button>
-            )}
-
-            {isFinalMode && (
-              <button
-                type="button"
-                role="tab"
-                id="deck-tab-both"
-                aria-selected={unifiedDeckTab === 'both'}
-                aria-controls="deck-panel-both"
-                tabIndex={unifiedDeckTab === 'both' ? 0 : -1}
-                onClick={() => {
-                  setUnifiedDeckTab('both');
-                  setIsUnifiedDeckOpen(true);
-                }}
-                className={`hidden md:flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 ${
-                  unifiedDeckTab === 'both'
-                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 shadow-xs'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="2-Column Split View (Inspector &amp; Layers)"
-              >
-                <Columns className="w-3 h-3 text-amber-500" />
-                <span>Split</span>
-              </button>
-            )}
-          </nav>
+              }`;
+            }}
+          />
 
           <button
             type="button"

@@ -199,7 +199,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
-                ${continental.weightedGdpPerCapitaUsd.toLocaleString()}
+                {continental.weightedGdpPerCapitaUsd !== null ? `$${continental.weightedGdpPerCapitaUsd.toLocaleString()}` : '—'}
               </div>
               <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 Pop-Weighted
@@ -421,7 +421,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <div>
                           <span className="text-zinc-600 dark:text-zinc-400">Avg Growth</span>
                           <div className="font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                            +{reg.averageGrowth}%
+                            {reg.averageGrowth !== null ? `${reg.averageGrowth >= 0 ? '+' : ''}${reg.averageGrowth}%` : '—'}
                           </div>
                         </div>
                         <div>

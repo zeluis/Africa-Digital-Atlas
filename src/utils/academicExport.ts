@@ -12,6 +12,20 @@ import type { LoadedImageData, PublicationPdfInput } from './academicPdfExport';
 
 export type { LoadedImageData, PublicationPdfInput };
 
+const AFRIATA_CANONICAL_URL = 'https://zeluis.github.io/Africa-Digital-Atlas/';
+
+function getCanonicalHashUrl(hashFragment: string): string {
+  if (typeof window !== 'undefined') {
+    return `${window.location.origin}${window.location.pathname}#${hashFragment}`;
+  }
+  return `${AFRIATA_CANONICAL_URL}#${hashFragment}`;
+}
+
+function getSlaveryImagesItemUrl(illustration: SlaveTradeIllustration): string {
+  const raw = illustration.slaveryImagesPage || `https://www.slaveryimages.org/s/slaveryimages/item/${illustration.objectId}`;
+  return raw.replace(/^http:\/\/www\.slaveryimages\.org/i, 'https://www.slaveryimages.org');
+}
+
 /**
  * Downloads a string as a formatted academic reference file
  */
@@ -28,7 +42,7 @@ export const exportBibTeXFile = (illustration: SlaveTradeIllustration) => {
     ? illustration.researchers.map(escapeBibtexValue).join(' and ')
     : 'Handler, Jerome and Tuite, Michael';
   const cleanId = `plate_${illustration.objectId || illustration.regId.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  const url = illustration.slaveryImagesPage || `http://www.slaveryimages.org/s/slaveryimages/item/${illustration.objectId}`;
+  const url = getSlaveryImagesItemUrl(illustration);
 
   const bibtex = `@misc{${cleanId},
   author = {${authors}},
@@ -50,7 +64,7 @@ export const exportRISFile = (illustration: SlaveTradeIllustration) => {
   const authors = illustration.researchers && illustration.researchers.length > 0
     ? illustration.researchers.map(a => `AU  - ${sanitizeRisValue(a)}`).join('\n')
     : 'AU  - Handler, Jerome\nAU  - Tuite, Michael';
-  const url = illustration.slaveryImagesPage || `http://www.slaveryimages.org/s/slaveryimages/item/${illustration.objectId}`;
+  const url = getSlaveryImagesItemUrl(illustration);
 
   const ris = `TY  - ART
 TI  - ${sanitizeRisValue(illustration.title)}
@@ -83,7 +97,7 @@ export const exportCSLJSONFile = (illustration: SlaveTradeIllustration) => {
     issued: year ? { 'date-parts': [[year]] } : undefined,
     publisher: illustration.source,
     call_number: illustration.regId,
-    URL: illustration.slaveryImagesPage || `http://www.slaveryimages.org/s/slaveryimages/item/${illustration.objectId}`,
+    URL: getSlaveryImagesItemUrl(illustration),
     abstract: illustration.description
   }];
 
@@ -97,9 +111,7 @@ export const exportHistoricalMapPlateBibTeX = (plate: HistoricalMapPlate) => {
   const year = plate.year.replace(/[^0-9]/g, '').slice(0, 4) || 'n.d.';
   const author = plate.cartographer.trim() || 'Anonymous Cartographer';
   const cleanId = `map_${plate.id.replace(/[^a-zA-Z0-9]/g, '_')}_${year}`;
-  const url = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}#archival-cartography?plate=${plate.id}`
-    : `https://zeluis.github.io/Africa-Digital-Atlas/#archival-cartography?plate=${plate.id}`;
+  const url = getCanonicalHashUrl(`archival-cartography?plate=${plate.id}`);
 
   const toponyms = plate.toponymsToObserve && plate.toponymsToObserve.length > 0
     ? plate.toponymsToObserve.slice(0, 5).join(', ')
@@ -125,9 +137,7 @@ export const exportHistoricalMapPlateRIS = (plate: HistoricalMapPlate) => {
   const year = plate.year.replace(/[^0-9]/g, '').slice(0, 4) || '';
   const author = plate.cartographer.trim() || 'Anonymous Cartographer';
   const cleanId = `plate_${plate.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  const url = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}#archival-cartography?plate=${plate.id}`
-    : `https://zeluis.github.io/Africa-Digital-Atlas/#archival-cartography?plate=${plate.id}`;
+  const url = getCanonicalHashUrl(`archival-cartography?plate=${plate.id}`);
 
   const ris = `TY  - MAP
 TI  - ${sanitizeRisValue(plate.title)}
@@ -153,9 +163,7 @@ ER  - `;
 export const exportCountryDossierBibTeX = (country: { id: string; name: string; unRegion?: string; iso2?: string }) => {
   const currentYear = new Date().getFullYear();
   const cleanId = `afriata_dossier_${country.id.toLowerCase()}_${currentYear}`;
-  const url = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}#countries/${country.id}`
-    : `https://zeluis.github.io/Africa-Digital-Atlas/#countries/${country.id}`;
+  const url = getCanonicalHashUrl(`countries/${country.id}`);
 
   const bibtex = `@dataset{${cleanId},
   author = {{Afriata Sovereign Data Consortium}},
@@ -175,9 +183,7 @@ export const exportCountryDossierBibTeX = (country: { id: string; name: string; 
 export const exportCountryDossierRIS = (country: { id: string; name: string; unRegion?: string; iso2?: string }) => {
   const currentYear = new Date().getFullYear();
   const cleanId = `dossier_${country.id.toLowerCase()}`;
-  const url = typeof window !== 'undefined'
-    ? `${window.location.origin}${window.location.pathname}#countries/${country.id}`
-    : `https://zeluis.github.io/Africa-Digital-Atlas/#countries/${country.id}`;
+  const url = getCanonicalHashUrl(`countries/${country.id}`);
 
   const ris = `TY  - DATA
 TI  - ${sanitizeRisValue(country.name)} (${sanitizeRisValue(country.id)}): Sovereign Macroeconomic and Development Dossier

@@ -237,12 +237,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 font-mono">
                     {t('weather.live_title', 'Live Capital Weather')} ({climateData.capitalCity})
                   </span>
-                  <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-semibold border ${
+                  <span className={`text-[10px] font-mono font-semibold ${
                     weatherData?.isLive
-                      ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
-                      : 'bg-amber-50 border-amber-200 text-amber-800'
+                      ? 'text-emerald-700 dark:text-emerald-400'
+                      : 'text-amber-700 dark:text-amber-400'
                   }`}>
-                    {weatherData?.isLive
+                    · {weatherData?.isLive
                       ? t('weather.source_openmeteo', 'Open-Meteo Live')
                       : t('weather.source_cached', 'Cached Climatology')}
                   </span>
@@ -401,7 +401,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               </h3>
               <p className="text-xs text-zinc-600">1970–2024 Mean Temperature Evolution</p>
             </div>
-            <span className="text-xs px-2 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-800 font-mono font-semibold">
+            <span className="text-xs font-mono font-bold text-rose-700">
               +{climateData.warmingRatePerDecadeC}°C/dec
             </span>
           </div>

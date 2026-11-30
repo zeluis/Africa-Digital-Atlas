@@ -139,19 +139,28 @@ export function syncNativeTranslation(targetLang: SupportedLanguage): void {
     root.classList.remove('rtl-mode');
   }
 
-  // 2. Manage googtrans cookie
+  // 2. Manage googtrans cookie and restore native English cleanly
   if (targetCode === 'en') {
     if (document.cookie && document.cookie.includes('googtrans')) {
       deleteCookie('googtrans');
       deleteCookie('googtrans_en');
     }
+    if (document.body && document.body.style.top) {
+      document.body.style.top = '';
+    }
+    root.classList.remove('translated-ltr', 'translated-rtl');
   } else {
     const cookieValue = `/en/${targetCode}`;
     setCookie('googtrans', cookieValue);
   }
 
-  // 3. Trigger Google Translate combo box if present in DOM
+  // 3. Protect ISO codes / monospace telemetry and trigger Google Translate combo box if present
   try {
+    document.querySelectorAll<HTMLElement>('code, pre, [data-notranslate="true"]').forEach((el) => {
+      if (!el.classList.contains('notranslate')) el.classList.add('notranslate');
+      el.setAttribute('translate', 'no');
+    });
+
     const select = document.querySelector<HTMLSelectElement>('.goog-te-combo');
     if (select) {
       select.value = targetCode;

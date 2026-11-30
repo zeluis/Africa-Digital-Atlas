@@ -434,7 +434,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                               {item.key}
                             </td>
                             <td className="p-3">
-                              <span className="px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-[10px] uppercase font-bold text-zinc-600 dark:text-zinc-300">
+                              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-zinc-600 dark:text-zinc-400">
                                 {item.category}
                               </span>
                             </td>
@@ -653,7 +653,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                       Merged directly from the GitHub Open Data documentation catalog. Verified institutional endpoints:
                     </p>
                   </div>
-                  <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700 text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 shrink-0">
                     16 Connectors Active
                   </span>
                 </div>

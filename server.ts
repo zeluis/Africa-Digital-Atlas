@@ -1,5 +1,7 @@
 import express from "express";
 import crypto from "crypto";
+import dns from "node:dns/promises";
+import net from "node:net";
 import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
@@ -52,45 +54,127 @@ if (process.env.TRUST_PROXY !== "false") {
   app.set("trust proxy", 1);
 }
 
+function extractInlineScriptHashesFromHtml(html: string): string[] {
+  const hashes: string[] = [];
+  const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+  let match: RegExpExecArray | null;
+  while ((match = scriptRegex.exec(html)) !== null) {
+    const body = match[1];
+    if (body && body.trim().length > 0) {
+      const digest = crypto.createHash("sha256").update(body, "utf8").digest("base64");
+      hashes.push(`'sha256-${digest}'`);
+    }
+  }
+  return hashes;
+}
+
 function computeSpaInlineScriptHashes(distDir: string): string[] {
   const indexHtmlPath = path.join(distDir, "index.html");
   if (!fs.existsSync(indexHtmlPath)) return [];
   try {
     const html = fs.readFileSync(indexHtmlPath, "utf8");
-    const hashes: string[] = [];
-    const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-    let match: RegExpExecArray | null;
-    while ((match = scriptRegex.exec(html)) !== null) {
-      const body = match[1];
-      if (body && body.trim().length > 0) {
-        const digest = crypto.createHash("sha256").update(body, "utf8").digest("base64");
-        hashes.push(`'sha256-${digest}'`);
-      }
-    }
-    return hashes;
+    return Array.from(new Set(extractInlineScriptHashesFromHtml(html)));
   } catch {
     return [];
   }
 }
 
+function computeDocsInlineScriptHashes(docsDir: string): string[] {
+  if (!fs.existsSync(docsDir)) return [];
+  const hashSet = new Set<string>();
+  const stack = [docsDir];
+  try {
+    while (stack.length > 0) {
+      const current = stack.pop()!;
+      for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+        const full = path.join(current, entry.name);
+        if (entry.isDirectory()) {
+          stack.push(full);
+        } else if (entry.isFile() && entry.name.endsWith(".html")) {
+          const html = fs.readFileSync(full, "utf8");
+          for (const h of extractInlineScriptHashesFromHtml(html)) {
+            hashSet.add(h);
+          }
+        }
+      }
+    }
+  } catch {
+    return [];
+  }
+  return Array.from(hashSet);
+}
+
+const CONNECT_SRC_ALLOWLIST = [
+  "'self'",
+  "https://api.crossref.org",
+  "https://api.open-meteo.com",
+  "https://*.wikipedia.org",
+  "https://upload.wikimedia.org",
+  "https://thumb.wikimedia.org",
+  "https://commons.wikimedia.org",
+  "https://api.slavevoyages.org",
+  "https://api.worldbank.org",
+  "https://data.worldbank.org",
+  "https://climateknowledgeportal.worldbank.org",
+  "https://pip.worldbank.org",
+  "https://scorecard.worldbank.org",
+  "https://api.uis.unesco.org",
+  "https://whc.unesco.org",
+  "https://uis.unesco.org",
+  "https://www.wikidata.org",
+  "https://dataservices.imf.org",
+  "https://www.imf.org",
+  "https://au.int",
+  "https://data.un.org",
+  "https://comtradeapi.un.org",
+  "https://comtradeplus.un.org",
+  "https://ghoapi.azureedge.net",
+  "https://www.who.int",
+  "https://africa-knowledge-platform.ec.europa.eu",
+  "https://dataportal.opendataforafrica.org",
+  "https://freedomhouse.org",
+  "https://integrity.globalintegrity.org",
+  "https://www.globalintegrity.org",
+  "https://mo.ibrahim.foundation",
+  "https://www.economicsandpeace.org",
+  "https://flagcdn.com",
+  "https://si.regeneratedidentities.org",
+  "https://images.unsplash.com",
+  "https://translate.google.com",
+  "https://translate.googleapis.com",
+  "https://translate-pa.googleapis.com",
+  "https://www.gstatic.com",
+  "https://doi.org",
+];
+
 const mountPrefixForCsp = resolveMountPrefix();
 const docsPathPrefix = `${mountPrefixForCsp}/docs`;
 let cachedSpaScriptHashes: string[] | null = null;
+let cachedDocsScriptHashes: string[] | null = null;
 
 app.use((req, res, next) => {
   const isProdEnv = process.env.NODE_ENV === "production";
   const reqPath = req.path || "/";
   const isDocsRoute = reqPath === docsPathPrefix || reqPath.startsWith(`${docsPathPrefix}/`);
 
-  if (isProdEnv && cachedSpaScriptHashes === null) {
-    cachedSpaScriptHashes = computeSpaInlineScriptHashes(resolveDistDir());
+  if (isProdEnv) {
+    const distDir = resolveDistDir();
+    if (cachedSpaScriptHashes === null) {
+      cachedSpaScriptHashes = computeSpaInlineScriptHashes(distDir);
+    }
+    if (isDocsRoute && cachedDocsScriptHashes === null) {
+      cachedDocsScriptHashes = computeDocsInlineScriptHashes(path.join(distDir, "docs"));
+    }
   }
+
+  const routeHashes = isDocsRoute ? cachedDocsScriptHashes : cachedSpaScriptHashes;
+  const prodScriptPolicy = isProdEnv
+    ? (routeHashes && routeHashes.length > 0 ? routeHashes : (isDocsRoute ? ["'unsafe-inline'"] : []))
+    : ["'unsafe-inline'"];
 
   const scriptSrcTokens = [
     "'self'",
-    ...(isProdEnv && !isDocsRoute
-      ? (cachedSpaScriptHashes && cachedSpaScriptHashes.length > 0 ? cachedSpaScriptHashes : [])
-      : ["'unsafe-inline'"]),
+    ...prodScriptPolicy,
     "https://translate.google.com",
     "https://translate.googleapis.com",
     "https://translate-pa.googleapis.com",
@@ -114,7 +198,7 @@ app.use((req, res, next) => {
       "style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://www.gstatic.com",
       "worker-src 'self' blob:",
       `script-src ${scriptSrcTokens.join(" ")}`,
-      `connect-src 'self' https:${isProdEnv ? "" : " ws: wss:"}`,
+      `connect-src ${CONNECT_SRC_ALLOWLIST.join(" ")}${isProdEnv ? "" : " ws: wss:"}`,
     ].join("; ")
   );
   next();
@@ -377,11 +461,54 @@ apiRouter.get("/research/dataset-raw", async (req, res) => {
   }
 });
 
+function isPrivateOrReservedIp(rawIp: string): boolean {
+  let ip = rawIp.trim().toLowerCase().replace(/^\[|\]$/g, "");
+  const zoneIdx = ip.indexOf("%");
+  if (zoneIdx !== -1) ip = ip.slice(0, zoneIdx);
+
+  if (ip.startsWith("::ffff:")) {
+    const mapped = ip.slice("::ffff:".length);
+    if (net.isIPv4(mapped)) {
+      ip = mapped;
+    } else if (/^[0-9a-f]{1,4}:[0-9a-f]{1,4}$/.test(mapped)) {
+      const [hi, lo] = mapped.split(":").map((h) => parseInt(h, 16));
+      ip = `${(hi >> 8) & 0xff}.${hi & 0xff}.${(lo >> 8) & 0xff}.${lo & 0xff}`;
+    }
+  }
+
+  if (net.isIPv4(ip)) {
+    const parts = ip.split(".").map(Number);
+    if (parts.length !== 4 || parts.some((n) => Number.isNaN(n) || n < 0 || n > 255)) return true;
+    const [a, b] = parts;
+    if (a === 0 || a === 10 || a === 127) return true; // 0.0.0.0/8, 10.0.0.0/8, 127.0.0.0/8
+    if (a === 100 && b >= 64 && b <= 127) return true; // CGNAT 100.64.0.0/10
+    if (a === 169 && b === 254) return true; // Link-local 169.254.0.0/16
+    if (a === 172 && b >= 16 && b <= 31) return true; // RFC1918 172.16.0.0/12
+    if (a === 192 && b === 0) return true; // IETF / TEST-NET-1
+    if (a === 192 && b === 168) return true; // RFC1918 192.168.0.0/16
+    if (a === 198 && (b === 18 || b === 19)) return true; // Benchmarking 198.18.0.0/15
+    if (a >= 224) return true; // Multicast & reserved
+    return false;
+  }
+
+  if (net.isIPv6(ip)) {
+    if (ip === "::" || ip === "::1") return true;
+    if (/^(fc|fd)[0-9a-f]{2}:/.test(ip) || /^(fc|fd)[0-9a-f]{0,2}$/.test(ip.split(":")[0] || "")) return true; // ULA fc00::/7
+    if (/^fe[89ab][0-9a-f]:/.test(ip)) return true; // Link-local fe80::/10
+    if (ip.startsWith("ff")) return true; // Multicast ff00::/8
+    if (ip.startsWith("2001:db8:")) return true; // Documentation
+    return false;
+  }
+
+  return true;
+}
+
 /**
  * Server-Side Connector Handshake & Live Probe
  * Bypasses client-side browser CORS restrictions for multilateral data feeds
  */
 apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   const { connectorId, countryIso3 = "GHA" } = req.body || {};
   const safeIso3 = String(countryIso3 || "GHA").replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 3) || "GHA";
   const connector = EXTERNAL_API_CONNECTORS.find(c => c.id === connectorId);
@@ -405,35 +532,69 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
 
   try {
     const parsedUrl = new URL(targetUrl);
-    const host = parsedUrl.hostname.toLowerCase();
-    const isBlockedHost =
+    const host = parsedUrl.hostname.toLowerCase().replace(/^\[|\]$/g, "");
+    const hasBlockedHostname =
       parsedUrl.protocol !== "https:" ||
+      Boolean(parsedUrl.username) ||
+      Boolean(parsedUrl.password) ||
+      !host ||
       host === "localhost" ||
-      host === "127.0.0.1" ||
-      host === "::1" ||
-      host.startsWith("169.254.") ||
-      host.startsWith("10.") ||
-      host.startsWith("192.168.") ||
-      /^172\.(1[6-9]|2\d|3[0-1])\./.test(host) ||
-      host.endsWith(".local");
-    if (isBlockedHost) {
+      host.endsWith(".local") ||
+      host.endsWith(".internal") ||
+      host.endsWith(".localhost") ||
+      (net.isIP(host) !== 0 && isPrivateOrReservedIp(host));
+    if (hasBlockedHostname) {
       return res.status(400).json({ error: "Connector target URL is not permitted" });
+    }
+
+    if (net.isIP(host) === 0) {
+      const resolved = await dns.lookup(host, { all: true });
+      if (!resolved.length || resolved.some((entry) => isPrivateOrReservedIp(entry.address))) {
+        return res.status(400).json({ error: "Connector target resolved to a non-public address" });
+      }
     }
 
     const upstreamRes = await fetch(parsedUrl.toString(), {
       signal: AbortSignal.timeout(5000),
       redirect: "error",
-      headers: { "User-Agent": "Afriata-Data-Atlas/2.4 (Open Knowledge Research)" }
+      headers: {
+        "Accept": "application/json, application/geo+json, text/plain;q=0.5",
+        "User-Agent": "Afriata-Data-Atlas/2.4 (Open Knowledge Research)"
+      }
     });
     const latency = Math.round(performance.now() - startTime);
 
     if (upstreamRes.ok) {
+      const contentType = (upstreamRes.headers.get("content-type") || "").toLowerCase();
+      const isPermittedContentType =
+        contentType.includes("application/json") ||
+        contentType.includes("+json") ||
+        contentType.includes("text/plain");
+      if (!isPermittedContentType) {
+        await upstreamRes.body?.cancel().catch(() => {});
+        return res.json({
+          connectorId,
+          url: targetUrl,
+          status: "UPSTREAM_ERROR",
+          latencyMs: latency,
+          statusCode: upstreamRes.status,
+          payloadSize: 0,
+          errorMessage: `Unexpected upstream Content-Type: ${contentType || "unknown"}`,
+          sampleRecord: {
+            error: `Upstream returned unsupported Content-Type (${contentType || "unknown"})`,
+            source: connector.name,
+            country: safeIso3
+          },
+          retrievedAt: new Date().toISOString()
+        });
+      }
+
       const { text: rawText, byteLength } = await readUpstreamTextCapped(upstreamRes, MAX_CONNECTOR_PROBE_BYTES);
       let data: any = rawText;
       try {
         data = JSON.parse(rawText);
       } catch {
-        // Non-JSON upstream response (e.g. HTML portal page)
+        // Plain-text upstream response
       }
       return res.json({
         connectorId,
@@ -491,7 +652,7 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
  */
 apiRouter.post("/tts", ttsLimiter, async (req, res) => {
   try {
-    const { text, langTag = "en-NG", languageName = "African English", voiceGender = "female" } = req.body;
+    const { text, langTag = "en-NG", languageName = "African English", voiceGender = "female" } = req.body || {};
 
     if (!text || typeof text !== "string" || !text.trim()) {
       return res.status(400).json({ error: "Text parameter is required" });
@@ -502,7 +663,17 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
       return res.status(400).json({ error: `Text exceeds maximum allowed length of ${TTS_MAX_CHARS} characters` });
     }
 
-    const cacheKey = `${langTag}:${normalizedText}`;
+    const rawLangTag = typeof langTag === "string" ? langTag.trim() : "en-NG";
+    const safeLangTag = /^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(rawLangTag) ? rawLangTag : "en-NG";
+    const safeLanguageName =
+      typeof languageName === "string"
+        ? languageName.replace(/[\r\n<>`]/g, " ").trim().slice(0, 60) || "African English"
+        : "African English";
+    const normalizedGender =
+      typeof voiceGender === "string" && voiceGender.trim().toLowerCase() === "male" ? "male" : "female";
+    const voiceName = normalizedGender === "male" ? "Charon" : "Kore";
+
+    const cacheKey = `${safeLangTag}:${normalizedGender}:${normalizedText}`;
     const cached = getCachedAudio(cacheKey);
     if (cached) {
       return res.json({
@@ -520,7 +691,7 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
 
     if (ai) {
       try {
-        const speechPrompt = `Speak in a warm, welcoming, natural African female voice (mid 30's, friendly, smooth conversational cadence, with a gentle smile and inviting tone): ${normalizedText}`;
+        const speechPrompt = `Speak in ${safeLanguageName} (${safeLangTag}) using a warm, welcoming, natural ${normalizedGender} voice (friendly, articulate, smooth conversational cadence): ${normalizedText}`;
 
         let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
         const response = await Promise.race([
@@ -531,8 +702,7 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
               responseModalities: [Modality.AUDIO],
               speechConfig: {
                 voiceConfig: {
-                  // Kore is a warm, articulate, natural voice with great emotional depth
-                  prebuiltVoiceConfig: { voiceName: "Kore" },
+                  prebuiltVoiceConfig: { voiceName },
                 },
               },
             },
@@ -675,9 +845,24 @@ async function startServer() {
     });
   }
 
-  app.listen(PORT, "0.0.0.0", () => {
+  const httpServer = app.listen(PORT, "0.0.0.0", () => {
     console.log(`Afriata server running on http://0.0.0.0:${PORT}${mountPrefix || "/"}`);
   });
+
+  const gracefulShutdown = (signal: string) => {
+    console.log(`Received ${signal}; closing Afriata HTTP server...`);
+    const forceTimer = setTimeout(() => {
+      process.exit(0);
+    }, 5000);
+    forceTimer.unref();
+    httpServer.close(() => {
+      clearTimeout(forceTimer);
+      process.exit(0);
+    });
+  };
+
+  process.once("SIGTERM", () => gracefulShutdown("SIGTERM"));
+  process.once("SIGINT", () => gracefulShutdown("SIGINT"));
 }
 
 startServer();

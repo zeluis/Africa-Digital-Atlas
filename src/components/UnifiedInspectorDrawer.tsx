@@ -68,11 +68,16 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   if (!isOpen || !entity) return null;
 
   // Quantitative Statistics
-  const population = atlas.getIndicatorValue(entityId, 'SP.POP.TOTL') || 0;
-  const gdp = atlas.getIndicatorValue(entityId, 'NY.GDP.MKTP.CD') || 0;
-  const gdpPerCapita = atlas.getIndicatorValue(entityId, 'NY.GDP.PCAP.CD') || (population > 0 && gdp > 0 ? Math.round(gdp / population) : 0);
+  const population = atlas.getIndicatorValue(entityId, 'SP.POP.TOTL');
+  const gdp = atlas.getIndicatorValue(entityId, 'NY.GDP.MKTP.CD');
+  const rawGdpPerCapita = atlas.getIndicatorValue(entityId, 'NY.GDP.PCAP.CD');
+  const gdpPerCapita = rawGdpPerCapita ?? (
+    population !== null && population > 0 && gdp !== null && gdp > 0
+      ? Math.round((gdp * 1e9) / (population * 1e6))
+      : null
+  );
   const lifeExp = atlas.getIndicatorValue(entityId, 'SP.DYN.LE00.IN');
-  const hdi = atlas.getIndicatorValue(entityId, 'UNDP.HDI.INDEX') || 0.54;
+  const hdi = atlas.getIndicatorValue(entityId, 'UNDP.HDI.INDEX');
   const heritageSites = atlas.getHeritageSites(entityId).length;
 
   const currentAdmin1 = hoveredAdmin1 || (selectedAdmin1 && selectedAdmin1.countryId === entityId ? selectedAdmin1 : null);
@@ -178,7 +183,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
                 <ShieldCheck className="w-3 h-3 text-stone-400" /> Income Level
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
-                {entity.incomeLevel || 'Lower middle income'}
+                {entity.incomeLevel || 'Undocumented'}
               </span>
             </div>
           </div>
@@ -222,14 +227,14 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               <div>
                 <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">GDP Per Capita</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {gdpPerCapita > 0 ? `$${gdpPerCapita.toLocaleString()}` : 'N/A'}
+                  {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${gdpPerCapita.toLocaleString()}` : 'N/A'}
                 </span>
               </div>
 
               <div>
                 <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">Life Expectancy</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {lifeExp ? `${lifeExp} yrs` : '64.2 yrs'}
+                  {lifeExp !== null ? `${lifeExp} yrs` : 'N/A'}
                 </span>
               </div>
 

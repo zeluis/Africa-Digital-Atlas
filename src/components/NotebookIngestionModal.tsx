@@ -3,6 +3,7 @@ import { ingestNotebookMarkdown, IngestionResult } from '../data/notebookIngesti
 import { ResearchReport } from '../data/reportsData';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { readUploadedTextFile } from '../utils/fileUpload';
 import { readStorageJson, writeStorageJson } from '../utils/storageCache';
@@ -370,74 +371,40 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
 
         {/* Navigation Tabs */}
         <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-zinc-100/70 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-xs font-mono shrink-0">
-          <div
-            role="tablist"
-            aria-label="Ingestion Pipeline Views"
+          <AtlasTabList
+            ariaLabel="Ingestion Pipeline Views"
+            value={activeTab}
+            onChange={(nextTab) => {
+              if ((nextTab === 'preview' || nextTab === 'json') && !ingestionResult) {
+                handleParse();
+                if (nextTab === 'json') setActiveTab('json');
+              } else {
+                setActiveTab(nextTab);
+              }
+            }}
             className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar scroll-shadow-x min-w-0 flex-1"
-          >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'editor'}
-              onClick={() => setActiveTab('editor')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                activeTab === 'editor'
-                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white font-bold shadow-2xs'
+            items={[
+              { id: 'editor' as const, icon: <FileText className="w-3.5 h-3.5" />, label: '1. Markdown (.md)' },
+              { id: 'preview' as const, icon: <BookOpen className="w-3.5 h-3.5" />, label: '2. Semantic Preview' },
+              { id: 'json' as const, icon: <Code className="w-3.5 h-3.5" />, label: '3. Canonical JSON' },
+              { id: 'schema' as const, icon: <Layers className="w-3.5 h-3.5" />, label: 'Frontmatter Spec' },
+            ]}
+            getTabClassName={(item, isSelected) => {
+              const activeText =
+                item.id === 'preview'
+                  ? 'text-amber-600 dark:text-amber-400'
+                  : item.id === 'json'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : item.id === 'schema'
+                      ? 'text-indigo-600 dark:text-indigo-400'
+                      : 'text-zinc-900 dark:text-white';
+              return `px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                isSelected
+                  ? `bg-white dark:bg-zinc-800 ${activeText} font-bold shadow-2xs`
                   : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-              }`}
-            >
-              <FileText className="w-3.5 h-3.5" />
-              <span>1. Markdown (.md)</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'preview'}
-              onClick={() => {
-                if (!ingestionResult) handleParse();
-                else setActiveTab('preview');
-              }}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                activeTab === 'preview'
-                  ? 'bg-white dark:bg-zinc-800 text-amber-600 dark:text-amber-400 font-bold shadow-2xs'
-                  : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-              }`}
-            >
-              <BookOpen className="w-3.5 h-3.5" />
-              <span>2. Semantic Preview</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'json'}
-              onClick={() => {
-                if (!ingestionResult) handleParse();
-                setActiveTab('json');
-              }}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                activeTab === 'json'
-                  ? 'bg-white dark:bg-zinc-800 text-emerald-600 dark:text-emerald-400 font-bold shadow-2xs'
-                  : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-              }`}
-            >
-              <Code className="w-3.5 h-3.5" />
-              <span>3. Canonical JSON</span>
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'schema'}
-              onClick={() => setActiveTab('schema')}
-              className={`px-3 py-1.5 rounded-lg transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
-                activeTab === 'schema'
-                  ? 'bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 font-bold shadow-2xs'
-                  : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300'
-              }`}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Frontmatter Spec</span>
-            </button>
-          </div>
+              }`;
+            }}
+          />
 
           <div className="shrink-0">
             <input

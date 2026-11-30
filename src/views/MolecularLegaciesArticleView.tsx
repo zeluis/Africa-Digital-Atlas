@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Dna, 
   Skull, 
@@ -153,6 +153,24 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
   const [citationFilter, setCitationFilter] = useState<string>('all');
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
   const [fontSizeClass, setFontSizeClass] = useState<'normal' | 'large'>('normal');
+  const [readingProgress, setReadingProgress] = useState<number>(0);
+
+  useEffect(() => {
+    const supportsScrollTimeline = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
+    if (supportsScrollTimeline) return;
+
+    const handleScroll = () => {
+      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (totalHeight > 0) {
+        const progress = Math.min(Math.max((window.scrollY / totalHeight) * 100, 0), 100);
+        setReadingProgress(progress);
+      }
+    };
+
+    handleScroll();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, []);
 
   const sectionIds = useMemo(() => ARTICLE_SECTIONS.map(s => s.id), []);
   useSectionSpy(sectionIds, (id) => {
@@ -182,7 +200,10 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
     <article aria-label="Molecular Legacies and Genomic Archaeology of the Middle Passage Monograph" className={`report-frame max-w-[1440px] mx-auto border-x border-[#D7D6CD] dark:border-[#2D2E2A] px-4 sm:px-6 lg:px-10 py-8 transition-colors duration-300 relative ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="molecular-legacies-article-view">
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       {/* Top Reading Progress Bar */}
-      <div className="fixed top-0 left-0 right-0 w-0 h-1 bg-emerald-600 dark:bg-emerald-400 z-50 transition-all duration-150 no-print scroll-reading-progress" />
+      <div
+        className="fixed top-0 left-0 right-0 h-1 bg-emerald-600 dark:bg-emerald-400 z-50 transition-all duration-150 no-print scroll-reading-progress"
+        style={{ width: `${readingProgress}%` }}
+      />
       
       {/* 1. ASYMMETRIC EDITORIAL HEADER BLOCK */}
       <header className="border-b border-[#DCD9CE] dark:border-[#2C2E2A] pb-10 mb-12 relative">

@@ -15,6 +15,7 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasSelect } from '../common/AtlasSelect';
+import { AtlasTabList } from '../common/AtlasTabList';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import { dispatchViewportKeyboardShortcut } from '../../hooks/useCanvasViewport';
@@ -1767,10 +1768,20 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                     <g
                       key={port.id}
                       transform={`translate(${x}, ${y})`}
-                      className="cursor-pointer group pointer-events-auto"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`${port.name}, ${port.region}`}
+                      className="cursor-pointer group pointer-events-auto focus:outline-none"
                       onClick={(e) => {
                         e.stopPropagation();
                         handlePortClick(port);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          handlePortClick(port);
+                        }
                       }}
                       onMouseEnter={() => {
                         setHoveredPortId(port.id);
@@ -1878,10 +1889,20 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       {shouldShowLabel && (
                         <g
                           transform={`translate(${labelConfig.offsetX}, ${labelConfig.offsetY})`}
-                          className="cursor-pointer pointer-events-auto transition-transform"
+                          tabIndex={0}
+                          role="button"
+                          aria-label={`${port.name} (${volumeText})`}
+                          className="cursor-pointer pointer-events-auto transition-transform focus:outline-none"
                           onClick={(e) => {
                             e.stopPropagation();
                             handlePortClick(port);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              handlePortClick(port);
+                            }
                           }}
                           onMouseEnter={() => {
                             setHoveredPortId(port.id);
@@ -1962,61 +1983,33 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
             className="w-full lg:w-5/12 xl:w-1/3 bg-[#FAF8F5] dark:bg-[#161413] flex flex-col justify-between shrink-0 h-full min-h-0 max-h-full border-t lg:border-t-0 border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 overflow-hidden relative"
           >
             {/* Drawer Tab Headers with Dedicated Collapse Toggle */}
-            <div 
-              role="tablist" 
-              aria-label="Port dossier sections"
+            <div
               className="flex items-center justify-between border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/90 dark:bg-stone-950/80 px-3 pt-2 gap-1 shrink-0"
             >
-                <div className="flex items-center gap-1 flex-1">
-                  <button
-                    role="tab"
-                    id="tab-port-dossier"
-                    aria-selected={activeTab === 'dossier'}
-                    aria-controls="panel-port-dossier"
-                    tabIndex={activeTab === 'dossier' ? 0 : -1}
-                    onClick={() => setActiveTab('dossier')}
-                    className={`flex-1 py-2 text-xs font-mono font-bold border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      activeTab === 'dossier'
+                <AtlasTabList<TabType>
+                  ariaLabel="Port dossier sections"
+                  className="flex items-center gap-1 flex-1"
+                  value={activeTab}
+                  onChange={setActiveTab}
+                  items={[
+                    { id: 'dossier', label: 'Dossier', tabId: 'tab-port-dossier', controlsId: 'panel-port-dossier', icon: <Castle className="w-3.5 h-3.5" /> },
+                    { id: 'citation', label: 'Cite', tabId: 'tab-port-citation', controlsId: 'panel-port-citation', icon: <BookOpen className="w-3.5 h-3.5" /> },
+                    { id: 'network', label: 'Nearby', tabId: 'tab-port-network', controlsId: 'panel-port-network', icon: <Compass className="w-3.5 h-3.5" /> },
+                  ]}
+                  getTabClassName={(_item, isSelected) =>
+                    `flex-1 py-2 text-xs font-mono font-bold border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                      isSelected
                         ? 'border-amber-700 text-amber-900 dark:text-amber-300 dark:border-amber-400 bg-white dark:bg-stone-900 rounded-t-xl'
                         : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-                    }`}
-                  >
-                    <Castle className="w-3.5 h-3.5" />
-                    <span>Dossier</span>
-                  </button>
-                  <button
-                    role="tab"
-                    id="tab-port-citation"
-                    aria-selected={activeTab === 'citation'}
-                    aria-controls="panel-port-citation"
-                    tabIndex={activeTab === 'citation' ? 0 : -1}
-                    onClick={() => setActiveTab('citation')}
-                    className={`flex-1 py-2 text-xs font-mono font-bold border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      activeTab === 'citation'
-                        ? 'border-amber-700 text-amber-900 dark:text-amber-300 dark:border-amber-400 bg-white dark:bg-stone-900 rounded-t-xl'
-                        : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-                    }`}
-                  >
-                    <BookOpen className="w-3.5 h-3.5" />
-                    <span>Cite</span>
-                  </button>
-                  <button
-                    role="tab"
-                    id="tab-port-network"
-                    aria-selected={activeTab === 'network'}
-                    aria-controls="panel-port-network"
-                    tabIndex={activeTab === 'network' ? 0 : -1}
-                    onClick={() => setActiveTab('network')}
-                    className={`flex-1 py-2 text-xs font-mono font-bold border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      activeTab === 'network'
-                        ? 'border-amber-700 text-amber-900 dark:text-amber-300 dark:border-amber-400 bg-white dark:bg-stone-900 rounded-t-xl'
-                        : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-                    }`}
-                  >
-                    <Compass className="w-3.5 h-3.5" />
-                    <span>Nearby</span>
-                  </button>
-                </div>
+                    }`
+                  }
+                  renderItem={({ item }) => (
+                    <>
+                      {item.icon}
+                      <span>{item.label}</span>
+                    </>
+                  )}
+                />
 
                 {/* Dedicated Close/Collapse Toggle on Dossier Drawer */}
                 <button

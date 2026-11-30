@@ -10,6 +10,7 @@ import { AfricaVectorMap } from '../components/AfricaVectorMap';
 import { RegionalSilhouette } from '../components/RegionalSilhouette';
 import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
 import { OrganizationLogo } from '../components/OrganizationLogo';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
@@ -204,9 +205,9 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
   // Member nations sorted by GDP for regional charts
   const sortedMemberCountries = [...currentRegionSummary.countries].map(c => {
-    const gdp = atlas.getIndicatorValue(c.id, 'NY.GDP.MKTP.CD') || 0;
-    const pop = atlas.getIndicatorValue(c.id, 'SP.POP.TOTL') || 0;
-    const hdi = atlas.getIndicatorValue(c.id, 'UNDP.HDI') || 0;
+    const gdp = atlas.getIndicatorValue(c.id, 'NY.GDP.MKTP.CD');
+    const pop = atlas.getIndicatorValue(c.id, 'SP.POP.TOTL');
+    const hdi = atlas.getIndicatorValue(c.id, 'UNDP.HDI.INDEX');
     return {
       id: c.id,
       name: c.name,
@@ -214,17 +215,20 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       gdp,
       pop,
       hdi,
-      gdpPerCapita: pop > 0 ? (gdp * 1000) / pop : 0
+      gdpPerCapita: pop !== null && pop > 0 && gdp !== null ? (gdp * 1000) / pop : null
     };
-  }).sort((a, b) => b.gdp - a.gdp);
+  }).sort((a, b) => (b.gdp ?? -1) - (a.gdp ?? -1));
 
-  const topEconomiesChartData = sortedMemberCountries.slice(0, 8).map(c => ({
-    name: c.name.length > 12 ? `${c.name.slice(0, 10)}...` : c.name,
-    fullName: c.name,
-    gdp: Number(c.gdp.toFixed(1)),
-    pop: Number(c.pop.toFixed(1)),
-    gdpPerCapita: Math.round(c.gdpPerCapita)
-  }));
+  const topEconomiesChartData = sortedMemberCountries
+    .filter(c => c.gdp !== null && c.pop !== null)
+    .slice(0, 8)
+    .map(c => ({
+      name: c.name.length > 12 ? `${c.name.slice(0, 10)}...` : c.name,
+      fullName: c.name,
+      gdp: Number((c.gdp as number).toFixed(1)),
+      pop: Number((c.pop as number).toFixed(1)),
+      gdpPerCapita: Math.round(c.gdpPerCapita ?? 0)
+    }));
 
   const allFiveRegions: AfricanRegion[] = [
     'Northern Africa',
@@ -253,59 +257,6 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       { id: 'historic-routes', label: 'Historic Trade Corridors', icon: Compass },
       { id: 'tast', label: 'TAST & History', icon: Anchor }
     ]
-  };
-
-  const masterSelectorItems: Array<{ id: string; label: string; region?: AfricanRegion }> = [
-    ...allFiveRegions.map(reg => ({
-      id: `btn-region-${reg.toLowerCase().replace(/\s+/g, '-')}`,
-      label: reg,
-      region: reg
-    })),
-    { id: 'btn-regional-matrix-all', label: 'Comparative Matrix' }
-  ];
-
-  const handleMasterTabKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let nextIdx = idx;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % masterSelectorItems.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + masterSelectorItems.length) % masterSelectorItems.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = masterSelectorItems.length - 1;
-    else return;
-    e.preventDefault();
-    const target = masterSelectorItems[nextIdx];
-    if (target.region) handleRegionChange(target.region);
-    else setViewMode('matrix');
-    document.getElementById(target.id)?.focus();
-  };
-
-  const handlePrimaryGroupKeyDown = (e: React.KeyboardEvent, idx: number) => {
-    let nextIdx = idx;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % PRIMARY_REGION_GROUPS.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + PRIMARY_REGION_GROUPS.length) % PRIMARY_REGION_GROUPS.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = PRIMARY_REGION_GROUPS.length - 1;
-    else return;
-    e.preventDefault();
-    const target = PRIMARY_REGION_GROUPS[nextIdx];
-    selectPrimaryGroup(target.id);
-    document.getElementById(`region-group-tab-${target.id}`)?.focus();
-  };
-
-  const handleSubGroupKeyDown = (
-    e: React.KeyboardEvent,
-    items: Array<{ id: RegionSectionId }>,
-    idx: number
-  ) => {
-    let nextIdx = idx;
-    if (e.key === 'ArrowRight') nextIdx = (idx + 1) % items.length;
-    else if (e.key === 'ArrowLeft') nextIdx = (idx - 1 + items.length) % items.length;
-    else if (e.key === 'Home') nextIdx = 0;
-    else if (e.key === 'End') nextIdx = items.length - 1;
-    else return;
-    e.preventDefault();
-    const target = items[nextIdx];
-    selectSubSection(target.id);
-    document.getElementById(`subtab-${target.id}`)?.focus();
   };
 
   if (!wikiAtlasLoaded || !wikiDossier) {
@@ -394,72 +345,69 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 w-full lg:w-auto" role="tablist" aria-label="Select regional dossier">
-            {allFiveRegions.map((reg, idx) => {
-              const isSelected = viewMode === 'region-dossier' && selectedRegion === reg;
-              const tonal = getRegionTonalPalette(reg);
-              const summary = regionalSummaries.find(r => r.region === reg);
-              return (
-                <button
-                  key={reg}
-                  id={`btn-region-${reg.toLowerCase().replace(/\s+/g, '-')}`}
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  aria-controls="regional-main-tabpanel"
-                  tabIndex={isSelected ? 0 : -1}
-                  onClick={() => handleRegionChange(reg)}
-                  onKeyDown={(e) => handleMasterTabKeyDown(e, idx)}
-                  className={`relative inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer select-none transition-colors duration-150 border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                    isSelected
-                      ? `${tonal.badge.text} font-bold shadow-xs`
-                      : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  {isSelected && (
-                    prefersReducedMotion ? (
-                      <span className={`absolute inset-0 rounded-2xl ${tonal.badge.bg} ${tonal.badge.border} border shadow-xs`} aria-hidden="true" />
-                    ) : (
-                      <m.div
-                        layoutId="regionalActiveSelector"
-                        className={`absolute inset-0 rounded-2xl ${tonal.badge.bg} ${tonal.badge.border} border shadow-xs`}
-                        transition={SPRING_TACTILE}
+          <AtlasTabList
+            ariaLabel="Select regional dossier"
+            value={viewMode === 'matrix' ? '__matrix__' : selectedRegion}
+            onChange={(val) => {
+              if (val === '__matrix__') setViewMode('matrix');
+              else handleRegionChange(val as AfricanRegion);
+            }}
+            className="flex flex-wrap items-center gap-2 w-full lg:w-auto"
+            items={[
+              ...allFiveRegions.map(reg => {
+                const tonal = getRegionTonalPalette(reg);
+                const summary = regionalSummaries.find(r => r.region === reg);
+                return {
+                  id: reg,
+                  tabId: `btn-region-${reg.toLowerCase().replace(/\s+/g, '-')}`,
+                  controlsId: 'regional-main-tabpanel',
+                  label: (
+                    <>
+                      <span
+                        className="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
+                        style={{
+                          backgroundColor: tonal.warmAccent,
+                          boxShadow: `0 0 6px ${tonal.glowRgba}`
+                        }}
                       />
-                    )
-                  )}
-                  <span
-                    className="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
-                    style={{
-                      backgroundColor: tonal.warmAccent,
-                      boxShadow: `0 0 6px ${tonal.glowRgba}`
-                    }}
-                  />
-                  <span className="relative z-10">{reg}</span>
-                  <span className="relative z-10 text-[10px] font-mono tabular-nums opacity-70 font-normal">
-                    ({summary?.countryCount || 0})
-                  </span>
-                </button>
-              );
-            })}
-
-            {/* Matrix Button */}
-            <button
-              id="btn-regional-matrix-all"
-              type="button"
-              role="tab"
-              aria-selected={viewMode === 'matrix'}
-              aria-controls="regional-main-tabpanel"
-              tabIndex={viewMode === 'matrix' ? 0 : -1}
-              onClick={() => setViewMode('matrix')}
-              onKeyDown={(e) => handleMasterTabKeyDown(e, allFiveRegions.length)}
-              className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer select-none transition-colors duration-150 border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                viewMode === 'matrix'
-                  ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                  : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800'
-              }`}
-            >
-              {viewMode === 'matrix' && (
-                prefersReducedMotion ? (
+                      <span className="relative z-10">{reg}</span>
+                      <span className="relative z-10 text-[10px] font-mono tabular-nums opacity-70 font-normal">
+                        ({summary?.countryCount || 0})
+                      </span>
+                    </>
+                  ),
+                };
+              }),
+              {
+                id: '__matrix__',
+                tabId: 'btn-regional-matrix-all',
+                controlsId: 'regional-main-tabpanel',
+                label: (
+                  <>
+                    <TableProperties className="relative z-10 w-3.5 h-3.5 text-emerald-500" />
+                    <span className="relative z-10">Comparative Matrix (All Regions &amp; Blocs)</span>
+                  </>
+                ),
+              },
+            ]}
+            getTabClassName={(item, isSelected) => {
+              if (item.id === '__matrix__') {
+                return `relative inline-flex items-center gap-2 px-4 py-2 rounded-2xl text-xs font-semibold cursor-pointer select-none transition-colors duration-150 border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isSelected
+                    ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
+                    : 'bg-zinc-100 dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800'
+                }`;
+              }
+              const tonal = getRegionTonalPalette(item.id as AfricanRegion);
+              return `relative inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs font-semibold cursor-pointer select-none transition-colors duration-150 border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                isSelected
+                  ? `${tonal.badge.text} font-bold shadow-xs`
+                  : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`;
+            }}
+            renderActiveIndicator={(item) => {
+              if (item.id === '__matrix__') {
+                return prefersReducedMotion ? (
                   <span className="absolute inset-0 rounded-2xl bg-zinc-900 dark:bg-zinc-100 border border-zinc-900 dark:border-zinc-100 shadow-xs" aria-hidden="true" />
                 ) : (
                   <m.div
@@ -467,12 +415,26 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     className="absolute inset-0 rounded-2xl bg-zinc-900 dark:bg-zinc-100 border border-zinc-900 dark:border-zinc-100 shadow-xs"
                     transition={SPRING_TACTILE}
                   />
-                )
-              )}
-              <TableProperties className="relative z-10 w-3.5 h-3.5 text-emerald-500" />
-              <span className="relative z-10">Comparative Matrix (All Regions &amp; Blocs)</span>
-            </button>
-          </div>
+                );
+              }
+              const tonal = getRegionTonalPalette(item.id as AfricanRegion);
+              return prefersReducedMotion ? (
+                <span className={`absolute inset-0 rounded-2xl ${tonal.badge.bg} ${tonal.badge.border} border shadow-xs`} aria-hidden="true" />
+              ) : (
+                <m.div
+                  layoutId="regionalActiveSelector"
+                  className={`absolute inset-0 rounded-2xl ${tonal.badge.bg} ${tonal.badge.border} border shadow-xs`}
+                  transition={SPRING_TACTILE}
+                />
+              );
+            }}
+            renderItem={({ item, activeIndicator }) => (
+              <>
+                {activeIndicator}
+                {item.label}
+              </>
+            )}
+          />
         </div>
       </div>
 
@@ -619,85 +581,77 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
           {/* 3. CONSOLIDATED 5-SECTION PRIMARY TABLIST + IN-PANEL SUB-SWITCHER */}
           <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
-            <nav
+            <AtlasTabList
               id="region-subtabs-ribbon"
-              role="tablist"
-              aria-label="Regional dossier thematic sections"
+              ariaLabel="Regional dossier thematic sections"
+              value={activeGroup}
+              onChange={selectPrimaryGroup}
               className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-shadow-x p-1.5 rounded-2xl bg-zinc-100/90 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-            >
-              {PRIMARY_REGION_GROUPS.map((grp, idx) => {
+              items={PRIMARY_REGION_GROUPS.map(grp => {
                 const Icon = grp.icon;
-                const isActive = activeGroup === grp.id;
-                return (
-                  <button
-                    key={grp.id}
-                    type="button"
-                    role="tab"
-                    id={`region-group-tab-${grp.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`region-group-panel-${grp.id}`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => selectPrimaryGroup(grp.id)}
-                    onKeyDown={(e) => handlePrimaryGroupKeyDown(e, idx)}
-                    className={`relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      isActive
-                        ? 'text-white dark:text-zinc-950 font-bold'
-                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-white/60 dark:hover:bg-zinc-800/70'
-                    }`}
-                  >
-                    {isActive && (
-                      prefersReducedMotion ? (
-                        <span className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs" aria-hidden="true" />
-                      ) : (
-                        <m.div
-                          layoutId="regionalPrimaryGroupPill"
-                          className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs"
-                          transition={SPRING_TACTILE}
-                        />
-                      )
-                    )}
-                    <span className="relative z-10 flex items-center gap-1.5">
+                return {
+                  id: grp.id,
+                  tabId: `region-group-tab-${grp.id}`,
+                  controlsId: `region-group-panel-${grp.id}`,
+                  label: (
+                    <>
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span className="hidden sm:inline">{grp.label}</span>
                       <span className="sm:hidden">{grp.shortLabel}</span>
-                    </span>
-                  </button>
-                );
+                    </>
+                  ),
+                };
               })}
-            </nav>
+              getTabClassName={(_item, isActive) =>
+                `relative flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer select-none transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isActive
+                    ? 'text-white dark:text-zinc-950 font-bold'
+                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-white/60 dark:hover:bg-zinc-800/70'
+                }`
+              }
+              renderActiveIndicator={() =>
+                prefersReducedMotion ? (
+                  <span className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs" aria-hidden="true" />
+                ) : (
+                  <m.div
+                    layoutId="regionalPrimaryGroupPill"
+                    className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs"
+                    transition={SPRING_TACTILE}
+                  />
+                )
+              }
+              renderItem={({ item, activeIndicator }) => (
+                <>
+                  {activeIndicator}
+                  <span className="relative z-10 flex items-center gap-1.5">{item.label}</span>
+                </>
+              )}
+            />
 
             {activeGroup !== 'overview' && (
-              <div
-                role="tablist"
-                aria-label="Sub-section views"
+              <AtlasTabList
+                ariaLabel="Sub-section views"
+                value={activeSection}
+                onChange={selectSubSection}
                 className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 w-fit max-w-full"
-              >
-                {subGroupTabs[activeGroup].map((tab, idx) => {
+                items={subGroupTabs[activeGroup].map(tab => {
                   const Icon = tab.icon;
-                  const isActive = activeSection === tab.id;
-                  return (
-                    <button
-                      key={tab.id}
-                      id={`subtab-${tab.id}`}
-                      type="button"
-                      role="tab"
-                      aria-selected={isActive}
-                      aria-controls={`region-subpanel-${tab.id}`}
-                      tabIndex={isActive ? 0 : -1}
-                      onClick={() => selectSubSection(tab.id)}
-                      onKeyDown={(e) => handleSubGroupKeyDown(e, subGroupTabs[activeGroup], idx)}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                        isActive
-                          ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                          : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                      }`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                      <span>{tab.label}</span>
-                    </button>
-                  );
+                  return {
+                    id: tab.id,
+                    tabId: `subtab-${tab.id}`,
+                    controlsId: `region-subpanel-${tab.id}`,
+                    icon: <Icon className="w-3.5 h-3.5" />,
+                    label: tab.label,
+                  };
                 })}
-              </div>
+                getTabClassName={(_item, isActive) =>
+                  `flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    isActive
+                      ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+                  }`
+                }
+              />
             )}
           </div>
 
@@ -780,10 +734,10 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
                         <div className="text-right font-mono tabular-nums text-xs">
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
-                            ${country.gdp.toFixed(1)}B
+                            {country.gdp !== null ? `$${country.gdp.toFixed(1)}B` : '—'}
                           </div>
                           <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
-                            {country.pop.toFixed(1)}M pop
+                            {country.pop !== null ? `${country.pop.toFixed(1)}M pop` : '—'}
                           </div>
                         </div>
                       </button>
@@ -1338,34 +1292,23 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 </p>
               </div>
 
-              <div role="tablist" aria-label="Matrix perspective" className="flex flex-wrap gap-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1.5 rounded-2xl">
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={matrixSubTab === 'regions'}
-                  onClick={() => setMatrixSubTab('regions')}
-                  className={`px-4 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                    matrixSubTab === 'regions'
+              <AtlasTabList<'regions' | 'blocs'>
+                ariaLabel="Matrix perspective"
+                className="flex flex-wrap gap-1 bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1.5 rounded-2xl"
+                value={matrixSubTab}
+                onChange={setMatrixSubTab}
+                items={[
+                  { id: 'regions', label: '5 Geographic Regions', tabId: 'tab-regional-matrix-regions', controlsId: 'panel-regional-matrix-regions' },
+                  { id: 'blocs', label: 'Regional Blocs (RECs)', tabId: 'tab-regional-matrix-blocs', controlsId: 'panel-regional-matrix-blocs' },
+                ]}
+                getTabClassName={(_item, isSelected) =>
+                  `px-4 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    isSelected
                       ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-bold shadow-md'
                       : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  5 Geographic Regions
-                </button>
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={matrixSubTab === 'blocs'}
-                  onClick={() => setMatrixSubTab('blocs')}
-                  className={`px-4 py-2 rounded-xl text-xs md:text-sm font-semibold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                    matrixSubTab === 'blocs'
-                      ? 'bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 font-bold shadow-md'
-                      : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                  }`}
-                >
-                  Regional Blocs (RECs)
-                </button>
-              </div>
+                  }`
+                }
+              />
             </div>
           </div>
 
@@ -1476,7 +1419,10 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
           {/* Matrix Body: Regions or Blocs */}
           {matrixSubTab === 'regions' ? (
-            <div 
+            <div
+              role="tabpanel"
+              id="panel-regional-matrix-regions"
+              aria-labelledby="tab-regional-matrix-regions"
               className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
               style={{ backgroundColor: panAfricanCalmBg }}
             >
@@ -1535,7 +1481,12 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
               </div>
             </div>
           ) : (
-            <div className="space-y-6">
+            <div
+              role="tabpanel"
+              id="panel-regional-matrix-blocs"
+              aria-labelledby="tab-regional-matrix-blocs"
+              className="space-y-6"
+            >
               {/* Blocs Selector Tabs - Fully Wrapped with No Hidden Elements */}
               <div className="flex flex-wrap items-center gap-2">
                 {blocSummaries.map(b => (

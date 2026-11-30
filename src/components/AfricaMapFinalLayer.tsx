@@ -154,7 +154,10 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
               }
               strokeLinejoin="round"
               strokeLinecap="round"
-              className="cursor-pointer transition-colors duration-150"
+              tabIndex={0}
+              role="button"
+              aria-label={`${sub.name}, ${country.name} (${country.id})`}
+              className="cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:stroke-amber-400"
               onMouseEnter={(e) => {
                 setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: country.id });
                 handleCountryHover(country.id, e);
@@ -168,6 +171,16 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
                   handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e);
                 } else {
                   handleCountryClick(country.id, e);
+                }
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  if (handleAdmin1Click) {
+                    handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e as unknown as React.MouseEvent);
+                  } else {
+                    handleCountryClick(country.id, e as unknown as React.MouseEvent);
+                  }
                 }
               }}
             >
@@ -195,10 +208,19 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
           cy={country.centroid.y}
           r={country.id === 'CPV' ? 180 : 130}
           fill="transparent"
-          className="cursor-pointer"
+          tabIndex={0}
+          role="button"
+          aria-label={`Select ${country.name} (${country.id})`}
+          className="cursor-pointer focus:outline-none focus-visible:stroke-amber-400"
           onMouseEnter={(e) => handleCountryHover(country.id, e)}
           onMouseLeave={handleCountryLeave}
           onClick={(e) => handleCountryClick(country.id, e)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCountryClick(country.id, e as unknown as React.MouseEvent);
+            }
+          }}
         />
       )}
 
@@ -206,10 +228,19 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
       {country.id === 'CPV' && country.centroid && (
         <g
           transform={`translate(${country.centroid.x}, ${country.centroid.y})`}
-          className="cursor-pointer"
+          tabIndex={0}
+          role="button"
+          aria-label="Select Cabo Verde (CPV)"
+          className="cursor-pointer focus:outline-none"
           onMouseEnter={(e) => handleCountryHover('CPV', e)}
           onMouseLeave={handleCountryLeave}
           onClick={(e) => handleCountryClick('CPV', e)}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleCountryClick('CPV', e as unknown as React.MouseEvent);
+            }
+          }}
         >
           {(isSelected || isHovered) && (
             <circle r="170" fill="#81dc05" opacity="0.22" className="pointer-events-none" />

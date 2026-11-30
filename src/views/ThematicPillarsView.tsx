@@ -211,7 +211,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
       // Dedicated formatting and contextual metadata per indicator
       switch (indId) {
         case 'INDEPENDENCE_YEAR': {
-          const dateStr = headerData?.independenceDate || (currentEntity.independenceYear ? String(currentEntity.independenceYear) : '1960');
+          const dateStr = headerData?.independenceDate || (currentEntity.independenceYear ? String(currentEntity.independenceYear) : 'Undocumented');
           const fromStr = headerData?.independenceFrom ? `Independence from ${headerData.independenceFrom}` : 'National Sovereignty Proclaimed';
           return {
             id: indId,
@@ -221,13 +221,13 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             formattedValue: dateStr,
             subtext: fromStr,
             source: 'Official State Gazette / UN Treaty',
-            status: 'Documented'
+            status: dateStr === 'Undocumented' ? 'Unavailable' : 'Documented'
           };
         }
 
         case 'UN_MEMBER_DATE': {
-          const dateStr = headerData?.unMemberDate || currentEntity.unMemberDate || '1960';
-          const statusStr = headerData?.unStatus || 'Full Member State';
+          const dateStr = headerData?.unMemberDate || currentEntity.unMemberDate || 'Undocumented';
+          const statusStr = headerData?.unStatus || 'Member Record';
           return {
             id: indId,
             name: 'UN Membership Admission',
@@ -236,35 +236,33 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             formattedValue: dateStr,
             subtext: statusStr,
             source: 'United Nations (UNGA)',
-            status: 'Verified'
+            status: dateStr === 'Undocumented' ? 'Unavailable' : 'Verified'
           };
         }
 
         case 'PEACE_INDEX': {
-          const val = rawVal ?? 2.03;
           return {
             id: indId,
             name: 'Global Peace Index (GPI)',
             domain: 'Governance & Peace',
             unit: 'GPI Score',
-            formattedValue: val.toFixed(2),
+            formattedValue: rawVal !== null ? rawVal.toFixed(2) : 'N/A',
             subtext: 'Scale 1-5 (Lower score = more peaceful)',
             source: 'Institute for Economics & Peace',
-            status: 'Live Index'
+            status: rawVal !== null ? 'Live Index' : 'Unavailable'
           };
         }
 
         case 'CONFLICT_EVENTS': {
-          const val = rawVal ?? 51.2;
           return {
             id: indId,
-            name: 'Ibrahim Governance Index (IIAG)',
+            name: 'Institutional Governance & Stability (IIAG Proxy)',
             domain: 'Institutions',
             unit: 'Score / 100',
-            formattedValue: val.toFixed(1),
-            subtext: `Regime: ${currentEntity.governmentType}`,
+            formattedValue: rawVal !== null ? rawVal.toFixed(1) : 'N/A',
+            subtext: `[Proxy Series: Governance proxy] · Regime: ${currentEntity.governmentType}`,
             source: 'Mo Ibrahim Foundation',
-            status: 'Observed'
+            status: rawVal !== null ? 'Proxy Series' : 'Unavailable'
           };
         }
 
@@ -274,97 +272,91 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             name: 'Total Surface Land Area',
             domain: 'Geography',
             unit: 'km²',
-            formattedValue: `${currentEntity.landAreaKm2.toLocaleString()} km²`,
+            formattedValue: currentEntity.landAreaKm2 ? `${currentEntity.landAreaKm2.toLocaleString()} km²` : 'N/A',
             subtext: `Morphology: ${currentEntity.geographicType} (${currentEntity.subregion})`,
             source: 'UN Statistics Division / FAO',
-            status: 'Documented'
+            status: currentEntity.landAreaKm2 ? 'Documented' : 'Unavailable'
           };
         }
 
         case 'FOREST_COVER': {
-          const val = currentEntity.name === 'Gabon' 
-            ? 88.0 
-            : (rawVal ?? (currentEntity.facts?.forestCover ? parseFloat(currentEntity.facts.forestCover) : 28.5));
+          const parsedFact = currentEntity.facts?.forestCover ? parseFloat(currentEntity.facts.forestCover) : NaN;
+          const val = rawVal ?? (!isNaN(parsedFact) ? parsedFact : null);
           return {
             id: indId,
             name: 'Forest Canopy Cover',
             domain: 'Ecology',
             unit: '% of Land Area',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: val !== null ? `${val.toFixed(1)}%` : 'N/A',
             subtext: currentEntity.name === 'Gabon' ? 'Congo Basin Equatorial Rainforest' : 'Protected terrestrial biomass',
             source: 'FAO Global Forest Assessment',
-            status: 'Verified'
+            status: val !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'ARABLE_LAND': {
-          const val = rawVal ?? 48.0;
           return {
             id: indId,
             name: 'Agricultural Land Share',
             domain: 'Geography',
             unit: '% of Land Area',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Cultivated cropland & pastoral savanna',
             source: 'FAO / World Bank WDI',
-            status: 'Observed'
+            status: rawVal !== null ? 'Observed' : 'Unavailable'
           };
         }
 
         case 'POPULATION': {
-          const val = rawVal ?? 2.49;
-          const popNum = val * 1e6;
+          const popNum = rawVal !== null ? rawVal * 1e6 : null;
           return {
             id: indId,
             name: 'Total Population',
             domain: 'Demography',
             unit: 'Inhabitants',
-            formattedValue: `${val.toFixed(2)}M`,
-            subtext: `${popNum.toLocaleString(undefined, { maximumFractionDigits: 0 })} registered citizens`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(2)}M` : 'N/A',
+            subtext: popNum !== null ? `${popNum.toLocaleString(undefined, { maximumFractionDigits: 0 })} registered citizens` : 'Series pending reporting',
             source: 'UN DESA / World Bank',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'MEDIAN_AGE': {
-          const val = rawVal ?? 24.0;
           return {
             id: indId,
             name: 'Median Societal Age',
             domain: 'Demography',
             unit: 'Years',
-            formattedValue: `${val.toFixed(1)} yrs`,
-            subtext: 'Youth demographic vanguard',
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} yrs` : 'N/A',
+            subtext: 'Youth demographic profile',
             source: 'UN Population Division',
-            status: 'Live Index'
+            status: rawVal !== null ? 'Live Index' : 'Unavailable'
           };
         }
 
         case 'LIFE_EXPECTANCY': {
-          const val = rawVal ?? 66.5;
           return {
             id: indId,
             name: 'Life Expectancy at Birth',
             domain: 'Health',
             unit: 'Years',
-            formattedValue: `${val.toFixed(1)} yrs`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} yrs` : 'N/A',
             subtext: 'Both sexes combined longevity',
             source: 'WHO / World Bank WDI',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'HDI': {
-          const val = rawVal ?? 0.693;
           return {
             id: indId,
             name: 'Human Development Index (HDI)',
             domain: 'Development',
             unit: 'Index (0-1)',
-            formattedValue: val.toFixed(3),
+            formattedValue: rawVal !== null ? rawVal.toFixed(3) : 'N/A',
             subtext: `Classification: ${currentEntity.incomeLevel}`,
             source: 'UNDP Human Development Report',
-            status: 'Documented'
+            status: rawVal !== null ? 'Documented' : 'Unavailable'
           };
         }
 
@@ -375,24 +367,23 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             name: 'Official State Languages',
             domain: 'Languages',
             unit: 'State Idioms',
-            formattedValue: langs,
+            formattedValue: langs || 'N/A',
             subtext: `${currentEntity.languages.official.length} Constitutionally recognized`,
             source: 'National Constitution',
-            status: 'Documented'
+            status: langs ? 'Documented' : 'Unavailable'
           };
         }
 
         case 'LITERACY_RATE': {
-          const val = rawVal ?? 71.6;
           return {
             id: indId,
             name: 'Adult Literacy Rate',
             domain: 'Education',
             unit: '% of Population',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Ages 15 and above literate',
             source: 'UNESCO Institute for Statistics',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
@@ -415,170 +406,162 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const arrivals = rawVal;
           return {
             id: indId,
-            name: 'Tourism & Cultural Mobility',
+            name: 'Tourism & Cultural Mobility (Proxy)',
             domain: 'Culture',
             unit: 'Annual Arrivals',
-            formattedValue: arrivals ? `${arrivals.toLocaleString()} arrivals` : 'Active Cultural Exchange',
-            subtext: 'Cross-border cultural visitors & diaspora',
+            formattedValue: arrivals !== null ? `${arrivals.toLocaleString()} arrivals` : 'N/A',
+            subtext: '[Proxy Series: Cross-border tourism & cultural mobility indicator]',
             source: 'UN Tourism (UNWTO)',
-            status: 'Observed'
+            status: arrivals !== null ? 'Proxy Series' : 'Unavailable'
           };
         }
 
         case 'RENEWABLE_ENERGY_SHARE': {
-          const val = rawVal ?? 45.6;
           return {
             id: indId,
             name: 'Renewable Energy Consumption',
             domain: 'Climate & Energy',
             unit: '% of Total Energy',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Hydroelectric, solar & clean biomass',
             source: 'IEA / World Bank WDI',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'CO2_EMISSIONS': {
-          const val = rawVal ?? 1.02;
           return {
             id: indId,
             name: 'CO₂ Emissions per Capita',
             domain: 'Climate & Environment',
             unit: 'MT / person',
-            formattedValue: `${val.toFixed(2)} MT`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(2)} MT` : 'N/A',
             subtext: 'Annual carbon intensity per capita',
             source: 'Global Carbon Project / WDI',
-            status: 'Live Index'
+            status: rawVal !== null ? 'Live Index' : 'Unavailable'
           };
         }
 
         case 'CLIMATE_VULNERABILITY': {
-          const temp = headerData?.climate?.baseTempC ?? 27;
+          const temp = headerData?.climate?.baseTempC;
+          const hasTemp = typeof temp === 'number' && !isNaN(temp);
           return {
             id: indId,
-            name: 'Climatological Mean Temperature',
+            name: 'Climatological Mean Temperature (Proxy)',
             domain: 'Climate & Environment',
             unit: 'Surface Mean',
-            formattedValue: `${temp}°C (${(temp * 9/5 + 32).toFixed(0)}°F)`,
-            subtext: headerData?.climate?.condition || 'Equatorial / Tropical Biome',
+            formattedValue: hasTemp ? `${temp}°C (${(temp * 9/5 + 32).toFixed(0)}°F)` : 'N/A',
+            subtext: `[Proxy Series: Surface baseline climatology] · ${headerData?.climate?.condition || 'Regional climatology'}`,
             source: 'WMO / CRU TS Climatology',
-            status: 'Observed'
+            status: hasTemp ? 'Proxy Series' : 'Unavailable'
           };
         }
 
         case 'GDP_NOMINAL': {
-          const val = rawVal ?? 21.9;
-          const perCap = atlas.getIndicatorValue(currentEntity.id, 'NY.GDP.PCAP.CD') || 1500;
+          const perCap = atlas.getIndicatorValue(currentEntity.id, 'NY.GDP.PCAP.CD');
           return {
             id: indId,
             name: 'Gross Domestic Product (Nominal)',
             domain: 'Economy',
             unit: 'USD Billion',
-            formattedValue: `$${val.toFixed(2)}B`,
-            subtext: `GDP per capita: $${perCap.toLocaleString()}`,
+            formattedValue: rawVal !== null ? `$${rawVal.toFixed(2)}B` : 'N/A',
+            subtext: perCap !== null ? `GDP per capita: $${perCap.toLocaleString()}` : 'GDP per capita unavailable',
             source: 'World Bank WDI / IMF WEO',
-            status: 'Documented'
+            status: rawVal !== null ? 'Documented' : 'Unavailable'
           };
         }
 
         case 'GDP_GROWTH': {
-          const val = rawVal ?? 2.7;
           return {
             id: indId,
             name: 'Real GDP Annual Growth Rate',
             domain: 'Economy',
             unit: 'Annual %',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Constant price economic expansion',
             source: 'IMF World Economic Outlook',
-            status: 'Live Index'
+            status: rawVal !== null ? 'Live Index' : 'Unavailable'
           };
         }
 
         case 'INFLATION_RATE': {
-          const val = rawVal ?? 3.1;
           return {
             id: indId,
             name: 'Inflation Rate (Consumer Prices)',
             domain: 'Economy',
             unit: 'Annual CPI %',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Headline consumer price index',
             source: 'Central Bank / IMF WEO',
-            status: 'Observed'
+            status: rawVal !== null ? 'Observed' : 'Unavailable'
           };
         }
 
         case 'EXTERNAL_DEBT': {
-          const val = rawVal ?? 55.0;
           return {
             id: indId,
             name: 'Central Government Debt to GDP',
             domain: 'Economy',
             unit: '% of GDP',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Public debt sustainability ratio',
             source: 'IMF / World Bank Debt Portal',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'INTERNET_PENETRATION': {
-          const val = rawVal ?? 72.0;
           return {
             id: indId,
             name: 'Internet Penetration Rate',
             domain: 'Innovation',
             unit: '% of Population',
-            formattedValue: `${val.toFixed(1)}%`,
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
             subtext: 'Broadband and mobile digital users',
             source: 'ITU / World Bank',
-            status: 'Verified'
+            status: rawVal !== null ? 'Verified' : 'Unavailable'
           };
         }
 
         case 'MOBILE_SUBSCRIPTIONS': {
-          const val = rawVal ?? 106.8;
           return {
             id: indId,
             name: 'Mobile Cellular Subscriptions',
             domain: 'Innovation',
             unit: 'Per 100 People',
-            formattedValue: val.toFixed(1),
+            formattedValue: rawVal !== null ? rawVal.toFixed(1) : 'N/A',
             subtext: 'Mobile teledensity penetration',
             source: 'ITU Telecommunication Indicators',
-            status: 'Live Index'
+            status: rawVal !== null ? 'Live Index' : 'Unavailable'
           };
         }
 
         case 'INNOVATION_INDEX': {
-          const val = rawVal ?? 91.8;
           return {
             id: indId,
-            name: 'Access to Electrical Power',
+            name: 'Electrification Infrastructure (Proxy)',
             domain: 'Infrastructure',
             unit: '% of Population',
-            formattedValue: `${val.toFixed(1)}%`,
-            subtext: 'National power grid & mini-grid coverage',
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
+            subtext: '[Proxy Series: Access to electrical power as grid & digital readiness proxy]',
             source: 'SE4ALL / World Bank',
-            status: 'Verified'
+            status: rawVal !== null ? 'Proxy Series' : 'Unavailable'
           };
         }
 
         default: {
           const formattedVal = rawVal !== null 
             ? (typeof rawVal === 'number' && rawVal > 1000 ? rawVal.toLocaleString() : String(rawVal)) 
-            : 'Documented';
+            : 'N/A';
           return {
             id: indId,
             name: def?.label || def?.name || indId,
             domain: def?.domain || 'Empirical',
             unit: def?.unit || '',
             formattedValue: formattedVal,
-            subtext: undefined,
+            subtext: rawVal === null ? 'Series unreported in baseline extract' : undefined,
             source: def?.preferredSource || 'Harmonized Datasets',
-            status: 'Verified' as const
+            status: (rawVal !== null ? 'Verified' : 'Unavailable') as string
           };
         }
       }
@@ -1095,7 +1078,13 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                         </span>
                       )}
                       {ind.status && (
-                        <span className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">
+                        <span className={`text-[10px] font-mono font-semibold shrink-0 ${
+                          ind.status === 'Unavailable'
+                            ? 'text-zinc-500 dark:text-zinc-400'
+                            : ind.status === 'Proxy Series'
+                              ? 'text-amber-700 dark:text-amber-400'
+                              : 'text-emerald-700 dark:text-emerald-400'
+                        }`}>
                           {ind.status}
                         </span>
                       )}

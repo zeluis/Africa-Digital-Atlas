@@ -154,7 +154,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   onNavigateTab
 }) => {
   const { t } = useTranslation();
-  useAtlasExtendedLoaded();
+  const extendedLoaded = useAtlasExtendedLoaded();
   useCountryHeaderDataLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const prefersReducedMotion = useReducedMotion();
@@ -218,9 +218,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
     return obs.map(o => ({
       year: o.period.toString(),
       gdp: o.value,
-      growth: atlas.getObservations(entity.id, 'NY.GDP.MKTP.KD.ZG').find(g => g.period === o.period)?.value || 0
+      growth: atlas.getObservations(entity.id, 'NY.GDP.MKTP.KD.ZG').find(g => g.period === o.period)?.value ?? null
     }));
-  }, [entity.id]);
+  }, [entity.id, extendedLoaded]);
 
   // Historical Population Trend Data
   const popSeries = useMemo(() => {
@@ -229,7 +229,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       year: o.period.toString(),
       population: o.value
     }));
-  }, [entity.id]);
+  }, [entity.id, extendedLoaded]);
 
   // Critical Energy Transition Minerals Profile
   const mineralsProfile = useMemo(() => {
@@ -239,7 +239,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   // Bilateral & Regional Trade Flow Profile
   const tradeProfile = useMemo(() => {
     return getCountryTradeFlows(entity.id, entity.name);
-  }, [entity.id, entity.name]);
+  }, [entity.id, entity.name, criticalMineralsLoaded]);
 
   const activeGroup = TAB_TO_GROUP[activeTab];
 
@@ -956,7 +956,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       <YAxis stroke="#71717a" fontSize={11} tickFormatter={v => `$${v}B`} />
                       <Tooltip
                         contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                        formatter={(val: any) => [`$${Number(val).toFixed(2)} Billion`, 'Nominal GDP']}
+                        formatter={(val: unknown) => [val !== null && val !== undefined && Number.isFinite(Number(val)) ? `$${Number(val).toFixed(2)} Billion` : '—', 'Nominal GDP']}
                       />
                       <Area type="monotone" dataKey="gdp" stroke="#06b6d4" strokeWidth={2.5} fill="url(#gdpGrad)" isAnimationActive={!prefersReducedMotion} />
                     </AreaChart>
@@ -966,7 +966,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 <ChartAccessibleTable
                   caption={`${entity.name} nominal GDP trajectory in USD billions`}
                   headers={['Year', 'Nominal GDP (USD Billions)', 'Real Growth (%)']}
-                  rows={gdpSeries.map(d => [d.year, d.gdp, d.growth])}
+                  rows={gdpSeries.map(d => [d.year, d.gdp !== null ? d.gdp.toFixed(2) : '—', d.growth !== null ? d.growth.toFixed(2) : '—'])}
                 />
               </div>
 
@@ -1042,7 +1042,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenCiteDossier}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Cite / Export Dossier</span>
@@ -1268,7 +1268,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <YAxis stroke="#71717a" fontSize={11} tickFormatter={v => `${v}%`} />
                     <Tooltip
                       contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                      formatter={(val: any) => [`${Number(val).toFixed(2)}%`, 'Real GDP Growth']}
+                      formatter={(val: unknown) => [val !== null && val !== undefined && Number.isFinite(Number(val)) ? `${Number(val).toFixed(2)}%` : '—', 'Real GDP Growth']}
                     />
                     <Bar dataKey="growth" fill="#10b981" radius={[6, 6, 0, 0]} isAnimationActive={!prefersReducedMotion} />
                   </BarChart>
@@ -1278,7 +1278,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <ChartAccessibleTable
                 caption={`${entity.name} multi-year real GDP growth rate in percent`}
                 headers={['Year', 'Real GDP Growth (%)', 'Nominal GDP ($B)']}
-                rows={gdpSeries.map(d => [d.year, d.growth, d.gdp])}
+                rows={gdpSeries.map(d => [d.year, d.growth !== null ? d.growth.toFixed(2) : '—', d.gdp !== null ? d.gdp.toFixed(2) : '—'])}
               />
             </div>
 

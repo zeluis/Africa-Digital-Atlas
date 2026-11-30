@@ -370,8 +370,16 @@ class AtlasDataStore {
           preferredSource: 'UNESCO World Heritage Centre',
           higherIsBetter: true
         });
-      case 'CREATIVE_EXPORTS':
-        return this.indicators.get('ST.INT.ARVL') || this.indicators.get('COMTRADE.INTRA.AFRICA.SHARE');
+      case 'CREATIVE_EXPORTS': {
+        const base = this.indicators.get('ST.INT.ARVL') || this.indicators.get('COMTRADE.INTRA.AFRICA.SHARE');
+        return base ? {
+          ...base,
+          id: 'CREATIVE_EXPORTS',
+          name: 'Tourism & Cultural Mobility (Proxy)',
+          label: 'Cultural Mobility Proxy',
+          definition: `${base.definition} [Proxy Series: Uses ${base.id} as cultural exchange mobility proxy.]`
+        } : undefined;
+      }
       case 'RENEWABLE_ENERGY_SHARE':
         return this.indicators.get('EG.FEC.RNEW.ZS');
       case 'CO2_EMISSIONS':
@@ -379,10 +387,10 @@ class AtlasDataStore {
       case 'CLIMATE_VULNERABILITY':
         return this.createVirtualIndicator({
           id: 'CLIMATE_VULNERABILITY',
-          name: 'Climatological Baseline Mean Temp',
-          label: 'Mean Temperature',
+          name: 'Climatological Baseline Mean Temp (Proxy)',
+          label: 'Mean Temp Proxy',
           domain: 'Climate & Environment',
-          definition: 'Annual mean surface climatological temperature in Celsius.',
+          definition: 'Annual mean surface climatological temperature in Celsius. [Proxy Series: Surface climatology baseline.]',
           unit: '°C',
           unitType: 'number',
           preferredSource: 'WMO / CRU TS Climatology',
@@ -400,12 +408,28 @@ class AtlasDataStore {
         return this.indicators.get('IT.NET.USER.ZS');
       case 'MOBILE_SUBSCRIPTIONS':
         return this.indicators.get('IT.CEL.SETS.P2');
-      case 'INNOVATION_INDEX':
-        return this.indicators.get('EG.ELC.ACCS.ZS');
+      case 'INNOVATION_INDEX': {
+        const base = this.indicators.get('EG.ELC.ACCS.ZS');
+        return base ? {
+          ...base,
+          id: 'INNOVATION_INDEX',
+          name: 'Grid Electrification Readiness (Proxy)',
+          label: 'Electrification Proxy',
+          definition: `${base.definition} [Proxy Series: Uses national electricity access EG.ELC.ACCS.ZS as infrastructure readiness proxy.]`
+        } : undefined;
+      }
       case 'PEACE_INDEX':
         return this.indicators.get('IEP.GPI.SCORE');
-      case 'CONFLICT_EVENTS':
-        return this.indicators.get('MO.IIAG.SCORE') || this.indicators.get('IEP.GPI.SCORE');
+      case 'CONFLICT_EVENTS': {
+        const base = this.indicators.get('MO.IIAG.SCORE') || this.indicators.get('IEP.GPI.SCORE');
+        return base ? {
+          ...base,
+          id: 'CONFLICT_EVENTS',
+          name: 'Institutional Governance & Stability (Proxy)',
+          label: 'Governance Proxy',
+          definition: `${base.definition} [Proxy Series: Uses ${base.id} as institutional stability context.]`
+        } : undefined;
+      }
       default:
         return undefined;
     }

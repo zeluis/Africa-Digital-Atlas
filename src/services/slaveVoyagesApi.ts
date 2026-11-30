@@ -241,23 +241,26 @@ export function generateAcademicCitations(meta: QueryCitationMeta): {
   bibtex: string;
 } {
   const queryDesc = meta.querySummary || 'Trans-Atlantic and Intra-American Slave Trade Queries';
-  const accessDate = '27 Aug. 2026';
-  const year = '2026';
+  const now = new Date();
+  const year = String(now.getFullYear());
+  const apaAccessDate = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }).format(now);
+  const chicagoAccessDate = new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(now);
+  const isoAccessDate = now.toISOString().slice(0, 10);
   const url = 'https://api.slavevoyages.org';
 
-  const apa = `Eltis, D., Richardson, D., & SlaveVoyages Consortium. (${year}). Atlantic Slave Trade Data Atlas: ${queryDesc} [Data file and analysis environment]. SlaveVoyages Database Snapshot ${meta.datasetSnapshot}. Retrieved ${accessDate}, from ${url}`;
+  const apa = `Eltis, D., Richardson, D., & SlaveVoyages Consortium. (${year}). Atlantic Slave Trade Data Atlas: ${queryDesc} [Data file and analysis environment]. SlaveVoyages Database Snapshot ${meta.datasetSnapshot}. Retrieved ${apaAccessDate}, from ${url}`;
 
-  const chicago = `Eltis, David, David Richardson, and the SlaveVoyages Consortium. "Atlantic Slave Trade Data Atlas: ${queryDesc}." SlaveVoyages Expanded Database (${meta.datasetSnapshot}). Accessed August 27, 2026. ${url}.`;
+  const chicago = `Eltis, David, David Richardson, and the SlaveVoyages Consortium. "Atlantic Slave Trade Data Atlas: ${queryDesc}." SlaveVoyages Expanded Database (${meta.datasetSnapshot}). Accessed ${chicagoAccessDate}. ${url}.`;
 
-  const mla = `SlaveVoyages Consortium. "Atlantic Slave Trade Data Atlas: ${queryDesc}." *SlaveVoyages Online Database*, version ${meta.datasetSnapshot}, 2026, ${url}. Accessed 27 Aug. 2026.`;
+  const mla = `SlaveVoyages Consortium. "Atlantic Slave Trade Data Atlas: ${queryDesc}." *SlaveVoyages Online Database*, version ${meta.datasetSnapshot}, ${year}, ${url}. Accessed ${apaAccessDate}.`;
 
-  const bibtex = `@misc{slavevoyages_atlas_2026,
+  const bibtex = `@misc{slavevoyages_atlas_${year},
   author       = {{SlaveVoyages Consortium and Eltis, David and Richardson, David}},
   title        = {{Atlantic Slave Trade Data Atlas: ${queryDesc}}},
-  year         = {2026},
+  year         = {${year}},
   version      = {${meta.datasetSnapshot}},
   howpublished = {\\url{${url}}},
-  note         = {Accessed: 2026-08-27. Epistemic Mode: ${meta.aggregateStats.epistemicMode}}
+  note         = {Accessed: ${isoAccessDate}. Epistemic Mode: ${meta.aggregateStats.epistemicMode}}
 }`;
 
   return { apa, chicago, mla, bibtex };

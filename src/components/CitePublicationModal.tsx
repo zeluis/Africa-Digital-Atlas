@@ -3,6 +3,7 @@ import { ResearchReport } from '../data/reportsData';
 import { AfriataReport } from '../types/afriataReport';
 import { Copy, Check, Download, BookOpen, X, Code2, Share2 } from 'lucide-react';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { getConcordanceEntry } from '../data/reportDoiConcordance';
 import { downloadFile } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
@@ -96,38 +97,28 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar space-y-4 sm:space-y-5 pr-1">
         {/* Style Selector Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-          <div
-            role="tablist"
-            aria-label="Citation styles"
+          <AtlasTabList
+            ariaLabel="Citation styles"
+            value={style}
+            onChange={setStyle}
             className="flex flex-nowrap items-center gap-1.5 p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 text-xs overflow-x-auto no-scrollbar scroll-shadow-x"
-          >
-            {(
-              [
-                { id: 'chicago', label: 'Chicago' },
-                { id: 'apa', label: 'APA 7th' },
-                { id: 'mla', label: 'MLA 9th' },
-                { id: 'bibtex', label: 'BibTeX' },
-                { id: 'ris', label: 'RIS / EndNote' },
-                { id: 'harvard', label: 'Harvard' },
-                { id: 'jsonld', label: 'JSON-LD' },
-              ] as const
-            ).map(tab => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={style === tab.id}
-                onClick={() => setStyle(tab.id)}
-                className={`px-3 py-1.5 rounded-xl font-medium transition cursor-pointer shrink-0 whitespace-nowrap ${
-                  style === tab.id
-                    ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-xs font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
+            items={[
+              { id: 'chicago' as const, label: 'Chicago' },
+              { id: 'apa' as const, label: 'APA 7th' },
+              { id: 'mla' as const, label: 'MLA 9th' },
+              { id: 'bibtex' as const, label: 'BibTeX' },
+              { id: 'ris' as const, label: 'RIS / EndNote' },
+              { id: 'harvard' as const, label: 'Harvard' },
+              { id: 'jsonld' as const, label: 'JSON-LD' },
+            ]}
+            getTabClassName={(_item, isSelected) =>
+              `px-3 py-1.5 rounded-xl font-medium transition cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                isSelected
+                  ? 'bg-white dark:bg-zinc-900 text-zinc-900 dark:text-white shadow-xs font-bold'
+                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white'
+              }`
+            }
+          />
 
           {/* Instant 1-Click Researcher Quick Export Pills */}
           <div className="flex items-center gap-1 text-[11px] font-mono">

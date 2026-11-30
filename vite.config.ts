@@ -41,27 +41,74 @@ export default defineConfig(({ command }) => {
         generateBundle(_options, bundle) {
           for (const [fileName, asset] of Object.entries(bundle)) {
             if (!fileName.endsWith('.css') || asset.type !== 'asset' || typeof asset.source !== 'string') continue;
+            const skipString = (src: string, idx: number): number => {
+              const quote = src[idx];
+              idx++;
+              while (idx < src.length) {
+                if (src[idx] === '\\') {
+                  idx += 2;
+                  continue;
+                }
+                if (src[idx] === quote) return idx + 1;
+                idx++;
+              }
+              return idx;
+            };
+            const skipComment = (src: string, idx: number): number => {
+              const end = src.indexOf('*/', idx + 2);
+              return end === -1 ? src.length : end + 2;
+            };
+            const scanBalancedBlock = (src: string, openBracePos: number): number => {
+              let depth = 0;
+              let i = openBracePos;
+              while (i < src.length) {
+                const ch = src[i];
+                if (ch === '"' || ch === "'") {
+                  i = skipString(src, i);
+                  continue;
+                }
+                if (ch === '/' && src[i + 1] === '*') {
+                  i = skipComment(src, i);
+                  continue;
+                }
+                if (ch === '{') depth++;
+                else if (ch === '}') {
+                  depth--;
+                  if (depth === 0) return i + 1;
+                }
+                i++;
+              }
+              return i;
+            };
+            const findCharOutsideStringsAndComments = (src: string, start: number, target: string): number => {
+              let i = start;
+              while (i < src.length) {
+                const ch = src[i];
+                if (ch === '"' || ch === "'") {
+                  i = skipString(src, i);
+                  continue;
+                }
+                if (ch === '/' && src[i + 1] === '*') {
+                  i = skipComment(src, i);
+                  continue;
+                }
+                if (ch === target) return i;
+                i++;
+              }
+              return -1;
+            };
+
             let css = asset.source;
             const marker = '@supports (color:color-mix(in lab,red,red))';
             let pos = 0;
             let stripped = '';
             let last = 0;
             while ((pos = css.indexOf(marker, last)) !== -1) {
-              let depth = 0;
-              let i = pos;
-              while (i < css.length) {
-                if (css[i] === '{') depth++;
-                else if (css[i] === '}') {
-                  depth--;
-                  if (depth === 0) {
-                    i++;
-                    break;
-                  }
-                }
-                i++;
-              }
+              const openIdx = findCharOutsideStringsAndComments(css, pos, '{');
+              if (openIdx === -1) break;
+              const endIdx = scanBalancedBlock(css, openIdx);
               stripped += css.slice(last, pos);
-              last = i;
+              last = endIdx;
             }
             stripped += css.slice(last);
 
@@ -78,29 +125,17 @@ export default defineConfig(({ command }) => {
                 if (!list.includes(sel)) list.push(sel);
               };
               while (p < inner.length) {
-                const bStart = inner.indexOf('{', p);
+                const bStart = findCharOutsideStringsAndComments(inner, p, '{');
                 if (bStart === -1) {
                   atBlocks.push(inner.slice(p));
                   break;
                 }
                 const sel = inner.slice(p, bStart).trim();
-                let d = 0;
-                let bEnd = bStart;
-                while (bEnd < inner.length) {
-                  if (inner[bEnd] === '{') d++;
-                  else if (inner[bEnd] === '}') {
-                    d--;
-                    if (d === 0) {
-                      bEnd++;
-                      break;
-                    }
-                  }
-                  bEnd++;
-                }
+                const bEnd = scanBalancedBlock(inner, bStart);
                 const body = inner.slice(bStart + 1, bEnd - 1);
                 if (sel.startsWith('@media')) {
                   atBlocks.push(`${sel}{${dedupBlock(body)}}`);
-                } else if (!sel.startsWith('@') && !body.includes('{') && !sel.includes('::')) {
+                } else if (!sel.startsWith('@') && findCharOutsideStringsAndComments(body, 0, '{') === -1 && !sel.includes('::')) {
                   const shouldSplit =
                     body.includes(';') &&
                     (body.includes('--tw-gradient-') ||
@@ -128,20 +163,9 @@ export default defineConfig(({ command }) => {
 
             const uStart = stripped.indexOf('@layer utilities{');
             if (uStart !== -1) {
-              let depth = 0;
-              let uEnd = uStart;
-              while (uEnd < stripped.length) {
-                if (stripped[uEnd] === '{') depth++;
-                else if (stripped[uEnd] === '}') {
-                  depth--;
-                  if (depth === 0) {
-                    uEnd++;
-                    break;
-                  }
-                }
-                uEnd++;
-              }
-              const uInner = stripped.slice(uStart + '@layer utilities{'.length, uEnd - 1);
+              const uOpen = uStart + '@layer utilities'.length;
+              const uEnd = scanBalancedBlock(stripped, uOpen);
+              const uInner = stripped.slice(uOpen + 1, uEnd - 1);
               stripped = stripped.slice(0, uStart) + '@layer utilities{' + dedupBlock(uInner) + '}' + stripped.slice(uEnd);
             }
             asset.source = stripped;
@@ -402,7 +426,7 @@ export default defineConfig(({ command }) => {
                   maxAgeSeconds: 60 * 60 * 24 * 60, // 60 days
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },
@@ -430,7 +454,7 @@ export default defineConfig(({ command }) => {
                   maxAgeSeconds: 60 * 60 * 24 * 14,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },
@@ -472,7 +496,7 @@ export default defineConfig(({ command }) => {
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },
@@ -486,7 +510,7 @@ export default defineConfig(({ command }) => {
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: [200],
                 },
               },
             },
@@ -558,7 +582,7 @@ export default defineConfig(({ command }) => {
     build: {
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {
-        resolveDependencies: (_filename, deps) => deps.filter((d) => !/\/data-/.test(d)),
+        resolveDependencies: (_filename, deps) => deps.filter((d) => !/\/(?:data-|vendor-export)/.test(d)),
       },
       rollupOptions: {
         output: {
@@ -572,6 +596,12 @@ export default defineConfig(({ command }) => {
               }
               if (id.includes('topojson-client') || id.includes('world-atlas')) {
                 return 'vendor-geo';
+              }
+              if (id.includes('jspdf') || id.includes('html-to-image') || id.includes('fflate')) {
+                return 'vendor-export';
+              }
+              if (id.includes('minisearch') || id.includes('valibot')) {
+                return 'vendor-search';
               }
               if (id.includes('react-dom') || id.includes('/react/') || id.includes('scheduler')) {
                 return 'vendor-framework';

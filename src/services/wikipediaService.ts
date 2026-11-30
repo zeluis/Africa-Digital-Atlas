@@ -127,6 +127,24 @@ export interface WikiSummaryData {
   };
 }
 
+function isNonPhotographicWikiThumb(rawThumb: string): boolean {
+  const lower = rawThumb.toLowerCase();
+  return (
+    lower.includes('flag') ||
+    lower.includes('coat_of_arms') ||
+    lower.includes('arms_of') ||
+    lower.includes('emblem') ||
+    lower.includes('seal_of') ||
+    lower.includes('locator') ||
+    lower.includes('location_in') ||
+    lower.includes('orthographic') ||
+    lower.includes('blason') ||
+    lower.includes('escudo') ||
+    lower.endsWith('.svg') ||
+    lower.endsWith('.svg.png')
+  );
+}
+
 export async function fetchWikipediaSummary(articleTitle: string): Promise<WikiSummaryData | null> {
   try {
     const cleanTitle = articleTitle.replace(/\s+/g, '_');
@@ -139,27 +157,10 @@ export async function fetchWikipediaSummary(articleTitle: string): Promise<WikiS
     const validated = parseWikipediaSummaryResponse(raw);
     if (!validated.success) return null;
     const j = validated.output;
-    
-    // Check if thumbnail is a flag, coat of arms, seal, or locator map
+
     let rawThumb = j.thumbnail?.source || null;
-    if (rawThumb) {
-      const lower = rawThumb.toLowerCase();
-      if (
-        lower.includes('flag') || 
-        lower.includes('coat_of_arms') || 
-        lower.includes('arms_of') || 
-        lower.includes('emblem') || 
-        lower.includes('seal_of') || 
-        lower.includes('locator') || 
-        lower.includes('location_in') || 
-        lower.includes('orthographic') ||
-        lower.includes('blason') ||
-        lower.includes('escudo') ||
-        lower.endsWith('.svg') ||
-        lower.endsWith('.svg.png')
-      ) {
-        rawThumb = null;
-      }
+    if (rawThumb && isNonPhotographicWikiThumb(rawThumb)) {
+      rawThumb = null;
     }
 
     return {
@@ -300,6 +301,7 @@ interface CachedLiveWikiSummary {
 }
 
 const RUNTIME_SUMMARY_CACHE = new Map<string, Partial<WikipediaEthnicEntry>>();
+const INFLIGHT_SUMMARY_REQUESTS = new Map<string, Promise<CachedLiveWikiSummary | null>>();
 const WIKI_SUMMARY_LRU = createBoundedStorageLru<CachedLiveWikiSummary>({
   prefix: 'wiki_summary_',
   indexKey: 'wiki_summary_index',
@@ -325,14 +327,7 @@ export function parseLanguageChain(languageStr: string): string[] {
 export async function fetchLiveWikipediaSummary(
   articleTitle: string,
   lang: string = 'en'
-): Promise<{
-  title?: string;
-  canonicalTitle?: string;
-  extract?: string;
-  thumbnail?: string | null;
-  description?: string;
-  url?: string;
-} | null> {
+): Promise<CachedLiveWikiSummary | null> {
   const cleanTitle = articleTitle.replace(/\s+/g, '_');
   const cacheKey = `${lang}:${cleanTitle}`;
   if (RUNTIME_SUMMARY_CACHE.has(cacheKey)) {
@@ -347,84 +342,104 @@ export async function fetchLiveWikipediaSummary(
     return stored;
   }
 
-  // Helper to fetch summary from a specific subdomain and title
-  const tryFetchSummary = async (targetLang: string, titleToFetch: string) => {
-    try {
-      const res = await fetchWithTimeout(
-        `https://${targetLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titleToFetch)}`,
-        { headers: { Accept: 'application/json' } }
-      );
-      if (!res.ok) return null;
-      const j = await res.json();
-      if (j.type === 'disambiguation') return null;
-      if (j.extract && (j.extract.includes('may refer to:') || j.extract.length < 35)) return null;
+  const inflight = INFLIGHT_SUMMARY_REQUESTS.get(cacheKey);
+  if (inflight) {
+    return inflight;
+  }
 
-      return {
-        title: j.title,
-        canonicalTitle: j.title || titleToFetch.replace(/_/g, ' '),
-        extract: j.extract,
-        thumbnail: j.thumbnail?.source || null,
-        description: j.description,
-        url: j.content_urls?.desktop?.page
-      };
-    } catch {
-      return null;
-    }
-  };
+  const requestPromise = (async (): Promise<CachedLiveWikiSummary | null> => {
+    const tryFetchSummary = async (targetLang: string, titleToFetch: string): Promise<CachedLiveWikiSummary | null> => {
+      try {
+        const res = await fetchWithTimeout(
+          `https://${targetLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titleToFetch)}`,
+          { headers: { Accept: 'application/json' } }
+        );
+        if (!res.ok) return null;
+        const raw = await res.json();
+        if (raw && typeof raw === 'object' && (raw as { type?: string }).type === 'disambiguation') return null;
+        const validated = parseWikipediaSummaryResponse(raw);
+        if (!validated.success) return null;
+        const j = validated.output;
+        if (j.extract && (j.extract.includes('may refer to:') || j.extract.length < 35)) return null;
 
-  // If language is not English, first attempt direct translation lookup via Wikipedia interwiki langlinks
-  if (lang && lang !== 'en') {
-    try {
-      const langlinkRes = await fetchWithTimeout(
-        `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(cleanTitle)}&prop=langlinks&lllang=${encodeURIComponent(lang)}&format=json&origin=*`
-      );
-      if (langlinkRes.ok) {
-        const langlinkData = await langlinkRes.json();
-        const pages = langlinkData?.query?.pages;
-        if (pages) {
-          const pageId = Object.keys(pages)[0];
-          const foreignTitle = pages[pageId]?.langlinks?.[0]?.['*'];
-          if (foreignTitle) {
-            const localizedSummary = await tryFetchSummary(lang, foreignTitle.replace(/\s+/g, '_'));
-            if (localizedSummary && localizedSummary.extract) {
-              RUNTIME_SUMMARY_CACHE.set(cacheKey, localizedSummary);
-              WIKI_SUMMARY_LRU.set(lruKey, localizedSummary);
-              return localizedSummary;
+        let thumb = j.thumbnail?.source || null;
+        if (thumb && isNonPhotographicWikiThumb(thumb)) {
+          thumb = null;
+        }
+
+        return {
+          title: j.title,
+          canonicalTitle: j.title || titleToFetch.replace(/_/g, ' '),
+          extract: j.extract,
+          thumbnail: thumb,
+          description: j.description,
+          url: j.content_urls?.desktop?.page
+        };
+      } catch {
+        return null;
+      }
+    };
+
+    // If language is not English, first attempt direct translation lookup via Wikipedia interwiki langlinks
+    if (lang && lang !== 'en') {
+      try {
+        const langlinkRes = await fetchWithTimeout(
+          `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(cleanTitle)}&prop=langlinks&lllang=${encodeURIComponent(lang)}&format=json&origin=*`
+        );
+        if (langlinkRes.ok) {
+          const langlinkData = await langlinkRes.json();
+          const pages = langlinkData?.query?.pages;
+          if (pages) {
+            const pageId = Object.keys(pages)[0];
+            const foreignTitle = pages[pageId]?.langlinks?.[0]?.['*'];
+            if (foreignTitle) {
+              const localizedSummary = await tryFetchSummary(lang, foreignTitle.replace(/\s+/g, '_'));
+              if (localizedSummary && localizedSummary.extract) {
+                RUNTIME_SUMMARY_CACHE.set(cacheKey, localizedSummary);
+                WIKI_SUMMARY_LRU.set(lruKey, localizedSummary);
+                return localizedSummary;
+              }
             }
           }
         }
-      }
-    } catch {
-      // Fall through to standard candidate searching
-    }
-  }
-
-  // Generate sensible search candidates
-  const candidates: string[] = [];
-  if (cleanTitle.toLowerCase().endsWith('_people') || cleanTitle.toLowerCase().endsWith('_peoples')) {
-    candidates.push(cleanTitle);
-    candidates.push(cleanTitle.replace(/_peoples?$/, ''));
-  } else {
-    candidates.push(`${cleanTitle}_people`);
-    candidates.push(`${cleanTitle}_peoples`);
-    candidates.push(cleanTitle);
-  }
-
-  // First try the requested language
-  const searchLangs = lang && lang !== 'en' ? [lang, 'en'] : ['en'];
-
-  for (const targetLang of searchLangs) {
-    for (const candidate of candidates) {
-      const result = await tryFetchSummary(targetLang, candidate);
-      if (result) {
-        RUNTIME_SUMMARY_CACHE.set(cacheKey, result);
-        WIKI_SUMMARY_LRU.set(lruKey, result);
-        return result;
+      } catch {
+        // Fall through to standard candidate searching
       }
     }
-  }
 
-  return null;
+    // Generate sensible search candidates
+    const candidates: string[] = [];
+    if (cleanTitle.toLowerCase().endsWith('_people') || cleanTitle.toLowerCase().endsWith('_peoples')) {
+      candidates.push(cleanTitle);
+      candidates.push(cleanTitle.replace(/_peoples?$/, ''));
+    } else {
+      candidates.push(`${cleanTitle}_people`);
+      candidates.push(`${cleanTitle}_peoples`);
+      candidates.push(cleanTitle);
+    }
+
+    const searchLangs = lang && lang !== 'en' ? [lang, 'en'] : ['en'];
+
+    for (const targetLang of searchLangs) {
+      for (const candidate of candidates) {
+        const result = await tryFetchSummary(targetLang, candidate);
+        if (result) {
+          RUNTIME_SUMMARY_CACHE.set(cacheKey, result);
+          WIKI_SUMMARY_LRU.set(lruKey, result);
+          return result;
+        }
+      }
+    }
+
+    return null;
+  })();
+
+  INFLIGHT_SUMMARY_REQUESTS.set(cacheKey, requestPromise);
+  try {
+    return await requestPromise;
+  } finally {
+    INFLIGHT_SUMMARY_REQUESTS.delete(cacheKey);
+  }
 }
 
 /**

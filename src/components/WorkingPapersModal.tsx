@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { AtlasDialog } from './common/AtlasDialog';
+import { AtlasTabList } from './common/AtlasTabList';
 import { 
   FileText, 
   Copy, 
@@ -177,35 +178,33 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
 
           {/* Paper Selector Strip */}
           <div className="bg-white/95 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-2.5 sm:py-3 shrink-0 shadow-xs">
-            <div
-              role="tablist"
-              aria-label="Working papers series selector"
+            <AtlasTabList
+              ariaLabel="Working papers series selector"
+              value={selectedPaper.id}
+              onChange={setSelectedPaperId}
               className="p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar scroll-shadow-x"
-            >
-              {allPapers.map((paper) => {
-                const isSelected = selectedPaper.id === paper.id;
+              items={allPapers.map((paper) => {
                 const shortSeries = paper.seriesNumber.split('No.')[1]
                   ? `No.${paper.seriesNumber.split('No.')[1]}`
                   : paper.seriesNumber;
-                return (
-                  <button
-                    key={paper.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={isSelected}
-                    onClick={() => setSelectedPaperId(paper.id)}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap ${
-                      isSelected
-                        ? 'bg-amber-600 text-white shadow-xs font-bold'
-                        : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
-                    }`}
-                  >
-                    <span className="font-mono">{shortSeries}</span>
-                    <span className="opacity-90 truncate max-w-[160px] sm:max-w-[220px]">{paper.title}</span>
-                  </button>
-                );
+                return {
+                  id: paper.id,
+                  label: (
+                    <>
+                      <span className="font-mono">{shortSeries}</span>
+                      <span className="opacity-90 truncate max-w-[160px] sm:max-w-[220px]">{paper.title}</span>
+                    </>
+                  ),
+                };
               })}
-            </div>
+              getTabClassName={(_item, isSelected) =>
+                `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  isSelected
+                    ? 'bg-amber-600 text-white shadow-xs font-bold'
+                    : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
+                }`
+              }
+            />
           </div>
 
           {/* Academic Monograph Document Reader */}

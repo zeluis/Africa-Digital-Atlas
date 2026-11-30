@@ -181,12 +181,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       }
     }
 
-    items.sort((a, b) => sortAscending ? (a.obs.value ?? 0) - (b.obs.value ?? 0) : (b.obs.value ?? 0) - (a.obs.value ?? 0));
+    items.sort((a, b) => sortAscending ? (a.obs.value as number) - (b.obs.value as number) : (b.obs.value as number) - (a.obs.value as number));
 
     return items.map((item, idx) => ({
       rank: idx + 1,
       entity: item.entity,
-      value: item.obs.value ?? 0,
+      value: item.obs.value as number,
       formattedValue: formatValueByUnit(item.obs.value, indicator.unit),
       unit: indicator.unit,
       year: item.obs.period,

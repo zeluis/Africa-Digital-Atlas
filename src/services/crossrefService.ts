@@ -62,6 +62,7 @@ const CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000; // 7 days
 const MAX_LOCAL_CACHE_ENTRIES = 100;
 const MAX_MEMORY_CACHE_ENTRIES = 200;
 const memoryCache = new Map<string, { result: DoiVerificationResult; timestamp: number }>();
+const inflightWorkLookups = new Map<string, Promise<DoiVerificationResult>>();
 const crossrefStorageLru = createBoundedStorageLru<DoiVerificationResult>({
   prefix: CACHE_PREFIX,
   indexKey: CACHE_INDEX_KEY,
@@ -176,13 +177,12 @@ export async function verifyDoiWithCrossref(
     };
   }
 
-  // 1. Check in-memory cache
-  const cacheKey = `${cleanDoi}_${expectedTitle || ''}`;
+  // 1. Check in-memory and localStorage caches (stored title-agnostically by cleanDoi)
   const now = Date.now();
   if (!skipCache) {
-    const memHit = memoryCache.get(cacheKey);
+    const memHit = memoryCache.get(cleanDoi);
     if (memHit && now - memHit.timestamp < CACHE_TTL_MS) {
-      return { ...memHit.result, source: 'cached' };
+      return hydrateDoiResultForTitle(memHit.result, expectedTitle, fallbacks);
     }
 
     // Check localStorage cache
@@ -190,144 +190,164 @@ export async function verifyDoiWithCrossref(
     if (stored) {
       const verifiedTs = stored.verifiedAt ? Date.parse(stored.verifiedAt) : 0;
       if (!verifiedTs || now - verifiedTs < CACHE_TTL_MS) {
-        setMemoryCacheEntry(cacheKey, stored, verifiedTs || now);
-        return { ...stored, source: 'cached' };
+        setMemoryCacheEntry(cleanDoi, stored, verifiedTs || now);
+        return hydrateDoiResultForTitle(stored, expectedTitle, fallbacks);
       }
       crossrefStorageLru.remove(cleanDoi);
     }
   }
 
-  // 2. Fetch directly from Crossref REST API
-  try {
-    const endpoint = `https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}?mailto=atlas-curator@afriata.org`;
-    const response = await fetchWithTimeout(endpoint, {
-      timeoutMs: 8000,
-      headers: {
-        Accept: 'application/json'
-      }
-    });
-
-    if (response.status === 404) {
-      const result: DoiVerificationResult = {
-        doi: cleanDoi,
-        status: 'not_found',
-        statusCode: 404,
-        expectedTitle,
-        resolvedUrl: fallbacks.googleScholar, // Safe routing instead of dead 404
-        fallbackUrls: fallbacks,
-        verifiedAt: new Date().toISOString(),
-        source: 'crossref_api',
-        errorMessage: 'DOI not registered in Crossref index'
-      };
-      saveToCache(cleanDoi, result);
-      return result;
+  if (!skipCache) {
+    const inflight = inflightWorkLookups.get(cleanDoi);
+    if (inflight) {
+      const sharedResult = await inflight;
+      return hydrateDoiResultForTitle(sharedResult, expectedTitle, fallbacks);
     }
+  }
 
-    if (!response.ok) {
+  // 2. Fetch directly from Crossref REST API
+  const fetchPromise = (async (): Promise<DoiVerificationResult> => {
+    try {
+      const endpoint = `https://api.crossref.org/works/${encodeURIComponent(cleanDoi)}?mailto=atlas-curator@afriata.org`;
+      const response = await fetchWithTimeout(endpoint, {
+        timeoutMs: 8000,
+        headers: {
+          Accept: 'application/json'
+        }
+      });
+
+      if (response.status === 404) {
+        const result: DoiVerificationResult = {
+          doi: cleanDoi,
+          status: 'not_found',
+          statusCode: 404,
+          expectedTitle,
+          resolvedUrl: fallbacks.googleScholar, // Safe routing instead of dead 404
+          fallbackUrls: fallbacks,
+          verifiedAt: new Date().toISOString(),
+          source: 'crossref_api',
+          errorMessage: 'DOI not registered in Crossref index'
+        };
+        saveToCache(cleanDoi, result);
+        return result;
+      }
+
+      if (!response.ok) {
+        const result: DoiVerificationResult = {
+          doi: cleanDoi,
+          status: 'error',
+          statusCode: response.status,
+          expectedTitle,
+          resolvedUrl: canonicalUrl,
+          fallbackUrls: fallbacks,
+          verifiedAt: new Date().toISOString(),
+          source: 'crossref_api',
+          errorMessage: `Crossref responded with HTTP status ${response.status}`
+        };
+        return result;
+      }
+
+      const rawData = await response.json();
+      const parsed = parseCrossrefWorkResponse(rawData);
+      if (!parsed.success) {
+        return {
+          doi: cleanDoi,
+          status: 'error',
+          statusCode: 200,
+          expectedTitle,
+          resolvedUrl: canonicalUrl,
+          fallbackUrls: fallbacks,
+          verifiedAt: new Date().toISOString(),
+          source: 'crossref_api',
+          errorMessage: 'Unexpected Crossref API payload shape'
+        };
+      }
+      const msg = parsed.output.message;
+
+      const rawTitle = Array.isArray(msg.title) ? msg.title[0] : (msg.title || '');
+      const cleanActualTitle = (rawTitle || '').replace(/<[^>]*>/g, '').trim();
+      const containerTitle = Array.isArray(msg['container-title']) ? msg['container-title'][0] : (msg['container-title'] || '');
+
+      const authors: string[] = [];
+      if (Array.isArray(msg.author)) {
+        msg.author.forEach((a: CrossrefAuthor) => {
+          if (a.name) authors.push(a.name);
+          else if (a.family && a.given) authors.push(`${a.given} ${a.family}`);
+          else if (a.family) authors.push(a.family);
+        });
+      }
+
+      let publishedYear: number | undefined;
+      const pubParts = msg['published-print']?.['date-parts']?.[0] || msg['published-online']?.['date-parts']?.[0] || msg.issued?.['date-parts']?.[0];
+      if (pubParts && pubParts[0]) {
+        publishedYear = Number(pubParts[0]);
+      }
+
+      const similarity = expectedTitle ? calculateTitleSimilarity(expectedTitle, cleanActualTitle) : 1.0;
+      const isMatch = !expectedTitle || similarity >= 0.50;
+
+      const crossrefWork: CrossrefWork = {
+        doi: cleanDoi,
+        title: cleanActualTitle,
+        subtitle: Array.isArray(msg.subtitle) ? msg.subtitle[0] : undefined,
+        containerTitle,
+        authors,
+        publishedYear,
+        url: msg.URL || canonicalUrl,
+        type: msg.type,
+        publisher: msg.publisher,
+        isReferencedByCount: msg['is-referenced-by-count']
+      };
+
+      const status: DoiStatus = isMatch ? 'verified' : 'mismatch';
+
       const result: DoiVerificationResult = {
         doi: cleanDoi,
-        status: 'error',
-        statusCode: response.status,
+        status,
+        statusCode: 200,
         expectedTitle,
+        actualTitle: cleanActualTitle,
+        journal: containerTitle,
+        authors,
+        publishedYear,
+        similarityScore: Math.round(similarity * 100) / 100,
+        work: crossrefWork,
         resolvedUrl: canonicalUrl,
         fallbackUrls: fallbacks,
         verifiedAt: new Date().toISOString(),
         source: 'crossref_api',
-        errorMessage: `Crossref responded with HTTP status ${response.status}`
+        errorMessage: !isMatch
+          ? `DOI exists, but belongs to a different paper: "${cleanActualTitle}" (${containerTitle || 'Journal'})`
+          : undefined
       };
-      return result;
-    }
 
-    const rawData = await response.json();
-    const parsed = parseCrossrefWorkResponse(rawData);
-    if (!parsed.success) {
+      saveToCache(cleanDoi, result);
+      return result;
+    } catch (err: any) {
+      const isAbort = err.name === 'AbortError';
       return {
         doi: cleanDoi,
         status: 'error',
-        statusCode: 200,
         expectedTitle,
         resolvedUrl: canonicalUrl,
         fallbackUrls: fallbacks,
         verifiedAt: new Date().toISOString(),
         source: 'crossref_api',
-        errorMessage: 'Unexpected Crossref API payload shape'
+        errorMessage: isAbort ? 'Crossref request timed out' : (err.message || 'Network error querying Crossref')
       };
     }
-    const msg = parsed.output.message;
+  })();
 
-    const rawTitle = Array.isArray(msg.title) ? msg.title[0] : (msg.title || '');
-    const cleanActualTitle = (rawTitle || '').replace(/<[^>]*>/g, '').trim();
-    const containerTitle = Array.isArray(msg['container-title']) ? msg['container-title'][0] : (msg['container-title'] || '');
-    
-    const authors: string[] = [];
-    if (Array.isArray(msg.author)) {
-      msg.author.forEach((a: CrossrefAuthor) => {
-        if (a.name) authors.push(a.name);
-        else if (a.family && a.given) authors.push(`${a.given} ${a.family}`);
-        else if (a.family) authors.push(a.family);
-      });
+  if (!skipCache) {
+    inflightWorkLookups.set(cleanDoi, fetchPromise);
+  }
+  try {
+    const resolved = await fetchPromise;
+    return hydrateDoiResultForTitle(resolved, expectedTitle, fallbacks);
+  } finally {
+    if (!skipCache && inflightWorkLookups.get(cleanDoi) === fetchPromise) {
+      inflightWorkLookups.delete(cleanDoi);
     }
-
-    let publishedYear: number | undefined;
-    const pubParts = msg['published-print']?.['date-parts']?.[0] || msg['published-online']?.['date-parts']?.[0] || msg.issued?.['date-parts']?.[0];
-    if (pubParts && pubParts[0]) {
-      publishedYear = Number(pubParts[0]);
-    }
-
-    const similarity = expectedTitle ? calculateTitleSimilarity(expectedTitle, cleanActualTitle) : 1.0;
-    // Considered a match if similarity >= 0.50 or if no expected title was passed
-    const isMatch = !expectedTitle || similarity >= 0.50;
-
-    const crossrefWork: CrossrefWork = {
-      doi: cleanDoi,
-      title: cleanActualTitle,
-      subtitle: Array.isArray(msg.subtitle) ? msg.subtitle[0] : undefined,
-      containerTitle,
-      authors,
-      publishedYear,
-      url: msg.URL || canonicalUrl,
-      type: msg.type,
-      publisher: msg.publisher,
-      isReferencedByCount: msg['is-referenced-by-count']
-    };
-
-    const status: DoiStatus = isMatch ? 'verified' : 'mismatch';
-
-    const result: DoiVerificationResult = {
-      doi: cleanDoi,
-      status,
-      statusCode: 200,
-      expectedTitle,
-      actualTitle: cleanActualTitle,
-      journal: containerTitle,
-      authors,
-      publishedYear,
-      similarityScore: Math.round(similarity * 100) / 100,
-      work: crossrefWork,
-      // If mismatch, offer user the verified work URL with a clear note or fallbacks
-      resolvedUrl: canonicalUrl,
-      fallbackUrls: fallbacks,
-      verifiedAt: new Date().toISOString(),
-      source: 'crossref_api',
-      errorMessage: !isMatch 
-        ? `DOI exists, but belongs to a different paper: "${cleanActualTitle}" (${containerTitle || 'Journal'})`
-        : undefined
-    };
-
-    saveToCache(cleanDoi, result);
-    return result;
-  } catch (err: any) {
-    const isAbort = err.name === 'AbortError';
-    return {
-      doi: cleanDoi,
-      status: 'error',
-      expectedTitle,
-      resolvedUrl: canonicalUrl,
-      fallbackUrls: fallbacks,
-      verifiedAt: new Date().toISOString(),
-      source: 'crossref_api',
-      errorMessage: isAbort ? 'Crossref request timed out' : (err.message || 'Network error querying Crossref')
-    };
   }
 }
 
@@ -384,8 +404,42 @@ export async function searchCrossrefByTitle(title: string, author?: string): Pro
   }
 }
 
+function hydrateDoiResultForTitle(
+  cached: DoiVerificationResult,
+  expectedTitle?: string,
+  fallbacks?: DoiVerificationResult['fallbackUrls']
+): DoiVerificationResult {
+  const resolvedFallbacks = fallbacks || generateAcademicFallbacks(expectedTitle || cached.actualTitle || cached.doi);
+  if (cached.status === 'not_found' || cached.status === 'error') {
+    return {
+      ...cached,
+      expectedTitle,
+      fallbackUrls: resolvedFallbacks,
+      resolvedUrl: cached.status === 'not_found' ? resolvedFallbacks.googleScholar : cached.resolvedUrl,
+      source: 'cached',
+    };
+  }
+
+  const actualTitle = cached.actualTitle || cached.work?.title || '';
+  const similarity = expectedTitle ? calculateTitleSimilarity(expectedTitle, actualTitle) : 1.0;
+  const isMatch = !expectedTitle || similarity >= 0.50;
+  const journalLabel = cached.journal || cached.work?.containerTitle || 'Journal';
+
+  return {
+    ...cached,
+    expectedTitle,
+    status: isMatch ? 'verified' : 'mismatch',
+    similarityScore: Math.round(similarity * 100) / 100,
+    fallbackUrls: resolvedFallbacks,
+    source: 'cached',
+    errorMessage: !isMatch
+      ? `DOI exists, but belongs to a different paper: "${actualTitle}" (${journalLabel})`
+      : undefined,
+  };
+}
+
 function saveToCache(doi: string, result: DoiVerificationResult) {
   const now = Date.now();
-  setMemoryCacheEntry(`${doi}_${result.expectedTitle || ''}`, result, now);
+  setMemoryCacheEntry(doi, result, now);
   crossrefStorageLru.set(doi, result);
 }

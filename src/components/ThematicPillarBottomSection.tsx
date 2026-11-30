@@ -109,7 +109,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     SPATIAL MORPHOLOGY & GEODETIC ATLAS
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -124,11 +124,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-zinc-700 dark:text-zinc-300">
                 {currentEntity.landAreaKm2.toLocaleString()} km² Surface Area
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/60 capitalize">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-emerald-700 dark:text-emerald-400 capitalize">
                 {currentEntity.geographicType} State
               </span>
             </div>
@@ -244,7 +245,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
                 <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5" style={{ backgroundColor: calmBg }}>
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Primary Watershed & Drainage Basin</span>
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Transboundary</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Transboundary</span>
                   </div>
                   <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     Part of the extensive {currentEntity.region} continental aquatic network, anchoring agricultural irrigation, artisanal fisheries, and inland fluvial freight.
@@ -324,7 +325,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     HISTORIOGRAPHY & LIBERATION CHRONOLOGY
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -339,11 +340,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-amber-800 dark:text-amber-300">
                 Proclaimed {headerData?.independenceDate || currentEntity.independenceYear || '1960'}
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-zinc-700 dark:text-zinc-300">
                 UN Admission {headerData?.unMemberDate || '1960'}
               </span>
             </div>
@@ -490,7 +492,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     DEMOGRAPHY, GENERATIONAL VIGOR & HDI
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -505,11 +507,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-zinc-800 dark:text-zinc-200">
                 {populationVal.toFixed(2)}M Population
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-indigo-800 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800/60">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-indigo-800 dark:text-indigo-300">
                 HDI {hdiVal.toFixed(3)}
               </span>
             </div>
@@ -698,7 +701,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     LINGUISTIC GEOGRAPHY & SCRIPTS
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -714,7 +717,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-violet-800 dark:text-violet-300 border border-violet-300 dark:border-violet-700/60">
+              <span className="text-xs font-mono font-bold text-violet-800 dark:text-violet-300">
                 {currentEntity.languages.official.length} Official Tongues
               </span>
               {onNavigateTab && (
@@ -831,7 +834,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
                 <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5" style={{ backgroundColor: calmBg }}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">Niger-Congo & Bantu Continuum</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold">Pan-African</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Pan-African</span>
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     The world's largest language family by number of languages (over 1,500 idioms), renowned for noun class systems and tonal inflection.
@@ -841,7 +844,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
                 <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5" style={{ backgroundColor: calmBg }}>
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">Classical & Indigenous Writing Systems</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold">Historical Scripts</span>
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">Historical Scripts</span>
                   </div>
                   <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
                     Featuring Ge'ez (Fidel), Tifinagh, N'Ko, Vai syllabary, Osmanya, and centuries of Ajami calligraphic scholarship.
@@ -871,7 +874,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     WORLD HERITAGE & ARCHITECTURES
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -887,7 +890,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             </div>
 
             <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60">
+              <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300">
                 {heritageSites.length} UNESCO Sites Inscribed
               </span>
               {onNavigateTab && (
@@ -953,7 +956,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase px-2 py-0.5 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 font-bold">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
                       Inscribed {site.inscribedYear}
                     </span>
                     <span className="text-[10px] font-mono text-zinc-400 uppercase capitalize">{site.category}</span>
@@ -1002,7 +1005,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     ECOLOGICAL RESILIENCE & BIOMES
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -1017,11 +1020,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-emerald-800 dark:text-emerald-300">
                 {headerData?.climate?.baseTempC || 27}°C Mean Base
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-zinc-700 dark:text-zinc-300">
                 {currentEntity.region} Macro-Biome
               </span>
             </div>
@@ -1098,7 +1102,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     MACROECONOMICS & 21 SOVEREIGN BLOCS
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -1113,11 +1117,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-emerald-800 dark:text-emerald-300">
                 Primary Bloc: {initialBlocId}
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-zinc-700 dark:text-zinc-300">
                 AfCFTA Signatory
               </span>
             </div>
@@ -1196,7 +1201,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
             <div className="space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
                 <div className="space-y-1">
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonal.badge.text}`}>
                     AGENDA 2063 & CONTINENTAL POWER POOLS
                   </span>
                   <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -1211,11 +1216,12 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60">
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-700/60">
+            <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+              <span className="text-amber-800 dark:text-amber-300">
                 AU Agenda 2063 Framework
               </span>
-              <span className="text-xs font-mono font-bold px-3 py-1 rounded-full bg-white/80 dark:bg-zinc-900/80 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-zinc-700 dark:text-zinc-300">
                 Continental Flagship
               </span>
             </div>

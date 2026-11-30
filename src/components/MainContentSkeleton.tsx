@@ -20,7 +20,7 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
   }
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-150 w-full" aria-busy="true" aria-label="Loading content">
+    <div role="status" className="space-y-8 animate-in fade-in duration-150 w-full" aria-busy="true" aria-label="Loading content">
       {/* Indeterminate Shimmer Progress Bar at Top of Content */}
       <div className="relative w-full h-1 bg-zinc-200/80 dark:bg-zinc-800/80 rounded-full overflow-hidden mb-2">
         <div className="absolute top-0 bottom-0 bg-gradient-to-r from-emerald-500 via-teal-400 to-emerald-500 rounded-full animate-indeterminate" />

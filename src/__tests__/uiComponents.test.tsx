@@ -746,7 +746,160 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
     const candidates = getAssetCandidateUrls('https://si.regeneratedidentities.org/project/DataFiles/SI-OB-7/7-4.jpg');
     expect(candidates.some((u) => u.endsWith('/assets/archives/SI-OB-7.webp'))).toBe(true);
   });
+
+  it('scales UnifiedInspectorDrawer GDP per capita cleanly and refuses fabricated metric defaults when null', async () => {
+    const { UnifiedInspectorDrawer } = await import('../components/UnifiedInspectorDrawer');
+    const { atlas } = await import('../data/atlas-store');
+
+    const getEntitySpy = vi.spyOn(atlas, 'getEntity').mockReturnValue({
+      id: 'TST',
+      iso2: 'TS',
+      name: 'Testlandia',
+      officialName: 'Republic of Testlandia',
+      capital: 'Test City',
+      region: 'Western Africa',
+      subregion: 'Western Africa',
+      landAreaKm2: 0,
+      incomeLevel: '',
+      governmentType: '',
+      languages: { official: [] },
+      currency: { code: 'TST', name: 'Test', symbol: 'T' },
+      coordinates: [0, 0],
+      blocs: [],
+      facts: {}
+    } as unknown as ReturnType<typeof atlas.getEntity>);
+
+    const getValSpy = vi.spyOn(atlas, 'getIndicatorValue').mockImplementation((_id, indId) => {
+      if (indId === 'SP.POP.TOTL') return 10; // 10 million
+      if (indId === 'NY.GDP.MKTP.CD') return 25; // $25 billion -> $2,500 per capita
+      return null;
+    });
+
+    try {
+      render(
+        <UnifiedInspectorDrawer
+          entityId="TST"
+          isOpen={true}
+          onClose={vi.fn()}
+          onOpenDossier={vi.fn()}
+        />
+      );
+
+      expect(screen.getByText('$2,500')).toBeTruthy();
+      expect(screen.getAllByText('N/A').length).toBeGreaterThanOrEqual(1);
+      expect(screen.getAllByText('Undocumented').length).toBeGreaterThanOrEqual(1);
+      expect(screen.queryByText('64.2 yrs')).toBeNull();
+      expect(screen.queryByText('0.540')).toBeNull();
+    } finally {
+      getEntitySpy.mockRestore();
+      getValSpy.mockRestore();
+    }
+  });
+
+  it('supports unpinExtendedOfflineArchive and getStorageEstimate resilience cleanly', async () => {
+    const {
+      getExtendedArchivePinStatus,
+      unpinExtendedOfflineArchive,
+      getStorageEstimate
+    } = await import('../utils/offlineArchivePin');
+
+    const origCaches = window.caches;
+    const deleteSpy = vi.fn().mockResolvedValue(true);
+    const openSpy = vi.fn().mockResolvedValue({
+      match: vi.fn().mockResolvedValue(undefined),
+      put: vi.fn().mockResolvedValue(undefined)
+    });
+
+    Object.defineProperty(window, 'caches', {
+      configurable: true,
+      value: { open: openSpy, delete: deleteSpy }
+    });
+
+    const origEstimate = navigator.storage?.estimate;
+    Object.defineProperty(navigator, 'storage', {
+      configurable: true,
+      value: {
+        estimate: vi.fn().mockResolvedValue({ usage: 10 * 1024 * 1024, quota: 256 * 1024 * 1024 })
+      }
+    });
+
+    try {
+      const status = await getExtendedArchivePinStatus();
+      expect(status.supported).toBe(true);
+      expect(status.isPinned).toBe(false);
+
+      const deleted = await unpinExtendedOfflineArchive();
+      expect(deleted).toBe(true);
+      expect(deleteSpy).toHaveBeenCalledWith('afriata-pinned-archive');
+
+      const est = await getStorageEstimate();
+      expect(est).toEqual({ usageMB: 10, quotaMB: 256 });
+    } finally {
+      Object.defineProperty(window, 'caches', { configurable: true, value: origCaches });
+      if (origEstimate) {
+        Object.defineProperty(navigator, 'storage', { configurable: true, value: { estimate: origEstimate } });
+      }
+    }
+  });
+
+  it('filters invalid URL ISO3 codes with visible alert banner and surfaces PPP ICP attribution in CompareView', async () => {
+    const { CompareView } = await import('../views/CompareView');
+
+    render(
+      <CompareView
+        onSelectCountry={vi.fn()}
+        initialCountries={['NGA', 'BADISO', 'EGY']}
+      />
+    );
+
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toContain('BADISO');
+
+    const pppBtn = screen.getByRole('button', { name: /PPP Int'l/i });
+    fireEvent.click(pppBtn);
+
+    expect(screen.getAllByText(/Derived \(World Bank ICP 2021\)/i).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('exports pure numeric cells paired with companion *_Status columns in exportCountriesToCsv', async () => {
+    const { exportCountriesToCsv } = await import('../utils/exportUtils');
+    let capturedBlob: Blob | null = null;
+    const origCreateObjectUrl = URL.createObjectURL;
+    const origRevokeObjectUrl = URL.revokeObjectURL;
+
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      if (blob instanceof Blob) {
+        capturedBlob = blob;
+      }
+      return 'blob:afriata-test-csv';
+    });
+    URL.revokeObjectURL = vi.fn();
+
+    const origCreateElement = document.createElement.bind(document);
+    const createSpy = vi.spyOn(document, 'createElement').mockImplementation((tagName: string) => {
+      const el = origCreateElement(tagName);
+      if (tagName.toLowerCase() === 'a') {
+        vi.spyOn(el as HTMLAnchorElement, 'click').mockImplementation(() => {});
+      }
+      return el;
+    });
+
+    try {
+      exportCountriesToCsv(['SP.POP.TOTL']);
+      expect(capturedBlob).not.toBeNull();
+      const capturedCsv = await (capturedBlob as unknown as Blob).text();
+      expect(capturedCsv).toContain('# Epistemic Flags: Numeric values remain pure floats; companion *_Status columns');
+      expect(capturedCsv).toContain('"SP.POP.TOTL_Status"');
+      expect(capturedCsv).toMatch(/\[SP\.POP\.TOTL\][^"]*","SP\.POP\.TOTL_Status"/);
+      expect(capturedCsv).not.toMatch(/\[(?:estimated|derived|forecast)\]/i);
+    } finally {
+      createSpy.mockRestore();
+      URL.createObjectURL = origCreateObjectUrl;
+      URL.revokeObjectURL = origRevokeObjectUrl;
+    }
+  });
 });
+
 
 
 

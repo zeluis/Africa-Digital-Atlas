@@ -13,6 +13,7 @@ interface MapViewProps {
   onSelectCountry: (entityId: string) => void;
   selectedEntityId?: string;
   onNavigateToHeritage?: (siteId: number) => void;
+  onOpenCompare?: (entityId: string) => void;
   showUnescoSites?: boolean;
   onToggleUnescoSites?: () => void;
 }
@@ -21,6 +22,7 @@ export const MapView: React.FC<MapViewProps> = ({
   onSelectCountry,
   selectedEntityId = 'NGA',
   onNavigateToHeritage,
+  onOpenCompare,
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites: externalOnToggleUnescoSites
 }) => {
@@ -55,7 +57,7 @@ export const MapView: React.FC<MapViewProps> = ({
           initialCartographySource="authentic_final"
           selectedEntityId={selectedEntityId}
           onSelectEntity={handleCountrySelect}
-          onSelectCountry={handleCountrySelect}
+          onSelectCountry={onSelectCountry}
           regionFilter={regionFilter}
           onSelectRegionFilter={setRegionFilter}
           mapMode={mapMode}
@@ -77,10 +79,16 @@ export const MapView: React.FC<MapViewProps> = ({
               isOpen={isPeekOpen}
               onClose={() => setIsPeekOpen(false)}
               onOpenDossier={(cid) => {
+                setIsPeekOpen(false);
                 onSelectCountry(cid);
               }}
               onOpenCompare={(cid) => {
-                window.location.hash = `#compare?countries=${cid}`;
+                setIsPeekOpen(false);
+                if (onOpenCompare) {
+                  onOpenCompare(cid);
+                } else {
+                  window.location.hash = `#compare?countries=${cid}`;
+                }
               }}
             />
           </Suspense>
