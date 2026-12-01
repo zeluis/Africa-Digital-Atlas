@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -45,7 +45,8 @@ import {
   TradeCorridorPreset, 
   HsCommodity, 
   runAfcftaSimulation, 
-  SimulationResult 
+  SimulationResult,
+  useAfcftaSimulatorDataLoaded
 } from '../../data/afcftaSimulatorData';
 import { AfricanRegion } from '../../data/types';
 
@@ -65,6 +66,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
   isModal = false
 }) => {
   const reducedMotion = usePrefersReducedMotion();
+  const simulatorDataLoaded = useAfcftaSimulatorDataLoaded();
 
   // Perspective Tab Switcher: Tariff & Financial Simulation vs Logistics & Topography vs Rules of Origin
   const [activeSimulatorTab, setActiveSimulatorTab] = useState<'simulation' | 'logistics' | 'modalities'>('simulation');
@@ -79,17 +81,27 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
       const matchRegion = AFCFTA_CORRIDOR_PRESETS.find(c => c.region === initialRegion);
       if (matchRegion) return matchRegion;
     }
-    return AFCFTA_CORRIDOR_PRESETS[0];
-  }, [initialCorridorId, initialRegion]);
+    return AFCFTA_CORRIDOR_PRESETS[0] ?? null;
+  }, [initialCorridorId, initialRegion, simulatorDataLoaded]);
 
-  const [selectedCorridor, setSelectedCorridor] = useState<TradeCorridorPreset>(defaultCorridor);
+  const [selectedCorridor, setSelectedCorridor] = useState<TradeCorridorPreset | null>(defaultCorridor);
 
   // 2. Selected Commodity
-  const [selectedCommodity, setSelectedCommodity] = useState<HsCommodity>(AFCFTA_COMMODITIES[0]);
+  const [selectedCommodity, setSelectedCommodity] = useState<HsCommodity | null>(() => AFCFTA_COMMODITIES[0] ?? null);
 
   // 3. Shipment Inputs
-  const [consignmentValue, setConsignmentValue] = useState<number>(selectedCommodity.typicalContainerValueUSD);
+  const [consignmentValue, setConsignmentValue] = useState<number>(() => AFCFTA_COMMODITIES[0]?.typicalContainerValueUSD ?? 120000);
   const [containerCount, setContainerCount] = useState<number>(2);
+
+  useEffect(() => {
+    if (!selectedCorridor && defaultCorridor) {
+      setSelectedCorridor(defaultCorridor);
+    }
+    if (!selectedCommodity && AFCFTA_COMMODITIES.length > 0) {
+      setSelectedCommodity(AFCFTA_COMMODITIES[0]);
+      setConsignmentValue(AFCFTA_COMMODITIES[0].typicalContainerValueUSD);
+    }
+  }, [simulatorDataLoaded, defaultCorridor, selectedCorridor, selectedCommodity]);
 
   // 4. Policy Regime & Fast-Track Toggles
   const [regime, setRegime] = useState<'mfn' | 'rec' | 'afcfta_cat_a' | 'afcfta_cat_b'>('afcfta_cat_a');
@@ -110,7 +122,8 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
   };
 
   // Run calculation
-  const simulation: SimulationResult = useMemo(() => {
+  const simulation: SimulationResult | null = useMemo(() => {
+    if (!selectedCorridor || !selectedCommodity) return null;
     return runAfcftaSimulation({
       corridor: selectedCorridor,
       commodity: selectedCommodity,
@@ -125,6 +138,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
   }, [selectedCorridor, selectedCommodity, consignmentValue, containerCount, regime, usePapss, useSingleWindow, useGreenLane, localContentPct]);
 
   const regimeComparisonRows = useMemo(() => {
+    if (!selectedCorridor || !selectedCommodity) return [];
     const regimes: Array<{ id: 'mfn' | 'rec' | 'afcfta_cat_a' | 'afcfta_cat_b'; label: string }> = [
       { id: 'mfn', label: 'Pre-AfCFTA MFN' },
       { id: 'rec', label: 'REC Protocol' },
@@ -154,6 +168,23 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
       ];
     });
   }, [selectedCorridor, selectedCommodity, consignmentValue, containerCount, usePapss, useSingleWindow, useGreenLane, localContentPct]);
+
+  if (!selectedCorridor || !selectedCommodity || !simulation) {
+    return (
+      <div
+        aria-busy="true"
+        className={`w-full bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${classNameFallbackPlaceholder()}`}
+      >
+        <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
+          Loading AfCFTA trade corridors and HS commodity schedules…
+        </p>
+      </div>
+    );
+  }
+
+  function classNameFallbackPlaceholder() {
+    return isModal ? 'max-h-[94dvh] sm:max-h-[92dvh]' : '';
+  }
 
   // Handle Export / Copy Simulation Summary
   const handleCopySummary = () => {

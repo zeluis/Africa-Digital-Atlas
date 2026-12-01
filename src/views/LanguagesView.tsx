@@ -17,7 +17,7 @@ import {
 import { VoiceWelcomeFab } from '../components/VoiceWelcomeFab';
 import { STATIC_AFRICAN_AUDIO_CLIPS } from '../utils/afriataVoiceEngine';
 import { LANGUAGE_FAMILY_GREETINGS } from '../utils/africanLanguageGreetings';
-import { AFRICAN_MOTHER_TONGUES } from '../data/motherTonguesAudioData';
+import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { MotherTonguesWaveformScrubber } from '../components/MotherTonguesWaveformScrubber';
 import { AFRICAN_TYPOLOGICAL_FEATURES } from '../data/africanLinguisticTypology';
 import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
@@ -232,6 +232,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   initialLanguageId
 }) => {
   useCountrySilhouettesLoaded();
+  const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const prefersReducedMotion = useReducedMotion();
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
   const [activeTab, setActiveTab] = useState<LangSubTab>(() =>
@@ -249,7 +250,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
       setActiveWaveformLangId(initialLanguageId);
       setActiveTab('waveforms');
     }
-  }, [initialLanguageId]);
+  }, [initialLanguageId, motherTonguesLoaded]);
 
   const allEntities = atlas.getAllEntities();
 

@@ -79,18 +79,18 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Eastern & Northern Africa Tonal Axis',
     primaryTone: '#b47b4d', // Warm terracotta ochre
     secondaryTone: '#d4a373',
-    fullscreenBackdrop: 'from-[#faf7f2] via-[#f5efe6] to-[#ebe3d5]',
-    cardBg: 'bg-[#faf6f0]/97',
-    cardBorder: 'border-amber-200/80',
-    headerColor: 'text-stone-900',
-    bodyColor: 'text-stone-700',
-    accentBadgeBg: 'bg-amber-50',
-    accentBadgeBorder: 'border-amber-200',
-    accentBadgeText: 'text-amber-900',
-    actionBtnBg: 'bg-amber-700',
-    actionBtnBorder: 'border-amber-800/40',
+    fullscreenBackdrop: 'from-[#faf7f2] via-[#f5efe6] to-[#ebe3d5] dark:from-[#0F1218] dark:via-[#161B24] dark:to-[#1D222D]',
+    cardBg: 'bg-[#faf6f0]/97 dark:bg-zinc-900/95',
+    cardBorder: 'border-amber-200/80 dark:border-amber-800/60',
+    headerColor: 'text-stone-900 dark:text-zinc-50',
+    bodyColor: 'text-stone-700 dark:text-zinc-300',
+    accentBadgeBg: 'bg-amber-50 dark:bg-amber-950/70',
+    accentBadgeBorder: 'border-amber-200 dark:border-amber-800/70',
+    accentBadgeText: 'text-amber-900 dark:text-amber-200',
+    actionBtnBg: 'bg-amber-700 dark:bg-amber-600',
+    actionBtnBorder: 'border-amber-800/40 dark:border-amber-500/40',
     actionBtnText: 'text-white',
-    actionBtnHover: 'hover:bg-amber-800 shadow-sm'
+    actionBtnHover: 'hover:bg-amber-800 dark:hover:bg-amber-500 shadow-sm'
   },
   {
     id: 2,
@@ -102,18 +102,18 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Western & Southern Africa Tonal Axis',
     primaryTone: '#4a7c59', // Calm warm mineral sage
     secondaryTone: '#6b9e7c',
-    fullscreenBackdrop: 'from-[#f4f8f5] via-[#edf5f0] to-[#e1eee6]',
-    cardBg: 'bg-[#f4f9f6]/97',
-    cardBorder: 'border-emerald-200/80',
-    headerColor: 'text-stone-900',
-    bodyColor: 'text-stone-700',
-    accentBadgeBg: 'bg-emerald-50',
-    accentBadgeBorder: 'border-emerald-200',
-    accentBadgeText: 'text-emerald-900',
-    actionBtnBg: 'bg-emerald-700',
-    actionBtnBorder: 'border-emerald-800/40',
+    fullscreenBackdrop: 'from-[#f4f8f5] via-[#edf5f0] to-[#e1eee6] dark:from-[#0F1218] dark:via-[#131C19] dark:to-[#182420]',
+    cardBg: 'bg-[#f4f9f6]/97 dark:bg-zinc-900/95',
+    cardBorder: 'border-emerald-200/80 dark:border-emerald-800/60',
+    headerColor: 'text-stone-900 dark:text-zinc-50',
+    bodyColor: 'text-stone-700 dark:text-zinc-300',
+    accentBadgeBg: 'bg-emerald-50 dark:bg-emerald-950/70',
+    accentBadgeBorder: 'border-emerald-200 dark:border-emerald-800/70',
+    accentBadgeText: 'text-emerald-900 dark:text-emerald-200',
+    actionBtnBg: 'bg-emerald-700 dark:bg-emerald-600',
+    actionBtnBorder: 'border-emerald-800/40 dark:border-emerald-500/40',
     actionBtnText: 'text-white',
-    actionBtnHover: 'hover:bg-emerald-800 shadow-sm'
+    actionBtnHover: 'hover:bg-emerald-800 dark:hover:bg-emerald-500 shadow-sm'
   },
   {
     id: 3,
@@ -125,18 +125,18 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Central Africa & Pan-African Innovation Axis',
     primaryTone: '#6b668f', // Calm warm slate lavender
     secondaryTone: '#8e8ab5',
-    fullscreenBackdrop: 'from-[#f7f6fb] via-[#f0eef7] to-[#e6e2f0]',
-    cardBg: 'bg-[#f7f6fc]/97',
-    cardBorder: 'border-indigo-200/80',
-    headerColor: 'text-stone-900',
-    bodyColor: 'text-stone-700',
-    accentBadgeBg: 'bg-indigo-50',
-    accentBadgeBorder: 'border-indigo-200',
-    accentBadgeText: 'text-indigo-900',
-    actionBtnBg: 'bg-indigo-600',
-    actionBtnBorder: 'border-indigo-700/30',
+    fullscreenBackdrop: 'from-[#f7f6fb] via-[#f0eef7] to-[#e6e2f0] dark:from-[#0F1218] dark:via-[#171926] dark:to-[#1E2133]',
+    cardBg: 'bg-[#f7f6fc]/97 dark:bg-zinc-900/95',
+    cardBorder: 'border-indigo-200/80 dark:border-indigo-800/60',
+    headerColor: 'text-stone-900 dark:text-zinc-50',
+    bodyColor: 'text-stone-700 dark:text-zinc-300',
+    accentBadgeBg: 'bg-indigo-50 dark:bg-indigo-950/70',
+    accentBadgeBorder: 'border-indigo-200 dark:border-indigo-800/70',
+    accentBadgeText: 'text-indigo-900 dark:text-indigo-200',
+    actionBtnBg: 'bg-indigo-600 dark:bg-indigo-500',
+    actionBtnBorder: 'border-indigo-700/30 dark:border-indigo-400/40',
     actionBtnText: 'text-white',
-    actionBtnHover: 'hover:bg-indigo-700 shadow-sm'
+    actionBtnHover: 'hover:bg-indigo-700 dark:hover:bg-indigo-400 shadow-sm'
   },
   {
     id: 4,
@@ -148,18 +148,18 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Scholarly Integrity & Transatlantic Synthesis',
     primaryTone: '#5c7f73',
     secondaryTone: '#7fa497',
-    fullscreenBackdrop: 'from-[#fcfaf7] via-[#f6f2eb] to-[#ede7dc]',
-    cardBg: 'bg-[#fbfaf8]/97',
-    cardBorder: 'border-stone-200',
-    headerColor: 'text-stone-900',
-    bodyColor: 'text-stone-700',
-    accentBadgeBg: 'bg-stone-100',
-    accentBadgeBorder: 'border-stone-200',
-    accentBadgeText: 'text-stone-800',
-    actionBtnBg: 'bg-stone-800',
-    actionBtnBorder: 'border-stone-900',
+    fullscreenBackdrop: 'from-[#fcfaf7] via-[#f6f2eb] to-[#ede7dc] dark:from-[#0F1218] dark:via-[#161A22] dark:to-[#1D222D]',
+    cardBg: 'bg-[#fbfaf8]/97 dark:bg-zinc-900/95',
+    cardBorder: 'border-stone-200 dark:border-zinc-800',
+    headerColor: 'text-stone-900 dark:text-zinc-50',
+    bodyColor: 'text-stone-700 dark:text-zinc-300',
+    accentBadgeBg: 'bg-stone-100 dark:bg-zinc-800',
+    accentBadgeBorder: 'border-stone-200 dark:border-zinc-700',
+    accentBadgeText: 'text-stone-800 dark:text-zinc-200',
+    actionBtnBg: 'bg-stone-800 dark:bg-zinc-700',
+    actionBtnBorder: 'border-stone-900 dark:border-zinc-600',
     actionBtnText: 'text-white',
-    actionBtnHover: 'hover:bg-stone-900 shadow-sm'
+    actionBtnHover: 'hover:bg-stone-900 dark:hover:bg-zinc-600 shadow-sm'
   }
 ];
 
@@ -189,15 +189,15 @@ const TOPIC_CTAS: TopicCtaDef[] = [
     icon: Compass,
     tag: '54 Nations',
     microMetrics: '54 Countries • 8 Pillars • 1.4B Pop',
-    cardBg: 'bg-white hover:bg-emerald-50/40 shadow-xs',
-    cardBorder: 'border-emerald-200',
-    cardHoverBorder: 'hover:border-emerald-400',
-    badgeBg: 'bg-emerald-50',
-    badgeBorder: 'border-emerald-200',
-    badgeText: 'text-emerald-800',
-    iconBg: 'bg-emerald-100',
-    iconColor: 'text-emerald-700',
-    titleHover: 'group-hover:text-emerald-900'
+    cardBg: 'bg-white dark:bg-zinc-900/90 hover:bg-emerald-50/40 dark:hover:bg-emerald-950/40 shadow-xs',
+    cardBorder: 'border-emerald-200 dark:border-emerald-800/70',
+    cardHoverBorder: 'hover:border-emerald-400 dark:hover:border-emerald-600',
+    badgeBg: 'bg-emerald-50 dark:bg-emerald-950/70',
+    badgeBorder: 'border-emerald-200 dark:border-emerald-800/70',
+    badgeText: 'text-emerald-800 dark:text-emerald-200',
+    iconBg: 'bg-emerald-100 dark:bg-emerald-950/80',
+    iconColor: 'text-emerald-700 dark:text-emerald-300',
+    titleHover: 'group-hover:text-emerald-900 dark:group-hover:text-emerald-300'
   },
   {
     id: 'slave-trade',
@@ -206,15 +206,15 @@ const TOPIC_CTAS: TopicCtaDef[] = [
     icon: TreeDeciduous,
     tag: 'TAST & Genetics',
     microMetrics: '36k+ Voyages • Ancestral Trees',
-    cardBg: 'bg-white hover:bg-rose-50/40 shadow-xs',
-    cardBorder: 'border-rose-200',
-    cardHoverBorder: 'hover:border-rose-400',
-    badgeBg: 'bg-rose-50',
-    badgeBorder: 'border-rose-200',
-    badgeText: 'text-rose-800',
-    iconBg: 'bg-rose-100',
-    iconColor: 'text-rose-700',
-    titleHover: 'group-hover:text-rose-900'
+    cardBg: 'bg-white dark:bg-zinc-900/90 hover:bg-rose-50/40 dark:hover:bg-rose-950/40 shadow-xs',
+    cardBorder: 'border-rose-200 dark:border-rose-800/70',
+    cardHoverBorder: 'hover:border-rose-400 dark:hover:border-rose-600',
+    badgeBg: 'bg-rose-50 dark:bg-rose-950/70',
+    badgeBorder: 'border-rose-200 dark:border-rose-800/70',
+    badgeText: 'text-rose-800 dark:text-rose-200',
+    iconBg: 'bg-rose-100 dark:bg-rose-950/80',
+    iconColor: 'text-rose-700 dark:text-rose-300',
+    titleHover: 'group-hover:text-rose-900 dark:group-hover:text-rose-300'
   },
   {
     id: 'research-directory',
@@ -223,15 +223,15 @@ const TOPIC_CTAS: TopicCtaDef[] = [
     icon: BookOpen,
     tag: 'Academic',
     microMetrics: 'Research Syntheses • AU Agenda 2063',
-    cardBg: 'bg-white hover:bg-indigo-50/40 shadow-xs',
-    cardBorder: 'border-indigo-200',
-    cardHoverBorder: 'hover:border-indigo-400',
-    badgeBg: 'bg-indigo-50',
-    badgeBorder: 'border-indigo-200',
-    badgeText: 'text-indigo-800',
-    iconBg: 'bg-indigo-100',
-    iconColor: 'text-indigo-700',
-    titleHover: 'group-hover:text-indigo-900'
+    cardBg: 'bg-white dark:bg-zinc-900/90 hover:bg-indigo-50/40 dark:hover:bg-indigo-950/40 shadow-xs',
+    cardBorder: 'border-indigo-200 dark:border-indigo-800/70',
+    cardHoverBorder: 'hover:border-indigo-400 dark:hover:border-indigo-600',
+    badgeBg: 'bg-indigo-50 dark:bg-indigo-950/70',
+    badgeBorder: 'border-indigo-200 dark:border-indigo-800/70',
+    badgeText: 'text-indigo-800 dark:text-indigo-200',
+    iconBg: 'bg-indigo-100 dark:bg-indigo-950/80',
+    iconColor: 'text-indigo-700 dark:text-indigo-300',
+    titleHover: 'group-hover:text-indigo-900 dark:group-hover:text-indigo-300'
   },
   {
     id: 'regions',
@@ -240,15 +240,15 @@ const TOPIC_CTAS: TopicCtaDef[] = [
     icon: Globe2,
     tag: '5 Ecosystems',
     microMetrics: '5 UN Zones • 2,000+ Tongues',
-    cardBg: 'bg-white hover:bg-amber-50/40 shadow-xs',
-    cardBorder: 'border-amber-200',
-    cardHoverBorder: 'hover:border-amber-400',
-    badgeBg: 'bg-amber-50',
-    badgeBorder: 'border-amber-200',
-    badgeText: 'text-amber-800',
-    iconBg: 'bg-amber-100',
-    iconColor: 'text-amber-700',
-    titleHover: 'group-hover:text-amber-900'
+    cardBg: 'bg-white dark:bg-zinc-900/90 hover:bg-amber-50/40 dark:hover:bg-amber-950/40 shadow-xs',
+    cardBorder: 'border-amber-200 dark:border-amber-800/70',
+    cardHoverBorder: 'hover:border-amber-400 dark:hover:border-amber-600',
+    badgeBg: 'bg-amber-50 dark:bg-amber-950/70',
+    badgeBorder: 'border-amber-200 dark:border-amber-800/70',
+    badgeText: 'text-amber-800 dark:text-amber-200',
+    iconBg: 'bg-amber-100 dark:bg-amber-950/80',
+    iconColor: 'text-amber-700 dark:text-amber-300',
+    titleHover: 'group-hover:text-amber-900 dark:group-hover:text-amber-300'
   },
   {
     id: 'analytics',
@@ -257,15 +257,15 @@ const TOPIC_CTAS: TopicCtaDef[] = [
     icon: BarChart3,
     tag: 'Live Feeds',
     microMetrics: 'WB, IMF & UNESCO Feeds',
-    cardBg: 'bg-white hover:bg-blue-50/40 shadow-xs',
-    cardBorder: 'border-blue-200',
-    cardHoverBorder: 'hover:border-blue-400',
-    badgeBg: 'bg-blue-50',
-    badgeBorder: 'border-blue-200',
-    badgeText: 'text-blue-800',
-    iconBg: 'bg-blue-100',
-    iconColor: 'text-blue-700',
-    titleHover: 'group-hover:text-blue-900'
+    cardBg: 'bg-white dark:bg-zinc-900/90 hover:bg-blue-50/40 dark:hover:bg-blue-950/40 shadow-xs',
+    cardBorder: 'border-blue-200 dark:border-blue-800/70',
+    cardHoverBorder: 'hover:border-blue-400 dark:hover:border-blue-600',
+    badgeBg: 'bg-blue-50 dark:bg-blue-950/70',
+    badgeBorder: 'border-blue-200 dark:border-blue-800/70',
+    badgeText: 'text-blue-800 dark:text-blue-200',
+    iconBg: 'bg-blue-100 dark:bg-blue-950/80',
+    iconColor: 'text-blue-700 dark:text-blue-300',
+    titleHover: 'group-hover:text-blue-900 dark:group-hover:text-blue-300'
   }
 ];
 
@@ -502,7 +502,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       {/* 3. Central Application Shell Wrapper */}
       <div className="relative z-10 flex flex-col justify-between h-full w-full">
         {/* Header Bar: Brand, Step Indicator, Narration & Controls */}
-        <header className="flex items-center justify-between gap-2 px-3 sm:px-8 py-3 border-b border-stone-200/80 bg-white/90 backdrop-blur-md shrink-0 z-20 shadow-xs">
+        <header className="flex items-center justify-between gap-2 px-3 sm:px-8 py-3 border-b border-stone-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md shrink-0 z-20 shadow-xs">
           {/* Brand & Progress Label */}
           <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
             <AfricaUnLogo 
@@ -511,17 +511,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             />
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
-                <span className="font-serif font-bold tracking-wider text-sm sm:text-base uppercase text-stone-900">
+                <span className="font-serif font-bold tracking-wider text-sm sm:text-base uppercase text-stone-900 dark:text-zinc-50">
                   Afriata
                 </span>
-                <span className="hidden xs:inline text-emerald-700 font-semibold text-xs tracking-widest uppercase whitespace-nowrap">
+                <span className="hidden xs:inline text-emerald-700 dark:text-emerald-300 font-semibold text-xs tracking-widest uppercase whitespace-nowrap">
                   • Data Atlas
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] text-stone-600 font-normal">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] text-stone-600 dark:text-zinc-400 font-normal">
                 <span className="hidden sm:inline">{t('onboarding.curated_orientation', 'Curated Orientation')}</span>
                 <span className="hidden sm:inline w-1 h-1 rounded-full bg-amber-500" />
-                <span className="font-mono text-amber-800 font-semibold whitespace-nowrap">{`${activeScreen.stageNumber} / 04`}</span>
+                <span className="font-mono text-amber-800 dark:text-amber-300 font-semibold whitespace-nowrap">{`${activeScreen.stageNumber} / 04`}</span>
               </div>
             </div>
           </div>
@@ -532,11 +532,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <button
               type="button"
               onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
-              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-200 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+              className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Keyboard navigation shortcuts (← / → / Esc)"
               aria-label="Keyboard navigation shortcuts"
             >
-              <Keyboard className="w-3.5 h-3.5 text-stone-600" />
+              <Keyboard className="w-3.5 h-3.5 text-stone-600 dark:text-zinc-300" />
               <span className="hidden md:inline text-[11px] font-mono">Shortcuts</span>
             </button>
 
@@ -546,8 +546,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               onClick={handleToggleVoice}
               className={`px-2 sm:px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 sm:gap-2 transition-all cursor-pointer border ${
                 isSpeaking 
-                  ? 'bg-amber-100 text-amber-900 border-amber-300 ring-1 ring-amber-400/40' 
-                  : 'bg-stone-100 text-stone-700 border-stone-200 hover:bg-stone-200 hover:text-stone-900'
+                  ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700 ring-1 ring-amber-400/40' 
+                  : 'bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-200 dark:hover:bg-zinc-700 hover:text-stone-900 dark:hover:text-white'
               }`}
               title={isSpeaking ? 'Mute narrator voice' : 'Listen with natural African female narrator'}
               aria-label="Toggle voice narration"
@@ -555,15 +555,15 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               {isSpeaking ? (
                 <>
                   <div className="flex items-end gap-0.5 h-3.5 w-4">
-                    <span className="w-1 bg-amber-600 rounded-full motion-safe:animate-bounce [animation-delay:-0.3s] h-full" />
-                    <span className="w-1 bg-amber-500 rounded-full motion-safe:animate-bounce [animation-delay:-0.15s] h-2/3" />
-                    <span className="w-1 bg-amber-700 rounded-full motion-safe:animate-bounce h-full" />
+                    <span className="w-1 bg-amber-600 dark:bg-amber-400 rounded-full motion-safe:animate-bounce [animation-delay:-0.3s] h-full" />
+                    <span className="w-1 bg-amber-500 dark:bg-amber-300 rounded-full motion-safe:animate-bounce [animation-delay:-0.15s] h-2/3" />
+                    <span className="w-1 bg-amber-700 dark:bg-amber-500 rounded-full motion-safe:animate-bounce h-full" />
                   </div>
-                  <span className="hidden sm:inline font-medium text-amber-900">Narrating</span>
+                  <span className="hidden sm:inline font-medium text-amber-900 dark:text-amber-200">Narrating</span>
                 </>
               ) : (
                 <>
-                  <Volume2 className="w-3.5 h-3.5 text-emerald-700" />
+                  <Volume2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
                   <span className="hidden sm:inline">Audio</span>
                 </>
               )}
@@ -578,7 +578,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <button
               type="button"
               onClick={handleDirectCloseToDefaultApp}
-              className="min-touch-target p-2 rounded-xl text-stone-600 hover:text-stone-900 bg-stone-100 hover:bg-stone-200 border border-stone-200 transition-colors cursor-pointer"
+              className="min-touch-target p-2 rounded-xl text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition-colors cursor-pointer"
               title="Close & Enter Data Atlas"
               aria-label="Close onboarding and enter default app"
             >
@@ -594,17 +594,17 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -10 }}
-              className="px-4 sm:px-8 py-2 bg-white/95 border-b border-stone-200 text-xs text-stone-700 flex items-center justify-between z-20 backdrop-blur-md shadow-sm"
+              className="px-4 sm:px-8 py-2 bg-white/95 dark:bg-zinc-900/95 border-b border-stone-200 dark:border-zinc-800 text-xs text-stone-700 dark:text-zinc-300 flex items-center justify-between z-20 backdrop-blur-md shadow-sm"
             >
               <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-amber-800 font-semibold">→</kbd> Next Screen</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-amber-800 font-semibold">←</kbd> Previous Screen</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-amber-800 font-semibold">Esc</kbd> Exit to Atlas</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 border border-stone-300 rounded text-amber-800 font-semibold">Swipe</kbd> Mobile gesture</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">→</kbd> Next Screen</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">←</kbd> Previous Screen</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Esc</kbd> Exit to Atlas</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Swipe</kbd> Mobile gesture</span>
               </div>
               <button 
                 onClick={() => setShowKeyboardShortcuts(false)}
-                className="text-stone-500 hover:text-stone-800 text-xs cursor-pointer"
+                className="text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 text-xs cursor-pointer"
               >
                 Close
               </button>
@@ -630,12 +630,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 {/* Stage Header, Badge & Narrative */}
                 <div className="relative z-10">
                   <div className="flex flex-wrap items-center gap-2 mb-2 text-xs font-mono">
-                    <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-amber-800">
-                      <Sparkles className="w-3.5 h-3.5 text-amber-600" />
+                    <span className="inline-flex items-center gap-1.5 font-semibold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      <Sparkles className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                       <span>{activeScreen.stageBadge}</span>
                     </span>
-                    <span className="text-stone-400" aria-hidden="true">·</span>
-                    <span className="text-[11px] font-mono text-stone-600 font-medium">
+                    <span className="text-stone-400 dark:text-zinc-600" aria-hidden="true">·</span>
+                    <span className="text-[11px] font-mono text-stone-600 dark:text-zinc-400 font-medium">
                       {activeScreen.regionFocus}
                     </span>
                   </div>
@@ -697,11 +697,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-amber-500" />
-                        <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-900">
+                        <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300">
                           Curated Exploratory Gateways
                         </h2>
                       </div>
-                      <span className="text-xs text-stone-500 font-normal hidden sm:inline">
+                      <span className="text-xs text-stone-500 dark:text-zinc-400 font-normal hidden sm:inline">
                         Tap any topic gateway to navigate directly to its dedicated page
                       </span>
                     </div>
@@ -724,14 +724,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               </span>
                             </div>
                             <div>
-                              <h3 className={`font-serif font-bold text-sm text-stone-900 flex items-center justify-between ${topic.titleHover} transition-colors`}>
+                              <h3 className={`font-serif font-bold text-sm text-stone-900 dark:text-zinc-50 flex items-center justify-between ${topic.titleHover} transition-colors`}>
                                 <span>{topic.title}</span>
-                                <ChevronRight className="w-4 h-4 text-stone-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                                <ChevronRight className="w-4 h-4 text-stone-400 dark:text-zinc-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                               </h3>
-                              <p className="text-[11px] text-stone-600 leading-snug mt-0.5 font-normal">
+                              <p className="text-[11px] text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
                                 {topic.subtitle}
                               </p>
-                              <div className="mt-1.5 pt-1.5 border-t border-stone-100 flex items-center gap-1.5 text-[10px] font-mono text-stone-500">
+                              <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-stone-500 dark:text-zinc-400">
                                 <span className="w-1 h-1 rounded-full bg-emerald-500" />
                                 <span>{topic.microMetrics}</span>
                               </div>
@@ -743,25 +743,25 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       {/* Master Continental Dashboard Entry Card */}
                       <button
                         onClick={() => handleChooseDestination('overview')}
-                        className="text-left p-3.5 rounded-2xl border border-dashed border-emerald-300 bg-white hover:bg-emerald-50/50 hover:border-emerald-500 transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-2 shadow-xs"
+                        className="text-left p-3.5 rounded-2xl border border-dashed border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900/90 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40 hover:border-emerald-500 transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-2 shadow-xs"
                       >
                         <div className="flex items-start justify-between w-full">
-                          <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center">
+                          <div className="p-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
                             <AfricaUnLogo size={22} interactive={false} />
                           </div>
-                          <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 font-semibold">
+                          <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 font-semibold">
                             Core Atlas
                           </span>
                         </div>
                         <div>
-                          <h3 className="font-serif font-bold text-sm text-stone-900 flex items-center justify-between group-hover:text-emerald-800 transition-colors">
+                          <h3 className="font-serif font-bold text-sm text-stone-900 dark:text-zinc-50 flex items-center justify-between group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
                             <span>Complete Overview</span>
-                            <ChevronRight className="w-4 h-4 text-emerald-600 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
+                            <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                           </h3>
-                          <p className="text-[11px] text-stone-600 leading-snug mt-0.5 font-normal">
+                          <p className="text-[11px] text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
                             Master Continental Dashboard, Map, Weather & Indicators
                           </p>
-                          <div className="mt-1.5 pt-1.5 border-t border-stone-100 flex items-center gap-1.5 text-[10px] font-mono text-emerald-700">
+                          <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
                             <span className="w-1 h-1 rounded-full bg-emerald-500" />
                             <span>54 Flags • Real-time Data Feeds</span>
                           </div>
@@ -778,80 +778,80 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <div className="relative z-10 w-full space-y-4">
                     {!showDualEntryPanels ? (
                       <div className="space-y-4">
-                        <div className="p-4 sm:p-5 rounded-2xl bg-stone-50/90 border border-stone-200 text-sm text-stone-700 leading-relaxed shadow-xs">
+                        <div className="p-4 sm:p-5 rounded-2xl bg-stone-50/90 dark:bg-zinc-900/90 border border-stone-200 dark:border-zinc-800 text-sm text-stone-700 dark:text-zinc-300 leading-relaxed shadow-xs">
                           {/* Main Title & Status */}
                           <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
-                            <div className="flex items-center gap-2 text-amber-900 font-bold font-serif text-base">
-                              <ShieldCheck className="w-5 h-5 text-amber-600 shrink-0" />
+                            <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-bold font-serif text-base">
+                              <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                               <span>Academic Protocol, Provenance &amp; Institutional Independence</span>
                             </div>
-                            <span className="text-[11px] font-mono font-bold text-amber-900">
+                            <span className="text-[11px] font-mono font-bold text-amber-900 dark:text-amber-300">
                               Open-Access Scholarly Standard
                             </span>
                           </div>
 
                           {/* Foundational Framing Callout */}
-                          <p className="font-medium text-stone-900 text-xs sm:text-sm md:text-[14.5px] border-l-4 border-amber-600 pl-4 sm:pl-5 pr-4 py-3 sm:py-3.5 bg-amber-50/80 rounded-r-2xl mb-5 leading-relaxed sm:leading-loose shadow-2xs">
+                          <p className="font-medium text-stone-900 dark:text-zinc-100 text-xs sm:text-sm md:text-[14.5px] border-l-4 border-amber-600 pl-4 sm:pl-5 pr-4 py-3 sm:py-3.5 bg-amber-50/80 dark:bg-amber-950/50 rounded-r-2xl mb-5 leading-relaxed sm:leading-loose shadow-2xs">
                             Afriata is an independent, open-access digital humanities portal dedicated to historical documentation, demographic cartography, and macroeconomic analysis across the African continent and transatlantic diaspora.
                           </p>
 
                           {/* 4 Structured Academic Protocol Pillars */}
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-3.5 pt-1">
                             {/* Pillar 1: Institutional Non-Affiliation */}
-                            <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-xs flex flex-col justify-between">
+                            <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between">
                               <div>
                                 <div className="flex items-center gap-1.5 mb-2">
-                                  <Building2 className="w-3.5 h-3.5 text-amber-700 shrink-0" />
-                                  <strong className="text-amber-950 text-xs font-bold font-serif">
+                                  <Building2 className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
+                                  <strong className="text-amber-950 dark:text-amber-200 text-xs font-bold font-serif">
                                     Institutional Independence:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 font-normal leading-relaxed">
+                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   Afriata is an independent platform and is <strong>not affiliated with, sponsored by, or an official organ</strong> of the United Nations (UN), African Union (AU), World Bank, AfDB, or national governments. Standard taxonomies (UN Geoscheme, AU RECs) are applied solely for analytical standardization.
                                 </p>
                               </div>
                             </div>
 
                             {/* Pillar 2: Authorship & Researcher Autonomy */}
-                            <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-xs flex flex-col justify-between">
+                            <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between">
                               <div>
                                 <div className="flex items-center gap-1.5 mb-2">
-                                  <GraduationCap className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                                  <strong className="text-emerald-950 text-xs font-bold font-serif">
+                                  <GraduationCap className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
+                                  <strong className="text-emerald-950 dark:text-emerald-200 text-xs font-bold font-serif">
                                     Scholarly Authorship & Autonomy:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 font-normal leading-relaxed">
+                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   All indexed academic treatises, peer-reviewed monographs, and historical datasets belong exclusively to their respective authors and journals. <strong>Inclusion does not imply that cited scholars endorse or are associated with Afriata</strong> unless formal bilateral affiliation is explicitly documented.
                                 </p>
                               </div>
                             </div>
 
                             {/* Pillar 3: Source Integrity & Verifiability */}
-                            <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-xs flex flex-col justify-between">
+                            <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between">
                               <div>
                                 <div className="flex items-center gap-1.5 mb-2">
-                                  <Database className="w-3.5 h-3.5 text-indigo-700 shrink-0" />
-                                  <strong className="text-indigo-950 text-xs font-bold font-serif">
+                                  <Database className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300 shrink-0" />
+                                  <strong className="text-indigo-950 dark:text-indigo-200 text-xs font-bold font-serif">
                                     Source Integrity & Verifiability:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 font-normal leading-relaxed">
+                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   Primary archival voyage records (TAST 36,000+ voyages) and multilateral indicators (WDI, IMF WEO) link directly to source DOIs and open repositories. Raw historical records and manifests are rendered <strong>without algorithmic alteration or ideological revisionism</strong>.
                                 </p>
                               </div>
                             </div>
 
                             {/* Pillar 4: Ethical Archival Protocol */}
-                            <div className="p-4 rounded-xl bg-white border border-stone-200 shadow-xs flex flex-col justify-between">
+                            <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 shadow-xs flex flex-col justify-between">
                               <div>
                                 <div className="flex items-center gap-1.5 mb-2">
-                                  <Scale className="w-3.5 h-3.5 text-stone-700 shrink-0" />
-                                  <strong className="text-stone-950 text-xs font-bold font-serif">
+                                  <Scale className="w-3.5 h-3.5 text-stone-700 dark:text-zinc-300 shrink-0" />
+                                  <strong className="text-stone-950 dark:text-zinc-100 text-xs font-bold font-serif">
                                     Sensitive Archival Ethics:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 font-normal leading-relaxed">
+                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   All transatlantic demographic records, captivity manifests, and ethnolinguistic classifications adhere to international digital humanities ethics (UNESCO Slave Route Project), treating sensitive human records with scholarly rigor, dignity, and cultural respect.
                                 </p>
                               </div>
@@ -859,19 +859,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           </div>
 
                           {/* Toggleable Scholarly Methodology & Errata Framework */}
-                          <div className="mt-3 pt-3 border-t border-stone-200">
+                          <div className="mt-3 pt-3 border-t border-stone-200 dark:border-zinc-800">
                             <button
                               type="button"
                               onClick={() => setIsMethodologyOpen(!isMethodologyOpen)}
-                              className="text-xs text-stone-700 hover:text-amber-900 flex items-center justify-between w-full font-medium transition-colors cursor-pointer bg-white/70 hover:bg-white p-2 rounded-xl border border-stone-200/80"
+                              className="text-xs text-stone-700 dark:text-zinc-200 hover:text-amber-900 dark:hover:text-amber-200 flex items-center justify-between w-full font-medium transition-colors cursor-pointer bg-white/70 dark:bg-zinc-950/70 hover:bg-white dark:hover:bg-zinc-950 p-2 rounded-xl border border-stone-200/80 dark:border-zinc-800"
                             >
                               <div className="flex items-center gap-2">
-                                <FileText className="w-3.5 h-3.5 text-amber-700" />
-                                <span className="font-semibold text-stone-800">
+                                <FileText className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
+                                <span className="font-semibold text-stone-800 dark:text-zinc-100">
                                   {isMethodologyOpen ? 'Hide Scholarly Citation & Methodology Framework' : 'View Full Scholarly Citation, Methodology & Errata Protocol'}
                                 </span>
                               </div>
-                              <span className="text-[11px] text-amber-800 font-mono underline">
+                              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-mono underline">
                                 {isMethodologyOpen ? 'Collapse' : 'Expand Details'}
                               </span>
                             </button>
@@ -880,13 +880,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               <m.div 
                                 initial={{ opacity: 0, y: -6 }}
                                 animate={{ opacity: 1, y: 0 }}
-                                className="mt-2.5 p-3.5 rounded-xl bg-white border border-stone-200 text-xs text-stone-700 space-y-2.5 shadow-xs"
+                                className="mt-2.5 p-3.5 rounded-xl bg-white dark:bg-zinc-950 border border-stone-200 dark:border-zinc-800 text-xs text-stone-700 dark:text-zinc-300 space-y-2.5 shadow-xs"
                               >
-                                <div className="font-semibold text-amber-950 flex items-center gap-1.5">
-                                  <Layers className="w-3.5 h-3.5 text-amber-600" />
+                                <div className="font-semibold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
+                                  <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                                   <span>Primary Academic Sources & Data Providers:</span>
                                 </div>
-                                <ul className="space-y-1 text-[11px] text-stone-600 pl-2">
+                                <ul className="space-y-1 text-[11px] text-stone-600 dark:text-zinc-300 pl-2">
                                   <li className="list-disc ml-3">
                                     <strong>Trans-Atlantic Slave Trade Database (TAST)</strong>: Emory University, Harvard Hutchins Center, and W.E.B. Du Bois Institute (36,000+ documented voyages; Eltis et al. methodology).
                                   </li>
@@ -898,7 +898,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   </li>
                                 </ul>
 
-                                <div className="pt-2 border-t border-stone-100 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500">
+                                <div className="pt-2 border-t border-stone-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500 dark:text-zinc-400">
                                   <span><strong>Citation Standard:</strong> APA 7th / Chicago 17th / BibTeX formats available in all export modules.</span>
                                   <span><strong>Peer Errata Policy:</strong> Corrections welcomed via open research repository audit.</span>
                                 </div>
@@ -927,13 +927,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                         <div className="flex items-center justify-between">
                           <div className="flex items-center gap-2">
                             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
-                            <h2 className="font-serif font-bold text-sm sm:text-base text-stone-900">
+                            <h2 className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-zinc-50">
                               Select Your Curated Entry Space
                             </h2>
                           </div>
                           <button
                             onClick={() => setShowDualEntryPanels(false)}
-                            className="text-xs text-stone-500 hover:text-stone-800 underline cursor-pointer"
+                            className="text-xs text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 underline cursor-pointer"
                           >
                             ← Review Academic Protocol
                           </button>
@@ -944,29 +944,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           {/* OPTION 1: ETHNIC TREE EXPLORER */}
                           <div
                             onClick={() => handleChooseDestination('ethnic-tree')}
-                            className="group relative p-5 rounded-3xl bg-white border border-amber-200 hover:border-amber-400 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+                            className="group relative p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-amber-200 dark:border-amber-800/70 hover:border-amber-400 dark:hover:border-amber-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
                           >
                             <div>
                               <div className="flex items-start justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="p-2.5 rounded-2xl bg-amber-50 text-amber-800 border border-amber-200">
-                                    <TreeDeciduous className="w-5 h-5 text-amber-700" />
+                                  <div className="p-2.5 rounded-2xl bg-amber-50 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800/70">
+                                    <TreeDeciduous className="w-5 h-5 text-amber-700 dark:text-amber-300" />
                                   </div>
                                   <div>
-                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-amber-700 block">
+                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-amber-700 dark:text-amber-300 block">
                                       Option 1 • Atlantic Lineages
                                     </span>
-                                    <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 group-hover:text-amber-800 transition-colors">
+                                    <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
                                       Ethnic Tree Explorer
                                     </h3>
                                   </div>
                                 </div>
-                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-amber-800 shrink-0">
+                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-amber-800 dark:text-amber-200 shrink-0">
                                   TAST · Lineages
                                 </span>
                               </div>
 
-                              <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 border border-amber-200/80 flex items-center justify-center mb-3">
+                              <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center mb-3">
                                 <img 
                                   src={resolveAssetPath('/afriata-ethnic-tree.svg')} 
                                   alt="Ethnic Tree of Life Vector Diagram" 
@@ -979,19 +979,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     (e.currentTarget as HTMLElement).style.display = 'none';
                                   }}
                                 />
-                                <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 text-stone-800 border border-stone-200 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
-                                  <Maximize2 className="w-3.5 h-3.5 text-amber-600" />
-                                  <span className="font-semibold text-stone-900">Ethnolinguistic Tree</span>
-                                  <span className="text-stone-500">| 36K+ Voyages</span>
+                                <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
+                                  <Maximize2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                                  <span className="font-semibold text-stone-900 dark:text-zinc-50">Ethnolinguistic Tree</span>
+                                  <span className="text-stone-500 dark:text-zinc-400">| 36K+ Voyages</span>
                                 </div>
                               </div>
 
-                              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-stone-700 space-y-1">
-                                <div className="flex items-center gap-1.5 text-amber-800 text-xs font-semibold uppercase tracking-wider">
-                                  <Compass className="w-3.5 h-3.5 text-amber-600" />
+                              <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 space-y-1">
+                                <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-xs font-semibold uppercase tracking-wider">
+                                  <Compass className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                                   <span>Ancestral Homeland & Genetic Blueprint</span>
                                 </div>
-                                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal">
+                                <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed font-normal">
                                   Immerse in the Transatlantic Ethnic Tree of Life — indexing 36,000+ historical slave trade voyages, ancestral homelands, linguistic branches, and molecular genetic blueprints connecting the Atlantic Diaspora across continents.
                                 </p>
                               </div>
@@ -1012,29 +1012,29 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           {/* OPTION 2: DIGITAL DATA ATLAS */}
                           <div
                             onClick={() => handleChooseDestination('overview')}
-                            className="group relative p-5 rounded-3xl bg-white border border-emerald-200 hover:border-emerald-400 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+                            className="group relative p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-400 dark:hover:border-emerald-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
                           >
                             <div>
                               <div className="flex items-start justify-between gap-2 mb-3">
                                 <div className="flex items-center gap-2.5">
-                                  <div className="p-2.5 rounded-2xl bg-emerald-50 text-emerald-800 border border-emerald-200">
-                                    <Database className="w-5 h-5 text-emerald-700" />
+                                  <div className="p-2.5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/70">
+                                    <Database className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
                                   </div>
                                   <div>
-                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-emerald-700 block">
+                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-emerald-700 dark:text-emerald-300 block">
                                       Option 2 • Continental Intelligence
                                     </span>
-                                    <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 group-hover:text-emerald-800 transition-colors">
+                                    <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
                                       Digital Data Atlas
                                     </h3>
                                   </div>
                                 </div>
-                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-emerald-800 shrink-0">
+                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-emerald-800 dark:text-emerald-200 shrink-0">
                                   Overview · GIS
                                 </span>
                               </div>
 
-                              <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 border border-emerald-200/80 flex items-center justify-center mb-3">
+                              <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center mb-3">
                                 <img 
                                   src={resolveAssetPath('/hero-preview.webp')} 
                                   alt="Digital Data Atlas Continental Overview Screenshot" 
@@ -1050,19 +1050,19 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                   <AfricaUnLogo size={70} interactive={false} glow={false} />
                                 </div>
-                                <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 text-stone-800 border border-stone-200 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
-                                  <Globe2 className="w-3.5 h-3.5 text-emerald-600" />
-                                  <span className="font-semibold text-stone-900">54 Nations GIS</span>
-                                  <span className="text-stone-500">| 2015–2024 Snapshot</span>
+                                <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
+                                  <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                                  <span className="font-semibold text-stone-900 dark:text-zinc-50">54 Nations GIS</span>
+                                  <span className="text-stone-500 dark:text-zinc-400">| 2015–2024 Snapshot</span>
                                 </div>
                               </div>
 
-                              <div className="p-3.5 rounded-2xl bg-stone-50 border border-stone-200 text-stone-700 space-y-1">
-                                <div className="flex items-center gap-1.5 text-emerald-800 text-xs font-semibold uppercase tracking-wider">
-                                  <BarChart3 className="w-3.5 h-3.5 text-emerald-600" />
+                              <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 space-y-1">
+                                <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
+                                  <BarChart3 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                                   <span>Multilateral Indicators & AfCFTA Corridor</span>
                                 </div>
-                                <p className="text-xs sm:text-sm text-stone-600 leading-relaxed font-normal">
+                                <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed font-normal">
                                   Explore curated 2015–2024 multilateral indicator snapshots with per-value status flags, 54 sovereign country dossiers across 8 thematic pillars, $3.4T AfCFTA trade corridors, and AU Agenda 2063 benchmarks.
                                 </p>
                               </div>
@@ -1090,7 +1090,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         </div>
 
         {/* 5. Bottom Navigation Footer */}
-        <footer className="flex items-center justify-between px-4 sm:px-8 py-3 safe-pb border-t border-stone-200/80 bg-white/90 backdrop-blur-md shrink-0 z-20 shadow-xs">
+        <footer className="flex items-center justify-between px-4 sm:px-8 py-3 safe-pb border-t border-stone-200/80 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md shrink-0 z-20 shadow-xs">
           {/* Step Progression Indicators with Step Names */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             {ONBOARDING_SCREENS.map((screen, idx) => {
@@ -1107,8 +1107,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <span
                     className={`h-2 rounded-full transition-all duration-300 block ${
                       idx === currentStepIndex
-                        ? 'w-10 bg-amber-600'
-                        : 'w-3 bg-stone-300 group-hover:bg-stone-400'
+                        ? 'w-10 bg-amber-600 dark:bg-amber-400'
+                        : 'w-3 bg-stone-300 dark:bg-zinc-700 group-hover:bg-stone-400 dark:group-hover:bg-zinc-600'
                     }`}
                   />
                 </button>
@@ -1121,7 +1121,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             {(currentStepIndex > 0 || showDualEntryPanels) && (
               <button
                 onClick={handlePrev}
-                className="px-3.5 py-2 rounded-xl border border-stone-200 bg-stone-100 text-stone-700 hover:bg-stone-200 hover:text-stone-900 text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-1.5"
+                className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-zinc-700 hover:text-stone-900 dark:hover:text-white text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
                 <span>Back</span>

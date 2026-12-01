@@ -1,0 +1,534 @@
+import React, { Suspense } from 'react';
+import { m, AnimatePresence } from 'motion/react';
+import {
+  MapPin,
+  X,
+  Grid,
+  Compass,
+  Sparkles,
+  AlertTriangle,
+} from 'lucide-react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { atlas } from '../../data/atlas-store';
+import { AfriataAdmin1, AtlasEntity } from '../../data/types';
+import { CountryFlag } from '../CountryFlag';
+import { MicroSparkline } from '../common/MicroSparkline';
+import { formatPopulation, formatGDP, formatHDI } from '../../data/atlas-formatters';
+import { formatBivariateValue } from '../../data/bivariateConstants';
+import { AnyThematicItem } from '../ThematicOverlaysLayer';
+import { AkpInfrastructurePoint, AkpMetricDef, AkpProtectedArea } from '../../data/akpDatasets';
+import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
+import { getThematicItemDisplay } from './africaMapPresets';
+
+const UnifiedInspectorDrawer = lazyWithRetry(
+  () => import('../UnifiedInspectorDrawer').then(m => ({ default: m.UnifiedInspectorDrawer })),
+  'UnifiedInspectorDrawer'
+);
+
+export interface AfricaMapFloatingCardsProps {
+  containerRef: React.RefObject<HTMLDivElement | null>;
+  cursorPos: { x: number; y: number };
+  hoveredThematicItem: AnyThematicItem | null;
+  selectedThematicItem: AnyThematicItem | null;
+  setSelectedThematicItem: React.Dispatch<React.SetStateAction<AnyThematicItem | null>>;
+  hoveredAkpNode: AkpInfrastructurePoint | AkpProtectedArea | null;
+  hoveredUnescoSite: UnescoSiteMetadata | null;
+  selectedUnescoSite: UnescoSiteMetadata | null;
+  activeTooltipEntityId: string | null;
+  setActiveTooltipEntityId: React.Dispatch<React.SetStateAction<string | null>>;
+  setFixedTooltipCoords: React.Dispatch<React.SetStateAction<{ x: number; y: number } | null>>;
+  displayEntityId: string | null;
+  hoveredCountryData: unknown;
+  hoveredEntity: AtlasEntity | null | undefined;
+  hoveredAdmin1: { id: string; name: string; countryId: string } | null;
+  selectedAdmin1: AfriataAdmin1 | null;
+  getTooltipPosition: () => { left: number; top: number };
+  handleTooltipMouseEnter: () => void;
+  handleTooltipMouseLeave: () => void;
+  mapMode: string;
+  metricValues: Record<string, number>;
+  currentMetricDef: AkpMetricDef;
+  choroplethYear: number;
+  modeledEntityIds: Set<string>;
+  bivariateData: {
+    countryCoords: Record<string, { x: number; y: number; valX: number; valY: number }>;
+  };
+  activeBivariateMeta: {
+    labelX: string;
+    labelY: string;
+    unitX: string;
+    unitY: string;
+  };
+  isolatedCountryId: string | null;
+  setIsolatedCountryId: React.Dispatch<React.SetStateAction<string | null>>;
+  zoomToCountry: (countryId: string) => void;
+  setShowAdmin1Borders: React.Dispatch<React.SetStateAction<boolean>>;
+  handleSelectCountry: (entityId: string) => void;
+}
+
+export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
+  containerRef,
+  cursorPos,
+  hoveredThematicItem,
+  selectedThematicItem,
+  setSelectedThematicItem,
+  hoveredAkpNode,
+  hoveredUnescoSite,
+  selectedUnescoSite,
+  activeTooltipEntityId,
+  setActiveTooltipEntityId,
+  setFixedTooltipCoords,
+  displayEntityId,
+  hoveredCountryData,
+  hoveredEntity,
+  hoveredAdmin1,
+  selectedAdmin1,
+  getTooltipPosition,
+  handleTooltipMouseEnter,
+  handleTooltipMouseLeave,
+  mapMode,
+  metricValues,
+  currentMetricDef,
+  choroplethYear,
+  modeledEntityIds,
+  bivariateData,
+  activeBivariateMeta,
+  isolatedCountryId,
+  setIsolatedCountryId,
+  zoomToCountry,
+  setShowAdmin1Borders,
+  handleSelectCountry,
+}) => {
+  return (
+    <>
+      {/* Rich Interactive Floating Hover Card for All Thematic Overlays & Beacons */}
+      {hoveredThematicItem && !selectedThematicItem && (() => {
+        const info = getThematicItemDisplay(hoveredThematicItem);
+        const boundsW = containerRef.current?.clientWidth || window.innerWidth;
+        const boundsH = containerRef.current?.clientHeight || window.innerHeight;
+        return (
+          <div
+            style={{
+              left: `${Math.min(Math.max(20, boundsW - 360), Math.max(20, cursorPos.x + 18))}px`,
+              top: `${Math.max(20, Math.min(Math.max(20, boundsH - 340), cursorPos.y - 140))}px`,
+            }}
+            className="absolute z-40 pointer-events-none w-84 p-4 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center justify-between gap-2 mb-2">
+              <span
+                className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border"
+                style={{
+                  backgroundColor: `${info.accentColor}18`,
+                  color: info.accentColor,
+                  borderColor: `${info.accentColor}40`
+                }}
+              >
+                {info.badge}
+              </span>
+              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold uppercase truncate max-w-[120px]">
+                {info.category}
+              </span>
+            </div>
+
+            <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
+              {info.name}
+            </h4>
+
+            {info.subtitle && (
+              <p className="text-[11px] font-semibold mb-2" style={{ color: info.accentColor }}>
+                {info.subtitle}
+              </p>
+            )}
+
+            <div className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300 my-2">
+              {info.stats.slice(0, 4).map((st, idx) => (
+                <div key={idx} className="flex justify-between items-center text-[11px]">
+                  <span className="text-zinc-500 dark:text-zinc-400">{st.label}:</span>
+                  <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2 my-2 leading-relaxed">
+              {info.description}
+            </p>
+
+            <div className="mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+              <span className="truncate mr-2">{info.source}</span>
+              <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">Click to Inspect</span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Unified Top-Docked Inspector Drawer (Slide-Over Card with Full Tactical Telemetry) */}
+      <AnimatePresence>
+        {selectedThematicItem && (() => {
+          const info = getThematicItemDisplay(selectedThematicItem);
+          return (
+            <m.div
+              initial={{ opacity: 0, y: -24, scale: 0.97 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -24, scale: 0.97 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+              className="absolute top-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-[420px] max-w-[calc(100vw-32px)] z-50 p-5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl"
+            >
+              <div className="flex items-center justify-between gap-2 mb-2.5">
+                <span
+                  className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border"
+                  style={{
+                    backgroundColor: `${info.accentColor}18`,
+                    color: info.accentColor,
+                    borderColor: `${info.accentColor}40`
+                  }}
+                >
+                  {info.badge}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setSelectedThematicItem(null)}
+                  className="p-1 rounded-full text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+                  title="Close Inspector"
+                  aria-label="Close Inspector"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+
+              <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
+                {info.name}
+              </h3>
+
+              {info.subtitle && (
+                <p className="text-xs font-semibold mb-2.5" style={{ color: info.accentColor }}>
+                  {info.subtitle}
+                </p>
+              )}
+
+              <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-3.5">
+                {info.description}
+              </p>
+
+              <div className="grid grid-cols-2 gap-2 bg-zinc-50 dark:bg-zinc-900/80 p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 mb-3.5">
+                {info.stats.map((st, idx) => (
+                  <div key={idx} className="flex flex-col">
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">{st.label}</span>
+                    <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+                <div className="flex flex-col min-w-0 pr-2">
+                  <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
+                  <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setSelectedThematicItem(null)}
+                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
+                >
+                  Dismiss
+                </button>
+              </div>
+            </m.div>
+          );
+        })()}
+      </AnimatePresence>
+
+      {/* Interactive Hover Card for AKP Infrastructure & Protected Reserves */}
+      {hoveredAkpNode && !hoveredThematicItem && !selectedThematicItem && (
+        <div
+          style={{
+            left: `${Math.min(window.innerWidth - 320, Math.max(20, cursorPos.x + 18))}px`,
+            top: `${Math.max(20, Math.min(window.innerHeight - 280, cursorPos.y - 120))}px`,
+          }}
+          className="absolute z-40 pointer-events-none w-72 p-3.5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+        >
+          <div className="flex items-center justify-between gap-2 mb-1.5">
+            <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
+              {'capacity' in hoveredAkpNode ? '⚡ Clean Energy Asset' : '🌿 Protected Biosphere'}
+            </span>
+            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold">
+              {hoveredAkpNode.countryIso3}
+            </span>
+          </div>
+          <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
+            {hoveredAkpNode.name}
+          </h4>
+          <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300">
+            {'capacity' in hoveredAkpNode ? (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Type / Tech:</span>
+                  <span className="font-semibold capitalize text-amber-700 dark:text-amber-300">{(hoveredAkpNode as AkpInfrastructurePoint).type}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Total Capacity:</span>
+                  <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpInfrastructurePoint).capacity}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Commissioned:</span>
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpInfrastructurePoint).commissioned}</span>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Designation:</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">{(hoveredAkpNode as AkpProtectedArea).designation}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Protected Area:</span>
+                  <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpProtectedArea).areaKm2}</span>
+                </div>
+                <div className="flex justify-between">
+                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Classification:</span>
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpProtectedArea).category}</span>
+                </div>
+              </>
+            )}
+          </div>
+          <div className="mt-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <span>European Commission JRC / BIOPAMA</span>
+            <span className="text-emerald-600 dark:text-emerald-400 font-semibold">AKP Source</span>
+          </div>
+        </div>
+      )}
+
+      {/* Interactive Hover Card for UNESCO World Heritage Sites */}
+      {hoveredUnescoSite && !selectedUnescoSite && !hoveredThematicItem && !selectedThematicItem && (() => {
+        const boundsW = containerRef.current?.clientWidth || window.innerWidth;
+        const boundsH = containerRef.current?.clientHeight || window.innerHeight;
+        return (
+          <div
+            style={{
+              left: `${Math.min(Math.max(20, boundsW - 340), Math.max(20, cursorPos.x + 18))}px`,
+              top: `${Math.max(20, Math.min(Math.max(20, boundsH - 260), cursorPos.y - 120))}px`,
+            }}
+            className="absolute z-40 pointer-events-none w-80 p-3.5 rounded-2xl bg-white/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
+          >
+            <div className="flex items-center justify-between gap-1.5 mb-1.5">
+              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+                WHC #{hoveredUnescoSite.idNumber} · {hoveredUnescoSite.category} Heritage
+              </span>
+              {hoveredUnescoSite.danger && (
+                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                  <AlertTriangle className="w-2.5 h-2.5" />
+                  <span>In Danger</span>
+                </span>
+              )}
+            </div>
+            <h4 className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 leading-snug mb-1">
+              {hoveredUnescoSite.site}
+            </h4>
+            <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-1.5">
+              <span>{hoveredUnescoSite.states}</span>
+              <span>• Inscribed {hoveredUnescoSite.dateInscribed}</span>
+            </div>
+            <p className="text-[11px] font-serif text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
+              {hoveredUnescoSite.shortDescription}
+            </p>
+            <div className="mt-2 pt-1.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[10px] font-mono text-amber-800 dark:text-amber-400 font-semibold">
+              <span>Click pin to inspect</span>
+              <span>UNESCO Archive</span>
+            </div>
+          </div>
+        );
+      })()}
+
+      {/* Top-Docked Unified Tactical Inspector Drawer */}
+      {activeTooltipEntityId && (
+        <Suspense fallback={null}>
+          <UnifiedInspectorDrawer
+            entityId={activeTooltipEntityId}
+            isOpen={true}
+            onClose={() => {
+              setActiveTooltipEntityId(null);
+              setFixedTooltipCoords(null);
+            }}
+            onOpenDossier={(id) => {
+              handleSelectCountry(id);
+              setActiveTooltipEntityId(null);
+            }}
+            selectedAdmin1={selectedAdmin1}
+            hoveredAdmin1={hoveredAdmin1}
+          />
+        </Suspense>
+      )}
+
+      {/* Lightweight Floating Preview Card for Unpinned Hover State */}
+      {!activeTooltipEntityId && displayEntityId && hoveredCountryData && hoveredEntity && !hoveredAkpNode && !hoveredThematicItem && !selectedThematicItem && (
+        <div
+          id="pinned-country-tooltip"
+          style={{
+            left: `${getTooltipPosition().left}px`,
+            top: `${getTooltipPosition().top}px`,
+          }}
+          onMouseEnter={handleTooltipMouseEnter}
+          onMouseLeave={handleTooltipMouseLeave}
+          className="absolute z-30 pointer-events-auto w-80 p-4 rounded-2xl border shadow-2xl transition-all duration-150 animate-in fade-in zoom-in-95 bg-white/96 dark:bg-zinc-950/96 border-zinc-200 dark:border-zinc-800"
+        >
+          {(hoveredAdmin1 || (selectedAdmin1 && selectedAdmin1.iso3 === hoveredEntity.id)) && (
+            <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 text-xs font-semibold mb-2.5">
+              <div className="flex items-center gap-1.5 min-w-0">
+                <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span className="truncate font-bold text-emerald-800 dark:text-emerald-200">
+                  {hoveredAdmin1?.name || selectedAdmin1?.name}
+                </span>
+              </div>
+              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
+                {selectedAdmin1?.admin1Code || 'ADMIN-1'}
+              </span>
+            </div>
+          )}
+          <div className="flex items-start justify-between gap-2 mb-2.5">
+            <div className="flex items-center gap-2.5">
+              <CountryFlag
+                entityId={hoveredEntity.id}
+                size="sm"
+                className="shadow-sm"
+              />
+              <div>
+                <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100 leading-tight">
+                  {hoveredEntity.name}
+                </h4>
+                <div className="flex items-center gap-1.5 mt-0.5">
+                  <span className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+                    {hoveredEntity.id}
+                  </span>
+                  <span className="text-[10px] text-zinc-400">•</span>
+                  <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                    {hoveredEntity.region}
+                  </span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 mb-3 text-xs">
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Population</span>
+                {atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').length > 1 && (
+                  <MicroSparkline
+                    data={atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)}
+                    width={38}
+                    height={14}
+                    color="#059669"
+                  />
+                )}
+              </div>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
+                {formatPopulation(atlas.getIndicatorValue(hoveredEntity.id, 'SP.POP.TOTL'))}
+              </span>
+            </div>
+            <div className="space-y-1">
+              <div className="flex items-center justify-between">
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Nominal GDP</span>
+                {atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').length > 1 && (
+                  <MicroSparkline
+                    data={atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)}
+                    width={38}
+                    height={14}
+                    color="#0284c7"
+                  />
+                )}
+              </div>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
+                {formatGDP(atlas.getIndicatorValue(hoveredEntity.id, 'NY.GDP.MKTP.CD'))}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Life Expectancy</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                {(() => {
+                  const le = atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN');
+                  return le !== null ? `${le} yrs` : 'N/A';
+                })()}
+              </span>
+            </div>
+            <div>
+              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">HDI Score</span>
+              <span className="font-bold text-zinc-900 dark:text-zinc-100">
+                {formatHDI(atlas.getIndicatorValue(hoveredEntity.id, 'UNDP.HDI.INDEX'))}
+              </span>
+            </div>
+          </div>
+
+          {mapMode === 'choropleth' && metricValues[hoveredEntity.id] !== undefined && (
+            <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/80 mb-2.5">
+              <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-[11px] truncate max-w-[165px]">
+                {currentMetricDef.label} ({choroplethYear})
+                {modeledEntityIds.has(hoveredEntity.id) && (
+                  <span className="text-[9px] font-mono text-amber-700 dark:text-amber-300 ml-1">· Modeled</span>
+                )}:
+              </span>
+              <span className="font-mono font-bold font-tabular text-emerald-700 dark:text-emerald-300 text-[11px]">
+                {metricValues[hoveredEntity.id].toLocaleString(undefined, { maximumFractionDigits: 1 })} {currentMetricDef.unit}
+              </span>
+            </div>
+          )}
+
+          {mapMode === 'bivariate' && bivariateData.countryCoords[hoveredEntity.id] && (() => {
+            const coord = bivariateData.countryCoords[hoveredEntity.id];
+            const xTier = coord.x === 0 ? 'Low' : coord.x === 1 ? 'Mid' : 'High';
+            const yTier = coord.y === 0 ? 'Low' : coord.y === 1 ? 'Mid' : 'High';
+            return (
+              <div className="space-y-1 text-xs px-2.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/80 mb-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5">
+                    <Grid className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                    <span className="font-semibold text-purple-900 dark:text-purple-200 text-[11px]">Bivariate Tier:</span>
+                  </div>
+                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px]">
+                    {xTier} X × {yTier} Y
+                  </span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 tabular-nums">
+                  <span className="truncate">{activeBivariateMeta.labelX}: {formatBivariateValue(coord.valX, activeBivariateMeta.unitX)}</span>
+                  <span className="truncate">{activeBivariateMeta.labelY}: {formatBivariateValue(coord.valY, activeBivariateMeta.unitY)}</span>
+                </div>
+              </div>
+            );
+          })()}
+
+          <div className="space-y-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                const nextIsolated = isolatedCountryId === hoveredEntity.id ? null : hoveredEntity.id;
+                setIsolatedCountryId(nextIsolated);
+                if (nextIsolated) {
+                  zoomToCountry(nextIsolated);
+                  setShowAdmin1Borders(true);
+                }
+              }}
+              className={`w-full py-1.5 px-3 rounded-xl font-bold text-[11px] border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+                isolatedCountryId === hoveredEntity.id
+                  ? 'bg-amber-100 dark:bg-amber-950/80 border-amber-400 text-amber-900 dark:text-amber-200'
+                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <span>{isolatedCountryId === hoveredEntity.id ? 'Exit Territory Isolation' : 'Isolate Territory & Admin-1'}</span>
+            </button>
+
+            <button
+              onClick={() => {
+                handleSelectCountry(hoveredEntity.id);
+                setActiveTooltipEntityId(null);
+              }}
+              className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+            >
+              <span>Inspect Country Details</span>
+              <Sparkles className="w-3.5 h-3.5 text-white/80" />
+            </button>
+          </div>
+        </div>
+      )}
+    </>
+  );
+};
+
+export default AfricaMapFloatingCards;

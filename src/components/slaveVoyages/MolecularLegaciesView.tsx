@@ -44,7 +44,8 @@ import {
   NY_AFRICAN_BURIAL_GROUND, 
   PUBLIC_ARCHAEOLOGY_AND_MYTHS, 
   MOLECULAR_RESEARCH_CITATIONS,
-  ResearchCitation
+  ResearchCitation,
+  useMolecularLegaciesLoaded
 } from '../../data/molecularLegaciesData';
 import { usePrefersReducedMotion } from '../../utils/motion';
 
@@ -59,6 +60,7 @@ export type MolecularSubSection =
   | 'synthesis';
 
 export const MolecularLegaciesView: React.FC = () => {
+  useMolecularLegaciesLoaded();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [activeSection, setActiveSection] = useState<MolecularSubSection>('overview');
   const [selectedCitation, setSelectedCitation] = useState<ResearchCitation | null>(null);

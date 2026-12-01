@@ -901,8 +901,8 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                   >
                     <Crosshair className={`w-3 h-3 ${showToponymPins ? 'text-rose-600 dark:text-rose-400' : 'text-stone-500'}`} />
                     <span className="hidden sm:inline">Crosshairs</span>
-                    <span className="text-[9px] font-mono px-1 rounded-full bg-rose-500/20 text-rose-800 dark:text-rose-300 font-bold">
-                      {TOPONYM_CONCORDANCE_INDEX.length}
+                    <span className="text-[9px] font-mono tabular-nums text-rose-800 dark:text-rose-300 font-bold opacity-85">
+                      · {TOPONYM_CONCORDANCE_INDEX.length}
                     </span>
                   </button>
                 </>

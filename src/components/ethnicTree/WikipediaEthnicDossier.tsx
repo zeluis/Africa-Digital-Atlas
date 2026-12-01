@@ -26,7 +26,7 @@ const RichEditorialCountryDevelopmentPanel = lazyWithRetry(
   () => import('./RichEditorialCountryDevelopmentPanel').then(m => ({ default: m.RichEditorialCountryDevelopmentPanel })),
   'RichEditorialCountryDevelopmentPanel'
 );
-import { AFRICAN_MOTHER_TONGUES, playMotherTongueAudio } from '../../data/motherTonguesAudioData';
+import { AFRICAN_MOTHER_TONGUES, playMotherTongueAudio, useMotherTonguesAudioLoaded } from '../../data/motherTonguesAudioData';
 import { useTranslation } from '../../i18n';
 
 const EXPLICIT_MOTHER_TONGUE_ALIASES: Array<[RegExp, string]> = [
@@ -110,6 +110,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
   onNavigateToLanguages
 }) => {
   const { language } = useTranslation();
+  useMotherTonguesAudioLoaded();
   const [dossier, setDossier] = useState<WikipediaEthnicEntry | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [imageFailed, setImageFailed] = useState<boolean>(false);

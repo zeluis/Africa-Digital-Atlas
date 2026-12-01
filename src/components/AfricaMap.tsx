@@ -2,139 +2,71 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } fr
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
-import { AfricanRegion, AtlasEntity } from '../data/types';
-import { 
-  AFRICA_SVG_MAP, 
-  CountrySvgPath, 
-  BACKGROUND_SURROUNDING_PATHS, 
-  BACKGROUND_SURROUNDING_CIRCLES,
-  useAfricaSvgMapLoaded
+import { AfricanRegion, AfriataAdmin1 } from '../data/types';
+import {
+  AFRICA_SVG_MAP,
+  useAfricaSvgMapLoaded,
 } from '../data/svgMaps';
-import { 
-  AFRICA_FINAL_MAP, 
-  AFRICA_FINAL_VIEWBOX, 
-  AFRICA_FINAL_TRANSFORM, 
-  AfricaFinalCountryPath 
+import {
+  AFRICA_FINAL_MAP,
+  AFRICA_FINAL_VIEWBOX,
 } from '../data/africaFinalGeometry';
-import { UN_GEOSCHEME_REGIONS, getUnRegionColor, UnGeoschemeRegionData } from '../data/africaData';
-import { ENTITY_BLOCS } from '../data/entityBlocs';
-import { InteractiveMapLegend, SUBREGION_PILL_DEFS } from './InteractiveMapLegend';
-import { CountryFlag } from './CountryFlag';
-import { formatValueByUnit, formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
-import { MicroSparkline } from './common/MicroSparkline';
-import { downloadBlob, downloadFile, svgMarkupToPngBlob } from '../utils/exportUtils';
+import { UN_GEOSCHEME_REGIONS } from '../data/africaData';
 import { readStorageJson } from '../utils/storageCache';
-import { 
-  ZoomIn, 
-  ZoomOut, 
-  RotateCcw, 
-  Layers, 
-  Globe, 
-  Compass, 
-  MapPin, 
-  Download, 
-  Maximize2,
-  Sparkles,
-  ShieldCheck,
-  TrendingUp,
-  Info,
-  Check,
-  Eye,
-  EyeOff,
-  Loader2,
-  X,
-  Search,
-  Grid,
-  Trees,
-  HeartHandshake,
-  DollarSign,
-  Users,
-  Award,
-  Zap,
-  FileCode,
-  Settings2,
-  ChevronDown,
-  SlidersHorizontal,
-  FileImage,
-  SunMedium,
-  Droplet,
-  Building2,
-  Wheat,
-  Activity,
-  Footprints,
-  Radio,
-  Clock,
-  Quote,
-  Database,
-  Globe2,
-  ShieldAlert,
-  Hospital,
-  GraduationCap,
-  Landmark,
-  Columns,
-  AlertTriangle,
-  ExternalLink
-} from 'lucide-react';
-import { getAdmin1ForCountry, searchAdmin1Subdivisions, ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../data/afriataGeographyData';
-import { AfriataAdmin1 } from '../data/types';
+import { RotateCcw, Compass } from 'lucide-react';
+import {
+  getAdmin1ForCountry,
+  searchAdmin1Subdivisions,
+  ALL_ADMIN1_SUBDIVISIONS,
+  useAfriataGeographyLoaded,
+} from '../data/afriataGeographyData';
 import { getCanonicalCountryColor } from '../data/africaCanonicalColorPalette';
 import { AfricaMapFinalLayer } from './AfricaMapFinalLayer';
-import { AfricaUnLogo } from './AfricaUnLogo';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
-import { ThematicLayerDeck } from './ThematicLayerDeck';
 import {
   BIVARIATE_PRESETS,
   BIVARIATE_INDICATORS,
   BIVARIATE_MATRIX_COLORS,
   BivariateThresholds,
   BivariateCountryRow,
-  formatBivariateValue
 } from '../data/bivariateConstants';
-
 import { atlasModalStore } from '../stores/useAtlasModalStore';
-
-const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
-const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
-const UnescoSiteDetailModal = lazyWithRetry(() => import('./cartography/UnescoSiteDetailModal').then(m => ({ default: m.UnescoSiteDetailModal })), 'UnescoSiteDetailModal');
-const UnifiedInspectorDrawer = lazyWithRetry(() => import('./UnifiedInspectorDrawer').then(m => ({ default: m.UnifiedInspectorDrawer })), 'UnifiedInspectorDrawer');
-const BivariateMapTray = lazyWithRetry(() => import('./BivariateMapTray').then(m => ({ default: m.BivariateMapTray })), 'BivariateMapTray');
-const ChoroplethTimelineScrubber = lazyWithRetry(() => import('./ChoroplethTimelineScrubber').then(m => ({ default: m.ChoroplethTimelineScrubber })), 'ChoroplethTimelineScrubber');
 import {
-  ThematicOverlaysLayer,
   AnyThematicItem,
   LayerVisibilityState,
-  DEFAULT_LAYER_VISIBILITY
+  DEFAULT_LAYER_VISIBILITY,
 } from './ThematicOverlaysLayer';
-import { SubseaCablePath, CableLandingStation } from '../data/akpTelecomCables';
-import { ConflictBeacon, CONFLICT_CATEGORY_CONFIG } from '../data/akpConflictSecurity';
-import { SocialInfrastructureFacility } from '../data/akpSocialInfrastructure';
-import { HeritageSanctuarySite } from '../data/akpCulturalReserves';
 import { UnescoSiteMetadata } from '../data/slaveTradeIllustrations';
 import { INITIAL_UNESCO_HERITAGE_SITES, ensureUnescoHeritageSitesLoaded } from '../data/unescoHeritageRegistry';
-import { CartographicScaleBar } from './cartography/CartographicScaleBar';
 import { triggerHaptic } from '../utils/mobileHaptics';
-import { 
-  CriticalMineralsMapLayer, 
-  CriticalMineralsInspector, 
-  SpatialMineralNode 
+import {
+  CriticalMineralsMapLayer,
+  CriticalMineralsInspector,
+  SpatialMineralNode,
 } from './cartography/CriticalMineralsMapLayer';
 import {
   AKP_CHOROPLETH_METRICS,
-  AKP_CATEGORIES,
   getAkpCountryValue,
   AkpCategory,
   AkpInfrastructurePoint,
   AkpProtectedArea,
-  AkpMetricDef,
-  useAkpDatasetsLoaded
+  useAkpDatasetsLoaded,
 } from '../data/akpDatasets';
+import { getMetricChoroplethColor } from '../data/akpThematicOverlays';
 import {
-  getMetricChoroplethColor,
-  METRIC_COLOR_PALETTES,
-  ThematicPath,
-  ThematicPulseNode,
-  ThematicAreaAura
-} from '../data/akpThematicOverlays';
+  REGIONAL_BLOCS_LIST,
+  DEFAULT_MAP_ZOOM,
+  DEFAULT_PAN_OFFSET,
+  REGIONAL_ZOOM_PRESETS,
+  THEMATIC_DECK_ITEMS,
+} from './africaMap/africaMapPresets';
+import { exportAfricaMapPng, exportAfricaMapSvg } from './africaMap/africaMapExport';
+import { AfricaMapHeaderToolbar } from './africaMap/AfricaMapHeaderToolbar';
+import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
+
+const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
+const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
+const UnescoSiteDetailModal = lazyWithRetry(() => import('./cartography/UnescoSiteDetailModal').then(m => ({ default: m.UnescoSiteDetailModal })), 'UnescoSiteDetailModal');
 
 export interface AfricaMapProps {
   onSelectCountry?: (entityId: string) => void;
@@ -159,44 +91,7 @@ export interface AfricaMapProps {
 export type MapDisplayMode = 'authentic_palette' | 'un_geoscheme' | 'choropleth' | 'bivariate' | 'antique_parchment';
 
 export const CHOROPLETH_METRICS = AKP_CHOROPLETH_METRICS;
-
-export const REGIONAL_BLOCS_LIST = [
-  { id: 'ALL', name: 'All Africa (Continental)', shortName: 'All Africa', count: 54 },
-  { id: 'ECOWAS', name: 'ECOWAS (West Africa)', shortName: 'ECOWAS', count: 15, members: ENTITY_BLOCS.ECOWAS?.memberIso3s || [] },
-  { id: 'SADC', name: 'SADC (Southern Africa)', shortName: 'SADC', count: 16, members: ENTITY_BLOCS.SADC?.memberIso3s || [] },
-  { id: 'EAC', name: 'EAC (East African Community)', shortName: 'EAC', count: 8, members: ENTITY_BLOCS.EAC?.memberIso3s || [] },
-  { id: 'AMU', name: 'AMU / UMA (Arab Maghreb Union)', shortName: 'AMU (Maghreb)', count: 5, members: ENTITY_BLOCS.AMU?.memberIso3s || [] },
-  { id: 'ECCAS', name: 'ECCAS / CEEAC (Central Africa)', shortName: 'ECCAS', count: 11, members: ENTITY_BLOCS.ECCAS?.memberIso3s || [] },
-  { id: 'COMESA', name: 'COMESA (Common Market)', shortName: 'COMESA', count: 21, members: ENTITY_BLOCS.COMESA?.memberIso3s || [] }
-];
-
-const DEFAULT_MAP_ZOOM = 1.0;
-const DEFAULT_PAN_OFFSET = { x: 0, y: 0 };
-
-// Focus coordinates & zoom transforms for African subregions (unified 5796x5867 coordinate space)
-const REGIONAL_ZOOM_PRESETS: Record<AfricanRegion, { zoom: number; x: number; y: number }> = {
-  'Northern Africa': { zoom: 1.85, x: 360, y: 3100 },
-  'Western Africa': { zoom: 1.8, x: 2260, y: 520 },
-  'Central Africa': { zoom: 1.9, x: -690, y: 100 },
-  'Eastern Africa': { zoom: 1.75, x: -3250, y: -930 },
-  'Southern Africa': { zoom: 2.4, x: -1440, y: -5450 }
-};
-
-// Helper function to derive choropleth color scale from authentic base hex
-function deriveChoroplethTone(baseHex: string, norm: number, colorTheme: string): string {
-  // Clean hex
-  let hex = (baseHex || '#0a9bc3').replace('#', '');
-  if (hex.length === 3) {
-    hex = hex.split('').map(c => c + c).join('');
-  }
-  const r = parseInt(hex.substring(0, 2), 16) || 10;
-  const g = parseInt(hex.substring(2, 4), 16) || 155;
-  const b = parseInt(hex.substring(4, 6), 16) || 195;
-
-  // Modulate opacity and saturation from minimum light pastel to rich saturated tone
-  const alpha = Math.max(0.35, Math.min(0.98, 0.35 + norm * 0.63));
-  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
-}
+export { REGIONAL_BLOCS_LIST };
 
 export const AfricaMap: React.FC<AfricaMapProps> = ({
   onSelectCountry,
@@ -511,121 +406,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     });
   };
 
-  // Unified inspector helper for all rich thematic layers
-  const getThematicItemDisplay = (item: AnyThematicItem) => {
-    if ('fatalities12M' in item) {
-      const conf = item as ConflictBeacon;
-      return {
-        badge: `${CONFLICT_CATEGORY_CONFIG[conf.category]?.badge || '⚔️ Security'} [${conf.intensity.toUpperCase()}]`,
-        category: 'Peace & Security (ACLED)',
-        name: conf.name,
-        subtitle: `${conf.countryName} • ${conf.categoryLabel}`,
-        description: conf.description,
-        stats: [
-          { label: 'Conflict Intensity', value: conf.intensity.toUpperCase() },
-          { label: 'Fatalities (12M)', value: `${conf.fatalities12M.toLocaleString()} Reported` },
-          { label: 'Event Count (12M)', value: `${conf.eventCount12M} Armed Events` },
-          { label: 'Key Actors', value: conf.actorsInvolved.join(', ') },
-          { label: 'Humanitarian Impact', value: conf.humanitarianImpact },
-          ...(conf.peaceMission ? [{ label: 'Peacekeeping Mission', value: conf.peaceMission }] : [])
-        ],
-        source: conf.source,
-        accentColor: conf.color
-      };
-    }
-
-    if ('designCapacityTbps' in item) {
-      const cable = item as SubseaCablePath;
-      return {
-        badge: `🌐 Subsea Cable (${cable.designCapacityTbps} Tbps)`,
-        category: 'Telecommunications & Cloud Optics',
-        name: cable.name,
-        subtitle: `${cable.lengthKm.toLocaleString()} km System • Live Operational Route`,
-        description: cable.description,
-        stats: cable.stats,
-        source: cable.source,
-        accentColor: cable.color
-      };
-    }
-
-    if ('cablesConnected' in item) {
-      const station = item as CableLandingStation;
-      return {
-        badge: '🌐 Oceanic Landing Hub',
-        category: 'Telecommunications Gateway',
-        name: `${station.city} Cable Landing Station`,
-        subtitle: `${station.countryIso3} • ${station.totalBandwidthTbps} Tbps Bandwidth Capacity`,
-        description: station.description,
-        stats: [
-          { label: 'Bandwidth', value: `${station.totalBandwidthTbps} Tbps` },
-          { label: 'Subsea Systems', value: station.cablesConnected.join(', ') },
-          { label: 'Status', value: station.status },
-          { label: 'Key Operator', value: station.operator }
-        ],
-        source: 'TeleGeography Submarine Cable Map / ITU',
-        accentColor: '#00f0ff'
-      };
-    }
-
-    if ('capacityValue' in item) {
-      const fac = item as SocialInfrastructureFacility;
-      const isHosp = fac.type === 'hospital';
-      return {
-        badge: isHosp ? '🏥 Quaternary Referral Center' : '🎓 Academic Mega-Campus',
-        category: isHosp ? 'Healthcare & Clinical Tertiary' : 'Higher Education & Research Hub',
-        name: fac.name,
-        subtitle: `${fac.city}, ${fac.countryName} • ${fac.specialization}`,
-        description: fac.description,
-        stats: fac.stats,
-        source: fac.source,
-        accentColor: fac.color
-      };
-    }
-
-    if ('unescoCriteria' in item) {
-      const site = item as HeritageSanctuarySite;
-      return {
-        badge: site.badge,
-        category: site.type === 'cultural' ? 'UNESCO Cultural Monument' : 'Biosphere Reserve & Sanctuary',
-        name: site.name,
-        subtitle: `${site.countryName} • Inscribed ${site.inscriptionYear}`,
-        description: site.description,
-        stats: [
-          ...(site.areaKm2 ? [{ label: 'Protected Area', value: site.areaKm2 }] : []),
-          { label: 'UNESCO Criteria', value: site.unescoCriteria },
-          ...site.stats
-        ],
-        source: site.source,
-        accentColor: site.color
-      };
-    }
-
-    if ('badge' in item && 'subtitle' in item) {
-      const node = item as ThematicPulseNode;
-      return {
-        badge: node.badge,
-        category: node.category.replace('_', ' ').toUpperCase(),
-        name: node.name,
-        subtitle: node.subtitle,
-        description: node.description,
-        stats: node.stats,
-        source: node.source,
-        accentColor: node.color
-      };
-    }
-
-    const path = item as (ThematicPath | ThematicAreaAura);
-    return {
-      badge: '🛣️ Continental Infrastructure Artery',
-      category: path.category.replace('_', ' ').toUpperCase(),
-      name: path.name,
-      subtitle: undefined,
-      description: path.description,
-      stats: path.stats,
-      source: path.source,
-      accentColor: 'color' in path ? path.color : path.strokeColor
-    };
-  };
   const [isAdmin1InspectorOpen, setIsAdmin1InspectorOpen] = useState<boolean>(false);
   const [isUnifiedDeckOpen, setIsUnifiedDeckOpen] = useState<boolean>(false);
   const [unifiedDeckTab, setUnifiedDeckTab] = useState<'both' | 'regions' | 'atlas' | 'flows' | 'inspector' | 'deck'>('regions');
@@ -683,81 +463,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
   };
 
-  const thematicDeckItems = useMemo(() => [
-    {
-      key: 'subseaCables' as keyof LayerVisibilityState,
-      label: 'Oceanic Subsea Fiber Cables',
-      badge: '2Africa, Equiano, ACE, SEACOM',
-      count: 5,
-      color: '#0284c7',
-      icon: Globe2,
-    },
-    {
-      key: 'landingStations' as keyof LayerVisibilityState,
-      label: 'Coastal Cable Landing Hubs',
-      badge: 'Alexandria, Lagos, Cape Town...',
-      count: 10,
-      color: '#0284c7',
-      icon: Globe2,
-    },
-    {
-      key: 'conflictBeacons' as keyof LayerVisibilityState,
-      label: 'Conflict & Security Beacons',
-      badge: 'ACLED Battles, Air Strikes, Disputes',
-      count: 8,
-      color: '#ef4444',
-      icon: ShieldAlert,
-    },
-    {
-      key: 'hospitals' as keyof LayerVisibilityState,
-      label: 'Tertiary Referral Hospitals',
-      badge: 'Bed Capacity & Level-1 Trauma Hubs',
-      count: 7,
-      color: '#0891b2',
-      icon: Hospital,
-    },
-    {
-      key: 'schools' as keyof LayerVisibilityState,
-      label: 'Universities & Education Hubs',
-      badge: 'Mega Campuses & Research Output',
-      count: 6,
-      color: '#d97706',
-      icon: GraduationCap,
-    },
-    {
-      key: 'culturalHeritage' as keyof LayerVisibilityState,
-      label: 'UNESCO Cultural Monuments',
-      badge: 'Lalibela, Giza, Djenné, Axum...',
-      count: 7,
-      color: '#ca8a04',
-      icon: Landmark,
-    },
-    {
-      key: 'naturalSanctuaries' as keyof LayerVisibilityState,
-      label: 'Natural Biospheres & Reserves',
-      badge: 'Kruger, Kilimanjaro, Victoria Falls',
-      count: 6,
-      color: '#059669',
-      icon: Trees,
-    },
-    {
-      key: 'powerCorridors' as keyof LayerVisibilityState,
-      label: 'Power Pools & Trade Corridors',
-      badge: 'SAPP, WAPP, EAPP 500kV HVDC',
-      count: 5,
-      color: '#0284c7',
-      icon: Zap,
-    },
-    {
-      key: 'growthNodes' as keyof LayerVisibilityState,
-      label: 'Megacity & Energy Growth Nodes',
-      badge: 'GERD, Benban, Johannesburg, Cairo',
-      count: 10,
-      color: '#7c3aed',
-      icon: Sparkles,
-    }
-  ], []);
-
   const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [hoveredAdmin1, setHoveredAdmin1] = useState<{ id: string; name: string; countryId: string } | null>(null);
   const [activeRegionHover, setActiveRegionHover] = useState<AfricanRegion | null>(null);
@@ -767,8 +472,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const [isExportingSvg, setIsExportingSvg] = useState<boolean>(false);
   const [exportSvgSuccess, setExportSvgSuccess] = useState<boolean>(false);
   const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
-  const [exportBg, setExportBg] = useState<'white' | 'dark' | 'transparent'>('white');
-  const [exportIncludeWatermark, setExportIncludeWatermark] = useState<boolean>(true);
+  const [exportBg] = useState<'white' | 'dark' | 'transparent'>('white');
+  const [exportIncludeWatermark] = useState<boolean>(true);
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
   // Close export menu on outside click
@@ -1665,34 +1370,14 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     const svgEl = svgRef.current;
     if (!svgEl) return;
 
-    const bgChoice = customBg || exportBg;
-
     setIsExporting(true);
     try {
-      const serializer = new XMLSerializer();
-      let svgString = serializer.serializeToString(svgEl);
-
-      const baseWidth = 1000;
-      const baseHeight = cartographySource === 'authentic_final' ? Math.round(1000 * (5867 / 5796)) : 1100;
-      const pngBlob = await svgMarkupToPngBlob(svgString, {
-        width: baseWidth,
-        height: baseHeight,
-        scale: 2,
-        background: bgChoice,
-        drawOverlay: exportIncludeWatermark
-          ? (ctx, canvas) => {
-              ctx.fillStyle = bgChoice === 'dark' ? '#10b981' : '#047857';
-              ctx.font = 'bold 24px monospace';
-              ctx.fillText('AFRICA DATA ATLAS • AUTHENTIC CARTOGRAPHY', 40, canvas.height - 40);
-
-              ctx.fillStyle = bgChoice === 'dark' ? '#a1a1aa' : '#64748b';
-              ctx.font = '16px monospace';
-              ctx.fillText(`Exported ${new Date().toISOString().split('T')[0]} • 54 Sovereign African Nations & Territories`, 40, canvas.height - 18);
-            }
-          : undefined,
+      await exportAfricaMapPng(svgEl, {
+        bgChoice: customBg || exportBg,
+        cartographySource,
+        includeWatermark: exportIncludeWatermark,
+        mapMode,
       });
-      downloadBlob(`africa_data_atlas_${mapMode}_${new Date().toISOString().split('T')[0]}.png`, pngBlob);
-
       setExportSuccess(true);
       setTimeout(() => setExportSuccess(false), 3000);
     } catch (err) {
@@ -1710,89 +1395,21 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     const svgEl = svgRef.current;
     if (!svgEl) return;
 
-    const bgChoice = customOptions?.bg || exportBg;
-    const withWatermark = customOptions?.includeWatermark !== undefined ? customOptions.includeWatermark : exportIncludeWatermark;
-
     setIsExportingSvg(true);
     try {
-      // Deep clone SVG element so we can manipulate attributes safely
-      const clonedSvg = svgEl.cloneNode(true) as SVGSVGElement;
-
-      clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-      clonedSvg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
-      clonedSvg.setAttribute('version', '1.1');
-      clonedSvg.setAttribute('data-author', 'ZéLuis F. Correia');
-      clonedSvg.setAttribute('data-curator', 'Afriata');
-      clonedSvg.setAttribute('data-license', 'CC BY 4.0 (LICENSE-ASSETS)');
-      clonedSvg.setAttribute('data-copyright', '© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0.');
-      clonedSvg.setAttribute('data-doi', '10.6084/m9.figshare.34065711');
-
-      // Add background rect if solid
-      if (bgChoice !== 'transparent') {
-        const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        bgRect.setAttribute('x', '-10000');
-        bgRect.setAttribute('y', '-10000');
-        bgRect.setAttribute('width', '40000');
-        bgRect.setAttribute('height', '40000');
-        bgRect.setAttribute('fill', bgChoice === 'dark' ? '#09090b' : '#ffffff');
-        clonedSvg.insertBefore(bgRect, clonedSvg.firstChild);
-      }
-
-      // Add watermark if requested
-      if (withWatermark) {
-        const textGroup = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        textGroup.setAttribute('id', 'atlas-export-metadata');
-
-        const titleText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        titleText.setAttribute('x', '160');
-        titleText.setAttribute('y', '5680');
-        titleText.setAttribute('font-family', 'system-ui, -apple-system, sans-serif');
-        titleText.setAttribute('font-size', '72');
-        titleText.setAttribute('font-weight', 'bold');
-        titleText.setAttribute('fill', bgChoice === 'dark' ? '#10b981' : '#047857');
-        titleText.textContent = 'AFRICA DATA ATLAS • AUTHENTIC VECTOR CARTOGRAPHY';
-
-        const subtitleText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        subtitleText.setAttribute('x', '160');
-        subtitleText.setAttribute('y', '5760');
-        subtitleText.setAttribute('font-family', 'monospace');
-        subtitleText.setAttribute('font-size', '44');
-        subtitleText.setAttribute('fill', bgChoice === 'dark' ? '#a1a1aa' : '#64748b');
-        subtitleText.textContent = `Exported ${new Date().toISOString().split('T')[0]} • Mode: ${mapMode.toUpperCase()} • 54 Sovereign African Nations & Territories`;
-
-        textGroup.appendChild(titleText);
-        textGroup.appendChild(subtitleText);
-        clonedSvg.appendChild(textGroup);
-      }
-
-      const serializer = new XMLSerializer();
-      let svgString = serializer.serializeToString(clonedSvg);
-
-      const provenanceHeader = `<!--
-  ============================================================================
-  AFRIATA CARTOGRAPHIC OBSERVATORY — VECTOR TOPOLOGY ARCHITECTURE
-  Author & Cartographer: ZéLuis F. Correia
-  License: CC BY 4.0 (LICENSE-ASSETS) • Code: MIT (LICENSE-CODE)
-  Coordinate Space: 5796 x 5867 High-Precision Vector Grid
-  Derived Admin-1 Subdivisions & Hydrographic Coastline Calibrations
-  DOI: 10.6084/m9.figshare.34065711 • Open Science Archive
-  ============================================================================
--->\n`;
-      if (!svgString.startsWith('<!--')) {
-        svgString = provenanceHeader + svgString;
-      }
-
-      downloadFile(
-        `africa_data_atlas_${mapMode}_${new Date().toISOString().split('T')[0]}.svg`,
-        svgString,
-        'image/svg+xml;charset=utf-8'
-      );
-
+      exportAfricaMapSvg(svgEl, {
+        bgChoice: customOptions?.bg || exportBg,
+        withWatermark:
+          customOptions?.includeWatermark !== undefined
+            ? customOptions.includeWatermark
+            : exportIncludeWatermark,
+        mapMode,
+      });
       setExportSvgSuccess(true);
       setTimeout(() => setExportSvgSuccess(false), 3000);
-      setIsExportingSvg(false);
     } catch (err) {
       console.error('Failed to export map SVG', err);
+    } finally {
       setIsExportingSvg(false);
     }
   };
@@ -1805,603 +1422,59 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           : "relative w-full rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 sm:p-4 shadow-2xl space-y-3"
       }
     >
-      {/* Unified Map Header & Controls Bar — Sticky & Fully Responsive */}
-      <div
-        id="unified-africa-map-control-card"
-        className="relative md:sticky md:top-16 z-30 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-2 sm:p-2.5 shadow-sm backdrop-blur-md space-y-2 transition-all"
-      >
-        {/* Row 1: Brand + Mode Switcher (Left) & Unified Scale HUD + Zoom + Export (Right) */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          {/* Left: Brand & 5-Mode Segmented Switcher */}
-          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
-            <div className="flex items-center gap-1.5 shrink-0">
-              <AfricaUnLogo
-                variant="warm-tonal"
-                fillOpacity={0.65}
-                interactive={false}
-                className="w-7 h-7 sm:w-8 sm:h-8 shrink-0 text-amber-600/80 dark:text-amber-500/80 stroke-amber-700/80 dark:stroke-amber-400/80"
-                strokeColor="currentColor"
-                strokeWidth={1.4}
-              />
-              <div className="hidden sm:flex items-baseline gap-1.5">
-                <h2 className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight whitespace-nowrap">
-                  African Map
-                </h2>
-                <span className="text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400">
-                  · {isFinalMode ? 'Authentic' : 'UN M49'}
-                </span>
-              </div>
-            </div>
-
-            {/* Mode Switcher */}
-            <div
-              role="radiogroup"
-              aria-label="Cartographic Map Mode"
-              className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl relative overflow-x-auto scrollbar-none max-w-full"
-            >
-              <button
-                type="button"
-                onClick={() => handleSelectMode('authentic')}
-                className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                  mapMode === 'authentic_palette'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="Curated original colors extracted from vector atlas"
-              >
-                {mapMode === 'authentic_palette' && (
-                  <m.div
-                    layoutId="activeMapModeHighlight"
-                    className="absolute inset-0 bg-emerald-700 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Sparkles className="w-3 h-3" />
-                <span>Authentic</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectMode('antique')}
-                className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                  mapMode === 'antique_parchment'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="Antique Parchment Cartography Map"
-              >
-                {mapMode === 'antique_parchment' && (
-                  <m.div
-                    layoutId="activeMapModeHighlight"
-                    className="absolute inset-0 bg-amber-800 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Compass className="w-3 h-3 text-amber-500" />
-                <span>Antique</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectMode('choropleth')}
-                className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                  mapMode === 'choropleth'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="Socio-economic indicator choropleth"
-              >
-                {mapMode === 'choropleth' && (
-                  <m.div
-                    layoutId="activeMapModeHighlight"
-                    className="absolute inset-0 bg-cyan-700 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Layers className="w-3 h-3" />
-                <span>Choropleth</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectMode('bivariate')}
-                className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                  mapMode === 'bivariate'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="Bivariate 2D choropleth"
-              >
-                {mapMode === 'bivariate' && (
-                  <m.div
-                    layoutId="activeMapModeHighlight"
-                    className="absolute inset-0 bg-purple-600 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Grid className="w-3 h-3" />
-                <span>Bivariate</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => handleSelectMode('schematic')}
-                className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                  mapMode === 'un_geoscheme'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                }`}
-                title="UN Geoscheme regional macro grouping"
-              >
-                {mapMode === 'un_geoscheme' && (
-                  <m.div
-                    layoutId="activeMapModeHighlight"
-                    className="absolute inset-0 bg-amber-700 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Compass className="w-3 h-3" />
-                <span>Schematic</span>
-              </button>
-            </div>
-          </div>
-
-          {/* Right: Integrated CartographicScaleBar HUD + Zoom Controls + Export */}
-          <div className="flex items-center gap-1.5 shrink-0 ml-auto">
-            <CartographicScaleBar
-              variant="inline"
-              showZoom={false}
-              zoomLevel={zoomLevel}
-              centerLat={geoCoordinatesHud ? parseFloat(geoCoordinatesHud.lat) * (geoCoordinatesHud.lat.includes('S') ? -1 : 1) : 4.5}
-              centerLon={geoCoordinatesHud ? parseFloat(geoCoordinatesHud.lon) * (geoCoordinatesHud.lon.includes('W') ? -1 : 1) : 21.7}
-              className="hidden md:inline-flex"
-            />
-
-            {/* Zoom Controls */}
-            <div className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl shadow-2xs">
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setZoomLevel(prev => Math.max(0.7, Number((prev - 0.25).toFixed(2))));
-                }}
-                className="p-1 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer active-tactile"
-                title="Zoom Out (–)"
-                aria-label="Zoom Out"
-              >
-                <ZoomOut className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 px-1.5 min-w-[2.75rem] text-center select-none tabular-nums">
-                {Math.round(zoomLevel * 100)}%
-              </span>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  setZoomLevel(prev => Math.min(4.0, Number((prev + 0.25).toFixed(2))));
-                }}
-                className="p-1 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer active-tactile"
-                title="Zoom In (+)"
-                aria-label="Zoom In"
-              >
-                <ZoomIn className="w-3.5 h-3.5" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  triggerHaptic('light');
-                  handleResetZoom();
-                }}
-                className="p-1 ml-0.5 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all cursor-pointer border-l border-zinc-200/70 dark:border-zinc-800 active-tactile"
-                title="Reset View (100%)"
-                aria-label="Reset View"
-              >
-                <RotateCcw className="w-3 h-3" />
-              </button>
-            </div>
-
-            {/* Export Dropdown Menu */}
-            <div className="relative" ref={exportMenuRef}>
-              <button
-                type="button"
-                onClick={() => setIsExportMenuOpen(prev => !prev)}
-                disabled={isExporting || isExportingSvg}
-                className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
-                title="Export High-Resolution Vector/Raster Map"
-              >
-                {isExporting || isExportingSvg ? (
-                  <Loader2 className="w-3 h-3 animate-spin" />
-                ) : (
-                  <Download className="w-3 h-3" />
-                )}
-                <span>{exportSuccess || exportSvgSuccess ? 'Exported!' : 'Export'}</span>
-                <ChevronDown className="w-3 h-3 opacity-70" />
-              </button>
-
-              {isExportMenuOpen && (
-                <div className="absolute right-0 top-full mt-1 z-50 w-48 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsExportMenuOpen(false);
-                      handleDownloadPng();
-                    }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <FileImage className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      PNG Image (2x HD)
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setIsExportMenuOpen(false);
-                      handleDownloadSvg();
-                    }}
-                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-                  >
-                    <span className="flex items-center gap-1.5">
-                      <FileCode className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                      Scalable SVG Vector
-                    </span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
-
-        {/* Row 2: Unified Segmented Deck Triggers (Regions & Blocs · Atlas & Heritage · Power & Flows · Inspector · Layer Deck) */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70">
-          <div
-            role="toolbar"
-            aria-label="Unified Cartographic Controls"
-            className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl shadow-2xs gap-0.5 overflow-x-auto scrollbar-none max-w-full relative"
-          >
-            {/* 1. Unified Sub-regions & Regional Economic Blocs Trigger */}
-            <button
-              id="btn-toggle-regions-blocs-header"
-              type="button"
-              onClick={() => handleToggleUnifiedDeck('regions')}
-              aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'regions'}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'regions'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-              }`}
-              title="Filter by UN M49 Sub-regions & Regional Economic Blocs (ECOWAS, SADC, EAC, AMU, ECCAS, COMESA)"
-            >
-              {isUnifiedDeckOpen && unifiedDeckTab === 'regions' && (
-                <m.div
-                  layoutId="activeHeaderDeckTrigger"
-                  className="absolute inset-0 bg-zinc-900 dark:bg-emerald-600 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Globe className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'regions' ? 'text-emerald-300 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
-              <span>Regions &amp; Blocs</span>
-              <span className={`text-[10px] font-mono font-bold tabular-nums ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'regions'
-                  ? 'text-emerald-200 dark:text-emerald-100'
-                  : 'text-zinc-700 dark:text-zinc-400'
-              }`}>
-                {selectedBlocId !== 'ALL'
-                  ? selectedBlocId
-                  : visibleRegions.size === 5
-                    ? '54'
-                    : visibleRegions.size === 1
-                      ? Array.from(visibleRegions)[0].replace(' Africa', '')
-                      : `${visibleRegions.size}/5`}
-              </span>
-            </button>
-
-            {/* 2. Unified Atlas, Heritage, Cartography & Citation Trigger */}
-            <button
-              id="btn-toggle-atlas-heritage-header"
-              type="button"
-              onClick={() => handleToggleUnifiedDeck('atlas')}
-              aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'atlas'}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-              }`}
-              title="UNESCO Sites, Admin-1, Minerals, Graticule/Cartouche, AKP Registry & Cite (DOI)"
-            >
-              {isUnifiedDeckOpen && unifiedDeckTab === 'atlas' && (
-                <m.div
-                  layoutId="activeHeaderDeckTrigger"
-                  className="absolute inset-0 bg-amber-700 dark:bg-amber-600 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Landmark className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'atlas' ? 'text-amber-200' : 'text-amber-600 dark:text-amber-400'}`} />
-              <span>Atlas &amp; Citations</span>
-              <span className={`text-[10px] font-mono font-bold tabular-nums ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
-                  ? 'text-amber-100'
-                  : 'text-zinc-700 dark:text-zinc-400'
-              }`}>
-                {atlasActiveCount}/7
-              </span>
-            </button>
-
-            {/* 3. Unified Clean Power, Reserves & Flows Trigger */}
-            {isFinalMode && (
-              <button
-                id="btn-toggle-power-flows-header"
-                type="button"
-                onClick={() => handleToggleUnifiedDeck('flows')}
-                aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'flows'}
-                className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                  isUnifiedDeckOpen && unifiedDeckTab === 'flows'
-                    ? 'text-white font-bold'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-                }`}
-                title="Clean Power & Dams, Biosphere Reserves, and Continental Flows"
-              >
-                {isUnifiedDeckOpen && unifiedDeckTab === 'flows' && (
-                  <m.div
-                    layoutId="activeHeaderDeckTrigger"
-                    className="absolute inset-0 bg-teal-700 dark:bg-teal-600 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <Zap className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'flows' ? 'text-teal-200' : 'text-amber-500'}`} />
-                <span>Power &amp; Flows</span>
-                <span className={`text-[10px] font-mono font-bold tabular-nums ${
-                  isUnifiedDeckOpen && unifiedDeckTab === 'flows'
-                    ? 'text-teal-100'
-                    : 'text-zinc-700 dark:text-zinc-400'
-                }`}>
-                  {flowsPowerActiveCount}/3
-                </span>
-              </button>
-            )}
-
-            {/* 4. Admin-1 Subdivisions Inspector Trigger */}
-            {isFinalMode && (
-              <button
-                id="btn-toggle-admin1-inspector-header"
-                type="button"
-                onClick={() => handleToggleUnifiedDeck('inspector')}
-                aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')}
-                className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                  isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
-                    ? 'text-white font-bold'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-                }`}
-                title="Toggle Admin-1 Subdivisions Inspector"
-              >
-                {isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') && (
-                  <m.div
-                    layoutId="activeHeaderDeckTrigger"
-                    className="absolute inset-0 bg-emerald-700 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <MapPin className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}`} />
-                <span>Inspector</span>
-                <span className={`text-[10px] font-mono font-bold tabular-nums ${
-                  isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
-                    ? 'text-emerald-100'
-                    : 'text-zinc-700 dark:text-zinc-400'
-                }`}>
-                  {currentCountryAdmin1.length > 0 ? `${currentCountryAdmin1.length}` : '1,017'}
-                </span>
-              </button>
-            )}
-
-            {/* 5. Thematic Layer Deck Trigger */}
-            {isFinalMode && (
-              <button
-                id="btn-toggle-thematic-deck-header"
-                type="button"
-                onClick={() => handleToggleUnifiedDeck('deck')}
-                aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')}
-                className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                  isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
-                    ? 'text-white font-bold'
-                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-                }`}
-                title="Toggle 9-Layer Thematic Overlays Deck"
-              >
-                {isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') && (
-                  <m.div
-                    layoutId="activeHeaderDeckTrigger"
-                    className="absolute inset-0 bg-cyan-700 rounded-lg shadow-xs -z-10"
-                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                  />
-                )}
-                <SlidersHorizontal className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') ? 'text-cyan-100' : 'text-cyan-600 dark:text-cyan-400'}`} />
-                <span>Layer Deck</span>
-                <span className={`text-[10px] font-mono font-bold tabular-nums ${
-                  isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
-                    ? 'text-cyan-100'
-                    : 'text-zinc-700 dark:text-zinc-400'
-                }`}>
-                  {thematicActiveCount}/9
-                </span>
-              </button>
-            )}
-          </div>
-
-          {/* Mobile Inline Scale Readout + Contextual Scope Reset */}
-          <div className="flex items-center gap-2 ml-auto">
-            <CartographicScaleBar
-              variant="inline"
-              showZoom={false}
-              zoomLevel={zoomLevel}
-              centerLat={geoCoordinatesHud ? parseFloat(geoCoordinatesHud.lat) * (geoCoordinatesHud.lat.includes('S') ? -1 : 1) : 4.5}
-              centerLon={geoCoordinatesHud ? parseFloat(geoCoordinatesHud.lon) * (geoCoordinatesHud.lon.includes('W') ? -1 : 1) : 21.7}
-              className="md:hidden"
-            />
-            {(selectedBlocId !== 'ALL' || visibleRegions.size < 5) && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedBlocId('ALL');
-                  handleShowAllRegions();
-                  handleResetZoom();
-                }}
-                className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
-                title="Clear active region or bloc filter and show all 54 nations"
-              >
-                Reset Scope
-              </button>
-            )}
-            <span className="hidden xl:inline text-[11px] font-mono text-zinc-500 dark:text-zinc-400 select-none">
-              54 Nations · 1,017 Admin-1 · {unescoSites.length} UNESCO
-            </span>
-          </div>
-        </div>
-
-        {/* Dedicated Sliding Context Tray: Choropleth Indicator Selector & Dynamic Scale */}
-        <AnimatePresence initial={false}>
-          {mapMode === 'choropleth' && (
-            <m.div
-              key="choropleth-sliding-tray"
-              initial={{ height: 0, opacity: 0, y: -8 }}
-              animate={{ height: 'auto', opacity: 1, y: 0 }}
-              exit={{ height: 0, opacity: 0, y: -8, transition: { duration: 0.12, ease: [0.4, 0, 0.2, 1] } }}
-              transition={{ type: 'spring', stiffness: 500, damping: 32, mass: 0.55 }}
-              className="overflow-hidden transform-gpu"
-            >
-              <div className="pt-1.5 pb-1">
-                <div className="flex flex-col gap-2 bg-gradient-to-r from-cyan-500/10 via-emerald-500/5 to-blue-500/10 dark:from-cyan-950/40 dark:via-emerald-950/20 dark:to-blue-950/40 p-2.5 rounded-2xl border border-cyan-500/30 dark:border-cyan-800/40 shadow-xs">
-                  {/* Category Filter Tabs */}
-                  <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-b border-cyan-500/15 dark:border-cyan-800/25">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300 shrink-0 mr-1 flex items-center gap-1">
-                      <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
-                      AKP Theme:
-                    </span>
-                    {AKP_CATEGORIES.map(cat => {
-                      const CatIcon = cat.icon;
-                      const isCatActive = activeAkpCategory === cat.id;
-                      return (
-                        <button
-                          key={cat.id}
-                          type="button"
-                          onClick={() => setActiveAkpCategory(cat.id)}
-                          className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
-                            isCatActive
-                              ? 'bg-cyan-700 text-white shadow-xs font-bold'
-                              : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-300 hover:bg-cyan-50 dark:hover:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-800'
-                          }`}
-                        >
-                          <CatIcon className="w-2.5 h-2.5" />
-                          <span>{cat.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Indicators & Live Ramp Row */}
-                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2">
-                    {/* Metric Pills */}
-                    <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 scrollbar-none">
-                      {AKP_CHOROPLETH_METRICS.filter(m => activeAkpCategory === 'all' || m.category === activeAkpCategory).map(m => {
-                        const IconComp = m.icon;
-                        const isSelected = activeMetric === m.id;
-                        return (
-                          <button
-                            key={m.id}
-                            type="button"
-                            onClick={() => setActiveMetric(m.id)}
-                            title={`${m.label} — Source: ${m.source}`}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
-                              isSelected
-                                ? 'bg-cyan-600 text-white shadow-xs font-bold ring-2 ring-cyan-500/30'
-                                : 'bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 hover:bg-cyan-50 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800'
-                            }`}
-                          >
-                            <IconComp className={`w-3 h-3 ${isSelected ? 'text-white' : 'text-cyan-600 dark:text-cyan-400'}`} />
-                            <span>{m.shortLabel || m.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Live Dynamic Legend Ramp & AKP Source */}
-                    {(() => {
-                      const activePal = METRIC_COLOR_PALETTES[activeMetric] || METRIC_COLOR_PALETTES['NY.GDP.MKTP.CD'];
-                      const isRev = Boolean((currentMetricDef as any).reverseScale);
-                      const s0 = isRev ? activePal.stops[3] : activePal.stops[0];
-                      const s1 = isRev ? activePal.stops[2] : activePal.stops[1];
-                      const s2 = isRev ? activePal.stops[1] : activePal.stops[2];
-                      const s3 = isRev ? activePal.stops[0] : activePal.stops[3];
-                      return (
-                        <div className="flex items-center gap-2.5 shrink-0 text-[11px] text-zinc-600 dark:text-zinc-400 pl-1">
-                          <span className="text-[10px] font-medium text-zinc-400">{isRev ? 'High (Worst)' : 'Low'}</span>
-                          <div
-                            className="h-2.5 w-24 sm:w-28 rounded-full border border-zinc-400/40 dark:border-zinc-600/50 shadow-inner"
-                            style={{
-                              background: `linear-gradient(to right, ${s0}, ${s1}, ${s2}, ${s3})`
-                            }}
-                          />
-                          <span className="text-[10px] font-medium text-zinc-400">{isRev ? 'Low (Best)' : 'High'}</span>
-                          <span className="text-[10px] font-mono font-semibold text-cyan-800 dark:text-cyan-200">
-                            {currentMetricDef.unit} · {currentMetricDef.source || 'EC JRC AKP'}
-                          </span>
-                        </div>
-                      );
-                    })()}
-                  </div>
-                </div>
-              </div>
-            </m.div>
-          )}
-
-          {mapMode === 'choropleth' && (
-            <Suspense key="choropleth-timeline-scrubber" fallback={null}>
-              <ChoroplethTimelineScrubber
-                currentYear={choroplethYear}
-                onYearChange={(yr) => setChoroplethYear(yr)}
-                isPlaying={isPlayingChoroplethTimeline}
-                onTogglePlay={() => setIsPlayingChoroplethTimeline(!isPlayingChoroplethTimeline)}
-                metricName={currentMetricDef.label}
-                metricUnit={currentMetricDef.unit}
-                continentalMean={continentalMean}
-                isModeledTrajectory={modeledEntityIds.size > 0}
-                modeledCount={modeledEntityIds.size}
-                totalCount={totalMappedCount}
-              />
-            </Suspense>
-          )}
-
-          {mapMode === 'bivariate' && (
-            <Suspense key="bivariate-sliding-tray" fallback={null}>
-              <BivariateMapTray
-                activePresetId={selectedBivariatePresetId}
-                onSelectPreset={(id) => {
-                  setSelectedBivariatePresetId(id);
-                  setCustomBivariateVars(null);
-                  setLockedBivariateCell(null);
-                }}
-                customVarX={customBivariateVars?.varX ?? null}
-                customVarY={customBivariateVars?.varY ?? null}
-                onCustomAxesChange={(varX, varY) => {
-                  setCustomBivariateVars({ varX, varY });
-                  setLockedBivariateCell(null);
-                }}
-                hoveredCell={hoveredBivariateCell}
-                onHoverCell={(cell) => setHoveredBivariateCell(cell)}
-                lockedCell={lockedBivariateCell}
-                onSelectCell={(cell) => setLockedBivariateCell(cell)}
-                cellCounts={bivariateData.cellCounts}
-                thresholds={bivariateThresholds}
-                onThresholdsChange={(t) => setBivariateThresholds(t)}
-                cutoffs={bivariateData.cutoffs}
-                pearsonR={bivariateData.pearsonR}
-                sampleSize={bivariateData.sampleSize}
-                countryRows={bivariateData.countryRows}
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
-      </div>
+      <AfricaMapHeaderToolbar
+        isFinalMode={isFinalMode}
+        mapMode={mapMode}
+        onSelectMode={handleSelectMode}
+        zoomLevel={zoomLevel}
+        setZoomLevel={setZoomLevel}
+        onResetZoom={handleResetZoom}
+        geoCoordinatesHud={geoCoordinatesHud}
+        exportMenuRef={exportMenuRef}
+        isExportMenuOpen={isExportMenuOpen}
+        setIsExportMenuOpen={setIsExportMenuOpen}
+        isExporting={isExporting}
+        isExportingSvg={isExportingSvg}
+        exportSuccess={exportSuccess}
+        exportSvgSuccess={exportSvgSuccess}
+        onDownloadPng={() => handleDownloadPng()}
+        onDownloadSvg={() => handleDownloadSvg()}
+        isUnifiedDeckOpen={isUnifiedDeckOpen}
+        unifiedDeckTab={unifiedDeckTab}
+        onToggleUnifiedDeck={handleToggleUnifiedDeck}
+        selectedBlocId={selectedBlocId}
+        setSelectedBlocId={setSelectedBlocId}
+        visibleRegions={visibleRegions}
+        atlasActiveCount={atlasActiveCount}
+        flowsPowerActiveCount={flowsPowerActiveCount}
+        currentCountryAdmin1Length={currentCountryAdmin1.length}
+        thematicActiveCount={thematicActiveCount}
+        unescoSitesCount={unescoSites.length}
+        onShowAllRegions={handleShowAllRegions}
+        activeAkpCategory={activeAkpCategory}
+        setActiveAkpCategory={setActiveAkpCategory}
+        activeMetric={activeMetric}
+        setActiveMetric={setActiveMetric}
+        currentMetricDef={currentMetricDef}
+        choroplethYear={choroplethYear}
+        setChoroplethYear={setChoroplethYear}
+        isPlayingChoroplethTimeline={isPlayingChoroplethTimeline}
+        setIsPlayingChoroplethTimeline={setIsPlayingChoroplethTimeline}
+        continentalMean={continentalMean}
+        modeledEntityIdsSize={modeledEntityIds.size}
+        totalMappedCount={totalMappedCount}
+        selectedBivariatePresetId={selectedBivariatePresetId}
+        setSelectedBivariatePresetId={setSelectedBivariatePresetId}
+        customBivariateVars={customBivariateVars}
+        setCustomBivariateVars={setCustomBivariateVars}
+        hoveredBivariateCell={hoveredBivariateCell}
+        setHoveredBivariateCell={setHoveredBivariateCell}
+        lockedBivariateCell={lockedBivariateCell}
+        setLockedBivariateCell={setLockedBivariateCell}
+        bivariateData={bivariateData}
+        bivariateThresholds={bivariateThresholds}
+        setBivariateThresholds={setBivariateThresholds}
+      />
 
       {/* SVG Canvas Map Container */}
       <div
@@ -2471,7 +1544,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
                 setHoveredEntityId={setHoveredEntityId}
                 handleAdmin1Focus={handleAdmin1Focus}
                 handleSetAllLayers={handleSetAllLayers}
-                thematicDeckItems={thematicDeckItems}
+                thematicDeckItems={THEMATIC_DECK_ITEMS}
                 layerVisibility={layerVisibility}
                 handleToggleLayer={handleToggleLayer}
               />
@@ -2598,438 +1671,39 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           )}
         </AnimatePresence>
 
-        {/* Rich Interactive Floating Hover Card for All Thematic Overlays & Beacons (Editorial Theme) */}
-        {hoveredThematicItem && !selectedThematicItem && (() => {
-          const info = getThematicItemDisplay(hoveredThematicItem);
-          const boundsW = containerRef.current?.clientWidth || window.innerWidth;
-          const boundsH = containerRef.current?.clientHeight || window.innerHeight;
-          return (
-            <div
-              style={{
-                left: `${Math.min(Math.max(20, boundsW - 360), Math.max(20, cursorPos.x + 18))}px`,
-                top: `${Math.max(20, Math.min(Math.max(20, boundsH - 340), cursorPos.y - 140))}px`,
-              }}
-              className="absolute z-40 pointer-events-none w-84 p-4 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
-            >
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <span
-                  className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border"
-                  style={{
-                    backgroundColor: `${info.accentColor}18`,
-                    color: info.accentColor,
-                    borderColor: `${info.accentColor}40`
-                  }}
-                >
-                  {info.badge}
-                </span>
-                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold uppercase truncate max-w-[120px]">
-                  {info.category}
-                </span>
-              </div>
-
-              <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
-                {info.name}
-              </h4>
-
-              {info.subtitle && (
-                <p className="text-[11px] font-semibold mb-2" style={{ color: info.accentColor }}>
-                  {info.subtitle}
-                </p>
-              )}
-
-              <div className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300 my-2">
-                {info.stats.slice(0, 4).map((st, idx) => (
-                  <div key={idx} className="flex justify-between items-center text-[11px]">
-                    <span className="text-zinc-500 dark:text-zinc-400">{st.label}:</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
-                  </div>
-                ))}
-              </div>
-
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2 my-2 leading-relaxed">
-                {info.description}
-              </p>
-
-              <div className="mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
-                <span className="truncate mr-2">{info.source}</span>
-                <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">Click to Inspect</span>
-              </div>
-            </div>
-          );
-        })()}
-
-        {/* Unified Top-Docked Inspector Drawer (Slide-Over Card with Full Tactical Telemetry) */}
-        <AnimatePresence>
-          {selectedThematicItem && (() => {
-            const info = getThematicItemDisplay(selectedThematicItem);
-            return (
-              <m.div
-                initial={{ opacity: 0, y: -24, scale: 0.97 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -24, scale: 0.97 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                className="absolute top-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-[420px] max-w-[calc(100vw-32px)] z-50 p-5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl"
-              >
-                <div className="flex items-center justify-between gap-2 mb-2.5">
-                  <span
-                    className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border"
-                    style={{
-                      backgroundColor: `${info.accentColor}18`,
-                      color: info.accentColor,
-                      borderColor: `${info.accentColor}40`
-                    }}
-                  >
-                    {info.badge}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedThematicItem(null)}
-                    className="p-1 rounded-full text-zinc-400 hover:text-zinc-800 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                    title="Close Inspector"
-                    aria-label="Close Inspector"
-                  >
-                    <X className="w-4 h-4" />
-                  </button>
-                </div>
-
-                <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
-                  {info.name}
-                </h3>
-
-                {info.subtitle && (
-                  <p className="text-xs font-semibold mb-2.5" style={{ color: info.accentColor }}>
-                    {info.subtitle}
-                  </p>
-                )}
-
-                <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed mb-3.5">
-                  {info.description}
-                </p>
-
-                {/* Tactical Telemetry & Quantitative Metrics */}
-                <div className="grid grid-cols-2 gap-2 bg-zinc-50 dark:bg-zinc-900/80 p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 mb-3.5">
-                  {info.stats.map((st, idx) => (
-                    <div key={idx} className="flex flex-col">
-                      <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">{st.label}</span>
-                      <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                  <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
-                    <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setSelectedThematicItem(null)}
-                    className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
-                  >
-                    Dismiss
-                  </button>
-                </div>
-              </m.div>
-            );
-          })()}
-        </AnimatePresence>
-
-        {/* Interactive Hover Card for AKP Infrastructure & Protected Reserves */}
-        {hoveredAkpNode && !hoveredThematicItem && !selectedThematicItem && (
-          <div
-            style={{
-              left: `${Math.min(window.innerWidth - 320, Math.max(20, cursorPos.x + 18))}px`,
-              top: `${Math.max(20, Math.min(window.innerHeight - 280, cursorPos.y - 120))}px`,
-            }}
-            className="absolute z-40 pointer-events-none w-72 p-3.5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
-          >
-            <div className="flex items-center justify-between gap-2 mb-1.5">
-              <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
-                {'capacity' in hoveredAkpNode ? '⚡ Clean Energy Asset' : '🌿 Protected Biosphere'}
-              </span>
-              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold">
-                {hoveredAkpNode.countryIso3}
-              </span>
-            </div>
-            <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 leading-snug mb-1">
-              {hoveredAkpNode.name}
-            </h4>
-            <div className="space-y-1 text-xs text-zinc-600 dark:text-zinc-300">
-              {'capacity' in hoveredAkpNode ? (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Type / Tech:</span>
-                    <span className="font-semibold capitalize text-amber-700 dark:text-amber-300">{(hoveredAkpNode as AkpInfrastructurePoint).type}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Total Capacity:</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpInfrastructurePoint).capacity}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Commissioned:</span>
-                    <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpInfrastructurePoint).commissioned}</span>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Designation:</span>
-                    <span className="font-semibold text-emerald-700 dark:text-emerald-300">{(hoveredAkpNode as AkpProtectedArea).designation}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Protected Area:</span>
-                    <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpProtectedArea).areaKm2}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Classification:</span>
-                    <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpProtectedArea).category}</span>
-                  </div>
-                </>
-              )}
-            </div>
-            <div className="mt-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
-              <span>European Commission JRC / BIOPAMA</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">AKP Source</span>
-            </div>
-          </div>
-        )}
-
-        {/* Interactive Hover Card for UNESCO World Heritage Sites */}
-        {hoveredUnescoSite && !selectedUnescoSite && !hoveredThematicItem && !selectedThematicItem && (() => {
-          const boundsW = containerRef.current?.clientWidth || window.innerWidth;
-          const boundsH = containerRef.current?.clientHeight || window.innerHeight;
-          return (
-          <div
-            style={{
-              left: `${Math.min(Math.max(20, boundsW - 340), Math.max(20, cursorPos.x + 18))}px`,
-              top: `${Math.max(20, Math.min(Math.max(20, boundsH - 260), cursorPos.y - 120))}px`,
-            }}
-            className="absolute z-40 pointer-events-none w-80 p-3.5 rounded-2xl bg-white/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
-          >
-            <div className="flex items-center justify-between gap-1.5 mb-1.5">
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                WHC #{hoveredUnescoSite.idNumber} · {hoveredUnescoSite.category} Heritage
-              </span>
-              {hoveredUnescoSite.danger && (
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
-                  <AlertTriangle className="w-2.5 h-2.5" />
-                  <span>In Danger</span>
-                </span>
-              )}
-            </div>
-            <h4 className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 leading-snug mb-1">
-              {hoveredUnescoSite.site}
-            </h4>
-            <div className="flex items-center gap-2 text-xs font-mono text-stone-500 dark:text-stone-400 mb-1.5">
-              <span>{hoveredUnescoSite.states}</span>
-              <span>• Inscribed {hoveredUnescoSite.dateInscribed}</span>
-            </div>
-            <p className="text-[11px] font-serif text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
-              {hoveredUnescoSite.shortDescription}
-            </p>
-            <div className="mt-2 pt-1.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[10px] font-mono text-amber-800 dark:text-amber-400 font-semibold">
-              <span>Click pin to inspect</span>
-              <span>UNESCO Archive</span>
-            </div>
-          </div>
-          );
-        })()}
-
-        {/* Top-Docked Unified Tactical Inspector Drawer (Parchment / Editorial Light Theme) */}
-        {activeTooltipEntityId && (
-          <Suspense fallback={null}>
-            <UnifiedInspectorDrawer
-              entityId={activeTooltipEntityId}
-              isOpen={true}
-              onClose={() => {
-                setActiveTooltipEntityId(null);
-                setFixedTooltipCoords(null);
-              }}
-              onOpenDossier={(id) => {
-                handleSelectCountry(id);
-                setActiveTooltipEntityId(null);
-              }}
-              selectedAdmin1={selectedAdmin1}
-              hoveredAdmin1={hoveredAdmin1}
-            />
-          </Suspense>
-        )}
-
-        {/* Lightweight Floating Preview Card for Unpinned Hover State */}
-        {!activeTooltipEntityId && displayEntityId && hoveredCountryData && hoveredEntity && !hoveredAkpNode && !hoveredThematicItem && !selectedThematicItem && (
-          <div
-            id="pinned-country-tooltip"
-            style={{
-              left: `${getTooltipPosition().left}px`,
-              top: `${getTooltipPosition().top}px`,
-            }}
-            onMouseEnter={handleTooltipMouseEnter}
-            onMouseLeave={handleTooltipMouseLeave}
-            className="absolute z-30 pointer-events-auto w-80 p-4 rounded-2xl border shadow-2xl transition-all duration-150 animate-in fade-in zoom-in-95 bg-white/96 dark:bg-zinc-950/96 border-zinc-200 dark:border-zinc-800"
-          >
-            {/* Admin-1 Subdivision Badge when hovered or selected */}
-            {(hoveredAdmin1 || (selectedAdmin1 && selectedAdmin1.iso3 === hoveredEntity.id)) && (
-              <div className="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-500/40 text-emerald-900 dark:text-emerald-200 text-xs font-semibold mb-2.5">
-                <div className="flex items-center gap-1.5 min-w-0">
-                  <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="truncate font-bold text-emerald-800 dark:text-emerald-200">
-                    {hoveredAdmin1?.name || selectedAdmin1?.name}
-                  </span>
-                </div>
-                <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
-                  {selectedAdmin1?.admin1Code || 'ADMIN-1'}
-                </span>
-              </div>
-            )}
-            <div className="flex items-start justify-between gap-2 mb-2.5">
-              <div className="flex items-center gap-2.5">
-                <CountryFlag
-                  entityId={hoveredEntity.id}
-                  size="sm"
-                  className="shadow-sm"
-                />
-                <div>
-                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100 leading-tight">
-                    {hoveredEntity.name}
-                  </h4>
-                  <div className="flex items-center gap-1.5 mt-0.5">
-                    <span className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
-                      {hoveredEntity.id}
-                    </span>
-                    <span className="text-[10px] text-zinc-400">•</span>
-                    <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
-                      {hoveredEntity.region}
-                    </span>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Quick Metrics Grid with 5-Year Mini Sparklines */}
-            <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 mb-3 text-xs">
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Population</span>
-                  {atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').length > 1 && (
-                    <MicroSparkline 
-                      data={atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)} 
-                      width={38} 
-                      height={14} 
-                      color="#059669"
-                    />
-                  )}
-                </div>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
-                  {formatPopulation(atlas.getIndicatorValue(hoveredEntity.id, 'SP.POP.TOTL'))}
-                </span>
-              </div>
-              <div className="space-y-1">
-                <div className="flex items-center justify-between">
-                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Nominal GDP</span>
-                  {atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').length > 1 && (
-                    <MicroSparkline 
-                      data={atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)} 
-                      width={38} 
-                      height={14} 
-                      color="#0284c7"
-                    />
-                  )}
-                </div>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100 block">
-                  {formatGDP(atlas.getIndicatorValue(hoveredEntity.id, 'NY.GDP.MKTP.CD'))}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Life Expectancy</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                  {(() => {
-                    const le = atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN');
-                    return le !== null ? `${le} yrs` : 'N/A';
-                  })()}
-                </span>
-              </div>
-              <div>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">HDI Score</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">
-                  {formatHDI(atlas.getIndicatorValue(hoveredEntity.id, 'UNDP.HDI.INDEX'))}
-                </span>
-              </div>
-            </div>
-
-            {/* Choropleth Metric Display for Current Horizon Year */}
-            {mapMode === 'choropleth' && metricValues[hoveredEntity.id] !== undefined && (
-              <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/80 mb-2.5">
-                <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-[11px] truncate max-w-[165px]">
-                  {currentMetricDef.label} ({choroplethYear})
-                  {modeledEntityIds.has(hoveredEntity.id) && (
-                    <span className="text-[9px] font-mono text-amber-700 dark:text-amber-300 ml-1">· Modeled</span>
-                  )}:
-                </span>
-                <span className="font-mono font-bold font-tabular text-emerald-700 dark:text-emerald-300 text-[11px]">
-                  {metricValues[hoveredEntity.id].toLocaleString(undefined, { maximumFractionDigits: 1 })} {currentMetricDef.unit}
-                </span>
-              </div>
-            )}
-
-            {/* Bivariate Quadrant Positioning if active */}
-            {mapMode === 'bivariate' && bivariateData.countryCoords[hoveredEntity.id] && (() => {
-              const coord = bivariateData.countryCoords[hoveredEntity.id];
-              const xTier = coord.x === 0 ? 'Low' : coord.x === 1 ? 'Mid' : 'High';
-              const yTier = coord.y === 0 ? 'Low' : coord.y === 1 ? 'Mid' : 'High';
-              return (
-                <div className="space-y-1 text-xs px-2.5 py-2 rounded-xl bg-purple-50 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/80 mb-2.5">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-1.5">
-                      <Grid className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      <span className="font-semibold text-purple-900 dark:text-purple-200 text-[11px]">Bivariate Tier:</span>
-                    </div>
-                    <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px]">
-                      {xTier} X × {yTier} Y
-                    </span>
-                  </div>
-                  <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 tabular-nums">
-                    <span className="truncate">{activeBivariateMeta.labelX}: {formatBivariateValue(coord.valX, activeBivariateMeta.unitX)}</span>
-                    <span className="truncate">{activeBivariateMeta.labelY}: {formatBivariateValue(coord.valY, activeBivariateMeta.unitY)}</span>
-                  </div>
-                </div>
-              );
-            })()}
-
-            {/* Action Buttons: Isolate Territory & Open Dossier */}
-            <div className="space-y-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  const nextIsolated = isolatedCountryId === hoveredEntity.id ? null : hoveredEntity.id;
-                  setIsolatedCountryId(nextIsolated);
-                  if (nextIsolated) {
-                    zoomToCountry(nextIsolated);
-                    setShowAdmin1Borders(true);
-                  }
-                }}
-                className={`w-full py-1.5 px-3 rounded-xl font-bold text-[11px] border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  isolatedCountryId === hoveredEntity.id
-                    ? 'bg-amber-100 dark:bg-amber-950/80 border-amber-400 text-amber-900 dark:text-amber-200'
-                    : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                <span>{isolatedCountryId === hoveredEntity.id ? 'Exit Territory Isolation' : 'Isolate Territory & Admin-1'}</span>
-              </button>
-
-              <button
-                onClick={() => {
-                  handleSelectCountry(hoveredEntity.id);
-                  setActiveTooltipEntityId(null);
-                }}
-                className="w-full py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <span>Inspect Country Details</span>
-                <Sparkles className="w-3.5 h-3.5 text-white/80" />
-              </button>
-            </div>
-          </div>
-        )}
+        <AfricaMapFloatingCards
+          containerRef={containerRef}
+          cursorPos={cursorPos}
+          hoveredThematicItem={hoveredThematicItem}
+          selectedThematicItem={selectedThematicItem}
+          setSelectedThematicItem={setSelectedThematicItem}
+          hoveredAkpNode={hoveredAkpNode}
+          hoveredUnescoSite={hoveredUnescoSite}
+          selectedUnescoSite={selectedUnescoSite}
+          activeTooltipEntityId={activeTooltipEntityId}
+          setActiveTooltipEntityId={setActiveTooltipEntityId}
+          setFixedTooltipCoords={setFixedTooltipCoords}
+          displayEntityId={displayEntityId}
+          hoveredCountryData={hoveredCountryData}
+          hoveredEntity={hoveredEntity}
+          hoveredAdmin1={hoveredAdmin1}
+          selectedAdmin1={selectedAdmin1}
+          getTooltipPosition={getTooltipPosition}
+          handleTooltipMouseEnter={handleTooltipMouseEnter}
+          handleTooltipMouseLeave={handleTooltipMouseLeave}
+          mapMode={mapMode}
+          metricValues={metricValues}
+          currentMetricDef={currentMetricDef}
+          choroplethYear={choroplethYear}
+          modeledEntityIds={modeledEntityIds}
+          bivariateData={bivariateData}
+          activeBivariateMeta={activeBivariateMeta}
+          isolatedCountryId={isolatedCountryId}
+          setIsolatedCountryId={setIsolatedCountryId}
+          zoomToCountry={zoomToCountry}
+          setShowAdmin1Borders={setShowAdmin1Borders}
+          handleSelectCountry={handleSelectCountry}
+        />
       </div>
 
       <Suspense fallback={null}>
@@ -3107,3 +1781,5 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     </div>
   );
 };
+
+export default AfricaMap;

@@ -535,7 +535,16 @@ describe('Afriata Core Test Suite', () => {
         STATIC_AFRICAN_AUDIO_CLIPS,
       } = await import('../utils/afriataVoiceEngine');
       const { LANGUAGE_FAMILY_GREETINGS } = await import('../utils/africanLanguageGreetings');
-      const { AFRICAN_MOTHER_TONGUES } = await import('../data/motherTonguesAudioData');
+      const { AFRICAN_MOTHER_TONGUES, ensureMotherTonguesAudioLoaded } = await import('../data/motherTonguesAudioData');
+      const motherJson = JSON.parse(
+        fs.readFileSync(path.resolve(process.cwd(), 'src/data/motherTonguesAudioData.json'), 'utf8')
+      );
+      vi.stubGlobal('fetch', async () => new Response(JSON.stringify(motherJson), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      }));
+      await ensureMotherTonguesAudioLoaded();
+      vi.unstubAllGlobals();
 
       const expectedMotherKeys = [
         'akan', 'amharic', 'swahili', 'kabuverdianu', 'zulu',

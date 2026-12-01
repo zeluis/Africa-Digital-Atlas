@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { m } from 'motion/react';
 import { atlas } from '../../data/atlas-store';
 import { getCountryTradeFlows } from '../../data/criticalMineralsData';
-import { AFCFTA_CORRIDOR_PRESETS, TradeCorridorPreset } from '../../data/afcftaSimulatorData';
+import { AFCFTA_CORRIDOR_PRESETS, TradeCorridorPreset, useAfcftaSimulatorDataLoaded } from '../../data/afcftaSimulatorData';
 import { ENTITY_BLOCS } from '../../data/entityBlocs';
 import { CountryFlag } from '../CountryFlag';
 import { AtlasSelect } from '../common/AtlasSelect';
@@ -34,6 +34,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
   countryIds,
   onSelectCountry
 }) => {
+  const corridorsLoaded = useAfcftaSimulatorDataLoaded();
   // If user selected multiple, let them choose a focus bilateral pair (Country A and Country B)
   const [pairA, setPairA] = useState<string>(countryIds[0] || 'NGA');
   const [pairB, setPairB] = useState<string>(countryIds[1] || 'KEN');
@@ -71,7 +72,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
       const touchesB = allCountries.some(c => c.includes(nameB) || nameB.includes(c));
       return touchesA && touchesB;
     });
-  }, [countryA?.name, countryB?.name]);
+  }, [countryA?.name, countryB?.name, corridorsLoaded]);
 
   // Regional corridors fallback if no direct bilateral corridor touches both
   const regionalCorridors = useMemo(() => {
@@ -83,7 +84,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
       return allCountries.some(c => c.includes(nameA) || nameA.includes(c) || c.includes(nameB) || nameB.includes(c));
     });
     return filtered.length > 0 ? filtered : AFCFTA_CORRIDOR_PRESETS.slice(0, 3);
-  }, [connectingCorridors, countryA?.name, countryB?.name]);
+  }, [connectingCorridors, countryA?.name, countryB?.name, corridorsLoaded]);
 
   // Calculate Trade Complementarity Index (TCI proxy based on export diversity & intra-African intensity)
   const complementarityScore = useMemo(() => {

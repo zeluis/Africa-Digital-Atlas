@@ -40,7 +40,9 @@ import {
 } from '../data/unescoHeritageRegistry';
 import {
   AFRICAN_MOTHER_TONGUES,
-  MotherTongueEntry
+  MotherTongueEntry,
+  ensureMotherTonguesAudioLoaded,
+  subscribeMotherTonguesAudio
 } from '../data/motherTonguesAudioData';
 import {
   WORKING_PAPERS_SERIES,
@@ -189,6 +191,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubKingdoms = subscribeDetailedKingdoms(bump);
     const unsubArchival = subscribeArchivalCartography(bump);
     const unsubUnesco = subscribeUnescoHeritageSites(bump);
+    const unsubTongues = subscribeMotherTonguesAudio(bump);
     return () => {
       window.clearTimeout(timer);
       unsubIllustrations();
@@ -196,6 +199,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubKingdoms();
       unsubArchival();
       unsubUnesco();
+      unsubTongues();
     };
   }, [isOpen]);
 
@@ -216,6 +220,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
     if (selectedCategory === 'heritage' || hasQuery) {
       ensureUnescoHeritageSitesLoaded();
+    }
+    if (selectedCategory === 'languages' || selectedCategory === 'all' || hasQuery) {
+      ensureMotherTonguesAudioLoaded();
     }
   }, [isOpen, selectedCategory, query]);
 
@@ -288,7 +295,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const indexedLanguages = useMemo<MotherTongueEntry[]>(
     () => Object.values(AFRICAN_MOTHER_TONGUES),
-    []
+    [lazyDataVersion]
   );
 
   const searchBundle = useMemo(() => {

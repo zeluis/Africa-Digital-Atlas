@@ -894,10 +894,10 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                 </button>
                 <button
                   type="button"
-                  disabled={!pastedSvgText.trim().includes('<svg')}
+                  disabled={!/<svg(?=[\s>])/i.test(pastedSvgText.trim())}
                   onClick={() => {
-                    const cleanSvg = sanitizeSvgMarkup(pastedSvgText.trim());
-                    if (cleanSvg.includes('<svg')) {
+                    const cleanSvg = sanitizeSvgMarkup(pastedSvgText.trim(), { preserveStyleElement: true });
+                    if (/<svg(?=[\s>])/i.test(cleanSvg)) {
                       setSvgMarkup(cleanSvg);
                       setIsCustomSvgLoaded(true);
                       setSvgFileName('pasted_custom_tree.svg');

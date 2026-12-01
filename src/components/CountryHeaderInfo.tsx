@@ -305,16 +305,16 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
           </div>
 
-          {/* Right: Live Local Temperature & Climate */}
+          {/* Right: Modeled Diurnal Climatology & Climate Profile */}
           <div className="flex items-center justify-between sm:justify-end gap-3.5 border-t sm:border-t-0 border-zinc-200/80 dark:border-zinc-800 pt-3 sm:pt-0">
             <div className="flex items-center gap-3">
               <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-300">
                 {renderWeatherIcon()}
               </div>
               <div className="space-y-0.5">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono">
-                    Capital Temperature
+                    Capital Climatology · Modeled Diurnal
                   </span>
                   {/* C / F Unit Toggle */}
                   <div translate="no" className="notranslate inline-flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-0.5 border border-zinc-200 dark:border-zinc-700">
@@ -344,13 +344,16 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                 </div>
 
                 <div translate="no" className="notranslate flex items-baseline gap-2">
-                  <span className="font-mono font-extrabold text-xl md:text-2xl text-amber-700 dark:text-amber-300">
+                  <span className="font-mono font-extrabold text-xl md:text-2xl text-amber-700 dark:text-amber-300 tabular-nums">
                     {tempUnit === 'C' ? `${currentTempC}°C` : `${currentTempF}°F`}
                   </span>
-                  <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium font-mono">
+                  <span className="text-xs text-zinc-500 dark:text-zinc-400 font-medium font-mono tabular-nums">
                     ({tempUnit === 'C' ? `${currentTempF}°F` : `${currentTempC}°C`})
                   </span>
                 </div>
+                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
+                  Estimated from base climate regime · not a live sensor
+                </span>
               </div>
             </div>
 

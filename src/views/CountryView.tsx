@@ -36,7 +36,7 @@ import {
   subscribeSlaveVoyagesPorts
 } from '../data/slaveVoyagesPorts';
 import { REGIONAL_ROUTE_FLOWS } from '../data/slaveVoyagesData';
-import { AFRICAN_MOTHER_TONGUES } from '../data/motherTonguesAudioData';
+import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { 
   formatPopulation, 
   formatGDP, 
@@ -156,6 +156,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   const { t } = useTranslation();
   const extendedLoaded = useAtlasExtendedLoaded();
   useCountryHeaderDataLoaded();
+  const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const prefersReducedMotion = useReducedMotion();
   const { isCountrySaved, toggleSaveCountry } = useSavedEntities();
@@ -365,7 +366,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       peerId,
       peerName: peerEntity?.name || peerId,
     };
-  }, [entity.id, entity.name, entity.officialName, entity.borders, observatoryVersion]);
+  }, [entity.id, entity.name, entity.officialName, entity.borders, observatoryVersion, motherTonguesLoaded]);
 
   const handleSpeakCountry = () => {
     if (isSpeakingName) {

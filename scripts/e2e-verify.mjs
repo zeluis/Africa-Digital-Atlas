@@ -758,7 +758,20 @@ async function runBrowserSuite(origin, mountBase) {
     }
 
     // 12. Dark-mode WCAG 2.0 AA multi-route sweep
-    const darkRoutes = ['#countries/NGA', '#map', '#analytics', '#slave-trade', '#ethnic-tree', '#archival-cartography', '#provenance'];
+    const darkRoutes = [
+      '#countries/NGA',
+      '#map',
+      '#analytics',
+      '#slave-trade',
+      '#ethnic-tree',
+      '#archival-cartography',
+      '#provenance',
+      '#compare',
+      '#languages',
+      '#explore',
+      '#heritage',
+      '#regions',
+    ];
     for (const darkHash of darkRoutes) {
       resetMonitors();
       await page.goto(`${origin}${mountBase}${darkHash}`, { waitUntil: 'load', timeout: 30000 });
@@ -820,6 +833,48 @@ async function runBrowserSuite(origin, mountBase) {
       logPass('Mobile 375x812 zero-horizontal-overflow verified across #map, #countries/NGA, #ethnic-tree');
     } finally {
       await page.setViewportSize({ width: 1280, height: 800 });
+    }
+
+    // 14. RTL (Arabic) directionality & zero-overflow layout audit
+    resetMonitors();
+    await page.goto(`${origin}${mountBase}#overview`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('#app-language-selector button', { timeout: 15000 });
+    await page.click('#app-language-selector button');
+    await page.locator('#app-language-selector button', { hasText: 'العربية' }).click();
+    await page.waitForFunction(
+      () => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'ar',
+      undefined,
+      { timeout: 10000 }
+    );
+    try {
+      for (const rtlHash of ['#overview', '#explore']) {
+        resetMonitors();
+        await page.goto(`${origin}${mountBase}${rtlHash}`, { waitUntil: 'load', timeout: 30000 });
+        await page.waitForSelector('main', { timeout: 15000 });
+        await page.waitForTimeout(300);
+        const rtlMetrics = await page.evaluate(() => ({
+          dir: document.documentElement.dir,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+          mainLength: (document.querySelector('main')?.innerText || '').trim().length,
+        }));
+        assert(rtlMetrics.dir === 'rtl', `Expected dir="rtl" on ${rtlHash}, got "${rtlMetrics.dir}"`);
+        assert(
+          rtlMetrics.scrollWidth <= rtlMetrics.innerWidth + 1,
+          `RTL horizontal overflow on ${rtlHash}: scrollWidth=${rtlMetrics.scrollWidth} > innerWidth=${rtlMetrics.innerWidth}`
+        );
+        assert(rtlMetrics.mainLength > 80, `Expected populated main content under RTL on ${rtlHash}`);
+        assertCleanMonitors(`RTL Arabic ${rtlHash}`);
+      }
+      logPass('RTL Arabic (dir="rtl") layout & zero-horizontal-overflow verified across #overview, #explore');
+    } finally {
+      await page.click('#app-language-selector button');
+      await page.locator('#app-language-selector button', { hasText: 'English' }).click();
+      await page.waitForFunction(
+        () => document.documentElement.dir !== 'rtl' && document.documentElement.lang === 'en',
+        undefined,
+        { timeout: 10000 }
+      ).catch(() => {});
     }
 
   } finally {

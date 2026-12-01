@@ -58,7 +58,8 @@ import {
   NY_AFRICAN_BURIAL_GROUND, 
   PUBLIC_ARCHAEOLOGY_AND_MYTHS, 
   MOLECULAR_RESEARCH_CITATIONS,
-  ResearchCitation
+  ResearchCitation,
+  useMolecularLegaciesLoaded
 } from '../data/molecularLegaciesData';
 import { resolveDoi, SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 
@@ -186,6 +187,8 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
       window.scrollTo({ top: y, behavior: 'smooth' });
     }
   };
+
+  useMolecularLegaciesLoaded();
 
   const handleCopyCitation = () => {
     const citationText = `Micheletti, S. J., et al. (2020). Genetic Consequences of the Transatlantic Slave Trade in the Americas. The American Journal of Human Genetics, 107(2), 265-277. https://doi.org/10.1016/j.ajhg.2020.06.012`;

@@ -53,8 +53,8 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
-              TRANSBOUNDARY BIOSPHERE & CLIMATE RESILIENCE
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+              TRANSBOUNDARY BIOSPHERE &amp; CLIMATE RESILIENCE
             </span>
           </div>
           <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">

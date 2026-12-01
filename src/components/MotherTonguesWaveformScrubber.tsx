@@ -18,7 +18,8 @@ import {
   AFRICAN_MOTHER_TONGUES, 
   MotherTongueEntry, 
   MotherTongueSyllable, 
-  playMotherTongueAudio 
+  playMotherTongueAudio,
+  useMotherTonguesAudioLoaded
 } from '../data/motherTonguesAudioData';
 import {
   AFRIATA_SPEECH_STOP_EVENT,
@@ -40,6 +41,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
   className = '',
   onSelectLanguage
 }) => {
+  const tonguesLoaded = useMotherTonguesAudioLoaded();
   const [selectedLangId, setSelectedLangId] = useState<string>(initialLanguageId);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPlayingProverb, setIsPlayingProverb] = useState<boolean>(false);
@@ -48,10 +50,10 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
   const [playbackSpeed, setPlaybackSpeed] = useState<number>(1.0); // 0.5, 0.75, 1.0
   const [hoveredFraction, setHoveredFraction] = useState<number | null>(null);
 
-  const activeEntry: MotherTongueEntry = AFRICAN_MOTHER_TONGUES[selectedLangId] || AFRICAN_MOTHER_TONGUES.yoruba;
-  const activeClipSpec = STATIC_AFRICAN_AUDIO_CLIPS[activeEntry.audioClipId];
-  const duration = activeEntry.durationSeconds || 3.0;
-  const waveform = activeEntry.waveformProfile || Array.from({ length: 48 }, (_, i) => 0.2 + 0.6 * Math.sin(i * 0.25));
+  const activeEntry: MotherTongueEntry | undefined = AFRICAN_MOTHER_TONGUES[selectedLangId] || AFRICAN_MOTHER_TONGUES.yoruba;
+  const activeClipSpec = activeEntry ? STATIC_AFRICAN_AUDIO_CLIPS[activeEntry.audioClipId] : undefined;
+  const duration = activeEntry?.durationSeconds || 3.0;
+  const waveform = activeEntry?.waveformProfile || Array.from({ length: 48 }, (_, i) => 0.2 + 0.6 * Math.sin(i * 0.25));
 
   const animFrameRef = useRef<number | null>(null);
   const startTimeRef = useRef<number>(0);
@@ -73,7 +75,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
         ctx.resume();
       }
       const now = ctx.currentTime;
-      const harmonics = activeEntry.tonalHarmonics || [440, 554, 659];
+      const harmonics = activeEntry?.tonalHarmonics || [440, 554, 659];
       const harmonicIndex = Math.min(harmonics.length - 1, Math.floor(fraction * harmonics.length));
       const freq = harmonics[harmonicIndex];
 
@@ -305,7 +307,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
       setSelectedLangId(initialLanguageId);
       setProgress(0);
     }
-  }, [initialLanguageId]);
+  }, [initialLanguageId, tonguesLoaded]);
 
   const { isDocumentHidden } = useAnimationActive(waveformContainerRef, {
     enabled: isPlaying || isPlayingProverb,
@@ -334,6 +336,19 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
       }
     };
   }, [cancelAnimation, stopAudio]);
+
+  if (!activeEntry) {
+    return (
+      <div
+        aria-busy="true"
+        className={`rounded-3xl border border-emerald-500/30 bg-white dark:bg-zinc-950 p-6 sm:p-7 shadow-xl min-h-[260px] flex items-center justify-center ${className}`}
+      >
+        <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
+          Loading African Mother Tongues phonetic waveforms…
+        </p>
+      </div>
+    );
+  }
 
   // Current active syllable
   const currentSyllable = activeEntry.syllables?.find(
