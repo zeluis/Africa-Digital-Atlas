@@ -48,7 +48,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
   return (
     <article
       id={id}
-      className={`rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-br from-white via-slate-50/50 to-zinc-50 dark:from-zinc-950 dark:via-zinc-900/60 dark:to-zinc-950 p-6 md:p-8 shadow-xl transition-all duration-300 relative overflow-hidden ${className}`}
+      className={`density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-br from-white via-slate-50/50 to-zinc-50 dark:from-zinc-950 dark:via-zinc-900/60 dark:to-zinc-950 p-6 md:p-8 shadow-xl transition-all duration-300 relative overflow-hidden ${className}`}
       style={{
         borderLeft: `4px solid ${regionalAccent}`
       }}
@@ -75,7 +75,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
         </h4>
       )}
 
-      <div className="prose prose-zinc dark:prose-invert text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed mb-4">
+      <div className="density-prose prose prose-zinc dark:prose-invert text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed mb-4">
         <p>{narrative}</p>
         {isExpanded && readMoreContent && (
           <div className="mt-3 pt-3 border-t border-zinc-200 dark:border-zinc-800/80 text-zinc-500 dark:text-zinc-400 animate-enter-japandi">
@@ -148,7 +148,7 @@ export const DataCard: React.FC<DataCardProps> = ({
   return (
     <div
       id={id}
-      className={`rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
+      className={`density-card rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
     >
       <div>
         <div className="flex items-center justify-between gap-2 mb-2">
@@ -239,7 +239,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
     <button
       id={id}
       onClick={onClick}
-      className={`group w-full text-left rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
+      className={`density-card group w-full text-left rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
     >
       {/* Subtle background glow on hover */}
       <div 
@@ -266,7 +266,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
           {title}
         </h3>
 
-        <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3">
+        <p className="density-prose density-line-clamp text-xs md:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed line-clamp-3">
           {description}
         </p>
       </div>
@@ -308,7 +308,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
   return (
     <div
       id={id}
-      className={`rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/80 p-5 space-y-3 text-xs shadow-xs ${className}`}
+      className={`density-card rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/80 p-5 space-y-3 text-xs shadow-xs ${className}`}
     >
       <div className="flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
         <div className="flex items-center gap-2">
@@ -324,7 +324,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         )}
       </div>
 
-      <p className="text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans">
+      <p className="density-prose text-zinc-600 dark:text-zinc-300 leading-relaxed font-sans">
         {methodologyNote}
       </p>
 

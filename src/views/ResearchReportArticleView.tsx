@@ -534,7 +534,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
         </aside>
 
         {/* Right Academic Column: Article Body (8 Cols, first on mobile) */}
-        <article aria-label="Scholarly Monograph Body" className="lg:col-span-8 space-y-6 sm:space-y-8 order-1 lg:order-2">
+        <article aria-label="Scholarly Monograph Body" className="density-section lg:col-span-8 space-y-6 sm:space-y-8 order-1 lg:order-2">
           {/* Mobile Collapsible Table of Contents (Baseline interpolate-size details) */}
           <details className="atlas-details lg:hidden rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xs no-print">
             <summary className="list-none cursor-pointer px-4 py-3.5 min-h-[44px] flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200 select-none">
@@ -577,14 +577,14 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           {/* Executive Abstract Box */}
           <section 
             id="sec-abstract"
-            className="p-5 sm:p-8 rounded-3xl bg-amber-500/5 dark:bg-amber-500/10 border-s-4 border-amber-500 border-y border-e border-amber-500/20 space-y-3"
+            className="density-card p-5 sm:p-8 rounded-3xl bg-amber-500/5 dark:bg-amber-500/10 border-s-4 border-amber-500 border-y border-e border-amber-500/20 space-y-3"
           >
             <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-2">
               <FileText className="w-4 h-4" />
               <span>Executive Abstract</span>
             </div>
-            <p className={`text-zinc-800 dark:text-zinc-200 font-serif-book leading-[1.75] ${
-              fontSize === 'large' ? 'text-lg sm:text-xl' : 'type-body-editorial'
+            <p className={`editorial-reading-lane !mx-0 text-zinc-800 dark:text-zinc-200 font-serif-book leading-[1.75] ${
+              fontSize === 'large' ? '!text-lg sm:!text-xl' : 'density-prose type-body-editorial'
             }`}>
               {report.executiveSummary}
             </p>
@@ -592,7 +592,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
 
           {/* Structured Report Sections */}
           {report.sections.length === 0 && (
-            <div className="p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
+            <div className="density-card p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
               Loading full research monograph sections and bibliography...
             </div>
           )}
@@ -600,7 +600,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <article 
               key={section.id} 
               id={section.id} 
-              className="cv-auto scroll-reveal-item p-5 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4"
+              className="density-card cv-auto scroll-reveal-item p-5 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4"
             >
               <h2 className="type-headline-md font-serif-display font-bold text-zinc-900 dark:text-white tracking-tight">
                 {section.title}
@@ -642,7 +642,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           ))}
 
           {/* Cryptographic Provenance & Editorial Audit Card */}
-          <section className="cv-auto p-5 sm:p-6 rounded-3xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3">
+          <section className="density-card-sm cv-auto p-5 sm:p-6 rounded-3xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -653,11 +653,11 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               </span>
             </div>
 
-            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               This monograph complies with the <strong className="text-zinc-800 dark:text-zinc-200">Afriata Universal Monograph Schema</strong>. Data points, historical toponyms, and genomic/demographic indices are synchronized with primary archives (TAST, World Bank, UNESCO, and peer-reviewed journals).
             </p>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-[11px] font-mono">
+            <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-[11px] font-mono">
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80">
                 <span className="text-zinc-400 block text-[10px] uppercase">Persistent DOI</span>
                 <span className="text-amber-600 dark:text-amber-400 font-bold truncate block">{report.doi}</span>
@@ -675,7 +675,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           {/* Bibliography & References Section */}
           <section 
             id="sec-bibliography"
-            className="cv-auto p-5 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4"
+            className="density-card cv-auto p-5 sm:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4"
           >
             <div className="flex items-center gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800 text-sm font-bold text-zinc-900 dark:text-white">
               <BookOpen className="w-4 h-4 text-amber-500" />

@@ -283,16 +283,16 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
       {/* 2. EXECUTIVE ABSTRACT & QUANTITATIVE INDICATORS HERO BLOCK */}
       <section className="space-y-8 mb-16 sm:mb-20 min-w-0">
         {/* Executive Abstract Hero Card - Calm Editorial Japanese Paper Surface */}
-        <div className="bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] p-7 sm:p-9 rounded-2xl shadow-2xs relative overflow-hidden">
+        <div className="density-card bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] p-7 sm:p-9 rounded-2xl shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" aria-hidden="true" />
           <div className="max-w-4xl space-y-4 pl-2 sm:pl-3">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#7D511E] dark:text-[#D4A060] font-semibold">
               <span>Executive Epistemic Summary</span>
             </div>
-            <p className="font-serif text-lg sm:text-xl md:text-[1.35rem] text-[#1A1A18] dark:text-[#E6E3DB] leading-relaxed italic font-normal">
+            <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] text-[#1A1A18] dark:text-[#E6E3DB] leading-relaxed italic font-normal">
               “This master synthesis systematically deconstructs reductionist and ahistorical narratives of Sub-Saharan African underdevelopment by uniting three major academic frontiers: the Macro-Geonomic baseline, the compounding Historical-Institutional traumas, and the decisive 2025–2026 Contemporary Geopolitical shifts.”
             </p>
-            <p className="font-sans font-light text-sm sm:text-[0.938rem] text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+            <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-[0.938rem] text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
               From the deep-time <strong>Serial Founder Effect</strong> and the <strong>Ashraf-Galor diversity curve</strong>, to Nathan Nunn’s <strong>intergenerational mistrust scar</strong>, Acemoglu-Robinson settler mortality, and Federico Tadei’s <strong>colonial monopsony price gaps</strong> (extracting &gt;60–85% of African peasant gains from trade), to the landmark <strong>March 25, 2026 UN General Assembly Slavery Resolution (123-3)</strong>.
             </p>
           </div>
@@ -300,9 +300,9 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
 
         {/* Harmonious 1-Row Quantitative Benchmarks (Calm Mineral & Earth Tonal Palette) */}
         <div className="space-y-4 pt-1 min-w-0">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 items-stretch gap-3.5 w-full min-w-0 tabular-nums">
+          <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 items-stretch gap-3.5 w-full min-w-0 tabular-nums">
             {/* Pill 1: RAO Baseline (Eastern Africa - Muted Amber #F9F6EE / Dark Clay #211E17, Accent #7D511E) */}
-            <div className="min-w-0 p-4 rounded-xl bg-[#F9F6EE] dark:bg-[#211E17] border border-[#E5DECD] dark:border-[#373124] flex flex-col justify-between shadow-2xs hover:border-[#7D511E]/40 transition-all">
+            <div className="density-kpi min-w-0 p-4 rounded-xl bg-[#F9F6EE] dark:bg-[#211E17] border border-[#E5DECD] dark:border-[#373124] flex flex-col justify-between shadow-2xs hover:border-[#7D511E]/40 transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#E5DECD]/70 dark:border-[#373124]">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#7D511E] dark:text-[#D4A060]">RAO Baseline</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-[#181816] dark:text-[#E6E3DB]">~150 kya</span>
@@ -313,7 +313,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             </div>
 
             {/* Pill 2: Victims (Southern Africa - Muted Terracotta #FAF3F1 / Dark Sienna #221817, Accent #A64E3E) */}
-            <div className="min-w-0 p-4 rounded-xl bg-[#FAF3F1] dark:bg-[#221817] border border-[#E8D9D5] dark:border-[#3A2724] flex flex-col justify-between shadow-2xs hover:border-[#A64E3E]/40 transition-all">
+            <div className="density-kpi min-w-0 p-4 rounded-xl bg-[#FAF3F1] dark:bg-[#221817] border border-[#E8D9D5] dark:border-[#3A2724] flex flex-col justify-between shadow-2xs hover:border-[#A64E3E]/40 transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#E8D9D5]/70 dark:border-[#3A2724]">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A64E3E] dark:text-[#DB8B7D]">Victims</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-[#A64E3E] dark:text-[#DB8B7D]">18M+</span>
@@ -324,7 +324,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             </div>
 
             {/* Pill 3: Pre-Colonial Autonomy (Middle Africa - Muted Mulberry #F9F4F8 / Dark Plum #20181F, Accent #854972) */}
-            <div className="min-w-0 p-4 rounded-xl bg-[#F9F4F8] dark:bg-[#20181F] border border-[#E3D9E1] dark:border-[#352533] flex flex-col justify-between shadow-2xs hover:border-[#854972]/40 transition-all">
+            <div className="density-kpi min-w-0 p-4 rounded-xl bg-[#F9F4F8] dark:bg-[#20181F] border border-[#E3D9E1] dark:border-[#352533] flex flex-col justify-between shadow-2xs hover:border-[#854972]/40 transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#E3D9E1]/70 dark:border-[#352533]">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#854972] dark:text-[#C98EB6]">Autonomy</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-[#181816] dark:text-[#E6E3DB]">98.2%</span>
@@ -335,7 +335,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             </div>
 
             {/* Pill 4: Monopsony (Northern Africa - Muted Slate #F2F5F8 / Dark Indigo #181E24, Accent #3B5B75) */}
-            <div className="min-w-0 p-4 rounded-xl bg-[#F2F5F8] dark:bg-[#181E24] border border-[#D3DDE6] dark:border-[#27323C] flex flex-col justify-between shadow-2xs hover:border-[#3B5B75]/40 transition-all">
+            <div className="density-kpi min-w-0 p-4 rounded-xl bg-[#F2F5F8] dark:bg-[#181E24] border border-[#D3DDE6] dark:border-[#27323C] flex flex-col justify-between shadow-2xs hover:border-[#3B5B75]/40 transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#D3DDE6]/70 dark:border-[#27323C]">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#3B5B75] dark:text-[#7B9BB5]">Monopsony</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-[#3B5B75] dark:text-[#7B9BB5]">&gt;85% GFT</span>
@@ -346,7 +346,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             </div>
 
             {/* Pill 5: UN GA (Western Africa - Muted Sage #F3F7F4 / Dark Spruce #16211C, Accent #3F6955) */}
-            <div className="min-w-0 p-4 rounded-xl bg-[#F3F7F4] dark:bg-[#16211C] border border-[#D5E2D9] dark:border-[#25362E] flex flex-col justify-between shadow-2xs hover:border-[#3F6955]/40 transition-all">
+            <div className="density-kpi min-w-0 p-4 rounded-xl bg-[#F3F7F4] dark:bg-[#16211C] border border-[#D5E2D9] dark:border-[#25362E] flex flex-col justify-between shadow-2xs hover:border-[#3F6955]/40 transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#D5E2D9]/70 dark:border-[#25362E]">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#3F6955] dark:text-[#76A890]">UN GA 2026</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-[#3F6955] dark:text-[#76A890]">123–3</span>
@@ -416,35 +416,35 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 Executive Synthesis & Compounding Epochs
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 A unified econometric and historical framework deconstructing African comparative development across deep-time, colonial monopsonies, and contemporary geopolitical reform.
               </p>
             </div>
 
             {/* 3 Core Theses - Japandi Paper Surface #F6F4ED */}
             <div className="space-y-4">
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">1. The Macro-Geonomic Frontier</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Traces the prehistoric <em>Recent African Origin</em> (RAO) migration gradient. The Serial Founder Effect caused genetic diversity to drop monotonically with distance from East Africa, establishing the <strong>Ashraf-Galor diversity-development trade-off</strong> between cognitive innovation benefits and social coordination friction.
                 </p>
                 <span className="text-[11px] font-mono text-[#7D511E] dark:text-[#D4A060] block font-medium pl-1.5">Ref: Ashraf & Galor (AER 2013)</span>
               </div>
 
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#A64E3E] dark:bg-[#C26252]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">2. Historical-Institutional Traumas</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Quantifies four compounding historical shocks: the <strong>18M+ slave trade drainage</strong> that scarred interpersonal trust (Nunn & Wantchekon), <strong>Acemoglu-Robinson settler mortality</strong>, <strong>Henn-Robinson pre-colonial decentralization destruction</strong>, and <strong>Tadei’s colonial monopsony price gaps</strong> extracting &gt;60–85% of African peasant gains from trade.
                 </p>
                 <span className="text-[11px] font-mono text-[#A64E3E] dark:text-[#DB8B7D] block font-medium pl-1.5">Ref: Nunn (2008), Tadei (2020), Henn & Robinson (2024)</span>
               </div>
 
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#6EA88F]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">3. Contemporary Geopolitical Battles</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Details the 2025–2026 transition from "requesting development aid" to "demanding structural rule-making power": the <strong>March 25, 2026 UN General Assembly Slavery Resolution (123-3)</strong>, the <strong>AU-CARICOM Joint 19-Point Accra Plan</strong>, <strong>Bridgetown 3.0</strong>, and <strong>South Africa's G20 Leadership</strong>.
                 </p>
                 <span className="text-[11px] font-mono text-[#3F6955] dark:text-[#76A890] block font-medium pl-1.5">Ref: UN GA Res. (Mar 2026), Mottley (2026)</span>
@@ -702,17 +702,17 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 The Macro-Geonomic Frontier & Ashraf-Galor Curve
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 Recent African Origin (RAO), the Serial Founder Effect, and the hump-shaped relationship between prehistoric genetic diversity and comparative economic development.
               </p>
             </div>
 
             <div className="space-y-4">
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">1. Molecular Clock Calibrations & Coalescence</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Genetic anthropology utilizing complete sequencing of mitochondrial DNA (mtDNA) and the Y chromosome confirms that all contemporary humans share a shallow ancestry converging in East Africa:
                 </p>
 
@@ -737,9 +737,9 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               </div>
 
               {/* Methodology Neutral Surface #ECE8DC */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#ECE8DC] text-[#1E1E1C] dark:bg-[#20231F] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#ECE8DC] text-[#1E1E1C] dark:bg-[#20231F] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs">
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block">2. Serial Founder Effect & Global Diversity Gradient</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light">
                   As modern humans migrated out of East Africa ~60,000 to 70,000 years ago in small pioneer bands, each departing splinter population carried only a sub-sample of the genetic diversity of its parent group.
                 </p>
                 <div className="p-3.5 rounded-xl bg-[#FFFFFF] dark:bg-[#181A16] border border-[#DCD9CE] dark:border-[#2C2E2A] font-mono text-center text-xs font-semibold text-[#181816] dark:text-[#E6E3DB]">
@@ -840,26 +840,26 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 Nathan Nunn’s Econometrics & The Mistrust Scar
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 The causal long-term effects of Africa’s quadruple slave trades (1400–1900 CE) on modern GDP per capita and interpersonal trust breakdown.
               </p>
             </div>
 
             <div className="space-y-4">
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#A64E3E] dark:bg-[#C26252]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">1. Nathan Nunn (2008) Causal Underdevelopment</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Nathan Nunn integrated shipping manifests and historical records from four major slave trades (trans-Atlantic, trans-Saharan, Red Sea, Indian Ocean) totaling over <strong>18 million exported individuals</strong>. The parts of Africa from which the largest numbers of enslaved persons were forcibly taken are the poorest today.
                 </p>
                 <span className="text-[11px] font-mono text-[#A64E3E] dark:text-[#DB8B7D] block font-medium pl-1.5">Quarterly Journal of Economics (QJE 2008)</span>
               </div>
 
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#A64E3E] dark:bg-[#C26252]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">2. The Micro-Level Transmission Channel: The Mistrust Scar</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Enslavement was frequently carried out through small-scale village kidnappings and personal betrayals by friends, neighbors, and kin (Nunn & Wantchekon, <em>AER</em> 2011). This shattered baseline social capital:
                 </p>
                 
@@ -980,26 +980,26 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 Extractive Institutions, Indirect Rule & Tadei’s Monopsony
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 Acemoglu-Robinson settler mortality, Henn-Robinson pre-colonial political decentralization, and Federico Tadei’s price-gap econometric models.
               </p>
             </div>
 
             <div className="space-y-4">
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3B5B75] dark:bg-[#587E9D]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">1. The Settler Mortality Hypothesis</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Acemoglu, Johnson & Robinson (<em>AER</em> 2001) demonstrated that high disease environments prevented European settlements and caused the establishment of purely extractive institutions designed to transfer resources without public investments.
                 </p>
               </div>
 
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#854972] dark:bg-[#B36E9E]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">2. Pre-Colonial Decentralization & Indirect Rule</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Reconstructing 1880 polities across Africa, Nobel laureate James Robinson and Soeren Henn dismantled the myth of pre-colonial institutional failure: <strong>98.2%</strong> of territories operated through decentralized village assemblies and kinship councils, designed to protect individual liberties.
                 </p>
               </div>
@@ -1084,27 +1084,27 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 Marketing Boards, Urban Bias & The Berlin Border Scar
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 How newly independent governments inherited and perpetuated extractive mechanisms, and the econometric evidence on arbitrary borders.
               </p>
             </div>
 
             <div className="space-y-4">
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#854972] dark:bg-[#B36E9E]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">1. The Marketing Board Trap & Urban Bias</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Robert H. Bates (1981) demonstrated that newly independent post-colonial governments retained colonial commodity monopsonies as state marketing boards, taxing rural peasants to subsidize cheap food and public sector jobs for politically active urban elites.
                 </p>
                 <span className="text-[11px] font-mono text-[#854972] dark:text-[#C98EB6] block font-medium pl-1.5">Ref: Bates, Markets and States in Tropical Africa (1981)</span>
               </div>
 
               {/* Insight Surface #F6F4ED */}
-              <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3B5B75] dark:bg-[#587E9D]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">2. The Berlin Border Scar & Conflict Multiplier</span>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                   Michalopoulos & Papaioannou (<em>AER</em> 2016) proved that partitioned ethnic homelands experience significantly more civil conflict and depressed nightlight economic activity than non-partitioned regions.
                 </p>
                 <span className="text-[11px] font-mono text-[#3B5B75] dark:text-[#7B9BB5] block font-medium pl-1.5">Ref: Michalopoulos & Papaioannou (AER 2016)</span>
@@ -1123,7 +1123,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal text-[#1A1A18] dark:text-[#E6E3DB] tracking-tight leading-snug">
                 From Aid Dependency to Rule-Making Power
               </h2>
-              <p className="font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+              <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
                 The UN General Assembly Resolution of March 25, 2026, the AU-CARICOM Joint 19-Point Accra Plan, Bridgetown 3.0, and the new multilateral order.
               </p>
             </div>
@@ -1131,14 +1131,14 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Contemporary Accords List */}
             <div className="space-y-4">
               {CONTEMPORARY_GEOPOLITICAL_PARADIGMS.map((accord, idx) => (
-                <div key={idx} className="cv-auto p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
+                <div key={idx} className="density-card cv-auto p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3.5 shadow-2xs relative overflow-hidden">
                   <div className="absolute top-0 start-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#6EA88F]" />
                   <div className="flex flex-wrap items-center justify-between gap-2 ps-1.5">
                     <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB]">{accord.initiative}</span>
                     <span className="text-xs font-mono text-[#3F6955] dark:text-[#76A890] font-semibold tabular-nums">{accord.milestoneDate}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] pl-1.5"><strong>Lead Actors:</strong> {accord.leadActors}</p>
-                  <ul className="list-disc list-inside text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] space-y-1 font-light pl-1.5">
+                  <ul className="density-prose list-disc list-inside text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] space-y-1 font-light pl-1.5">
                     {accord.coreDemandsOrMechanisms.map((demand, dIdx) => (
                       <li key={dIdx}>{demand}</li>
                     ))}
@@ -1151,7 +1151,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             </div>
 
             {/* Highlight on UN General Assembly Resolution (Key Finding Pale Sage #F3F7F4) */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#F3F7F4] text-[#1E1E1C] dark:bg-[#16211C] dark:text-[#E2DFD6] border border-[#D5E2D9] dark:border-[#25362E] space-y-3.5 shadow-2xs relative overflow-hidden">
+            <div className="density-card p-6 sm:p-8 rounded-2xl bg-[#F3F7F4] text-[#1E1E1C] dark:bg-[#16211C] dark:text-[#E2DFD6] border border-[#D5E2D9] dark:border-[#25362E] space-y-3.5 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#6EA88F]" />
               <div className="pl-1.5">
                 <span className="text-xs font-mono font-semibold text-[#3F6955] dark:text-[#76A890] uppercase tracking-wider block">
@@ -1160,7 +1160,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <h3 className="font-serif text-lg sm:text-xl font-semibold text-[#181816] dark:text-[#E6E3DB] mt-1">
                   Declaration of Transatlantic Slavery as the "Gravest Crime Against Humanity"
                 </h3>
-                <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light mt-2">
+                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm text-[#55554E] dark:text-[#C5C2B6] leading-relaxed font-light mt-2">
                   Adopted by a <strong>123-3 vote</strong> (Ghana/AU and CARICOM leading), this historic resolution establishes the permanent legal foundation for multilateral restorative justice and reparatory development frameworks.
                 </p>
               </div>

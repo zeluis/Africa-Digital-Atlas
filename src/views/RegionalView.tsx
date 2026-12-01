@@ -328,11 +328,11 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   }
 
   return (
-    <section aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory" className="space-y-6 animate-in fade-in duration-200">
+    <section aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory" className="density-section space-y-6 animate-in fade-in duration-200">
       {/* 1. MASTER REGIONAL SELECTOR PANEL */}
       <div 
         id="regional-selector-panel"
-        className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 shadow-sm transition-all"
+        className="density-card-sm rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-5 shadow-sm transition-all"
       >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="space-y-1">
@@ -444,13 +444,13 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           id="regional-main-tabpanel"
           role="tabpanel"
           aria-labelledby={`btn-region-${selectedRegion.toLowerCase().replace(/\s+/g, '-')}`}
-          className="space-y-6 animate-in fade-in duration-200"
+          className="density-section space-y-6 animate-in fade-in duration-200"
         >
           {/* Full Hero on Overview; Compact Sticky Regional Header on Deep-Dive Tabs */}
           {activeSection === 'overview' ? (
             <div 
               id="region-intro-hero"
-              className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-br from-zinc-50 via-white to-zinc-100 dark:from-zinc-900/90 dark:via-zinc-950 dark:to-zinc-950 p-6 md:p-8 shadow-sm relative overflow-hidden"
+              className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-br from-zinc-50 via-white to-zinc-100 dark:from-zinc-900/90 dark:via-zinc-950 dark:to-zinc-950 p-6 md:p-8 shadow-sm relative overflow-hidden"
             >
               <div 
                 aria-hidden="true"
@@ -481,7 +481,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   </div>
 
                   <div 
-                    className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors"
+                    className="density-card-sm p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors"
                     style={{ backgroundColor: selectedRegionCalmBg }}
                   >
                     <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
@@ -500,44 +500,44 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                       </a>
                     </div>
 
-                    <p className="text-xs md:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    <p className="density-prose text-xs md:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
                       {wikiDossier.extract}
                     </p>
                   </div>
 
                   {/* Quick Indicators Capsule */}
-                  <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 font-mono text-xs tabular-nums">
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                  <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 font-mono text-xs tabular-nums">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Total GDP</span>
                       <span className="font-bold text-cyan-700 dark:text-cyan-400 text-sm">
                         {formatGDP(currentRegionSummary.totalGdp)}
                       </span>
                     </div>
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Population</span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                         {formatPopulation(currentRegionSummary.totalPopulation)}
                       </span>
                     </div>
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">GDP Per Capita</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
                         ${wikiDossier.economy.gdpPerCapitaAvg.toLocaleString()}
                       </span>
                     </div>
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Avg HDI</span>
                       <span className="font-bold text-amber-700 dark:text-amber-400 text-sm">
                         {formatHDI(currentRegionSummary.averageHdi)}
                       </span>
                     </div>
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Land Area</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200 text-xs">
                         {wikiDossier.geography.landAreaFormatted}
                       </span>
                     </div>
-                    <div className="bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
+                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
                       <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Urbanization</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400 text-xs">
                         {wikiDossier.demographics.urbanizationRate}
@@ -664,19 +664,19 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
           {/* Section: Overview & Member Nations */}
           {activeSection === 'overview' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
+            <div className="density-section space-y-6 animate-in fade-in duration-150">
               {/* Narrative Pillars */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-4">
                 {wikiDossier.summaryNarrative.map((para, idx) => (
                   <div 
                     key={idx} 
-                    className="p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors"
+                    className="density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors"
                     style={{ backgroundColor: selectedRegionCalmBg }}
                   >
                     <div className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
                       Pillar 0{idx + 1}
                     </div>
-                    <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                    <p className="density-prose text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                       {para}
                     </p>
                   </div>
@@ -691,7 +691,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
               {/* Member Nations Grid */}
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors"
+                className="density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors"
                 style={{ backgroundColor: selectedRegionCalmBg }}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
@@ -709,7 +709,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   </span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+                <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   {sortedMemberCountries.map(country => {
                     const countryM49 = UN_M49_NUMERIC_CODES[country.id] || '—';
                     return (

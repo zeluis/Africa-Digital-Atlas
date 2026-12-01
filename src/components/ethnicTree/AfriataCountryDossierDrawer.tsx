@@ -70,7 +70,7 @@ export const AfriataCountryDossierDrawer: React.FC<AfriataCountryDossierDrawerPr
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={{ opacity: 0, x: 20, scale: 0.98 }}
       transition={{ type: 'spring', damping: 27, stiffness: 330 }}
-      className="absolute top-4 right-4 bottom-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-32px)] rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1B18] border border-[#E5DDD0] dark:border-[#38322B] shadow-[0_15px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_15px_50px_rgba(0,0,0,0.6)] p-5 flex flex-col space-y-4 no-drag"
+      className="density-card absolute top-4 right-4 bottom-4 z-40 w-80 sm:w-96 max-w-[calc(100vw-32px)] rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1B18] border border-[#E5DDD0] dark:border-[#38322B] shadow-[0_15px_50px_rgba(0,0,0,0.2)] dark:shadow-[0_15px_50px_rgba(0,0,0,0.6)] p-5 flex flex-col space-y-4 no-drag"
       id="scholarly-dossier-inspector"
     >
       {/* Drawer Header */}
@@ -112,9 +112,9 @@ export const AfriataCountryDossierDrawer: React.FC<AfriataCountryDossierDrawerPr
 
       {/* Drawer Body */}
       <div className="flex-1 min-h-0 relative overflow-hidden flex flex-col">
-        <div className="overflow-y-auto pr-1.5 stable-gutter sleek-scrollbar-amber space-y-4 flex-1 text-xs pb-10">
+        <div className="density-section overflow-y-auto pr-1.5 stable-gutter sleek-scrollbar-amber space-y-4 flex-1 text-xs pb-10">
           {(selectedEntity.count || selectedEntity.tastVolumeShare) && (
-            <div className="p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B] space-y-1">
+            <div className="density-card-sm p-3 rounded-2xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B] space-y-1">
               <p className="text-[10px] uppercase font-bold tracking-wider text-[#5E4F41] dark:text-[#B5A492]">
                 Documented TAST Volume
               </p>
@@ -185,7 +185,7 @@ export const AfriataCountryDossierDrawer: React.FC<AfriataCountryDossierDrawerPr
               <h4 className="text-[10px] font-bold uppercase tracking-wider text-[#5E4F41] dark:text-[#B5A492]">
                 Historical Description &amp; Provenance
               </h4>
-              <p className="text-[#52463B] dark:text-[#C4B7A6] leading-relaxed">
+              <p className="density-prose text-[#52463B] dark:text-[#C4B7A6] leading-relaxed">
                 {selectedEntity.description}
               </p>
             </div>
@@ -205,7 +205,7 @@ export const AfriataCountryDossierDrawer: React.FC<AfriataCountryDossierDrawerPr
             />
           </Suspense>
 
-          <div className="p-3 rounded-2xl bg-[#E67E48]/10 border border-[#E67E48]/25 space-y-1">
+          <div className="density-compact-hide density-card-sm p-3 rounded-2xl bg-[#E67E48]/10 border border-[#E67E48]/25 space-y-1">
             <p className="text-[10px] font-bold uppercase text-[#9A4312] dark:text-[#FFA573] flex items-center gap-1">
               <Compass className="w-3.5 h-3.5" />
               Cabo Verde Transatlantic Crucible Linkage

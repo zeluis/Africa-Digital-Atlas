@@ -550,9 +550,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
   ];
 
   return (
-    <section aria-label="Multi-Nation Comparative Matrix and Head-to-Head Observatory" className="space-y-8 animate-in fade-in duration-200">
+    <section aria-label="Multi-Nation Comparative Matrix and Head-to-Head Observatory" className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
@@ -659,7 +659,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
       )}
 
       {/* Active Comparison Lineup Ribbon */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {countries.map((country, idx) => {
           const tonal = getRegionCardTonalStyle(country.region);
           const pop = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL');
@@ -670,7 +670,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
               key={country.id}
               layout="position"
               whileHover={reducedMotion ? {} : { y: -2 }}
-              className="p-4 rounded-2xl border transition-all relative group flex flex-col justify-between"
+              className="density-card-sm p-4 rounded-2xl border transition-all relative group flex flex-col justify-between"
               style={{
                 backgroundColor: isDark ? tonal.darkBackground : tonal.lightBackground,
                 borderColor: isDark ? tonal.darkBorder : tonal.lightBorder,
@@ -816,7 +816,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           id="compare-perspective-panel-matrix"
           role="tabpanel"
           aria-labelledby="compare-perspective-tab-matrix"
-          className="space-y-8"
+          className="density-section space-y-8"
         >
           {/* Side-by-Side SVG Geographic Silhouettes */}
           {showSilhouettes && (
@@ -845,7 +845,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
       />
 
       {/* Historical Convergence Trajectory (2015–2024) */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
           <div>
             <div className="flex items-center gap-2">
@@ -953,7 +953,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
       </div>
 
       {/* Interactive Switchers Row: Valuation (Nominal vs PPP) and Scale (Aggregate vs Per-Capita) */}
-      <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-zinc-900/90 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
+      <div className="density-card-sm flex flex-wrap items-center justify-between gap-3 p-4 bg-white dark:bg-zinc-900/90 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-sm">
         {/* Valuation Switcher */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <span className="text-xs font-mono font-bold text-zinc-500 uppercase flex items-center gap-1 shrink-0">
@@ -1065,12 +1065,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
           <div className="min-w-[640px]">
             {/* Table Header with Country Dossiers */}
             <div className="grid border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950" style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${countries.length}, minmax(135px, 1fr))` }}>
-              <div className="sticky start-0 z-10 bg-zinc-50 dark:bg-zinc-950 p-3.5 sm:p-4 md:p-6 flex items-end font-bold text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-e border-zinc-200/80 dark:border-zinc-800">
+              <div className="density-matrix-cell sticky start-0 z-10 bg-zinc-50 dark:bg-zinc-950 p-3.5 sm:p-4 md:p-6 flex items-end font-bold text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-e border-zinc-200/80 dark:border-zinc-800">
                 Indicators &amp; Metrics
               </div>
 
               {countries.map((country, idx) => (
-                <div key={country.id} className="p-3.5 sm:p-4 md:p-6 border-s border-zinc-200 dark:border-zinc-800 flex flex-col justify-between relative group">
+                <div key={country.id} className="density-matrix-cell p-3.5 sm:p-4 md:p-6 border-s border-zinc-200 dark:border-zinc-800 flex flex-col justify-between relative group">
                   <div className="absolute top-2.5 end-2.5 flex items-center gap-1">
                     <button
                       type="button"
@@ -1132,7 +1132,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
             <div className="divide-y divide-zinc-200 dark:divide-zinc-800">
               {metricGroups.map(group => (
                 <div key={group.group}>
-                  <div className="bg-zinc-100 dark:bg-zinc-950/80 px-4 md:px-6 py-2.5 font-bold text-xs text-emerald-800 dark:text-emerald-400 uppercase tracking-wider font-mono flex items-center gap-2">
+                  <div className="density-row bg-zinc-100 dark:bg-zinc-950/80 px-4 md:px-6 py-2.5 font-bold text-xs text-emerald-800 dark:text-emerald-400 uppercase tracking-wider font-mono flex items-center gap-2">
                     <span>{group.group}</span>
                   </div>
 
@@ -1147,7 +1147,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                           className="grid hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors"
                           style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${countries.length}, minmax(135px, 1fr))` }}
                         >
-                          <div className="sticky start-0 z-10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xs p-3 sm:p-3.5 md:px-6 md:py-4 text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center border-e border-zinc-200/80 dark:border-zinc-800">
+                          <div className="density-matrix-cell sticky start-0 z-10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xs p-3 sm:p-3.5 md:px-6 md:py-4 text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center border-e border-zinc-200/80 dark:border-zinc-800">
                             {item.label}
                           </div>
 
@@ -1162,7 +1162,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                             return (
                               <div
                                 key={country.id}
-                                className={`p-3 sm:p-3.5 md:px-6 md:py-4 border-s border-zinc-200 dark:border-zinc-800 font-mono tabular-nums text-xs md:text-sm flex items-center justify-between gap-1.5 ${
+                                className={`density-matrix-cell p-3 sm:p-3.5 md:px-6 md:py-4 border-s border-zinc-200 dark:border-zinc-800 font-mono tabular-nums text-xs md:text-sm flex items-center justify-between gap-1.5 ${
                                   isLeading ? 'font-bold text-emerald-800 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-950/20' : 'text-zinc-800 dark:text-zinc-200'
                                 }`}
                               >

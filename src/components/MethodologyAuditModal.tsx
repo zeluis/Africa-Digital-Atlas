@@ -178,27 +178,27 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
           </div>
 
           {/* Scrollable Content Body */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-8 space-y-6 text-stone-800 dark:text-stone-200 font-sans">
+          <div className="density-card density-section flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-8 space-y-6 text-stone-800 dark:text-stone-200 font-sans">
             {/* TAB 1: Data Provenance & Harmonization */}
             {activeTab === 'provenance' && (
-              <div id="methodology-panel-provenance" role="tabpanel" aria-labelledby="methodology-tab-provenance" className="space-y-6">
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+              <div id="methodology-panel-provenance" role="tabpanel" aria-labelledby="methodology-tab-provenance" className="density-section space-y-6">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                     1. Data Provenance
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     The Atlas covers {facts.states} sovereign African states across {facts.pillars} thematic pillars. Socioeconomic indicators form a curated {facts.indicators.period} snapshot drawn from institutional sources (World Bank, IMF, UN DESA and others). Every value records its source, dataset and status, so you can see where a number comes from before using it.
                   </p>
                 </div>
 
-                <div className="space-y-4">
+                <div className="density-section space-y-4">
                   <h4 className="text-xs font-mono uppercase tracking-wider text-stone-500 font-bold">
                     Cross-Source Reconciliation Rules
                   </h4>
                   {MULTILATERAL_HARMONIZATION_RULES.map((rule) => (
                     <div 
                       key={rule.id}
-                      className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs space-y-3"
+                      className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs space-y-3"
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-2">
                         <div>
@@ -241,18 +241,18 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 
             {/* TAB 2: Status Flags */}
             {activeTab === 'flags' && (
-              <div id="methodology-panel-flags" role="tabpanel" aria-labelledby="methodology-tab-flags" className="space-y-6">
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+              <div id="methodology-panel-flags" role="tabpanel" aria-labelledby="methodology-tab-flags" className="density-section space-y-6">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                     2. Status Flags
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     Every indicator observation in the {facts.indicators.period} snapshot carries an explicit status flag. Flags carry through to charts, tables and exports:
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 block">
                       • Observed (status: &apos;observed&apos;)
                     </span>
@@ -261,7 +261,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 block">
                       • Estimated (status: &apos;estimated&apos;)
                     </span>
@@ -270,7 +270,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 block">
                       • Forecast (status: &apos;forecast&apos;)
                     </span>
@@ -279,7 +279,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-purple-600 dark:text-purple-400 block">
                       • Derived (status: &apos;derived&apos;)
                     </span>
@@ -293,16 +293,16 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 
             {/* TAB 3: Slave-Trade Figures & Ethnic Groups Framework */}
             {activeTab === 'voyages_ethnic' && (
-              <div id="methodology-panel-voyages_ethnic" role="tabpanel" aria-labelledby="methodology-tab-voyages_ethnic" className="space-y-6">
+              <div id="methodology-panel-voyages_ethnic" role="tabpanel" aria-labelledby="methodology-tab-voyages_ethnic" className="density-section space-y-6">
                 {/* Section 3: Slave-trade figures */}
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
                   <div className="flex items-center gap-2">
                     <Anchor className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                       3. Slave-Trade Figures
                     </h3>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     Headline totals come from the {facts.voyages.database}: <strong>{facts.voyages.documented.toLocaleString()} documented voyages</strong> between <strong>{facts.voyages.yearsObserved}</strong>. The Atlas shows summary statistics for the full database and <strong>{facts.voyages.curatedDossiers} individually curated voyage dossiers</strong>, each linked to its source record.
                   </p>
 
@@ -310,20 +310,20 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     <span className="text-xs font-semibold text-stone-800 dark:text-stone-200 block">
                       Three layers are kept apart:
                     </span>
-                    <div className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
+                    <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
                         <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">Observed ({facts.voyages.yearsObserved})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
                           Drawn directly from surviving logbooks, manifests, port ledgers and court records.
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
+                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
                         <strong className="text-amber-700 dark:text-amber-400 font-mono block">Imputed ({facts.voyages.yearsObserved})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
                           Observed records with missing values (captives embarked, tonnage, flag) filled in by statistical methods.
                         </p>
                       </div>
-                      <div className="p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
+                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
                         <strong className="text-indigo-700 dark:text-indigo-400 font-mono block">Estimated ({facts.voyages.yearsEstimates})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
                           Continental-level models that account for unrecorded voyages, so these totals cover a wider period ({facts.voyages.yearsEstimates}).
@@ -334,17 +334,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 {/* Section 4: Ethnic groups and the clustering framework */}
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
                   <div className="flex items-center gap-2">
                     <GitBranch className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                       4. Ethnic Groups and the Clustering Framework
                     </h3>
                   </div>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     The ethnic groups come from Wikipedia&apos;s <em>List of contemporary ethnic groups of Africa</em> ({facts.ethnicGroupList.entries} entries). The cartography is inspired by two population-genetic studies, <strong>Bird et al. (2023)</strong> and <strong>Tishkoff et al. (2009)</strong>. It uses them only for their clustering framework, meaning how genetic clusters relate to ethnicity, language and geography. It does not reproduce their samples or genetic data.
                   </p>
-                  <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-medium bg-stone-50 dark:bg-stone-950 p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
+                  <p className="density-prose text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-medium bg-stone-50 dark:bg-stone-950 p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
                     Genetic ancestry, language, cultural identity and political classification are treated as related but separate categories, and the map does not equate them.
                   </p>
                   <div className="text-[11px] font-mono text-stone-500 space-y-1 pt-1">
@@ -357,13 +357,13 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 
             {/* TAB 4: Dataset Integrity (SHA-256 Checksums) */}
             {activeTab === 'hashes' && (
-              <div id="methodology-panel-hashes" role="tabpanel" aria-labelledby="methodology-tab-hashes" className="space-y-6">
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div id="methodology-panel-hashes" role="tabpanel" aria-labelledby="methodology-tab-hashes" className="density-section space-y-6">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                       5. Dataset Integrity
                     </h3>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-2xl">
+                    <p className="density-prose text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-2xl">
                       Each foundational dataset has a published checksum so you can confirm your copy matches the release. Static files served over HTTP (such as <code className="font-mono text-[11px]">public/africa-final.svg</code>) are re-hashed directly in your browser via Web Crypto; compiled <code className="font-mono text-[11px]">.ts</code>/<code className="font-mono text-[11px]">.json</code> source modules verify over <code className="font-mono text-[11px]">/api/research/dataset-raw</code> on the Node server or locally via <code className="font-mono text-[11px]">npm run research:integrity</code>.
                     </p>
                   </div>
@@ -379,7 +379,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   </button>
                 </div>
 
-                <div className="space-y-3">
+                <div className="density-section space-y-3">
                   {DATASET_INTEGRITY_HASHES.map((hash) => {
                     const state = verificationStates[hash.fileScope] || { status: 'idle' };
                     const isVerifying = state.status === 'verifying';
@@ -390,7 +390,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     return (
                       <div 
                         key={hash.fileScope}
-                        className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2"
+                        className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2"
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                           <div>
@@ -473,12 +473,12 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 
             {/* TAB 5: Limitations & FAIR Open Science */}
             {activeTab === 'limitations' && (
-              <div id="methodology-panel-limitations" role="tabpanel" aria-labelledby="methodology-tab-limitations" className="space-y-6">
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+              <div id="methodology-panel-limitations" role="tabpanel" aria-labelledby="methodology-tab-limitations" className="density-section space-y-6">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                     6. Limitations
                   </h3>
-                  <ul className="list-disc pl-5 space-y-2 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <ul className="density-prose list-disc pl-5 space-y-2 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     <li>Indicator values are a snapshot ({facts.indicators.period}) and may lag the latest releases from their sources.</li>
                     <li>Wikipedia-derived group names, languages and homelands reflect that source and its editorial conventions, not a single scholarly classification.</li>
                     <li>Historical slave-trade records are incomplete; imputed and estimated figures depend on modelling assumptions.</li>
@@ -487,17 +487,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   </ul>
                 </div>
 
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
                     What the Atlas Is, and Is Not
                   </h3>
-                  <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     The Atlas is a visualization and aggregation layer. Indicator values are a curated snapshot rather than a live feed, and the slave-trade figures are summaries of an external database rather than a copy of it. Use the Provenance &amp; Data Quality console to check any figure&apos;s source and status before relying on it.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-amber-800 dark:text-amber-300 font-mono text-xs uppercase block">
                       1. Findable (F)
                     </strong>
@@ -506,7 +506,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-emerald-800 dark:text-emerald-300 font-mono text-xs uppercase block">
                       2. Accessible (A)
                     </strong>
@@ -515,7 +515,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-blue-800 dark:text-blue-300 font-mono text-xs uppercase block">
                       3. Interoperable (I)
                     </strong>
@@ -524,7 +524,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </p>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-purple-800 dark:text-purple-300 font-mono text-xs uppercase block">
                       4. Reusable (R)
                     </strong>
@@ -535,7 +535,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 {/* Public Errata & Corrections Log (CORRECTIONS.md) */}
-                <div className="p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-stone-800 dark:text-stone-200">

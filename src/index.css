@@ -295,23 +295,78 @@
   margin-bottom: 1.4em;
 }
 
-/* Information Density Modes (wired to DensityContext) */
+/* Information Density Token System (wired to DensityContext) */
+:root {
+  --density-section-gap: 1.5rem;
+  --density-grid-gap: 1.25rem;
+  --density-card-pad: 1.25rem;
+  --density-card-pad-sm: 0.875rem;
+  --density-kpi-pad: 0.875rem;
+  --density-row-py: 0.5rem;
+  --density-table-py: 0.75rem;
+  --density-table-px: 1rem;
+  --density-prose-size: 0.9375rem;
+  --density-prose-leading: 1.7;
+}
+html.density-analytical {
+  --density-section-gap: 0.95rem;
+  --density-grid-gap: 0.625rem;
+  --density-card-pad: 0.875rem;
+  --density-card-pad-sm: 0.625rem;
+  --density-kpi-pad: 0.625rem;
+  --density-row-py: 0.3125rem;
+  --density-table-py: 0.4rem;
+  --density-table-px: 0.7rem;
+  --density-prose-size: 0.845rem;
+  --density-prose-leading: 1.52;
+}
+html.density-editorial {
+  --density-section-gap: 2.25rem;
+  --density-grid-gap: 1.75rem;
+  --density-card-pad: 1.75rem;
+  --density-card-pad-sm: 1.25rem;
+  --density-kpi-pad: 1.25rem;
+  --density-row-py: 0.7rem;
+  --density-table-py: 0.95rem;
+  --density-table-px: 1.25rem;
+  --density-prose-size: 1.0625rem;
+  --density-prose-leading: 1.88;
+}
+.density-section > * + * { margin-top: var(--density-section-gap); margin-bottom: 0; }
+.density-grid { gap: var(--density-grid-gap); }
+.density-card { padding: var(--density-card-pad); }
+.density-card-sm { padding: var(--density-card-pad-sm); }
+.density-kpi { padding: var(--density-kpi-pad); }
+.density-row { padding-block: var(--density-row-py); }
+.density-matrix-cell { padding: var(--density-table-py) var(--density-table-px); }
+.density-prose { font-size: var(--density-prose-size); line-height: var(--density-prose-leading); }
+html.density-editorial .density-prose {
+  font-family: "Noto Serif Variable", "Noto Serif", Georgia, serif;
+}
+html.density-analytical .density-compact-hide { display: none; }
+html.density-analytical .density-line-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 html.density-analytical .editorial-reading-lane {
   max-width: 72ch;
-  font-size: clamp(0.92rem, 0.89rem + 0.2vw, 1.04rem);
-  line-height: 1.62;
+  font-size: clamp(0.9rem, 0.87rem + 0.18vw, 1rem);
+  line-height: 1.58;
 }
-html.density-analytical main table :is(th, td) {
+html.density-analytical :is(main, [role="dialog"]) table :is(th, td) {
   padding-block: 0.4rem;
-  font-size: 0.78rem;
+  padding-inline: 0.7rem;
+  font-size: 0.76rem;
 }
 html.density-editorial .editorial-reading-lane {
   max-width: 62ch;
   font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.25rem);
   line-height: 1.92;
 }
-html.density-editorial main table :is(th, td) {
-  padding-block: 0.85rem;
+html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
+  padding-block: 0.9rem;
 }
 
 /* High-Precision Tabular Numbers for Indicators & Matrices */

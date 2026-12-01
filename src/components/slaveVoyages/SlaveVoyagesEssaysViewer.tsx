@@ -113,7 +113,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
       </div>
 
       {/* Main Essay Reading Canvas */}
-      <div className="p-6 sm:p-10 lg:p-14 max-w-4xl mx-auto">
+      <div className="density-card p-6 sm:p-10 lg:p-14 max-w-4xl mx-auto">
         {/* Curatorial Attribution Block */}
         <div className="border-b border-stone-200 dark:border-stone-800 pb-6 mb-8">
           <div className="flex flex-wrap items-center gap-4 text-xs font-sans text-stone-500 dark:text-stone-400 mb-3">
@@ -155,13 +155,13 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
 
         {/* Lead Paragraph with Elegant Initial Drop Cap */}
         <div className="mb-8">
-          <p className="text-base sm:text-lg font-serif leading-relaxed text-stone-800 dark:text-stone-200 first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3.5 first-letter:mt-1 first-letter:text-amber-800 dark:first-letter:text-amber-500">
+          <p className="editorial-reading-lane !mx-0 density-prose text-base sm:text-lg font-serif leading-relaxed text-stone-800 dark:text-stone-200 first-letter:text-5xl first-letter:font-serif first-letter:font-bold first-letter:float-left first-letter:mr-3.5 first-letter:mt-1 first-letter:text-amber-800 dark:first-letter:text-amber-500">
             {activeEssay.leadParagraph}
           </p>
         </div>
 
         {/* Essay Body Sections */}
-        <div className="space-y-10">
+        <div className="density-section space-y-10">
           {activeEssay.sections.map((section, sIdx) => (
             <section key={sIdx} className="space-y-4">
               <h2 className="text-xl sm:text-2xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight pt-4 border-t border-stone-200/80 dark:border-stone-800/80">
@@ -169,14 +169,14 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
               </h2>
 
               {section.paragraphs.map((p, pIdx) => (
-                <p key={pIdx} className="text-base font-serif leading-relaxed text-stone-700 dark:text-stone-300">
+                <p key={pIdx} className="editorial-reading-lane !mx-0 density-prose text-base font-serif leading-relaxed text-stone-700 dark:text-stone-300">
                   {p}
                 </p>
               ))}
 
               {/* Quantitative Figure Callout if Present */}
               {section.figure && (
-                <div className="my-6 p-4 sm:p-5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl flex items-center justify-between gap-4">
+                <div className="density-card-sm my-6 p-4 sm:p-5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl flex items-center justify-between gap-4">
                   <div>
                     <div className="text-[11px] font-sans uppercase tracking-wider text-stone-500">
                       {section.figure.statLabel}

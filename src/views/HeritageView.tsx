@@ -14,6 +14,7 @@ import { atlas } from '../data/atlas-store';
 import { CountryFlag } from '../components/CountryFlag';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
+import { useDensity } from '../contexts/DensityContext';
 const ArchivalLoupeModal = lazyWithRetry(
   () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
   'ArchivalLoupeModal'
@@ -108,6 +109,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   }, [hasCustomXml]);
 
   const reducedMotion = usePrefersReducedMotion();
+  const { density } = useDensity();
   const [viewMode, setViewMode] = useState<ViewMode>('viewer');
   const [regionFilter, setRegionFilter] = useState<RegionFilter>('All');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
@@ -528,7 +530,13 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           <StaggerGrid 
             role="region" 
             aria-label="UNESCO World Heritage Directory Grid" 
-            className="max-w-[1440px] mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 pb-12"
+            className={`density-grid max-w-[1440px] mx-auto grid ${
+              density === 'analytical'
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
+                : density === 'editorial'
+                  ? 'grid-cols-1 md:grid-cols-2 gap-7'
+                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
+            } pb-12`}
           >
             {illustrationsList.map(item => {
               const meta = item.unescoMeta!;
@@ -613,7 +621,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                     </div>
                   </div>
 
-                  <div className="p-5 space-y-3 flex-1 flex flex-col justify-between">
+                  <div className="density-card-sm p-5 space-y-3 flex-1 flex flex-col justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span
@@ -649,7 +657,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                         {meta.site}
                       </h3>
 
-                      <p className="text-xs font-serif text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
+                      <p className="density-prose density-line-clamp text-xs font-serif text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
                         {meta.shortDescription}
                       </p>
                     </div>

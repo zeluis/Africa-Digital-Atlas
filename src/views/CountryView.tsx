@@ -385,7 +385,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   };
 
   return (
-    <section aria-label={`${entity.name} Sovereign Country Dossier and Demographic Observatory`} className="space-y-6 animate-in fade-in duration-200">
+    <section aria-label={`${entity.name} Sovereign Country Dossier and Demographic Observatory`} className="density-section space-y-6 animate-in fade-in duration-200">
       {/* Compact Sticky Country Bar on Deep-Dive Tabs */}
       {activeGroup !== 'overview' ? (
         <header
@@ -496,7 +496,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
         /* Top Country Dossier Header Card with Pure Regional Tonal Directional Gradient */
         <header 
           id="country-dossier-header-card"
-          className="relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300"
+          className="density-card relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300"
           style={{
             background: `linear-gradient(135deg, ${regionPalette.gradientStart} 0%, ${regionPalette.gradientMid} 48%, ${regionPalette.gradientEnd} 100%)`,
             borderColor: regionPalette.atlasBorder,
@@ -624,7 +624,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               </div>
 
               {/* Quick Core Metrics Capsule - Elevated Crisp White / Dark Slate Tile */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 rounded-2xl shadow-xs">
+              <div className="density-grid density-kpi grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 rounded-2xl shadow-xs">
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-between">
                     <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Population</span>
@@ -776,15 +776,15 @@ export const CountryView: React.FC<CountryViewProps> = ({
           role={activeGroupSubTabs.length > 1 ? 'tabpanel' : undefined}
           aria-labelledby={activeGroupSubTabs.length > 1 ? `country-subtab-${activeTab}` : undefined}
         >
-      <AnimatedTabPanel tabKey={activeTab} className="space-y-6">
+      <AnimatedTabPanel tabKey={activeTab} className="density-section space-y-6">
         {/* TAB 1: OVERVIEW & KEY FACTS */}
         {activeTab === 'overview' && (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
             {/* Left: General Facts Card */}
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 density-section space-y-6">
               {/* Why This Nation Matters: Executive Strategic Insight */}
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors"
+                className="density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <div className="flex items-center justify-between">
@@ -796,7 +796,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-display">
                   Why {entity.name} Matters in Pan-African Growth
                 </h2>
-                <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                   As a leading constituent of {entity.region}, {entity.name} accounts for an estimated {formatPopulation(pop)} population and {formatGDP(gdp)} in economic output. With membership in {entity.blocs.join(', ')}, the nation plays a central role in regional trade corridors, infrastructure harmonization, and continental workforce dynamics.
                 </p>
                 <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
@@ -833,7 +833,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               </button>
 
               <div 
-                className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
+                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
@@ -900,7 +900,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
               {/* Economic Drivers & Facts */}
               <div 
-                className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
+                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
@@ -928,9 +928,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
 
             {/* Right: GDP Trajectory Preview Chart */}
-            <div className="lg:col-span-6 space-y-6">
+            <div className="lg:col-span-6 density-section space-y-6">
               <div 
-                className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
+                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
@@ -973,7 +973,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
               {/* Population Trajectory Chart */}
               <div 
-                className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
+                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
@@ -1018,7 +1018,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
             {/* Full-Width Connected Observatory Records */}
             <div className="lg:col-span-12">
               <div
-                className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 md:p-6 space-y-4 shadow-xs transition-colors"
+                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 md:p-6 space-y-4 shadow-xs transition-colors"
                 style={{ backgroundColor: countryCalmBg }}
               >
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
@@ -1051,9 +1051,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div className="density-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                   {/* 1. UNESCO Heritage */}
-                  <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
+                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
                         <Landmark className="w-3.5 h-3.5" />
@@ -1097,7 +1097,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </div>
 
                   {/* 2. Pre-Colonial Kingdoms */}
-                  <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
+                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                         <Crown className="w-3.5 h-3.5" />
@@ -1134,7 +1134,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </div>
 
                   {/* 3. SlaveVoyages Maritime Ports & Flows */}
-                  <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
+                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
                         <Anchor className="w-3.5 h-3.5" />

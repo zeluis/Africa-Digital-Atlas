@@ -138,9 +138,14 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
 
             {/* Section 2: Information Density */}
             <div className="space-y-1.5 px-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold block">
-                Information Density
-              </span>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">
+                  Information Density
+                </span>
+                <span className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 capitalize">
+                  {density}
+                </span>
+              </div>
               <div className="space-y-1">
                 {densityOptions.map(opt => {
                   const isSelected = density === opt.id;
@@ -148,6 +153,7 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
                     <button
                       key={opt.id}
                       type="button"
+                      aria-pressed={isSelected}
                       onClick={() => setDensity(opt.id)}
                       className={`w-full text-left px-2.5 py-2 rounded-xl transition-all cursor-pointer flex items-center justify-between ${
                         isSelected

@@ -35,6 +35,7 @@ export const DensityProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const root = document.documentElement;
     root.classList.remove('density-standard', 'density-analytical', 'density-editorial');
     root.classList.add(`density-${density}`);
+    root.dataset.density = density;
   }, [density]);
 
   return (
@@ -44,10 +45,13 @@ export const DensityProvider: React.FC<{ children: React.ReactNode }> = ({ child
   );
 };
 
+const DEFAULT_DENSITY_CONTEXT: DensityContextType = {
+  density: 'standard',
+  setDensity: () => {},
+  cycleDensity: () => {},
+};
+
 export const useDensity = (): DensityContextType => {
   const context = useContext(DensityContext);
-  if (!context) {
-    throw new Error('useDensity must be used within a DensityProvider');
-  }
-  return context;
+  return context ?? DEFAULT_DENSITY_CONTEXT;
 };

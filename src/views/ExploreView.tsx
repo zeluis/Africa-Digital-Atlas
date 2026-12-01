@@ -18,6 +18,7 @@ import { formatPopulation, formatGDP, formatHDI, formatArea } from '../data/atla
 import { useTranslation } from '../i18n/LanguageContext';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
+import { useDensity } from '../contexts/DensityContext';
 import { 
   Search, 
   Filter, 
@@ -56,6 +57,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 }) => {
   const { t } = useTranslation();
   const reducedMotion = usePrefersReducedMotion();
+  const { density } = useDensity();
   useCountrySilhouettesLoaded();
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>('All');
@@ -182,9 +184,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   };
 
   return (
-    <section aria-label="Sovereign African Nations Continental Explorer" className="space-y-8 animate-in fade-in duration-200">
+    <section aria-label="Sovereign African Nations Continental Explorer" className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
@@ -194,7 +196,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
               Explore 54 Sovereign African Nations
             </h1>
-            <p className="text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-2xl">
+            <p className="density-compact-hide text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-2xl">
               Filter by sub-region, sort by macro-economic indicators, search capitals, and access high-resolution sovereign country dossiers.
             </p>
           </div>
@@ -356,7 +358,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             transition={SPRING_SNAPPY}
             className="overflow-hidden"
           >
-            <div className="rounded-3xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/40 dark:bg-purple-950/20 p-4 sm:p-6 space-y-4 shadow-sm">
+            <div className="density-card rounded-3xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/40 dark:bg-purple-950/20 p-4 sm:p-6 space-y-4 shadow-sm">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-purple-100 dark:border-purple-900/40 pb-3">
                 <div className="flex items-center gap-2">
                   <SlidersHorizontal className="w-4 h-4 text-purple-600 dark:text-purple-400" />
@@ -576,7 +578,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <StaggerGrid
           role="region"
           aria-label="54 Sovereign African Nations Grid"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
+          className={`density-grid grid ${
+            density === 'analytical'
+              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5'
+              : density === 'editorial'
+                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7'
+                : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6'
+          }`}
         >
           {filteredAndSortedEntities.map(entity => {
             const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL');
@@ -618,7 +626,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         transition: SPRING_TACTILE
                       }
                 }
-                className="cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs transition-colors duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs transition-colors duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
               >
                 <div>
                   {/* Card Header: Flag + Regional ISO3 code on left, Prominent UN Geoscheme Vector Silhouette on right */}
@@ -632,7 +640,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                     {silhouette && (
                       <div 
-                        className={`w-14 h-14 flex items-center justify-center p-1.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 ${tonal.card.borderHover} ${tonal.card.bgHover} transition-all shrink-0`}
+                        className={`${density === 'analytical' ? 'w-10 h-10 rounded-xl p-1' : 'w-14 h-14 rounded-2xl p-1.5'} flex items-center justify-center bg-zinc-50 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 ${tonal.card.borderHover} ${tonal.card.bgHover} transition-all shrink-0`}
                       >
                         <svg
                           viewBox={silhouette.viewBox}
@@ -782,7 +790,11 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* DENSITY MATRIX VIEW */}
       {viewLayout === 'matrix' && filteredAndSortedEntities.length > 0 && (
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+        <div className={`density-grid grid ${
+          density === 'analytical'
+            ? 'grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2'
+            : 'grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3'
+        }`}>
           {filteredAndSortedEntities.map(entity => {
             const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL');
             const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD');
@@ -821,7 +833,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         scale: 0.985
                       }
                 }
-                className="cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-colors cursor-pointer shadow-xs hover:shadow-md space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card-sm cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-colors cursor-pointer shadow-xs hover:shadow-md space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">

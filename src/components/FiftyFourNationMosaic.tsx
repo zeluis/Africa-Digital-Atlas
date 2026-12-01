@@ -24,6 +24,7 @@ import {
 import { useIsDarkTheme } from '../utils/a11y';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { AtlasTabItem, AtlasTabList } from './common/AtlasTabList';
+import { useDensity } from '../contexts/DensityContext';
 import { 
   Search, 
   ArrowUpDown, 
@@ -98,6 +99,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
   const [searchQuery, setSearchQuery] = useState<string>('');
   const reducedMotion = usePrefersReducedMotion();
   const isDark = useIsDarkTheme();
+  const { density } = useDensity();
 
   // Pre-compute normalized data for all 54 sovereign nations from the atlas store
   const allCountriesData = useMemo<CountryMosaicItem[]>(() => {
@@ -223,9 +225,9 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
   };
 
   return (
-    <div className="space-y-4">
+    <div className="density-section">
       {/* Control Strip: Region Tabs + Metric Toggle + Sort + Search */}
-      <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs backdrop-blur-md">
+      <div className="density-card-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs backdrop-blur-md">
         {/* 1. Interactive UN Geoscheme Filters with Snappy Sliding Pill */}
         <AtlasTabList<AfricanRegion | 'All'>
           items={REGION_TABS}
@@ -374,7 +376,13 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
 
       {/* 5. 54-Nation Compact Matrix: Region Tonal Backgrounds + Tactile Hover */}
       <div 
-        className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2.5"
+        className={`density-grid grid ${
+          density === 'analytical'
+            ? 'grid-cols-2 sm:grid-cols-4 md:grid-cols-6 lg:grid-cols-8 xl:grid-cols-11 gap-1.5'
+            : density === 'editorial'
+              ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6 gap-4'
+              : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2.5'
+        }`}
         role="region"
         aria-label="54 Sovereign Nations Mosaic Grid"
       >
@@ -414,7 +422,13 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                       transition: { type: 'spring', stiffness: 600, damping: 35 }
                     }
               }
-              className="group relative p-2.5 rounded-xl border backdrop-blur-xs shadow-xs text-left grid grid-rows-3 items-center h-[88px] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors"
+              className={`group relative rounded-xl border backdrop-blur-xs shadow-xs text-left grid items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors ${
+                density === 'analytical'
+                  ? 'p-2 grid-rows-3 h-[70px]'
+                  : density === 'editorial'
+                    ? 'p-3.5 grid-rows-[auto_1fr_auto] h-[116px]'
+                    : 'p-2.5 grid-rows-3 h-[88px]'
+              }`}
               title={`${item.entity.name} (${item.region})\nCapital: ${item.entity.capital || 'N/A'}\nGDP: $${item.gdpBillion.toFixed(1)}B • Pop: ${item.populationMillion.toFixed(1)}M • Growth: ${item.growthPct}% • HDI: ${item.hdiScore}`}
             >
               {/* Top Row: Flag + ISO3 + Region Dot */}
@@ -432,9 +446,18 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                 />
               </div>
 
-              {/* Middle Row: Country Name */}
-              <div className="font-semibold text-xs text-zinc-900 dark:text-zinc-100 truncate w-full group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors">
-                {item.entity.name}
+              {/* Middle Row: Country Name (+ Capital/Region in Editorial mode) */}
+              <div className="min-w-0 w-full">
+                <div className={`font-semibold truncate w-full text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-700 dark:group-hover:text-emerald-400 transition-colors ${
+                  density === 'editorial' ? 'text-sm font-serif' : 'text-xs'
+                }`}>
+                  {item.entity.name}
+                </div>
+                {density === 'editorial' && (
+                  <div className="text-[10px] text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
+                    {item.entity.capital || item.region} · {item.region.replace(' Africa', '')}
+                  </div>
+                )}
               </div>
 
               {/* Bottom Row: Active Metric Badge */}
@@ -442,7 +465,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                 <span className="text-[10px] text-zinc-700 dark:text-zinc-400 font-mono uppercase">
                   {activeMetric}
                 </span>
-                <span className={`text-xs font-bold ${getMetricBadgeStyle(item)}`}>
+                <span className={`font-bold tabular-nums ${density === 'analytical' ? 'text-[11px]' : 'text-xs'} ${getMetricBadgeStyle(item)}`}>
                   {renderMetricValue(item)}
                 </span>
               </div>

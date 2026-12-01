@@ -290,16 +290,16 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
       {/* 2. EXECUTIVE ABSTRACT & EMPIRICAL HIGHLIGHTS HERO BLOCK */}
       <section className="space-y-8 mb-14">
         {/* Executive Abstract Hero Card - Calm Editorial Japanese Paper Surface */}
-        <div className="bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] p-7 sm:p-9 rounded-2xl shadow-2xs relative overflow-hidden">
+        <div className="density-card bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] p-7 sm:p-9 rounded-2xl shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#527E6A]" />
           <div className="max-w-4xl space-y-4 pl-2 sm:pl-3">
             <div className="inline-flex items-center gap-2 text-[11px] font-mono uppercase tracking-[0.14em] text-[#3F6955] dark:text-[#6EA88F] font-semibold">
               <span>Executive Epistemic Summary</span>
             </div>
-            <p className="font-serif text-lg sm:text-xl md:text-[1.35rem] text-[#1A1A18] dark:text-[#E6E3DB] leading-relaxed italic font-normal">
+            <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] text-[#1A1A18] dark:text-[#E6E3DB] leading-relaxed italic font-normal">
               “For centuries, the human cost of the Transatlantic Slave Trade was mediated almost exclusively through the sanitized bookkeeping of enslavers—shipping manifests, bill of sale ledgers, and probate inventories. Modern genome-wide sequencing, high-resolution ancient DNA (aDNA), and skeletal bioarchaeology have opened a biological counter-archive that cannot be expunged.”
             </p>
-            <p className="font-sans font-light text-sm sm:text-[0.938rem] text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
+            <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-[0.938rem] text-[#55554E] dark:text-[#C5C1B4] leading-relaxed pt-1">
               By analyzing <strong>haplotype deconvolution</strong> across 50,000+ modern genomes alongside osteological bioarchaeology from the <strong>New York African Burial Ground</strong> and <strong>St. Helena Liberated African graveyards</strong>, this synthesis reveals how demographic dismemberment, extreme sexual violence, and structural capital accumulation transformed human bodies into the biological ledger of empire.
             </p>
           </div>
@@ -307,9 +307,9 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
 
         {/* Harmonious 1-Row Empirical Corpus (Calm Mineral & Earth Tonal Palette) */}
         <div className="space-y-4 pt-1">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
+          <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 tabular-nums">
             {/* Metric 1: Genomes */}
-            <div className="p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#854972]/40 transition-all relative overflow-hidden">
+            <div className="density-kpi p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#854972]/40 transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full bg-[#854972] dark:bg-[#B36E9E]" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#DCD9CE]/60 dark:border-[#2C2E2A] ps-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#854972] dark:text-[#C98EB6]">Genomes</span>
@@ -321,7 +321,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Metric 2: Sex-Bias */}
-            <div className="p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#A64E3E]/40 transition-all relative overflow-hidden">
+            <div className="density-kpi p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#A64E3E]/40 transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full bg-[#A64E3E] dark:bg-[#DB8B7D]" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#DCD9CE]/60 dark:border-[#2C2E2A] ps-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#A64E3E] dark:text-[#DB8B7D]">Sex-Bias</span>
@@ -333,7 +333,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Metric 3: Maroon Sovereignty */}
-            <div className="p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#3F6955]/40 transition-all relative overflow-hidden">
+            <div className="density-kpi p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#3F6955]/40 transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full bg-[#3F6955] dark:bg-[#6EA88F]" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#DCD9CE]/60 dark:border-[#2C2E2A] ps-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#3F6955] dark:text-[#76A890]">Maroon</span>
@@ -345,7 +345,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Metric 4: Skeletal Bioarchaeological Archive */}
-            <div className="p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#784E1E]/40 transition-all relative overflow-hidden">
+            <div className="density-kpi p-5 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] flex flex-col justify-between shadow-2xs hover:border-[#784E1E]/40 transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full bg-[#784E1E] dark:bg-[#D1A268]" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-[#DCD9CE]/60 dark:border-[#2C2E2A] ps-1">
                 <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#784E1E] dark:text-[#D1A268]">Burials</span>
@@ -417,7 +417,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p className="text-base sm:text-[1.063rem]">
                 In <em>Silencing the Past: Power and the Production of History</em> (1995), Michel-Rolph Trouillot established that historical narratives are systematically conditioned by four distinct moments of erasure: <strong>the moment of fact creation</strong> (the making of sources), <strong>the moment of fact assembly</strong> (the making of archives), <strong>the moment of fact retrieval</strong> (the making of narratives), and <strong>the moment of retrospective significance</strong> (the making of history in the final instance).
               </p>
@@ -427,26 +427,26 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Tripartite Framework Model Callout (Japandi Quiet Paper Surface #F6F4ED) */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-4 shadow-2xs relative overflow-hidden">
+            <div className="density-card p-6 sm:p-8 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-4 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#527E6A]" />
               <h3 className="text-xs font-mono font-semibold text-[#3F6955] dark:text-[#6EA88F] uppercase tracking-wider flex items-center gap-2 pl-1.5">
                 <Compass className="w-4 h-4" />
                 <span>The Tripartite Epistemological Model</span>
               </h3>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 pl-1.5">
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
+              <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3.5 pl-1.5">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A18] dark:text-[#E6E3DB] block">1. Archival & Historical</span>
                   <p className="text-xs text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     Voyage databases, plantation accounts, and shipping logs. Captures macro-economic shipping volumes but systematically silences subjective human agency and experiences.
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A18] dark:text-[#E6E3DB] block">2. Molecular & Genomic</span>
                   <p className="text-xs text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     Haplotype deconvolution, IBD sharing, and ancient DNA. Reconstructs unbroken biological descent and reveals unrecorded demographic events and extreme sexual exploitation.
                   </p>
                 </div>
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#1A1A18] dark:text-[#E6E3DB] block">3. Skeletal Bioarchaeology</span>
                   <p className="text-xs text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     Osteological pathology, strontium isotopes, and mortuary cosmograms. Documents the direct biomechanical trauma of labor and cultural resistance encoded in burials.
@@ -468,7 +468,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* In-line Highlight Stats Bar */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-5 sm:p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] shadow-2xs tabular-nums">
+            <div className="density-card density-grid grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-5 sm:p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] shadow-2xs tabular-nums">
               <div className="space-y-1">
                 <span className="text-[10px] font-mono uppercase text-[#5C5C54] dark:text-[#A8A499]">Cohort Size</span>
                 <div className="font-serif text-xl sm:text-2xl font-semibold text-[#181816] dark:text-[#E6E3DB]">50,281</div>
@@ -491,7 +491,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </div>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 In 2020, Steven J. Micheletti and a large consortium of population geneticists published a landmark study in <em>The American Journal of Human Genetics</em> analyzing <strong>50,281 research participants of African descent</strong> across the United States, the Caribbean, and Central/South America. By utilizing Identity-by-Descent (IBD) segment sharing and local ancestry deconvolution, they compared the genetic contributions of six distinct African coastal regions against the documented disembarkation records from the Trans-Atlantic Slave Trade Database.
               </p>
@@ -588,7 +588,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h3>
               <div className="space-y-3.5">
                 {ANCIENT_DNA_STUDIES.map((study) => (
-                  <div key={study.id} className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+                  <div key={study.id} className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                     <div className="absolute top-0 left-0 w-1.5 h-full bg-[#854972] dark:bg-[#A3608F]" />
                     <div className="flex items-center justify-between pl-1.5">
                       <span className="font-serif font-semibold text-base text-[#181816] dark:text-[#E6E3DB]">{study.title}</span>
@@ -620,7 +620,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 One of the most harrowing and consistent revelations of population genomics is the stark asymmetry between maternal (mitochondrial DNA / X-chromosome) and paternal (Y-chromosome / autosomal) contributions across the Americas.
               </p>
@@ -630,11 +630,11 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Sex Bias Comparison Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 tabular-nums">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4 tabular-nums">
               {SEX_BIASED_GENE_FLOW.map((item, idx) => (
                 <div 
                   key={idx} 
-                  className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] text-[#1E1E1C] dark:text-[#E2DFD6] shadow-2xs space-y-3.5 transition-colors relative overflow-hidden"
+                  className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] dark:bg-[#1B1D19] border border-[#DCD9CE] dark:border-[#2C2E2A] text-[#1E1E1C] dark:text-[#E2DFD6] shadow-2xs space-y-3.5 transition-colors relative overflow-hidden"
                 >
                   <div className="absolute top-0 start-0 w-1.5 h-full bg-[#A64E3E] dark:bg-[#DB8B7D]" />
                   <div className="flex items-center justify-between ps-1.5">
@@ -670,12 +670,12 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Maroon Genomic Sovereignty Callout (Pale Sage Tone #F3F7F4) */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#F3F7F4] text-[#1E1E1C] dark:bg-[#16211C] dark:text-[#E2DFD6] border border-[#D5E2D9] dark:border-[#25362E] space-y-3 shadow-2xs relative overflow-hidden">
+            <div className="density-card p-6 sm:p-8 rounded-2xl bg-[#F3F7F4] text-[#1E1E1C] dark:bg-[#16211C] dark:text-[#E2DFD6] border border-[#D5E2D9] dark:border-[#25362E] space-y-3 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3F6955] dark:bg-[#6EA88F]" />
               <span className="text-xs font-mono font-semibold text-[#3F6955] dark:text-[#76A890] uppercase tracking-wider block pl-1.5">
                 Maroon Genetic Sovereignty: The Noir Marron of the Guianas
               </span>
-              <p className="text-xs sm:text-sm text-[#3C3C37] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
+              <p className="density-prose text-xs sm:text-sm text-[#3C3C37] dark:text-[#C5C2B6] leading-relaxed font-light pl-1.5">
                 In striking contrast to plantation societies subjected to state-sponsored <em>branqueamento</em> (whitening policies), Fortes-Lima et al. (<em>Nature Communications</em> 2017) demonstrated that the Maroon populations of Suriname and French Guiana (Aluku, Ndjuka, Saramaka, Paramaka) retained <strong>&gt;98% unadmixed African ancestry</strong> with predominantly Western and Central African haplotypes, providing living proof of autonomous self-liberation and military sovereignty.
               </p>
             </div>
@@ -692,7 +692,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 The Transatlantic Slave Trade required a continuous, evolving intellectual and legal superstructure to reconcile human bondage with Christian theology, Enlightenment rationalism, and liberal constitutionalism.
               </p>
@@ -701,7 +701,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             {/* Timeline of Racial Ideology */}
             <div className="space-y-4">
               {SCIENTIFIC_RACISM_CHRONOLOGY.map((step, idx) => (
-                <div key={idx} className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+                <div key={idx} className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                   <div className="absolute top-0 start-0 w-1.5 h-full bg-[#3B5B75] dark:bg-[#52799A]" />
                   <div className="flex flex-wrap items-center justify-between gap-2 ps-1.5">
                     <span className="font-mono text-xs font-semibold text-[#3B5B75] dark:text-[#7B9BB5] tabular-nums">{step.era}</span>
@@ -732,7 +732,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 In 1944, Eric Williams published <em>Capitalism and Slavery</em>, proposing what is now recognized as the seminal macroeconomic thesis of Atlantic history: triangular slave trade profits provided the primary capital accumulation necessary to finance Britain’s Industrial Revolution.
               </p>
@@ -742,8 +742,8 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Economic Data Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+            <div className="density-grid grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="density-card p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#A64E3E] dark:bg-[#C26252]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">Demographic Drain</span>
                 <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light pl-1.5">
@@ -754,7 +754,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">Plantation Demographics</span>
                 <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light pl-1.5">
@@ -765,7 +765,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 </div>
               </div>
 
-              <div className="p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className="density-card p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full bg-[#3B5B75] dark:bg-[#52799A]" />
                 <span className="font-serif font-semibold text-base sm:text-lg text-[#181816] dark:text-[#E6E3DB] block pl-1.5">Capital Accumulation</span>
                 <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light pl-1.5">
@@ -789,7 +789,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 Excavated in lower Manhattan between 1991 and 1992 under the scientific direction of Dr. Michael L. Blakey (Howard University), the <strong>{NY_AFRICAN_BURIAL_GROUND.siteName}</strong> represents the most significant bioarchaeological discovery of the African diaspora in North America.
               </p>
@@ -799,34 +799,34 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             </div>
 
             {/* Pathology Table */}
-            <div className="p-6 sm:p-8 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-4 shadow-2xs relative overflow-hidden">
+            <div className="density-card p-6 sm:p-8 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-4 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" />
               <span className="text-xs font-mono font-semibold text-[#7D511E] dark:text-[#D4A060] uppercase tracking-wider block pl-1.5">
                 Skeletal Evidence & Cultural Persistence (NYABG)
               </span>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pl-1.5">
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
+              <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5 pl-1.5">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#181816] dark:text-[#E6E3DB] block">Trauma & Physical Labor</span>
                   <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.traumaAndLabor}
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#181816] dark:text-[#E6E3DB] block">Childhood & Nutritional Stress</span>
                   <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.nutritionalStress} — {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.childhoodMortality}
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#181816] dark:text-[#E6E3DB] block">Ritual Dental Modifications</span>
                   <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.ritualDentalModifications}
                   </p>
                 </div>
 
-                <div className="p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
+                <div className="density-card-sm p-5 rounded-xl bg-[#FFFFFF] dark:bg-[#20231F] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-1.5 shadow-2xs">
                   <span className="font-serif font-semibold text-sm sm:text-base text-[#181816] dark:text-[#E6E3DB] block">Grave Goods & Sankofa Cosmograms</span>
                   <p className="text-xs sm:text-sm text-[#55554E] dark:text-[#A8A499] leading-relaxed font-light">
                     {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.graveGoodsAndBeads}
@@ -847,14 +847,14 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               </h2>
             </div>
 
-            <div className="space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
+            <div className="editorial-reading-lane !mx-0 density-prose space-y-5 text-[#3C3C37] dark:text-[#C5C2B6] leading-[1.85] font-sans font-light">
               <p>
                 As consumer genetic ancestry testing ({PUBLIC_ARCHAEOLOGY_AND_MYTHS.consumerGenomicsLandscape.platforms.join(', ')}) proliferates across millions of descendants of enslaved Africans, population geneticists and bioethicists emphasize the necessity of scientific nuance: genetic percentages do not equate to ethnic or cultural identity.
               </p>
             </div>
 
             {/* Public Myths Deconstruction */}
-            <div className="p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3 shadow-2xs relative overflow-hidden">
+            <div className="density-card p-6 sm:p-7 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-3 shadow-2xs relative overflow-hidden">
               <div className="absolute top-0 left-0 w-1.5 h-full bg-[#7D511E] dark:bg-[#BF843E]" />
               <div className="flex items-start gap-2.5 pl-1.5">
                 <AlertCircle className="w-4 h-4 text-[#7D511E] dark:text-[#D1A268] shrink-0 mt-0.5" />
@@ -900,7 +900,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             {/* Citations List */}
             <div className="space-y-3.5">
               {filteredCitations.map((cite) => (
-                <div key={cite.id} className="cv-auto p-5 sm:p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
+                <div key={cite.id} className="density-card-sm cv-auto p-5 sm:p-6 rounded-2xl bg-[#F6F4ED] text-[#1E1E1C] dark:bg-[#1B1D19] dark:text-[#E2DFD6] border border-[#DCD9CE] dark:border-[#2C2E2A] space-y-2 shadow-2xs">
                   <div className="flex items-start justify-between gap-3">
                     <span className="font-serif font-semibold text-sm sm:text-base text-[#181816] dark:text-[#E6E3DB]">{cite.title}</span>
                     <span className="text-xs font-mono text-[#3F6955] dark:text-[#6EA88F] shrink-0 font-semibold tabular-nums">

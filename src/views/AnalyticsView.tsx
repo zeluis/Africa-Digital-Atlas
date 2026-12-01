@@ -349,9 +349,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const COUNTRY_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#ec4899', '#14b8a6'];
 
   return (
-    <section aria-label="Indicator Analytics and Comparative Engine" className="space-y-8 animate-in fade-in duration-200">
+    <section aria-label="Indicator Analytics and Comparative Engine" className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner - Matches Global Japandi Standard */}
-      <header className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-sm transition-colors">
+      <header className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-sm transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -402,7 +402,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       </header>
 
       {/* Universal Domain Selector & Quick Search Card */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-7 shadow-sm transition-colors space-y-5">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-7 shadow-sm transition-colors space-y-5">
         {/* Domain Filter Controls */}
         <div className="space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -517,13 +517,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         role="tabpanel"
         aria-labelledby={`analytics-mode-tab-${activeTab}`}
       >
-      <AnimatedTabPanel tabKey={activeTab} className="space-y-6">
+      <AnimatedTabPanel tabKey={activeTab} className="density-section space-y-6">
       {/* VIEW MODE 1: RANKINGS TABLE */}
       {activeTab === 'rankings' && (
-        <div className="space-y-6">
+        <div className="density-section space-y-6">
           {/* Indicator Info Banner - Styled as elevated sub-card */}
           <div 
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs transition-colors"
+            className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs transition-colors"
             style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
           >
             <div className="space-y-1">
@@ -535,7 +535,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{currentIndicator.name}</span>
                 <span className="font-mono text-zinc-500 dark:text-zinc-400">{currentIndicator.id}</span>
               </div>
-              <p className="text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{currentIndicator.definition}</p>
+              <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{currentIndicator.definition}</p>
             </div>
 
             <div className="flex items-center gap-3 font-mono text-zinc-600 dark:text-zinc-400 shrink-0">
@@ -705,9 +705,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 2: TIME SERIES */}
       {activeTab === 'timeseries' && (
-        <div className="space-y-6 animate-in fade-in duration-150">
+        <div className="density-section space-y-6 animate-in fade-in duration-150">
           {/* Country Selection Card - Header Style Match */}
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
+          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
             <div className="flex items-center justify-between">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono flex items-center gap-1.5">
                 <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
@@ -756,7 +756,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           {/* Time Series Multi-Line Chart Card - Header Style Match */}
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
+          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -827,9 +827,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 3: BIVARIATE CORRELATION EXPLORER & REGRESSION WORKBENCH */}
       {activeTab === 'correlation' && (
-        <div className="space-y-6 animate-in fade-in duration-150">
+        <div className="density-section space-y-6 animate-in fade-in duration-150">
           {/* Preset Indicator Exploration Pills Card - Header Style Match */}
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
+          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 font-mono uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
@@ -888,8 +888,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           {/* Quick Search Axis Selectors Card - Header Style Match */}
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* X-Axis Quick Search */}
               <div className="space-y-2">
                 <IndicatorQuickSearch
@@ -915,42 +915,42 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           {/* Statistical Regression Readout Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
-            <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+          <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
+            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
               <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Pearson Correlation (r)</p>
               <p className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
                 {correlationStats.r >= 0 ? `+${correlationStats.r.toFixed(3)}` : correlationStats.r.toFixed(3)}
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">{correlationStats.strength}</p>
+              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">{correlationStats.strength}</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
               <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Determination (R²)</p>
               <p className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-1">
                 {(correlationStats.r2 * 100).toFixed(1)}%
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">Variance explained</p>
+              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">Variance explained</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
               <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Linear Slope (m)</p>
               <p className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                 {correlationStats.slope.toFixed(4)}
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">ΔY per 1.0 unit of X</p>
+              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">ΔY per 1.0 unit of X</p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
+            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
               <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Sample Size</p>
               <p className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
                 N = {correlationData.length}
               </p>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">African Sovereign Nations</p>
+              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">African Sovereign Nations</p>
             </div>
           </div>
 
           {/* Scatter Plot Card - Header Style Match */}
-          <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
+          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div>
                 <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">

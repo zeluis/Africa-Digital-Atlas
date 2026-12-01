@@ -7,6 +7,7 @@ import { CountryFlag } from './CountryFlag';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { AfriataAdmin1 } from '../data/types';
 import { usePrefersReducedMotion } from '../utils/motion';
+import { useDensity } from '../contexts/DensityContext';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
@@ -50,6 +51,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
 }) => {
   const [showFactsheet, setShowFactsheet] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
+  const { density } = useDensity();
 
   // Listen for Escape key
   useEffect(() => {
@@ -89,12 +91,18 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
         transition={reducedMotion ? { duration: 0.1 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className="absolute top-3 right-3 left-3 md:left-auto md:w-[460px] max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-[#faf8f5]/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-none pointer-events-auto"
+        className={`absolute top-3 right-3 left-3 md:left-auto ${
+          density === 'analytical'
+            ? 'md:w-[420px]'
+            : density === 'editorial'
+              ? 'md:w-[500px]'
+              : 'md:w-[460px]'
+        } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-[#faf8f5]/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-none pointer-events-auto`}
         role="region"
         aria-label={`Tactical Inspector for ${entity.name}`}
       >
         {/* Top Architectural Banner: Editorial Parchment Styling */}
-        <div className="p-4 border-b border-[#e5dccb] dark:border-stone-800/80 bg-[#f4eee1] dark:bg-stone-900/90 flex items-start justify-between gap-3 shrink-0">
+        <div className="density-card-sm p-4 border-b border-[#e5dccb] dark:border-stone-800/80 bg-[#f4eee1] dark:bg-stone-900/90 flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-start gap-3 min-w-0">
             <CountryFlag entityId={entity.id} size="md" className="shadow-md rounded-md shrink-0 mt-0.5" />
             <div className="min-w-0">
@@ -148,9 +156,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         )}
 
         {/* Content Body: Tactical Telemetry & Quantitative Metrics */}
-        <div className="p-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar">
+        <div className="density-card-sm density-section p-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar">
           {/* Tactical Telemetry Chips */}
-          <div className="grid grid-cols-2 gap-2 text-xs">
+          <div className="density-grid grid grid-cols-2 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
                 <Landmark className="w-3 h-3 text-stone-400" /> Capital
@@ -201,7 +209,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           )}
 
           {/* Quantitative Macro Indicators Grid */}
-          <div className="p-3 rounded-xl bg-white/90 dark:bg-stone-950/80 border border-[#e5dccb] dark:border-stone-800 space-y-2">
+          <div className="density-card-sm p-3 rounded-xl bg-white/90 dark:bg-stone-950/80 border border-[#e5dccb] dark:border-stone-800 space-y-2">
             <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-1.5">
               <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                 Core Macroeconomic Indicators
@@ -209,7 +217,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               <span className="text-[9px] font-mono text-stone-400">Harmonized 2024</span>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
+            <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
               <div>
                 <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">Population</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
@@ -255,16 +263,22 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           </div>
 
           {/* Curated Source Citations (UN DESA, World Bank, IMF, UNESCO) */}
-          <div className="p-2.5 rounded-xl bg-stone-100/70 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 text-[10px] space-y-1 text-stone-600 dark:text-stone-400">
+          <div className="density-card-sm p-2.5 rounded-xl bg-stone-100/70 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 text-[10px] space-y-1 text-stone-600 dark:text-stone-400">
             <span className="font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block tracking-wider">
               Curated Source Citations
             </span>
-            <div className="flex flex-col gap-0.5">
-              <span>• <strong>UN DESA</strong>: Population Division (2024 Revision)</span>
-              <span>• <strong>World Bank & EC JRC AKP</strong>: National Accounts Data (2024)</span>
-              <span>• <strong>IMF</strong>: World Economic Outlook (October 2024)</span>
-              <span>• <strong>UNESCO</strong>: World Heritage Centre (State of Conservation 2024)</span>
-            </div>
+            {density === 'analytical' ? (
+              <p className="font-mono text-[10px] text-stone-600 dark:text-stone-400 truncate">
+                UN DESA · World Bank · IMF · UNESCO (2024)
+              </p>
+            ) : (
+              <div className="flex flex-col gap-0.5 density-prose !text-[11px]">
+                <span>• <strong>UN DESA</strong>: Population Division (2024 Revision)</span>
+                <span>• <strong>World Bank & EC JRC AKP</strong>: National Accounts Data (2024)</span>
+                <span>• <strong>IMF</strong>: World Economic Outlook (October 2024)</span>
+                <span>• <strong>UNESCO</strong>: World Heritage Centre (State of Conservation 2024)</span>
+              </div>
+            )}
           </div>
         </div>
 

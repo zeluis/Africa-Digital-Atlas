@@ -34,7 +34,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
   return (
     <section 
       aria-label="Platform Orientation & Purpose"
-      className={`rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md p-6 md:p-8 shadow-xl transition-all ${className}`}
+      className={`density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md p-6 md:p-8 shadow-xl transition-all ${className}`}
     >
       {/* 3 Pillars Selector */}
       <AtlasTabList
@@ -70,10 +70,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
             <h2 className="text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100">
               An Open Statistical &amp; Cartographic Platform for the African Continent
             </h2>
-            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
+            <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
               The Africa Data Atlas harmonizes multidimensional demographic, macroeconomic, environmental, linguistic, and cultural heritage data across all 54 sovereign African states and affiliated island territories into a single, high-fidelity spatial engine.
             </p>
-            <div className="flex flex-wrap gap-3 pt-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
+            <div className="density-compact-hide flex flex-wrap gap-3 pt-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
               <span className="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
                 <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> 54 Sovereign Nations
               </span>
@@ -92,10 +92,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
             <h2 className="text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100">
               Bridging Data Fragmentation with Transparent Provenance
             </h2>
-            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
+            <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
               African data has historically been siloed across disparate agency repositories, missing temporal continuity or geospatial context. This atlas eliminates ambiguity by cross-verifying World Bank, IMF, UN DESA, and UNESCO records with transparent ingestion pipelines and open-access licensing (CC-BY 4.0).
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div className="density-grid grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div 
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-xs shadow-xs"
                 style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
@@ -217,7 +217,7 @@ export const ProgressiveAccordion: React.FC<ProgressiveAccordionProps> = ({
   };
 
   return (
-    <div className={`space-y-3 ${className}`}>
+    <div className={`density-section ${className}`}>
       {items.map(item => {
         const isOpen = expanded.includes(item.id);
         return (
@@ -228,7 +228,7 @@ export const ProgressiveAccordion: React.FC<ProgressiveAccordionProps> = ({
             <button
               onClick={() => toggle(item.id)}
               aria-expanded={isOpen}
-              className="w-full flex items-center justify-between p-4 md:p-5 text-left cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="density-card-sm w-full flex items-center justify-between p-4 md:p-5 text-left cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <div className="space-y-0.5 pr-4">
                 <div className="flex items-center gap-2">

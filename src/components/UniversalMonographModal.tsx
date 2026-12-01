@@ -133,9 +133,9 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
           </div>
 
           {/* Modal Scrollable Content Body - Complete Editorial Typography & Markdown Text */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-10 space-y-8 sm:space-y-10 bg-[#FBFBF9] dark:bg-[#0F1218] font-serif text-stone-800 dark:text-stone-200">
+          <div className="density-card density-section flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-4 sm:p-10 space-y-8 sm:space-y-10 bg-[#FBFBF9] dark:bg-[#0F1218] font-serif text-stone-800 dark:text-stone-200">
             {/* Masthead Banner */}
-            <div className="rounded-3xl p-5 sm:p-8 border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm space-y-4">
+            <div className="density-card rounded-3xl p-5 sm:p-8 border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 shadow-sm space-y-4">
               <div className="inline-flex items-center gap-2 text-amber-800 dark:text-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Permanent Scholarly Reference · Observatory Edition 2026.1</span>
@@ -150,7 +150,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION I */}
             {(activeSection === 'all' || activeSection === 'identity') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section I</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -158,7 +158,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">1.1 Institutional Identity & Purpose</h3>
                   <p>
                     <strong>Afriata</strong> is an independent, non-partisan cartographic and econometric research observatory founded by <strong>ZéLuis F. Correia</strong>. The <strong>Africa Data Atlas</strong> serves as a digital public good and scientific synthesis platform bridging the gap between fragmented multilateral statistics, deep ancestral phylogenetic lineages, historical trade extractions, and contemporary geopolitical transformations across all 54 sovereign African nations.
@@ -192,7 +192,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION II */}
             {(activeSection === 'all' || activeSection === 'design-system') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section II</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -200,7 +200,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">2.1 Aesthetic Philosophy</h3>
                   <p>
                     The visual architecture of Afriata departs from generic tech-startup conventions (&quot;AI slop&quot;, neon purple gradients, floating glassmorphism). Instead, it adopts a <strong>Japandi-Sahel Synthesis</strong>—blending Japanese minimalism (<i>wabi-sabi</i>, optical breathing room, respect for negative space) with Scandinavian functionalism (<i>lagom</i>, ergonomic typography) and warm, dignified African earthen pigmentations.
@@ -241,7 +241,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION III */}
             {(activeSection === 'all' || activeSection === 'cartography') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section III</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -249,7 +249,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">3.1 The $5796 \times 5867$ High-Precision Vector Engine</h3>
                   <ul className="list-disc pl-5 space-y-2">
                     <li><strong>Source Baseline</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">africa-final.svg</code> streaming into <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">AfricaMapFinalLayer.tsx</code>.</li>
@@ -268,7 +268,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION IV */}
             {(activeSection === 'all' || activeSection === 'assets') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section IV</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -276,7 +276,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">4.1 Scalable Pure SVG Institutional Emblems</h3>
                   <p>
                     All multilateral emblems are embedded as mathematical inline vector components requiring zero HTTP requests with infinite retina sharpness:
@@ -302,7 +302,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION V */}
             {(activeSection === 'all' || activeSection === 'multilateral-apis') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section V</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -310,7 +310,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">5.1 The 17 Multilateral &amp; Specialized Connectors</h3>
                   <p>The platform harmonizes curated snapshot datasets with on-demand API handshake checks across 17 international institutions and knowledge platforms (<code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-xs">externalApisIngestion.json</code>):</p>
                   <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
@@ -338,7 +338,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION VI */}
             {(activeSection === 'all' || activeSection === 'ethics-governance') && (
-              <section className="space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
                   <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">Section VI</span>
                   <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
@@ -346,7 +346,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   </h2>
                 </div>
 
-                <div className="space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
                   <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">6.1 Privacy & Sovereign Data Governance</h3>
                   <p>
                     100% free of advertising cookies, Google Analytics, or third-party tracking pixels. Fully compliant with GDPR and the African Union Malabo Convention.

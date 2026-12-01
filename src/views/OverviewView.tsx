@@ -128,7 +128,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const heritageNationsCount = new Set(atlas.getHeritageSites().map(site => site.entityId)).size || 42;
 
   return (
-    <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="space-y-6 sm:space-y-8 animate-enter-japandi">
+    <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 animate-enter-japandi">
       <header className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-1">
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-zinc-900 dark:text-zinc-100">
           Afriata: Africa Data Atlas
@@ -157,7 +157,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-200/70 dark:bg-zinc-800/70 shadow-xs backdrop-blur-md overflow-hidden">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px tabular-nums">
             {/* 1. Population */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Users className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -167,13 +167,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {formatPopulation(continental.totalPopulationMillion)}
               </div>
-              <div className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+              <div className="density-compact-hide text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
                 +2.4% YoY
               </div>
             </div>
 
             {/* 2. Combined GDP */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <DollarSign className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -183,7 +183,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-cyan-700 dark:text-cyan-300">
                 {formatGDP(continental.totalGdpBillionUsd)}
               </div>
-              <div className="text-[11px] font-mono text-cyan-700 dark:text-cyan-400 font-semibold">
+              <div className="density-compact-hide text-[11px] font-mono text-cyan-700 dark:text-cyan-400 font-semibold">
                 {continental.fastestGrowingNations[0]
                   ? `Top: +${continental.fastestGrowingNations[0].growth.toFixed(1)}%`
                   : '+3.8% Real'}
@@ -191,7 +191,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             {/* 3. GDP Per Capita */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -201,13 +201,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {continental.weightedGdpPerCapitaUsd !== null ? `$${continental.weightedGdpPerCapitaUsd.toLocaleString()}` : '—'}
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 Pop-Weighted
               </div>
             </div>
 
             {/* 4. Continental HDI */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <HeartHandshake className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -217,13 +217,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-amber-700 dark:text-amber-400">
                 {formatHDI(continental.weightedHdi)}
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 {topHdi[0] ? `Top: ${formatHDI(topHdi[0].value)}` : 'UNDP 2024'}
               </div>
             </div>
 
             {/* 5. Electrification */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Zap className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -233,13 +233,13 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {formatPercentage(continental.averageElectricityAccessPct)}
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 Access Trajectory
               </div>
             </div>
 
             {/* 6. Heritage Properties */}
-            <div className="bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Landmark className="w-3.5 h-3.5 text-pink-500 shrink-0" />
                 <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
@@ -249,7 +249,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-pink-700 dark:text-pink-400">
                 {continental.totalHeritageSites} Sites
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
                 across {heritageNationsCount} Nations
               </div>
             </div>
@@ -258,7 +258,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </section>
 
       {/* 3. Executive Tabbed Perspective Switcher */}
-      <section aria-label="Overview Analytical Perspectives" className="space-y-6 cascade-item cascade-3">
+      <section aria-label="Overview Analytical Perspectives" className="density-section space-y-6 cascade-item cascade-3">
         <div className="flex flex-col gap-2.5 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-3">
           {/* Perspective Navigation Tabs (Full-width 4-column grid on md+, 2-col on mobile) */}
           <AtlasTabList<OverviewPerspective>
@@ -340,7 +340,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 id="overview-perspective-panel-mosaic"
                 role="tabpanel"
                 aria-labelledby="overview-perspective-tab-mosaic"
-                className="space-y-6"
+                className="density-section space-y-6"
               >
             <FiftyFourNationMosaic
               onSelectCountry={onSelectCountry}
@@ -368,9 +368,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             id="overview-perspective-panel-pulse"
             role="tabpanel"
             aria-labelledby="overview-perspective-tab-pulse"
-            className="space-y-6"
+            className="density-section space-y-6"
           >
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+            <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-8">
               {/* Left Column: 5 UN Geoscheme Regional Summaries */}
               <div className="lg:col-span-7 space-y-4">
                 <div className="flex items-center justify-between">
@@ -391,11 +391,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {regionalSummaries.map(reg => (
                     <div 
                       key={reg.region}
-                      className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-xs"
+                      className="density-card-sm rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-xs"
                       style={{ backgroundColor: getRegionCalmColor(reg.region) }}
                     >
                       <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-2">
@@ -450,10 +450,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </div>
 
               {/* Right Column: Top Economic & HDI Leaders */}
-              <div className="lg:col-span-5 space-y-6">
+              <div className="lg:col-span-5 density-section space-y-6">
                 {/* Top Economies Card */}
                 <div 
-                  className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
+                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
                   style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
                 >
                   <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-3">
@@ -469,7 +469,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         type="button"
                         key={item.entity.id}
                         onClick={() => onSelectCountry(item.entity.id)}
-                        className="w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="density-row w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
                         <div className="flex items-center gap-3">
                           <span className="w-5 text-center font-mono text-xs font-bold text-zinc-600 dark:text-zinc-400 group-hover:text-cyan-600 dark:group-hover:text-cyan-400">
@@ -495,7 +495,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
                 {/* Top HDI Leaders Card */}
                 <div 
-                  className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
+                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
                   style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
                 >
                   <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-3">
@@ -511,7 +511,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         type="button"
                         key={item.entity.id}
                         onClick={() => onSelectCountry(item.entity.id)}
-                        className="w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                        className="density-row w-full text-left flex items-center justify-between p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800/80 transition-colors cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       >
                         <div className="flex items-center gap-3">
                           <span className="w-5 text-center font-mono text-xs font-bold text-zinc-600 dark:text-zinc-400 group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
@@ -556,7 +556,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 tabular-nums">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 tabular-nums">
               <ExplorationCard
                 title="Transatlantic Slave Trade GIS"
                 badge="36,108 VOYAGES"
@@ -631,7 +631,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-4">
               <ReferenceCard
                 sourceAgency="World Bank Group"
                 indicatorCode="WDI.2024.REV3"

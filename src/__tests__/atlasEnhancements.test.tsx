@@ -6,6 +6,10 @@ import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { LanguageProvider } from '../i18n/LanguageContext';
+import { DensityProvider, useDensity } from '../contexts/DensityContext';
+import { PreferencesDropdown } from '../components/PreferencesDropdown';
+import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
+import { UnifiedInspectorDrawer } from '../components/UnifiedInspectorDrawer';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
 import { ActualSvgOverlayViewer } from '../components/ethnicTree/ActualSvgOverlayViewer';
 import { AfcftaTradeCorridorSimulator } from '../components/afcfta/AfcftaTradeCorridorSimulator';
@@ -87,6 +91,9 @@ function mockLocalJsonFetch() {
 afterEach(() => {
   cleanup();
   vi.restoreAllMocks();
+  localStorage.clear();
+  document.documentElement.classList.remove('density-standard', 'density-analytical', 'density-editorial');
+  delete document.documentElement.dataset.density;
 });
 
 describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
@@ -275,6 +282,114 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
         normalizedGender: 'male',
         voiceName: 'Charon',
       });
+    });
+  });
+
+  describe('Information Density System', () => {
+    it('syncs html class, dataset, localStorage, and aria-pressed via PreferencesDropdown', () => {
+      render(
+        <DensityProvider>
+          <LanguageProvider>
+            <PreferencesDropdown theme="light" onSelectTab={vi.fn()} />
+          </LanguageProvider>
+        </DensityProvider>
+      );
+
+      expect(document.documentElement.classList.contains('density-standard')).toBe(true);
+      expect(document.documentElement.dataset.density).toBe('standard');
+
+      fireEvent.click(screen.getByRole('button', { name: /Application Preferences & Display Settings/i }));
+
+      const standardBtn = screen.getByRole('button', { name: /Standard/i });
+      const analyticalBtn = screen.getByRole('button', { name: /Analytical/i });
+      const editorialBtn = screen.getByRole('button', { name: /Editorial/i });
+
+      expect(standardBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(analyticalBtn.getAttribute('aria-pressed')).toBe('false');
+
+      fireEvent.click(analyticalBtn);
+      expect(document.documentElement.classList.contains('density-analytical')).toBe(true);
+      expect(document.documentElement.classList.contains('density-standard')).toBe(false);
+      expect(document.documentElement.dataset.density).toBe('analytical');
+      expect(localStorage.getItem('atlas_density')).toBe('analytical');
+      expect(analyticalBtn.getAttribute('aria-pressed')).toBe('true');
+      expect(standardBtn.getAttribute('aria-pressed')).toBe('false');
+
+      fireEvent.click(editorialBtn);
+      expect(document.documentElement.classList.contains('density-editorial')).toBe(true);
+      expect(document.documentElement.classList.contains('density-analytical')).toBe(false);
+      expect(document.documentElement.dataset.density).toBe('editorial');
+      expect(localStorage.getItem('atlas_density')).toBe('editorial');
+      expect(editorialBtn.getAttribute('aria-pressed')).toBe('true');
+    });
+
+    it('adapts FiftyFourNationMosaic grid columns, tile heights, and editorial subtitles by density mode', () => {
+      const DensityHarness: React.FC = () => {
+        const { setDensity } = useDensity();
+        return (
+          <>
+            <button type="button" onClick={() => setDensity('editorial')}>
+              Switch Editorial
+            </button>
+            <FiftyFourNationMosaic onSelectCountry={vi.fn()} />
+          </>
+        );
+      };
+
+      localStorage.setItem('atlas_density', 'analytical');
+      render(
+        <DensityProvider>
+          <DensityHarness />
+        </DensityProvider>
+      );
+
+      const grid = screen.getByRole('region', { name: /54 Sovereign Nations Mosaic Grid/i });
+      expect(grid.className).toContain('xl:grid-cols-11');
+      const nigeriaTile = screen.getByTitle(/Nigeria \(Western Africa\)/i);
+      expect(nigeriaTile.className).toContain('h-[70px]');
+      expect(screen.queryByText(/Abuja · Western/i)).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Switch Editorial' }));
+
+      expect(grid.className).toContain('xl:grid-cols-6');
+      expect(nigeriaTile.className).toContain('h-[116px]');
+      expect(screen.getByText(/Abuja · Western/i)).toBeTruthy();
+    });
+
+    it('adapts UnifiedInspectorDrawer width and citation verbosity between analytical and editorial modes', () => {
+      const InspectorHarness: React.FC = () => {
+        const { setDensity } = useDensity();
+        return (
+          <>
+            <button type="button" onClick={() => setDensity('editorial')}>
+              Switch Editorial
+            </button>
+            <UnifiedInspectorDrawer
+              entityId="NGA"
+              isOpen={true}
+              onClose={vi.fn()}
+              onOpenDossier={vi.fn()}
+            />
+          </>
+        );
+      };
+
+      localStorage.setItem('atlas_density', 'analytical');
+      render(
+        <DensityProvider>
+          <InspectorHarness />
+        </DensityProvider>
+      );
+
+      const drawer = screen.getByRole('region', { name: /Tactical Inspector for Nigeria/i });
+      expect(drawer.className).toContain('md:w-[420px]');
+      expect(screen.getByText('UN DESA · World Bank · IMF · UNESCO (2024)')).toBeTruthy();
+      expect(screen.queryByText(/Population Division \(2024 Revision\)/i)).toBeNull();
+
+      fireEvent.click(screen.getByRole('button', { name: 'Switch Editorial' }));
+
+      expect(drawer.className).toContain('md:w-[500px]');
+      expect(screen.getByText(/Population Division \(2024 Revision\)/i)).toBeTruthy();
     });
   });
 });
