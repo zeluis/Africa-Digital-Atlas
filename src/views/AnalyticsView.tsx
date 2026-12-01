@@ -14,6 +14,7 @@ import { DataSourceBadge } from '../components/DataSourceBadge';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { IndicatorQuickSearch } from '../components/IndicatorQuickSearch';
 import { exportBivariateCorrelationToCsv, downloadFile, escapeCsvCell } from '../utils/exportUtils';
+import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { formatValueByUnit } from '../data/atlas-formatters';
 import { 
   ResponsiveContainer, 
@@ -42,7 +43,8 @@ import {
   Pause,
   RotateCcw,
   ChevronLeft,
-  ChevronRight
+  ChevronRight,
+  Quote
 } from 'lucide-react';
 
 interface AnalyticsViewProps {
@@ -316,6 +318,34 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     );
   };
 
+  const buildActiveSliceCitationInput = () => {
+    if (activeTab === 'correlation') {
+      const indX = atlas.getIndicator(corrIndicatorX);
+      const indY = atlas.getIndicator(corrIndicatorY);
+      return {
+        id: `corr_${corrIndicatorX}_${corrIndicatorY}`,
+        title: `Bivariate Analysis: ${indX?.name || corrIndicatorX} vs. ${indY?.name || corrIndicatorY}`,
+        indicatorCodes: [corrIndicatorX, corrIndicatorY],
+        entityIds: correlationData.map(d => d.entityId),
+        preferredSource: [indX?.preferredSource, indY?.preferredSource].filter(Boolean).join(' / ') || 'Multilateral Snapshot',
+        sourceDataset: [indX?.sourceDataset, indY?.sourceDataset].filter(Boolean).join(', '),
+        hashFragment: 'analytics',
+      };
+    }
+    return {
+      id: `${selectedIndicatorId}_${timelineYear}`,
+      title: `${currentIndicator.name} (${selectedIndicatorId}, ${timelineYear})`,
+      indicatorCodes: [selectedIndicatorId],
+      entityIds: activeTab === 'timeseries' ? selectedCountries : rankings.map(r => r.entity.id),
+      preferredSource: currentIndicator.preferredSource || 'World Bank / Multilateral',
+      sourceDataset: currentIndicator.sourceDataset,
+      hashFragment: 'analytics',
+    };
+  };
+
+  const handleExportBibTeX = () => exportDatasetSliceBibTeX(buildActiveSliceCitationInput());
+  const handleExportRIS = () => exportDatasetSliceRIS(buildActiveSliceCitationInput());
+
   const COUNTRY_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#ec4899', '#14b8a6'];
 
   return (
@@ -435,7 +465,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             />
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={handleExportCSV}
@@ -451,6 +481,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               title="Download full indicator dataset as JSON"
             >
               <Download className="w-3.5 h-3.5 text-cyan-500" /> Export JSON
+            </button>
+            <button
+              type="button"
+              onClick={handleExportBibTeX}
+              className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Download BibTeX citation (.bib) for active indicator slice"
+            >
+              <Quote className="w-3.5 h-3.5 text-amber-500" /> .BibTeX
+            </button>
+            <button
+              type="button"
+              onClick={handleExportRIS}
+              className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Download RIS citation (.ris) for Zotero / EndNote"
+            >
+              <Quote className="w-3.5 h-3.5 text-violet-500" /> .RIS
             </button>
           </div>
         </div>
@@ -722,8 +768,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                     {currentIndicator.name} Trajectory (2015–2024)
                   </h2>
                 </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-                  Unit: <strong>{currentIndicator.unit}</strong> • Source: {currentIndicator.preferredSource || 'World Bank / Multilateral'}
+                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-mono">
+                  Code: <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.id}</strong> · Unit: <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.unit}</strong> · Source: {currentIndicator.preferredSource || 'World Bank / Multilateral'}{currentIndicator.sourceDataset ? ` (${currentIndicator.sourceDataset})` : ''}
                 </p>
               </div>
             </div>
@@ -742,6 +788,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       color: '#f4f4f5',
                       boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)'
                     }}
+                    labelFormatter={(yr) => `${yr} · ${currentIndicator.id} (${currentIndicator.preferredSource || 'Curated Snapshot'})`}
+                    formatter={(val: any, name: any) => [
+                      val != null && !isNaN(Number(val)) ? formatValueByUnit(Number(val), currentIndicator.unit) : '—',
+                      name
+                    ]}
                   />
                   <Legend formatter={(value) => <span className="text-zinc-700 dark:text-zinc-300 font-medium text-xs">{value}</span>} />
                   {selectedCountries.map((countryId, idx) => (
@@ -905,10 +956,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">
                   Cross-Sectional African Scatter Matrix &amp; Regression
                 </h2>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                  Click any country bubble to inspect its national dossier • {bubbleSizing === 'population' ? 'Bubble size scaled to population' : 'Uniform dot mode'}
-                </p>
-              </div>
+                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    Click any country bubble to inspect its national dossier · {bubbleSizing === 'population' ? 'Bubble size scaled to population' : 'Uniform dot mode'}
+                  </p>
+                  <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
+                    X: {corrIndicatorX} ({atlas.getIndicator(corrIndicatorX)?.preferredSource || 'Multilateral'}) · Y: {corrIndicatorY} ({atlas.getIndicator(corrIndicatorY)?.preferredSource || 'Multilateral'})
+                  </p>
+                </div>
 
               {/* Scatter Chart Controls */}
               <div className="flex flex-wrap items-center gap-2">
@@ -995,6 +1049,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)'
                     }}
                     formatter={(val: any, name: any) => [val != null && !isNaN(Number(val)) ? Number(val).toLocaleString() : '—', name]}
+                    labelFormatter={(_label, payload) => {
+                      const pt = payload?.[0]?.payload;
+                      return pt?.name ? `${pt.name} (${pt.region})` : `${corrIndicatorX} vs ${corrIndicatorY}`;
+                    }}
                   />
                   <Legend />
                   <Scatter 

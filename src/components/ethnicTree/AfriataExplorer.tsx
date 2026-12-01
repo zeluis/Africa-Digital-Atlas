@@ -440,9 +440,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     };
   }, []);
 
-  // Active raw SVG markup displayed in DOM with guaranteed ID and provenance metadata
+  // Active raw SVG markup displayed in DOM with guaranteed sanitization, ID, and provenance metadata
   const rawSvgToDisplay = useMemo(() => {
-    let svg = customSvgMarkup || '';
+    let svg = customSvgMarkup ? sanitizeSvgMarkup(customSvgMarkup, { preserveStyleElement: true }) : '';
     if (svg) {
       if (!svg.includes('id="afriata-master-sovereign-svg"')) {
         svg = svg.replace(/<svg(?=[\s>])/i, '<svg id="afriata-master-sovereign-svg"');

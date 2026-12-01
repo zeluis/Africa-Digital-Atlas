@@ -71,7 +71,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   );
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/90 backdrop-blur-md transition-colors duration-200">
+    <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md">
       <div className="w-full px-2.5 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-14 sm:h-16 gap-1 sm:gap-4">
           
@@ -132,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectTab('overview')}
-                    className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-amber-100/60 dark:bg-amber-950/60 hover:bg-amber-200/80 dark:hover:bg-amber-900/80 border border-amber-300/60 dark:border-amber-700/50 px-1.5 py-[1px] font-mono text-[9px] leading-[1.2] text-amber-800/80 dark:text-amber-300/80 transition-all cursor-pointer shadow-2xs hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950 hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/60 dark:border-amber-700/50 px-1.5 py-[1px] font-mono text-[9px] leading-[1.2] text-amber-800 dark:text-amber-200 transition-transform cursor-pointer shadow-2xs hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     title={`Afriata Atlas v${manifest.atlasVersion} - Return to Primary Overview`}
                     aria-label={`Atlas v${manifest.atlasVersion} - Return to Overview`}
                   >

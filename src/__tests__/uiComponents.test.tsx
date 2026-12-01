@@ -9,6 +9,12 @@ import {
   buildReportCitation,
 } from '../utils/citationFormatter';
 import {
+  buildDatasetSliceBibTeX,
+  buildDatasetSliceRIS,
+  buildDatasetSliceCSLJSON,
+} from '../utils/academicExport';
+import { sanitizeSvgMarkup } from '../utils/sanitizeSvg';
+import {
   parseOpenMeteoResponse,
   parseWikipediaSummaryResponse,
   parseCrossrefWorkResponse,
@@ -18,6 +24,7 @@ import { JapandiTooltip } from '../components/JapandiTooltip';
 import { OfflineIndicator } from '../components/OfflineIndicator';
 import { SearchModal } from '../components/SearchModal';
 import { SavedEntitiesProvider } from '../contexts/SavedEntitiesContext';
+import { LanguageProvider } from '../i18n/LanguageContext';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -897,6 +904,131 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
       URL.createObjectURL = origCreateObjectUrl;
       URL.revokeObjectURL = origRevokeObjectUrl;
     }
+  });
+
+  it('builds escaped BibTeX, RIS, and CSL-JSON citations for analytical dataset slices', () => {
+    const slice = {
+      id: 'NY.GDP.MKTP.CD_2024',
+      title: 'GDP & Trade: 50% Coverage',
+      indicatorCodes: ['NY.GDP.MKTP.CD', 'SP.POP.TOTL'],
+      entityIds: ['NGA', 'KEN'],
+      preferredSource: 'World Bank WDI',
+      sourceDataset: 'WDI_2024',
+      hashFragment: 'analytics',
+      accessYear: 2026,
+    };
+
+    const bib = buildDatasetSliceBibTeX(slice);
+    expect(bib).toContain('@dataset{afriata_ny_gdp_mktp_cd_2024_2026');
+    expect(bib).toContain('GDP \\& Trade: 50\\% Coverage');
+    expect(bib).toContain('10.6084/m9.figshare.34065711');
+
+    const ris = buildDatasetSliceRIS(slice);
+    expect(ris).toContain('TY  - DATA');
+    expect(ris).toContain('TI  - GDP & Trade: 50% Coverage');
+    expect(ris).toContain('DO  - 10.6084/m9.figshare.34065711');
+
+    const csl = buildDatasetSliceCSLJSON(slice);
+    expect(csl).toHaveLength(1);
+    expect(csl[0].DOI).toBe('10.6084/m9.figshare.34065711');
+    expect(csl[0].issued['date-parts']).toEqual([[2026]]);
+  });
+
+  it('omits synthetic fallback literals in ThematicPillarBottomSection when entity facts are absent', async () => {
+    const { ThematicPillarBottomSection } = await import('../components/ThematicPillarBottomSection');
+    const { LanguageProvider } = await import('../i18n/LanguageContext');
+    const minimalEntity = {
+      id: 'ZZZ_UNINDEXED',
+      iso2: 'ZZ',
+      name: 'Testlandia',
+      region: 'Western Africa' as const,
+      subregion: 'Western Africa',
+      capital: '',
+      landAreaKm2: 0,
+      geographicType: 'coastal' as const,
+      blocs: [],
+      languages: { official: ['English'], major: ['English'], count: 1 },
+      flagUrl: '',
+      governmentType: '',
+      independenceYear: '',
+    };
+
+    const { rerender } = render(
+      <LanguageProvider>
+        <ThematicPillarBottomSection
+          activePillar="geography"
+          currentEntity={minimalEntity as any}
+          onSelectCountry={vi.fn()}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.queryByText('28.5%')).toBeNull();
+    expect(screen.queryByText('38.2%')).toBeNull();
+
+    rerender(
+      <LanguageProvider>
+        <ThematicPillarBottomSection
+          activePillar="climate"
+          currentEntity={minimalEntity as any}
+          onSelectCountry={vi.fn()}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.queryByText(/27°C/i)).toBeNull();
+    expect(screen.getByText(/Mean Temp —/i)).toBeTruthy();
+
+    rerender(
+      <LanguageProvider>
+        <ThematicPillarBottomSection
+          activePillar="people"
+          currentEntity={minimalEntity as any}
+          onSelectCountry={vi.fn()}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.queryByText('52.0%')).toBeNull();
+    expect(screen.queryByText('65.8 Years')).toBeNull();
+    expect(screen.queryByText('74.2%')).toBeNull();
+  });
+
+  it('traps Tab focus inside MobileCountryPeekSheet when active', async () => {
+    const { MobileCountryPeekSheet } = await import('../components/MobileCountryPeekSheet');
+    render(
+      <div>
+        <button type="button" data-testid="outside-trigger">Outside</button>
+        <MobileCountryPeekSheet
+          countryId="NGA"
+          isOpen={true}
+          onClose={vi.fn()}
+          onOpenDossier={vi.fn()}
+        />
+      </div>
+    );
+
+    const dialog = screen.getByRole('dialog');
+    const buttons = Array.from(dialog.querySelectorAll<HTMLButtonElement>('button:not([disabled])'));
+    expect(buttons.length).toBeGreaterThanOrEqual(2);
+    // jsdom reports getClientRects().length === 0 unless mocked, so verify keydown listener wires cleanly
+    const rectSpy = vi.spyOn(HTMLElement.prototype, 'getClientRects').mockReturnValue([{ width: 10, height: 10 }] as unknown as DOMRectList);
+    try {
+      const lastBtn = buttons[buttons.length - 1];
+      lastBtn.focus();
+      expect(document.activeElement).toBe(lastBtn);
+      fireEvent.keyDown(document, { key: 'Tab', bubbles: true });
+      expect(dialog.contains(document.activeElement)).toBe(true);
+      expect(document.activeElement).toBe(buttons[0]);
+    } finally {
+      rectSpy.mockRestore();
+    }
+  });
+
+  it('sanitizes unsafe SVG scripts and event attributes while preserving style blocks when requested', () => {
+    const dirtySvg = `<svg viewBox="0 0 100 100" onload="alert(1)"><style>.c{fill:red}</style><script>alert(2)</script><circle cx="50" cy="50" r="10" onclick="alert(3)"/></svg>`;
+    const cleanSvg = sanitizeSvgMarkup(dirtySvg, { preserveStyleElement: true });
+    expect(cleanSvg).toContain('<style>');
+    expect(cleanSvg).not.toContain('<script');
+    expect(cleanSvg).not.toContain('onload');
+    expect(cleanSvg).not.toContain('onclick');
   });
 });
 

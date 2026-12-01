@@ -600,15 +600,16 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 streamlinesTheme === 'light' ? 'border-stone-300' : 'border-slate-800'
               }`}>
                 {/* Left: Seasonal Title & Months */}
-                <div className="flex items-center gap-2.5 min-w-0 shrink-0">
-                  <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full font-mono text-[11px] font-black border-2 shrink-0 ${
+                <div className="flex flex-wrap items-center gap-2 min-w-0 shrink-0">
+                  <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider shrink-0 ${
                     streamlinesTheme === 'light' 
-                      ? 'bg-cyan-100 text-cyan-950 border-cyan-500' 
-                      : 'bg-cyan-500/30 text-cyan-200 border-cyan-400'
+                      ? 'text-cyan-800' 
+                      : 'text-cyan-300'
                   }`}>
                     <Sparkles className={`w-3.5 h-3.5 ${streamlinesTheme === 'light' ? 'text-cyan-700' : 'text-cyan-300'}`} />
-                    {activeSeason.id.toUpperCase()} • {activeSeason.months}
+                    {activeSeason.id.toUpperCase()} · {activeSeason.months}
                   </span>
+                  <span className={streamlinesTheme === 'light' ? 'text-stone-400' : 'text-slate-600'} aria-hidden="true">·</span>
                   <h2 className={`font-serif font-black text-sm sm:text-base tracking-tight truncate ${
                     streamlinesTheme === 'light' ? 'text-stone-950' : 'text-white'
                   }`}>
@@ -926,8 +927,8 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                         </p>
                       </div>
                       <div className="shrink-0 text-right">
-                        <span className={`px-3 py-1.5 rounded-full text-xs font-black border-2 font-sans ${
-                          streamlinesTheme === 'light' ? 'bg-stone-100 text-stone-950 border-stone-400 shadow-2xs' : 'bg-slate-800 text-cyan-200 border-cyan-500 shadow-xs'
+                        <span className={`text-xs font-mono font-black uppercase tracking-wide ${
+                          streamlinesTheme === 'light' ? 'text-stone-900' : 'text-cyan-300'
                         }`}>
                           Harmattan: {activeSeason.harmattanIntensity}
                         </span>

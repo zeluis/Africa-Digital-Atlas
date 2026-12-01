@@ -905,7 +905,7 @@ export const MolecularLegaciesView: React.FC = () => {
               <a
                 href={selectedCitation.doiOrUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-all cursor-pointer"
               >
                 <span>Read Publication Source</span>

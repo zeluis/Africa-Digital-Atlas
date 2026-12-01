@@ -195,7 +195,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
         url: existing?.canonicalUrl || (r.doi.startsWith('10.') ? `https://doi.org/${r.doi}` : ''),
         journal: existing?.journal || '',
         authors: existing?.authors || r.authors,
-        year: existing?.year || 2024,
+        year: existing?.year ?? null,
         notes: existing?.notes || 'Fill in the verified paper DOI or publisher URL'
       };
     });

@@ -8,10 +8,10 @@ import {
   ThematicAreaAura,
   useAkpThematicOverlaysLoaded
 } from '../data/akpThematicOverlays';
-import { SUBSEA_CABLES_DATA, SUBSEA_LANDING_STATIONS, SubseaCablePath, CableLandingStation } from '../data/akpTelecomCables';
-import { CONFLICT_BEACONS_DATA, ConflictBeacon, CONFLICT_CATEGORY_CONFIG } from '../data/akpConflictSecurity';
-import { SOCIAL_INFRASTRUCTURE_DATA, SocialInfrastructureFacility, SOCIAL_FACILITY_TYPES } from '../data/akpSocialInfrastructure';
-import { HERITAGE_SITES_DATA, HeritageSanctuarySite } from '../data/akpCulturalReserves';
+import { SUBSEA_CABLES_DATA, SUBSEA_LANDING_STATIONS, SubseaCablePath, CableLandingStation, useAkpTelecomCablesLoaded } from '../data/akpTelecomCables';
+import { CONFLICT_BEACONS_DATA, ConflictBeacon, CONFLICT_CATEGORY_CONFIG, useAkpConflictSecurityLoaded } from '../data/akpConflictSecurity';
+import { SOCIAL_INFRASTRUCTURE_DATA, SocialInfrastructureFacility, SOCIAL_FACILITY_TYPES, useAkpSocialInfrastructureLoaded } from '../data/akpSocialInfrastructure';
+import { HERITAGE_SITES_DATA, HeritageSanctuarySite, useAkpCulturalReservesLoaded } from '../data/akpCulturalReserves';
 import { AkpCategory } from '../data/akpDatasets';
 
 export type AnyThematicItem =
@@ -68,6 +68,10 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
   onClickThematicItem
 }) => {
   useAkpThematicOverlaysLoaded();
+  useAkpTelecomCablesLoaded();
+  useAkpConflictSecurityLoaded();
+  useAkpSocialInfrastructureLoaded();
+  useAkpCulturalReservesLoaded();
   const vis = { ...DEFAULT_LAYER_VISIBILITY, ...layerVisibility };
 
   // 1. Continental Corridors & HVDC

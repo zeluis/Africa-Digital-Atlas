@@ -811,7 +811,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       title={isReportsExpanded ? "Collapse Reports submenu" : "Expand Reports submenu"}
                     >
-                      <span className="text-[10px] font-mono font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-500/15 px-1.5 py-0.5 rounded-md border border-indigo-500/25">
+                      <span className="text-[10px] font-mono font-bold text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/90 px-1.5 py-0.5 rounded-md border border-indigo-500/25">
                         {totalReportsCount}
                       </span>
                       {isReportsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
@@ -1342,7 +1342,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
           '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
         } as React.CSSProperties}
-        className={`hidden lg:flex flex-col shrink-0 sticky top-14 sm:top-16 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] border-r border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md z-30 transition-all duration-300 ease-out relative overflow-hidden ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-14 sm:top-16 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] border-r border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md z-30 transition-[width,padding,box-shadow] duration-300 ease-out relative overflow-hidden ${
           !isDesktopOpen
             ? 'w-0 p-0 border-r-0 overflow-hidden'
             : isAutoCollapsePage

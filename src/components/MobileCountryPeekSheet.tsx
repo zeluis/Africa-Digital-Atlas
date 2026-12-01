@@ -21,6 +21,7 @@ import { triggerHaptic } from '../utils/mobileHaptics';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
+import { handleFocusTrapTabKey } from '../utils/focusTrap';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
 
@@ -93,6 +94,18 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
     restoreFocusRef: previousFocusRef,
     pointerEvent: 'pointerdown',
   });
+
+  useEffect(() => {
+    if (!activeOpen || typeof document === 'undefined') return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.isComposing || event.keyCode === 229) return;
+      if (event.key === 'Tab') {
+        handleFocusTrapTabKey(event, sheetRef.current);
+      }
+    };
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => document.removeEventListener('keydown', handleKeyDown, true);
+  }, [activeOpen]);
 
   const country = countryId ? AFRICA_FINAL_MAP[countryId] : null;
   const entityData = countryId ? atlas.getEntity(countryId) : null;

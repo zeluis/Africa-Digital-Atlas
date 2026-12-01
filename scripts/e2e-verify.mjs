@@ -757,34 +757,47 @@ async function runBrowserSuite(origin, mountBase) {
       logPass('Keyboard ArrowRight navigation verified on #languages AtlasTabList');
     }
 
-    // 12. Dark-mode WCAG 2.0 AA check
-    resetMonitors();
-    await page.goto(`${origin}${mountBase}#countries/NGA`, { waitUntil: 'load', timeout: 30000 });
-    await page.waitForSelector('main h1', { timeout: 15000 });
-    await page.evaluate(() => {
-      document.documentElement.classList.add('dark');
-      document.documentElement.classList.remove('light');
-    });
-    await page.waitForTimeout(800);
-    try {
-      const { AxeBuilder } = require('@axe-core/playwright');
-      const darkAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
-      const darkBlocking = darkAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
-      assert(
-        darkBlocking.length === 0,
-        `Dark-mode WCAG violations on #countries/NGA: ${darkBlocking
-          .map((v) => `${v.id}(${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('; ')})`)
-          .join(', ')}`
-      );
-      logPass('Dark-mode @axe-core/playwright check passed on #countries/NGA (0 critical/serious violations)');
-    } catch (axeErr) {
-      if (axeErr?.code !== 'MODULE_NOT_FOUND') throw axeErr;
-    } finally {
+    // 12. Dark-mode WCAG 2.0 AA multi-route sweep
+    const darkRoutes = ['#countries/NGA', '#map', '#analytics', '#slave-trade', '#ethnic-tree', '#archival-cartography', '#provenance'];
+    for (const darkHash of darkRoutes) {
+      resetMonitors();
+      await page.goto(`${origin}${mountBase}${darkHash}`, { waitUntil: 'load', timeout: 30000 });
+      await page.waitForSelector('main', { timeout: 15000 });
+      await page.waitForFunction(
+        () => !document.querySelector('main [aria-busy="true"]'),
+        undefined,
+        { timeout: 10000 }
+      ).catch(() => {});
       await page.evaluate(() => {
-        document.documentElement.classList.remove('dark');
-        document.documentElement.classList.add('light');
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
       });
+      await page.waitForFunction(
+        () => getComputedStyle(document.body).backgroundColor === 'rgb(15, 18, 24)',
+        undefined,
+        { timeout: 5000 }
+      ).catch(() => {});
+      await page.waitForTimeout(450);
+      try {
+        const { AxeBuilder } = require('@axe-core/playwright');
+        const darkAxe = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa']).analyze();
+        const darkBlocking = darkAxe.violations.filter((v) => v.impact === 'critical' || v.impact === 'serious');
+        assert(
+          darkBlocking.length === 0,
+          `Dark-mode WCAG violations on ${darkHash}: ${darkBlocking
+            .map((v) => `${v.id}(${v.nodes.length}: ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join('; ')})`)
+            .join(', ')}`
+        );
+      } catch (axeErr) {
+        if (axeErr?.code !== 'MODULE_NOT_FOUND') throw axeErr;
+      } finally {
+        await page.evaluate(() => {
+          document.documentElement.classList.remove('dark');
+          document.documentElement.classList.add('light');
+        });
+      }
     }
+    logPass(`Dark-mode @axe-core/playwright WCAG 2.0 AA check passed across ${darkRoutes.length} routes`);
 
     // 13. Mobile viewport (375x812) horizontal overflow audit across key routes
     await page.setViewportSize({ width: 375, height: 812 });

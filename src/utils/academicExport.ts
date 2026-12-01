@@ -202,6 +202,94 @@ ER  - `;
   downloadAcademicFile(ris, `${cleanId}.ris`, 'application/x-research-info-systems');
 };
 
+export interface DatasetSliceCitationInput {
+  id: string;
+  title: string;
+  indicatorCodes: string[];
+  entityIds?: string[];
+  preferredSource?: string;
+  sourceDataset?: string;
+  hashFragment?: string;
+  accessYear?: number;
+}
+
+export function buildDatasetSliceBibTeX(input: DatasetSliceCitationInput): string {
+  const year = input.accessYear ?? new Date().getFullYear();
+  const cleanId = `afriata_${input.id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}_${year}`;
+  const url = getCanonicalHashUrl(input.hashFragment || 'analytics');
+  const codes = input.indicatorCodes.filter(Boolean).join(', ');
+  const entities = input.entityIds && input.entityIds.length > 0 ? input.entityIds.join(', ') : '54 African Nations';
+  const sourceNote = [
+    input.preferredSource ? `Primary Source: ${input.preferredSource}` : '',
+    input.sourceDataset ? `Dataset: ${input.sourceDataset}` : '',
+    codes ? `Indicator Codes: ${codes}` : '',
+    `Coverage: ${entities}`,
+    'DOI: 10.6084/m9.figshare.34065711',
+  ]
+    .filter(Boolean)
+    .join('; ');
+
+  return `@dataset{${cleanId},
+  author = {{Afriata Sovereign Data Consortium}},
+  title = {{${escapeBibtexValue(input.title)}}},
+  year = {${year}},
+  publisher = {Afriata: Africa Data Atlas \\& Cartographic Observatory},
+  note = {${escapeBibtexValue(sourceNote)}},
+  url = {${escapeBibtexValue(url)}}
+}`;
+}
+
+export function buildDatasetSliceRIS(input: DatasetSliceCitationInput): string {
+  const year = input.accessYear ?? new Date().getFullYear();
+  const url = getCanonicalHashUrl(input.hashFragment || 'analytics');
+  const codes = input.indicatorCodes.filter(Boolean).join(', ');
+  const entities = input.entityIds && input.entityIds.length > 0 ? input.entityIds.join(', ') : '54 African Nations';
+
+  return `TY  - DATA
+TI  - ${sanitizeRisValue(input.title)}
+AU  - Afriata Sovereign Data Consortium
+PY  - ${year}
+PB  - Afriata: Africa Data Atlas & Cartographic Observatory
+DO  - 10.6084/m9.figshare.34065711
+UR  - ${sanitizeRisValue(url)}
+N1  - Primary Source: ${sanitizeRisValue(input.preferredSource || 'Multilateral Snapshot')}${input.sourceDataset ? ` | Dataset: ${sanitizeRisValue(input.sourceDataset)}` : ''} | Codes: ${sanitizeRisValue(codes || 'N/A')} | Scope: ${sanitizeRisValue(entities)}
+KW  - Africa
+KW  - Development Indicators
+ER  - `;
+}
+
+export function buildDatasetSliceCSLJSON(input: DatasetSliceCitationInput) {
+  const year = input.accessYear ?? new Date().getFullYear();
+  return [
+    {
+      id: `afriata-${input.id.replace(/[^a-zA-Z0-9_-]/g, '-').toLowerCase()}`,
+      type: 'dataset',
+      title: input.title,
+      author: [{ literal: 'Afriata Sovereign Data Consortium' }],
+      issued: { 'date-parts': [[year]] },
+      publisher: 'Afriata: Africa Data Atlas & Cartographic Observatory',
+      DOI: '10.6084/m9.figshare.34065711',
+      URL: getCanonicalHashUrl(input.hashFragment || 'analytics'),
+      note: `Indicators: ${input.indicatorCodes.join(', ')}; Source: ${input.preferredSource || 'Multilateral Snapshot'}${input.sourceDataset ? ` (${input.sourceDataset})` : ''}`,
+    },
+  ];
+}
+
+export const exportDatasetSliceBibTeX = (input: DatasetSliceCitationInput) => {
+  const cleanId = `afriata_${input.id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}`;
+  downloadAcademicFile(buildDatasetSliceBibTeX(input), `${cleanId}.bib`, 'application/x-bibtex');
+};
+
+export const exportDatasetSliceRIS = (input: DatasetSliceCitationInput) => {
+  const cleanId = `afriata_${input.id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}`;
+  downloadAcademicFile(buildDatasetSliceRIS(input), `${cleanId}.ris`, 'application/x-research-info-systems');
+};
+
+export const exportDatasetSliceCSLJSON = (input: DatasetSliceCitationInput) => {
+  const cleanId = `afriata_${input.id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}`;
+  downloadAcademicFile(JSON.stringify(buildDatasetSliceCSLJSON(input), null, 2), `${cleanId}_csl.json`, 'application/json');
+};
+
 export async function loadImageAsDataUrl(
   urlOrCandidates: string | string[],
   preferredFormat: 'JPEG' | 'PNG' = 'JPEG'

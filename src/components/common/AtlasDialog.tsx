@@ -1,18 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { m, type HTMLMotionProps } from 'motion/react';
-
-const FOCUSABLE_SELECTOR = [
-  'a[href]',
-  'area[href]',
-  'button:not([disabled])',
-  'input:not([disabled]):not([type="hidden"])',
-  'select:not([disabled])',
-  'textarea:not([disabled])',
-  'summary',
-  '[tabindex]:not([tabindex="-1"])',
-  '[contenteditable="true"]',
-].join(', ');
+import { getFocusableElements, handleFocusTrapTabKey } from '../../utils/focusTrap';
 
 // Track active dialog tokens so stacked dialogs keep top-most Esc/focus precedence
 const activeDialogStack: symbol[] = [];
@@ -34,15 +23,6 @@ function syncBackgroundInert(shouldIsolate: boolean) {
       htmlEl.inert = prior;
       previousInertState.delete(el);
     }
-  });
-}
-
-function getFocusableElements(container: HTMLElement): HTMLElement[] {
-  const candidates = Array.from(container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR));
-  return candidates.filter((el) => {
-    if (el.hasAttribute('disabled') || el.getAttribute('aria-hidden') === 'true') return false;
-    // Skip elements inside display:none or inert subtrees
-    return el.getClientRects().length > 0;
   });
 }
 
@@ -152,29 +132,7 @@ export const AtlasDialog: React.FC<AtlasDialogProps> = ({
       }
 
       if (e.key === 'Tab') {
-        const panel = panelRef.current;
-        if (!panel) return;
-        const focusable = getFocusableElements(panel);
-        if (focusable.length === 0) {
-          e.preventDefault();
-          panel.focus({ preventScroll: true });
-          return;
-        }
-        const first = focusable[0];
-        const last = focusable[focusable.length - 1];
-        const active = document.activeElement as HTMLElement | null;
-
-        if (e.shiftKey) {
-          if (!active || active === first || !panel.contains(active)) {
-            e.preventDefault();
-            last.focus({ preventScroll: true });
-          }
-        } else {
-          if (!active || active === last || !panel.contains(active)) {
-            e.preventDefault();
-            first.focus({ preventScroll: true });
-          }
-        }
+        handleFocusTrapTabKey(e, panelRef.current);
       }
     };
 

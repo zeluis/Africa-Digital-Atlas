@@ -49,8 +49,10 @@ import {
   RefreshCw,
   Sparkles,
   Filter,
-  Globe
+  Globe,
+  Quote
 } from 'lucide-react';
+import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
 import { MultiCountryRadarMatrix } from '../components/MultiCountryRadarMatrix';
 const CountryFactsheetModal = lazyWithRetry(
@@ -590,6 +592,48 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <span>Add Country ({selectedIds.length}/4)</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                const ind = atlas.getIndicator(convergenceMetricId);
+                exportDatasetSliceBibTeX({
+                  id: `compare_${selectedIds.join('_')}_${convergenceMetricId}`,
+                  title: `Comparative Matrix: ${countries.map(c => c.name).join(', ')} (${ind?.name || convergenceMetricId})`,
+                  indicatorCodes: [convergenceMetricId, 'NY.GDP.MKTP.CD', 'SP.POP.TOTL', 'UNDP.HDI.INDEX'],
+                  entityIds: selectedIds,
+                  preferredSource: ind?.preferredSource || 'World Bank / IMF / UNDP',
+                  sourceDataset: ind?.sourceDataset,
+                  hashFragment: `compare?countries=${selectedIds.join(',')}`,
+                });
+              }}
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+              title="Download BibTeX citation (.bib) for this country comparison"
+            >
+              <Quote className="w-3.5 h-3.5 text-amber-500" />
+              <span>.BibTeX</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                const ind = atlas.getIndicator(convergenceMetricId);
+                exportDatasetSliceRIS({
+                  id: `compare_${selectedIds.join('_')}_${convergenceMetricId}`,
+                  title: `Comparative Matrix: ${countries.map(c => c.name).join(', ')} (${ind?.name || convergenceMetricId})`,
+                  indicatorCodes: [convergenceMetricId, 'NY.GDP.MKTP.CD', 'SP.POP.TOTL', 'UNDP.HDI.INDEX'],
+                  entityIds: selectedIds,
+                  preferredSource: ind?.preferredSource || 'World Bank / IMF / UNDP',
+                  sourceDataset: ind?.sourceDataset,
+                  hashFragment: `compare?countries=${selectedIds.join(',')}`,
+                });
+              }}
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
+              title="Download RIS citation (.ris) for Zotero / EndNote"
+            >
+              <Quote className="w-3.5 h-3.5 text-violet-500" />
+              <span>.RIS</span>
+            </button>
           </div>
         </div>
       </div>
@@ -813,6 +857,14 @@ export const CompareView: React.FC<CompareViewProps> = ({
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
               Multi-year trajectory comparison tracking structural convergence between selected nations
             </p>
+            {(() => {
+              const activeInd = atlas.getIndicator(convergenceMetricId);
+              return (
+                <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-1">
+                  Code: <strong className="text-zinc-800 dark:text-zinc-200">{convergenceMetricId}</strong> · Source: {activeInd?.preferredSource || 'World Bank / Multilateral'}{activeInd?.sourceDataset ? ` (${activeInd.sourceDataset})` : ''}
+                </p>
+              );
+            })()}
           </div>
 
           <AtlasTabList<string>
@@ -857,6 +909,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
                   borderRadius: '0.75rem', 
                   color: '#f4f4f5',
                   boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)'
+                }}
+                labelFormatter={(yr) => {
+                  const activeInd = atlas.getIndicator(convergenceMetricId);
+                  return `${yr} · ${convergenceMetricId} (${activeInd?.preferredSource || 'Curated Snapshot'})`;
                 }}
               />
               <Legend formatter={(value) => <span className="text-zinc-700 dark:text-zinc-300 font-medium text-xs">{value}</span>} />
