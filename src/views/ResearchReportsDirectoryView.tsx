@@ -27,6 +27,7 @@ const NotebookIngestionModal = lazyWithRetry(
 import type { IngestionResult } from '../data/notebookIngestionPipeline';
 import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
+import { useDensity } from '../contexts/DensityContext';
 
 interface ResearchReportsDirectoryViewProps {
   onSelectReport: (reportId: string) => void;
@@ -109,22 +110,24 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
     });
   }, [allReportsList, selectedCategory, searchQuery]);
 
+  const { density } = useDensity();
+
   return (
-    <section aria-label="African Research and Analytical Reports Directory" className="space-y-8 pb-16 animate-in fade-in duration-300" id="research-reports-directory-view">
+    <section aria-label="African Research and Analytical Reports Directory" className="density-section space-y-8 pb-16 animate-in fade-in duration-300" id="research-reports-directory-view" data-density={density}>
       {/* Directory Banner Card */}
-      <div className="p-6 md:p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden space-y-6">
+      <div className="density-card p-6 md:p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden space-y-6">
         <div aria-hidden="true" className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
 
         <div className="relative flex flex-col md:flex-row md:items-center md:justify-between gap-6">
           <div className="space-y-2 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20">
+            <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-indigo-700 dark:text-indigo-300">
               <BookOpen className="w-3.5 h-3.5" />
               <span>Curated Research &amp; Literature Synthesis Archive</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-900 dark:text-white font-serif tracking-tight">
               African Research &amp; Analytical Reports
             </h1>
-            <p className="text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Explore curated literature syntheses spanning evolutionary genomics, international reparatory jurisprudence, macroeconomic development, and the enduring material legacies of the Transatlantic Slave Trade, each linked to primary peer-reviewed DOIs via Crossref concordance.
             </p>
           </div>
@@ -227,17 +230,17 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
             <span>Foundational Master Monographs</span>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
             {masterLegacyReports.map(mono => (
               <button
                 type="button"
                 key={mono.id}
                 onClick={mono.onSelect}
-                className="w-full text-left p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/50 dark:hover:border-rose-500/50 transition-all cursor-pointer group shadow-sm flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                className="density-card w-full text-left p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-rose-500/50 dark:hover:border-rose-500/50 transition-all cursor-pointer group shadow-sm flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-rose-500/10 text-rose-800 dark:text-rose-300 border border-rose-500/25">
+                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
                       {mono.type}
                     </span>
                     <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
@@ -273,18 +276,18 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
           <span>Literature Synthesis Reports ({filteredReports.length})</span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+        <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredReports.map(rep => (
             <button
               type="button"
               key={rep.id}
               onClick={() => onSelectReport(rep.id)}
-              className="w-full text-left p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="density-card w-full text-left p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <div className="space-y-3 w-full">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap">
-                    <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md inline-flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+                  <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono font-bold uppercase text-zinc-700 dark:text-zinc-300">
+                    <span className="inline-flex items-center gap-1.5">
                       <DynamicIcon 
                         icon={rep.icon || (rep.category === 'genetics' ? 'lucide:dna' : rep.category === 'international-law' ? 'lucide:scale' : 'lucide:trending-up')} 
                         className="w-3 h-3 text-indigo-700 dark:text-indigo-300" 
@@ -292,9 +295,12 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                       <span>{rep.categoryLabel}</span>
                     </span>
                     {rep.isWorkingPaper && (
-                      <span className="text-[10px] font-mono font-bold uppercase px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                        {rep.seriesNumber ? rep.seriesNumber.replace('Afriata ', '') : 'Working Paper'}
-                      </span>
+                      <>
+                        <span aria-hidden="true" className="text-zinc-400">·</span>
+                        <span className="text-amber-800 dark:text-amber-300">
+                          {rep.seriesNumber ? rep.seriesNumber.replace('Afriata ', '') : 'Working Paper'}
+                        </span>
+                      </>
                     )}
                   </div>
                   <span className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">

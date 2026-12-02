@@ -112,7 +112,20 @@ const xhDictionary: TranslationDictionary = {
   "quality.audit_note": "Inqaku Lovavanyo Lwedatha",
   "quality.view_audit": "Jonga Uphicotho Lwemvelaphi →",
   "footer.license": "Ilayisensi Yedatha Evulekileyo (CC-BY-4.0)",
-  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Izicwangciso Zokusetyenziswa & Nokubonakala",
+  "prefs.title": "Izicwangciso ze-Atlas",
+  "prefs.subtitle": "Uxinano loyilo, inkangeleko kunye ne-cache",
+  "prefs.theme": "Umxholo Wokubonakala",
+  "prefs.theme_light": "Ukukhanya Kwemini",
+  "prefs.theme_dark": "Ubumnyama Bobusuku",
+  "prefs.density": "Uxinano Lwenkcukacha",
+  "prefs.density_standard": "Okuqhelekileyo",
+  "prefs.density_standard_desc": "Izithuba ezilinganiselweyo nobungakanani befonti",
+  "prefs.density_analytical": "Uhlalutyo",
+  "prefs.density_analytical_desc": "Iigridi zedatha ezishinyeneyo nolwazi oluninzi",
+  "prefs.density_editorial": "Ushicilelo",
+  "prefs.density_editorial_desc": "Ukufunda okubanzi kwezifundo kunye nemida epholileyo"
 };
 
 export default xhDictionary;

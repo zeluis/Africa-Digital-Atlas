@@ -112,7 +112,20 @@ const yoDictionary: TranslationDictionary = {
   "quality.audit_note": "Akiyesi Iṣeduro Dátà",
   "quality.view_audit": "Wo Ayẹwo Ipilẹṣẹ →",
   "footer.license": "Iwe-aṣẹ Dátà Ṣiṣi (CC-BY-4.0)",
-  "footer.harmonized": "Banki Agbaye • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "Banki Agbaye • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Àwọn Àṣàyàn Àpù & Ètò Ìfihàn",
+  "prefs.title": "Àwọn Àṣàyàn Atlas",
+  "prefs.subtitle": "Ìwọ̀n ìtẹ̀jáde, ìrísí àti ìpamọ́",
+  "prefs.theme": "Ìrísí Ojú",
+  "prefs.theme_light": "Ìmọ́lẹ̀ Ọ̀sán",
+  "prefs.theme_dark": "Òkùnkùn Alẹ́",
+  "prefs.density": "Ìwọ̀n Àlàyé",
+  "prefs.density_standard": "Déédéé",
+  "prefs.density_standard_desc": "Àlàfo àti ìwọ̀n lẹ́tà tó báramu",
+  "prefs.density_analytical": "Ìtúpalẹ̀",
+  "prefs.density_analytical_desc": "Àtẹ dátà tó kún pẹ̀lú àlàyé púpọ̀",
+  "prefs.density_editorial": "Ìwé-kíkà",
+  "prefs.density_editorial_desc": "Ìkàwé ìwádìí gbígbòòrò àti àlàfo tó rọrùn"
 };
 
 export default yoDictionary;

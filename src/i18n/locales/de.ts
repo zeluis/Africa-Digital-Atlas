@@ -112,7 +112,20 @@ const deDictionary: TranslationDictionary = {
   "quality.audit_note": "Hinweis zur Datenabstimmung",
   "quality.view_audit": "Herkunftsaudit ansehen →",
   "footer.license": "Open Data Lizenz (CC-BY-4.0)",
-  "footer.harmonized": "Harmonisierte Datenreihe Weltbank • IWF • UN DESA • UNESCO"
+  "footer.harmonized": "Harmonisierte Datenreihe Weltbank • IWF • UN DESA • UNESCO",
+  "prefs.aria_label": "Anwendungseinstellungen & Anzeigeoptionen",
+  "prefs.title": "Atlas-Einstellungen",
+  "prefs.subtitle": "Layoutdichte, Erscheinungsbild & Cache",
+  "prefs.theme": "Erscheinungsbild",
+  "prefs.theme_light": "Taghell",
+  "prefs.theme_dark": "Nachtdunkel",
+  "prefs.density": "Informationsdichte",
+  "prefs.density_standard": "Standard",
+  "prefs.density_standard_desc": "Ausgewogene Abstände und Schriftskalierung",
+  "prefs.density_analytical": "Analytisch",
+  "prefs.density_analytical_desc": "Kompakte Datentabellen und hohe Informationsdichte",
+  "prefs.density_editorial": "Redaktionell",
+  "prefs.density_editorial_desc": "Großzügiges Leseformat und ruhige Seitenränder"
 };
 
 export default deDictionary;

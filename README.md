@@ -269,16 +269,16 @@ To ensure academic credibility and transparency, the platform includes a **Prove
 
 ---
 
-### 12. Visual Identity & Japandi Design System
-The UI adheres to a refined **Japandi aesthetic**—blending Japanese minimalism with Scandinavian functionalism:
+### 12. Visual Identity, Modern CSS Baseline & Information Density System
+The UI adheres to a **Japandi-Sahel aesthetic** built on a pure native CSS Baseline (`src/index.css`) paired with `motion/react` spring physics:
 
-- **Organic Warm Palette**: Rooted in warm, natural neutrals (`#FBFBF9` light canvas over `#F6F4EE` parchment root, `#0F1218` dark obsidian canvas and `#181D26` surface cards, with terracotta `#D97706`, sage `#059669`, and deep slate accents).
-- **Strict WCAG AA Accessibility**: All text-to-background contrast ratios strictly meet or exceed 4.5:1 for body copy and 3:1 for large headers.
-- **Typographic Hierarchy**: Paired self-hosted variable typography (*Noto Serif Display* / *Plus Jakarta Sans* / *Noto Serif*) and *JetBrains Mono* tabular numerals alongside high-legibility regional fonts (*Noto Sans Arabic*, *Noto Sans Ethiopic*).
-- **Dynamic Density Switching**: A persistent density toggle allows users to switch between three spatial display modes:
-  - **Analytical (Compact Density)**: Maximizes data density for multi-monitor workstations and intensive econometric audits.
-  - **Standard (Default)**: The default balanced configuration with generous optical padding.
-  - **Editorial (Spacious Density)**: Relaxed typography and rhythm optimized for longform reading, presentations, and tablets.
+- **Organic Warm Palette & `color-mix(in oklch, ...)`**: Rooted in warm neutrals (`#FBFBF9` light canvas over `#F6F4EE` parchment root, `#0F1218` dark obsidian canvas and `#181D26` surface cards, with terracotta `#D97706`, sage `#059669`, and deep slate accents) plus calm UN M49 regional hover tokens. Zero-FOIT synchronous theme bootstrapper executes before first paint in `index.html`.
+- **Self-Hosted Subsetted Variable Typography (`src/fonts.css`)**: Variable WOFF2 families (*Noto Serif Display Variable*, *Plus Jakarta Sans Variable*, *Noto Serif Variable*, and *JetBrains Mono*) load locally with built-in Latin-Ext & Yoruba/Igbo underdot (`U+1EA0-1EF9`) glyphs—eliminating startup CDN font requests—while *Noto Sans Arabic* and *Noto Sans Ethiopic* load cleanly via runtime Workbox caching.
+- **Accessible Shared Primitives (`src/components/common/`)**: Standardized `AtlasDialog` (Top-Layer/focus trap + `html:has([data-dialog-open="true"])` scroll lock), `AtlasTabList` (`role="tablist"` roving tabindex), `AtlasSelect` (Top-Layer Popover API + `@floating-ui/dom`), `ChartAccessibleTable`, `@starting-style` transitions, `interpolate-size: allow-keywords`, and 2px `:focus-visible` amber rings.
+- **Information Density Switching (`DensityContext.tsx` · `atlas_density`)**: A persistent header switcher (`PreferencesDropdown`) adapts spacing, card elevation padding, table density, and reading-lane typography across all views, inspector drawers, mosaic matrices, and monographs:
+  - **Analytical (Compact Density)**: `0.76rem` matrix cells, `0.4rem × 0.7rem` table padding, `0.95rem` section gaps, and `72ch` / `1.58` reading lane for dense workstation audits.
+  - **Standard (Default)**: `0.75rem × 1rem` table padding, `1.5rem` section gaps, and balanced `0.9375rem` / `1.7` reading cadence.
+  - **Editorial (Spacious Density)**: `0.9rem × 1.25rem` table padding, `2.25rem` section gaps, and `1.0625rem` / `1.88` prose rendered in *Noto Serif Variable* (`62ch` / `1.92` reading lane).
 
 ---
 
@@ -406,8 +406,10 @@ The platform features a modular, code-split, zero-dependency multilingual intern
   - 🇳🇬 **Hausa (HA)**, **Igbo (IG)**, **Yoruba (YO)** & 🇸🇳 **Wolof (WO)** — Major West African national & vehicular languages
   - 🇿🇦 **Zulu (ZU)** & **Xhosa (XH)** — Nguni languages of Southern Africa
 
-- **46-Clip Offline African Mother-Tongue Audio Pack (`public/audio/tongues/`)**: Alongside UI localization, the Languages & Phonemic Typology Lab ships curated offline audio clips with computed RMS waveform profiles covering **Kiswahili (SW)**, Somali, Afaan Oromo, Amazigh/Tamazight, Malagasy, Akan, Fon, Lingala, Amharic, Yoruba, Zulu, Hausa, and related languages.
-- **Dynamic Number & Currency Localization**: Formatting of GDP numbers, population counts, percentages, and currencies automatically adapts to the chosen language (e.g., `,` vs. `.` decimal separators, Latin vs. Arabic numerals).
+- **Code-Split Dictionaries (`i18n-<lang>`)**: English (`en`) loads eagerly while all 14 additional UI locales load on demand in isolated Rollup chunks via `LanguageContext.tsx`.
+- **Two-Tier 46-Clip Offline Audio Pack & Three-Tier Voice Engine (`afriataVoiceEngine.ts`)**: Alongside UI localization, `public/audio/tongues/manifest.json` indexes **46 MP3 recordings (704,406 bytes)** with precomputed 48-bin RMS waveform profiles across **32 Tier-1 precached core clips (563,808 B)** and **14 Tier-2 extended runtime proverbs/phonology clips (140,598 B)**. `afriataVoiceEngine.ts` prioritizes bundled static MP3 clips, falls back cleanly to scored OS Web Speech synthesis (`en-NG`, `en-ZA`, `en-KE`, `sw`, `fr`, `pt`, `ar`) or a Web Audio pentatonic kalimba tone, and optionally connects to `/api/tts/synthesize`.
+- **Deferred Google Translate Bridge (`nativeTranslationBridge.ts`)**: Loads external page translation only when toggled on in Preferences, protecting `[data-notranslate="true"]`, `code`, and `pre` nodes cleanly across subpath mounts.
+- **Dynamic Number & Currency Localization**: Formatting of GDP numbers, population counts, percentages, and currencies adapts automatically via `Intl` APIs to the active locale.
 
 ---
 
@@ -435,11 +437,11 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
     Update Cache         Serve Embedded Static Baseline
 ```
 
-### Multi-Tiered Caching Strategy:
-1. **Cache-First (Core Precache)**: Pre-caches `index.html`, core JS/CSS bundles, `public/africa-final.svg`, subsetted variable web fonts, PWA icons, and Tier-1 African mother-tongue audio clips.
-2. **Deferred JSON & Extended Media (`deferred-atlas-data-cache` & `local-media`)**: Lazily hydrated JSON datasets loaded via `createLazyAssetStore` cache on first use (`CacheFirst`, up to 50 JSON entries) alongside extended audio clips (`audio/tongues/extended/`).
-3. **Network-First with Deterministic Fallback (API Calls)**: Attempts live queries against multilateral APIs; if offline or timed out, serves embedded static snapshot observations without broken UI states.
-4. **App Manifest (`manifest.webmanifest`)**: Generated at build time with standalone display mode, maskable home screen icons (`192px` and `512px`), theme colors (`#4e5e51` / `#18181b`), and deep-link shortcuts (`#map`, `#explore`, `#analytics`).
+### Multi-Tiered Caching & Offline Pinning Strategy:
+1. **Cache-First Core Precache (`sw.js`, `registerType: 'prompt'`)**: Pre-caches `index.html`, `manifest.webmanifest`, core JS/CSS chunks, `public/africa-final.svg`, Latin/Latin-Ext/`U+1EA0-1EF9` variable WOFF2 fonts, PWA icons, and **32 Tier-1 African mother-tongue MP3 clips**—while deliberately omitting heavy exhibition galleries, extended proverbs, and large deferred JSON dumps to keep install transfer lean.
+2. **18 Workbox Runtime Caching Rules**: Handles on-demand locale WOFF2 slices (`locale-fonts-cache`), deferred JSON research stores loaded via `createLazyAssetStore` (`deferred-atlas-data-cache`, `CacheFirst`), extended audio & archival plates (`local-media`, `CacheFirst`), and external open-data APIs / media (`NetworkFirst` & `StaleWhileRevalidate`).
+3. **Interactive Offline Archive Pinning (`src/utils/offlineArchivePin.ts`)**: Inside Preferences, users can inspect live `navigator.storage.estimate()` capacity and explicitly pin `afriata-ethnic-tree.svg`, `africa-final.svg`, `audio/tongues/manifest.json`, and core deferred JSON stores into a dedicated `afriata-pinned-archive` CacheStorage store.
+4. **Clean App Updates (`PWAInstallButton.tsx` + `src/main.tsx`)**: Unregisters service workers cleanly in Vite DEV, prompts for updates via `afriata-sw-update-available`, and executes `SKIP_WAITING` reloads on demand alongside `manifest.webmanifest` standalone metadata and shortcuts (`#map`, `#explore`, `#analytics`).
 
 ---
 
@@ -486,12 +488,11 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
 - **Archival Deep-Zoom Engine**: Custom non-passive wheel interceptor with `{ passive: false }`, Euclidean two-finger mobile pinch-to-zoom, and boundary-clamped metadata drawers (`overscroll-behavior: contain`)
 - **Icons**: [Lucide React](https://lucide.dev/) for vector iconography alongside mathematical inline institutional SVG seals
 
-### Dynamic Chunk Resilience & Dual Export Architecture:
-To prevent React runtime hook dispatcher collisions (`Cannot read properties of null (reading 'useState')`) during on-demand chunk loading and client-side code splitting, the application enforces:
-- **Dual Export Pattern**: Every view module in `src/views/` and all dynamically imported modals in `src/components/` supply both a named component export (`export const ViewName = ...`) and a standard default export (`export default ViewName;`), ensuring seamless interoperability across Vite, Rollup, and React's `lazyWithRetry` loader.
-- **Pre-Bundling Optimization**: In `vite.config.ts`, JavaScript/TypeScript runtime dependencies (`react`, `react-dom`, `lucide-react`, `motion`, `recharts`, `d3`, `topojson-client`, `jspdf`, `html-to-image`, `@floating-ui/dom`, `minisearch`, `fflate`, `valibot`) are declared in `optimizeDeps.include`. Pure data packages (such as `world-atlas`) are excluded from prebundling to maintain clean resolution.
-- **Automated View Guardrail (`scripts/verify-views-and-chunks.mjs`)**: Integrated directly into `npm run lint` and CI gates to verify every module provides compliant exports and prevents module loading degradation.
-- **Resilient Error Boundaries (`src/utils/lazyWithRetry.tsx`)**: The top-level `ViewErrorBoundary` detects chunk mismatches and hook dispatcher disruptions across version deployments, offering instant one-click reload and local cache clearance.
+### Dynamic Chunk Resilience, Security Hardening & Bundle Optimizations:
+- **Dual Export Pattern**: Every view module in `src/views/` and all dynamically imported modals supply both a named component export (`export const ViewName = ...`) and a standard default export (`export default ViewName;`) audited by `scripts/verify-views-and-chunks.mjs`.
+- **Vite & Rollup Bundle Engineering (`vite.config.ts`)**: Separates 14 manual chunks (`vendor-framework`, `vendor-charts`, `vendor-ui`, `vendor-geo`, `vendor-export`, `vendor-search`, `data-*`, and `i18n-<lang>`), filters `modulePreload` so heavy `data-*` and export packages stay off initial render, aliases unused transitive jsPDF dependencies (`html2canvas`, `canvg`, `dompurify`) to `src/utils/emptyModuleStub.ts`, and runs `optimize-tailwind-css-output` to strip redundant CSS fallbacks and deduplicate utility rules.
+- **Defense-in-Depth Server & Client Security (`server.ts`, `serverValidation.ts`, `sanitizeSvg.ts`)**: Production Express mode hashes exact inline `<script>` blocks into strict SHA-256 CSP headers (`script-src 'self' 'sha256-...'`), disables `x-powered-by`, enforces `Permissions-Policy`, validates API inputs with Valibot, protects `/api/ingest/test-connector` against SSRF (HTTPS-only, pre-request `dns.lookup` private/reserved IP blocking, `redirect: 'error'`, MIME check, 1 MB byte cap), rate-limits probe & Gemini TTS routes per IP, and strips active SVG nodes/handlers in browser DOM parsing (`sanitizeSvgMarkup`).
+- **Resilient Error Boundaries (`src/utils/lazyWithRetry.tsx`)**: `ViewErrorBoundary` detects chunk mismatches across deployments and provides instant cache reset and recovery.
 
 ---
 
@@ -520,9 +521,26 @@ To prevent React runtime hook dispatcher collisions (`Cannot read properties of 
    ```
    The local development server will start at `http://localhost:3000`.
 
-4. **Verify TypeScript & Syntax Integrity**:
+4. **Verify Types, Exports, Lexicon & SHA-256 Integrity**:
    ```bash
    npm run lint
+   ```
+
+5. **Run Automated Unit Tests (4 Vitest Suites · 86 Tests)**:
+   ```bash
+   bun run test
+   ```
+
+6. **Audit Production Bundle Budgets & Offline Precache Rules**:
+   ```bash
+   npm run build && npm run perf:budget && npm run perf:features && node scripts/offline-audit.mjs --check
+   ```
+
+7. **Create, Verify, or Restore a Time-Machine Snapshot**:
+   ```bash
+   npm run snapshot:create -- v2026.12.02-verified
+   npm run snapshot:verify -- v2026.12.02-verified
+   npm run snapshot:restore -- v2026.12.02-verified --confirm
    ```
 
 ---
@@ -533,34 +551,24 @@ To prevent React runtime hook dispatcher collisions (`Cannot read properties of 
 ```bash
 npm run build
 ```
-This produces an optimized, tree-shaken static bundle in the `dist/` directory.
+Compiles the Vite SPA bundle, VitePress documentation (`dist/docs/`), and bundled Express runtime (`dist/server.cjs`).
 
 ### Preview Production Build Locally:
 ```bash
 npm run preview
 ```
 
-### Deploying to GitHub Pages:
-The repository includes an automated GitHub Actions CI/CD workflow (`.github/workflows/deploy.yml`). Pushing changes to the `main` or `master` branches automatically compiles the application and deploys the static production bundle to GitHub Pages.
+### Automated GitHub Actions Workflows (`.github/workflows/` · Node.js 24 Native Actions):
+Four continuous workflows enforce integrity, performance budgets, and automated releases:
+1. **`deploy.yml`**: Runs `npm run lint`, compiles production assets + docs (`npm run build`), validates `dist/.nojekyll` & `dist/404.html`, and deploys to GitHub Pages via `actions/configure-pages@v5` and `actions/deploy-pages@v5`.
+2. **`research-integrity.yml`**: Runs dataset SHA-256 verification and `research/rules.json` lexicon checks on push/PR.
+3. **`perf-budget.yml`**: Executes `npm run perf:budget`, `npm run perf:features`, `node scripts/offline-audit.mjs --check`, and Vitest unit tests against `perf/budget.json` ceilings.
+4. **`ftp-bundle.yml`**: Builds portable static ZIP packages (`npm run build:ftp`) and uploads release artifacts via `actions/upload-artifact@v6`.
 
-#### Single Page Application (SPA) Deep-Linking & 404 Routing:
-- **Zero 404 Navigation Errors**: GitHub Pages natively serves static files and returns a 404 error on deep direct routes (e.g., `/country/NGA` or `/region/western-africa`). The platform integrates a lightweight routing handler at `public/404.html`.
-- **Seamless Hash Translation**: When an unmapped route is requested, `404.html` captures the requested path and query parameters, redirecting the browser to the equivalent client-side hash route (`/#country/NGA`) where `src/App.tsx` renders the exact requested entity.
-
-#### Jekyll Processing Bypass (`.nojekyll`):
-- To prevent GitHub Pages' default Jekyll engine from omitting folders or assets prefixed with underscores (such as `_assets/` or dotfiles), `public/.nojekyll` is included and copied directly to `dist/.nojekyll` during the build process.
-
-#### Dynamic Base Path Resolution:
-- Vite dynamically resolves base URLs via:
-  ```ts
-  base: process.env.BASE_URL || process.env.VITE_BASE_PATH || './'
-  ```
-  allowing seamless deployment to subpaths (e.g. `https://<org>.github.io/<repo>/`) or custom domains without asset path fragmentation.
-
-#### 🔐 GitHub App Stateless Token Format & Length Resilience:
-- **Stateless Tokens (`ghs_...`)**: Fully compliant with GitHub's stateless installation token format (~520 characters, JSON Web Tokens).
-- **No Hardcoded Buffer Assumptions**: All workflow actions (`actions/checkout@v5`, `actions/deploy-pages@v5`, `actions/configure-pages@v5`) and git scripts use variable-length token buffers without legacy string length limits.
-- **Override Header Validation**: Supports the `X-GitHub-Stateless-S2S-Token: enabled` request header for proactive validation and testing of stateless App installation tokens.
+#### Single Page Application (SPA) Deep-Linking, `.nojekyll` & Base Path:
+- **`public/404.html`**: Redirects static GitHub Pages deep links (`/country/NGA`) cleanly to hash routes (`/#country/NGA`) while preserving query parameters.
+- **`public/.nojekyll`**: Ensures dot/underscore folders serve cleanly on GitHub Pages.
+- **`base` Resolution**: Uses `process.env.BASE_URL || process.env.VITE_BASE_PATH || './'` across subpaths and standalone domains.
 
 ### Deploying to Container Platforms (Docker / Google Cloud Run):
 The application includes a self-contained Express server configuration (`server.ts`) for containerized deployment:

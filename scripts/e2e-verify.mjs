@@ -877,6 +877,59 @@ async function runBrowserSuite(origin, mountBase) {
       ).catch(() => {});
     }
 
+    // 15. Information Density toggle, persistence & zero-overflow audit
+    resetMonitors();
+    await page.goto(`${origin}${mountBase}#overview`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('button[aria-haspopup="dialog"]', { timeout: 15000 });
+    try {
+      await page.click('button[aria-haspopup="dialog"]');
+      const prefsDialog = page.locator('[role="dialog"]').last();
+      await prefsDialog.waitFor({ state: 'visible', timeout: 5000 });
+      await prefsDialog.locator('button', { hasText: 'Analytical' }).click();
+
+      await page.waitForFunction(
+        () =>
+          document.documentElement.classList.contains('density-analytical') &&
+          localStorage.getItem('atlas_density') === 'analytical',
+        undefined,
+        { timeout: 10000 }
+      );
+
+      // Reload page and confirm persistence
+      await page.goto(`${origin}${mountBase}#overview`, { waitUntil: 'load', timeout: 30000 });
+      await page.waitForSelector('main', { timeout: 15000 });
+      const persistedAnalytical = await page.evaluate(() =>
+        document.documentElement.classList.contains('density-analytical') &&
+        document.documentElement.dataset.density === 'analytical'
+      );
+      assert(persistedAnalytical, 'Expected density-analytical to persist across reload');
+
+      // Switch to Editorial mode and confirm zero horizontal overflow
+      await page.click('button[aria-haspopup="dialog"]');
+      const prefsDialogReloaded = page.locator('[role="dialog"]').last();
+      await prefsDialogReloaded.waitFor({ state: 'visible', timeout: 5000 });
+      await prefsDialogReloaded.locator('button', { hasText: 'Editorial' }).click();
+
+      await page.waitForFunction(
+        () =>
+          document.documentElement.classList.contains('density-editorial') &&
+          localStorage.getItem('atlas_density') === 'editorial',
+        undefined,
+        { timeout: 10000 }
+      );
+
+      const editorialOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth <= window.innerWidth + 1
+      );
+      assert(editorialOverflow, 'Unexpected horizontal overflow under Editorial density mode');
+      assertCleanMonitors('Information Density Verification');
+      logPass('Information Density toggle, persistence, and zero-overflow verified across #overview');
+    } finally {
+      await page.evaluate(() => {
+        localStorage.removeItem('atlas_density');
+      }).catch(() => {});
+    }
+
   } finally {
     await context.close();
     fs.rmSync(userDataDir, { recursive: true, force: true });

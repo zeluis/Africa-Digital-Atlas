@@ -112,7 +112,20 @@ const arDictionary: TranslationDictionary = {
   "quality.audit_note": "ملاحظة تدقيق ومطابقة البيانات",
   "quality.view_audit": "عرض تدقيق المصادر ←",
   "footer.license": "ترخيص البيانات المفتوحة (CC-BY-4.0)",
-  "footer.harmonized": "سلسلة متوافقة من بيانات البنك الدولي • صندوق النقد الدولي • إدارة الشؤون الاقتصادية والاجتماعية بالأمم المتحدة • اليونسكو"
+  "footer.harmonized": "سلسلة متوافقة من بيانات البنك الدولي • صندوق النقد الدولي • إدارة الشؤون الاقتصادية والاجتماعية بالأمم المتحدة • اليونسكو",
+  "prefs.aria_label": "تفضيلات التطبيق وإعدادات العرض",
+  "prefs.title": "تفضيلات الأطلس",
+  "prefs.subtitle": "كثافة التخطيط والمظهر والتخزين المؤقت",
+  "prefs.theme": "المظهر البصري",
+  "prefs.theme_light": "الوضع النهاري",
+  "prefs.theme_dark": "الوضع الليلي",
+  "prefs.density": "كثافة المعلومات",
+  "prefs.density_standard": "قياسي",
+  "prefs.density_standard_desc": "تباعد وحجم خط متوازنان",
+  "prefs.density_analytical": "تحليلي",
+  "prefs.density_analytical_desc": "جداول بيانات مدمجة وكثافة معلومات عالية",
+  "prefs.density_editorial": "تحريري",
+  "prefs.density_editorial_desc": "قراءة بحثية واسعة وهوامش مريحة"
 };
 
 export default arDictionary;

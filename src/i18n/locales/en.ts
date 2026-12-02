@@ -112,7 +112,20 @@ const enDictionary: TranslationDictionary = {
   "quality.audit_note": "Data Reconciliation Note",
   "quality.view_audit": "View Provenance Audit →",
   "footer.license": "Open Data License (CC-BY-4.0)",
-  "footer.harmonized": "Harmonized World Bank • IMF • UN DESA • UNESCO Series"
+  "footer.harmonized": "Harmonized World Bank • IMF • UN DESA • UNESCO Series",
+  "prefs.aria_label": "Application Preferences & Display Settings",
+  "prefs.title": "Atlas Preferences",
+  "prefs.subtitle": "Layout density, appearance & cache",
+  "prefs.theme": "Visual Theme",
+  "prefs.theme_light": "Day Light",
+  "prefs.theme_dark": "Night Dark",
+  "prefs.density": "Information Density",
+  "prefs.density_standard": "Standard",
+  "prefs.density_standard_desc": "Balanced spacing and font scaling",
+  "prefs.density_analytical": "Analytical",
+  "prefs.density_analytical_desc": "Compact data grids and high information density",
+  "prefs.density_editorial": "Editorial",
+  "prefs.density_editorial_desc": "Spacious scholarly reading and relaxed margins"
 };
 
 export default enDictionary;

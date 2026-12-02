@@ -17,6 +17,7 @@ import { ExternalApiConnector, LiveApiTestResult, useExternalApisLoaded } from '
 import { OrganizationLogo } from '../components/OrganizationLogo';
 import { DATASET_INTEGRITY_HASHES } from '../data/methodologyDossierData';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
+import { useDensity } from '../contexts/DensityContext';
 import {
   ExtendedArchivePinStatus,
   getExtendedArchivePinStatus,
@@ -193,10 +194,12 @@ export const ProvenanceQualityView: React.FC = () => {
     { title: 'Embedded Application Assets', desc: 'Zero runtime overhead, instant local rendering, 100% offline-ready vector cache', tech: '0ms Latency' }
   ];
 
+  const { density } = useDensity();
+
   return (
-    <section aria-label="Data Pipeline Provenance and Methodology Subsystem" className="space-y-8 animate-in fade-in duration-200">
+    <section aria-label="Data Pipeline Provenance and Methodology Subsystem" className="density-section space-y-8 animate-in fade-in duration-200" data-density={density}>
       {/* Header Banner */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl transition-colors">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
@@ -266,7 +269,7 @@ export const ProvenanceQualityView: React.FC = () => {
       </div>
 
       {/* SVG Geography System Architecture Section */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
@@ -275,7 +278,7 @@ export const ProvenanceQualityView: React.FC = () => {
                 The SVG Geography System Pipeline
               </h2>
             </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+            <p className="density-prose text-xs text-zinc-500 dark:text-zinc-400">
               Build-phase generation architecture: Geography is compiled at build time rather than assembled dynamically in the browser.
             </p>
           </div>
@@ -286,46 +289,28 @@ export const ProvenanceQualityView: React.FC = () => {
         </div>
 
         {/* Benefits Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+        <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Predictability</span>
             <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">Deterministic</span>
           </div>
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Runtime Delay</span>
             <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">0ms Overhead</span>
           </div>
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Connectivity</span>
             <span className="font-bold text-cyan-700 dark:text-cyan-400 text-xs">100% Offline</span>
           </div>
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Rendering</span>
             <span className="font-bold text-amber-800 dark:text-amber-300 text-xs">Unified 1000px</span>
           </div>
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Country Silhouettes</span>
             <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">54 Reusable</span>
           </div>
-          <div 
-            className="border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-          >
+          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
             <span className="text-[10px] uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Regional Silhouettes</span>
             <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">5 UN Geoscheme</span>
           </div>
@@ -359,8 +344,7 @@ export const ProvenanceQualityView: React.FC = () => {
       {/* Quality Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div 
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors"
-          style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Entities Monitored</span>
@@ -373,8 +357,7 @@ export const ProvenanceQualityView: React.FC = () => {
         </div>
 
         <div 
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors"
-          style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Statistical Observations</span>
@@ -387,8 +370,7 @@ export const ProvenanceQualityView: React.FC = () => {
         </div>
 
         <div 
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors"
-          style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Curated Sources</span>
@@ -401,8 +383,7 @@ export const ProvenanceQualityView: React.FC = () => {
         </div>
 
         <div 
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors"
-          style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Integrity Score</span>
@@ -428,8 +409,7 @@ export const ProvenanceQualityView: React.FC = () => {
           {pipelineSteps.map((step, idx) => (
             <div 
               key={step.id} 
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-2 shadow-xs transition-colors"
-              style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-2 shadow-xs transition-colors bg-[var(--region-pan-african-calm)]"
             >
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
@@ -449,7 +429,7 @@ export const ProvenanceQualityView: React.FC = () => {
       </div>
 
       {/* Multilateral APIs & Ingestion Feeds (17 Connected Sources) */}
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
+      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-700 dark:text-amber-300 mb-2">
@@ -458,7 +438,7 @@ export const ProvenanceQualityView: React.FC = () => {
             <h2 className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
               International Statistical API Connectors
             </h2>
-            <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
+            <p className="density-prose text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
               Curated snapshot datasets with on-demand API handshake checks from EC JRC AKP (241 Datasets), FH_FIW, WGI, UNESCO, GHO, PIP, IDS, UN Comtrade, IMF WEO, WB CPIA, and WB Climate.
             </p>
           </div>
@@ -467,7 +447,7 @@ export const ProvenanceQualityView: React.FC = () => {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {apiConnectors.map((connector) => {
             const testResult = apiTestResults[connector.id];
             const isTesting = testingApiId === connector.id;
@@ -722,10 +702,7 @@ export const ProvenanceQualityView: React.FC = () => {
           <AlertCircle className="w-5 h-5 text-amber-500" /> Quality Flags & Cross-Source Conflict Reconciliation
         </h3>
 
-        <div 
-          className="overflow-x-auto rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md transition-colors"
-          style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
-        >
+        <div className="overflow-x-auto rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md transition-colors bg-[var(--region-pan-african-calm)]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 font-mono text-zinc-500 dark:text-zinc-400">
               <tr>

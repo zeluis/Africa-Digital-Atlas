@@ -1,21 +1,25 @@
 # Languages & Multilingual Support (i18n)
 
-The platform includes an embedded, zero-dependency multilingual engine (`src/i18n/`, comprising `LanguageContext.tsx`, `languages.ts`, `translations.ts`, and 15 code-split locale dictionaries under `src/i18n/locales/`).
+The platform includes an embedded, code-split, zero-dependency multilingual engine (`src/i18n/`, comprising `LanguageContext.tsx`, `languages.ts`, `translations.ts`, and 15 locale dictionaries under `src/i18n/locales/`), where `en` loads synchronously and all 14 remaining locales load dynamically on demand into dedicated `i18n-<lang>` Vite chunks.
 
-## Supported UI languages (15 locales)
+## Supported UI Languages (15 Locales)
 
 - **English (EN)** — default international interface
 - **French (FR)** — official administrative language across West & Central Africa
-- **Arabic (AR)** — official across North Africa & the Horn of Africa, with automatic right-to-left (`dir="rtl"`) layout and *Noto Sans Arabic* typography
+- **Arabic (AR)** — official across North Africa & the Horn of Africa, setting `dir="rtl"` + `.rtl-mode` and loading *Noto Sans Arabic* (`locale-fonts-cache`)
 - **Amharic (AM)** — Ethiopian federal working language rendered in Ge'ez script (*Noto Sans Ethiopic*)
 - **Portuguese (PT)** — PALOP nations (Angola, Mozambique, Guinea-Bissau, Cabo Verde, São Tomé and Príncipe)
 - **Spanish (ES)** — official language of Equatorial Guinea
 - **German (DE)**, **Italian (IT)**, and **Dutch (NL)** — European & Horn comparative research locales
-- **Hausa (HA)**, **Igbo (IG)**, **Yoruba (YO)**, and **Wolof (WO)** — major West African national and vehicular languages
+- **Hausa (HA)**, **Igbo (IG)**, **Yoruba (YO)**, and **Wolof (WO)** — West African languages rendered with built-in Unicode underdot glyphs (`U+1EA0-1EF9`) in *Plus Jakarta Sans Variable*
 - **Zulu (ZU)** and **Xhosa (XH)** — Nguni languages of Southern Africa
 
-## Offline African Mother-Tongue Audio & Typology
+## 46-Clip Offline Audio Pack & Three-Tier Voice Engine
 
-In addition to the 15 UI locales, the **Languages & Phonemic Typology Lab** includes an offline **46-clip Mother-Tongue Audio Pack** (`public/audio/tongues/`) spanning **Kiswahili (SW)**, Somali, Afaan Oromo, Amazigh/Tamazight, Malagasy, Akan, Fon, Lingala, Amharic, Yoruba, Zulu, Hausa, and related continental tongues, complete with real RMS waveform scrubbers and explicit proxy disclosures.
+- **Two-Tier Audio Catalog (`public/audio/tongues/manifest.json`)**: Houses **46 curated MP3 recordings (704,406 bytes)** with precomputed 48-bin RMS `waveformProfile` arrays, neural/Meta MMS-TTS provenance tags, and explicit `isProxy` transparency:
+  - **Tier 1 Precache (32 clips / 563,808 bytes)**: Core greetings and language-family welcomes cached offline at install time.
+  - **Tier 2 Runtime Tier (14 clips / 140,598 bytes)**: Extended proverbs and click/phonological articulation examples cached on first play under `local-media`.
+- **Hybrid 3-Tier Synthesis (`src/utils/afriataVoiceEngine.ts`)**: Prioritizes local curated MP3 clips, falls back to scored browser `window.speechSynthesis` voices (`en-NG`, `en-ZA`, `en-KE`, `sw`, `fr`, `pt`, `ar`), synthesizes gentle pentatonic kalimba chimes via the Web Audio API if muted/unavailable, and optionally streams server-proxied Gemini `gemini-3.8-flash-lite-tts` narration (`/api/tts/synthesize`).
+- **Optional Translation Bridge (`src/utils/nativeTranslationBridge.ts`)**: Defers loading Google Translate widget scripts until explicitly enabled in Preferences, shielding `code`, `pre`, `.notranslate`, and `[data-notranslate="true"]` elements while syncing subpath cookies cleanly.
 
-Number, currency, and date formatting adapts automatically to the chosen language (e.g. decimal separators, Latin vs. Arabic numerals).
+Number, currency, and date formatting adapts automatically via `Intl` APIs to the active locale.

@@ -1,65 +1,39 @@
 # Deployment
 
-The live app is published via **GitHub Pages** at [zeluis.github.io/Africa-Digital-Atlas](https://zeluis.github.io/Africa-Digital-Atlas/).
+The live static build is published via **GitHub Pages** at [zeluis.github.io/Africa-Digital-Atlas](https://zeluis.github.io/Africa-Digital-Atlas/), while full-stack containerized deployments run via `dist/server.cjs`.
 
-## GitHub Actions Automated Deployment
+## GitHub Actions CI/CD Workflows (Node.js 24 Native Actions)
 
-The repository includes an automated GitHub Actions deployment workflow located at `.github/workflows/deploy.yml`. Every commit pushed to `main` or `master` initiates an automated pipeline that:
+Four automated workflows in `.github/workflows/` govern quality, verification, and release:
 
-1. Validates token resilience and environment parameters.
-2. Executes TypeScript verification (`tsc --noEmit`).
-3. Audits all lazy-loaded view exports and dynamic bundler pre-bundling rules (`node scripts/verify-views-and-chunks.mjs`).
-4. Verifies research integrity and dataset SHA-256 checksums (`npm run research:check && npm run research:integrity`).
-5. Configures GitHub Pages metadata via `actions/configure-pages@v5`.
-6. Compiles the static production bundle with dynamic base path support (`npm run build`).
-7. Confirms `.nojekyll` and `404.html` static fallbacks are in place in `./dist`.
-8. Uploads and deploys the artifact to GitHub Pages.
+1. **`deploy.yml` (Build & GitHub Pages Release)**:
+   - Runs TypeScript verification (`tsc --noEmit`), dual-export/chunk guardrails (`scripts/verify-views-and-chunks.mjs`), `research:check`, and `research:integrity`.
+   - Configures GitHub Pages (`actions/configure-pages@v5`), compiles the production app + VitePress docs (`npm run build`), confirms `dist/.nojekyll` and `dist/404.html`, and deploys via `actions/deploy-pages@v5`.
+2. **`research-integrity.yml`**:
+   - Verifies dataset SHA-256 digests (`research/datasets.json`), epistemic status flags, and lexical rules (`research/rules.json`) on every push and pull request.
+3. **`perf-budget.yml`**:
+   - Builds the production bundle and enforces `perf/budget.json` (`npm run perf:budget`), `perf/features.json` (`npm run perf:features`), and `perf/offline.json` (`node scripts/offline-audit.mjs --check`), plus Vitest unit tests.
+4. **`ftp-bundle.yml`**:
+   - Packages portable static deployment archives via `npm run build:ftp` (`scripts/build-ftp-bundle.mjs`) and publishes them with `actions/upload-artifact@v6`.
 
-## Manual Local Build
-
-To generate the production bundle locally:
+## Manual Local Build & Audits
 
 ```bash
-# 1. Run all integrity verifications
+# 1. Run TypeScript, chunk guardrails, and provenance checks
 npm run lint
 
-# 2. Compile static assets and VitePress documentation
+# 2. Run all Vitest unit suites
+bun run test
+
+# 3. Compile Vite app, VitePress docs, and dist/server.cjs
 npm run build
 
-# 3. Preview the production bundle locally
-npm run preview
+# 4. Enforce bundle ceilings and offline precache rules
+npm run perf:budget && node scripts/offline-audit.mjs --check
 ```
 
-The compiled output is located in `dist/`.
+## GitHub Pages Configuration & Express Server Production Mode
 
-## GitHub Pages Configuration & SPA Deep-Linking
-
-### Single Page Application (SPA) Routing & 404 Fallback
-GitHub Pages is a static file host that does not natively support server-side URL rewrites. To ensure direct links (such as `/country/NGA` or `/region/western-africa`) and browser refreshes resolve correctly without 404 errors:
-- A lightweight SPA redirect handler is maintained at `public/404.html`.
-- When GitHub Pages receives a request for a non-file route, it serves `404.html`, which immediately preserves query parameters and redirects the browser to the corresponding hash route (`/#country/NGA`).
-- The application's URL parser in `src/App.tsx` reads the hash and renders the corresponding view instantly.
-
-### Jekyll Bypass (`.nojekyll`)
-GitHub Pages processes hosted files using Jekyll by default, which ignores folders or assets prefixed with underscores (such as `_assets/`). The build includes `public/.nojekyll`, which is copied directly into `dist/.nojekyll` during `npm run build` to ensure all bundled assets are served without obstruction.
-
-### Dynamic Base Path
-Vite is configured with:
-```ts
-base: process.env.BASE_URL || process.env.VITE_BASE_PATH || './'
-```
-This ensures that the build automatically adapts whether deployed to:
-- A GitHub Pages subpath (e.g. `https://<user>.github.io/<repo>/`).
-- A custom top-level domain (e.g. `https://example.com/`).
-- A local preview environment or static file system.
-
-## Dual Documentation Build
-
-The documentation site is powered by VitePress and is configured to build into `dist/docs` during `npm run build`:
-
-```bash
-npm run docs:build
-# outputs to dist/docs alongside the main application bundle
-```
-
-This ensures both the primary application and the interactive documentation are served cohesively on GitHub Pages under the same domain.
+- **SPA Deep-Linking (`public/404.html`) & `.nojekyll`**: `404.html` preserves paths and queries and redirects to hash routes (`/#country/NGA`) handled by `src/App.tsx`; `.nojekyll` preserves dot/underscore directories.
+- **Dynamic Base Path**: `base: process.env.BASE_URL || process.env.VITE_BASE_PATH || './'` supports subpath, custom domain, and static bundle deployments seamlessly.
+- **Full-Stack Express Server (`npm start` -> `node dist/server.cjs`)**: Serves `dist/` and `dist/docs/` with dynamic inline `<script>` SHA-256 CSP hashes, SSRF-protected `/api/ingest/test-connector`, rate-limited `/api/tts/*`, and path-contained `/api/research/dataset-raw`.

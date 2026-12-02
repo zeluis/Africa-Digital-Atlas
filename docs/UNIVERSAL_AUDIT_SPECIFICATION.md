@@ -1,61 +1,54 @@
 # AFRIATA UNIVERSAL AUDIT & ENGINEERING SPECIFICATION
-**A Rigorous Standard for Semantic HTML, Responsive CSS, Web Vitals, Typography & WCAG 2.2 Accessibility**
+**A Rigorous Standard for Semantic HTML, Responsive CSS Baseline, Web Vitals, Information Density & WCAG 2.2 Accessibility**
 
 *Author & Scientific Curator: **ZéLuis F. Correia***  
-*Standard Version: 2026.1 • Updated 2026-11-18*
+*Standard Version: 2026.2 • Updated 2026-12-02*
 
 ---
 
 ## 🏛️ OVERVIEW & SCOPE
 
-This specification governs all views, interactive maps, modals, master reports, and drawer components within the **Afriata (Africa Data Atlas)** platform. Every engineering implementation must satisfy the invariants defined across these five pillars prior to deployment.
+This specification governs all views, interactive maps, modals, master reports, and drawer components within the **Afriata (Africa Data Atlas)** platform. Every engineering implementation must satisfy the invariants defined across these six domains prior to deployment.
 
 ```
-┌────────────────────────────────────────────────────────────────────────┐
-│               AFRIATA UNIVERSAL AUDIT SPECIFICATION                  │
-├─────────────────┬─────────────────┬──────────────────┬─────────────────┤
-│    PILLAR I     │    PILLAR II    │    PILLAR III    │    PILLAR IV    │
-│  Semantic HTML  │   Modern CSS    │   Web Vitals &   │   Typography &  │
-│  & Accessibility│  & Proportions  │   Performance    │  Editorial Math │
-└─────────────────┴─────────────────┴──────────────────┴─────────────────┘
+┌────────────────────────────────────────────────────────────────────────────┐
+│                  AFRIATA UNIVERSAL AUDIT SPECIFICATION                     │
+├───────────────┬───────────────┬───────────────┬──────────────┬─────────────┤
+│   PILLAR I    │   PILLAR II   │  PILLAR III   │  PILLAR IV   │  PILLAR V   │
+│ Semantic HTML │ Spatial Math, │ Web Vitals &  │ Typography & │ Color, CSS  │
+│ & WCAG 2.2    │ Density & Grid│ Asset Budgets │ Editorial    │ & Security  │
+└───────────────┴───────────────┴───────────────┴──────────────┴─────────────┘
 ```
 
 ---
 
 ## 🧭 PILLAR I: SEMANTIC HTML & ARIA ARCHITECTURE (WCAG 2.2 AAA/AA)
 
-### 1.1 Structural Landmarks
-Every top-level view and composite container must declare semantic HTML5 landmarks:
+### 1.1 Structural Landmarks & Shared Accessible Primitives
+Every top-level view and composite container must declare semantic HTML5 landmarks and use the hardened shared primitives in `src/components/common/`:
 - **Root Container**: Render as `<section aria-label="...">` or `<article aria-label="...">`. Never use generic, unlabelled `<div>` tags for primary content domains.
-- **Top Bar / Header**: Encapsulate within `<header>` elements. Control strips must declare `role="toolbar" aria-label="..."`.
-- **Slide-out Panels & Drawers**: Render collapsible inspection panels, citation drawers, and historical dossiers as `<aside aria-label="...">`.
-- **Primary Content Workspace**: Render within `<main id="main-content-workspace">` and maintain an accessible skip-link (`<a href="#main-content-workspace" className="skip-link">Skip to main content</a>`).
+- **Top Bar / Header**: Encapsulate within `<header>` elements (`Navbar.tsx`). Control strips must declare `role="toolbar" aria-label="..."`.
+- **Slide-out Panels & Drawers**: Render collapsible inspection panels, citation drawers, and historical dossiers as `<aside aria-label="...">` (e.g., `UnifiedInspectorDrawer`).
+- **Primary Content Workspace**: Render within `<main id="main-content-workspace">` (`tabIndex={-1}`) paired with an accessible skip-link (`<a href="#main-content-workspace" className="skip-link">Skip to main content</a>`).
+- **Accessible Modal Dialogs (`AtlasDialog.tsx`)**: All dialogs and slide-overs wrap content in `AtlasDialog`, managing `role="dialog"`, `aria-modal="true"`, `aria-labelledby`, Escape dismissal via `useDismissibleLayer`, automatic focus restoration via `focusTrap.ts`, and synchronous root scroll locking via `document.documentElement.dataset.dialogOpen = 'true'`.
+- **Accessible Selectors (`AtlasSelect.tsx`)**: Custom select controls leverage the native Popover API (`popover="auto"`) for automatic Top-Layer stacking and light-dismiss semantics, paired with `@floating-ui/dom` viewport collision flipping and full `aria-haspopup="listbox"` / arrow-key support.
+- **Accessible Chart Alternatives (`ChartAccessibleTable.tsx`)**: Statistical visualizations render an expandable or screen-reader-accessible data table alternative (`aria-label`) alongside Recharts/SVG diagrams.
 
-### 1.2 Multi-Tab Navigation Architecture (ARIA Tablist Standard)
-Any segmented sub-view, tabbed drawer, or report carousel must implement the complete WAI-ARIA tab pattern:
+### 1.2 Multi-Tab Navigation Architecture (`AtlasTabList.tsx`)
+Any segmented sub-view, tabbed drawer, or report carousel must use `AtlasTabList` (or implement its exact WAI-ARIA roving-tabindex pattern):
 ```tsx
-// ✅ REQUIRED TABLIST PATTERN
-<nav role="tablist" aria-label="Research Modules">
-  {tabs.map((tab) => {
-    const isActive = activeTab === tab.id;
-    return (
-      <button
-        key={tab.id}
-        role="tab"
-        id={`tab-${tab.id}`}
-        aria-selected={isActive}
-        aria-controls={`panel-${tab.id}`}
-        tabIndex={isActive ? 0 : -1}
-        onClick={() => setActiveTab(tab.id)}
-        className="focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-      >
-        {tab.label}
-      </button>
-    );
-  })}
-</nav>
+<AtlasTabList
+  ariaLabel="Research Modules"
+  value={activeTab}
+  onChange={setActiveTab}
+  items={tabs.map((tab) => ({
+    id: tab.id,
+    tabId: `tab-${tab.id}`,
+    controlsId: `panel-${tab.id}`,
+    label: tab.label,
+  }))}
+/>
 
-// MATCHING TABPANEL
 <div
   role="tabpanel"
   id={`panel-${activeTab}`}
@@ -67,7 +60,7 @@ Any segmented sub-view, tabbed drawer, or report carousel must implement the com
 ```
 
 ### 1.3 Universal Keyboard Cartographic Navigation
-All high-precision cartography tools, GIS canvases, and archival image viewers must support keyboard operation without requiring a pointing device:
+All high-precision cartography tools, GIS canvases, and archival image viewers (`useCanvasViewport`, `ArchivalImageViewer`, `AfricanPortsMap`, `MapView`) must support keyboard operation without requiring a pointing device:
 | Key | Operation | Formula / Behavior |
 | :--- | :--- | :--- |
 | **`ArrowLeft`** | Pan West / Left | Decrement viewport X by $12\%$ of current viewBox width |
@@ -77,152 +70,104 @@ All high-precision cartography tools, GIS canvases, and archival image viewers m
 | **`+` or `=`** | Step Zoom In | Scale viewBox width and height by $0.80\times$ (centered on viewBox origin) |
 | **`-` or `_`** | Step Zoom Out | Scale viewBox width and height by $1.25\times$ |
 | **`0`** | Reset Frame | Animate viewBox back to the calibrated overview coordinates |
-| **`F` / `f`** | Toggle Fullscreen | Trigger HTML5 Fullscreen API on root element |
+| **`F` / `f`** | Toggle Fullscreen | Trigger HTML5 Fullscreen API via `useFullscreenContainer` |
 | **`Alt + ← / →`** | Step Sequence | Move to previous or next chronological/geographic item |
 | **`Escape`** | Dismiss / Reset | Close open drawers or exit active modal inspect mode |
 
-### 1.4 High-Contrast Focus Rings
-Every interactive control (`<button>`, `<a>`, `<input>`, `<select>`, and canvases with `tabIndex={0}`) must display high-contrast focus rings on keyboard navigation:
-```css
-:focus-visible {
-  outline: 2px solid #d97706 !important;
-  outline-offset: 2px !important;
-}
-.dark :focus-visible {
-  outline: 2px solid #fbbf24 !important;
-  outline-offset: 2px !important;
-}
-:focus:not(:focus-visible) {
-  outline: none;
-}
-```
-
-### 1.5 Motion Sensitivity Protocol
-Adhere strictly to user vestibular motion preferences:
-```css
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-}
-```
+### 1.4 High-Contrast Focus Rings, Touch Targets & Motion Protocol
+- **Focus Visibility**: All focusable controls (`<button>`, `<a>`, `<input>`, `<select>`, `[tabindex="0"]`) enforce a high-contrast 2px ring (`#d97706` in light mode, `#fbbf24` in dark mode) with `outline-offset: 2px`.
+- **Touch Target Ergonomics**: Interactive buttons inside drawers, popovers, and mobile bars apply `.min-touch-target` ($\ge 44\text{px} \times 44\text{px}$ clickable box).
+- **Motion Sensitivity (`useAnimationActive` + CSS)**: Adheres strictly to `@media (prefers-reduced-motion: reduce)`, collapsing animations/transitions to `0.01ms` in CSS and disabling spring physics in `src/utils/motion.tsx`.
 
 ---
 
-## 🎨 PILLAR II: SPATIAL MATHEMATICS, RATIOS & LAYOUT INTEGRITY
+## 🎨 PILLAR II: SPATIAL MATHEMATICS, DENSITY TOKENS & PROPORTIONS
 
 ### 2.1 The Split-Viewport Proportional Invariant
-In composite inspection viewers featuring a primary canvas and a collapsible right dossier drawer (such as `ArchivalImageViewer.tsx` and `AfricanPortsMap.tsx`), widths must strictly sum to $100\%$ on large displays without gap anomalies:
+In composite inspection viewers featuring a primary canvas and a collapsible right dossier drawer (`ArchivalImageViewer.tsx`, `AfricanPortsMap.tsx`), widths must strictly sum to $100\%$ on large displays without gap anomalies:
 - **Left Canvas**: `w-full lg:w-7/12 xl:w-2/3`
 - **Right Dossier Drawer**: `w-full lg:w-5/12 xl:w-1/3`
 - **Collapsed Canvas**: `w-full` (expands to $100\%$ when the drawer is closed)
-- **Zero-Inline Conflict**: Do not animate `width: 'auto'` via framer-motion inline styles on percentage drawers, as inline styles override CSS breakpoint classes and introduce empty right-edge margins. Use conditional JSX `{isMetadataOpen && (<aside className="w-full lg:w-5/12 xl:w-1/3 ...">)}`.
+- **Zero-Inline Conflict**: Do not animate `width: 'auto'` via inline styles on percentage drawers, as inline styles override responsive grid breakpoints.
 
-### 2.2 Nested Radius Mathematics
-All container-child component relationships must respect optical corner concentricity:
-$$r_{\text{inner}} = r_{\text{outer}} - \text{padding}$$
-*(Example: A card with `rounded-3xl` (24px) and 8px padding must use `rounded-2xl` (16px) on its inner well).*
+### 2.2 Ergonomic Information Density System (`DensityContext.tsx` & `src/index.css`)
+All main views, mosaic matrices (`FiftyFourNationMosaic`), inspector drawers, and long-form monographs bind `data-density={density}` and consume CSS custom properties calibrated across three persistent user-selectable density modes (`localStorage` key `atlas_density`, controlled via `PreferencesDropdown`):
+- **`standard` (Default)**: `--density-section-gap: 1.5rem`, `--density-grid-gap: 1.25rem`, `--density-card-pad: 1.25rem`, `--density-table-py: 0.75rem`, `--density-table-px: 1rem`, `--density-prose-size: 0.9375rem` / `1.7`.
+- **`analytical` (Compact Workstation)**: `--density-section-gap: 0.95rem`, `--density-grid-gap: 0.625rem`, `--density-card-pad: 0.875rem`, `--density-table-py: 0.4rem`, `--density-table-px: 0.7rem`, `font-size: 0.76rem` matrix cells, and `.editorial-reading-lane` constrained to `max-width: 72ch` / `line-height: 1.58`.
+- **`editorial` (Spacious Longform)**: `--density-section-gap: 2.25rem`, `--density-grid-gap: 1.75rem`, `--density-card-pad: 1.75rem`, `--density-table-py: 0.9rem`, `--density-table-px: 1.25rem`, `--density-prose-size: 1.0625rem` / `1.88` rendered in `Noto Serif Variable`, and `.editorial-reading-lane` framed at `max-width: 62ch` / `line-height: 1.92`.
 
-### 2.3 Collision-Free Dynamic Offsetting
-Secondary status widgets (e.g. Radar Minimap, floating drawer pills, legend handles) must never collide with or be obscured by collapsible trays. Offsets must compute dynamically:
-```tsx
-className={`absolute left-4 z-20 transition-all duration-300 ${
-  isFilmstripOpen ? 'bottom-[102px]' : 'bottom-4'
-}`}
-```
-
-### 2.4 Viewport Screen Real-Estate Optimization
-Immersive cartographic workspaces that require full viewport height must mount a lifecycle hook appending `hide-app-footer` to `document.body`:
-```tsx
-useEffect(() => {
-  document.body.classList.add('hide-app-footer');
-  return () => {
-    document.body.classList.remove('hide-app-footer');
-  };
-}, []);
-```
+### 2.3 Container Queries, Nested Radii & Collision-Free Offsets
+- **Nested Radius Mathematics**: $r_{\text{inner}} = r_{\text{outer}} - \text{padding}$.
+- **Container Queries**: Primary dossier columns declare `container-type: inline-size; container-name: dossier;` (`@container dossier (min-width: 760px)`).
+- **Collision-Free Offsetting**: Secondary status widgets (Radar Minimap, floating handles) offset dynamically (`bottom-[102px]` vs. `bottom-4`) when filmstrips or trays open.
+- **Full-Bleed GIS Chrome**: Workspaces requiring full viewport height mount `.hide-app-footer` on `document.body` during active inspection.
 
 ---
 
-## ⚡ PILLAR III: WEB VITALS & RUNTIME PERFORMANCE
+## ⚡ PILLAR III: WEB VITALS, MODERN CSS BASELINE & RUNTIME BUDGETS
 
 ### 3.1 Cumulative Layout Shift (CLS < 0.02)
-- Explicit Aspect Ratios: Every chart (`ResponsiveContainer`), image plate, and canvas wrapper must declare an explicit aspect ratio (`aspect-[4/3]`, `aspect-[16/9]`) or min-height (`min-h-[640px]`).
-- Font Display: All web font links in `index.html` must include `&display=swap` to eliminate Flash of Invisible Text (FOIT).
+- **Zero-FOIT Synchronous Theme Hydration**: `index.html` runs an inline blocking head script prior to first paint that resolves `atlas_theme` (defaulting to light) and sets `html.light`/`html.dark`, `data-theme`, and `color-scheme` immediately.
+- **Explicit Aspect Ratios & Gutter Stability**: Charts (`ResponsiveContainer`), image plates (`ProgressiveImage`), and map containers specify explicit `aspect-*` or `min-h-*` reservations; `html` enforces `scrollbar-gutter: stable` and `overflow-x: clip`.
+- **Self-Hosted Subsetted Fonts (`src/fonts.css`)**: Variable WOFF2 families (`Plus Jakarta Sans Variable`, `Noto Serif Display Variable`, `Noto Serif Variable`, `JetBrains Mono`) load locally with explicit Latin, Latin-Ext, and Yoruba/Igbo underdot (`U+1EA0-1EF9`) subsets using `font-display: swap`. Arabic (`Noto Sans Arabic`) and Ge'ez (`Noto Sans Ethiopic`) WOFF2 faces are split into deferred chunks cached on demand via Workbox `locale-fonts-cache`, avoiding render-blocking external font CDN links.
 
-### 3.2 Largest Contentful Paint (LCP < 1.2s)
-- Image Plates: All archival illustrations and raster maps must declare `decoding="async"`. Off-screen thumbnails in filmstrip carousels must specify `loading="lazy"`.
-- Precomputed Vector Geometry: Continental boundary coordinates must be imported from pre-indexed TypeScript geometry arrays (`africaFinalGeometry.ts`, `authenticEthnicTreeSvg.ts`) rather than parsed from runtime GeoJSON or network fetch chains.
+### 3.2 Largest Contentful Paint (LCP < 1.2s) & Bundle Ceilings
+- **Deferred Rendering & Virtualization**: Long panels and dossier grids apply `.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 480px; }` to skip off-screen layout/paint costs.
+- **Image Discipline**: Archival images declare `decoding="async"`, off-screen filmstrips apply `loading="lazy"`, and critical assets are pre-sized in WebP format (`vite-plugin-pwa` skips precaching heavy gallery trees in favor of same-origin runtime caching and user-triggered `offlineArchivePin.ts`).
+- **Precomputed Geometry & Lazy Data Stores**: Continental geometry (`africaFinalGeometry.ts`, `authenticEthnicTreeSvg.ts`) and large research JSON stores (`createLazyAssetStore` in `lazyDataLoader.ts`) split into standalone chunks excluded from initial `<link rel="modulepreload">`.
+- **Automated Performance Ceilings (`perf/budget.json`)**: Every production build is verified against startup JS gzipped ceiling (`startupJsGzipKB`), chunk count (`startupChunkCount`), CSS size (`cssRawKB`), and precache weight (`precacheTransferMB`) via `npm run perf:budget` and `node scripts/offline-audit.mjs --check`.
 
-### 3.3 Interaction to Next Paint (INP < 100ms) & 60 FPS Animation
-- **Gesture Isolation**: Canvas containers must enforce `touch-action: none` (`touch-none`) and register non-passive `{ passive: false }` wheel event listeners that call `e.preventDefault()`, eliminating page scroll chaining.
-- **`requestAnimationFrame` Interpolation**: Continuous panning and zoom animations must calculate delta transformations through `requestAnimationFrame` using ease-out cubic interpolation:
-  $$f(t) = 1 - (1 - t)^3 \quad \text{where } t = \min\left(1, \frac{\Delta t}{\text{duration}}\right)$$
+### 3.3 Modern CSS Baseline & INP (< 100ms)
+- **Pure Native CSS Mechanics**:
+  - `@starting-style` GPU entry transitions for `.atlas-modal-backdrop`, `.atlas-modal-panel`, and `.atlas-select-popover`.
+  - `:popover-open` Top-Layer select menus paired with `html:has([data-dialog-open="true"])` zero-JS scroll lock.
+  - `@supports (interpolate-size: allow-keywords)` + `::details-content` smooth `<details>` disclosures with progressive fallback.
+  - `::view-transition-old(root)` / `::view-transition-new(root)` 180ms cross-fade on view switches (suppressed under `prefers-reduced-motion`).
+  - `@supports (animation-timeline: scroll())` CSS-only reading progress bar (`.reading-progress-bar`) on scholarly article views.
+  - `color-mix(in oklch, ...)` dynamic surface elevation and calm UN M49 regional hover tinting.
+- **Gesture Isolation & 60 FPS Motion**: Cartographic canvases enforce `touch-action: none` (`touch-none`), register `{ passive: false }` wheel listeners canceling outer page scroll chaining, and interpolate viewport transforms inside `requestAnimationFrame`.
 
 ---
 
 ## ✒️ PILLAR IV: TYPOGRAPHIC HARMONY & EDITORIAL DISCIPLINE
 
-### 4.1 The Three-Tier Font Pairings
+### 4.1 Three-Tier Self-Hosted Variable Typography
 | Family | Font Stack | Weight Range | Usage |
 | :--- | :--- | :--- | :--- |
-| **Display Serif** | `Noto Serif Display`, Georgia, serif | 600, 700, 800 | Section titles, historic port enclaves, archival headers |
-| **Interface Sans** | `Plus Jakarta Sans`, system-ui, sans-serif | 400, 500, 600, 700 | Primary UI, navigation items, prose, button labels |
-| **Tabular Mono** | `JetBrains Mono`, Menlo, monospace | 500, 700, 800 | Numerical statistics, coordinates, captive counts (`+12M`) |
+| **Display Serif** | `Noto Serif Display Variable`, Georgia, serif | 400–800 | Section titles, historic port enclaves, archival headers (`text-wrap: balance`) |
+| **Interface & Editorial** | `Plus Jakarta Sans Variable` / `Noto Serif Variable` | 400–700 | Primary UI, controls, tables, and editorial prose (`text-wrap: pretty`) |
+| **Tabular Mono** | `JetBrains Mono`, Menlo, monospace | 500–800 | Numerical statistics, coordinates, captive counts (`tabular-nums`) |
 
-### 4.2 Zero-Pill & Metadata Discipline
-- **Static Metadata (No Pills)**: Informational labels (publication dates, authors, categories, counts) must be rendered as clean, unboxed typography separated by subtle typographical marks (`·` or `/`). Never enclose passive text in bordered pill capsules.
-- **Interactive Controls (Buttons Permitted)**: Segmented filter buttons and tab triggers that invoke client-side filtering are functional `<button>` elements with subtle, flat active states.
-- **Human Editorial Numbering**: Use natural editorial numbering (`01. Overview`, `02. African Forts & Enclaves Map`). Never use mechanical code-comment headers (`// 01_OVERVIEW`, `>_ DISCOVER`).
+### 4.2 Zero-Pill & Provenance Lexicon Discipline
+- **Static Metadata (No Pills)**: Dates, authors, observation flags, and counts render as clean, unboxed typography separated by interpuncts (`·`) or slashes (`/`). Pills are reserved for clickable controls.
+- **Epistemic Lexicon Enforcement (`research/rules.json`)**: UI copy and documentation must pass `npm run research:check` and `npm run research:integrity` with 0 errors and 0 warnings, rejecting hype adjectives and preserving SHA-256 dataset parity across all 8 tracked datasets.
 
 ---
 
-## 🌈 PILLAR V: COLOR FIDELITY & CONTRAST RATIOS (WCAG AAA)
+## 🌈 PILLAR V: COLOR FIDELITY, CONTRAST & SECURITY INVARIANTS
 
-### 5.1 Strict WCAG Contrast Thresholds
-- **Primary Ink (Light)**: `--text-primary: #191816` / `#111827` on `--bg-primary: #FBFBF9` (`#F6F4EE` warm parchment root) exceeds **16:1** (WCAG AAA).
-- **Secondary Ink (Light)**: `--text-secondary: #4E5E51` on `--surface-card: #FFFFFF` achieves **6.8:1** (WCAG AA).
-- **Primary Ink (Dark)**: `--text-primary: #F8FAFC` on `--surface-canvas: #0F1218` achieves **17.4:1** (WCAG AAA).
-- **Card Backgrounds (Dark)**: Distinct $+5.5\%$ lightness elevation step (`#181D26`) over viewport canvas (`#0F1218`).
+### 5.1 WCAG Contrast Thresholds & UN M49 Hex Preservation
+- **Primary Ink (Light)**: `--text-primary: #191816` / `#111827` on `#FBFBF9` (`#F6F4EE` warm parchment root) exceeds **16:1** (WCAG AAA).
+- **Secondary Ink (Light)**: `--text-secondary: #4E5E51` on `#FFFFFF` exceeds **6.8:1** (WCAG AA).
+- **Primary Ink (Dark)**: `--text-primary: #F8FAFC` on `#0F1218` exceeds **17.4:1** (WCAG AAA), with `#181D26` surface cards (+5.5% elevation step).
+- **UN Geoscheme & Corridor Preservation**: Regional highlights derive from curated UN M49 hex tokens (`#1802FF`, `#00FF00`, `#FF00FE`, `#FFA500`, `#FF0A0A`) and 8 embarkation corridor hexes via controlled alpha modulation.
 
-### 5.2 UN M49 Geoscheme & Coastal Corridor Hex Preservation
-Cartographic fills must never use randomized pastels. Colors must strictly derive from primary multilateral standards and public/africa-final.svg:
-- **UN Geoscheme Regions**:
-  - Northern Africa: `#1802FF` (Royal Blue)
-  - Western Africa: `#00FF00` (Emerald Green)
-  - Central Africa: `#FF00FE` (Magenta)
-  - Eastern Africa: `#FFA500` (Rift Ochre)
-  - Southern Africa: `#FF0A0A` (Crimson)
-- **Coastal Embarkation Corridors**:
-  - Senegambia: `#0284c7` (Sky 600)
-  - Sierra Leone: `#059669` (Emerald 600)
-  - Windward Coast: `#10b981` (Emerald 500)
-  - Gold Coast: `#d97706` (Sahel Ochre 600)
-  - Bight of Benin: `#ea580c` (Orange 600)
-  - Bight of Biafra: `#dc2626` (Red 600)
-  - West Central Africa: `#7c3aed` (Violet 600)
-  - Southeast Africa: `#4338ca` (Indigo 700)
-- Tonal fills must be created by applying strict alpha bloom (`rgba(..., 0.08)` to `rgba(..., 0.14)`) directly to the curated hex codes.
+### 5.2 Sanitization & Runtime Security Invariants
+- **SVG DOM Sanitization (`sanitizeSvg.ts`)**: Dynamic or externally loaded SVG markup passes through `DOMParser('image/svg+xml')` + `XMLSerializer` TreeWalker filtering (`<script>`, `<foreignObject>`, `<iframe/object/embed>`, dangerous SMIL tags, `on*` handlers, unsafe `style` URLs, and `javascript:` URIs).
+- **CSP & Server Validation (`server.ts` + `serverValidation.ts`)**: Production Express middleware computes exact SHA-256 inline `<script>` hashes for Content-Security-Policy (eliminating `'unsafe-inline'` in `script-src`), validates all external connector probes against SSRF (DNS/private-IP/HTTPS/redirect/MIME/1MB caps), rate-limits APIs, and validates TTS/export payloads with Valibot schemas.
 
 ---
 
 ## 📋 PRE-DEPLOYMENT AUDIT CHECKLIST
 
-Before any module, view, or report PR is finalized, verify every item:
-- [ ] **Semantic HTML**: Does the root use `<section>` / `<article>` with an `aria-label`?
-- [ ] **ARIA Tabs**: Are tab containers configured with `role="tablist"` and tabs with `role="tab"`, `aria-selected`, `aria-controls`?
-- [ ] **Keyboard Panning**: Does the cartographic viewer support arrow keys, `+`/`-`, `0`, and `F`?
-- [ ] **Focus Rings**: Does every interactive element render a 2px offset focus ring on keyboard tab navigation?
-- [ ] **Motion Preference**: Is `@media (prefers-reduced-motion: reduce)` respected?
-- [ ] **Proportions**: Does the split viewer enforce `7/12` vs `5/12` (or `2/3` vs `1/3`) without gaps?
-- [ ] **Anti-AI-Slop**: Are static metadata tags rendered as clean text rather than pill capsules?
-- [ ] **Contrast**: Do all body text pairs meet at least 4.5:1 (AA) and headline pairs 7:1 (AAA)?
-- [ ] **Performance**: Do all images have `decoding="async"` and non-critical assets `loading="lazy"`?
-- [ ] **Build Verification**: Does `npm run lint` and `npm run build` pass with zero errors?
+Before any view, modal, or report PR is finalized, verify every invariant:
+- [ ] **Semantic HTML & Primitives**: Top-level `<section>`/`<article>`, `AtlasDialog` for modals, `AtlasTabList` for tabs, `AtlasSelect` for custom dropdowns.
+- [ ] **Density Binding**: Root view and dense sub-panels bind `data-density={density}` and apply `.density-*` classes.
+- [ ] **Keyboard & Focus**: Full cartographic arrow/`+`/`-`/`0`/`F` controls and 2px `:focus-visible` amber rings.
+- [ ] **Proportions & Modern CSS**: Split viewers strictly enforce `7/12` vs `5/12` (`2/3` vs `1/3`), `touch-none`, and `overscroll-contain` on drawers.
+- [ ] **Zero-Pill & Research Lexicon**: Static metadata unboxed; `npm run research:check` and `npm run research:integrity` return 0 errors/warnings.
+- [ ] **Automated CI Gates**: `npm run lint`, `bun run test`, `npm run build`, `npm run perf:budget`, `npm run perf:features`, and `node scripts/offline-audit.mjs --check` all pass cleanly.
 
 ---
 
-*Curated by ZéLuis F. Correia • Afriata Observatory • Updated 2026-11-18*
+*Curated by ZéLuis F. Correia • Afriata Observatory • Updated 2026-12-02*

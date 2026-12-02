@@ -112,7 +112,20 @@ const amDictionary: TranslationDictionary = {
   "quality.audit_note": "የዳታ ማረጋገጫ ማስታወሻ",
   "quality.view_audit": "የመረጃ ምንጮች ኦዲት ይመልከቱ →",
   "footer.license": "የክፍት ዳታ ፈቃድ (CC-BY-4.0)",
-  "footer.harmonized": "የዓለም ባንክ • አይኤምኤፍ • ዩኤን ዴሳ • ዩኔስኮ የተጣጣሙ መረጃዎች"
+  "footer.harmonized": "የዓለም ባንክ • አይኤምኤፍ • ዩኤን ዴሳ • ዩኔስኮ የተጣጣሙ መረጃዎች",
+  "prefs.aria_label": "የመተግበሪያ ምርጫዎች እና የማሳያ ቅንብሮች",
+  "prefs.title": "የአትላስ ምርጫዎች",
+  "prefs.subtitle": "የአቀማመጥ ጥግግት፣ ገጽታ እና ካሽ",
+  "prefs.theme": "የእይታ ገጽታ",
+  "prefs.theme_light": "የቀን ብርሃን",
+  "prefs.theme_dark": "የሌሊት ጨለማ",
+  "prefs.density": "የመረጃ ጥግግት",
+  "prefs.density_standard": "መደበኛ",
+  "prefs.density_standard_desc": "ሚዛናዊ ክፍተት እና የፊደል መጠን",
+  "prefs.density_analytical": "ትንተናዊ",
+  "prefs.density_analytical_desc": "ጥብቅ የዳታ ሰንጠረዦች እና ከፍተኛ የመረጃ ጥግግት",
+  "prefs.density_editorial": "አርታኢያዊ",
+  "prefs.density_editorial_desc": "ሰፊ የምርምር ንባብ እና ምቹ ህዳጎች"
 };
 
 export default amDictionary;

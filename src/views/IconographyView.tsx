@@ -32,6 +32,7 @@ const ArchivalLoupeModal = lazyWithRetry(
 );
 import { DynamicIcon } from '../components/DynamicIcon';
 import { resolveAssetPath, getAssetCandidateUrls } from '../utils/assetPath';
+import { useDensity } from '../contexts/DensityContext';
 
 // Curated selection of locally archived, visually striking, high-detail plates
 const HERO_IMAGE_CANDIDATES = [17, 18, 19, 20, 21, 22, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
@@ -75,6 +76,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   const [heroState, setHeroState] = useState<HeroState>(() => getCandidateState());
   const [inspectedIllustration, setInspectedIllustration] = useState<SlaveTradeIllustration | null>(null);
   const [illustrationsVersion, setIllustrationsVersion] = useState(0);
+  const { density } = useDensity();
 
   useEffect(() => {
     const unsub = subscribeSlaveTradeIllustrations(() => {
@@ -305,7 +307,11 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   }
 
   return (
-    <section aria-label="Trans-Atlantic Slave Trade Iconography and Visual Culture Archive" className="space-y-8 pb-16">
+    <section
+      aria-label="Trans-Atlantic Slave Trade Iconography and Visual Culture Archive"
+      data-density={density}
+      className="density-section pb-16"
+    >
       {/* Edge-to-Edge Editorial Hero Banner */}
       <div className="relative -mx-4 sm:-mx-6 md:-mx-8 border-y border-stone-200/90 dark:border-stone-800/90 bg-[#FAF8F5] dark:bg-stone-950 overflow-hidden min-h-[380px] sm:min-h-[420px] flex items-center transition-colors duration-500">
         

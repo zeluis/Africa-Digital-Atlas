@@ -30,6 +30,7 @@ import {
 import { CanonicalNavTab } from '../components/NavigationDrawer';
 import { useTranslation } from '../i18n/LanguageContext';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useDensity } from '../contexts/DensityContext';
 
 interface PrivacySectionViewProps {
   onBackToOverview: () => void;
@@ -69,6 +70,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   onNavigateTab
 }) => {
   const { t, language } = useTranslation();
+  const { density } = useDensity();
   const [activeTab, setActiveTab] = useState<PillarTab>('privacy');
   const { copiedKey: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 3000 });
   const [localCacheCleared, setLocalCacheCleared] = useState<boolean>(false);
@@ -192,7 +194,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   ];
 
   return (
-    <section aria-label="Legal Governance Privacy and Academic Protocol" className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 animate-in fade-in duration-300" id="privacy-section-view">
+    <section aria-label="Legal Governance Privacy and Academic Protocol" className="density-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 animate-in fade-in duration-300" id="privacy-section-view" data-density={density}>
       
       {/* Breadcrumb & Context Navigation */}
       <div className="flex items-center justify-between gap-4 text-xs font-mono text-zinc-500 dark:text-zinc-400">
@@ -226,20 +228,20 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
       </div>
 
       {/* Header Banner */}
-      <header className="rounded-3xl border border-amber-900/10 dark:border-amber-500/15 bg-gradient-to-br from-amber-50/50 via-white to-orange-50/30 dark:from-zinc-900 dark:via-zinc-900/90 dark:to-amber-950/20 p-6 sm:p-10 shadow-xs relative overflow-hidden space-y-6">
+      <header className="density-card rounded-3xl border border-amber-900/10 dark:border-amber-500/15 bg-gradient-to-br from-amber-50/50 via-white to-orange-50/30 dark:from-zinc-900 dark:via-zinc-900/90 dark:to-amber-950/20 p-6 sm:p-10 shadow-xs relative overflow-hidden space-y-6">
         <div aria-hidden="true" className="absolute top-0 right-0 w-96 h-96 rounded-full bg-amber-500/10 dark:bg-amber-500/5 blur-3xl pointer-events-none" />
 
         <div className="relative space-y-3 max-w-3xl">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-100/80 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-700/60 text-xs font-mono font-semibold text-amber-900 dark:text-amber-300">
+          <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-900 dark:text-amber-300">
             <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Sovereign Data Governance • EU GDPR & African Union Malabo Protocol</span>
+            <span>Sovereign Data Governance · EU GDPR &amp; African Union Malabo Protocol</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight">
             Privacy, Data Governance & Scholarly Charter
           </h1>
 
-          <p className="text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
+          <p className="density-prose text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
             The Africa Digital Atlas harmonizes strict data minimization with academic rigor. Here you can inspect client-side state, review verified multilateral data sources, verify institutional decoupling, and generate standardized academic citations.
           </p>
         </div>
@@ -313,11 +315,11 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
           {/* TAB 1: GDPR & PRIVACY COMPLIANCE                         */}
           {/* ========================================================= */}
           {activeTab === 'privacy' && (
-            <div className="space-y-8">
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="density-section space-y-8">
+              <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-6">
                 
                 {/* Zero-Surveillance Card */}
-                <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-4">
+                <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 sm:p-8 space-y-4">
                   <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/80 flex items-center justify-center text-amber-700 dark:text-amber-300">
                     <Lock className="w-5 h-5" />
                   </div>

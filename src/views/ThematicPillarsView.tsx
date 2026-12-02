@@ -29,6 +29,7 @@ import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeos
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useDensity } from '../contexts/DensityContext';
 import {
   ExternalLink,
   BookOpen,
@@ -61,6 +62,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   onNavigateTab
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const { density } = useDensity();
   const headerLoaded = useCountryHeaderDataLoaded();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
   const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialPillar);
@@ -574,7 +576,12 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   };
 
   return (
-    <section aria-label="Eight Pillars of Continental Analysis Observatory" className="space-y-6 animate-enter-japandi">
+    <section
+      aria-label="Eight Pillars of Continental Analysis Observatory"
+      data-density={density}
+      style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}
+      className="density-section animate-enter-japandi"
+    >
       {/* Consolidated Header (Sticky only on desktop/tablet to preserve mobile viewport) */}
       <header className="md:sticky md:top-16 z-30 rounded-3xl px-4 sm:px-6 py-3.5 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs transition-all space-y-2.5">
         <div className="max-w-7xl mx-auto space-y-2.5">
@@ -650,7 +657,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
       >
         {/* Left Column: Luxury Editorial Encyclopedic Dossier */}
         <div className="lg:col-span-7">
-          <div className="rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 md:p-8 space-y-6 shadow-xl relative overflow-hidden backdrop-blur-xs flex flex-col lg:max-h-[820px]">
+          <div className="density-card rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 md:p-8 space-y-6 shadow-xl relative overflow-hidden backdrop-blur-xs flex flex-col lg:max-h-[820px]">
             {/* Ambient Tonal Gradient Glow */}
             <div 
               aria-hidden="true"
@@ -714,8 +721,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 {/* Right Side: Integrated SVG Silhouette Module */}
                 {silhouette && (
                   <div 
-                    className="w-full md:w-56 lg:w-60 h-22 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-xs shrink-0 group transition-all hover:border-zinc-300 dark:hover:border-zinc-700 self-start md:self-center"
-                    style={{ backgroundColor: calmBg }}
+                    className="w-full md:w-56 lg:w-60 h-22 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-xs shrink-0 group transition-all hover:border-zinc-300 dark:hover:border-zinc-700 self-start md:self-center bg-[var(--pillar-calm-bg)]"
                   >
                     {/* SVG Canvas */}
                     <div className="relative w-24 sm:w-28 h-full flex items-center justify-center shrink-0">
@@ -900,8 +906,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
                 {/* Lead Paragraph / Encyclopedic Abstract DIRECTLY BELOW Image */}
                 <div 
-                  className="p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors"
-                  style={{ backgroundColor: calmBg }}
+                  className="density-card-sm p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors bg-[var(--pillar-calm-bg)]"
                 >
                   <div className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                     <FileText className="w-3 h-3 text-amber-500" />
@@ -909,7 +914,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   </div>
 
                   <p 
-                    className="font-sans text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed"
+                    className="density-prose font-sans text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed"
                   >
                     {showFullWiki ? (wikiData?.extract || curatedNarrative.narrative.join(' ')) : ((wikiData?.extract || curatedNarrative.narrative.join(' ')).slice(0, 260) + '...')}
                   </p>
@@ -947,7 +952,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 </div>
 
                 <div 
-                  className="font-sans space-y-3.5 text-xs md:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed"
+                  className="density-prose font-sans space-y-3.5 text-xs md:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed"
                 >
                   {curatedNarrative.narrative.map((paragraph, idx) => (
                     <p 
@@ -974,8 +979,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   {curatedNarrative.keyFacts.map((fact, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700"
-                      style={{ backgroundColor: calmBg }}
+                      className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 bg-[var(--pillar-calm-bg)]"
                     >
                       <span className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                         {fact.label}
@@ -1002,8 +1006,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     {heritageSites.map(site => (
                       <div
                         key={site.id}
-                        className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex items-start justify-between gap-3 transition-colors"
-                        style={{ backgroundColor: calmBg }}
+                        className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex items-start justify-between gap-3 transition-colors bg-[var(--pillar-calm-bg)]"
                       >
                         <div>
                           <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{site.name}</div>
@@ -1023,7 +1026,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
         {/* Right Column: Live Empirical Indicator Deck */}
         <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 space-y-5 shadow-sm hover:shadow-md transition-all duration-300 lg:max-h-[820px] overflow-y-auto custom-scrollbar flex flex-col">
+          <div className="density-card rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 space-y-5 shadow-sm hover:shadow-md transition-all duration-300 lg:max-h-[820px] overflow-y-auto custom-scrollbar flex flex-col">
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-3 shrink-0">
               <div>
                 <h3 
@@ -1045,8 +1048,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
               {primaryIndicators.map(ind => (
                 <div
                   key={ind.id}
-                  className="p-4 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs space-y-2.5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200"
-                  style={{ backgroundColor: calmBg }}
+                  className="p-4 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs space-y-2.5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 bg-[var(--pillar-calm-bg)]"
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span 
@@ -1175,8 +1177,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
               {/* Vector Display */}
               <div 
-                className="w-full h-80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 flex items-center justify-center relative overflow-hidden"
-                style={{ backgroundColor: calmBg }}
+                className="w-full h-80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 flex items-center justify-center relative overflow-hidden bg-[var(--pillar-calm-bg)]"
               >
                 <svg
                   viewBox={silhouette.viewBox}

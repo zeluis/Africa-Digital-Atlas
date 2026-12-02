@@ -84,8 +84,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
     return (
       <>
         <div 
-          className={`relative group rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 p-4 lg:p-5 shadow-xl overflow-hidden transition-all duration-300 hover:border-emerald-500/50 flex flex-col justify-between ${className}`}
-          style={{ minWidth: '280px', maxWidth: '360px', width: '100%' }}
+          className={`relative group rounded-3xl border border-zinc-200 dark:border-zinc-800/80 bg-white/90 dark:bg-zinc-950/90 p-4 lg:p-5 shadow-xl overflow-hidden transition-all duration-300 hover:border-emerald-500/50 flex flex-col justify-between w-full min-w-[280px] max-w-[360px] ${className}`}
         >
           {/* Ambient Top Glow using UN Geoscheme Regional Tonal Color */}
           <div 

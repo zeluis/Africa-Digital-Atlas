@@ -98,12 +98,12 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
               <Database className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2.5">
+              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <h3 className="text-base sm:text-lg font-black tracking-tight text-zinc-900 dark:text-zinc-50">
                   European Commission AKP Data Registry
                 </h3>
-                <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] sm:text-[11px] font-mono font-black shadow-xs">
-                  241 DATASETS
+                <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300">
+                  · 241 Datasets
                 </span>
               </div>
               <p className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1 sm:line-clamp-none">
@@ -202,7 +202,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   <Layers className="w-3.5 h-3.5" />
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                     selectedPillar === 'all'
                       ? 'bg-white/25 text-white dark:bg-zinc-900/25 dark:text-zinc-900'
                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -253,7 +253,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                       {getPillarIcon(meta.id, 'w-3.5 h-3.5')}
                     </div>
                     <span
-                      className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold ${
+                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
                         active
                           ? 'bg-white/25 text-white'
                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -284,7 +284,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
         </div>
 
         {/* Dataset Cards List */}
-        <div className="flex-1 overflow-y-auto p-4 sm:p-6 sm:px-8 space-y-3">
+        <div className="density-grid flex-1 overflow-y-auto p-4 sm:p-6 sm:px-8 space-y-3">
           {filteredDatasets.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40">
               <Database className="w-10 h-10 text-zinc-400 mb-2.5" />
@@ -310,7 +310,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
               return (
                 <div
                   key={dataset.id}
-                  className={`p-4 sm:p-5 rounded-2xl border transition-all ${
+                  className={`density-card-sm p-4 sm:p-5 rounded-2xl border transition-all ${
                     isChoroplethActive
                       ? 'bg-emerald-50/90 dark:bg-emerald-950/30 border-emerald-500 shadow-md'
                       : 'bg-white dark:bg-zinc-900/80 border-zinc-200/90 dark:border-zinc-800 hover:border-zinc-400 dark:hover:border-zinc-700 shadow-xs'
@@ -421,3 +421,5 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
     </AtlasDialog>
   );
 };
+
+export default AkpCatalogueModal;

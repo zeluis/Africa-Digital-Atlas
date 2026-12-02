@@ -63,11 +63,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
     : '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
+    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between"
-          style={{ backgroundColor: calmBg }}
+          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
@@ -200,7 +199,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5" style={{ backgroundColor: calmBg }}>
+              <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 bg-[var(--pillar-calm-bg)]">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Primary Watershed &amp; Drainage Basin</span>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Transboundary</span>
@@ -211,21 +210,21 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between" style={{ backgroundColor: calmBg }}>
+                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Forest Canopy</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {forestCoverDisplay}
                   </span>
                   <span className="text-[10px] text-zinc-500 mt-1">WDI AG.LND.FRST.ZS</span>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between" style={{ backgroundColor: calmBg }}>
+                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Agricultural Land</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {arableLandDisplay}
                   </span>
                   <span className="text-[10px] text-zinc-500 mt-1">WDI AG.LND.AGRI.ZS</span>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between" style={{ backgroundColor: calmBg }}>
+                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Coastline Status</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {silhouette?.shapeType === 'landlocked' ? 'Landlocked' : (currentEntity.facts?.coastline || 'Littoral Reach')}
@@ -277,11 +276,10 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
   const unMemberDisplay = headerData?.unMemberDate || '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
+    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between"
-          style={{ backgroundColor: calmBg }}
+          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
@@ -392,7 +390,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80" style={{ backgroundColor: calmBg }}>
+              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">National Independence Proclamation</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {independenceDisplay}
@@ -402,7 +400,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80" style={{ backgroundColor: calmBg }}>
+              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">United Nations General Assembly</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {unMemberDisplay}
@@ -412,7 +410,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80" style={{ backgroundColor: calmBg }}>
+              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">Form of Government</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {headerData?.governmentType || currentEntity.governmentType || '—'}
@@ -477,11 +475,10 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
     medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}y` : '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200">
+    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between"
-          style={{ backgroundColor: calmBg }}
+          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">

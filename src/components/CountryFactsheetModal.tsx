@@ -399,7 +399,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
         </div>
 
         {/* Printable 1-Page Document Body */}
-        <div id="printable-country-factsheet" className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-5 sm:p-6 md:p-8 safe-pb space-y-6 text-zinc-900 dark:text-zinc-100 print:overflow-visible print:text-black print:p-0">
+        <div id="printable-country-factsheet" className="density-section flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-5 sm:p-6 md:p-8 safe-pb space-y-6 text-zinc-900 dark:text-zinc-100 print:overflow-visible print:text-black print:p-0">
           {/* Header Banner */}
           <div className="flex items-start justify-between gap-4 sm:gap-6 pb-6 border-b border-zinc-200 dark:border-zinc-800 print:border-black/20">
             <div className="space-y-2 min-w-0">
@@ -445,8 +445,8 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               <span>I. Macroeconomic &amp; Monetary Profile (Harmonized 2024)</span>
             </h2>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+            <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Total Population</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPopulation(pop)}
@@ -454,7 +454,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">UN DESA Revision</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Nominal GDP</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatGDP(gdpNominal)}
@@ -462,7 +462,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">USD Current (WDI)</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 print:border-purple-300">
+              <div className="density-kpi p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 print:border-purple-300">
                 <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium block">GDP (PPP Int'l $)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-purple-950 dark:text-purple-100 print:text-black">
                   {formatGDP(gdpPpp)}
@@ -470,7 +470,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-purple-600 dark:text-purple-400 block mt-0.5">PPP Ratio: {pppFactor}x</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">GDP Per Capita</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatCurrency(gdpPerCapitaNominal)}
@@ -478,7 +478,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">PPP: {formatCurrency(gdpPerCapitaPpp)}</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Real GDP Growth</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatPercentage(growth)}
@@ -486,7 +486,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">Annual real change</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Inflation (CPI)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPercentage(inflation)}
@@ -494,7 +494,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">Consumer Price Index</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Human Development (HDI)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatHDI(hdi)}
@@ -502,7 +502,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-[9px] text-zinc-400 block mt-0.5">UNDP Composite</span>
               </div>
 
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
                 <span className="text-[10px] text-zinc-500 font-medium block">Life Expectancy</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {lifeExp ? `${lifeExp.toFixed(1)} yrs` : 'N/A'}
@@ -518,7 +518,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               <span>II. Infrastructure, Human Capital &amp; Environment</span>
             </h2>
 
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+            <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
                   <span className="text-[10px] text-zinc-500 font-medium block">Electricity Access</span>
@@ -587,7 +587,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               <span>III. Sovereign Architecture &amp; Heritage Dossier</span>
             </h2>
 
-            <div className="p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2.5">
+            <div className="density-card-sm p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                 <div>
                   <span className="text-[10px] text-zinc-500 block font-medium">Regional Economic Blocs (RECs)</span>

@@ -35,19 +35,19 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
   const reserveMargin = Math.round(((totalCap - peakDem) / peakDem) * 100);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
+    <div className="space-y-6 animate-in fade-in duration-150" style={{ '--region-calm-bg': calmBg } as React.CSSProperties}>
       {/* 1. Header Hero Plaque */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-        style={{ backgroundColor: calmBg }}
+        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
           <div>
-            <div className="flex items-center gap-2">
-              <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
-                POWER POOL & REGIONAL ENERGY GRID
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+                POWER POOL &amp; REGIONAL ENERGY GRID
               </span>
-              <span className="text-xs font-mono font-bold px-2.5 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+              <span className="text-zinc-400" aria-hidden="true">·</span>
+              <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
                 Est. {pool.establishedYear}
               </span>
             </div>
@@ -161,8 +161,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
 
       {/* 3. Flagship Cross-Border Transmission Projects */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-        style={{ backgroundColor: calmBg }}
+        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <h4 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">

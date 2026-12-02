@@ -23,7 +23,11 @@
     "perf:budget": "node scripts/perf-budget.mjs",
     "perf:features": "node scripts/feature-inventory.mjs --check",
     "perf:images": "node scripts/optimize-images.mjs",
-    "audio:generate": "node scripts/generate-african-audio-pack.mjs"
+    "audio:generate": "node scripts/generate-african-audio-pack.mjs",
+    "snapshot:create": "node scripts/snapshot.mjs create",
+    "snapshot:list": "node scripts/snapshot.mjs list",
+    "snapshot:verify": "node scripts/snapshot.mjs verify",
+    "snapshot:restore": "node scripts/snapshot.mjs restore"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.8.0",

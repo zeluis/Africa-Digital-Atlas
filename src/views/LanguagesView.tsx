@@ -24,6 +24,7 @@ import { LinguisticTypologyComparator } from '../components/languages/Linguistic
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { useDensity } from '../contexts/DensityContext';
 
 interface LanguageFamily {
   id: string;
@@ -234,6 +235,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   useCountrySilhouettesLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const prefersReducedMotion = useReducedMotion();
+  const { density } = useDensity();
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
   const [activeTab, setActiveTab] = useState<LangSubTab>(() =>
     initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? 'waveforms' : 'families'
@@ -298,9 +300,9 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   ];
 
   return (
-    <section aria-label="Languages and Linguistics of Africa Observatory" className="space-y-6 animate-in fade-in duration-200">
+    <section aria-label="Languages and Linguistics of Africa Observatory" data-density={density} className="density-section animate-in fade-in duration-200">
       {/* Header Banner */}
-      <header className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-sm transition-colors space-y-5">
+      <header className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-sm transition-colors space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
@@ -309,7 +311,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display text-balance">
               Languages &amp; Linguistics of Africa
             </h1>
-            <p className="text-sm text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">
+            <p className="density-prose text-sm text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">
               Home to over 2,000 distinct living languages across 6 major linguistic phyla, representing extraordinary phonetic diversity, indigenous scripts, and dynamic cross-border lingua francas.
             </p>
           </div>
@@ -416,14 +418,14 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             onSelectLanguage={(id) => setActiveWaveformLangId(id)}
           />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {LANGUAGE_FAMILIES.map(family => {
               const greeting = LANGUAGE_FAMILY_GREETINGS[family.id];
               const isFamilySelected = selectedFamilyId === family.id;
               return (
                 <article
                   key={family.id}
-                  className={`relative rounded-3xl border p-6 transition-all flex flex-col justify-between ${
+                  className={`density-card relative rounded-3xl border p-6 transition-all flex flex-col justify-between ${
                     isFamilySelected
                       ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 shadow-xl ring-1 ring-emerald-500'
                       : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-zinc-300 dark:hover:border-zinc-700'
@@ -506,7 +508,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             const family = LANGUAGE_FAMILIES.find(f => f.id === selectedFamilyId) || LANGUAGE_FAMILIES[0];
             const deepGreeting = LANGUAGE_FAMILY_GREETINGS[family.id];
             return (
-              <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">
+              <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
                   <div>
                     <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
@@ -528,7 +530,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                     <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider">
                       Phylum Overview &amp; Origins
                     </h3>
-                    <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    <p className="density-prose text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
                       {family.description}
                     </p>
 
@@ -576,8 +578,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                   </div>
 
                   <div 
-                    className="space-y-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 shadow-xs transition-colors"
-                    style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+                    className="space-y-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 shadow-xs transition-colors bg-[var(--region-pan-african-calm)]"
                   >
                     <h3 className="text-xs font-bold text-zinc-900 dark:text-zinc-100 uppercase tracking-wider flex items-center gap-2">
                       <Layers className="w-4 h-4 text-emerald-500" /> Sub-Branches & Taxa
@@ -609,13 +610,13 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB 2: INDIGENOUS LINGUA FRANCAS */}
       {activeTab === 'lingua-francas' && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-6">
           {INDIGENOUS_LINGUA_FRANCAS.map(lf => {
             const voiceEntry = AFRICAN_MOTHER_TONGUES[lf.motherTongueId];
             return (
               <div
                 key={lf.name}
-                className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4 hover:border-emerald-500/50 transition-all"
+                className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4 hover:border-emerald-500/50 transition-all"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
@@ -686,7 +687,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
           </div>
 
           {/* Countries Grid */}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {filteredCountries.map(entity => {
               const meta = COUNTRY_HEADER_DATA[entity.id];
               const tonal = getCountryRegionTonalPalette(entity.id);
@@ -694,7 +695,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
               return (
                 <div
                   key={entity.id}
-                  className={`rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4 transition-all ${tonal.card.borderHover} hover:shadow-2xl flex flex-col justify-between`}
+                  className={`density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4 transition-all ${tonal.card.borderHover} hover:shadow-2xl flex flex-col justify-between`}
                 >
                   <div>
                     <div className="flex items-center justify-between mb-3">
@@ -847,7 +848,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             </div>
 
             {/* Active Feature Deep Dive Dossier */}
-            <div className="rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-950 p-6 sm:p-8 shadow-xl space-y-7">
+            <div className="density-card rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white dark:bg-zinc-950 p-6 sm:p-8 shadow-xl space-y-7">
               {/* Top Overview & Prevalence Banner */}
               <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 border-b border-zinc-200/90 dark:border-zinc-800/90 pb-6">
                 <div className="space-y-2.5 max-w-2xl">
@@ -883,7 +884,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
               </div>
 
               {/* Mechanism and Geographic Distribution Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-5 rounded-2xl bg-gradient-to-br from-emerald-50/40 to-zinc-50 dark:from-emerald-950/20 dark:to-zinc-900/50 border border-emerald-500/20 dark:border-emerald-500/20 space-y-2.5 shadow-2xs">
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-2 font-mono">
                     <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
@@ -935,11 +936,11 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                   })()}
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+                <div className="density-grid grid grid-cols-1 lg:grid-cols-2 gap-5">
                   {activeFeature.keyPhonemesOrClasses.map((item, idx) => (
                     <div 
                       key={idx}
-                      className="p-5 rounded-2xl bg-zinc-50/70 dark:bg-zinc-900/60 border border-zinc-200/90 dark:border-zinc-800/90 space-y-4 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all flex flex-col justify-between"
+                      className="density-card p-5 rounded-2xl bg-zinc-50/70 dark:bg-zinc-900/60 border border-zinc-200/90 dark:border-zinc-800/90 space-y-4 shadow-2xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-all flex flex-col justify-between"
                     >
                       {/* Item Header */}
                       <div className="flex items-start gap-3.5">

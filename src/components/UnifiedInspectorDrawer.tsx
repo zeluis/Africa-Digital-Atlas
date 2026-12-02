@@ -52,6 +52,27 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   const [showFactsheet, setShowFactsheet] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
+  const drawerRef = React.useRef<HTMLElement | null>(null);
+  const previousFocusRef = React.useRef<HTMLElement | null>(null);
+
+  // Move focus into inspector when opened and restore on close
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const raf = requestAnimationFrame(() => {
+      drawerRef.current?.focus({ preventScroll: true });
+    });
+    return () => {
+      cancelAnimationFrame(raf);
+      const prev = previousFocusRef.current;
+      if (prev && prev.isConnected) {
+        requestAnimationFrame(() => {
+          if (prev.isConnected) prev.focus({ preventScroll: true });
+        });
+      }
+    };
+  }, [isOpen, entityId]);
 
   // Listen for Escape key
   useEffect(() => {
@@ -87,6 +108,8 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   return (
     <AnimatePresence>
       <m.aside
+        ref={drawerRef}
+        tabIndex={-1}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -24, scale: 0.98 }}
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
@@ -97,7 +120,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             : density === 'editorial'
               ? 'md:w-[500px]'
               : 'md:w-[460px]'
-        } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-[#faf8f5]/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-none pointer-events-auto`}
+        } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-[#faf8f5]/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-text pointer-events-auto focus:outline-none`}
         role="region"
         aria-label={`Tactical Inspector for ${entity.name}`}
       >

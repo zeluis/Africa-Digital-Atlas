@@ -854,7 +854,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             id="search-results-listbox"
             role="listbox"
             aria-label="Search results"
-            className="max-h-[58dvh] overflow-y-auto overscroll-contain stable-gutter sleek-scrollbar p-3 sm:p-4 space-y-2 pb-8"
+            className="density-grid max-h-[58dvh] overflow-y-auto overscroll-contain stable-gutter sleek-scrollbar p-3 sm:p-4 space-y-2 pb-8"
           >
           {flattenedItems.length === 0 ? (
             <div className="p-8 text-center space-y-2">
@@ -898,7 +898,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   aria-selected={isSelected}
                   onClick={() => handleExecuteSelection(item)}
                   onMouseEnter={() => setSelectedIndex(idx)}
-                  className={`w-full p-3 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer border ${
+                  className={`density-row w-full p-3 rounded-2xl flex items-center justify-between text-left transition-all cursor-pointer border ${
                     isSelected
                       ? 'bg-zinc-100 dark:bg-zinc-900 border-zinc-300 dark:border-zinc-700 shadow-sm'
                       : 'border-transparent hover:bg-zinc-50 dark:hover:bg-zinc-900/50'

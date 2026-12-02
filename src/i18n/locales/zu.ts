@@ -112,7 +112,20 @@ const zuDictionary: TranslationDictionary = {
   "quality.audit_note": "Inothi Lokuhlola Idatha",
   "quality.view_audit": "Buka Ukuhlolwa Kwemvelaphi →",
   "footer.license": "Ilayisense Yedatha Evulekile (CC-BY-4.0)",
-  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Izintandokazi Zohlelo Nezisethingi Zokubonisa",
+  "prefs.title": "Izintandokazi ze-Atlas",
+  "prefs.subtitle": "Ukuminyana kwesakhiwo, ukubukeka ne-cache",
+  "prefs.theme": "Umbala Wokubonakala",
+  "prefs.theme_light": "Ukukhanya Kwasemini",
+  "prefs.theme_dark": "Ubumnyama Basebusuku",
+  "prefs.density": "Ukuminyana Kolwazi",
+  "prefs.density_standard": "Okujwayelekile",
+  "prefs.density_standard_desc": "Isikhala esilinganiselwe nosayizi wefonti",
+  "prefs.density_analytical": "Ukuhlaziya",
+  "prefs.density_analytical_desc": "Amagridi edatha ahlangene nolwazi oluningi",
+  "prefs.density_editorial": "Ukufunda",
+  "prefs.density_editorial_desc": "Ukufunda okubanzi kocwaningo nemiphetho ekhululekile"
 };
 
 export default zuDictionary;

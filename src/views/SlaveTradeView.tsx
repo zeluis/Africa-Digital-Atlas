@@ -64,6 +64,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
 import { AtlasSelect } from '../components/common/AtlasSelect';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
+import { useDensity } from '../contexts/DensityContext';
 
 // Lazy-load heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const AtlanticFlowMap = lazyWithRetry(
@@ -189,6 +190,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   initialSubTab
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const { density } = useDensity();
   const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(initialSubTab || 'overview');
   const [lastSubTabBySection, setLastSubTabBySection] = useState<Record<SlaveTradePrimarySection, SlaveTradeSubTab>>({
     overview: 'overview',
@@ -392,12 +394,13 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   return (
     <section
       aria-label="Atlantic Slave Trade Data Atlas and Historical Demography Observatory"
-      className={isMapActive ? 'w-full flex-1 flex flex-col animate-in fade-in duration-200 text-left' : 'space-y-6 animate-in fade-in duration-200 text-left'}
+      data-density={density}
+      className={isMapActive ? 'w-full flex-1 flex flex-col animate-in fade-in duration-200 text-left' : 'density-section animate-in fade-in duration-200 text-left'}
     >
       {/* 1. HEADER: Full Atmospheric Hero on Overview, Compact Sticky Workspace Bar on Other Tabs */}
       {!isMapActive && (
         isOverviewActive ? (
-          <header className="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-[#FAF6EE] via-[#F5EFE1] to-[#EFE7D5] dark:from-[#1C1815] dark:via-[#161311] dark:to-[#221B16] border border-[#DCD3C1] dark:border-[#3D342A] text-[#1C1917] dark:text-[#F6F4EE] shadow-sm relative overflow-hidden space-y-6">
+          <header className="density-card p-6 md:p-8 rounded-3xl bg-gradient-to-br from-[#FAF6EE] via-[#F5EFE1] to-[#EFE7D5] dark:from-[#1C1815] dark:via-[#161311] dark:to-[#221B16] border border-[#DCD3C1] dark:border-[#3D342A] text-[#1C1917] dark:text-[#F6F4EE] shadow-sm relative overflow-hidden space-y-6">
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div className="space-y-2 max-w-3xl">
                 <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-[#78716C] dark:text-[#A8A29E]">
@@ -411,7 +414,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 <h1 className="type-headline-lg font-serif-display font-bold tracking-tight text-[#1C1917] dark:text-[#FAFAF9]">
                   Atlantic Slave Trade Data Atlas
                 </h1>
-                <p className="type-body-archival font-serif-book text-[#57534E] dark:text-[#D6D3D1] leading-relaxed max-w-3xl">
+                <p className="density-prose type-body-archival font-serif-book text-[#57534E] dark:text-[#D6D3D1] leading-relaxed max-w-3xl">
                   A curated research repository and geospatial analytics engine documenting four centuries of forced trans-Atlantic and intra-American maritime migrations (1514–1866), grounded in surviving archival records and statistical imputation.
                 </p>
               </div>
@@ -429,8 +432,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
             </div>
 
             {/* Headline Statistics Cards */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
-              <div className="p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
+            <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
+              <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-[#78716C] dark:text-zinc-400 text-xs">
                   <span className="font-mono uppercase text-[10px] font-bold">Documented Voyages</span>
                   <Compass className="w-4 h-4 text-[#C2410C] dark:text-emerald-400" />
@@ -443,7 +446,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
+              <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-[#78716C] dark:text-zinc-400 text-xs">
                   <span className="font-mono uppercase text-[10px] font-bold">Captives Embarked</span>
                   <Users className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
@@ -456,7 +459,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
+              <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-[#78716C] dark:text-zinc-400 text-xs">
                   <span className="font-mono uppercase text-[10px] font-bold">Captives Disembarked</span>
                   <Building2 className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
@@ -469,7 +472,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
+              <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-[#78716C] dark:text-zinc-400 text-xs">
                   <span className="font-mono uppercase text-[10px] font-bold">Shipboard Mortality</span>
                   <Skull className="w-4 h-4 text-[#DC2626] dark:text-rose-400" />
@@ -482,7 +485,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 </span>
               </div>
 
-              <div className="p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 col-span-2 sm:col-span-1 shadow-xs">
+              <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-[#DCD3C1] dark:border-zinc-800 space-y-1 col-span-2 sm:col-span-1 shadow-xs">
                 <div className="flex items-center justify-between text-[#78716C] dark:text-zinc-400 text-xs">
                   <span className="font-mono uppercase text-[10px] font-bold">Temporal Scope</span>
                   <Calendar className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400" />
@@ -633,7 +636,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           </div>
 
           {/* Coastal African Embarkation Demographics (1501–1866) Matrix */}
-          <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-5">
+          <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div>
                 <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
@@ -646,13 +649,13 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               <EpistemicStatusBadge currentMode={filters.epistemicMode} interactive={false} />
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
               {EMBARKATION_MATRIX.map((region) => {
                 const relativePct = Math.round((region.embarked / MAX_EMBARKATION_VOLUME) * 100);
                 return (
                   <div
                     key={region.name}
-                    className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 hover:border-amber-500/40 transition-colors"
+                    className="density-card-sm p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 hover:border-amber-500/40 transition-colors"
                   >
                     <div className="flex items-center justify-between text-xs">
                       <span className="font-bold text-zinc-900 dark:text-zinc-100">{region.name}</span>
@@ -797,11 +800,11 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               </h2>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
               {TIMELINE_MILESTONES.map((m, idx) => (
                 <div
                   key={idx}
-                  className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 hover:border-emerald-500/40 transition-colors"
+                  className="density-card-sm p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2 hover:border-emerald-500/40 transition-colors"
                 >
                   <div className="flex items-center gap-2 text-xs font-mono">
                     <span className="font-black text-emerald-700 dark:text-emerald-400">{m.year}</span>
@@ -1336,7 +1339,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               aria-labelledby="slavetrade-reg-tab-routes"
               className="space-y-6"
             >
-              <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
+              <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
                 <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
                   Primary Atlantic Oceanic Corridors &amp; Transport Volumes
                 </h2>
@@ -1344,11 +1347,11 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   Synthesized from regional embarkation and disembarkation matrices. West Central Africa to Brazil represents the single largest demographic corridor of the transatlantic trade.
                 </p>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
                   {REGIONAL_ROUTE_FLOWS.map((route) => (
                     <div
                       key={route.id}
-                      className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-emerald-500/50 transition-all"
+                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-emerald-500/50 transition-all"
                     >
                       <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
                         <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
@@ -1423,11 +1426,11 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredPeople.map((person) => (
                     <div
                       key={person.id}
-                      className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
+                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1506,11 +1509,11 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                   {filteredEnslavers.map((ens) => (
                     <div
                       key={ens.id}
-                      className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
+                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
                     >
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
@@ -1595,8 +1598,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               aria-labelledby="slavetrade-aq-tab-analytics"
               className="space-y-6"
             >
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
+              <div className="density-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
                   <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
                     Captives Embarked by National Carrier (1501–1866)
                   </h2>
@@ -1775,7 +1778,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               role="tabpanel"
               id="slavetrade-sch-panel-methodology"
               aria-labelledby="slavetrade-sch-tab-methodology"
-              className="p-6 md:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6"
+              className="density-card p-6 md:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6"
             >
               <div className="flex items-center gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
                 <BookOpen className="w-6 h-6 text-emerald-500" />
@@ -1789,7 +1792,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 </div>
               </div>
 
-              <div className="prose prose-zinc dark:prose-invert max-w-none text-xs leading-relaxed space-y-4">
+              <div className="density-prose prose prose-zinc dark:prose-invert max-w-none text-xs leading-relaxed space-y-4">
                 <h3 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
                   1. The Seven Imputed Variables (Eltis &amp; Richardson Standard)
                 </h3>

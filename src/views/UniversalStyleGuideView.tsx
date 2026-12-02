@@ -25,6 +25,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { useDensity } from '../contexts/DensityContext';
 
 interface UniversalStyleGuideViewProps {
   onNavigateTab: (tab: CanonicalNavTab) => void;
@@ -45,6 +46,7 @@ const GUIDE_TAB_TO_SECTION: Record<GuideTab, PrimarySection> = {
 
 export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = ({ onNavigateTab, onOpenMonographModal }) => {
   const prefersReducedMotion = useReducedMotion();
+  const { density } = useDensity();
   const [activeTab, setActiveTab] = useState<GuideTab>('identity');
   const [lastCartographyTab, setLastCartographyTab] = useState<'cartography' | 'assets'>('cartography');
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
@@ -77,9 +79,9 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   ];
 
   return (
-    <section aria-label="Universal Style Guide and Living Systems Matrix" className="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8">
+    <section aria-label="Universal Style Guide and Living Systems Matrix" className="density-section w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-density={density}>
       {/* Editorial Header Masthead */}
-      <header className="rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-stone-800/90 bg-gradient-to-br from-[#FAF8F5] via-white to-[#F5EFE6] dark:from-stone-950 dark:via-stone-900 dark:to-[#1A1816] shadow-sm relative overflow-hidden">
+      <header className="density-card rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-stone-800/90 bg-gradient-to-br from-[#FAF8F5] via-white to-[#F5EFE6] dark:from-stone-950 dark:via-stone-900 dark:to-[#1A1816] shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
@@ -88,7 +90,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100 font-serif text-balance">
               Universal Style Guide & Living Systems Matrix
             </h1>
-            <p className="text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
+            <p className="editorial-reading-lane !mx-0 density-prose text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
               A curated architectural manual unifying cartographic coordinate standards, the Japandi-Sahel visual design system, the 17 multilateral &amp; specialized API ingestion pipeline, and scholarly attribution frameworks curated by <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>.
             </p>
           </div>
@@ -189,7 +191,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {/* Mission Statement */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
                 <div className="flex items-center gap-3">
                   <div className="w-10 h-10 rounded-2xl bg-amber-500/10 flex items-center justify-center text-amber-600 dark:text-amber-400">
                     <Compass className="w-5 h-5" />
@@ -208,7 +210,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               </div>
 
               {/* Legal Copyright Declaration */}
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-2xl bg-emerald-500/10 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
@@ -246,7 +248,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
         {/* TAB 2: JAPANDI DESIGN SYSTEM */}
         {activeTab === 'design-system' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <Palette className="w-4 h-4 text-amber-500" />
                 <span>UN M49 Macro-Geoscheme Curated Regional Palette</span>
@@ -272,19 +274,19 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
 
             {/* Typography & Density Matrix */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
-                <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Typographic Polyphony</h2>
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+                <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Typographic Polyphony (Self-Hosted Variable WOFF2)</h2>
                 <div className="space-y-3 text-xs">
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Display &amp; Headings</span>
                     <p className="text-base font-extrabold tracking-tight text-stone-900 dark:text-stone-100 font-serif">
-                      Noto Serif Display &amp; Plus Jakarta Sans
+                      Noto Serif Display Variable &amp; Plus Jakarta Sans Variable
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Body Text &amp; Historical Narratives</span>
+                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Body, Latin-Ext (Yorùbá/Igbo) &amp; Deferred Script Faces</span>
                     <p className="text-xs font-normal text-stone-700 dark:text-stone-300 leading-relaxed">
-                      Plus Jakarta Sans &amp; Noto Serif — Optimized for UI clarity and sustained scholarly reading.
+                      Plus Jakarta Sans Variable &amp; Noto Serif Variable (U+1EA0–1EF9 underdots built in) · Noto Sans Arabic &amp; Noto Sans Ethiopic cached on demand.
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
@@ -296,29 +298,29 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </div>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
-                <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Density Adaptation Standards</h2>
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+                <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Information Density Tokens (<span className="font-mono text-amber-700 dark:text-amber-300">{density}</span> active)</h2>
                 <div className="space-y-2.5 text-xs text-stone-600 dark:text-stone-300">
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Analytical (Compact Density)</strong>
-                      <span className="text-[11px] text-stone-500">Compact table grids and higher reading-lane density for workstation audits.</span>
+                      <span className="text-[11px] text-stone-500">0.76rem cells · 0.4×0.7rem rows · 72ch / 1.58 lane for multi-column workstation audits.</span>
                     </div>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">Workstation</span>
+                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 shrink-0">Workstation</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Standard Density (Default)</strong>
-                      <span className="text-[11px] text-stone-500">Balanced spacing, table padding, and optical reading flow.</span>
+                      <span className="text-[11px] text-stone-500">1.5rem section gaps · 0.75×1rem rows · 0.9375rem / 1.7 balanced reading flow.</span>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">Default</span>
+                    <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">Default</span>
                   </div>
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
+                  <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Editorial (Spacious Density)</strong>
-                      <span className="text-[11px] text-stone-500">Relaxed line-height and wider row breathing room for long-form reading.</span>
+                      <span className="text-[11px] text-stone-500">2.25rem section gaps · 0.9×1.25rem rows · 1.0625rem Noto Serif in 62ch / 1.92 lane.</span>
                     </div>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400">Scholarly</span>
+                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 shrink-0">Scholarly</span>
                   </div>
                 </div>
               </div>
@@ -330,7 +332,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
         {activeTab === 'cartography' && (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
                 <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">ENGINE SPECIFICATION</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">5796 × 5867 Grid</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -338,7 +340,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </p>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
                 <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">SUB-NATIONAL TOPOLOGY</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">1,017 Admin-1 Borders</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -346,7 +348,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </p>
               </div>
 
-              <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+              <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
                 <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">SCRUTINY ENGINE</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">Gesture Isolation</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -355,7 +357,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Direct Navigation & Visualizers</h2>
@@ -397,7 +399,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
         {/* TAB 4: ASSETS & SEALS REGISTRY */}
         {activeTab === 'assets' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">
                 Mathematical Pure Vector Emblems Catalog
               </h2>
@@ -429,7 +431,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               </div>
             </div>
 
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
               <h2 className="text-sm font-bold text-stone-900 dark:text-stone-100">Archival Visual Collections</h2>
               <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
                 The platform indexes <strong className="text-stone-900 dark:text-stone-100">1,252 high-resolution historical plates</strong>, including 1,220 documented visual records from the Middle Passage and 32 colonial <em>Pintura de Castas</em> series preserved at the <em>Museo Nacional del Virreinato</em>.
@@ -448,7 +450,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
         {/* TAB 5: MULTILATERAL APIS */}
         {activeTab === 'multilateral-apis' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">17 Harmonized Multilateral Data Connectors (Representative Sample)</h2>
@@ -489,7 +491,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
         {/* TAB 6: GOVERNANCE & CITATIONS */}
         {activeTab === 'ethics-governance' && (
           <div className="space-y-6">
-            <div className="p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
+            <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <h2 className="text-base font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <ShieldCheck className="w-5 h-5 text-emerald-500" />
                 <span>Zero-Surveillance Standard & Academic Independence</span>

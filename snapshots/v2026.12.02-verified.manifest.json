@@ -1,0 +1,22 @@
+{
+  "schema": "afriata.snapshot.v1",
+  "name": "v2026.12.02-verified",
+  "createdAt": "2026-12-02T18:21:01.099Z",
+  "nodeVersion": "v22.23.5",
+  "verifiedChecks": true,
+  "includedFullBuildAudit": false,
+  "archive": {
+    "file": "v2026.12.02-verified.tar.gz",
+    "bytes": 15888242,
+    "sha256": "cac858059dd3ac75eff17392dd2ac9476cf301507a8ce79439f071de0aa8d6e0",
+    "fileCount": 667
+  },
+  "git": {
+    "commit": "b42bb35845994044ea29f00404bbb6fc3f052ddd",
+    "tag": "snapshot/v2026.12.02-verified",
+    "bundleFile": "v2026.12.02-verified.bundle",
+    "bundleBytes": 14584260,
+    "bundleSha256": "43d1bf6d7d29a43ca91ebd1106d96ad50f9344437beea7cf87e843fea8802e73"
+  },
+  "trackedDatasets": {}
+}

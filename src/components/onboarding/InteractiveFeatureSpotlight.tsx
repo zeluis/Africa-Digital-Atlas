@@ -136,7 +136,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                 <span className="font-serif font-bold text-sm text-stone-900">
                   {ethnicDetails[selectedEthnicGroup].name}
                 </span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 font-semibold">
+                <span className="text-[10px] font-mono font-semibold text-amber-800">
                   {ethnicDetails[selectedEthnicGroup].family}
                 </span>
               </div>
@@ -201,7 +201,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               <span className="text-stone-500 font-mono text-[11px]">
                 {indicatorStats[activeIndicator].label}
               </span>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-800 border border-emerald-200 font-semibold">
+              <span className="text-[10px] font-mono font-semibold text-emerald-800">
                 {indicatorStats[activeIndicator].change}
               </span>
             </div>
@@ -249,7 +249,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   {highlightedZone}
                 </span>
               </div>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-800 border border-indigo-200 font-semibold">
+              <span className="text-[10px] font-mono font-semibold text-indigo-800">
                 {regionDetails[highlightedZone].nations} Sovereign States
               </span>
             </div>

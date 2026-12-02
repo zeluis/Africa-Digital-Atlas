@@ -208,7 +208,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
           </div>
 
           {/* Academic Monograph Document Reader */}
-          <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-5 sm:p-10 space-y-8 bg-white dark:bg-stone-950 font-serif text-stone-900 dark:text-stone-100 print:p-0">
+          <div className="density-prose flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-5 sm:p-10 space-y-8 bg-white dark:bg-stone-950 font-serif text-stone-900 dark:text-stone-100 print:p-0">
             {/* Academic Cover & Imprint Header */}
             <div className="border-b-2 border-stone-900 dark:border-stone-100 pb-6 space-y-4">
               <div className="flex items-center justify-between gap-2">
@@ -267,7 +267,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
             </div>
 
             {/* Formal Abstract Box */}
-            <div className="p-6 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3 font-sans">
+            <div className="density-card p-6 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3 font-sans">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">
                 Executive Abstract
               </span>
@@ -292,7 +292,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
             </div>
 
             {/* Scholarly Citation Callout */}
-            <div className="p-5 rounded-2xl bg-amber-500/[0.05] dark:bg-amber-500/[0.08] border border-amber-500/25 space-y-2 font-sans">
+            <div className="density-card p-5 rounded-2xl bg-amber-500/[0.05] dark:bg-amber-500/[0.08] border border-amber-500/25 space-y-2 font-sans">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
                   Standardized Academic Citation

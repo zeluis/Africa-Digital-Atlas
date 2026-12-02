@@ -293,8 +293,8 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
         </div>
 
         {/* Citation Display */}
-        <div className="p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar">
-          <div className="relative p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs">
+        <div className="density-prose p-4 sm:p-6 space-y-4 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar">
+          <div className="density-card relative p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs">
             <pre className="font-mono text-xs text-stone-800 dark:text-stone-200 whitespace-pre-wrap leading-relaxed overflow-x-auto max-h-64 select-all">
               {getActiveCitation()}
             </pre>
@@ -371,8 +371,8 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
           </>
         ) : (
           /* Dossier Builder Notebook Tab */
-          <div className="p-4 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar safe-pb">
-            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 space-y-2">
+          <div className="density-prose p-4 sm:p-6 space-y-5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar safe-pb">
+            <div className="density-card p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 space-y-2">
               <h4 className="text-sm font-bold text-purple-900 dark:text-purple-200 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                 <span>Custom Academic Briefing Dossier &amp; Compilation Notebook</span>

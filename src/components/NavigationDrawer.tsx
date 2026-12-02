@@ -42,6 +42,7 @@ import { DynamicIcon } from './DynamicIcon';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { usePrefersReducedMotion } from '../utils/motion';
+import { getFocusableElements, handleFocusTrapTabKey } from '../utils/focusTrap';
 import { PWAInstallButton } from './PWAInstallButton';
 
 export type MainNavId = 
@@ -501,16 +502,54 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     }
   ];
 
-  // Lock background page scroll on mobile when sheet is open
+  const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
+  const mobilePreviousFocusRef = React.useRef<HTMLElement | null>(null);
+
+  // Lock background page scroll and manage dialog focus/Escape/Tab trap on mobile sheet
   useEffect(() => {
-    if (isMobileOpen) {
-      const originalStyle = window.getComputedStyle(document.body).overflow;
-      document.body.style.overflow = 'hidden';
-      return () => {
-        document.body.style.overflow = originalStyle;
-      };
-    }
-  }, [isMobileOpen]);
+    if (!isMobileOpen || typeof document === 'undefined') return;
+    const originalStyle = window.getComputedStyle(document.body).overflow;
+    document.body.style.overflow = 'hidden';
+    mobilePreviousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    const focusRaf = requestAnimationFrame(() => {
+      const panel = mobileDrawerRef.current;
+      if (!panel) return;
+      const focusable = getFocusableElements(panel);
+      if (focusable.length > 0) {
+        focusable[0].focus({ preventScroll: true });
+      } else {
+        panel.focus({ preventScroll: true });
+      }
+    });
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (document.querySelector('[data-dialog-open="true"]')) return;
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        onCloseMobile();
+        return;
+      }
+      if (e.key === 'Tab') {
+        handleFocusTrapTabKey(e, mobileDrawerRef.current);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      cancelAnimationFrame(focusRaf);
+      document.removeEventListener('keydown', handleKeyDown, true);
+      document.body.style.overflow = originalStyle;
+      const prev = mobilePreviousFocusRef.current;
+      if (prev && prev.isConnected) {
+        requestAnimationFrame(() => {
+          if (prev.isConnected) prev.focus({ preventScroll: true });
+        });
+      }
+    };
+  }, [isMobileOpen, onCloseMobile]);
 
   const navContent = (isMobile: boolean = false) => {
     const isDesktopCollapsed = !isMobile && isAutoCollapsePage && !isDrawerHovered;
@@ -1384,6 +1423,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               className="fixed inset-0 bg-black/60 backdrop-blur-md z-50 lg:hidden"
             />
             <m.div
+              ref={mobileDrawerRef}
+              role="dialog"
+              aria-modal="true"
+              aria-label="Navigation Menu"
+              tabIndex={-1}
               initial={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
               animate={{ opacity: 1, x: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
@@ -1392,7 +1436,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
                 '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
               } as React.CSSProperties}
-              className="fixed inset-y-0 left-0 w-80 max-w-[85vw] h-dvh max-h-dvh bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 z-50 overflow-hidden lg:hidden flex flex-col justify-between shadow-2xl touch-sheet safe-pb"
+              className="fixed inset-y-0 left-0 w-80 max-w-[85vw] h-dvh max-h-dvh bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 z-50 overflow-hidden lg:hidden flex flex-col justify-between shadow-2xl touch-sheet safe-pb focus:outline-none"
             >
               <div className="p-5 pb-0 flex flex-col flex-1 min-h-0 relative overflow-hidden">
                 <div className="flex items-center justify-between pb-4 mb-2 border-b border-zinc-100 dark:border-zinc-800 shrink-0">

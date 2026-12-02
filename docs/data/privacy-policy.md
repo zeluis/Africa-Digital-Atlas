@@ -10,10 +10,11 @@ Afriata (Africa Data Atlas) operates under an uncompromising sovereign data gove
 
 ### Zero-Surveillance & Client-Side Architecture
 The Atlas does not deploy advertising trackers, behavioral fingerprinting scripts, third-party pixel beacons, or cross-site tracking telemetry:
-- **No Third-Party Cookies**: No tracking cookies or commercial ad network scripts are loaded.
-- **Client-Side Storage**: All active user state (selected language, theme preference, reading progress, and orientation history) is stored strictly client-side using `localStorage` on the user's browser instance.
-- **Serverless & Transient Audio**: Audio requests via native Web Speech API execute 100% locally on the user's hardware. Neural speech synthesis requests are processed as transient, stateless in-memory streams without retention, logging, or biometric vocal fingerprinting.
-- **Right to Erasure (GDPR Art. 17)**: Users can inspect and wipe their local state at any time via the in-app Data Sovereignty utility.
+- **No Third-Party Cookies**: No tracking cookies or commercial ad network scripts are loaded (Google Translate bridge scripts remain dormant unless explicitly toggled on by the user in Preferences).
+- **Client-Side Storage**: All active user state (`atlas_theme`, `atlas_density`, `atlas_language`, `atlas_saved_countries`, `atlas_saved_regions`, `atlas_saved_plates`, and `atlas_recent_searches`) is stored strictly client-side in `localStorage`, while optional offline archival packs (`afriata-pinned-archive`) are pinned explicitly in browser `CacheStorage`.
+- **Stateless & Offline-First Audio**: Pronunciation playback prioritizes bundled static MP3 clips and local browser Web Speech synthesis; optional server-proxied Gemini speech streams (`server.ts`) are capped at 800 characters, validated against prompt injection, rate-limited per IP, held only in transient bounded memory caches, and never written to server disk.
+- **Security Hardening**: Production responses enforce dynamically hashed SHA-256 Content Security Policy rules (`script-src`), strict SSRF checks on API connector probes (`serverValidation.ts`), and `DOMParser`-based SVG XSS sanitization (`sanitizeSvg.ts`).
+- **Right to Erasure (GDPR Art. 17)**: Users can inspect and wipe their local browser keys and cached archives at any time via **Privacy & Sovereignty** (`PrivacySectionView.tsx`).
 
 ---
 

@@ -175,12 +175,11 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 relative z-10 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-4">
         {/* Title & Metadata */}
         <div>
-          <div className="flex items-center gap-2">
-            <span 
-              className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
-            >
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
               LIVING CONTINENTAL ATLAS • 60 FPS
             </span>
+            <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
               UN M49: {tonal.m49Code}
             </span>

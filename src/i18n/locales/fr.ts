@@ -35,7 +35,7 @@ const frDictionary: TranslationDictionary = {
   "nav.countries": "Profils Pays",
   "nav.compare": "Outil Comparatif",
   "nav.provenance": "Qualité & Pipeline",
-  "nav.docs": "Documentation & Guides",
+  "nav.docs": "Documentation et Guides",
   "nav.orientation": "Orientation & Patrimoine",
   "report.directory_title": "Rapports de Recherche & d'Analyse Africaine",
   "report.directory_badge": "Archives de Recherche & Synthèses Bibliographiques",
@@ -70,7 +70,7 @@ const frDictionary: TranslationDictionary = {
   "tab.governance": "Gouvernance & Paix",
   "tab.heritage": "Patrimoine UNESCO",
   "tab.subnational": "Régions & Divisions",
-  "tab.provenance": "Provenance & Sources",
+  "tab.provenance": "Provenance et Sources",
   "climate.title": "Profil Climatique & Écologique",
   "climate.subtitle": "Cycles climatologiques de 12 mois, précipitations, tendances de réchauffement, matrice de vulnérabilité & météo en direct",
   "climate.temp_cycle_title": "Cycle Thermique de 12 Mois & Climatologie Mensuelle",
@@ -112,7 +112,20 @@ const frDictionary: TranslationDictionary = {
   "quality.audit_note": "Note de Réconciliation des Données",
   "quality.view_audit": "Voir l'Audit de Provenance →",
   "footer.license": "Licence Données Ouvertes (CC-BY-4.0)",
-  "footer.harmonized": "Séries Harmonisées Banque Mondiale • FMI • UN DESA • UNESCO"
+  "footer.harmonized": "Séries Harmonisées Banque Mondiale • FMI • UN DESA • UNESCO",
+  "prefs.aria_label": "Préférences et paramètres d'affichage",
+  "prefs.title": "Préférences de l'Atlas",
+  "prefs.subtitle": "Densité de mise en page, apparence et cache",
+  "prefs.theme": "Thème visuel",
+  "prefs.theme_light": "Mode Jour",
+  "prefs.theme_dark": "Mode Nuit",
+  "prefs.density": "Densité d'information",
+  "prefs.density_standard": "Standard",
+  "prefs.density_standard_desc": "Espacement et taille de police équilibrés",
+  "prefs.density_analytical": "Analytique",
+  "prefs.density_analytical_desc": "Grilles compactes et haute densité de données",
+  "prefs.density_editorial": "Éditorial",
+  "prefs.density_editorial_desc": "Lecture académique spacieuse et marges aérées"
 };
 
 export default frDictionary;

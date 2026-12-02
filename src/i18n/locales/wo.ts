@@ -112,7 +112,20 @@ const woDictionary: TranslationDictionary = {
   "quality.audit_note": "Xibaaru Seet-dëggal Dàta yi",
   "quality.view_audit": "Xool Gongikuwaay yi →",
   "footer.license": "Sañ-sañu Dàta bu Ubbeeku (CC-BY-4.0)",
-  "footer.harmonized": "Banque Mondiale • FMI • UN DESA • UNESCO"
+  "footer.harmonized": "Banque Mondiale • FMI • UN DESA • UNESCO",
+  "prefs.aria_label": "Tànneefu Jëfekaay ak Wonekaay",
+  "prefs.title": "Tànneefi Atlas",
+  "prefs.subtitle": "Bariwaayu mbind, melokaan ak dencukaay",
+  "prefs.theme": "Melokaanu Wonekaay",
+  "prefs.theme_light": "Leeraayu Bëccëg",
+  "prefs.theme_dark": "Lëndëmu Guddi",
+  "prefs.density": "Bariwaayu Xibaar",
+  "prefs.density_standard": "Yamale",
+  "prefs.density_standard_desc": "Diggante ak dayo mbind yu yamale",
+  "prefs.density_analytical": "Saytu",
+  "prefs.density_analytical_desc": "Tablo yu daj te bari xibaar",
+  "prefs.density_editorial": "Jàng",
+  "prefs.density_editorial_desc": "Jàngu xam-xam bu yaatu te noflaay"
 };
 
 export default woDictionary;

@@ -4,24 +4,16 @@ icon: cloud-arrow-up
 
 # Deployment
 
-The live app is published via **GitHub Pages** at [zeluis.github.io/Africa-Digital-Atlas](https://zeluis.github.io/Africa-Digital-Atlas/).
+The live static build is published via **GitHub Pages** at [zeluis.github.io/Africa-Digital-Atlas](https://zeluis.github.io/Africa-Digital-Atlas/).
 
-## GitHub Actions Automated CI/CD
+## GitHub Actions Automated Workflows (Node.js 24 Actions)
 
-Deployment is automated via `.github/workflows/deploy.yml`. When code is merged into `main` or `master`:
+* **`deploy.yml`**: Runs `tsc --noEmit`, `verify-views-and-chunks.mjs`, `research:check`, `research:integrity`, compiles static assets + VitePress docs (`npm run build`), validates `dist/.nojekyll` and `dist/404.html`, and deploys via `actions/configure-pages@v5` and `actions/deploy-pages@v5`.
+* **`research-integrity.yml`**: Enforces dataset SHA-256 hashes and `research/rules.json` checks on pull requests and pushes.
+* **`perf-budget.yml`**: Compiles the production build and runs `perf:budget`, `perf:features`, `offline-audit.mjs --check`, and unit tests.
+* **`ftp-bundle.yml`**: Generates self-contained static ZIP bundles (`npm run build:ftp`) using `actions/upload-artifact@v6`.
 
-1. **Pre-Flight Integrity Gate**: Runs TypeScript checks, view/chunk export guardrails (`scripts/verify-views-and-chunks.mjs`), and dataset SHA-256 verification.
-2. **Environment & Base Path Setup**: Sets up GitHub Pages context via `actions/configure-pages@v5`.
-3. **Compilation**: Builds Vite production assets and VitePress documentation (`npm run build`).
-4. **Static Fallback Verification**: Confirms presence of `.nojekyll` (bypasses Jekyll processing) and `404.html` (SPA deep-linking redirector) in `./dist`.
-5. **Deployment**: Deploys the static bundle to the GitHub Pages environment.
+## Single-Page Application Routing & Server Hosting
 
-## Single-Page Application (SPA) Routing & Fallback
-
-Because GitHub Pages does not support native server-side rewrites, deep links and browser refreshes are preserved through `public/404.html`. This script converts deep paths (such as `/country/NGA`) into hash routes (`/#country/NGA`) preserving query strings, which `src/App.tsx` handles seamlessly.
-
-## Alternative Hosting & Containerization
-
-Because the app compiles to a static PWA bundle with an optional Express production runner (`server.ts`), it can also be deployed to:
-- Container platforms (Google Cloud Run, AWS ECS, Docker) using `npm start`.
-- Static CDNs (Cloudflare Pages, Vercel, Netlify) by serving the `dist/` folder.
+* **Hash Routing Fallback**: `public/404.html` translates direct paths (`/country/NGA`) into hash routes (`/#country/NGA`) for static hosting.
+* **Express Container Hosting**: `npm start` executes `node dist/server.cjs` with production SHA-256 CSP inline script hashing, SSRF connector protection, and per-IP rate limiting.

@@ -33,8 +33,8 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   if (!routes || routes.length === 0) {
     return (
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm"
-        style={{ backgroundColor: calmBg }}
+        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm bg-[var(--region-calm-bg)]"
+        style={{ '--region-calm-bg': calmBg } as React.CSSProperties}
       >
         <Compass className="w-8 h-8 mx-auto text-zinc-400" />
         <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Historical Corridors</h4>
@@ -44,15 +44,14 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
+    <div className="space-y-6 animate-in fade-in duration-150" style={{ '--region-calm-bg': calmBg } as React.CSSProperties}>
       {/* 1. Header Hero Plaque */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-        style={{ backgroundColor: calmBg }}
+        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
               CLASSICAL & PRE-COLONIAL MERCANTILE NETWORKS
             </span>
           </div>
@@ -90,8 +89,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
       {/* 2. Active Route Detailed Exploration Card */}
       {activeRoute && (
         <div 
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-          style={{ backgroundColor: calmBg }}
+          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <div>

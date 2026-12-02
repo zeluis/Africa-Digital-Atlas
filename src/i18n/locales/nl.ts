@@ -112,7 +112,20 @@ const nlDictionary: TranslationDictionary = {
   "quality.audit_note": "Gegevensverzoeningsnota",
   "quality.view_audit": "Bekijk Herkomstaudit →",
   "footer.license": "Open Data Licentie (CC-BY-4.0)",
-  "footer.harmonized": "Geharmoniseerde Reeksen Wereldbank • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "Geharmoniseerde Reeksen Wereldbank • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Applicatievoorkeuren & Weergave-instellingen",
+  "prefs.title": "Atlasvoorkeuren",
+  "prefs.subtitle": "Lay-outdichtheid, weergave & cache",
+  "prefs.theme": "Visueel Thema",
+  "prefs.theme_light": "Daglicht",
+  "prefs.theme_dark": "Nachtdonker",
+  "prefs.density": "Informatiedichtheid",
+  "prefs.density_standard": "Standaard",
+  "prefs.density_standard_desc": "Gebalanceerde spatiëring en lettergrootte",
+  "prefs.density_analytical": "Analytisch",
+  "prefs.density_analytical_desc": "Compacte datatabellen en hoge informatiedichtheid",
+  "prefs.density_editorial": "Redactioneel",
+  "prefs.density_editorial_desc": "Ruime academische leesweergave en bredere marges"
 };
 
 export default nlDictionary;

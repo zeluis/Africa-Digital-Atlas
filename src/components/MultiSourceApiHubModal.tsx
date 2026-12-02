@@ -312,7 +312,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
 
         {/* Content Body: 3 in a row Grid of Connectors with clean scroll bounds */}
         <div className="flex-1 min-h-0 p-4 sm:p-6 overflow-y-auto overscroll-contain sleek-scrollbar bg-[#F7EFE1] dark:bg-[#12100C]">
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-6">
+          <div className="density-grid grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 pb-6">
             {filteredConnectors.map(connector => {
               const result = testResults[connector.id];
               const isTesting = testingConnectorId === connector.id;
@@ -320,7 +320,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
               return (
                 <div 
                   key={connector.id}
-                  className="flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1B15] border border-[#E3D4BC] dark:border-[#352D21] hover:border-amber-600 dark:hover:border-amber-500 transition-all shadow-sm hover:shadow-md group"
+                  className="density-card-sm flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-white dark:bg-[#1E1B15] border border-[#E3D4BC] dark:border-[#352D21] hover:border-amber-600 dark:hover:border-amber-500 transition-all shadow-sm hover:shadow-md group"
                 >
                   <div>
                     {/* Top Bar: Official Scalable Vector Logo + Acronym Badge + Protocol */}

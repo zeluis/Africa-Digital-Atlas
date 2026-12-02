@@ -112,7 +112,20 @@ const igDictionary: TranslationDictionary = {
   "quality.audit_note": "Ihe ndetu nyocha data",
   "quality.view_audit": "Lee Nyocha Ebe E Si Nweta →",
   "footer.license": "Ikikere Data Mepee (CC-BY-4.0)",
-  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "World Bank • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Nhọrọ Ngwa & Ntọala Ngosi",
+  "prefs.title": "Nhọrọ Atlas",
+  "prefs.subtitle": "Njupụta nhazi, ọdịdị na nchekwa",
+  "prefs.theme": "Ọdịdị Anya",
+  "prefs.theme_light": "Ìhè Ehihie",
+  "prefs.theme_dark": "Ọchịchịrị Abalị",
+  "prefs.density": "Njupụta Ozi",
+  "prefs.density_standard": "Nkịtị",
+  "prefs.density_standard_desc": "Oghere na nha mkpụrụedemede kwesịrị ekwesị",
+  "prefs.density_analytical": "Nyocha",
+  "prefs.density_analytical_desc": "Tebụl data dị mkpirikpi na njupụta ozi dị elu",
+  "prefs.density_editorial": "Ọgụgụ",
+  "prefs.density_editorial_desc": "Ọgụgụ agụmakwụkwọ sara mbara na oghere dị mfe"
 };
 
 export default igDictionary;

@@ -112,7 +112,20 @@ const itDictionary: TranslationDictionary = {
   "quality.audit_note": "Nota di Riconciliazione Dati",
   "quality.view_audit": "Visualizza Audit di Provenienza →",
   "footer.license": "Licenza Dati Aperti (CC-BY-4.0)",
-  "footer.harmonized": "Serie Armonizzate Banca Mondiale • FMI • UN DESA • UNESCO"
+  "footer.harmonized": "Serie Armonizzate Banca Mondiale • FMI • UN DESA • UNESCO",
+  "prefs.aria_label": "Preferenze e Impostazioni di Visualizzazione",
+  "prefs.title": "Preferenze dell'Atlante",
+  "prefs.subtitle": "Densità del layout, aspetto e cache",
+  "prefs.theme": "Tema Visivo",
+  "prefs.theme_light": "Modalità Giorno",
+  "prefs.theme_dark": "Modalità Notte",
+  "prefs.density": "Densità Informativa",
+  "prefs.density_standard": "Predefinita",
+  "prefs.density_standard_desc": "Spaziatura e scala tipografica bilanciate",
+  "prefs.density_analytical": "Analitica",
+  "prefs.density_analytical_desc": "Griglie compatte e alta densità di dati",
+  "prefs.density_editorial": "Editoriale",
+  "prefs.density_editorial_desc": "Lettura accademica ampia e margini distesi"
 };
 
 export default itDictionary;

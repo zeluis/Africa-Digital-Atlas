@@ -117,6 +117,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
               <img
                 src={displayImage}
                 alt={site.site}
+                decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 onError={e => {
                   // Fallback to official UNESCO pattern if custom fails

@@ -172,7 +172,7 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
                   </div>
                 </div>
 
-                <span className={`text-[10px] font-mono px-2 py-0.5 rounded-full whitespace-nowrap ${track.pillBg} ${track.pillText}`}>
+                <span className={`text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap ${track.pillText}`}>
                   {track.badge}
                 </span>
               </div>

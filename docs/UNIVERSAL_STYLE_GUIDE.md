@@ -1,8 +1,8 @@
 # AFRIATA UNIVERSAL STYLE GUIDE & LIVING ARCHITECTURAL MONOGRAPH
-**The Sovereign Design System, Cartographic Geodesy, and Technical Architecture of the Africa Data Atlas**
+**The Visual Design System, Cartographic Geodesy, Information Density & Technical Constitution of the Africa Data Atlas**
 
 *Under the scientific direction and cartographic curation of **ZéLuis F. Correia***  
-*Observatory Edition: 2026.1 • Updated 2026-11-18*
+*Observatory Edition: 2026.2 • Updated 2026-12-02*
 
 ---
 
@@ -29,14 +29,14 @@ The Africa Data Atlas applies explicit dual licensing at its repository root (`L
 
 ## 🎨 SECTION II: VISUAL CONSTITUTION & JAPANDI-SAHEL DESIGN SYSTEM
 
-### 2.1 Aesthetic Philosophy
-The visual architecture of Afriata departs from generic tech-startup conventions ("AI slop", neon purple gradients, floating glassmorphism). Instead, it adopts a **Japandi-Sahel Synthesis**—blending Japanese minimalism (*wabi-sabi*, optical breathing room, respect for negative space) with Scandinavian functionalism (*lagom*, ergonomic typography) and warm, dignified African earthen pigmentations.
+### 2.1 Aesthetic Philosophy & Color Blending
+The visual architecture of Afriata departs from generic SaaS templates and floating glassmorphism. Instead, it adopts a **Japandi-Sahel Synthesis**—blending Japanese minimalism (*wabi-sabi*, optical breathing room, respect for negative space) with Scandinavian functionalism (*lagom*, ergonomic typography) and warm, dignified African earthen pigmentations. Dynamic card tinting and subtle hover elevations use hardware-accurate `color-mix(in oklch, ...)` custom properties (`--region-*-calm`, `--pillar-calm-bg`, `--pillar-calm-border`).
 
 ### 2.2 Color Constellation & Curated Palettes
 
 #### Canvas Foundations:
 - **Museum Light Canvas (Primary Default)**: `#FBFBF9` (`html.light` active `--bg-primary`) over `#F6F4EE` warm parchment (`:root`)
-- **Obsidian Dark Canvas**: `#0F1218` (`html.dark` `--bg-primary`, strictly avoids harsh `#000000`)
+- **Obsidian Dark Canvas**: `#0F1218` (`html.dark` `--bg-primary`, avoids pure `#000000`)
 - **Card & Surface Background (Light)**: `#FFFFFF` with strong border `--border-strong: #C8C2B3`
 - **Card & Surface Background (Dark)**: `#181D26` with $+5.5\%$ lightness elevation and `--border-strong: #3D475C`
 
@@ -48,27 +48,34 @@ The visual architecture of Afriata departs from generic tech-startup conventions
 - **Bight Coral**: `#E11D48` / `#F43F5E` (Historical extraction, demographic stress, vulnerability)
 
 #### United Nations M49 Geoscheme Cartographic Scale (`src/data/unGeoschemeColors.ts`):
-The 5 African macro-regions anchor both schematic region layers (`unBaseColor`) and accessible UI hover surfaces (`warmAccent`):
+The 5 African macro-regions anchor both schematic region layers (`unBaseColor`) and calm accessible UI hover surfaces (`warmAccent` mapped to `--region-*-calm` variables):
 - **Northern Africa (`M49 015`)**: Royal Blue `#1802FF` (UI Warm Accent `#4B5EFC`)
 - **Western Africa (`M49 011`)**: Emerald Green `#00FF00` (UI Warm Accent `#22C55E`)
 - **Central Africa (`M49 017`)**: Magenta `#FF00FE` (UI Warm Accent `#FF55FE`)
 - **Eastern Africa (`M49 014`)**: Rift Ochre `#FFA500` (UI Warm Accent `#FFA500`)
 - **Southern Africa (`M49 018`)**: Crimson `#FF0A0A` (UI Warm Accent `#FF4D4D`)
 
-### 2.3 Typographic Hierarchy (`src/fonts.css` & `src/index.css`)
-The platform employs a self-hosted multi-script variable font pairing designed for legibility across Latin, Latin-Extended (Yoruba/Igbo underdots), Ge'ez, and Arabic alphabets:
-- **Display Typography (Dossiers & Titles)**: *Noto Serif Display Variable* & *Plus Jakarta Sans Variable* (`font-extrabold tracking-tight`)
-- **Body Text & Analytical Prose**: *Plus Jakarta Sans Variable* & *Noto Serif Variable* (`editorial-reading-lane`)
+### 2.3 Self-Hosted Variable Typography & Multilingual Script Support (`src/fonts.css` & `src/index.css`)
+Rather than making external third-party font CDN requests at startup, the platform bundles self-hosted, Latin/Latin-Extended/Yoruba-Igbo (`U+1EA0-1EF9`) subsetted variable WOFF2 files paired with Workbox-cached script extensions:
+- **Display Typography (Dossiers & Titles)**: *Noto Serif Display Variable* & *Plus Jakarta Sans Variable* (`font-extrabold tracking-tight`, `text-wrap: balance`)
+- **Body Text & Analytical Prose**: *Plus Jakarta Sans Variable* & *Noto Serif Variable* (active in Editorial prose and `.editorial-reading-lane`, `text-wrap: pretty`)
 - **Technical Metrics & Econometric Tables**: *JetBrains Mono* (`font-mono tabular-nums tracking-wider`)
-- **Non-Latin Script Extensions**:
-  - Arabic (Maghreb, Egypt, Sudan): *Noto Sans Arabic*
-  - Ge'ez (Amharic, Tigrinya): *Noto Sans Ethiopic*
+- **Deferred Regional Script Extensions** (split into separate WOFF2 chunks cached by `locale-fonts-cache` on demand):
+  - Arabic (Maghreb, Egypt, Sudan, RTL layout): *Noto Sans Arabic* (`U+0600-06FF`, `U+0750-077F`, `U+08A0-08FF`, `U+FB50-FDFF`, `U+FE70-FEFF`)
+  - Ge'ez (Amharic, Tigrinya): *Noto Sans Ethiopic* (`U+1200-137F`)
 
-### 2.4 Ergonomic Density Switching (3 Viewport Modes)
-A persistent UI toggle (`html.density-analytical`, default, `html.density-editorial`) adapts spatial density to hardware context:
-- **Analytical (`density-analytical`)**: Compact table row padding (`padding-block: 0.4rem`), `0.78rem` tabular cells, and `1.62` line-height in `.editorial-reading-lane` (`max-width: 72ch`) for multi-monitor econometric audits.
-- **Standard (Default)**: Balanced optical padding (`16px` gutters) for desktop and laptop reading.
-- **Editorial (`density-editorial`)**: Generous table padding (`padding-block: 0.85rem`), `1.92` line-height in `.editorial-reading-lane` (`max-width: 62ch`), and enlarged touch targets for longform reading, tablets, and presentations.
+### 2.4 Ergonomic Information Density System (`DensityContext.tsx` & `src/index.css`)
+A persistent header control (`PreferencesDropdown` -> `localStorage` `atlas_density`) switches `html.density-{standard|analytical|editorial}` and drives CSS custom-property scales across `.density-section`, `.density-grid`, `.density-card`, `.density-card-sm`, `.density-kpi`, `.density-row`, `.density-matrix-cell`, and `.density-prose` containers on all primary views, inspector drawers, mosaic matrices, and monographs:
+
+| Token / Property | Analytical (`html.density-analytical`) | Standard (`:root` Default) | Editorial (`html.density-editorial`) |
+| :--- | :--- | :--- | :--- |
+| `--density-section-gap` | `0.95rem` | `1.5rem` | `2.25rem` |
+| `--density-grid-gap` | `0.625rem` | `1.25rem` | `1.75rem` |
+| `--density-card-pad` / `-sm` | `0.875rem` / `0.7rem` | `1.25rem` / `0.95rem` | `1.75rem` / `1.35rem` |
+| `--density-table-py` / `-px` | `0.4rem` / `0.7rem` | `0.75rem` / `1rem` | `0.9rem` / `1.25rem` |
+| Table Cell / Matrix Font Size | `0.76rem` | Inherited (`0.875rem`) | `0.925rem` |
+| `--density-prose-size` / leading | `0.845rem` / `1.52` | `0.9375rem` / `1.7` | `1.0625rem` / `1.88` (*Noto Serif Variable*) |
+| `.editorial-reading-lane` | `max-width: 72ch` · `line-height: 1.58` | Balanced width · `1.72` | `max-width: 62ch` · `line-height: 1.92` |
 
 ---
 
@@ -82,7 +89,7 @@ A persistent UI toggle (`html.density-analytical`, default, `html.density-editor
   - Coastlines and national boundaries: `2.8px` to `4.5px` active stroke weight.
   - Admin-1 provincial subdivisions: `0.4px` (inactive) to `1.2px` (active) hairline stroke width.
   - Prime Meridian ($0^\circ$), Equator ($0^\circ$), Tropic of Cancer ($23.4^\circ\text{ N}$), and Tropic of Capricorn ($23.4^\circ\text{S}$): `0.8px` to `1.6px` dashed hairline stroke width.
-- **SIDS Geodesic Anchors**: Small Island Developing States (Cabo Verde, São Tomé and Príncipe, Comoros, Mauritius, Seychelles) feature enlarged, high-contrast target reticles guaranteeing accessibility on all screen sizes.
+- **SIDS Geodesic Anchors**: Small Island Developing States (Cabo Verde, São Tomé and Príncipe, Comoros, Mauritius, Seychelles) feature enlarged, high-contrast target reticles guaranteeing accessible clicks on all screen sizes.
 
 ### 3.2 Gesture & Scroll-Isolation Protocol (Deep Scrutiny Engine)
 To prevent accidental outer window scrolling during cartographic or archival examination:
@@ -100,7 +107,7 @@ To prevent accidental outer window scrolling during cartographic or archival exa
 ## 🏛️ SECTION IV: ASSET INVENTORY & INSTITUTIONAL EMBLEM CATALOG
 
 ### 4.1 Scalable Pure SVG Institutional Emblems
-All multilateral emblems are embedded as mathematical inline vector components. They require **zero external HTTP network requests**, feature **infinite sharpness on Retina displays**, and support CSS dynamic color cascading (`currentColor`):
+All multilateral emblems are embedded as mathematical inline vector components (`OrganizationLogo.tsx`). They require **zero external HTTP network requests**, feature **infinite crispness on Retina displays**, and support CSS dynamic color cascading (`currentColor`):
 
 1. **World Bank Group (WBG)**: Dual meridian hemispheres ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:World_Bank_Group_logo.svg))
 2. **United Nations (UN)**: Polar azimuthal projection with olive laurel wreath ([Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Emblem_of_the_United_Nations.svg))
@@ -143,17 +150,18 @@ The platform harmonizes curated snapshot datasets with on-demand API handshake c
 17. **Africa Knowledge Platform (`EC JRC AKP`)**: European Commission JRC & AU 241-dataset spatial and statistical registry.
 
 ### 5.2 Deterministic Cryptographic Immutability
-- **SHA-256 Verification Engine**: Each foundational dataset has a published SHA-256 checksum computed at build time so you can confirm your copy matches the release via the Web Crypto API verifier in the Methodology & Provenance Dossier.
+- **SHA-256 Verification Engine**: Each of the 8 tracked datasets has a published SHA-256 checksum computed at build time (`research/datasets.json`) so users can confirm their copy matches the release via the Web Crypto API verifier in `ProvenanceQualityView`.
 - **Imputation & Status Transparency**: Every observation explicitly flags its status (`observed`, `estimated`, `forecast`, or `derived`), with back-filled or derived rules recorded in `notes`.
 
 ---
 
 ## 🔒 SECTION VI: ZERO-SURVEILLANCE PRIVACY & FAIR SCHOLARLY CHARTER
 
-### 6.1 Privacy & Sovereign Data Governance
-- **Zero Third-Party Telemetry**: 100% free of advertising cookies, Google Analytics, Facebook tracking pixels, or cross-site fingerprinting algorithms.
-- **Full GDPR & AU Malabo Convention Compliance**: Users enjoy the absolute **Right to Erasure (Art. 17)** via an interactive client-side `localStorage` inspector that audits and wipes all locally stored preferences in a single click.
-- **Stateless Neural Audio Pipeline**: Text-to-speech audio executes through the client's native Web Speech API or transient in-memory buffers; zero voice recordings or acoustic fingerprints are stored on remote disks.
+### 6.1 Privacy, Browser Sovereignty & Security Hardening
+- **Zero Third-Party Telemetry**: 100% free of advertising cookies, analytics trackers, or cross-site fingerprinting algorithms.
+- **Full GDPR & AU Malabo Convention Compliance**: Users enjoy the **Right to Erasure (Art. 17)** via the client-side `localStorage` & CacheStorage inspector in `PrivacySectionView.tsx`.
+- **Stateless Audio Pipeline**: Audio narration prioritizes curated local MP3 clips (`public/audio/tongues/`), local Web Speech synthesis, and transient in-memory synthesis without server disk retention.
+- **Server & SVG Security (`server.ts` + `sanitizeSvg.ts`)**: Dynamic CSP SHA-256 script hashes in production, SSRF IP/DNS/redirect validation on connector probes, per-IP rate limiting, and `DOMParser`-based SVG XSS sanitization.
 
 ### 6.2 Standardized Academic Citations
 When citing the Africa Data Atlas, its cartographic layers, or econometric working papers (also see [`CITATION.cff`](https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CITATION.cff)):
@@ -179,16 +187,16 @@ When citing the Africa Data Atlas, its cartographic layers, or econometric worki
 
 ---
 
-## 🏛️ SECTION VII: THE UNIVERSAL AUDIT & QUALITY SPECIFICATION
+## 🏛️ SECTION VII: THE UNIVERSAL AUDIT & INTERACTION SPECIFICATION
 
-The platform enforces a binding, five-pillar engineering and design constitution codified in [`docs/UNIVERSAL_AUDIT_SPECIFICATION.md`](./UNIVERSAL_AUDIT_SPECIFICATION.md):
+The platform enforces a five-pillar engineering constitution codified in [`docs/UNIVERSAL_AUDIT_SPECIFICATION.md`](./UNIVERSAL_AUDIT_SPECIFICATION.md):
 
-1. **Semantic HTML & WCAG 2.2 AAA/AA**: Mandatory semantic landmarks (`<section>`, `<header>`, `<aside>`, `<main>`), full ARIA tablist/tab/tabpanel attributes on all tabbed systems, universal keyboard cartographic controls (Arrow keys for panning, `+`/`-` zoom, `0` reset, `F` fullscreen), high-contrast `:focus-visible` rings (2px offset), and `@media (prefers-reduced-motion: reduce)`.
-2. **Spatial Math & Proportional Invariants**: Strict proportional split ratios on museum viewers (`ArchivalImageViewer`, `AfricanPortsMap`): Left Canvas `w-full lg:w-7/12 xl:w-2/3` vs. Right Dossier Drawer `w-full lg:w-5/12 xl:w-1/3` (summing exactly to 100% without margin gaps). Dynamic collision-free offsets on minimaps (`bottom-[102px]` vs. `bottom-4`).
-3. **Web Vitals & Performance**: CLS < 0.02, LCP < 1.2s, non-passive wheel isolation preventing outer scroll chaining, and 60fps pan/zoom animations via `requestAnimationFrame` with ease-out cubic interpolation.
-4. **Typographic Pairings & Anti-Slop Discipline**: Strict three-family pairing (`Noto Serif Display` serif, `Plus Jakarta Sans` sans, `JetBrains Mono` monospace). Strict Zero-Pill rule: no rounded pill enclosures around passive metadata; plain text with typographic separators (`·`). Human editorial numbering (`01. Overview`) instead of mechanical code comments.
-5. **Color Fidelity & Contrast Ratios**: WCAG AAA text contrast (>14:1 on canvas), curated vector hex preservation from `africa-final.svg` and UN Geoscheme standards, and automatic footer suppression (`hide-app-footer`) during full-viewport cartographic scrutiny.
+1. **Semantic HTML, Accessible Primitives & WCAG 2.2**: Mandatory semantic landmarks (`<section>`, `<header>`, `<aside>`, `<main>`), `AtlasDialog` (scroll-locked via `html:has([data-dialog-open="true"])`), `AtlasTabList` (`role="tablist"` / roving focus), `AtlasSelect` (`popover="auto"` Top-Layer + Floating UI), `ChartAccessibleTable`, universal keyboard cartographic controls (Arrow keys, `+`/`-`, `0`, `F`), high-contrast 2px `:focus-visible` rings, `.min-touch-target` ($\ge 44\text{px}$), and `@media (prefers-reduced-motion: reduce)`.
+2. **Spatial Math & Information Density**: Strict split ratios (`w-full lg:w-7/12 xl:w-2/3` vs. `w-full lg:w-5/12 xl:w-1/3`), dynamic collision-free minimaps (`bottom-[102px]` vs. `bottom-4`), container queries (`@container dossier`), `.hide-app-footer` on full-bleed GIS workspaces, and 3 persistent Information Density presets (`standard`, `analytical`, `editorial`).
+3. **Web Vitals & Modern CSS Baseline**: CLS < 0.02 via blocking theme hydration + self-hosted variable fonts (`src/fonts.css`) + `scrollbar-gutter: stable`; LCP < 1.2s via `.cv-auto` (`content-visibility: auto`), lazy data chunks, and `decoding="async"`; `@starting-style`, `interpolate-size: allow-keywords`, `::view-transition-*`, and `color-mix(in oklch, ...)`; INP < 100ms via `{ passive: false }` wheel isolation and `requestAnimationFrame`.
+4. **Typographic Pairings & Anti-Slop Discipline**: Self-hosted `Noto Serif Display Variable`, `Plus Jakarta Sans Variable` / `Noto Serif Variable`, and `JetBrains Mono`. Zero-Pill rule for static metadata (`·` interpuncts); human editorial numbering (`01. Overview`).
+5. **Color Fidelity & Build Guardrails**: WCAG AAA primary ink contrast, UN M49 / `africa-final.svg` hex fidelity, plus automated verification (`npm run lint`, `bun run test`, `npm run perf:budget`, `npm run perf:features`, `node scripts/offline-audit.mjs --check`).
 
 ---
 
-*Authored by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-11-18*
+*Authored by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-12-02*

@@ -112,7 +112,20 @@ const haDictionary: TranslationDictionary = {
   "quality.audit_note": "Bayanin Tabbatar da Bayanai",
   "quality.view_audit": "Duba Binciken Asali →",
   "footer.license": "Lasisin Bayanai Masu 'Yanci (CC-BY-4.0)",
-  "footer.harmonized": "Haɗin Bayanan Bankin Duniya • IMF • UN DESA • UNESCO"
+  "footer.harmonized": "Haɗin Bayanan Bankin Duniya • IMF • UN DESA • UNESCO",
+  "prefs.aria_label": "Zaɓuɓɓukan Manhaja da Saitunan Nuni",
+  "prefs.title": "Zaɓuɓɓukan Atlas",
+  "prefs.subtitle": "Yawan tsari, kamanni da ajiya",
+  "prefs.theme": "Kamannin Gani",
+  "prefs.theme_light": "Hasken Rana",
+  "prefs.theme_dark": "Duhun Dare",
+  "prefs.density": "Yawan Bayanai",
+  "prefs.density_standard": "Matsakaici",
+  "prefs.density_standard_desc": "Daidaitaccen tazara da girman rubutu",
+  "prefs.density_analytical": "Na Nazarin Bayanai",
+  "prefs.density_analytical_desc": "Tsararrun tebura masu cike da bayanai",
+  "prefs.density_editorial": "Na Karatu",
+  "prefs.density_editorial_desc": "Faffadan wurin karatu da tazara mai yalwa"
 };
 
 export default haDictionary;
