@@ -13,7 +13,8 @@ import {
   Layers, 
   ShieldCheck, 
   ChevronRight,
-  Monitor
+  Monitor,
+  HardDrive
 } from 'lucide-react';
 import { useDensity, DensityMode } from '../contexts/DensityContext';
 import { useTranslation } from '../i18n/LanguageContext';
@@ -198,6 +199,21 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
               )}
+
+              <button
+                type="button"
+                onClick={() => {
+                  setIsOpen(false);
+                  onSelectTab('provenance');
+                }}
+                className="w-full px-2.5 py-2 rounded-xl text-left text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:bg-emerald-500/10 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors flex items-center justify-between cursor-pointer"
+              >
+                <div className="flex items-center gap-2">
+                  <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Offline Archive Packs & Provenance</span>
+                </div>
+                <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+              </button>
 
               <button
                 type="button"

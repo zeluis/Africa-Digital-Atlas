@@ -16,6 +16,7 @@ import { IndicatorQuickSearch } from '../components/IndicatorQuickSearch';
 import { exportBivariateCorrelationToCsv, downloadFile, escapeCsvCell } from '../utils/exportUtils';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { formatValueByUnit } from '../data/atlas-formatters';
+import { computeLinearRegression, buildRegressionTrendline } from '../utils/statistics';
 import { 
   ResponsiveContainer, 
   ScatterChart, 
@@ -203,48 +204,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   // Statistical Regression & Correlation Calculations
   const correlationStats = useMemo(() => {
-    const n = correlationData.length;
-    if (n < 2) {
-      return { r: 0, r2: 0, slope: 0, intercept: 0, meanX: 0, meanY: 0, strength: 'Insufficient Data' };
-    }
-
-    let sumX = 0;
-    let sumY = 0;
-    let sumXY = 0;
-    let sumX2 = 0;
-    let sumY2 = 0;
-
-    for (const pt of correlationData) {
-      sumX += pt.x;
-      sumY += pt.y;
-      sumXY += pt.x * pt.y;
-      sumX2 += pt.x * pt.x;
-      sumY2 += pt.y * pt.y;
-    }
-
-    const meanX = sumX / n;
-    const meanY = sumY / n;
-    const numerator = n * sumXY - sumX * sumY;
-    const denomX = n * sumX2 - sumX * sumX;
-    const denomY = n * sumY2 - sumY * sumY;
-
-    const slope = denomX !== 0 ? numerator / denomX : 0;
-    const intercept = meanY - slope * meanX;
-    const denomR = Math.sqrt(Math.max(0, denomX * denomY));
-    const r = denomR !== 0 ? numerator / denomR : 0;
-    const r2 = r * r;
-
-    let strength = 'Negligible Linear Correlation';
-    const absR = Math.abs(r);
-    if (absR >= 0.7) {
-      strength = r > 0 ? 'Strong Positive Linear Relationship' : 'Strong Inverse Linear Relationship';
-    } else if (absR >= 0.4) {
-      strength = r > 0 ? 'Moderate Positive Association' : 'Moderate Inverse Association';
-    } else if (absR >= 0.2) {
-      strength = r > 0 ? 'Weak Positive Tendency' : 'Weak Inverse Tendency';
-    }
-
-    return { r, r2, slope, intercept, meanX, meanY, strength };
+    return computeLinearRegression(correlationData);
   }, [correlationData]);
 
   // Bubble-sized or uniform correlation points
@@ -257,16 +217,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   // OLS Regression Trendline Points (End-to-End)
   const trendlineData = useMemo(() => {
-    if (correlationData.length < 2 || !showRegressionLine) return [];
-    const xs = correlationData.map(d => d.x);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    const y1 = correlationStats.slope * minX + correlationStats.intercept;
-    const y2 = correlationStats.slope * maxX + correlationStats.intercept;
-    return [
-      { x: minX, y: y1 },
-      { x: maxX, y: y2 }
-    ];
+    if (!showRegressionLine) return [];
+    return buildRegressionTrendline(correlationData, correlationStats);
   }, [correlationData, correlationStats, showRegressionLine]);
 
   // Time Series Dataset

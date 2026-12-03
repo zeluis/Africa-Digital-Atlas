@@ -135,6 +135,9 @@ export interface SlaveTradeViewProps {
   onNavigateToCartography?: () => void;
   onSubTabChange?: (subTab: SlaveTradeSubTab) => void;
   initialSubTab?: SlaveTradeSubTab;
+  initialPortId?: string;
+  onSelectCountry?: (entityId: string) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const SECTION_FOR_SUBTAB: Record<SlaveTradeSubTab, SlaveTradePrimarySection> = {
@@ -187,18 +190,34 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   onNavigateToIconography,
   onNavigateToCartography,
   onSubTabChange,
-  initialSubTab
+  initialSubTab,
+  initialPortId,
+  onSelectCountry,
+  onNavigateTab
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
-  const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(initialSubTab || 'overview');
+  const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(
+    initialSubTab || (initialPortId ? 'ports' : 'overview')
+  );
   const [lastSubTabBySection, setLastSubTabBySection] = useState<Record<SlaveTradePrimarySection, SlaveTradeSubTab>>({
     overview: 'overview',
-    maps: 'flow-map',
+    maps: initialPortId ? 'ports' : 'flow-map',
     registries: 'voyages',
     'analytics-query': 'analytics',
     scholarship: 'essays'
   });
+
+  useEffect(() => {
+    if (initialSubTab) {
+      setActiveSubTab(initialSubTab);
+      const parentSection = SECTION_FOR_SUBTAB[initialSubTab];
+      setLastSubTabBySection(prev => ({ ...prev, [parentSection]: initialSubTab }));
+    } else if (initialPortId) {
+      setActiveSubTab('ports');
+      setLastSubTabBySection(prev => ({ ...prev, maps: 'ports' }));
+    }
+  }, [initialSubTab, initialPortId]);
 
   useEffect(() => {
     onSubTabChange?.(activeSubTab);
@@ -875,6 +894,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               }
             >
               <AfricanPortsMap
+                initialPortId={initialPortId}
+                onSelectCountry={onSelectCountry}
+                onNavigateTab={onNavigateTab}
                 onClose={() => selectSubTab('overview')}
                 onSwitchToFlowMap={() => selectSubTab('flow-map')}
               />

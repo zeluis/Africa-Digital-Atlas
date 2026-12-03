@@ -173,6 +173,24 @@ const REGION_ID_TO_NAME: Record<string, AfricanRegion> = {
   'region-southern': 'Southern Africa'
 };
 
+const VALID_SLAVE_TRADE_SUBTABS = new Set<string>([
+  'overview',
+  'flow-map',
+  'ports',
+  'essays',
+  'voyages',
+  'routes',
+  'people',
+  'enslavers',
+  'analytics',
+  'query',
+  'methodology',
+  'molecular',
+  'foundations',
+  'iconography',
+  'cartography',
+]);
+
 const parseUrlHash = (): { 
   tab: CanonicalNavTab; 
   entityId?: string; 
@@ -184,6 +202,9 @@ const parseUrlHash = (): {
   compareCountries?: string[];
   kingdomId?: string;
   langId?: string;
+  slaveTradeSubTab?: SlaveTradeSubTab;
+  portId?: string;
+  ethnicGroupId?: string;
 } => {
   if (typeof window === 'undefined') return { tab: 'overview' };
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -274,6 +295,22 @@ const parseUrlHash = (): {
     return { tab: 'languages', langId: lang };
   }
 
+  if (hashRoute.startsWith('slave-trade')) {
+    const params = getCombinedParams();
+    const rawSubtab = params.get('subtab') || params.get('tab');
+    const portId = params.get('port') || undefined;
+    const slaveTradeSubTab = rawSubtab && VALID_SLAVE_TRADE_SUBTABS.has(rawSubtab)
+      ? (rawSubtab as SlaveTradeSubTab)
+      : (portId ? 'ports' : undefined);
+    return { tab: 'slave-trade', slaveTradeSubTab, portId };
+  }
+
+  if (hashRoute.startsWith('ethnic-tree')) {
+    const params = getCombinedParams();
+    const ethnicGroupId = params.get('group') || undefined;
+    return { tab: 'ethnic-tree', ethnicGroupId };
+  }
+
   if (hashRoute.startsWith('compare')) {
     const params = getCombinedParams();
     const countriesParam = params.get('countries') || params.get('c');
@@ -344,8 +381,13 @@ function AppContent() {
   // UNESCO Heritage Archive deep link target
   const [selectedHeritageSiteId, setSelectedHeritageSiteId] = useState<number | undefined>(initialRoute.siteId);
 
-  // Slave Trade Active Sub-tab (to hide footer when standalone flow map or ports map is active)
-  const [slaveTradeSubTab, setSlaveTradeSubTab] = useState<string>('overview');
+  // Slave Trade Active Sub-tab & Port Deep-link (also hides footer when standalone flow map or ports map is active)
+  const [slaveTradeSubTab, setSlaveTradeSubTab] = useState<SlaveTradeSubTab>(
+    initialRoute.slaveTradeSubTab || (initialRoute.portId ? 'ports' : 'overview')
+  );
+  const [activeSlaveTradePortId, setActiveSlaveTradePortId] = useState<string | undefined>(initialRoute.portId);
+  // Ethnic Tree of Life Deep-link target
+  const [activeEthnicGroupId, setActiveEthnicGroupId] = useState<string | undefined>(initialRoute.ethnicGroupId);
 
   // Desktop Drawer starts open by default. It remains open on nav clicks; only Menu toggles it.
   const [isDesktopDrawerOpen, setIsDesktopDrawerOpen] = useState<boolean>(true);
@@ -422,11 +464,15 @@ function AppContent() {
         }
       }
     } else if (currentTab === 'slave-trade') {
-      const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
-      if (currentHash.startsWith('slave-trade?')) {
-        shouldPushHistoryRef.current = false;
-        return;
+      if (activeSlaveTradePortId) {
+        targetHash = `slave-trade?subtab=ports&port=${encodeURIComponent(activeSlaveTradePortId)}`;
+      } else if (slaveTradeSubTab && slaveTradeSubTab !== 'overview') {
+        targetHash = `slave-trade?subtab=${encodeURIComponent(slaveTradeSubTab)}`;
+      } else {
+        targetHash = 'slave-trade';
       }
+    } else if (currentTab === 'ethnic-tree') {
+      targetHash = activeEthnicGroupId ? `ethnic-tree?group=${encodeURIComponent(activeEthnicGroupId)}` : 'ethnic-tree';
     } else if (currentTab === 'heritage') {
       targetHash = selectedHeritageSiteId ? `heritage?id=${selectedHeritageSiteId}` : 'heritage';
     } else if (currentTab === 'languages') {
@@ -450,7 +496,7 @@ function AppContent() {
       }
     }
     shouldPushHistoryRef.current = false;
-  }, [currentTab, selectedEntityId, activeRegion, selectedIndicatorForAnalytics, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId]);
+  }, [currentTab, selectedEntityId, activeRegion, selectedIndicatorForAnalytics, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId]);
 
   // Listen to browser hash & popstate navigation (Back/Forward buttons & external hash links)
   useEffect(() => {
@@ -472,6 +518,17 @@ function AppContent() {
         if (parsed.searchQuery !== undefined) setActiveIconographySearchQuery(parsed.searchQuery);
         if (parsed.siteId !== undefined) setSelectedHeritageSiteId(parsed.siteId);
         if (parsed.compareCountries) setCompareInitialCountries(parsed.compareCountries);
+        if (parsed.tab === 'slave-trade') {
+          setSlaveTradeSubTab(parsed.slaveTradeSubTab || (parsed.portId ? 'ports' : 'overview'));
+          setActiveSlaveTradePortId(parsed.portId);
+        } else {
+          setActiveSlaveTradePortId(undefined);
+        }
+        if (parsed.tab === 'ethnic-tree') {
+          setActiveEthnicGroupId(parsed.ethnicGroupId);
+        } else {
+          setActiveEthnicGroupId(undefined);
+        }
       });
     };
     window.addEventListener('hashchange', handleUrlNavigation);
@@ -658,6 +715,23 @@ function AppContent() {
       if (langParam && targetTab === 'languages') {
         setActiveLanguageId(langParam);
       }
+      if (targetTab === 'slave-trade') {
+        const rawSubtab = params.get('subtab') || params.get('tab');
+        const portParam = params.get('port') || undefined;
+        const resolvedSubtab: SlaveTradeSubTab = rawSubtab && VALID_SLAVE_TRADE_SUBTABS.has(rawSubtab)
+          ? (rawSubtab as SlaveTradeSubTab)
+          : (portParam ? 'ports' : 'overview');
+        setSlaveTradeSubTab(resolvedSubtab);
+        setActiveSlaveTradePortId(portParam);
+      } else {
+        setActiveSlaveTradePortId(undefined);
+      }
+      if (targetTab === 'ethnic-tree') {
+        const groupParam = params.get('group') || undefined;
+        setActiveEthnicGroupId(groupParam);
+      } else {
+        setActiveEthnicGroupId(undefined);
+      }
     } else {
       if (targetTab !== 'iconography') {
         setActiveIconographyPlateId(undefined);
@@ -669,6 +743,17 @@ function AppContent() {
       }
       if (targetTab !== 'languages') {
         setActiveLanguageId(undefined);
+      }
+      if (targetTab !== 'slave-trade') {
+        setActiveSlaveTradePortId(undefined);
+      } else {
+        setSlaveTradeSubTab('overview');
+        setActiveSlaveTradePortId(undefined);
+      }
+      if (targetTab !== 'ethnic-tree') {
+        setActiveEthnicGroupId(undefined);
+      } else {
+        setActiveEthnicGroupId(undefined);
       }
     }
 
@@ -876,11 +961,20 @@ function AppContent() {
 
                   {currentTab === 'slave-trade' && (
                     <SlaveTradeView 
+                      initialSubTab={slaveTradeSubTab}
+                      initialPortId={activeSlaveTradePortId}
+                      onSelectCountry={handleSelectCountry}
+                      onNavigateTab={handleSelectTab}
                       onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}
                       onNavigateToFoundations={() => handleSelectTab('african-development-foundations')}
                       onNavigateToIconography={() => handleSelectTab('iconography')}
                       onNavigateToCartography={() => handleSelectTab('archival-cartography')}
-                      onSubTabChange={(sub: SlaveTradeSubTab) => setSlaveTradeSubTab(sub)}
+                      onSubTabChange={(sub: SlaveTradeSubTab) => {
+                        setSlaveTradeSubTab(sub);
+                        if (sub !== 'ports') {
+                          setActiveSlaveTradePortId(undefined);
+                        }
+                      }}
                     />
                   )}
 
@@ -1013,6 +1107,7 @@ function AppContent() {
 
                   {currentTab === 'ethnic-tree' && (
                     <EthnicTreeOfLifeView
+                      initialEthnicGroupId={activeEthnicGroupId}
                       onSelectReport={(reportId: string) => handleSelectTab(reportId as CanonicalNavTab)}
                       onNavigateToSlaveTrade={() => handleSelectTab('slave-trade')}
                       onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}

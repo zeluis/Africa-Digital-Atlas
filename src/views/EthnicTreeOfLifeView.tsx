@@ -7,6 +7,7 @@ interface EthnicTreeOfLifeViewProps {
   onNavigateToMolecular?: () => void;
   onNavigateToFoundations?: () => void;
   onNavigateToLanguages?: () => void;
+  initialEthnicGroupId?: string;
 }
 
 export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
@@ -14,7 +15,8 @@ export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
   onNavigateToSlaveTrade,
   onNavigateToMolecular,
   onNavigateToFoundations,
-  onNavigateToLanguages
+  onNavigateToLanguages,
+  initialEthnicGroupId
 }) => {
   return (
     <section 
@@ -30,6 +32,7 @@ export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
         onNavigateToMolecular={onNavigateToMolecular}
         onNavigateToFoundations={onNavigateToFoundations}
         onNavigateToLanguages={onNavigateToLanguages}
+        initialEthnicGroupId={initialEthnicGroupId}
       />
     </section>
   );

@@ -16,9 +16,10 @@ import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react'
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { AtlasTabList } from '../common/AtlasTabList';
+import { SplitViewerShell } from '../common/SplitViewerShell';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
-import { dispatchViewportKeyboardShortcut } from '../../hooks/useCanvasViewport';
+import { useSvgViewBoxPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
 import {
   Castle,
@@ -72,8 +73,51 @@ interface AfricanPortsMapProps {
   onSelectPort?: (port: AfricanEmbarkationPort) => void;
   onClose?: () => void;
   onSwitchToFlowMap?: () => void;
+  onSelectCountry?: (entityId: string) => void;
+  onNavigateTab?: (tab: string) => void;
+  initialPortId?: string;
   mode?: 'embedded' | 'fullscreen' | 'modal';
 }
+
+const resolvePortCountryIso3 = (countryModern: string): string | null => {
+  const c = countryModern.toLowerCase();
+  if (c.includes('senegal')) return 'SEN';
+  if (c.includes('gambia')) return 'GMB';
+  if (c.includes('guinea-bissau')) return 'GNB';
+  if (c.includes('sierra leone')) return 'SLE';
+  if (c.includes('equatorial guinea')) return 'GNQ';
+  if (c === 'guinea' || c.startsWith('guinea ')) return 'GIN';
+  if (c.includes('liberia')) return 'LBR';
+  if (c.includes('ivory coast') || c.includes('côte d')) return 'CIV';
+  if (c.includes('ghana')) return 'GHA';
+  if (c.includes('togo')) return 'TGO';
+  if (c.includes('benin')) return 'BEN';
+  if (c.includes('nigeria')) return 'NGA';
+  if (c.includes('cameroon')) return 'CMR';
+  if (c.includes('gabon')) return 'GAB';
+  if (c.includes('congo') && c.includes('democratic')) return 'COD';
+  if (c.includes('congo')) return 'COG';
+  if (c.includes('angola')) return 'AGO';
+  if (c.includes('mozambique')) return 'MOZ';
+  if (c.includes('tanzania')) return 'TZA';
+  if (c.includes('kenya')) return 'KEN';
+  if (c.includes('madagascar')) return 'MDG';
+  if (c.includes('são tomé') || c.includes('sao tome')) return 'STP';
+  if (c.includes('south africa')) return 'ZAF';
+  return null;
+};
+
+const PORT_UNESCO_ID_MAP: Record<string, number> = {
+  'port-goree-island': 26,
+  'port-james-island': 761,
+  'port-elmina': 34,
+  'port-cape-coast': 34,
+  'port-accra': 34,
+  'port-anashan': 34,
+  'port-komenda': 34,
+  'port-shama': 34,
+  'port-mozambique-island': 599,
+};
 
 type TabType = 'dossier' | 'citation' | 'network';
 type CitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
@@ -209,6 +253,9 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   onSelectPort,
   onClose,
   onSwitchToFlowMap,
+  onSelectCountry,
+  onNavigateTab,
+  initialPortId,
   mode = 'embedded'
 }) => {
   // Hide global app footer while AfricanPortsMap is mounted
@@ -244,8 +291,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   const [isLegendOpen, setIsLegendOpen] = useState<boolean>(false);
 
   // Viewport & Pan/Zoom Engine (in SVG coordinate space - 111% full continental view default)
-  const [currentViewBox, setCurrentViewBox] = useState(CONTINENTAL_111_VIEWBOX);
-  const [isZoomedIn, setIsZoomedIn] = useState<boolean>(false);
   const [isHighContrast, setIsHighContrast] = useState<boolean>(false);
 
   // Layout Drawers (collapsed by default on initial view)
@@ -257,29 +302,39 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   const [activeCitationStyle, setActiveCitationStyle] = useState<CitationStyle>('chicago');
   const { copied: hasCopiedCitation, copyToClipboard } = useCopyToClipboard();
 
-  // Mouse drag panning state
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const dragStartRef = useRef<{ clientX: number; clientY: number; startViewBox: typeof CONTINENTAL_111_VIEWBOX }>({
-    clientX: 0,
-    clientY: 0,
-    startViewBox: CONTINENTAL_111_VIEWBOX
-  });
-
-  // Touch gesture state refs
-  const touchStartDistRef = useRef<number | null>(null);
-  const touchStartBoxRef = useRef<typeof CONTINENTAL_111_VIEWBOX>(CONTINENTAL_111_VIEWBOX);
-  const touchStartPointRef = useRef<{ x: number; y: number } | null>(null);
-
   // DOM Refs
   const rootRef = useRef<HTMLDivElement>(null);
   const svgContainerRef = useRef<HTMLDivElement>(null);
   const filmstripRef = useRef<HTMLDivElement>(null);
-  const animFrameRef = useRef<number | null>(null);
-  const targetViewBoxRef = useRef(CONTINENTAL_111_VIEWBOX);
+  const lastAppliedInitialPortRef = useRef<string | undefined>(undefined);
 
-  // Keep live reference to currentViewBox for native non-passive listeners
-  const currentViewBoxRef = useRef(currentViewBox);
-  currentViewBoxRef.current = currentViewBox;
+  const {
+    viewBox: currentViewBox,
+    viewBoxRef: currentViewBoxRef,
+    isZoomedIn,
+    setIsZoomedIn,
+    isDragging,
+    animateViewBoxTo,
+    resetViewBox,
+    stepZoom: handleStepZoom,
+    panByFraction,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+  } = useSvgViewBoxPanZoom(svgContainerRef, {
+    initialViewBox: CONTINENTAL_111_VIEWBOX,
+    minWidth: 600,
+    maxWidth: 6500,
+    minHeight: 500,
+    maxHeight: 6600,
+    wheelMinWidth: 500,
+    wheelMaxWidth: 5200,
+    wheelMinHeight: 400,
+    wheelMaxHeight: 4200,
+    wheelZoomInFactor: 0.85,
+    wheelZoomOutFactor: 1.18,
+    zoomedInThresholdRatio: 0.85,
+  });
 
   // Auto-play timeline animation effect with smooth, silky frame-throttled time progression
   const currentEndYearRef = useRef<number>(yearRange[1]);
@@ -435,38 +490,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
     return `${zoneColor}14`; // Subtle coastal tint showing embarkation presence
   }, [activeHoverRegion, hoveredCountry, selectedRegion, activePort, isHighContrast]);
 
-  // Smooth animation interpolation for viewBox
-  const animateViewBoxTo = useCallback((target: { x: number; y: number; w: number; h: number }, durationMs = 450) => {
-    targetViewBoxRef.current = target;
-    if (animFrameRef.current) {
-      cancelAnimationFrame(animFrameRef.current);
-    }
-
-    const start = { ...currentViewBoxRef.current };
-    const startTime = performance.now();
-
-    const step = (now: number) => {
-      const elapsed = now - startTime;
-      const t = Math.min(1, elapsed / durationMs);
-      const ease = 1 - Math.pow(1 - t, 3); // Ease out cubic
-
-      const next = {
-        x: Math.round(start.x + (target.x - start.x) * ease),
-        y: Math.round(start.y + (target.y - start.y) * ease),
-        w: Math.round(start.w + (target.w - start.w) * ease),
-        h: Math.round(start.h + (target.h - start.h) * ease)
-      };
-
-      setCurrentViewBox(next);
-
-      if (t < 1) {
-        animFrameRef.current = requestAnimationFrame(step);
-      }
-    };
-
-    animFrameRef.current = requestAnimationFrame(step);
-  }, []);
-
   // Zoom & Center on Port on Click (opens full archival dossier, centers focused port & label plaque)
   const handlePortClick = useCallback((port: AfricanEmbarkationPort) => {
     setActivePort(port);
@@ -500,6 +523,20 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
     animateViewBoxTo(target, 500);
   }, [onSelectPort, animateViewBoxTo]);
 
+  // Focus and open dossier when deep-linked via initialPortId
+  useEffect(() => {
+    if (!initialPortId || !portsLoaded || AFRICAN_EMBARKATION_PORTS.length === 0) return;
+    if (lastAppliedInitialPortRef.current === initialPortId) return;
+    const norm = initialPortId.trim().toLowerCase();
+    const matched = AFRICAN_EMBARKATION_PORTS.find(
+      (p) => p.id.toLowerCase() === norm || p.name.toLowerCase() === norm
+    );
+    if (matched) {
+      lastAppliedInitialPortRef.current = initialPortId;
+      handlePortClick(matched);
+    }
+  }, [initialPortId, portsLoaded, handlePortClick]);
+
   // Close the dossier drawer and reset zoom and corridors (as requested)
   const handleCloseDossier = useCallback(() => {
     setIsMetadataOpen(false);
@@ -508,7 +545,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
     setHoveredPortId(null);
     setIsZoomedIn(false);
     animateViewBoxTo(CONTINENTAL_111_VIEWBOX, 500);
-  }, [animateViewBoxTo]);
+  }, [animateViewBoxTo, setIsZoomedIn]);
 
   // Stepper to Previous / Next Port
   const handlePrevPort = useCallback(() => {
@@ -525,28 +562,8 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
 
   // Reset to 111% full continental overview
   const handleResetZoom = useCallback(() => {
-    setIsZoomedIn(false);
-    animateViewBoxTo(CONTINENTAL_111_VIEWBOX, 500);
-  }, [animateViewBoxTo]);
-
-  // Manual step zoom in / out centered on current viewBox
-  const handleStepZoom = useCallback((deltaFactor: number) => {
-    const cur = currentViewBoxRef.current;
-    const newW = Math.max(600, Math.min(6500, Math.round(cur.w * deltaFactor)));
-    const newH = Math.max(500, Math.min(6600, Math.round(cur.h * deltaFactor)));
-    const centerX = cur.x + cur.w / 2;
-    const centerY = cur.y + cur.h / 2;
-
-    const target = {
-      x: Math.round(centerX - newW / 2),
-      y: Math.round(centerY - newH / 2),
-      w: newW,
-      h: newH
-    };
-
-    setIsZoomedIn(newW < CONTINENTAL_111_VIEWBOX.w * 0.85);
-    animateViewBoxTo(target, 300);
-  }, [animateViewBoxTo]);
+    resetViewBox(500);
+  }, [resetViewBox]);
 
   // Calculate nearby ports when activePort is selected
   const nearbyPorts = useMemo(() => {
@@ -612,220 +629,12 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
         onToggleFullscreen: toggleFullscreen,
         onPrev: handlePrevPort,
         onNext: handleNextPort,
-        onPan: (dx, dy) => {
-          const cur = currentViewBoxRef.current;
-          const stepX = dx !== 0 ? Math.round(cur.w * 0.12) * (dx > 0 ? -1 : 1) : 0;
-          const stepY = dy !== 0 ? Math.round(cur.h * 0.12) * (dy > 0 ? -1 : 1) : 0;
-          setCurrentViewBox({
-            ...cur,
-            x: Math.max(-500, Math.min(5500, cur.x + stepX)),
-            y: Math.max(0, Math.min(4800, cur.y + stepY)),
-          });
-        },
+        onPan: (dx, dy) => panByFraction(dx, dy, 0.12, [-500, 5500], [0, 4800]),
       });
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose, handleStepZoom, handleResetZoom, toggleFullscreen, handlePrevPort, handleNextPort, isMetadataOpen, handleCloseDossier]);
-
-  // Native non-passive Wheel Zoom centered on mouse pointer (prevents page scrolling!)
-  useEffect(() => {
-    const container = svgContainerRef.current;
-    if (!container) return;
-
-    const handleWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      e.stopPropagation();
-
-      const rect = container.getBoundingClientRect();
-      const pointerX = e.clientX - rect.left;
-      const pointerY = e.clientY - rect.top;
-
-      const cur = currentViewBoxRef.current;
-      const svgPointX = cur.x + (pointerX / rect.width) * cur.w;
-      const svgPointY = cur.y + (pointerY / rect.height) * cur.h;
-
-      const zoomFactor = e.deltaY < 0 ? 0.85 : 1.18;
-      const newW = Math.max(500, Math.min(5200, Math.round(cur.w * zoomFactor)));
-      const newH = Math.max(400, Math.min(4200, Math.round(cur.h * zoomFactor)));
-
-      const newX = Math.round(svgPointX - (pointerX / rect.width) * newW);
-      const newY = Math.round(svgPointY - (pointerY / rect.height) * newH);
-
-      setIsZoomedIn(newW < ATLANTIC_CORRIDOR_250_VIEWBOX.w * 0.85);
-      setCurrentViewBox({ x: newX, y: newY, w: newW, h: newH });
-    };
-
-    // Mobile touch gestures: pinch zoom and touch pan
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 2) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        touchStartDistRef.current = dist;
-        touchStartBoxRef.current = { ...currentViewBoxRef.current };
-      } else if (e.touches.length === 1) {
-        touchStartPointRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
-        touchStartBoxRef.current = { ...currentViewBoxRef.current };
-      }
-    };
-
-    let touchRafId: number | null = null;
-    let pendingTouchBox: { x: number; y: number; w: number; h: number } | null = null;
-
-    const flushTouchBox = () => {
-      touchRafId = null;
-      if (pendingTouchBox) {
-        setCurrentViewBox(pendingTouchBox);
-        pendingTouchBox = null;
-      }
-    };
-
-    const queueTouchBox = (box: { x: number; y: number; w: number; h: number }) => {
-      pendingTouchBox = box;
-      if (touchRafId === null) {
-        touchRafId = requestAnimationFrame(flushTouchBox);
-      }
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      const containerRect = container.getBoundingClientRect();
-      if (containerRect.width === 0 || containerRect.height === 0) return;
-
-      if (e.touches.length === 2 && touchStartDistRef.current !== null) {
-        e.preventDefault();
-        e.stopPropagation();
-        const curDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        if (curDist === 0) return;
-        const scale = touchStartDistRef.current / curDist;
-        const startBox = touchStartBoxRef.current;
-        const newW = Math.max(500, Math.min(5200, Math.round(startBox.w * scale)));
-        const newH = Math.max(400, Math.min(4200, Math.round(startBox.h * scale)));
-        const centerX = startBox.x + startBox.w / 2;
-        const centerY = startBox.y + startBox.h / 2;
-
-        queueTouchBox({
-          x: Math.round(centerX - newW / 2),
-          y: Math.round(centerY - newH / 2),
-          w: newW,
-          h: newH
-        });
-      } else if (e.touches.length === 1 && touchStartPointRef.current) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dx = e.touches[0].clientX - touchStartPointRef.current.x;
-        const dy = e.touches[0].clientY - touchStartPointRef.current.y;
-        const startBox = touchStartBoxRef.current;
-        const svgDx = -dx * (startBox.w / containerRect.width);
-        const svgDy = -dy * (startBox.h / containerRect.height);
-
-        queueTouchBox({
-          ...startBox,
-          x: Math.round(startBox.x + svgDx),
-          y: Math.round(startBox.y + svgDy)
-        });
-      }
-    };
-
-    const handleTouchEnd = () => {
-      if (touchRafId !== null) {
-        cancelAnimationFrame(touchRafId);
-        touchRafId = null;
-      }
-      if (pendingTouchBox) {
-        setCurrentViewBox(pendingTouchBox);
-        pendingTouchBox = null;
-      }
-      touchStartDistRef.current = null;
-      touchStartPointRef.current = null;
-    };
-
-    container.addEventListener('wheel', handleWheel, { passive: false });
-    container.addEventListener('touchstart', handleTouchStart, { passive: false });
-    container.addEventListener('touchmove', handleTouchMove, { passive: false });
-    container.addEventListener('touchend', handleTouchEnd, { passive: false });
-    container.addEventListener('touchcancel', handleTouchEnd, { passive: false });
-
-    return () => {
-      if (touchRafId !== null) {
-        cancelAnimationFrame(touchRafId);
-        touchRafId = null;
-      }
-      container.removeEventListener('wheel', handleWheel);
-      container.removeEventListener('touchstart', handleTouchStart);
-      container.removeEventListener('touchmove', handleTouchMove);
-      container.removeEventListener('touchend', handleTouchEnd);
-      container.removeEventListener('touchcancel', handleTouchEnd);
-    };
-  }, []);
-
-  const mousePanRafRef = useRef<number | null>(null);
-  const pendingMouseBoxRef = useRef<{ x: number; y: number; w: number; h: number } | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (mousePanRafRef.current !== null) {
-        cancelAnimationFrame(mousePanRafRef.current);
-        mousePanRafRef.current = null;
-      }
-    };
-  }, []);
-
-  // Mouse drag panning handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.button !== 0) return;
-    setIsDragging(true);
-    dragStartRef.current = {
-      clientX: e.clientX,
-      clientY: e.clientY,
-      startViewBox: { ...currentViewBoxRef.current }
-    };
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || !svgContainerRef.current) return;
-    const containerRect = svgContainerRef.current.getBoundingClientRect();
-    if (containerRect.width === 0 || containerRect.height === 0) return;
-    const dx = e.clientX - dragStartRef.current.clientX;
-    const dy = e.clientY - dragStartRef.current.clientY;
-
-    const { startViewBox } = dragStartRef.current;
-    const svgDx = -dx * (startViewBox.w / containerRect.width);
-    const svgDy = -dy * (startViewBox.h / containerRect.height);
-
-    pendingMouseBoxRef.current = {
-      ...startViewBox,
-      x: Math.round(startViewBox.x + svgDx),
-      y: Math.round(startViewBox.y + svgDy)
-    };
-    if (mousePanRafRef.current === null) {
-      mousePanRafRef.current = requestAnimationFrame(() => {
-        mousePanRafRef.current = null;
-        if (pendingMouseBoxRef.current) {
-          setCurrentViewBox(pendingMouseBoxRef.current);
-          pendingMouseBoxRef.current = null;
-        }
-      });
-    }
-  };
-
-  const handleMouseUp = () => {
-    if (mousePanRafRef.current !== null) {
-      cancelAnimationFrame(mousePanRafRef.current);
-      mousePanRafRef.current = null;
-    }
-    if (pendingMouseBoxRef.current) {
-      setCurrentViewBox(pendingMouseBoxRef.current);
-      pendingMouseBoxRef.current = null;
-    }
-    setIsDragging(false);
-  };
+  }, [onClose, handleStepZoom, handleResetZoom, toggleFullscreen, handlePrevPort, handleNextPort, isMetadataOpen, handleCloseDossier, panByFraction]);
 
   // Academic Citation Generator for active port
   const generateCitation = useCallback((style: CitationStyle): string => {
@@ -1217,10 +1026,14 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
       </header>
 
       {/* 2. MAIN SPLIT BODY: Left Port Tray (Collapsible) + Canvas Viewport + Right Metadata Drawer */}
-      <div className="flex-1 min-h-0 overflow-hidden relative flex flex-row w-full rounded-b-3xl">
-        {/* LEFT VERTICAL PORT TRAY */}
-        <AnimatePresence>
-          {isFilmstripOpen && (
+      <SplitViewerShell
+        isInspectorOpen={isMetadataOpen}
+        hasOpenLeftRail={isFilmstripOpen}
+        inspectorAriaLabel="Port Dossier and Archival Metadata"
+        className="lg:flex-row w-full rounded-b-3xl"
+        leftRail={
+          <AnimatePresence>
+            {isFilmstripOpen && (
             <m.aside
               initial={{ width: 0, opacity: 0 }}
               animate={{ width: 320, opacity: 1 }}
@@ -1353,13 +1166,9 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
             </m.aside>
           )}
         </AnimatePresence>
-
-        {/* CENTER / RIGHT CANVAS: Museum Matte Viewport */}
-        <div
-          className={`relative flex flex-col justify-between select-none overflow-hidden group bg-[#EFEAE1] dark:bg-[#121110] transition-all duration-300 h-full ${
-            isMetadataOpen ? 'flex-1 border-r border-stone-200/90 dark:border-stone-800' : 'flex-1'
-          }`}
-        >
+        }
+        canvas={
+          <>
           {/* Archival Matting Background Pattern */}
           <div
             className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none"
@@ -1974,14 +1783,10 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
               </g>
             </svg>
           </div>
-        </div>
-
-        {/* RIGHT COLLAPSIBLE METADATA DOSSIER DRAWER (Exactly w-full lg:w-5/12 xl:w-1/3 matching ArchivalImageViewer.tsx) */}
-        {isMetadataOpen && (
-          <aside 
-            aria-label="Port Dossier and Archival Metadata"
-            className="w-full lg:w-5/12 xl:w-1/3 bg-[#FAF8F5] dark:bg-[#161413] flex flex-col justify-between shrink-0 h-full min-h-0 max-h-full border-t lg:border-t-0 border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 overflow-hidden relative"
-          >
+          </>
+        }
+        inspector={
+          <>
             {/* Drawer Tab Headers with Dedicated Collapse Toggle */}
             <div
               className="flex items-center justify-between border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/90 dark:bg-stone-950/80 px-3 pt-2 gap-1 shrink-0"
@@ -2039,7 +1844,29 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             <span className="font-semibold text-amber-800 dark:text-amber-400 uppercase tracking-widest text-[10px]">
                               {activePort.region}
                             </span>
-                            <span>{activePort.countryModern}</span>
+                            {(() => {
+                              const iso3 = resolvePortCountryIso3(activePort.countryModern);
+                              if (!iso3) return <span>{activePort.countryModern}</span>;
+                              return (
+                                <button
+                                  type="button"
+                                  onClick={() => {
+                                    if (onSelectCountry) {
+                                      onSelectCountry(iso3);
+                                    } else if (onNavigateTab) {
+                                      onNavigateTab(`countries/${iso3}`);
+                                    } else if (typeof window !== 'undefined') {
+                                      window.location.hash = `countries/${iso3}`;
+                                    }
+                                  }}
+                                  className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                                  title={`Open ${activePort.countryModern} (${iso3}) Country Dossier`}
+                                >
+                                  <span>{activePort.countryModern}</span>
+                                  <ExternalLink className="w-3 h-3" />
+                                </button>
+                              );
+                            })()}
                           </div>
                           <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100 leading-snug">
                             {activePort.name}
@@ -2051,12 +1878,26 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                           )}
                         </div>
 
-                        {/* UNESCO World Heritage Tag */}
+                        {/* UNESCO World Heritage Tag (Deep-Links to Heritage Archive) */}
                         {activePort.unescoWorldHeritage && (
-                          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 text-xs font-medium border border-amber-300 dark:border-amber-800/60 shadow-xs">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const whcId = PORT_UNESCO_ID_MAP[activePort.id];
+                              const target = whcId ? `heritage?id=${whcId}` : 'heritage';
+                              if (onNavigateTab) {
+                                onNavigateTab(target);
+                              } else if (typeof window !== 'undefined') {
+                                window.location.hash = target;
+                              }
+                            }}
+                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 text-xs font-medium border border-amber-300 dark:border-amber-800/60 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                            title="Inspect property in UNESCO Heritage Archive"
+                          >
                             <Shield className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                             <span>UNESCO World Heritage Site</span>
-                          </div>
+                            <ExternalLink className="w-3 h-3 opacity-75" />
+                          </button>
                         )}
 
                         {/* Metric Highlights Grid */}
@@ -2108,9 +1949,22 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             <span className="text-[10px] font-sans uppercase tracking-wider text-stone-500 block">Primary Ethnic Groups Embarked</span>
                             <div className="flex flex-wrap gap-1 mt-1">
                               {activePort.primaryEthnicGroups.map((eth) => (
-                                <span key={eth} className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-900 dark:text-amber-300 text-[10px] font-medium border border-amber-500/20">
+                                <button
+                                  key={eth}
+                                  type="button"
+                                  onClick={() => {
+                                    const target = `ethnic-tree?group=${encodeURIComponent(eth)}`;
+                                    if (onNavigateTab) {
+                                      onNavigateTab(target);
+                                    } else if (typeof window !== 'undefined') {
+                                      window.location.hash = target;
+                                    }
+                                  }}
+                                  className="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-300 text-[10px] font-medium border border-amber-500/20 hover:border-amber-500/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                                  title={`Inspect ${eth} in Ancestral Tree of Life`}
+                                >
                                   {eth}
-                                </span>
+                                </button>
                               ))}
                             </div>
                           </div>
@@ -2276,9 +2130,11 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                   <ExternalLink className="w-3 h-3" />
                 </a>
               </div>
-            </aside>
-          )}
-      </div>
+          </>
+        }
+      />
     </section>
   );
 };
+
+export default AfricanPortsMap;

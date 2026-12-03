@@ -54,6 +54,7 @@ interface AfriataExplorerProps {
   onNavigateToMolecular?: () => void;
   onNavigateToFoundations?: () => void;
   onNavigateToLanguages?: () => void;
+  initialEthnicGroupId?: string;
 }
 
 
@@ -63,7 +64,8 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   onNavigateToSlaveTrade,
   onNavigateToMolecular,
   onNavigateToFoundations,
-  onNavigateToLanguages
+  onNavigateToLanguages,
+  initialEthnicGroupId
 }) => {
   const wikiAtlasLoaded = useWikipediaAtlasLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
@@ -828,6 +830,89 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       return false;
     }).slice(0, 10);
   }, [searchQuery, searchIndex, workerSearchResults]);
+
+  // Deep-link into specific ethnic group when initialEthnicGroupId is provided
+  const lastAppliedGroupRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    if (!initialEthnicGroupId || !rawSvgToDisplay) return;
+    if (lastAppliedGroupRef.current === initialEthnicGroupId) return;
+
+    const rawTrimmed = decodeURIComponent(initialEthnicGroupId).trim();
+    const norm = rawTrimmed.toLowerCase();
+    const normSlug = norm.replace(/[^a-z0-9]+/g, '-');
+
+    const matchedItem = searchIndex.find((item) => {
+      if (item.type !== 'ethnic') return false;
+      const itemNameLower = item.name.toLowerCase();
+      const itemIdLower = item.id.toLowerCase();
+      const itemSlug = itemNameLower.replace(/[^a-z0-9]+/g, '-');
+      return (
+        itemIdLower === norm ||
+        itemIdLower.endsWith(`-${normSlug}`) ||
+        itemNameLower === norm ||
+        itemSlug === normSlug ||
+        itemNameLower.includes(norm) ||
+        norm.includes(itemNameLower)
+      );
+    });
+
+    if (matchedItem) {
+      lastAppliedGroupRef.current = initialEthnicGroupId;
+      const resolved = resolveEntityFromSvgElementData(
+        matchedItem.id,
+        undefined,
+        containerRef.current
+      );
+      const wiki = findWikipediaEntry(matchedItem.name);
+      const entityData: SelectedEntityData = resolved || {
+        id: matchedItem.id,
+        name: matchedItem.name,
+        type: 'ethnic',
+        country: matchedItem.country || getCanonicalCountryForEthnic(matchedItem.name) || undefined,
+        region: matchedItem.region,
+        linguisticFamily: matchedItem.languages || wiki?.languages,
+        description: wiki?.extract || `Documented African ethnolinguistic lineage: ${matchedItem.name}.`,
+        coords: matchedItem.x && matchedItem.y ? { x: matchedItem.x, y: matchedItem.y, r: 16 } : undefined,
+      };
+      setSearchQuery(matchedItem.name);
+      setSelectedEntity(entityData);
+      if (entityData.country && entityData.country !== 'African Continent') {
+        setSelectedCountry(entityData.country);
+        zoomToCountryRegion(entityData.country, entityData.coords);
+      } else if (entityData.coords && entityData.coords.x > 100 && entityData.coords.y > 100) {
+        panToCoordinates(entityData.coords.x, entityData.coords.y, 2.0, {
+          xOffset: isDossierCollapsed ? 0 : 380,
+        });
+      }
+      setLiveAnnouncement(`Focused lineage ${matchedItem.name}`);
+      return;
+    }
+
+    const wikiFallback = findWikipediaEntry(rawTrimmed);
+    if (wikiFallback) {
+      lastAppliedGroupRef.current = initialEthnicGroupId;
+      const canonicalCountry = getCanonicalCountryForEthnic(wikiFallback.name);
+      const conduit = AFRIATA_COUNTRY_CONDUITS.find(
+        (c) => canonicalCountry && c.name.toLowerCase() === canonicalCountry.toLowerCase()
+      );
+      setSearchQuery(wikiFallback.name);
+      setSelectedEntity({
+        id: `wiki-${wikiFallback.name.toLowerCase().replace(/\s+/g, '-')}`,
+        name: wikiFallback.name,
+        type: 'ethnic',
+        country: canonicalCountry || conduit?.name,
+        region: conduit?.region || 'African Continent',
+        linguisticFamily: wikiFallback.languages,
+        description: wikiFallback.extract,
+        coords: conduit ? { x: conduit.labelX, y: conduit.labelY, r: 16 } : undefined,
+      });
+      if (canonicalCountry) {
+        setSelectedCountry(canonicalCountry);
+        zoomToCountryRegion(canonicalCountry);
+      }
+      setLiveAnnouncement(`Focused lineage ${wikiFallback.name}`);
+    }
+  }, [initialEthnicGroupId, rawSvgToDisplay, searchIndex, zoomToCountryRegion, panToCoordinates, isDossierCollapsed]);
 
   // Linguistic Family Filtered Groups
   const linguisticFilteredGroups = useMemo(() => {

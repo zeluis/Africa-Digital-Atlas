@@ -39,8 +39,9 @@ import {
 } from 'lucide-react';
 import { DynamicIcon } from '../DynamicIcon';
 import { AtlasDialog } from './AtlasDialog';
+import { SplitViewerShell } from './SplitViewerShell';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
-import { dispatchViewportKeyboardShortcut } from '../../hooks/useCanvasViewport';
+import { useTransformPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
 import { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { deriveSiteBiome } from '../../data/unescoHeritageRegistry';
 import { 
@@ -89,12 +90,6 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
         illustration?.itemSets?.includes('Castas & Colonial Visual Archive')
       ? 'castas'
       : 'slavery-images');
-  // Zoom & Pan state
-  const [zoomLevel, setZoomLevel] = useState<number>(1);
-  const [panOffset, setPanOffset] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [dragStart, setDragStart] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  
   // Archival Scrutiny Filters & Layout Controls
   const [rotation, setRotation] = useState<number>(0);
   const [isHighContrast, setIsHighContrast] = useState<boolean>(false);
@@ -119,18 +114,25 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
   const filmstripRef = useRef<HTMLDivElement>(null);
   const metadataScrollRef = useRef<HTMLDivElement>(null);
 
-  // Keep references to mutable zoom and pan states for native non-passive event listeners
-  const zoomLevelRef = useRef<number>(zoomLevel);
-  zoomLevelRef.current = zoomLevel;
-
-  const panOffsetRef = useRef<{ x: number; y: number }>(panOffset);
-  panOffsetRef.current = panOffset;
-
-  // Touch gesture state refs for mobile pinch-to-zoom and touch panning
-  const touchStartDistRef = useRef<number | null>(null);
-  const touchStartZoomRef = useRef<number>(1);
-  const touchStartPointRef = useRef<{ x: number; y: number } | null>(null);
-  const touchStartPanRef = useRef<{ x: number; y: number } | null>(null);
+  const {
+    zoomLevel,
+    setZoomLevel,
+    panOffset,
+    setPanOffset,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    zoomIn,
+    zoomOut,
+    panBy,
+    reset: resetPanZoom,
+  } = useTransformPanZoom(containerRef, {
+    minZoom: 1,
+    maxZoom: 5,
+    wheelStep: 0.25,
+    zoomStep: 0.5,
+    resetKey: illustration?.objectId,
+  });
 
   // Prevent background page scrolling when viewer is in modal mode
   useEffect(() => {
@@ -150,10 +152,8 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
     useNative: mode === 'embedded',
   });
 
-  // Reset viewport upon new illustration
+  // Reset filters upon new illustration
   useEffect(() => {
-    setZoomLevel(1);
-    setPanOffset({ x: 0, y: 0 });
     setRotation(0);
     setIsHighContrast(false);
     setIsInverted(false);
@@ -193,126 +193,18 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
         containerRef,
         panStep: 50,
         onEscape: mode === 'embedded' && onClose ? onClose : undefined,
-        onZoomIn: () => setZoomLevel(z => Math.min(z + 0.5, 5)),
-        onZoomOut: () =>
-          setZoomLevel(z => {
-            const next = Math.max(z - 0.5, 1);
-            if (next === 1) setPanOffset({ x: 0, y: 0 });
-            return next;
-          }),
-        onReset: () => {
-          setZoomLevel(1);
-          setPanOffset({ x: 0, y: 0 });
-        },
+        onZoomIn: zoomIn,
+        onZoomOut: zoomOut,
+        onReset: resetPanZoom,
         onToggleFullscreen: toggleFullscreen,
         onPrev: handlePrevIllustration,
         onNext: handleNextIllustration,
-        onPan: (dx, dy) => setPanOffset(p => ({ x: p.x + dx, y: p.y + dy })),
+        onPan: panBy,
       });
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [illustration, mode, onClose, handlePrevIllustration, handleNextIllustration, toggleFullscreen]);
-
-  // Isolate wheel zoom on containerRef so pointer over image ONLY zooms and never scrolls the window
-  useEffect(() => {
-    const container = containerRef.current;
-    if (!container) return;
-
-    const handleNativeWheel = (e: WheelEvent) => {
-      // Unconditionally stop the event from bubbling or scrolling the page
-      e.preventDefault();
-      e.stopPropagation();
-
-      const zoomFactor = e.deltaY < 0 ? 0.25 : -0.25;
-      setZoomLevel(prev => {
-        const next = Math.max(1, Math.min(5, prev + zoomFactor));
-        if (next === 1) {
-          setPanOffset({ x: 0, y: 0 });
-        }
-        return Number(next.toFixed(2));
-      });
-    };
-
-    // Mobile touch gestures: 2-finger pinch-to-zoom and 1-finger panning without scrolling the page
-    const handleTouchStart = (e: TouchEvent) => {
-      if (e.touches.length === 2) {
-        e.preventDefault();
-        e.stopPropagation();
-        const dist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        touchStartDistRef.current = dist;
-        touchStartZoomRef.current = zoomLevelRef.current;
-      } else if (e.touches.length === 1) {
-        touchStartPointRef.current = {
-          x: e.touches[0].clientX,
-          y: e.touches[0].clientY
-        };
-        touchStartPanRef.current = { ...panOffsetRef.current };
-        if (zoomLevelRef.current > 1) {
-          e.preventDefault();
-          e.stopPropagation();
-        }
-      }
-    };
-
-    const handleTouchMove = (e: TouchEvent) => {
-      if (e.touches.length === 2 && touchStartDistRef.current !== null) {
-        e.preventDefault();
-        e.stopPropagation();
-        const currentDist = Math.hypot(
-          e.touches[0].clientX - e.touches[1].clientX,
-          e.touches[0].clientY - e.touches[1].clientY
-        );
-        const scale = currentDist / touchStartDistRef.current;
-        const nextZoom = Math.max(1, Math.min(5, touchStartZoomRef.current * scale));
-        setZoomLevel(Number(nextZoom.toFixed(2)));
-      } else if (e.touches.length === 1 && touchStartPointRef.current && touchStartPanRef.current) {
-        if (zoomLevelRef.current > 1) {
-          e.preventDefault();
-          e.stopPropagation();
-          const dx = e.touches[0].clientX - touchStartPointRef.current.x;
-          const dy = e.touches[0].clientY - touchStartPointRef.current.y;
-          setPanOffset({
-            x: touchStartPanRef.current.x + dx,
-            y: touchStartPanRef.current.y + dy
-          });
-        }
-      }
-    };
-
-    const handleTouchEnd = (e: TouchEvent) => {
-      if (e.touches.length < 2) {
-        touchStartDistRef.current = null;
-      }
-      if (e.touches.length === 0) {
-        touchStartPointRef.current = null;
-        touchStartPanRef.current = null;
-        setZoomLevel(z => {
-          if (z <= 1) {
-            setPanOffset({ x: 0, y: 0 });
-          }
-          return z;
-        });
-      }
-    };
-
-    container.addEventListener('wheel', handleNativeWheel, { passive: false });
-    container.addEventListener('touchstart', handleTouchStart, { passive: false });
-    container.addEventListener('touchmove', handleTouchMove, { passive: false });
-    container.addEventListener('touchend', handleTouchEnd, { passive: false });
-    container.addEventListener('touchcancel', handleTouchEnd, { passive: false });
-
-    return () => {
-      container.removeEventListener('wheel', handleNativeWheel);
-      container.removeEventListener('touchstart', handleTouchStart);
-      container.removeEventListener('touchmove', handleTouchMove);
-      container.removeEventListener('touchend', handleTouchEnd);
-      container.removeEventListener('touchcancel', handleTouchEnd);
-    };
-  }, []);
+  }, [illustration, mode, onClose, handlePrevIllustration, handleNextIllustration, toggleFullscreen, zoomIn, zoomOut, resetPanZoom, panBy]);
 
   // Isolate wheel scrolling inside the academic citation metadata drawer so reaching edges never scrolls the main page
   useEffect(() => {
@@ -357,28 +249,8 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
     };
   }, [isThumbnailsOpen, illustrationsList.length]);
 
-  // Pan event handlers
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (zoomLevel <= 1) return;
-    setIsDragging(true);
-    setDragStart({ x: e.clientX - panOffset.x, y: e.clientY - panOffset.y });
-  };
-
-  const handleMouseMove = (e: React.MouseEvent) => {
-    if (!isDragging || zoomLevel <= 1) return;
-    setPanOffset({
-      x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y
-    });
-  };
-
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
   const resetViewport = () => {
-    setZoomLevel(1);
-    setPanOffset({ x: 0, y: 0 });
+    resetPanZoom();
     setRotation(0);
     setIsHighContrast(false);
     setIsInverted(false);
@@ -727,12 +599,11 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
       </div>
 
       {/* Main Split Body: Interactive Viewport & Academic Dossier / Tray */}
-      <div className="flex-1 min-h-0 overflow-hidden relative flex flex-col lg:flex-row">
-        
-        {/* Center Canvas: Archival Museum Matte Viewport */}
-        <div className={`relative flex flex-col justify-between select-none overflow-hidden group bg-[#EFEAE1] dark:bg-[#121110] transition-all duration-300 h-full ${
-          isMetadataOpen ? 'w-full lg:w-7/12 xl:w-2/3 border-b lg:border-b-0 lg:border-r border-stone-200/90 dark:border-stone-800' : 'w-full'
-        }`}>
+      <SplitViewerShell
+        isInspectorOpen={isMetadataOpen}
+        inspectorAriaLabel="Archival Plate Dossier and Scholarly Metadata"
+        canvas={
+          <>
           
           {/* Subtle Archival Matting Background Pattern */}
           <div 
@@ -943,11 +814,10 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
               </button>
             </div>
           )}
-        </div>
-
-        {/* Right Collapsible Panel: Polished Editorial Dossier & Citation Generator */}
-        {isMetadataOpen && (
-          <aside aria-label="Archival Plate Dossier and Scholarly Metadata" className="w-full lg:w-5/12 xl:w-1/3 bg-[#FAF8F5] dark:bg-[#161413] flex flex-col h-full min-h-0 border-t lg:border-t-0 border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 overflow-hidden relative">
+          </>
+        }
+        inspector={
+          <>
             
             {/* Panel Header & Tabs: Metadata, Citation & Academia */}
             <div className="flex items-center justify-between border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/90 dark:bg-stone-950/80 shrink-0">
@@ -2043,10 +1913,9 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
               className="absolute bottom-0 left-0 right-0 h-12 bg-gradient-to-t from-[#FAF8F5] dark:from-[#161413] to-transparent pointer-events-none z-10" 
               aria-hidden="true" 
             />
-          </aside>
-        )}
-
-      </div>
+          </>
+        }
+      />
     </div>
   );
 
@@ -2066,3 +1935,5 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
     </AtlasDialog>
   );
 };
+
+export default ArchivalImageViewer;

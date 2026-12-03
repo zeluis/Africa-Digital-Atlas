@@ -49,6 +49,18 @@ import {
   WorkingPaperEntry
 } from '../data/methodologyDossierData';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
+import {
+  ETHNIC_NODES,
+  EthnicNode,
+  ensureEthnicTreeDataLoaded,
+  subscribeEthnicTreeData
+} from '../data/ethnicTreeData';
+import {
+  AFRICAN_EMBARKATION_PORTS,
+  AfricanEmbarkationPort,
+  ensureSlaveVoyagesPortsLoaded,
+  subscribeSlaveVoyagesPorts
+} from '../data/slaveVoyagesPorts';
 import { 
   Search, 
   Globe, 
@@ -67,7 +79,9 @@ import {
   Sliders,
   Palette,
   Crown,
-  Volume2
+  Volume2,
+  Users,
+  Anchor
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 
@@ -122,6 +136,8 @@ type SearchCategory =
   | 'commands'
   | 'countries'
   | 'kingdoms'
+  | 'ethnicities'
+  | 'ports'
   | 'indicators'
   | 'iconography'
   | 'reports'
@@ -137,6 +153,8 @@ type SearchItemType =
   | { type: 'command'; data: AppCommandItem }
   | { type: 'entity'; data: AtlasEntity }
   | { type: 'kingdom'; data: PreColonialEntity & { detail?: KingdomDetailedRecord } }
+  | { type: 'ethnic'; data: EthnicNode }
+  | { type: 'port'; data: AfricanEmbarkationPort }
   | { type: 'language'; data: MotherTongueEntry }
   | { type: 'indicator'; data: IndicatorDefinition }
   | { type: 'heritage'; data: IndexedHeritageRecord }
@@ -192,6 +210,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubArchival = subscribeArchivalCartography(bump);
     const unsubUnesco = subscribeUnescoHeritageSites(bump);
     const unsubTongues = subscribeMotherTonguesAudio(bump);
+    const unsubEthnic = subscribeEthnicTreeData(bump);
+    const unsubPorts = subscribeSlaveVoyagesPorts(bump);
     return () => {
       window.clearTimeout(timer);
       unsubIllustrations();
@@ -200,6 +220,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubArchival();
       unsubUnesco();
       unsubTongues();
+      unsubEthnic();
+      unsubPorts();
     };
   }, [isOpen]);
 
@@ -223,6 +245,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
     if (selectedCategory === 'languages' || selectedCategory === 'all' || hasQuery) {
       ensureMotherTonguesAudioLoaded();
+    }
+    if (selectedCategory === 'ethnicities' || hasQuery) {
+      ensureEthnicTreeDataLoaded();
+    }
+    if (selectedCategory === 'ports' || hasQuery) {
+      ensureSlaveVoyagesPortsLoaded();
     }
   }, [isOpen, selectedCategory, query]);
 
@@ -300,7 +328,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const searchBundle = useMemo(() => {
     const allReports = Object.values(getAllReports());
-    const cacheKey = `${indexedKingdoms.length}:${indexedHeritage.length}:${indexedLanguages.length}:${allReports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}`;
+    const cacheKey = `${indexedKingdoms.length}:${indexedHeritage.length}:${indexedLanguages.length}:${allReports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}`;
     if (cachedSearchIndex && cachedSearchIndex.key === cacheKey) {
       return { mini: cachedSearchIndex.mini, docsById: cachedSearchIndex.docsById };
     }
@@ -420,6 +448,28 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         payload: { type: 'heritage', data: site },
       });
     }
+    for (const node of ETHNIC_NODES) {
+      docs.push({
+        id: `eth:${node.id}`,
+        kind: 'ethnic',
+        primary: node.name,
+        code: `${node.countryCode} ${node.id}`,
+        secondary: `${node.country} ${node.region} ${node.linguisticFamily}`,
+        meta: `${node.tastContext} ${node.historicalEmbarkation}`,
+        payload: { type: 'ethnic', data: node },
+      });
+    }
+    for (const port of AFRICAN_EMBARKATION_PORTS) {
+      docs.push({
+        id: `prt:${port.id}`,
+        kind: 'port',
+        primary: `${port.name} ${port.historicalAliases.join(' ')}`,
+        code: port.id,
+        secondary: `${port.countryModern} ${port.region} ${port.fortOrType}`,
+        meta: `${port.indigenousPolity} ${port.primaryEthnicGroups.join(' ')} ${port.primaryDestinations.join(' ')}`,
+        payload: { type: 'port', data: port },
+      });
+    }
 
     const docsById = new Map<string, UnifiedSearchDoc>(docs.map((d) => [d.id, d]));
     const mini = new MiniSearch<UnifiedSearchDoc>({
@@ -439,6 +489,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         commands: (selectedCategory === 'all' || selectedCategory === 'commands') ? APP_COMMAND_REGISTRY.slice(0, selectedCategory === 'commands' ? 8 : 4) : [],
         entities: (selectedCategory === 'all' || selectedCategory === 'countries') ? atlas.getAllEntities().slice(0, 6) : [],
         kingdoms: (selectedCategory === 'all' || selectedCategory === 'kingdoms') ? indexedKingdoms.slice(0, selectedCategory === 'kingdoms' ? 8 : 2) : [],
+        ethnicities: (selectedCategory === 'all' || selectedCategory === 'ethnicities') ? ETHNIC_NODES.slice(0, selectedCategory === 'ethnicities' ? 8 : 2) : [],
+        ports: (selectedCategory === 'all' || selectedCategory === 'ports') ? AFRICAN_EMBARKATION_PORTS.slice(0, selectedCategory === 'ports' ? 8 : 2) : [],
         languages: (selectedCategory === 'all' || selectedCategory === 'languages') ? indexedLanguages.slice(0, selectedCategory === 'languages' ? 8 : 2) : [],
         indicators: (selectedCategory === 'all' || selectedCategory === 'indicators') ? atlas.getAllIndicators().slice(0, 4) : [],
         reports: (selectedCategory === 'all' || selectedCategory === 'reports') ? Object.values(getAllReports()).slice(0, 3) : [],
@@ -451,13 +503,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const allowedKinds = new Set<SearchItemType['type']>(
       selectedCategory === 'all'
-        ? ['command', 'entity', 'kingdom', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
+        ? ['command', 'entity', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
         : selectedCategory === 'commands'
         ? ['command']
         : selectedCategory === 'countries'
         ? ['entity']
         : selectedCategory === 'kingdoms'
         ? ['kingdom']
+        : selectedCategory === 'ethnicities'
+        ? ['ethnic']
+        : selectedCategory === 'ports'
+        ? ['port']
         : selectedCategory === 'languages'
         ? ['language']
         : selectedCategory === 'indicators'
@@ -480,6 +536,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const commands: AppCommandItem[] = [];
     const entities: AtlasEntity[] = [];
     const kingdoms: Array<PreColonialEntity & { detail?: KingdomDetailedRecord }> = [];
+    const ethnicities: EthnicNode[] = [];
+    const ports: AfricanEmbarkationPort[] = [];
     const languages: MotherTongueEntry[] = [];
     const indicators: IndicatorDefinition[] = [];
     const reports: ResearchReport[] = [];
@@ -488,6 +546,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const castas: CastasArchivalItem[] = [];
     const heritage: IndexedHeritageRecord[] = [];
 
+    const maxEthnic = selectedCategory === 'ethnicities' ? 8 : 5;
+    const maxPorts = selectedCategory === 'ports' ? 8 : 5;
+
     for (const hit of hits) {
       const doc = searchBundle.docsById.get(String(hit.id));
       if (!doc) continue;
@@ -495,6 +556,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       if (payload.type === 'command' && commands.length < 5) commands.push(payload.data);
       else if (payload.type === 'entity' && entities.length < 6) entities.push(payload.data);
       else if (payload.type === 'kingdom' && kingdoms.length < 4) kingdoms.push(payload.data);
+      else if (payload.type === 'ethnic' && ethnicities.length < maxEthnic) ethnicities.push(payload.data);
+      else if (payload.type === 'port' && ports.length < maxPorts) ports.push(payload.data);
       else if (payload.type === 'language' && languages.length < 4) languages.push(payload.data);
       else if (payload.type === 'indicator' && indicators.length < 5) indicators.push(payload.data);
       else if (payload.type === 'report' && reports.length < 4) reports.push(payload.data);
@@ -504,13 +567,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'heritage' && heritage.length < 5) heritage.push(payload.data);
     }
 
-    return { commands, entities, kingdoms, languages, indicators, reports, workingPapers, iconography, castas, heritage };
+    return { commands, entities, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
   }, [q, selectedCategory, searchBundle, indexedKingdoms, indexedHeritage, indexedLanguages]);
 
   const {
     commands: matchedCommands,
     entities: matchedEntities,
     kingdoms: matchedKingdoms,
+    ethnicities: matchedEthnicities,
+    ports: matchedPorts,
     languages: matchedLanguages,
     indicators: matchedIndicators,
     reports: matchedReports,
@@ -526,6 +591,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedCommands.forEach(data => list.push({ type: 'command', data }));
     matchedEntities.forEach(data => list.push({ type: 'entity', data }));
     matchedKingdoms.forEach(data => list.push({ type: 'kingdom', data }));
+    matchedEthnicities.forEach(data => list.push({ type: 'ethnic', data }));
+    matchedPorts.forEach(data => list.push({ type: 'port', data }));
     matchedReports.forEach(data => list.push({ type: 'report', data }));
     matchedWorkingPapers.forEach(data => list.push({ type: 'workingPaper', data }));
     matchedHeritage.forEach(data => list.push({ type: 'heritage', data }));
@@ -538,6 +605,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedCommands,
     matchedEntities,
     matchedKingdoms,
+    matchedEthnicities,
+    matchedPorts,
     matchedReports,
     matchedWorkingPapers,
     matchedHeritage,
@@ -628,6 +697,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         window.location.hash = target;
       }
       onClose();
+    } else if (item.type === 'ethnic') {
+      addRecentSearch(item.data.name);
+      const target = `ethnic-tree?group=${encodeURIComponent(item.data.name || item.data.id)}`;
+      if (onSelectTab) {
+        onSelectTab(target);
+      } else {
+        window.location.hash = target;
+      }
+      onClose();
+    } else if (item.type === 'port') {
+      addRecentSearch(item.data.name);
+      const target = `slave-trade?subtab=ports&port=${encodeURIComponent(item.data.id)}`;
+      if (onSelectTab) {
+        onSelectTab(target);
+      } else {
+        window.location.hash = target;
+      }
+      onClose();
     } else if (item.type === 'language') {
       addRecentSearch(item.data.language);
       const target = `languages?lang=${item.data.id}`;
@@ -701,7 +788,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             aria-activedescendant={flattenedItems.length > 0 ? `search-result-option-${selectedIndex}` : undefined}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search nations, kingdoms, UNESCO sites, mother tongues, papers..."
+            placeholder="Search nations, kingdoms, ethnic groups, ports, UNESCO sites, papers..."
             className="w-full bg-transparent text-sm md:text-base text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none font-sans"
           />
           {query && (
@@ -779,6 +866,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           >
             <Crown className="w-3 h-3" />
             <span>Kingdoms</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'ethnicities'}
+            onClick={() => setSelectedCategory('ethnicities')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'ethnicities'
+                ? 'bg-amber-700 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Users className="w-3 h-3" />
+            <span>Ethnic Groups</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'ports'}
+            onClick={() => setSelectedCategory('ports')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'ports'
+                ? 'bg-rose-600 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Anchor className="w-3 h-3" />
+            <span>Ports</span>
           </button>
           <button
             type="button"
@@ -876,19 +989,23 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     ? `entity:${item.data.id}`
                     : item.type === 'kingdom'
                       ? `kingdom:${item.data.id}`
-                      : item.type === 'language'
-                        ? `language:${item.data.id}`
-                        : item.type === 'report'
-                          ? `report:${item.data.id}`
-                          : item.type === 'workingPaper'
-                            ? `workingPaper:${item.data.id}`
-                            : item.type === 'iconography'
-                              ? `iconography:${item.data.objectId || item.data.regId}`
-                              : item.type === 'castas'
-                                ? `castas:${item.data.id}`
-                                : item.type === 'indicator'
-                                  ? `indicator:${item.data.id}`
-                                  : `heritage:${item.data.id}`;
+                      : item.type === 'ethnic'
+                        ? `ethnic:${item.data.id}`
+                        : item.type === 'port'
+                          ? `port:${item.data.id}`
+                          : item.type === 'language'
+                            ? `language:${item.data.id}`
+                            : item.type === 'report'
+                              ? `report:${item.data.id}`
+                              : item.type === 'workingPaper'
+                                ? `workingPaper:${item.data.id}`
+                                : item.type === 'iconography'
+                                  ? `iconography:${item.data.objectId || item.data.regId}`
+                                  : item.type === 'castas'
+                                    ? `castas:${item.data.id}`
+                                    : item.type === 'indicator'
+                                      ? `indicator:${item.data.id}`
+                                      : `heritage:${item.data.id}`;
               return (
                 <button
                   key={itemKey}
@@ -917,6 +1034,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     {item.type === 'kingdom' && (
                       <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
                         <Crown className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'ethnic' && (
+                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Users className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'port' && (
+                      <div className="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-500/20 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                        <Anchor className="w-4 h-4" />
                       </div>
                     )}
                     {item.type === 'language' && (
@@ -957,6 +1084,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {item.type === 'command' && item.data.title}
                           {item.type === 'entity' && item.data.name}
                           {item.type === 'kingdom' && item.data.name}
+                          {item.type === 'ethnic' && item.data.name}
+                          {item.type === 'port' && item.data.name}
                           {item.type === 'language' && `${item.data.language} (${item.data.autonym})`}
                           {item.type === 'report' && item.data.title}
                           {item.type === 'workingPaper' && item.data.title}
@@ -978,6 +1107,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'kingdom' && (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
                             {item.data.period}
+                          </span>
+                        )}
+                        {item.type === 'ethnic' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                            {item.data.linguisticFamily}
+                          </span>
+                        )}
+                        {item.type === 'port' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                            {item.data.region}
                           </span>
                         )}
                         {item.type === 'language' && (
@@ -1008,15 +1147,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       </div>
                       <span className="text-xs font-serif text-zinc-500 dark:text-zinc-400 truncate">
                         {item.type === 'command' && (item.data.action ? item.data.subtitle : `${item.data.subtitle} (Route: #${item.data.tab})`)}
-                        {item.type === 'entity' && `${item.data.region} • Capital: ${item.data.capital}`}
-                        {item.type === 'kingdom' && `${item.data.region} • Capital: ${item.data.capital} • ${item.data.modernCountries.join(', ')}`}
-                        {item.type === 'language' && `${item.data.family} • ${item.data.country} • “${item.data.greetingText}”`}
-                        {item.type === 'report' && `${item.data.categoryLabel} • ${item.data.authors[0]}`}
-                        {item.type === 'workingPaper' && `${item.data.type} • ${item.data.author}`}
-                        {item.type === 'iconography' && `${item.data.date || 'Historical'} • ${item.data.source}`}
-                        {item.type === 'castas' && `${item.data.date} • ${item.data.creator}`}
-                        {item.type === 'indicator' && `${item.data.domain} • ${item.data.unit}`}
-                        {item.type === 'heritage' && `${item.data.states || item.data.location} • ${item.data.category}`}
+                        {item.type === 'entity' && `${item.data.region} · Capital: ${item.data.capital}`}
+                        {item.type === 'kingdom' && `${item.data.region} · Capital: ${item.data.capital} · ${item.data.modernCountries.join(', ')}`}
+                        {item.type === 'ethnic' && `${item.data.country} · ${item.data.region} · ${item.data.historicalEmbarkation}`}
+                        {item.type === 'port' && `${item.data.countryModern} · ${item.data.fortOrType} · ${item.data.estimatedEmbarkations.toLocaleString()} embarked`}
+                        {item.type === 'language' && `${item.data.family} · ${item.data.country} · “${item.data.greetingText}”`}
+                        {item.type === 'report' && `${item.data.categoryLabel} · ${item.data.authors[0]}`}
+                        {item.type === 'workingPaper' && `${item.data.type} · ${item.data.author}`}
+                        {item.type === 'iconography' && `${item.data.date || 'Historical'} · ${item.data.source}`}
+                        {item.type === 'castas' && `${item.data.date} · ${item.data.creator}`}
+                        {item.type === 'indicator' && `${item.data.domain} · ${item.data.unit}`}
+                        {item.type === 'heritage' && `${item.data.states || item.data.location} · ${item.data.category}`}
                       </span>
                     </div>
                   </div>

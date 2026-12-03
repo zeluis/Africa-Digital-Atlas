@@ -10,6 +10,8 @@
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.json";
 @source not "./components/slaveVoyages/atlanticMapGeometry.ts";
+@source not "./components/ethnicTree/afriataExplorerMaps.ts";
+@source not "./components/africaMap/africaMapPresets.ts";
 
 @custom-variant dark (.dark &);
 

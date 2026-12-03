@@ -10,6 +10,8 @@ import {
   TTS_MAX_CHARS,
   isPrivateOrReservedIp,
   isBlockedConnectorUrl,
+  buildConnectorHostAllowlist,
+  isAllowedConnectorHost,
   normalizeConnectorIso3,
   validateAndNormalizeTtsPayload,
 } from "./src/server/serverValidation";
@@ -378,6 +380,7 @@ import { INITIAL_PIPELINE_STEPS } from "./src/data/atlas-pipeline";
 import { getInitialEntities } from "./src/data/atlas-raw-data";
 
 const EXTERNAL_API_CONNECTORS = externalApisPayload.connectors;
+const CONNECTOR_HOST_ALLOWLIST = buildConnectorHostAllowlist(EXTERNAL_API_CONNECTORS);
 const AKP_DATASETS_COUNT = akpRegistryPayload.pillarsMeta.reduce((sum, pillar) => sum + pillar.count, 0);
 const PIPELINE_STAGES_COUNT = INITIAL_PIPELINE_STEPS.length;
 const CANONICAL_ENTITIES_COUNT = getInitialEntities().length;
@@ -497,7 +500,7 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
   try {
     const parsedUrl = new URL(targetUrl);
     const host = parsedUrl.hostname.toLowerCase().replace(/^\[|\]$/g, "");
-    if (isBlockedConnectorUrl(parsedUrl)) {
+    if (isBlockedConnectorUrl(parsedUrl) || !isAllowedConnectorHost(host, CONNECTOR_HOST_ALLOWLIST)) {
       return res.status(400).json({ error: "Connector target URL is not permitted" });
     }
 
@@ -581,7 +584,7 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
   } catch (err: any) {
     const latency = Math.round(performance.now() - startTime);
     const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
-    const errMsg = isTimeout ? "Upstream probe timed out (5000ms)" : (err?.message || "Upstream network error");
+    const errMsg = isTimeout ? "Upstream probe timed out (5000ms)" : "Upstream network probe unavailable";
     return res.json({
       connectorId,
       url: targetUrl,
@@ -689,7 +692,7 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
     });
   } catch (error: any) {
     console.error("TTS endpoint error:", error);
-    return res.status(500).json({ error: error.message || "Internal server error" });
+    return res.status(500).json({ error: "TTS synthesis service encountered an internal error" });
   }
 });
 

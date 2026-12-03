@@ -287,6 +287,8 @@ export default defineConfig(({ command }) => {
             '**/countrySilhouettes-*.json',
             '**/unRegionalSilhouettes-*.json',
             '**/preColonialKingdomsDetailed-*.json',
+            '**/atlanticNaturalEarthPaths-*.json',
+            '**/wikipediaPreCache-*.json',
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',

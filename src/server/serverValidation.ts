@@ -28,6 +28,8 @@ export function isPrivateOrReservedIp(rawIp: string): boolean {
     if (a === 192 && b === 0) return true; // IETF / TEST-NET-1
     if (a === 192 && b === 168) return true; // RFC1918 192.168.0.0/16
     if (a === 198 && (b === 18 || b === 19)) return true; // Benchmarking 198.18.0.0/15
+    if (a === 198 && b === 51 && parts[2] === 100) return true; // TEST-NET-2 198.51.100.0/24
+    if (a === 203 && b === 0 && parts[2] === 113) return true; // TEST-NET-3 203.0.113.0/24
     if (a >= 224) return true; // Multicast & reserved
     return false;
   }
@@ -38,6 +40,8 @@ export function isPrivateOrReservedIp(rawIp: string): boolean {
     if (/^fe[89ab][0-9a-f]:/.test(ip)) return true; // Link-local fe80::/10
     if (ip.startsWith('ff')) return true; // Multicast ff00::/8
     if (ip.startsWith('2001:db8:')) return true; // Documentation
+    if (ip.startsWith('64:ff9b:')) return true; // NAT64 well-known & local-use prefix
+    if (ip.startsWith('100::')) return true; // Discard-Only 100::/64
     return false;
   }
 
@@ -46,8 +50,10 @@ export function isPrivateOrReservedIp(rawIp: string): boolean {
 
 export function isBlockedConnectorUrl(parsedUrl: URL): boolean {
   const host = parsedUrl.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+  const hasDisallowedPort = Boolean(parsedUrl.port && parsedUrl.port !== '443');
   return (
     parsedUrl.protocol !== 'https:' ||
+    hasDisallowedPort ||
     Boolean(parsedUrl.username) ||
     Boolean(parsedUrl.password) ||
     !host ||
@@ -57,6 +63,30 @@ export function isBlockedConnectorUrl(parsedUrl: URL): boolean {
     host.endsWith('.localhost') ||
     (net.isIP(host) !== 0 && isPrivateOrReservedIp(host))
   );
+}
+
+export function buildConnectorHostAllowlist(
+  connectors: ReadonlyArray<{ sampleEndpoint?: string }>
+): Set<string> {
+  const hosts = new Set<string>();
+  for (const connector of connectors) {
+    if (!connector?.sampleEndpoint) continue;
+    try {
+      const parsed = new URL(connector.sampleEndpoint.replace(/\{[^}]+\}/g, 'GHA'));
+      const host = parsed.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+      if (parsed.protocol === 'https:' && host) {
+        hosts.add(host);
+      }
+    } catch {
+      // Ignore malformed registry entries
+    }
+  }
+  return hosts;
+}
+
+export function isAllowedConnectorHost(rawHost: string, allowlist: ReadonlySet<string>): boolean {
+  const host = rawHost.trim().toLowerCase().replace(/^\[|\]$/g, '');
+  return Boolean(host && allowlist.has(host));
 }
 
 export function normalizeConnectorIso3(countryIso3: unknown): string {
