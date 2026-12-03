@@ -282,6 +282,11 @@ export default defineConfig(({ command }) => {
             '**/noto-sans-ethiopic-*.woff2',
             '**/records-with-descriptions-*.json',
             '**/unescoPhotoRegistry-*.json',
+            '**/unescoHeritageSites-*.json',
+            '**/africaSvgMap-*.json',
+            '**/countrySilhouettes-*.json',
+            '**/unRegionalSilhouettes-*.json',
+            '**/preColonialKingdomsDetailed-*.json',
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
@@ -582,7 +587,7 @@ export default defineConfig(({ command }) => {
     build: {
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {
-        resolveDependencies: (_filename, deps) => deps.filter((d) => !/\/(?:data-|vendor-export)/.test(d)),
+        resolveDependencies: (_filename, deps) => deps.filter((d) => !/\/(?:data-|vendor-(?:export|pdf|canvas|zip))/.test(d)),
       },
       rollupOptions: {
         output: {
@@ -597,8 +602,14 @@ export default defineConfig(({ command }) => {
               if (id.includes('topojson-client') || id.includes('world-atlas')) {
                 return 'vendor-geo';
               }
-              if (id.includes('jspdf') || id.includes('html-to-image') || id.includes('fflate')) {
-                return 'vendor-export';
+              if (id.includes('jspdf')) {
+                return 'vendor-pdf';
+              }
+              if (id.includes('html-to-image')) {
+                return 'vendor-canvas';
+              }
+              if (id.includes('fflate')) {
+                return 'vendor-zip';
               }
               if (id.includes('minisearch') || id.includes('valibot')) {
                 return 'vendor-search';

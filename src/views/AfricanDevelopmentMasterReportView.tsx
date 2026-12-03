@@ -569,6 +569,25 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
+                <ChartAccessibleTable
+                  caption="Econometric Indicators Across Epochs (0–100 Scale)"
+                  headers={[
+                    'Epoch',
+                    'Time Range',
+                    'Extractive Pressure (%)',
+                    'Peasant Gains from Trade (%)',
+                    'Interpersonal Trust Index (0–100)',
+                    'Sovereign Agency (%)',
+                  ]}
+                  rows={COMPOUNDING_STRUCTURAL_EPOCHS.map((e) => [
+                    e.epochLabel,
+                    e.timeRange,
+                    e.extractivePressurePct,
+                    e.gainsFromTradePct,
+                    e.socialTrustScore,
+                    e.sovereignAgencyPct,
+                  ])}
+                />
               </div>
 
               {/* Active Epoch Deep-Dive Dossier */}
@@ -825,6 +844,23 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
+                <ChartAccessibleTable
+                  caption="Ashraf & Galor (2013) Hump-Shaped Econometric Diversity Trade-Off"
+                  headers={[
+                    'Migratory Distance (km)',
+                    'Region',
+                    'Cognitive Innovation (+)',
+                    'Social Cohesion (- friction)',
+                    'Ashraf-Galor Hump (Net Dev)',
+                  ]}
+                  rows={GEONOMIC_DIVERSITY_GRADIENT.map((d) => [
+                    d.migratoryDistanceKm.toLocaleString(),
+                    d.region,
+                    d.cognitiveSpecializationScore,
+                    d.socialCoordinationTrustScore,
+                    d.compositeProductivity,
+                  ])}
+                />
               </div>
             </figure>
           </section>

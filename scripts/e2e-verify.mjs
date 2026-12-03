@@ -28,6 +28,7 @@ const DIST_DIR = path.join(ROOT_DIR, 'dist');
 const NO_RESTORE = process.argv.includes('--no-restore');
 const SKIP_BUILD = process.argv.includes('--skip-build');
 const ROOT_ONLY = process.argv.includes('--root-only');
+const SUBPATH_ONLY = process.argv.includes('--subpath-only');
 
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -896,7 +897,7 @@ async function runBrowserSuite(origin, mountBase) {
       );
 
       // Reload page and confirm persistence
-      await page.goto(`${origin}${mountBase}#overview`, { waitUntil: 'load', timeout: 30000 });
+      await page.reload({ waitUntil: 'load', timeout: 30000 });
       await page.waitForSelector('main', { timeout: 15000 });
       const persistedAnalytical = await page.evaluate(() =>
         document.documentElement.classList.contains('density-analytical') &&
@@ -961,17 +962,19 @@ async function runSuiteForMount({ label, buildEnv, expectedBase, expectedDocsBas
 
 async function main() {
   try {
-    await runSuiteForMount({
-      label: 'Root Deployment (/) — Static-Only + Node Server',
-      buildEnv: {
-        BASE_URL: '/',
-        DOCS_BASE: '/docs/',
-        VITE_STATIC_ONLY: 'true',
-      },
-      expectedBase: '/',
-      expectedDocsBase: '/docs/',
-      mountBase: '/',
-    });
+    if (!SUBPATH_ONLY) {
+      await runSuiteForMount({
+        label: 'Root Deployment (/) — Static-Only + Node Server',
+        buildEnv: {
+          BASE_URL: '/',
+          DOCS_BASE: '/docs/',
+          VITE_STATIC_ONLY: 'true',
+        },
+        expectedBase: '/',
+        expectedDocsBase: '/docs/',
+        mountBase: '/',
+      });
+    }
 
     if (!ROOT_ONLY) {
       await runSuiteForMount({

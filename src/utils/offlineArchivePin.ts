@@ -90,7 +90,9 @@ export async function pinExtendedOfflineArchive(): Promise<{ pinnedCount: number
     import('../data/atlas-store').then((m) => m.atlas.ensureExtendedCatalogLoaded()),
     import('../data/slaveTradeIllustrations').then((m) => m.ensureSlaveTradeIllustrationsHydrated()),
     import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
-    import('../data/unescoHeritageRegistry').then((m) => m.ensureUnescoHeritageSitesLoaded())
+    import('../data/unescoHeritageRegistry').then((m) => m.ensureUnescoHeritageSitesLoaded()),
+    import('../data/svgMaps').then((m) => m.ensureAfricaSvgMapLoaded()),
+    import('../data/countrySilhouettes').then((m) => m.ensureCountrySilhouettesLoaded())
   ]);
 
   return {

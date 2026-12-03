@@ -7,7 +7,7 @@ function walk(dir) {
   fs.readdirSync(dir).forEach(f => {
     let p = path.join(dir, f);
     if (fs.statSync(p).isDirectory()) {
-      if (f !== 'node_modules' && f !== '.git' && f !== 'dist') {
+      if (f !== 'node_modules' && f !== '.git' && f !== 'dist' && f !== '__tests__') {
         res = res.concat(walk(p));
       }
     } else {

@@ -626,7 +626,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         transition: SPRING_TACTILE
                       }
                 }
-                className="density-card cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs transition-colors duration-200 cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
               >
                 <div>
                   {/* Card Header: Flag + Regional ISO3 code on left, Prominent UN Geoscheme Vector Silhouette on right */}
@@ -675,7 +675,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     )}
                   </div>
 
-                  <h2 className={`font-extrabold text-lg text-zinc-900 dark:text-zinc-100 ${tonal.card.accentText} transition-colors`}>
+                  <h2 className={`font-extrabold text-lg ${tonal.card.accentText}`}>
                     {entity.name}
                   </h2>
                   <div className="flex items-center gap-2 mb-4 mt-1 text-xs text-zinc-600 dark:text-zinc-400">
@@ -708,7 +708,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   </div>
                 </div>
 
-                <div className={`mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold ${tonal.card.accentText} transition-colors`}>
+                <div className={`mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold ${tonal.card.accentText}`}>
                   <span>View Full Dossier</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
                 </div>
@@ -833,7 +833,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         scale: 0.985
                       }
                 }
-                className="density-card-sm cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-colors cursor-pointer shadow-xs hover:shadow-md space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card-sm cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-shadow cursor-pointer shadow-xs hover:shadow-md space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
