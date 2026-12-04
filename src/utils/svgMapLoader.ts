@@ -13,16 +13,22 @@ import {
 } from '../data/africaFinalGeometry';
 import { resolveAppBasePath } from './assetPath';
 import { fetchWithTimeout } from './apiClient';
+import { resolveLazyAssetUrl } from './lazyDataLoader';
 
 /**
  * Asynchronous In-Memory Cached SVG Map Loader
- * Loads the raw public/africa-final.svg file once and extracts structured layer elements
+ * Loads pre-parsed Admin-1 vector geometry JSON (or falls back to public/africa-final.svg)
  * completely decoupled from the JavaScript bundle.
  */
+
+const africaFinalAdmin1PathsUrl = resolveLazyAssetUrl(
+  () => new URL('../data/africaFinalAdmin1Paths.json', import.meta.url).href
+);
 
 let cachedSvgText: string | null = null;
 let cachedSvgPromise: Promise<string> | null = null;
 let parsedCountryMapCache: Record<string, AfricaFinalCountryPath> | null = null;
+let loadCountryMapPromise: Promise<Record<string, AfricaFinalCountryPath>> | null = null;
 
 export async function fetchAfricaFinalSvg(): Promise<string> {
   if (cachedSvgText) {
@@ -144,6 +150,11 @@ export function parseAfricaFinalSvg(svgText: string): ParsedAfricaMapData {
   return parsedMapDataCache;
 }
 
+function extractTagAttr(tag: string, attrName: string): string {
+  const match = tag.match(new RegExp(`\\b${attrName}="([^"]*)"`, 'i'));
+  return match ? match[1] : '';
+}
+
 /**
  * Extracts all 1,017 Admin-1 vector geometries and groups them by sovereign country ISO3.
  * Merges with the lightweight country metadata into AFRICA_FINAL_MAP.
@@ -186,14 +197,16 @@ export function parseAfricaFinalCountryMap(svgText: string): Record<string, Afri
     }
   }
 
-  // Regex fallback if DOMParser is unavailable or yielded no paths
+  // Attribute-order-agnostic regex fallback if DOMParser is unavailable or yielded no paths
   const totalExtractedCount = Object.values(admin1ByCountry).reduce((acc, curr) => acc + curr.length, 0);
   if (totalExtractedCount === 0) {
-    const pathRegex = /<path id="([^"]+)" class="[^"]*" d="([^"]+)" transform="[^"]*" data-level="admin1" data-m49="[^"]*" data-iso3="([^"]+)" data-region-m49="[^"]*" data-admin1-seq="([^"]+)" data-label="([^"]+)"/g;
-    let match: RegExpExecArray | null;
-    while ((match = pathRegex.exec(svgText)) !== null) {
-      const [, id, d, rawIso3, seq, label] = match;
-      const iso3 = (rawIso3 || '').toUpperCase().trim();
+    const pathTags = svgText.match(/<path\b[^>]*data-level="admin1"[^>]*>/gi) || [];
+    for (const tag of pathTags) {
+      const iso3 = extractTagAttr(tag, 'data-iso3').toUpperCase().trim();
+      const id = extractTagAttr(tag, 'id');
+      const label = extractTagAttr(tag, 'data-label');
+      const seq = extractTagAttr(tag, 'data-admin1-seq');
+      const d = extractTagAttr(tag, 'd');
       if (iso3 && d) {
         if (!admin1ByCountry[iso3]) {
           admin1ByCountry[iso3] = [];
@@ -210,14 +223,45 @@ export function parseAfricaFinalCountryMap(svgText: string): Record<string, Afri
 }
 
 /**
- * Asynchronously streams and parses the decoupled public/africa-final.svg asset.
+ * Asynchronously loads pre-parsed Admin-1 geometry JSON (zero main-thread XML parsing),
+ * falling back cleanly to streaming & parsing public/africa-final.svg if unavailable.
  */
 export async function loadAfricaFinalCountryMap(): Promise<Record<string, AfricaFinalCountryPath>> {
   if (parsedCountryMapCache) {
     return parsedCountryMapCache;
   }
-  const svgText = await fetchAfricaFinalSvg();
-  return parseAfricaFinalCountryMap(svgText);
+  if (loadCountryMapPromise) {
+    return loadCountryMapPromise;
+  }
+
+  loadCountryMapPromise = (async () => {
+    if (africaFinalAdmin1PathsUrl && typeof fetch !== 'undefined') {
+      try {
+        const res = await fetchWithTimeout(africaFinalAdmin1PathsUrl, { timeoutMs: 12000 });
+        if (res.ok) {
+          const admin1ByCountry = (await res.json()) as Record<string, AfricaFinalAdmin1Path[]>;
+          if (admin1ByCountry && typeof admin1ByCountry === 'object' && Object.keys(admin1ByCountry).length >= 50) {
+            const updatedMap = updateAfricaFinalMapWithAdmin1(admin1ByCountry);
+            parsedCountryMapCache = { ...updatedMap };
+            return parsedCountryMapCache;
+          }
+        }
+      } catch {
+        // Fall through to SVG asset parsing fallback
+      }
+    }
+
+    const svgText = await fetchAfricaFinalSvg();
+    return parseAfricaFinalCountryMap(svgText);
+  })();
+
+  try {
+    return await loadCountryMapPromise;
+  } finally {
+    if (!parsedCountryMapCache) {
+      loadCountryMapPromise = null;
+    }
+  }
 }
 
 function checkIsMapLoaded(): boolean {

@@ -198,7 +198,9 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
       {/* Top Reading Progress Bar */}
       <div
         className="fixed top-0 left-0 right-0 h-1 bg-amber-600 dark:bg-amber-400 z-50 transition-all duration-150 no-print scroll-reading-progress"
-        style={{ width: `${readingProgress}%` }}
+        ref={(el) => {
+          if (el) el.style.width = `${readingProgress}%`;
+        }}
       />
       
       {/* 1. ASYMMETRIC EDITORIAL HEADER BLOCK */}

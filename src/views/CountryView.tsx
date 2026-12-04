@@ -14,6 +14,7 @@ import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable'
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { getRegionCalmColor, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTranslation } from '../i18n/LanguageContext';
+import { getOfflineCountrySummary, useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { normalizeSearchText } from '../utils/textNormalize';
@@ -153,7 +154,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
   onSelectCountry,
   onNavigateTab
 }) => {
-  const { t } = useTranslation();
+  const { t, language, isRTL } = useTranslation();
+  const offlineSummaryPack = useOfflineLanguageSummary(language);
   const extendedLoaded = useAtlasExtendedLoaded();
   useCountryHeaderDataLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
@@ -680,6 +682,31 @@ export const CountryView: React.FC<CountryViewProps> = ({
           <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
             <CountryHeaderInfo entityId={entity.id} />
           </div>
+
+          {offlineSummaryPack && language !== 'en' && (() => {
+            const countryBrief = getOfflineCountrySummary(offlineSummaryPack, entity);
+            if (!countryBrief) return null;
+            return (
+              <aside
+                aria-label={countryBrief.headline}
+                dir={isRTL ? 'rtl' : 'ltr'}
+                lang={offlineSummaryPack.lang}
+                className="mt-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-white/80 dark:bg-zinc-900/70 p-3.5 space-y-1.5 text-xs"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                  <span className="font-bold text-emerald-900 dark:text-emerald-300">
+                    {countryBrief.headline}
+                  </span>
+                  <span className="text-zinc-500 dark:text-zinc-400">
+                    {offlineSummaryPack.badgeLabel} · {offlineSummaryPack.cachedHint}
+                  </span>
+                </div>
+                <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">
+                  {countryBrief.narrative}
+                </p>
+              </aside>
+            );
+          })()}
 
           {/* Quality Alerts Banner if applicable */}
           {qualityFlags.length > 0 && (

@@ -86,14 +86,53 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
   handleAdmin1Click,
   setHoveredAdmin1
 }) => {
+  const resolveAdmin1Target = (target: EventTarget | null): { id: string; name: string } | null => {
+    const el = target instanceof Element ? target.closest<SVGPathElement>('path[data-admin1-id]') : null;
+    if (!el) return null;
+    const id = el.getAttribute('data-admin1-id');
+    const name = el.getAttribute('data-admin1-name');
+    return id && name ? { id, name } : null;
+  };
+
   return (
     <g
       id={`country-group-${country.id}`}
       style={{
         opacity: isDimmed ? 0.08 : 1,
-        transition: 'opacity 0.25s ease, fill 0.2s ease'
+        transition: 'opacity 0.25s ease'
       }}
       className={isDimmed ? 'pointer-events-none' : ''}
+      onMouseOver={(e) => {
+        const sub = resolveAdmin1Target(e.target);
+        if (sub) {
+          setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: country.id });
+          handleCountryHover(country.id, e);
+        }
+      }}
+      onMouseLeave={() => {
+        setHoveredAdmin1(null);
+        handleCountryLeave();
+      }}
+      onClick={(e) => {
+        const sub = resolveAdmin1Target(e.target);
+        if (!sub) return;
+        if (handleAdmin1Click) {
+          handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e);
+        } else {
+          handleCountryClick(country.id, e);
+        }
+      }}
+      onKeyDown={(e) => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const sub = resolveAdmin1Target(e.target);
+        if (!sub) return;
+        e.preventDefault();
+        if (handleAdmin1Click) {
+          handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e as unknown as React.MouseEvent);
+        } else {
+          handleCountryClick(country.id, e as unknown as React.MouseEvent);
+        }
+      }}
     >
       {/* Country Boundary Halo when Hovered or Selected */}
       {(isHovered || isSelected) && admin1 && admin1.length > 0 && (
@@ -113,7 +152,7 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
         </g>
       )}
 
-      {/* Admin-1 subdivision paths streamed from public/africa-final.svg */}
+      {/* Admin-1 subdivision paths streamed from pre-parsed Admin-1 JSON / public/africa-final.svg */}
       {admin1 && admin1.length > 0 ? (
         admin1.map(sub => {
           const isSubSelected =
@@ -124,6 +163,8 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
             <path
               key={sub.id}
               id={sub.id}
+              data-admin1-id={sub.id}
+              data-admin1-name={sub.name}
               d={sub.d}
               fill={isSubSelected ? '#10b981' : isSubHovered ? '#38bdf8' : fill}
               stroke={
@@ -157,32 +198,7 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
               tabIndex={0}
               role="button"
               aria-label={`${sub.name}, ${country.name} (${country.id})`}
-              className="cursor-pointer transition-colors duration-150 focus:outline-none focus-visible:stroke-amber-400"
-              onMouseEnter={(e) => {
-                setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: country.id });
-                handleCountryHover(country.id, e);
-              }}
-              onMouseLeave={() => {
-                setHoveredAdmin1(null);
-                handleCountryLeave();
-              }}
-              onClick={(e) => {
-                if (handleAdmin1Click) {
-                  handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e);
-                } else {
-                  handleCountryClick(country.id, e);
-                }
-              }}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter' || e.key === ' ') {
-                  e.preventDefault();
-                  if (handleAdmin1Click) {
-                    handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e as unknown as React.MouseEvent);
-                  } else {
-                    handleCountryClick(country.id, e as unknown as React.MouseEvent);
-                  }
-                }
-              }}
+              className="cursor-pointer focus:outline-none focus-visible:stroke-amber-400"
             >
               <title>{`${sub.name}, ${country.name} (${country.id})`}</title>
             </path>

@@ -464,12 +464,21 @@ function AppContent() {
         }
       }
     } else if (currentTab === 'slave-trade') {
+      const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
+      const existingQuery = currentHash.startsWith('slave-trade?') ? currentHash.slice('slave-trade?'.length) : '';
+      const existingParams = new URLSearchParams(existingQuery);
       if (activeSlaveTradePortId) {
         targetHash = `slave-trade?subtab=ports&port=${encodeURIComponent(activeSlaveTradePortId)}`;
       } else if (slaveTradeSubTab && slaveTradeSubTab !== 'overview') {
         targetHash = `slave-trade?subtab=${encodeURIComponent(slaveTradeSubTab)}`;
+      } else if (existingQuery && !existingParams.has('subtab') && !existingParams.has('port')) {
+        targetHash = currentHash;
       } else {
-        targetHash = 'slave-trade';
+        existingParams.delete('subtab');
+        existingParams.delete('tab');
+        existingParams.delete('port');
+        const remaining = existingParams.toString();
+        targetHash = remaining ? `slave-trade?${remaining}` : 'slave-trade';
       }
     } else if (currentTab === 'ethnic-tree') {
       targetHash = activeEthnicGroupId ? `ethnic-tree?group=${encodeURIComponent(activeEthnicGroupId)}` : 'ethnic-tree';

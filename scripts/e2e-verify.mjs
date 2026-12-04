@@ -698,10 +698,10 @@ async function runBrowserSuite(origin, mountBase) {
     assert(bibText.includes('CORRECTIONS.md'), 'BibTeX export missing CORRECTIONS.md');
     logPass('CSV, JSON, and BibTeX exports verified with DOI, CC BY 4.0, and CORRECTIONS.md lineage');
 
-    const pinArchiveBtn = page.getByRole('button', { name: /Pin Extended Offline Archive/i });
+    const pinArchiveBtn = page.getByRole('button', { name: /Pin All Offline Packs|Pin Extended Offline Archive/i });
     await pinArchiveBtn.scrollIntoViewIfNeeded();
     await pinArchiveBtn.click();
-    await page.getByRole('button', { name: /Pinned \(Ready Offline\)/i }).waitFor({ state: 'visible', timeout: 30000 });
+    await page.getByRole('button', { name: /All Tiers Pinned|Pinned \(Ready Offline\)/i }).waitFor({ state: 'visible', timeout: 30000 });
     const cachePinned = await page.evaluate(async () => {
       const cache = await caches.open('afriata-pinned-archive');
       const keys = await cache.keys();

@@ -2,23 +2,15 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import {
   SLAVEVOYAGES_METADATA,
-  REGIONAL_ROUTE_FLOWS,
-  AFRICAN_ORIGINS_PEOPLE,
-  ENSLAVERS_REGISTRY,
   TIMELINE_MILESTONES,
   CENTURY_TIME_SERIES,
-  CARRIER_BREAKDOWN,
-  EMBARKATION_REGION_TOTALS
 } from '../data/slaveVoyagesData';
 import {
   CanonicalVoyage,
   VoyageFilterState,
   EpistemicMode,
   DatabaseType,
-  AfricanEmbarkationRegion,
-  AmericanDisembarkationRegion,
-  CarrierNationality,
-  RegionalRouteFlow
+  RegionalRouteFlow,
 } from '../data/slaveVoyagesTypes';
 import { filterVoyages, DEFAULT_FILTERS } from '../services/slaveVoyagesApi';
 import { EpistemicStatusBadge } from '../components/slaveVoyages/EpistemicStatusBadge';
@@ -29,10 +21,7 @@ import {
   Users,
   Layers,
   BarChart3,
-  Search,
-  Filter,
   Calendar,
-  ShieldAlert,
   BookOpen,
   SlidersHorizontal,
   Building2,
@@ -44,16 +33,12 @@ import {
   Download,
   Castle,
   Image as ImageIcon,
-  ChevronDown,
-  ChevronUp,
   ExternalLink
 } from 'lucide-react';
 import {
   ResponsiveContainer,
   AreaChart,
   Area,
-  BarChart,
-  Bar,
   XAxis,
   YAxis,
   Tooltip,
@@ -62,7 +47,6 @@ import {
 } from 'recharts';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
-import { AtlasSelect } from '../components/common/AtlasSelect';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { useDensity } from '../contexts/DensityContext';
 
@@ -102,6 +86,18 @@ const StorytellingGallery = lazyWithRetry(
 const SlaveTradeIconography = lazyWithRetry(
   () => import('../components/slaveVoyages/SlaveTradeIconography').then(m => ({ default: m.SlaveTradeIconography || (m as any).default })),
   'SlaveTradeIconography'
+);
+const SlaveTradeRegistriesSection = lazyWithRetry(
+  () => import('../components/slaveVoyages/SlaveTradeRegistriesSection').then(m => ({ default: m.SlaveTradeRegistriesSection || (m as any).default })),
+  'SlaveTradeRegistriesSection'
+);
+const SlaveTradeAnalyticsPanel = lazyWithRetry(
+  () => import('../components/slaveVoyages/SlaveTradeAnalyticsPanel').then(m => ({ default: m.SlaveTradeAnalyticsPanel || (m as any).default })),
+  'SlaveTradeAnalyticsPanel'
+);
+const SlaveTradeMethodologyPanel = lazyWithRetry(
+  () => import('../components/slaveVoyages/SlaveTradeMethodologyPanel').then(m => ({ default: m.SlaveTradeMethodologyPanel || (m as any).default })),
+  'SlaveTradeMethodologyPanel'
 );
 
 export type SlaveTradeSubTab =
@@ -240,11 +236,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   const [filters, setFilters] = useState<VoyageFilterState>(DEFAULT_FILTERS);
   const [selectedVoyage, setSelectedVoyage] = useState<CanonicalVoyage | null>(null);
   const [selectedRoute, setSelectedRoute] = useState<RegionalRouteFlow | null>(null);
-  const [peopleSearch, setPeopleSearch] = useState('');
-  const [enslaverSearch, setEnslaverSearch] = useState('');
   const [activeEssayId, setActiveEssayId] = useState<string>('essay-global-magnitude');
   const [isSeasonalityOpen, setIsSeasonalityOpen] = useState(false);
-  const [showMobileVoyageFilters, setShowMobileVoyageFilters] = useState(false);
 
   const filterResult = useMemo(() => filterVoyages(filters), [filters]);
 
@@ -259,28 +252,6 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   const handleSelectDatabase = (db: DatabaseType) => {
     updateFilters({ database: db });
   };
-
-  const filteredPeople = useMemo(() => {
-    if (!peopleSearch.trim()) return AFRICAN_ORIGINS_PEOPLE;
-    const q = peopleSearch.toLowerCase();
-    return AFRICAN_ORIGINS_PEOPLE.filter(p =>
-      p.name.toLowerCase().includes(q) ||
-      p.modernSpelling?.toLowerCase().includes(q) ||
-      p.linguisticGroup?.toLowerCase().includes(q) ||
-      p.countryOfOrigin?.toLowerCase().includes(q) ||
-      p.vesselName.toLowerCase().includes(q)
-    );
-  }, [peopleSearch]);
-
-  const filteredEnslavers = useMemo(() => {
-    if (!enslaverSearch.trim()) return ENSLAVERS_REGISTRY;
-    const q = enslaverSearch.toLowerCase();
-    return ENSLAVERS_REGISTRY.filter(e =>
-      e.name.toLowerCase().includes(q) ||
-      e.principalPorts.some(port => port.toLowerCase().includes(q)) ||
-      e.primaryNationality.toLowerCase().includes(q)
-    );
-  }, [enslaverSearch]);
 
   const headline = useMemo(() => {
     const mode = filters.epistemicMode;
@@ -391,13 +362,6 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
       icon: Compass,
       onClick: () => (onNavigateToCartography ? onNavigateToCartography() : selectSubTab('overview'))
     }
-  ];
-
-  const registryTabs: Array<{ id: 'voyages' | 'routes' | 'people' | 'enslavers'; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'voyages', label: 'Voyage Logs', icon: Compass },
-    { id: 'routes', label: 'Oceanic Corridors', icon: Layers },
-    { id: 'people', label: 'African Origins & Names', icon: Users },
-    { id: 'enslavers', label: 'Enslavers & Financiers', icon: Building2 }
   ];
 
   const analyticsTabs: Array<{ id: 'analytics' | 'query'; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -692,7 +656,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                     >
                       <div
                         className="h-full bg-gradient-to-r from-amber-500 to-orange-500 rounded-full"
-                        style={{ width: `${relativePct}%` }}
+                        ref={(el) => {
+                          if (el) el.style.width = `${relativePct}%`;
+                        }}
                       />
                     </div>
                     <div className="flex items-baseline justify-between pt-1">
@@ -907,676 +873,21 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 03: REGISTRIES (VOYAGES, CORRIDORS, AFRICAN ORIGINS, ENSLAVERS) */}
       {activeSection === 'registries' && (
-        <div
-          role="tabpanel"
-          id="slavetrade-section-panel-registries"
-          aria-labelledby="slavetrade-section-tab-registries"
-          className="space-y-6"
-        >
-          {/* Sub-View Segmented Switcher */}
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <AtlasTabList
-              ariaLabel="Archive registry datasets"
-              value={activeSubTab}
-              onChange={selectSubTab}
-              className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-              items={registryTabs.map(tab => {
-                const Icon = tab.icon;
-                return {
-                  id: tab.id,
-                  tabId: `slavetrade-reg-tab-${tab.id}`,
-                  controlsId: `slavetrade-reg-panel-${tab.id}`,
-                  icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
-                  label: tab.label,
-                };
-              })}
-              getTabClassName={(_item, isActive) =>
-                `px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap shrink-0 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                  isActive
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                }`
-              }
-            />
-
-            <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              Epistemic view: {filters.epistemicMode === 'observed' ? 'Observed logbook entries' : 'Observed + Imputed values'}
-            </span>
-          </div>
-
-          {/* SUB-TAB: VOYAGES */}
-          {activeSubTab === 'voyages' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-reg-panel-voyages"
-              aria-labelledby="slavetrade-reg-tab-voyages"
-              className="space-y-6"
-            >
-              {/* Multi-Parameter Filters Toolbar */}
-              <div className="p-5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
-                  <div className="flex items-center gap-2">
-                    <Filter className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                      Voyage Filter &amp; Search Engine
-                    </h2>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setShowMobileVoyageFilters(prev => !prev)}
-                      className="md:hidden inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 cursor-pointer"
-                    >
-                      <span>{showMobileVoyageFilters ? 'Hide Filters' : 'Filters'}</span>
-                      {showMobileVoyageFilters ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setFilters(DEFAULT_FILTERS)}
-                      className="text-xs text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-mono font-bold transition-colors cursor-pointer"
-                    >
-                      Reset Filters
-                    </button>
-                  </div>
-                </div>
-
-                {/* Unified Database Selectors */}
-                <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F5EFE6] dark:bg-zinc-950 border border-[#DCD3C1] dark:border-zinc-800">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-mono text-[#78716C] dark:text-zinc-400 font-bold uppercase">Database:</span>
-                    <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#E8DFCE] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800 text-xs font-medium">
-                      {[
-                        { id: 'consolidated', label: 'Consolidated' },
-                        { id: 'transatlantic', label: 'Trans-Atlantic (36,108)' },
-                        { id: 'intra_american', label: 'Intra-American (11,432)' }
-                      ].map(db => {
-                        const isActive = filters.database === db.id;
-                        return (
-                          <button
-                            key={db.id}
-                            type="button"
-                            onClick={() => handleSelectDatabase(db.id as DatabaseType)}
-                            className={`relative px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${
-                              isActive
-                                ? 'text-white font-bold'
-                                : 'text-[#57534E] hover:text-[#1C1917] dark:text-zinc-400 dark:hover:text-zinc-200'
-                            }`}
-                          >
-                            {isActive && (
-                              prefersReducedMotion ? (
-                                <span className="absolute inset-0 rounded-lg bg-[#C2410C] shadow-xs" aria-hidden="true" />
-                              ) : (
-                                <m.div
-                                  layoutId="slaveVoyagesDbPill"
-                                  className="absolute inset-0 rounded-lg bg-[#C2410C] shadow-xs"
-                                  transition={SPRING_TACTILE}
-                                />
-                              )
-                            )}
-                            <span className="relative z-10">{db.label}</span>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  <div
-                    role="status"
-                    aria-live="polite"
-                    className="text-xs font-mono tabular-nums text-[#78716C] dark:text-zinc-400"
-                  >
-                    Matches: <strong className="text-[#C2410C] dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> curated voyages
-                  </div>
-                </div>
-
-                {/* Filter Grid (Collapsible on Mobile, Always Open on Desktop) */}
-                <div className={`${showMobileVoyageFilters ? 'block' : 'hidden md:block'} space-y-4`}>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <div className="space-y-1.5">
-                      <label htmlFor="sv-vessel-search" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                        Vessel / Captain / Port
-                      </label>
-                      <div className="relative">
-                        <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
-                        <input
-                          id="sv-vessel-search"
-                          type="text"
-                          placeholder="Search Brooks, Amistad, Luanda..."
-                          value={filters.vesselSearch}
-                          onChange={(e) => updateFilters({ vesselSearch: e.target.value })}
-                          className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                        />
-                      </div>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="sv-embark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                        African Embarkation
-                      </label>
-                      <AtlasSelect
-                        id="sv-embark-region"
-                        aria-label="Filter voyages by African embarkation coast"
-                        value={filters.embarkationRegions[0] || ''}
-                        onChange={(e) => updateFilters({ embarkationRegions: e.target.value ? [e.target.value as AfricanEmbarkationRegion] : [] })}
-                        accent="emerald"
-                        size="sm"
-                        className="w-full font-medium"
-                      >
-                        <option value="">All African Coasts</option>
-                        <option value="West Central Africa">West Central Africa</option>
-                        <option value="Bight of Benin">Bight of Benin</option>
-                        <option value="Bight of Biafra">Bight of Biafra</option>
-                        <option value="Gold Coast">Gold Coast</option>
-                        <option value="Senegambia">Senegambia</option>
-                        <option value="Sierra Leone">Sierra Leone</option>
-                        <option value="Southeast Africa & Indian Ocean">Southeast Africa &amp; Indian Ocean</option>
-                      </AtlasSelect>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="sv-disembark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                        American Landing Zone
-                      </label>
-                      <AtlasSelect
-                        id="sv-disembark-region"
-                        aria-label="Filter voyages by American landing zone"
-                        value={filters.disembarkationRegions[0] || ''}
-                        onChange={(e) => updateFilters({ disembarkationRegions: e.target.value ? [e.target.value as AmericanDisembarkationRegion] : [] })}
-                        accent="emerald"
-                        size="sm"
-                        className="w-full font-medium"
-                      >
-                        <option value="">All American Landing Zones</option>
-                        <option value="Brazil">Brazil</option>
-                        <option value="British Caribbean">British Caribbean</option>
-                        <option value="French Caribbean">French Caribbean</option>
-                        <option value="Spanish Americas">Spanish Americas</option>
-                        <option value="Mainland North America (USA)">Mainland North America (USA)</option>
-                        <option value="Dutch Caribbean & Guianas">Dutch Caribbean &amp; Guianas</option>
-                        <option value="Danish West Indies">Danish West Indies</option>
-                      </AtlasSelect>
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <label htmlFor="sv-carrier" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                        Carrier Nationality
-                      </label>
-                      <AtlasSelect
-                        id="sv-carrier"
-                        aria-label="Filter voyages by carrier nationality"
-                        value={filters.carriers[0] || ''}
-                        onChange={(e) => updateFilters({ carriers: e.target.value ? [e.target.value as CarrierNationality] : [] })}
-                        accent="emerald"
-                        size="sm"
-                        className="w-full font-medium"
-                      >
-                        <option value="">All Imperial Carriers</option>
-                        <option value="Portugal / Brazil">Portugal / Brazil</option>
-                        <option value="Great Britain">Great Britain</option>
-                        <option value="France">France</option>
-                        <option value="Spain / Uruguay">Spain / Uruguay</option>
-                        <option value="Netherlands">Netherlands</option>
-                        <option value="United States">United States</option>
-                        <option value="Denmark / Baltic">Denmark / Baltic</option>
-                      </AtlasSelect>
-                    </div>
-                  </div>
-
-                  {/* Interactive Toggles, Year Range & Min Mortality */}
-                  <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-zinc-100 dark:border-zinc-800">
-                    <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-700 dark:text-zinc-300">
-                      <label className="flex items-center gap-1.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={filters.onlyResistanceRebellions}
-                          onChange={(e) => updateFilters({ onlyResistanceRebellions: e.target.checked })}
-                          className="accent-emerald-500 rounded"
-                        />
-                        <span>Rebellions / Insurrections Only</span>
-                      </label>
-
-                      <label className="flex items-center gap-1.5 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={filters.post1808IllicitOnly}
-                          onChange={(e) => updateFilters({ post1808IllicitOnly: e.target.checked })}
-                          className="accent-emerald-500 rounded"
-                        />
-                        <span>Post-1808 Illicit Trade Only</span>
-                      </label>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                      <label className="flex items-center gap-1.5">
-                        <span>From</span>
-                        <input
-                          type="number"
-                          min={1514}
-                          max={filters.yearRange[1]}
-                          value={filters.yearRange[0]}
-                          onChange={(e) => {
-                            const val = Math.max(1514, Math.min(filters.yearRange[1], Number(e.target.value) || 1514));
-                            updateFilters({ yearRange: [val, filters.yearRange[1]] });
-                          }}
-                          aria-label="Start departure year"
-                          className="w-20 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
-                        />
-                      </label>
-                      <label className="flex items-center gap-1.5">
-                        <span>To</span>
-                        <input
-                          type="number"
-                          min={filters.yearRange[0]}
-                          max={1866}
-                          value={filters.yearRange[1]}
-                          onChange={(e) => {
-                            const val = Math.min(1866, Math.max(filters.yearRange[0], Number(e.target.value) || 1866));
-                            updateFilters({ yearRange: [filters.yearRange[0], val] });
-                          }}
-                          aria-label="End departure year"
-                          className="w-20 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
-                        />
-                      </label>
-                      <label className="flex items-center gap-1.5">
-                        <span>Min Mort. %</span>
-                        <input
-                          type="number"
-                          min={0}
-                          max={100}
-                          value={filters.minMortalityRate}
-                          onChange={(e) => updateFilters({ minMortalityRate: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
-                          aria-label="Minimum mortality percentage"
-                          className="w-16 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
-                        />
-                      </label>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Voyages Data List (Cards on Mobile, Table on Desktop) */}
-              <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
-                <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-50/50 dark:bg-zinc-950/50">
-                  <span className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
-                    Matching Voyages ({filterResult.totalMatches} records)
-                  </span>
-                  <span className="text-xs text-zinc-500">
-                    Select any voyage to inspect the full academic dossier
-                  </span>
-                </div>
-
-                {/* Mobile Stacked Cards */}
-                <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
-                  {filterResult.voyages.map((v) => {
-                    const embarkedVal = filters.epistemicMode === 'observed'
-                      ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : 'Unrecorded')
-                      : v.enslaved.embarkedImputed.toLocaleString();
-                    const mortalityVal = filters.epistemicMode === 'observed'
-                      ? (v.enslaved.mortalityObserved != null ? `${v.enslaved.mortalityObserved}%` : '—')
-                      : `${v.enslaved.mortalityRateImputed}%`;
-                    return (
-                      <button
-                        key={v.id}
-                        type="button"
-                        onClick={() => setSelectedVoyage(v)}
-                        className="w-full p-4 text-left hover:bg-zinc-50 dark:hover:bg-zinc-800/50 transition-colors space-y-2 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{v.vessel.name}</span>
-                          <span className="font-mono font-bold text-xs text-zinc-700 dark:text-zinc-300 tabular-nums">
-                            {v.dates.departureYear} · {v.carrier.nationality}
-                          </span>
-                        </div>
-                        <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                          {v.itinerary.principalPlaceOfSlavePurchase.name} → {v.itinerary.principalPlaceOfSlaveLanding.name}
-                        </div>
-                        <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums text-zinc-500">
-                          <span>Embarked: <strong className="text-zinc-900 dark:text-zinc-100">{embarkedVal}</strong></span>
-                          <span aria-hidden="true">·</span>
-                          <span>Mortality: <strong className={v.enslaved.mortalityRateImputed > 15 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>{mortalityVal}</strong></span>
-                          {v.resistance.hasRebellion && (
-                            <>
-                              <span aria-hidden="true">·</span>
-                              <span className="text-rose-600 dark:text-rose-400 font-bold">Revolt documented</span>
-                            </>
-                          )}
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                {/* Desktop Table */}
-                <div className="hidden md:block overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead className="bg-zinc-100/70 dark:bg-zinc-950 font-mono uppercase text-[10px] text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
-                      <tr>
-                        <th className="py-3 px-4">Year</th>
-                        <th className="py-3 px-4">Vessel &amp; Rig</th>
-                        <th className="py-3 px-4">Carrier</th>
-                        <th className="py-3 px-4">Purchase Place (Africa)</th>
-                        <th className="py-3 px-4">Landing Place (Americas)</th>
-                        <th className="py-3 px-4 text-right">Embarked</th>
-                        <th className="py-3 px-4 text-right">Disembarked</th>
-                        <th className="py-3 px-4 text-right">Mortality</th>
-                        <th className="py-3 px-4 text-center">Resistance</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-zinc-800 dark:text-zinc-200">
-                      {filterResult.voyages.map((v) => {
-                        const isObserved = filters.epistemicMode === 'observed';
-                        const embarkedStr = isObserved
-                          ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : '—')
-                          : v.enslaved.embarkedImputed.toLocaleString();
-                        const disembarkedStr = isObserved
-                          ? (v.enslaved.disembarkedObserved != null ? v.enslaved.disembarkedObserved.toLocaleString() : '—')
-                          : v.enslaved.disembarkedImputed.toLocaleString();
-                        const mortalityNum = isObserved ? v.enslaved.mortalityObserved : v.enslaved.mortalityRateImputed;
-                        return (
-                          <tr
-                            key={v.id}
-                            tabIndex={0}
-                            onClick={() => setSelectedVoyage(v)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' || e.key === ' ') {
-                                e.preventDefault();
-                                setSelectedVoyage(v);
-                              }
-                            }}
-                            className="hover:bg-emerald-500/5 dark:hover:bg-emerald-500/10 cursor-pointer transition-colors group focus-visible:outline-none focus-visible:bg-amber-500/10"
-                          >
-                            <td className="py-3 px-4 font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
-                              {v.dates.departureYear}
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                                {v.vessel.name}
-                              </div>
-                              <div className="text-[10px] text-zinc-500">
-                                {v.vessel.rig || 'Sailing Ship'} · {v.vessel.tonnage ? `${v.vessel.tonnage} tons` : 'Imputed tonnage'}
-                              </div>
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="flex items-center gap-1.5">
-                                <span>{v.carrier.flag}</span>
-                                <span className="font-medium">{v.carrier.nationality}</span>
-                              </div>
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="font-semibold text-zinc-800 dark:text-zinc-200">
-                                {v.itinerary.principalPlaceOfSlavePurchase.name}
-                              </div>
-                              <div className="text-[10px] text-zinc-500">
-                                {v.itinerary.principalPlaceOfSlavePurchase.region}
-                              </div>
-                            </td>
-                            <td className="py-3 px-4">
-                              <div className="font-semibold text-zinc-800 dark:text-zinc-200">
-                                {v.itinerary.principalPlaceOfSlaveLanding.name}
-                              </div>
-                              <div className="text-[10px] text-zinc-500">
-                                {v.itinerary.principalPlaceOfSlaveLanding.region}
-                              </div>
-                            </td>
-                            <td className="py-3 px-4 text-right font-mono font-bold tabular-nums text-zinc-900 dark:text-zinc-100">
-                              {embarkedStr}
-                            </td>
-                            <td className="py-3 px-4 text-right font-mono font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
-                              {disembarkedStr}
-                            </td>
-                            <td className="py-3 px-4 text-right font-mono font-bold tabular-nums">
-                              {mortalityNum != null ? (
-                                <span className={mortalityNum > 15 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>
-                                  {mortalityNum}%
-                                </span>
-                              ) : (
-                                <span className="text-zinc-400">—</span>
-                              )}
-                            </td>
-                            <td className="py-3 px-4 text-center">
-                              {v.resistance.hasRebellion ? (
-                                <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-300">
-                                  <ShieldAlert className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                                  <span>Revolt</span>
-                                </span>
-                              ) : (
-                                <span className="text-zinc-400 font-mono text-[11px]">—</span>
-                              )}
-                            </td>
-                          </tr>
-                        );
-                      })}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* SUB-TAB: GEOGRAPHIC ROUTES & NETWORKS */}
-          {activeSubTab === 'routes' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-reg-panel-routes"
-              aria-labelledby="slavetrade-reg-tab-routes"
-              className="space-y-6"
-            >
-              <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                  Primary Atlantic Oceanic Corridors &amp; Transport Volumes
-                </h2>
-                <p className="text-xs text-zinc-500 leading-relaxed">
-                  Synthesized from regional embarkation and disembarkation matrices. West Central Africa to Brazil represents the single largest demographic corridor of the transatlantic trade.
-                </p>
-
-                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
-                  {REGIONAL_ROUTE_FLOWS.map((route) => (
-                    <div
-                      key={route.id}
-                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3 hover:border-emerald-500/50 transition-all"
-                    >
-                      <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-2">
-                        <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
-                          {route.peakCentury}
-                        </span>
-                        <span className="text-xs font-mono tabular-nums text-zinc-500">
-                          {route.voyagesCount.toLocaleString()} voyages
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-2 text-base font-black text-zinc-900 dark:text-zinc-100">
-                        <span>{route.sourceRegion}</span>
-                        <span className="text-emerald-500" aria-hidden="true">→</span>
-                        <span>{route.targetRegion}</span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                          <p className="text-[10px] text-zinc-400 uppercase font-mono">Captives Embarked</p>
-                          <p className="text-base font-black font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
-                            {route.embarkedCount.toLocaleString()}
-                          </p>
-                        </div>
-                        <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                          <p className="text-[10px] text-zinc-400 uppercase font-mono">Middle Passage Mortality</p>
-                          <p className={`text-base font-black font-mono tabular-nums ${route.avgMortalityRate > 15 ? 'text-rose-500' : 'text-amber-500'}`}>
-                            {route.avgMortalityRate}%
-                          </p>
-                        </div>
-                      </div>
-
-                      <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                        <strong className="text-zinc-800 dark:text-zinc-200">Dominant Carriers:</strong>{' '}
-                        {route.primaryCarriers.map(c => `${c.carrier} (${c.percentage}%)`).join(', ')}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* SUB-TAB: AFRICAN ORIGINS & NAMES */}
-          {activeSubTab === 'people' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-reg-panel-people"
-              aria-labelledby="slavetrade-reg-tab-people"
-              className="space-y-6"
-            >
-              <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-                  <div>
-                    <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                      African Origins / Liberated Africans Names Database
-                    </h2>
-                    <p className="text-xs text-zinc-500">
-                      Recovered personal biographies recorded at Vice-Admiralty and Mixed Commission courts (Freetown, Havana, Rio de Janeiro).
-                    </p>
-                  </div>
-
-                  <div className="relative w-full sm:w-72">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
-                    <input
-                      type="text"
-                      aria-label="Search liberated Africans database"
-                      placeholder="Search by African name, language, vessel..."
-                      value={peopleSearch}
-                      onChange={(e) => setPeopleSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {filteredPeople.map((person) => (
-                    <div
-                      key={person.id}
-                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <span className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                            {person.name}
-                          </span>
-                          {person.modernSpelling && (
-                            <span className="text-xs text-zinc-500 font-medium">
-                              ({person.modernSpelling})
-                            </span>
-                          )}
-                        </div>
-                        <span className="text-xs font-mono font-bold tabular-nums text-emerald-700 dark:text-emerald-400">
-                          {person.arrivalYear}
-                        </span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Linguistic Group</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.linguisticGroup} ({person.languageFamily})</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Age / Stature</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.age} yrs · {person.statureInches} in ({person.statureCm} cm)</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Vessel of Interception</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.vesselName}</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Probable Origin</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.countryOfOrigin}</p>
-                        </div>
-                      </div>
-
-                      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-[11px] text-zinc-500 font-serif italic">
-                        <strong>Court Record:</strong> {person.registerName} ({person.courtLocation})
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* SUB-TAB: ENSLAVERS & NETWORKS */}
-          {activeSubTab === 'enslavers' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-reg-panel-enslavers"
-              aria-labelledby="slavetrade-reg-tab-enslavers"
-              className="space-y-6"
-            >
-              <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-                  <div>
-                    <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                      Enslavers, Voyage Financiers &amp; Captains Registry
-                    </h2>
-                    <p className="text-xs text-zinc-500">
-                      Documenting merchants, syndicates, and investors who financed and commanded slave trading vessels.
-                    </p>
-                  </div>
-
-                  <div className="relative w-full sm:w-72">
-                    <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
-                    <input
-                      type="text"
-                      aria-label="Search enslavers registry"
-                      placeholder="Search enslaver, port, nation..."
-                      value={enslaverSearch}
-                      onChange={(e) => setEnslaverSearch(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
-                    />
-                  </div>
-                </div>
-
-                <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {filteredEnslavers.map((ens) => (
-                    <div
-                      key={ens.id}
-                      className="density-card-sm p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3"
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                          {ens.name}
-                        </h3>
-                        <span className="text-xs font-mono font-bold tabular-nums text-zinc-500">
-                          {ens.activeYears[0]}–{ens.activeYears[1]}
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
-                        <span className="font-bold text-emerald-700 dark:text-emerald-400">{ens.primaryNationality}</span>
-                        <span aria-hidden="true">·</span>
-                        <span>{ens.roles.join(' · ')}</span>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Voyages Financed</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.voyagesCount} transatlantic voyages</p>
-                        </div>
-                        <div>
-                          <p className="text-[10px] font-mono text-zinc-400 uppercase">Captives Trafficked</p>
-                          <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.totalCaptivesHandled.toLocaleString()} souls</p>
-                        </div>
-                      </div>
-
-                      <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                        {ens.historicalNotes}
-                      </p>
-
-                      <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-[11px] text-zinc-500 font-serif italic">
-                        <strong>Source:</strong> {ens.biographicalSource}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading SlaveVoyages Archive Registries...</div>}>
+          <SlaveTradeRegistriesSection
+            activeSubTab={
+              activeSubTab === 'routes' || activeSubTab === 'people' || activeSubTab === 'enslavers'
+                ? activeSubTab
+                : 'voyages'
+            }
+            onSelectSubTab={(sub) => selectSubTab(sub)}
+            filters={filters}
+            onUpdateFilters={updateFilters}
+            onResetFilters={() => setFilters(DEFAULT_FILTERS)}
+            onSelectDatabase={handleSelectDatabase}
+            onSelectVoyage={(v) => setSelectedVoyage(v)}
+          />
+        </Suspense>
       )}
 
       {/* SECTION 04: ANALYTICS & QUERY BUILDER */}
@@ -1614,82 +925,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           </div>
 
           {activeSubTab === 'analytics' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-aq-panel-analytics"
-              aria-labelledby="slavetrade-aq-tab-analytics"
-              className="space-y-6"
-            >
-              <div className="density-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                  <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                    Captives Embarked by National Carrier (1501–1866)
-                  </h2>
-                  <p className="text-xs text-zinc-500">
-                    Portugal &amp; Brazil carried over 46% of all transatlantic captives, followed by Great Britain (26%).
-                  </p>
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={CARRIER_BREAKDOWN} layout="vertical">
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis type="number" tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`} />
-                        <YAxis dataKey="carrier" type="category" width={110} fontSize={11} />
-                        <Tooltip formatter={(val: any) => [val.toLocaleString(), 'Captives']} />
-                        <Bar
-                          dataKey={filters.epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
-                          fill="#10b981"
-                          radius={[0, 8, 8, 0]}
-                          isAnimationActive={!prefersReducedMotion}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <ChartAccessibleTable
-                    caption="Captives embarked by national carrier between 1501 and 1866"
-                    headers={['Carrier', 'Captives Embarked', 'Share (%)']}
-                    rows={CARRIER_BREAKDOWN.map(c => [
-                      c.carrier,
-                      c.embarkedImputed.toLocaleString(),
-                      `${c.pct}%`
-                    ])}
-                  />
-                </div>
-
-                <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
-                  <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                    Embarkation Distribution by African Coast
-                  </h2>
-                  <p className="text-xs text-zinc-500">
-                    West Central Africa (Angola/Kongo) was the primary embarkation zone (5.69M captives).
-                  </p>
-                  <div className="h-64 w-full">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={EMBARKATION_REGION_TOTALS} layout="vertical">
-                        <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                        <XAxis type="number" tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`} />
-                        <YAxis dataKey="region" type="category" width={110} fontSize={10} />
-                        <Tooltip formatter={(val: any) => [val.toLocaleString(), 'Captives']} />
-                        <Bar
-                          dataKey={filters.epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
-                          fill="#6366f1"
-                          radius={[0, 8, 8, 0]}
-                          isAnimationActive={!prefersReducedMotion}
-                        />
-                      </BarChart>
-                    </ResponsiveContainer>
-                  </div>
-                  <ChartAccessibleTable
-                    caption="Embarkation distribution by African coastal region"
-                    headers={['Region', 'Captives Embarked', 'Share (%)']}
-                    rows={EMBARKATION_REGION_TOTALS.map(r => [
-                      r.region,
-                      r.embarkedImputed.toLocaleString(),
-                      `${r.pct}%`
-                    ])}
-                  />
-                </div>
-              </div>
-            </div>
+            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Comparative Analytics...</div>}>
+              <SlaveTradeAnalyticsPanel epistemicMode={filters.epistemicMode} />
+            </Suspense>
           )}
 
           {activeSubTab === 'query' && (
@@ -1796,49 +1034,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           )}
 
           {activeSubTab === 'methodology' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-sch-panel-methodology"
-              aria-labelledby="slavetrade-sch-tab-methodology"
-              className="density-card p-6 md:p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-6"
-            >
-              <div className="flex items-center gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-                <BookOpen className="w-6 h-6 text-emerald-500" />
-                <div>
-                  <h2 className="text-xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                    Methodological Architecture &amp; SlaveVoyages API Standard
-                  </h2>
-                  <p className="text-xs text-zinc-500">
-                    Epistemic grounding, canonical data model, and live sync protocol
-                  </p>
-                </div>
-              </div>
-
-              <div className="density-prose prose prose-zinc dark:prose-invert max-w-none text-xs leading-relaxed space-y-4">
-                <h3 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
-                  1. The Seven Imputed Variables (Eltis &amp; Richardson Standard)
-                </h3>
-                <p>
-                  Historical records from the 16th through 19th centuries vary greatly in preservation. The SlaveVoyages consortium uses an advanced regression and modal imputation algorithm for seven major variables:
-                </p>
-                <ul className="list-disc pl-5 space-y-1 text-zinc-600 dark:text-zinc-300">
-                  <li><strong>Year of Departure:</strong> Imputed from date of arrival or purchase records where departure date is unrecorded.</li>
-                  <li><strong>National Carrier / Flag:</strong> Inferred from captain nationality, home port, and vessel rig when flag is absent.</li>
-                  <li><strong>Vessel Tonnage:</strong> Statistically estimated from rig type and recorded captive capacities.</li>
-                  <li><strong>Voyage Beginning Port:</strong> Imputed from captain home registry and imperial trading charters.</li>
-                  <li><strong>Captives Embarked:</strong> Imputed from disembarked numbers using regional mortality curves when embarkation manifests are missing.</li>
-                  <li><strong>Captives Disembarked:</strong> Imputed from embarkation numbers minus regional shipboard mortality rates.</li>
-                  <li><strong>Shipboard Mortality Rate:</strong> Modeled from middle passage duration and embarkation/disembarkation discrepancy.</li>
-                </ul>
-
-                <h3 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100 pt-3">
-                  2. Open API Architecture (api.slavevoyages.org)
-                </h3>
-                <p>
-                  This atlas integrates the canonical data model matching the current Swagger specification for SlaveVoyages, including the <code>/voyages</code>, <code>/enslaved</code>, <code>/enslavers</code>, <code>/estimates</code>, and <code>/routes</code> endpoints.
-                </p>
-              </div>
-            </div>
+            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Methodology &amp; API Specification...</div>}>
+              <SlaveTradeMethodologyPanel />
+            </Suspense>
           )}
 
           {/* Inline Fallbacks when Standalone Route Callbacks Are Not Provided */}

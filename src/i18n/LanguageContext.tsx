@@ -112,3 +112,8 @@ export const useTranslation = () => {
   }
   return context;
 };
+
+export const useOptionalTranslation = (): LanguageContextType | null => {
+  return useContext(LanguageContext) ?? null;
+};
+

@@ -1,14 +1,14 @@
 {
   "_readme": "ceilings = fail CI when exceeded (set from the measured build +5%: run `node scripts/perf-budget.mjs --init` after a clean build). targets = where to get to. Lower ceilings as you win; never raise one without a note in the PR.",
   "ceilings": {
-    "startupJsGzipKB": 174.3,
-    "startupChunkCount": 5.3,
+    "startupJsGzipKB": 167,
+    "startupChunkCount": 3.2,
     "entryRawKB": 194.3,
     "cssRawKB": 258.3,
     "totalJsRawMB": 5.4,
-    "precacheTransferMB": 4.3,
-    "precacheStorageMB": 12.8,
-    "largestImageKB": 2169.3
+    "precacheTransferMB": 3.1,
+    "precacheStorageMB": 8.1,
+    "largestImageKB": 783.4
   },
   "targets": {
     "startupJsGzipKB": 250,

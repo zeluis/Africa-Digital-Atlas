@@ -722,7 +722,11 @@ export const ProvenanceQualityView: React.FC = () => {
                 >
                   <div
                     className="h-full bg-[#3F6955] dark:bg-[#6EA88F] transition-all duration-200"
-                    style={{ width: `${Math.min(100, Math.round((pinProgress.completed / Math.max(1, pinProgress.total)) * 100))}%` }}
+                    ref={(el) => {
+                      if (el) {
+                        el.style.width = `${Math.min(100, Math.round((pinProgress.completed / Math.max(1, pinProgress.total)) * 100))}%`;
+                      }
+                    }}
                   />
                 </div>
               </div>

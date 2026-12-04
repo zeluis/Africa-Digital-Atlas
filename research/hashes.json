@@ -1,7 +1,7 @@
 {
   "public/africa-final.svg": {
-    "sha256": "273f2eaa0adbf29defd768175ade8fbcbfcc5d426e0d6fcb40be8aefa8abbdea",
-    "bytes": 2115114
+    "sha256": "6864db92c360f713294b9a40e7408a4f58c5671fcf9d974746b647161c8843b3",
+    "bytes": 763984
   },
   "src/data/africaFinalGeometry.ts": {
     "sha256": "1cb8e2603cc86863124c2048fd476e716d8c12171c569ea13f471a37ad0df86a",

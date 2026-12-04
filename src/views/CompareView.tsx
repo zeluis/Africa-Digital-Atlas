@@ -3,16 +3,12 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
-  SPRING_SNAPPY, 
   SlidingPill, 
-  StaggerGrid, 
-  StaggerGridItem, 
+  StaggerGrid,
+  StaggerGridItem,
   usePrefersReducedMotion, 
-  getRegionCardTonalStyle, 
-  TACTILE_CARD_INTERACTIONS, 
-  TACTILE_BUTTON_INTERACTIONS 
+  getRegionCardTonalStyle 
 } from '../utils/motion';
-import { AtlasDialog } from '../components/common/AtlasDialog';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
@@ -45,11 +41,8 @@ import {
   TrendingUp, 
   Activity, 
   ArrowRightLeft,
-  Search,
   RefreshCw,
   Sparkles,
-  Filter,
-  Globe,
   Quote
 } from 'lucide-react';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
@@ -59,7 +52,14 @@ const CountryFactsheetModal = lazyWithRetry(
   () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
   'CountryFactsheetModal'
 );
-import { BilateralTradeComplementaritySection } from '../components/afcfta/BilateralTradeComplementaritySection';
+const BilateralTradeComplementaritySection = lazyWithRetry(
+  () => import('../components/afcfta/BilateralTradeComplementaritySection').then(m => ({ default: m.BilateralTradeComplementaritySection || (m as any).default })),
+  'BilateralTradeComplementaritySection'
+);
+const CompareCountrySelectorModal = lazyWithRetry(
+  () => import('../components/compare/CompareCountrySelectorModal').then(m => ({ default: m.CompareCountrySelectorModal || (m as any).default })),
+  'CompareCountrySelectorModal'
+);
 import { 
   ResponsiveContainer, 
   LineChart, 
@@ -154,32 +154,17 @@ export const CompareView: React.FC<CompareViewProps> = ({
   // Sleek Country Selector Modal State
   const [isSelectorOpen, setIsSelectorOpen] = useState(false);
   const [swapTargetIndex, setSwapTargetIndex] = useState<number | null>(null);
-  const [selectorSearch, setSelectorSearch] = useState('');
-  const [selectedRegionFilter, setSelectedRegionFilter] = useState<string>('ALL');
 
   const reducedMotion = usePrefersReducedMotion();
   const isDark = useIsDarkTheme();
 
-  const REGION_OPTIONS = [
-    { id: 'ALL', label: 'All Regions' },
-    { id: 'Northern Africa', label: 'Northern Africa' },
-    { id: 'Western Africa', label: 'Western Africa' },
-    { id: 'Central Africa', label: 'Central Africa' },
-    { id: 'Eastern Africa', label: 'Eastern Africa' },
-    { id: 'Southern Africa', label: 'Southern Africa' },
-  ];
-
   const handleOpenAdd = () => {
     setSwapTargetIndex(null);
-    setSelectorSearch('');
-    setSelectedRegionFilter('ALL');
     setIsSelectorOpen(true);
   };
 
   const handleOpenSwap = (index: number) => {
     setSwapTargetIndex(index);
-    setSelectorSearch('');
-    setSelectedRegionFilter('ALL');
     setIsSelectorOpen(true);
   };
 
@@ -195,23 +180,6 @@ export const CompareView: React.FC<CompareViewProps> = ({
     }
     setIsSelectorOpen(false);
   };
-
-  const allEntities = atlas.getAllEntities();
-
-  const candidateCountries = useMemo(() => {
-    const q = selectorSearch.trim().toLowerCase();
-    return allEntities.filter(entity => {
-      if (selectedRegionFilter !== 'ALL' && entity.region !== selectedRegionFilter) {
-        return false;
-      }
-      if (!q) return true;
-      const matchName = entity.name.toLowerCase().includes(q);
-      const matchId = entity.id.toLowerCase().includes(q);
-      const matchRegion = entity.region.toLowerCase().includes(q);
-      const matchCapital = entity.capital?.toLowerCase().includes(q) || false;
-      return matchName || matchId || matchRegion || matchCapital;
-    });
-  }, [allEntities, selectorSearch, selectedRegionFilter]);
 
   const handleAddCountry = (id: string) => {
     if (selectedIds.length < 4 && !selectedIds.includes(id)) {
@@ -806,10 +774,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
           role="tabpanel"
           aria-labelledby="compare-perspective-tab-afcfta"
         >
-          <BilateralTradeComplementaritySection
-            countryIds={selectedIds}
-            onSelectCountry={onSelectCountry}
-          />
+          <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading AfCFTA Bilateral Trade Matrix...</div>}>
+            <BilateralTradeComplementaritySection
+              countryIds={selectedIds}
+              onSelectCountry={onSelectCountry}
+            />
+          </Suspense>
         </div>
       ) : (
         <div
@@ -1198,175 +1168,16 @@ export const CompareView: React.FC<CompareViewProps> = ({
       {/* Sleek Interactive Country Selector Modal */}
       <AnimatePresence>
         {isSelectorOpen && (
-          <AtlasDialog
-            isOpen={isSelectorOpen}
-            onClose={() => setIsSelectorOpen(false)}
-            labelledBy="country-selector-modal-title"
-            overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-md atlas-modal-backdrop"
-            className="atlas-modal-panel w-full max-w-4xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
-            motionProps={{
-              initial: reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 20 },
-              animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
-              exit: reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 20 },
-              transition: SPRING_SNAPPY,
-            }}
-          >
-              {/* Modal Masthead */}
-              <div className="p-4 sm:p-5 md:p-6 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4 bg-zinc-50/80 dark:bg-zinc-900/60 shrink-0">
-                <div>
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono tabular-nums">
-                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
-                      {swapTargetIndex !== null ? `SWAPPING SLOT ${swapTargetIndex + 1}` : 'ADD NATION TO COMPARISON'}
-                    </span>
-                    <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
-                    <span className="text-zinc-500">
-                      {selectedIds.length}/4 Active Slots
-                    </span>
-                  </div>
-                  <h2 id="country-selector-modal-title" className="text-lg sm:text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100 mt-1">
-                    {swapTargetIndex !== null 
-                      ? `Replace ${atlas.getEntity(selectedIds[swapTargetIndex])?.name || 'Selected Nation'}`
-                      : 'Choose an African Nation to Compare'}
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Select from 54 sovereign African states across all UN M49 macro-geoschemes.
-                  </p>
-                </div>
-
-                <button
-                  type="button"
-                  onClick={() => setIsSelectorOpen(false)}
-                  className="min-touch-target rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer shrink-0"
-                  aria-label="Close country selector"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              {/* Search & Region Filter Bar */}
-              <div className="p-4 md:px-6 md:py-3.5 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/40 dark:bg-zinc-900/30 space-y-3 shrink-0">
-                <div className="relative">
-                  <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
-                  <input
-                    type="text"
-                    value={selectorSearch}
-                    onChange={e => setSelectorSearch(e.target.value)}
-                    placeholder="Search by country name, ISO code (e.g. NGA, KEN, MAR), or capital..."
-                    className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans"
-                    autoFocus
-                  />
-                  {selectorSearch && (
-                    <button
-                      type="button"
-                      onClick={() => setSelectorSearch('')}
-                      aria-label="Clear search"
-                      className="min-touch-target absolute end-1 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  )}
-                </div>
-
-                {/* Region Filter Chips with SlidingPill */}
-                <AtlasTabList<string>
-                  ariaLabel="Geoscheme region filter"
-                  className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0"
-                  value={selectedRegionFilter}
-                  onChange={setSelectedRegionFilter}
-                  items={REGION_OPTIONS.map((opt) => ({ id: opt.id, label: opt.label }))}
-                  getTabClassName={(_item, isSelected) =>
-                    `relative px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                      isSelected
-                        ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                        : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300'
-                    }`
-                  }
-                  renderActiveIndicator={() => (
-                    <SlidingPill layoutId="selectorRegionPill" className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs" />
-                  )}
-                  renderItem={({ item, activeIndicator }) => (
-                    <>
-                      {activeIndicator}
-                      <span className="relative z-10">{item.label}</span>
-                    </>
-                  )}
-                />
-              </div>
-
-              {/* Nations Grid */}
-              <div className="p-4 md:p-6 overflow-y-auto overscroll-contain sleek-scrollbar flex-1">
-                {candidateCountries.length === 0 ? (
-                  <div className="py-12 text-center text-zinc-500">
-                    <Globe className="w-8 h-8 mx-auto text-zinc-400 mb-2 opacity-50" />
-                    <p className="text-sm font-semibold">No countries matching &ldquo;{selectorSearch}&rdquo;</p>
-                    <p className="text-xs text-zinc-400 mt-1">Try searching for a different name, ISO code, or reset the regional filter.</p>
-                  </div>
-                ) : (
-                  <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
-                    {candidateCountries.map(entity => {
-                      const isCurrentlyCompared = selectedIds.includes(entity.id);
-                      const isTargetSlotCountry = swapTargetIndex !== null && selectedIds[swapTargetIndex] === entity.id;
-                      const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL');
-                      const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD');
-
-                      return (
-                        <StaggerGridItem key={entity.id}>
-                          <button
-                            type="button"
-                            disabled={isCurrentlyCompared && !isTargetSlotCountry}
-                            onClick={() => handleSelectCountry(entity.id)}
-                            className={`w-full p-3.5 rounded-2xl border text-start transition-all relative flex flex-col justify-between h-full cursor-pointer ${
-                              isTargetSlotCountry
-                                ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/30 ring-1 ring-amber-500'
-                                : isCurrentlyCompared
-                                ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-100/70 dark:bg-zinc-900/40 opacity-60 cursor-not-allowed'
-                                : 'border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 dark:hover:border-emerald-500 bg-white dark:bg-zinc-900/80 hover:shadow-md'
-                            }`}
-                          >
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="flex items-center gap-2.5 min-w-0">
-                                <CountryFlag entityId={entity.id} size="md" />
-                                <div className="min-w-0">
-                                  <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
-                                    {entity.name}
-                                  </div>
-                                  <div className="text-[10px] font-mono text-zinc-500 flex items-center gap-1">
-                                    <span>{entity.id}</span>
-                                    <span>·</span>
-                                    <span className="truncate">{entity.region}</span>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {isCurrentlyCompared ? (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
-                                  <Check className="w-3 h-3" /> In Matrix
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
-                                  Select
-                                </span>
-                              )}
-                            </div>
-
-                            <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[10px] font-mono text-zinc-500 tabular-nums">
-                              <span>Pop: {formatPopulation(pop)}</span>
-                              <span className="font-semibold text-zinc-700 dark:text-zinc-300">GDP: {formatGDP(gdp)}</span>
-                            </div>
-                          </button>
-                        </StaggerGridItem>
-                      );
-                    })}
-                  </StaggerGrid>
-                )}
-              </div>
-
-              {/* Modal Footer */}
-              <div className="p-3 sm:px-6 sm:py-3 safe-pb border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-between text-xs text-zinc-500 font-mono tabular-nums shrink-0">
-                <span>Showing {candidateCountries.length} of 54 African Nations</span>
-                <span className="hidden sm:inline">Press Esc to Close</span>
-              </div>
-          </AtlasDialog>
+          <Suspense fallback={null}>
+            <CompareCountrySelectorModal
+              isOpen={isSelectorOpen}
+              onClose={() => setIsSelectorOpen(false)}
+              selectedIds={selectedIds}
+              swapTargetIndex={swapTargetIndex}
+              onSelectCountry={handleSelectCountry}
+              reducedMotion={reducedMotion}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
 

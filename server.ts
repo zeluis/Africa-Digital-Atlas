@@ -15,6 +15,7 @@ import {
   normalizeConnectorIso3,
   validateAndNormalizeTtsPayload,
 } from "./src/server/serverValidation";
+import { BoundedTtlAudioCache, createRateLimiter } from "./src/server/runtimeHygiene";
 
 dotenv.config();
 
@@ -204,6 +205,7 @@ app.use((req, res, next) => {
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob: https:",
       "font-src 'self' data: https:",
+      // Note: 'unsafe-inline' in style-src supports Framer Motion runtime inline style attributes and Google Translate DOM widget stylesheets; first-party progress/slider components avoid JSX style objects where possible.
       "style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://www.gstatic.com",
       "worker-src 'self' blob:",
       `script-src ${scriptSrcTokens.join(" ")}`,
@@ -216,48 +218,6 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: "16kb" }));
 
 const MAX_CONNECTOR_PROBE_BYTES = 1024 * 1024; // 1 MB upstream probe read cap
-const MAX_RATE_LIMIT_BUCKETS = 5000;
-
-function createRateLimiter({ windowMs, max }: { windowMs: number; max: number }): express.RequestHandler {
-  const buckets = new Map<string, { count: number; resetAt: number }>();
-
-  return (req, res, next) => {
-    const now = Date.now();
-    if (buckets.size > 1000) {
-      for (const [key, bucket] of buckets.entries()) {
-        if (now >= bucket.resetAt) {
-          buckets.delete(key);
-        }
-      }
-    }
-    while (buckets.size >= MAX_RATE_LIMIT_BUCKETS) {
-      const oldestKey = buckets.keys().next().value;
-      if (!oldestKey) break;
-      buckets.delete(oldestKey);
-    }
-
-    const clientIp = req.ip || req.socket?.remoteAddress || "unknown";
-    const existing = buckets.get(clientIp);
-
-    if (!existing || now >= existing.resetAt) {
-      if (existing) buckets.delete(clientIp);
-      buckets.set(clientIp, { count: 1, resetAt: now + windowMs });
-      return next();
-    }
-
-    if (existing.count >= max) {
-      const retryAfterSec = Math.max(1, Math.ceil((existing.resetAt - now) / 1000));
-      res.setHeader("Retry-After", String(retryAfterSec));
-      return res.status(429).json({
-        error: "Rate limit exceeded. Please retry shortly.",
-        retryAfterSeconds: retryAfterSec
-      });
-    }
-
-    existing.count += 1;
-    return next();
-  };
-}
 
 const connectorProbeLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
 const ttsLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
@@ -319,41 +279,12 @@ async function readUpstreamTextCapped(response: globalThis.Response, maxBytes: n
   };
 }
 
-// In-memory speech audio cache keyed by phrase text + language (bounded LRU + TTL)
-const MAX_AUDIO_CACHE_ENTRIES = 100;
-const AUDIO_CACHE_TTL_MS = 60 * 60 * 1000; // 1 hour
-const audioCache = new Map<string, { base64Audio: string; mimeType: string; timestamp: number }>();
-
-function getCachedAudio(key: string) {
-  const entry = audioCache.get(key);
-  if (!entry) return null;
-  if (Date.now() - entry.timestamp > AUDIO_CACHE_TTL_MS) {
-    audioCache.delete(key);
-    return null;
-  }
-  // Refresh LRU order
-  audioCache.delete(key);
-  audioCache.set(key, entry);
-  return entry;
-}
-
-function setCachedAudio(key: string, entry: { base64Audio: string; mimeType: string; timestamp: number }) {
-  const now = Date.now();
-  for (const [k, v] of audioCache.entries()) {
-    if (now - v.timestamp > AUDIO_CACHE_TTL_MS) {
-      audioCache.delete(k);
-    }
-  }
-  if (audioCache.has(key)) {
-    audioCache.delete(key);
-  }
-  while (audioCache.size >= MAX_AUDIO_CACHE_ENTRIES) {
-    const oldestKey = audioCache.keys().next().value;
-    if (!oldestKey) break;
-    audioCache.delete(oldestKey);
-  }
-  audioCache.set(key, entry);
-}
+// In-memory speech audio cache keyed by phrase text + language (bounded LRU + TTL with periodic .unref() expiry sweeps)
+const audioCache = new BoundedTtlAudioCache({
+  maxEntries: 100,
+  ttlMs: 60 * 60 * 1000,
+  sweepIntervalMs: 10 * 60 * 1000,
+});
 
 // Rate-limit backoff tracker to prevent hammering API during quota exhaustion
 let geminiTtsRateLimitedUntil = 0;
@@ -616,7 +547,7 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
     const { normalizedText, safeLangTag, safeLanguageName, normalizedGender, voiceName } = parsed;
 
     const cacheKey = `${safeLangTag}:${normalizedGender}:${normalizedText}`;
-    const cached = getCachedAudio(cacheKey);
+    const cached = audioCache.get(cacheKey);
     if (cached) {
       return res.json({
         success: true,
@@ -661,7 +592,7 @@ apiRouter.post("/tts", ttsLimiter, async (req, res) => {
         const mimeType = part?.inlineData?.mimeType || "audio/wav";
 
         if (audioData) {
-          setCachedAudio(cacheKey, {
+          audioCache.set(cacheKey, {
             base64Audio: audioData,
             mimeType,
             timestamp: Date.now(),

@@ -1,13 +1,13 @@
 {
   "_readme": "Build-time SHA-256 checksums for the 8 foundational datasets listed in research/datasets.json. Re-verify with `npm run research:integrity` or update with `node scripts/research-integrity.mjs --update-checksums`.",
-  "generatedAt": "2026-11-15T12:21:52.719Z",
+  "generatedAt": "2026-12-04T01:29:42.248Z",
   "algorithm": "SHA-256",
   "datasets": {
     "public/africa-final.svg": {
       "datasetName": "Master Continental Vector Cartography SVG",
       "recordCount": 1071,
-      "bytes": 2115114,
-      "sha256": "273f2eaa0adbf29defd768175ade8fbcbfcc5d426e0d6fcb40be8aefa8abbdea",
+      "bytes": 763984,
+      "sha256": "6864db92c360f713294b9a40e7408a4f58c5671fcf9d974746b647161c8843b3",
       "license": "CC-BY-4.0 (LICENSE-ASSETS)",
       "author": "ZéLuis F. Correia"
     },

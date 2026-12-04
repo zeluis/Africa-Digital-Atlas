@@ -7,6 +7,8 @@ import {
 } from '../data/atlas-selectors';
 import { atlas } from '../data/atlas-store';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { AfricanRegion } from '../data/types';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
 import { CountryFlag } from '../components/CountryFlag';
@@ -120,6 +122,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   onNavigateTab
 }) => {
   const [activePerspective, setActivePerspective] = useState<OverviewPerspective>('mosaic');
+  const i18n = useOptionalTranslation();
+  const activeLanguage = i18n?.language ?? 'en';
+  const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
   const continental = getContinentalSummary();
   const regionalSummaries = getRegionalSummaries();
@@ -139,8 +144,36 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
       </header>
 
       {/* 1. First Viewport Orientation: Purpose & Scope */}
-      <div className="cascade-item cascade-1">
+      <div className="cascade-item cascade-1 space-y-4">
         <FirstViewportClarity onExploreClick={onNavigateTab} />
+        {offlineSummaryPack && activeLanguage !== 'en' && (
+          <aside
+            aria-label={offlineSummaryPack.badgeLabel}
+            dir={i18n?.isRTL ? 'rtl' : 'ltr'}
+            lang={offlineSummaryPack.lang}
+            className="rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-emerald-50/70 dark:bg-emerald-950/30 p-4 space-y-2"
+          >
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="font-mono font-bold text-emerald-900 dark:text-emerald-300">
+                {offlineSummaryPack.badgeLabel} · {offlineSummaryPack.continental.title}
+              </span>
+              <span className="font-mono text-[11px] text-emerald-800 dark:text-emerald-400">
+                {offlineSummaryPack.cachedHint}
+              </span>
+            </div>
+            <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
+              {offlineSummaryPack.continental.summary}
+            </p>
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+              {offlineSummaryPack.continental.highlights.map((item, idx) => (
+                <React.Fragment key={item}>
+                  {idx > 0 && <span aria-hidden="true">·</span>}
+                  <span>{item}</span>
+                </React.Fragment>
+              ))}
+            </div>
+          </aside>
+        )}
       </div>
 
       {/* 2. Continental Primary Macroeconomic Ribbon */}

@@ -219,7 +219,9 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
                       <div className="w-full h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
                         <div
                           className="h-full bg-amber-600 dark:bg-amber-500 rounded-full transition-all duration-500"
-                          style={{ width: `${gp.percentage}%` }}
+                          ref={(el) => {
+                            if (el) el.style.width = `${gp.percentage}%`;
+                          }}
                         />
                       </div>
                     </div>

@@ -6,6 +6,7 @@ import {
   EXTERNAL_API_CONNECTORS,
   ExternalApiConnector,
   LiveApiTestResult,
+  isCorsDirectConnector,
   useExternalApisLoaded
 } from '../data/externalApisIngestion';
 import { OrganizationLogo } from './OrganizationLogo';
@@ -350,6 +351,10 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                     </h3>
                     <p className="text-xs font-semibold text-stone-700 dark:text-stone-400 mb-2">
                       {connector.organization} • <span className="text-amber-800 dark:text-amber-400 font-bold">{connector.category}</span>
+                      {' · '}
+                      <span className={isCorsDirectConnector(connector.id) ? 'text-emerald-700 dark:text-emerald-400 font-mono text-[10px]' : 'text-stone-500 dark:text-stone-400 font-mono text-[10px]'}>
+                        {isCorsDirectConnector(connector.id) ? 'CORS Direct' : 'Server Proxy'}
+                      </span>
                     </p>
                     
                     {/* Abstract Summary */}
@@ -406,9 +411,13 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                             )}
                             <span className="truncate">
                               {result.status === 'SUCCESS'
-                                ? 'Handshake Verified'
+                                ? result.transport === 'direct-cors'
+                                  ? 'Direct CORS Verified'
+                                  : 'Handshake Verified'
                                 : result.status === 'UPSTREAM_ERROR'
                                 ? `Upstream HTTP ${result.statusCode}`
+                                : result.transport === 'proxy-required'
+                                ? 'Requires Backend Proxy'
                                 : 'Probe Unavailable'}
                             </span>
                           </span>
@@ -420,7 +429,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                           <span>{result.payloadSize} B</span>
                           <span className="truncate">
                             {result.status === 'SUCCESS'
-                              ? `HTTP ${result.statusCode} OK`
+                              ? `HTTP ${result.statusCode} OK · ${result.transport === 'direct-cors' ? 'Browser CORS' : 'Server Proxy'}`
                               : result.errorMessage || (result.statusCode > 0 ? `HTTP ${result.statusCode}` : 'Network / CORS blocked')}
                           </span>
                         </div>

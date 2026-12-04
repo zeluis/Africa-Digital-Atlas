@@ -89,7 +89,7 @@ export const DATASET_INTEGRITY_HASHES: DatasetIntegrityHash[] = [
     fileScope: 'public/africa-final.svg',
     recordCount: 1071, // 54 sovereign states + 1,017 Admin-1 provincial paths
     bytes: 2115114,
-    sha256: '273f2eaa0adbf29defd768175ade8fbcbfcc5d426e0d6fcb40be8aefa8abbdea',
+    sha256: '6864db92c360f713294b9a40e7408a4f58c5671fcf9d974746b647161c8843b3',
     lastAudited: '2026-11-18T00:00:00Z',
     verificationStatus: 'published'
   },

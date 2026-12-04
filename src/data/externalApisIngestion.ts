@@ -1,6 +1,12 @@
 import { DataSource, IndicatorDefinition, Observation, ObservationStatus } from './types';
+import * as v from 'valibot';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
-import { fetchWithTimeout, isBackendApiAvailable, resolveApiUrl } from '../utils/apiClient';
+import {
+  fetchWithTimeout,
+  isBackendApiAvailable,
+  isStaticOnlyDeployment,
+  resolveApiUrl
+} from '../utils/apiClient';
 
 export interface ExternalApiConnector {
   id: string;
@@ -340,9 +346,71 @@ export interface LiveApiTestResult {
   latencyMs: number;
   statusCode: number;
   payloadSize: number;
+  transport?: 'proxy' | 'direct-cors' | 'proxy-required';
+  corsSupported?: boolean;
   errorMessage?: string;
   sampleRecord: Record<string, any>;
   retrievedAt: string;
+}
+
+/**
+ * Upstream institutional APIs whose public endpoints send permissive CORS headers
+ * and can be probed directly from static deployments (e.g. GitHub Pages).
+ */
+export const CORS_DIRECT_CONNECTOR_IDS = new Set<string>([
+  'wgi',
+  'wb_gender',
+  'spid',
+  'wb_pip',
+  'wb_aspire',
+  'wb_ids',
+  'wb_cpia',
+  'who_gho',
+  'unesco_uis',
+]);
+
+export function isCorsDirectConnector(connectorId: string): boolean {
+  return CORS_DIRECT_CONNECTOR_IDS.has(connectorId);
+}
+
+const CorsUpstreamPayloadSchema = v.union([
+  v.array(v.unknown()),
+  v.record(v.string(), v.unknown()),
+]);
+
+export type StaticCorsResearchKind = 'worldbank' | 'crossref' | 'wikipedia' | 'open-meteo';
+
+function extractValidatedSampleRecord(rawText: string, connectorName: string, countryIso3: string): {
+  sampleRecord: Record<string, any>;
+  parsedJson: boolean;
+} {
+  try {
+    const parsed = JSON.parse(rawText);
+    const validated = v.safeParse(CorsUpstreamPayloadSchema, parsed);
+    if (!validated.success) {
+      return {
+        sampleRecord: { rawPreview: rawText.slice(0, 240), source: connectorName, country: countryIso3 },
+        parsedJson: false,
+      };
+    }
+    const payload = validated.output;
+    if (Array.isArray(payload)) {
+      const candidate = payload[1] ?? payload[0] ?? { items: payload.length };
+      return {
+        sampleRecord:
+          candidate && typeof candidate === 'object'
+            ? (candidate as Record<string, any>)
+            : { value: candidate },
+        parsedJson: true,
+      };
+    }
+    return { sampleRecord: payload, parsedJson: true };
+  } catch {
+    return {
+      sampleRecord: { rawPreview: rawText.slice(0, 240), source: connectorName, country: countryIso3 },
+      parsedJson: false,
+    };
+  }
 }
 
 export async function testLiveApiConnection(connectorId: string, countryIso3 = 'GHA'): Promise<LiveApiTestResult> {
@@ -359,46 +427,82 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
       latencyMs: 0,
       statusCode: 404,
       payloadSize: 0,
+      transport: 'proxy-required',
+      corsSupported: false,
       errorMessage: `Unknown connector ID: ${connectorId}`,
       sampleRecord: { error: 'Connector not found in catalog' },
       retrievedAt: new Date().toISOString()
     };
   }
 
-  // 1. Try server-side proxy endpoint first when backend API is present
-  try {
-    if (await isBackendApiAvailable()) {
-      const serverRes = await fetchWithTimeout(resolveApiUrl('/api/ingest/test-connector'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ connectorId, countryIso3: safeIso3 }),
-        timeoutMs: 5500
-      });
-      if (serverRes.ok) {
-        const serverResult: LiveApiTestResult = await serverRes.json();
-        if (serverResult && serverResult.connectorId) {
-          return serverResult;
+  const corsSupported = isCorsDirectConnector(connectorId);
+  const staticOnly = isStaticOnlyDeployment();
+
+  // 1. Try server-side proxy endpoint first when Node/Express backend API is present
+  if (!staticOnly) {
+    try {
+      if (await isBackendApiAvailable()) {
+        const serverRes = await fetchWithTimeout(resolveApiUrl('/api/ingest/test-connector'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ connectorId, countryIso3: safeIso3 }),
+          timeoutMs: 5500
+        });
+        if (serverRes.ok) {
+          const serverResult: LiveApiTestResult = await serverRes.json();
+          if (serverResult && serverResult.connectorId) {
+            return {
+              ...serverResult,
+              transport: serverResult.transport || 'proxy',
+              corsSupported,
+            };
+          }
         }
       }
+    } catch {
+      // Fall through to CORS capability routing
     }
-  } catch {
-    // Fall through to client direct CORS check
   }
 
   const targetUrl = connector.sampleEndpoint.replace(/\{iso3\}/g, encodeURIComponent(safeIso3));
 
+  // 2. Avoid doomed browser CORS requests for proxy-only institutional endpoints
+  if (!corsSupported) {
+    const latency = Math.max(1, Math.round(performance.now() - startTime));
+    const msg = staticOnly
+      ? 'Requires Node/Express CORS proxy (/api/ingest/test-connector); skipped in static deployment.'
+      : 'Requires Node/Express CORS proxy (/api/ingest/test-connector); server proxy unreachable.';
+    return {
+      connectorId,
+      url: targetUrl,
+      status: 'UNAVAILABLE',
+      latencyMs: latency,
+      statusCode: 0,
+      payloadSize: 0,
+      transport: 'proxy-required',
+      corsSupported: false,
+      errorMessage: msg,
+      sampleRecord: {
+        notice: msg,
+        source: connector.name,
+        country: safeIso3,
+      },
+      retrievedAt: new Date().toISOString(),
+    };
+  }
+
+  // 3. Direct browser CORS probe for CORS-enabled public endpoints
   try {
-    const res = await fetchWithTimeout(targetUrl, { timeoutMs: 5000, mode: 'cors' });
+    const res = await fetchWithTimeout(targetUrl, {
+      timeoutMs: 5000,
+      mode: 'cors',
+      headers: { Accept: 'application/json' },
+    });
     const latency = Math.round(performance.now() - startTime);
 
     if (res.ok) {
       const rawText = await res.text();
-      let data: any = rawText;
-      try {
-        data = JSON.parse(rawText);
-      } catch {
-        // Non-JSON upstream response
-      }
+      const { sampleRecord } = extractValidatedSampleRecord(rawText, connector.name, safeIso3);
       return {
         connectorId,
         url: targetUrl,
@@ -406,7 +510,9 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
         latencyMs: latency,
         statusCode: res.status,
         payloadSize: new TextEncoder().encode(rawText).length,
-        sampleRecord: Array.isArray(data) ? (data[1] || data[0] || data) : data,
+        transport: 'direct-cors',
+        corsSupported: true,
+        sampleRecord,
         retrievedAt: new Date().toISOString()
       };
     }
@@ -419,6 +525,8 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
       latencyMs: latency,
       statusCode: res.status,
       payloadSize: new TextEncoder().encode(errText).length,
+      transport: 'direct-cors',
+      corsSupported: true,
       errorMessage: `Upstream HTTP ${res.status}`,
       sampleRecord: {
         error: `Upstream responded with HTTP ${res.status}`,
@@ -438,6 +546,8 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
       latencyMs: Math.max(1, latency),
       statusCode: isTimeout ? 504 : 0,
       payloadSize: 0,
+      transport: 'direct-cors',
+      corsSupported: true,
       errorMessage: errMsg,
       sampleRecord: {
         error: errMsg,
@@ -445,6 +555,95 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
         country: safeIso3
       },
       retrievedAt: new Date().toISOString()
+    };
+  }
+}
+
+/**
+ * Direct static-host browser probe for public CORS-enabled scholarly and geophysical endpoints
+ * backed by Workbox runtime caching and CSP connect-src allowlist rules.
+ */
+export async function probeStaticCorsEndpoint(
+  kind: StaticCorsResearchKind,
+  query = 'GHA'
+): Promise<LiveApiTestResult> {
+  const startTime = performance.now();
+  const safeParam = encodeURIComponent(String(query || 'GHA').trim().slice(0, 80) || 'GHA');
+  const urlMap: Record<StaticCorsResearchKind, { id: string; label: string; url: string }> = {
+    worldbank: {
+      id: 'cors_worldbank',
+      label: 'World Bank Open Data v2',
+      url: `https://api.worldbank.org/v2/country/${safeParam}/indicator/NY.GDP.MKTP.CD?format=json&per_page=2`,
+    },
+    crossref: {
+      id: 'cors_crossref',
+      label: 'Crossref DOI Registry',
+      url: `https://api.crossref.org/works?query=${safeParam}&rows=1`,
+    },
+    wikipedia: {
+      id: 'cors_wikipedia',
+      label: 'Wikipedia REST Summary',
+      url: `https://en.wikipedia.org/api/rest_v1/page/summary/${safeParam}`,
+    },
+    'open-meteo': {
+      id: 'cors_open_meteo',
+      label: 'Open-Meteo Geophysical Forecast',
+      url: 'https://api.open-meteo.com/v1/forecast?latitude=5.56&longitude=-0.2&current=temperature_2m',
+    },
+  };
+
+  const spec = urlMap[kind];
+  try {
+    const res = await fetchWithTimeout(spec.url, {
+      timeoutMs: 5000,
+      mode: 'cors',
+      headers: { Accept: 'application/json' },
+    });
+    const latencyMs = Math.round(performance.now() - startTime);
+    if (!res.ok) {
+      return {
+        connectorId: spec.id,
+        url: spec.url,
+        status: 'UPSTREAM_ERROR',
+        latencyMs,
+        statusCode: res.status,
+        payloadSize: 0,
+        transport: 'direct-cors',
+        corsSupported: true,
+        errorMessage: `Upstream HTTP ${res.status}`,
+        sampleRecord: { source: spec.label, status: res.status },
+        retrievedAt: new Date().toISOString(),
+      };
+    }
+    const rawText = await res.text();
+    const { sampleRecord } = extractValidatedSampleRecord(rawText, spec.label, String(query || 'GHA'));
+    return {
+      connectorId: spec.id,
+      url: spec.url,
+      status: 'SUCCESS',
+      latencyMs,
+      statusCode: res.status,
+      payloadSize: new TextEncoder().encode(rawText).length,
+      transport: 'direct-cors',
+      corsSupported: true,
+      sampleRecord,
+      retrievedAt: new Date().toISOString(),
+    };
+  } catch (err: any) {
+    const latencyMs = Math.max(1, Math.round(performance.now() - startTime));
+    const isTimeout = err?.name === 'AbortError' || err?.name === 'TimeoutError';
+    return {
+      connectorId: spec.id,
+      url: spec.url,
+      status: 'UNAVAILABLE',
+      latencyMs,
+      statusCode: isTimeout ? 504 : 0,
+      payloadSize: 0,
+      transport: 'direct-cors',
+      corsSupported: true,
+      errorMessage: isTimeout ? 'Request timed out' : (err?.message || 'CORS request failed'),
+      sampleRecord: { source: spec.label },
+      retrievedAt: new Date().toISOString(),
     };
   }
 }

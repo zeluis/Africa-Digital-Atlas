@@ -184,9 +184,11 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   return (
     <article aria-label={report.title} className="printable-article relative space-y-8 pb-16 animate-in fade-in duration-300" id="research-report-article-view">
       {/* Top Reading Progress Bar */}
-      <div 
+      <div
         className="fixed top-0 left-0 right-0 h-1 bg-amber-500 z-50 transition-all duration-150 no-print scroll-reading-progress"
-        style={{ width: `${readingProgress}%` }}
+        ref={(el) => {
+          if (el) el.style.width = `${readingProgress}%`;
+        }}
       />
 
       {/* Navigation Breadcrumb Bar */}

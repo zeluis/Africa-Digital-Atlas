@@ -1,0 +1,186 @@
+{
+  "version": "2026.12",
+  "languages": ["fr", "ar", "pt", "am", "ha", "yo"],
+  "packs": {
+    "fr": {
+      "lang": "fr",
+      "badgeLabel": "Synthèse hors ligne (FR)",
+      "cachedHint": "Disponible localement sans connexion",
+      "continental": {
+        "title": "Panorama statistique panafricain (54 États souverains)",
+        "summary": "Avec plus de 1,48 milliard d'habitants et une intégration économique accélérée par la ZLECAf, l'atlas rassemble des séries harmonisées issues de la Banque mondiale, du FMI, de l'ONU DESA, de l'UNESCO et de l'OMS sur 8 piliers thématiques.",
+        "highlights": [
+          "54 profils nationaux souverains et 5 sous-régions M49 des Nations Unies",
+          "104 biens du patrimoine mondial de l'UNESCO et 310 lignées ethnolinguistiques",
+          "Base maritime documentée de 36 108 voyages transatlantiques (1514–1866)"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "L'Afrique du Nord combine des économies méditerranéennes diversifiées, des corridors énergétiques solaires et gaziers ainsi qu'un fort taux d'urbanisation et d'électrification.",
+        "Western Africa": "L'Afrique de l'Ouest constitue le pôle démographique le plus dynamique de la CEDEAO, porté par les services numériques, l'agro-transformation et les échanges côtiers.",
+        "Central Africa": "L'Afrique centrale abrite le bassin forestier du Congo, un potentiel hydroélectrique majeur et des corridors commerciaux reliant l'Atlantique aux Grands Lacs.",
+        "Eastern Africa": "L'Afrique de l'Est se distingue par la croissance soutenue de la CAE, la géothermie de la vallée du Rift, la finance mobile et les ports de l'océan Indien.",
+        "Southern Africa": "L'Afrique australe réunit des marchés financiers profonds au sein de la SADC, des chaînes industrielles et minières structurées et des indices IDH élevés."
+      },
+      "countryPrefix": "Fiche pays hors ligne",
+      "countries": {
+        "NGA": "Première économie et nation la plus peuplée d'Afrique, structurée par la tech de Lagos, l'industrie, l'agriculture et l'intégration régionale de la CEDEAO.",
+        "ZAF": "Économie la plus industrialisée d'Afrique australe, dotée d'infrastructures financières avancées, d'un secteur minier stratégique et d'une base manufacturière diversifiée.",
+        "EGY": "Carrefour stratégique entre la Méditerranée et la mer Rouge via le canal de Suez, combinant industrie, tourisme, gaz naturel et grands projets d'infrastructures.",
+        "KEN": "Pôle d'innovation d'Afrique de l'Est reconnu pour la finance mobile, l'énergie géothermique à bas carbone et les corridors logistiques depuis Mombasa.",
+        "ETH": "Deuxième pays le plus peuplé d'Afrique, caractérisé par d'importants investissements hydroélectriques, l'aviation régionale et une réforme structurelle rapide.",
+        "GHA": "Économie côtière d'Afrique de l'Ouest hébergeant le secrétariat de la ZLECAf, avec une forte tradition de gouvernance démocratique et d'exportations d'or et de cacao.",
+        "MAR": "Passerelle industrielle atlantique et méditerranéenne investissant massivement dans le solaire, l'automobile, l'aéronautique et les ports en eau profonde."
+      }
+    },
+    "ar": {
+      "lang": "ar",
+      "badgeLabel": "ملخص غير متصل بالإنترنت (AR)",
+      "cachedHint": "محفوظ محلياً للعمل دون اتصال",
+      "continental": {
+        "title": "النظرة القارية الشاملة لأفريقيا (54 دولة ذات سيادة)",
+        "summary": "يجمع أطلس البيانات الأفريقي مؤشرات منسقة عبر 54 دولة ذات سيادة بالاعتماد على بيانات البنك الدولي وصندوق النقد الدولي والأمم المتحدة واليونسكو ومنظمة الصحة العالمية ضمن ثمانية محاور بحثية.",
+        "highlights": [
+          "54 ملفاً وطنياً موثقاً و5 أقاليم فرعية وفق تصنيف الأمم المتحدة M49",
+          "104 مواقع للتراث العالمي لليونسكو و310 سلالات لغوية وإثنية",
+          "سجل بحري موثق يضم 36,108 رحلات عبر الأطلسي (1514–1866)"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "يجمع إقليم شمال أفريقيا بين اقتصادات متوسطية متنوعة وممرات الطاقة المتجددة والغاز ومعدلات مرتفعة للكهربة والتحضر.",
+        "Western Africa": "يمثل إقليم غرب أفريقيا مركزاً ديموغرافياً نشطاً ضمن مجموعة إيكواس مدفوعاً بالخدمات الرقمية والتجارة الإقليمية والزراعة.",
+        "Central Africa": "يضم إقليم وسط أفريقيا حوض الكونغو الغابي وإمكانات كهرومائية كبرى وممرات ربط بين المحيط الأطلسي والبحيرات العظمى.",
+        "Eastern Africa": "يتميز إقليم شرق أفريقيا بنمو اقتصادي متسارع ضمن مجموعة شرق أفريقيا وطاقة حرارية أرضية وبنية مدفوعات رقمية متقدمة.",
+        "Southern Africa": "يركز إقليم جنوب أفريقيا في إطار سادك على الأسواق المالية المتطورة والصناعات التحويلية والتعدين ومؤشرات التنمية البشرية المرتفعة."
+      },
+      "countryPrefix": "ملخص الدولة دون اتصال",
+      "countries": {
+        "EGY": "محور اقتصادي وجغرافي يربط المتوسط بالبحر الأحمر عبر قناة السويس مع قاعدة صناعية وسياحية وبنية تحتية واسعة.",
+        "MAR": "بوابة صناعية أطلسية ومتوسطية تتوسع في الطاقة الشمسية وصناعة السيارات والموانئ التجارية الكبرى.",
+        "NGA": "أكبر اقتصاد وأعلى تعداد سكاني في القارة الأفريقية مع ريادة في الاقتصاد الرقمي والزراعة والطاقة ضمن إيكواس.",
+        "ZAF": "الاقتصاد الأكثر تصنيعاً في جنوب القارة مع أسواق مالية عميقة وقطاعات تعدين وتصنيع متقدمة.",
+        "ETH": "ثاني أكبر دول أفريقيا سكاناً وتشهد توسعاً في الطاقة الكهرومائية والنقل الجوي والإصلاح الهيكلي.",
+        "KEN": "مركز إقليمي للابتكار في شرق أفريقيا يشتهر بالمدفوعات الرقمية والطاقة الحرارية الأرضية وممرات التجارة البحرية.",
+        "GHA": "دولة ساحلية في غرب أفريقيا تستضيف الأمانة العامة لمنطقة التجارة الحرة القارية الأفريقية وتتمتع باستقرار مؤسسي."
+      }
+    },
+    "pt": {
+      "lang": "pt",
+      "badgeLabel": "Resumo offline (PT)",
+      "cachedHint": "Disponível localmente sem ligação",
+      "continental": {
+        "title": "Panorama Continental Pan-Africano (54 Estados Soberanos)",
+        "summary": "Com mais de 1,48 mil milhões de habitantes e integração comercial reforçada pela ZCLCA, o atlas reúne séries harmonizadas do Banco Mundial, FMI, ONU DESA, UNESCO e OMS em 8 pilares temáticos.",
+        "highlights": [
+          "54 perfis nacionais soberanos e 5 sub-regiões M49 das Nações Unidas",
+          "104 sítios do Património Mundial da UNESCO e 310 linhagens etnolinguísticas",
+          "Registo marítimo documentado de 36 108 viagens transatlânticas (1514–1866)"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "O Norte de África combina economias mediterrânicas diversificadas, corredores energéticos solares e elevados níveis de eletrificação.",
+        "Western Africa": "A África Ocidental destaca-se pelo dinamismo demográfico na CEDEAO, serviços digitais e corredores agroindustriais.",
+        "Central Africa": "A África Central concentra a bacia florestal do Congo, vasto potencial hidroelétrico e eixos comerciais transcontinentais.",
+        "Eastern Africa": "A África Oriental sobressai pelo crescimento da CAO, energia geotérmica, pagamentos móveis e ligações portuárias no Índico.",
+        "Southern Africa": "A África Austral integra mercados financeiros profundos na SADC, cadeias industriais e mineiras e indicadores de IDH elevados."
+      },
+      "countryPrefix": "Síntese nacional offline",
+      "countries": {
+        "AGO": "Economia estratégica da África Austral e Central com corredores atlânticos do Lobito, energia e diversificação agrícola.",
+        "MOZ": "Nação costeira do Índico que liga os portos de Maputo, Beira e Nacala aos países vizinhos da SADC e investe em transição energética.",
+        "CPV": "Arquipélago atlântico da CEDEAO com elevada governança institucional, transição renovável e economia azul.",
+        "GNB": "Estado costeiro da África Ocidental integrado na CEDEAO e UEMOA, com património biodiverso nos Bijagós e produção agroflorestal.",
+        "STP": "Estado insular do Golfo da Guiné focado em sustentabilidade oceânica, cacau certificado e conectividade regional.",
+        "NGA": "Maior economia e população africana, impulsionada pela tecnologia, energia e comércio regional na África Ocidental.",
+        "ZAF": "Principal centro industrial e financeiro da África Austral com infraestrutura logística avançada."
+      }
+    },
+    "am": {
+      "lang": "am",
+      "badgeLabel": "ከመስመር ውጭ ማጠቃለያ (AM)",
+      "cachedHint": "ያለ በይነመረብ በአካባቢ ተቀምጧል",
+      "continental": {
+        "title": "የአፍሪካ አህጉራዊ አጠቃላይ ዕይታ (54 ሉዓላዊ ሀገራት)",
+        "summary": "ከ1.48 ቢሊዮን በላይ ሕዝብ ያላት አፍሪካ በአፍሪካ አህጉራዊ ነፃ የንግድ ቀጠና (AfCFTA) እየተሳሰረች ትገኛለች፤ ይህ አትላስ ከዓለም ባንክ፣ ከአይኤምኤፍ፣ ከዩኔስኮ እና ከዓለም ጤና ድርጅት የተሰበሰቡ መረጃዎችን በ8 ዋና ዘርፎች ያቀርባል።",
+        "highlights": [
+          "54 ሉዓላዊ የሀገር መገለጫዎች እና 5 የተባበሩት መንግሥታት M49 ክፍለ አህጉራት",
+          "104 የዩኔስኮ የዓለም ቅርስ ስፍራዎች እና 310 የቋንቋና የዘር ሐረጎች",
+          "ከ1514–1866 የተመዘገቡ 36,108 የአትላንቲክ የባሕር ጉዞዎች መረጃ"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "ሰሜን አፍሪካ የተለያዩ የሜዲትራኒያን ኢኮኖሚዎችን፣ የፀሐይ ኃይል ኮሪደሮችን እና ከፍተኛ የኤሌክትሪክ ተደራሽነትን ያጣምራል።",
+        "Western Africa": "ምዕራብ አፍሪካ በኢኮዋስ ማዕቀፍ በፈጣን የሕዝብ ዕድገት፣ በዲጂታል አገልግሎቶች እና በክልላዊ ንግድ ይታወቃል።",
+        "Central Africa": "መካከለኛው አፍሪካ የኮንጎ ደን ተፋሰስን፣ ሰፊ የውኃ ኃይል አቅምን እና የአህጉር አቋራጭ መንገዶችን ይይዛል።",
+        "Eastern Africa": "ምሥራቅ አፍሪካ በፈጣን ኢኮኖሚያዊ ዕድገት፣ በጂኦተርማል እና በውኃ ኃይል እንዲሁም በዲጂታል ክፍያ ቴክኖሎጂ ተለይቶ ይታወቃል።",
+        "Southern Africa": "ደቡባዊ አፍሪካ በሳድክ (SADC) ማዕቀፍ የዳበሩ የፋይናንስ ገበያዎችን፣ የማዕድንና የኢንዱስትሪ ሰንሰለቶችን ያቀፈ ነው።"
+      },
+      "countryPrefix": "ከመስመር ውጭ የሀገር ማጠቃለያ",
+      "countries": {
+        "ETH": "በሕዝብ ብዛት ከአፍሪካ ሁለተኛዋ ሀገር ስትሆን በታላላቅ የውኃ ኃይል ፕሮጀክቶች፣ በአየር ትራንስፖርት እና በኢኮኖሚ መዋቅራዊ ለውጥ ትታወቃለች።",
+        "KEN": "በምሥራቅ አፍሪካ የቴክኖሎጂ፣ የሞባይል ፋይናንስ እና የጂኦተርማል ታዳሽ ኃይል ዋነኛ ማዕከል ናት።",
+        "NGA": "በአፍሪካ ከፍተኛውን የሕዝብ ብዛትና ኢኮኖሚ የምትመራ ሀገር ስትሆን በቴክኖሎጂ፣ በግብርና እና በንግድ ትልቅ ሚና አላት።",
+        "ZAF": "በደቡባዊ አፍሪካ በኢንዱስትሪና በፋይናንስ አገልግሎት የላቀ ደረጃ ላይ የምትገኝ ሀገር ናት።",
+        "GHA": "የአፍሪካ አህጉራዊ ነፃ የንግድ ቀጠና (AfCFTA) ጽሕፈት ቤት መቀመጫ የሆነች በምዕራብ አፍሪካ የምትገኝ ሀገር ናት።"
+      }
+    },
+    "ha": {
+      "lang": "ha",
+      "badgeLabel": "Takaitaccen Bayani Ba Tare da Intanet ba (HA)",
+      "cachedHint": "An adana a na'ura don amfani ba tare da intanet ba",
+      "continental": {
+        "title": "Fuskantar Nahiyar Afirka (Kasashe 54 Masu 'Yancin Kai)",
+        "summary": "Da yawan jama'a sama da biliyan 1.48 da habakar kasuwancin AfCFTA, wannan taswirar bayanai ta hada kididdiga daga Bankin Duniya, IMF, UN DESA, UNESCO da WHO a sassa 8 na bincike.",
+        "highlights": [
+          "Bayanan kasashe 54 masu 'yancin kai da yankuna 5 na Majalisar Dinkin Duniya",
+          "Wuraren tarihi 104 na UNESCO da rassan harsuna da kabilu 310",
+          "Kundin tarihi na tafiye-tafiyen ruwa 36,108 tsakanin 1514 da 1866"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "Arewacin Afirka na hade da tattalin arzikin Bahar Rum, hanyoyin makamashin rana da iskar gas, da yaduwar wutar lantarki.",
+        "Western Africa": "Yammacin Afirka cibiyar habakar al'umma ce a karkashin ECOWAS mai cike da fasahar sadarwa, noma da kasuwancin teku.",
+        "Central Africa": "Tsakiyar Afirka tana da dajin Congo mai dimbin muhimmanci, karfin wutar lantarki na ruwa da hanyoyin ciniki na nahiyar.",
+        "Eastern Africa": "Gabashin Afirka ya shahara da saurin bunkasar tattalin arziki a EAC, makamashin kasa da hada-hadar kudi ta wayar hannu.",
+        "Southern Africa": "Kudancin Afirka yana dauke da kasuwannin kudi masu karfi a SADC, masana'antu, ma'adinai da kyakkyawan ma'aunin ci gaban dan Adam."
+      },
+      "countryPrefix": "Takaitaccen bayanin kasa (Offline)",
+      "countries": {
+        "NGA": "Kasa mafi girman tattalin arziki da yawan jama'a a Afirka, mai karfi a fasahar zamani, kasuwancin ECOWAS, noma da makamashi.",
+        "GHA": "Kasa mai muhimmanci a Yammacin Afirka inda hedkwatar AfCFTA take, tare da karfin shugabanci da fitar da zinariya da koko.",
+        "NER": "Babbar kasa a yankin Sahel mai alaka mai karfi ta al'adu da ciniki a fadin Sahara da Arewacin Najeriya.",
+        "KEN": "Cibiyar kirkire-kirkire ta Gabashin Afirka wadda ta shahara a hada-hadar kudi ta waya da makamashi mai tsafta.",
+        "ZAF": "Kasa mafi cigaban masana'antu a Kudancin Afirka mai kyakkyawan tsarin banki da sufuri."
+      }
+    },
+    "yo": {
+      "lang": "yo",
+      "badgeLabel": "Àkópọ̀ Àìsí Íńtánẹ́ẹ̀tì (YO)",
+      "cachedHint": "A ti fipamọ́ sí orí ẹ̀rọ fún ìlò láìsí íńtánẹ́ẹ̀tì",
+      "continental": {
+        "title": "Àkótán Kọ́ńtínẹ́ǹtì Áfíríkà (Orílẹ̀-èdè 54 Olómìnira)",
+        "summary": "Pẹ̀lú olùgbé tó ju bílíọ̀nù 1.48 lọ àti ìṣọ̀kan ìṣòwò AfCFTA, àtẹ̀jíṣẹ́ yìí kó ìṣirò jọ láti Banki Àgbáyé, IMF, UN DESA, UNESCO àti WHO ní ẹ̀ka ìwádìí mẹ́jọ.",
+        "highlights": [
+          "Àkọsílẹ̀ orílẹ̀-èdè olómìnira 54 àti àgbègbè UN M49 márùn-ún",
+          "Ibùdó Ìṣẹ̀ǹbáyé Àgbáyé UNESCO 104 àti ẹ̀ka èdè 310",
+          "Àkọsílẹ̀ ìrìn-àjò òkun 36,108 láti ọdún 1514 sí 1866"
+        ]
+      },
+      "regions": {
+        "Northern Africa": "Àríwá Áfíríkà so ọrọ̀-ajé Mẹditaréníà, agbára oòrùn àti ìdàgbàsókè iná mànàmáná pọ̀.",
+        "Western Africa": "Ìwọ̀-Oòrùn Áfíríkà jẹ́ ibùdó ìdàgbàsókè ènìyàn àti iṣẹ́ ìmọ̀-ẹ̀rọ ní ECOWAS pẹ̀lú òwò etí òkun.",
+        "Central Africa": "Àárín Gbùngbùn Áfíríkà ní igbó Congo, agbára omi mànàmáná àti ọ̀nà ìṣòwò jákèjádò kọ́ńtínẹ́ǹtì.",
+        "Eastern Africa": "Ìlà-Oòrùn Áfíríkà gbajúmọ̀ fún ìdàgbàsókè kíákíá ní EAC, agbára ilẹ̀ gbígbóná àti ìsanwó fóònù.",
+        "Southern Africa": "Gúúsù Áfíríkà ní ọjà owó tó lágbára ní SADC, ilé-iṣẹ́, ìwakùsà àti ìtọ́ka ìdàgbàsókè ènìyàn gíga."
+      },
+      "countryPrefix": "Àkópọ̀ Orílẹ̀-èdè (Offline)",
+      "countries": {
+        "NGA": "Orílẹ̀-èdè tó tóbi jù lọ ní ọrọ̀-ajé àti olùgbé ní Áfíríkà, pẹ̀lú ìmọ̀-ẹ̀rọ Èkó, iṣẹ́-àgbẹ̀ àti ìṣòwò ECOWAS.",
+        "BEN": "Orílẹ̀-èdè etí òkun ní Ìwọ̀-Oòrùn Áfíríkà tó ní ìtàn ìjọba ìbílẹ̀ gíga àti èbúté ìṣòwò Cotonou.",
+        "GHA": "Olú-ìlú ìṣàkóso AfCFTA ní Ìwọ̀-Oòrùn Áfíríkà pẹ̀lú ìtàn ìṣàkóso ìjọba alágbádá àti òwò wúrà àti kòkó.",
+        "KEN": "Ibùdó ìmọ̀-ẹ̀rọ àti agbára àtúnlò ní Ìlà-Oòrùn Áfíríkà.",
+        "ZAF": "Ilé-iṣẹ́ àti ọjà owó tó lágbára jù lọ ní Gúúsù Áfíríkà."
+      }
+    }
+  }
+}

@@ -49,7 +49,7 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
     id: 'vectors',
     label: 'Core Vector Plates & Audio Manifest',
     description: 'Continental cartography SVG, phylogenetic cladogram SVG, and voice pack manifest.',
-    estimatedSizeLabel: '~3.1 MB',
+    estimatedSizeLabel: '~1.3 MB',
     assetPaths: [
       'afriata-ethnic-tree.svg',
       'africa-final.svg',
@@ -79,6 +79,10 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
       {
         label: 'African embarkation ports registry',
         load: () => import('../data/slaveVoyagesPorts').then((m) => m.ensureSlaveVoyagesPortsLoaded()),
+      },
+      {
+        label: 'Admin-1 vector geometry index',
+        load: () => import('./svgMapLoader').then((m) => m.loadAfricaFinalCountryMap()),
       },
     ],
   },
@@ -112,6 +116,10 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
       {
         label: 'Phylogenetic ethnic nodes dataset',
         load: () => import('../data/ethnicTreeData').then((m) => m.ensureEthnicTreeDataLoaded()),
+      },
+      {
+        label: 'Multilingual offline executive summaries',
+        load: () => import('../i18n/offlineSummariesLoader').then((m) => m.ensureOfflineSummariesLoaded()),
       },
     ],
   },
