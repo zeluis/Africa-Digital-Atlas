@@ -1,21 +1,35 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractCspSafeSvg } from '../utils/sanitizeSvg';
+import { serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
 import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
 import { MolecularMigrationCanvasLayer } from '../components/ethnicTree/MolecularMigrationOverlay';
 import { importWithRetry, preloadSafely } from '../utils/lazyWithRetry';
+import {
+  getExtendedArchivePinStatus,
+  unpinOfflineArchiveTier,
+  OFFLINE_ARCHIVE_TIERS,
+  DEFERRED_ATLAS_DATA_CACHE_NAME,
+  OFFLINE_PIN_CHANGED_EVENT,
+} from '../utils/offlineArchivePin';
 
 import {
   testLiveApiConnection,
   probeStaticCorsEndpoint,
   isCorsDirectConnector,
+  extractLiveObservationFromPayload,
 } from '../data/externalApisIngestion';
+import { atlas } from '../data/atlas-store';
+import { getMultiCountryTimeSeries } from '../data/atlas-selectors';
+import { SavedEntitiesProvider } from '../contexts/SavedEntitiesContext';
+import { ExploreView } from '../views/ExploreView';
+import { CompareView } from '../views/CompareView';
 import {
   OFFLINE_SUMMARY_LANGUAGES,
   loadOfflineLanguageSummaries,
@@ -39,7 +53,12 @@ import RegionalMatrixSectionDefault, {
 import CompareCountrySelectorModalDefault, {
   CompareCountrySelectorModal,
 } from '../components/compare/CompareCountrySelectorModal';
-import { buildUnifiedSearchIndex } from '../components/search/searchIndexBuilder';
+import {
+  buildSearchDatasetSnapshots,
+  buildUnifiedSearchIndex,
+  getUnfilteredSearchGroups,
+} from '../components/search/searchIndexBuilder';
+import { LanguageProvider } from '../i18n/LanguageContext';
 
 function resolveLocalAssetPath(rawUrl: string): string | null {
   const cleanUrl = rawUrl.split('?')[0].split('#')[0];
@@ -234,6 +253,8 @@ describe('High-Impact Refinements Verification', () => {
       heritage: [],
       languages: [],
       reports: [],
+      blocs: [],
+      regions: [],
     });
     expect(bundle.docsById.size).toBeGreaterThan(50);
   });
@@ -331,6 +352,214 @@ describe('High-Impact Refinements Verification', () => {
       }, 'test-preload')
     ).resolves.toBeUndefined();
     expect(failedAttempts).toBe(3);
+  });
+
+  it('embeds standalone export CSS rules and resolves CSS variables cleanly in serializeSvgWithExportStyles', () => {
+    document.documentElement.style.setProperty('--atlas-stroke-test', '#10b981');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    svg.setAttribute('width', '400');
+    svg.setAttribute('height', '200');
+    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+    text.setAttribute('class', 'cartographic-label font-mono');
+    text.setAttribute('fill', 'var(--atlas-stroke-test, #000)');
+    text.textContent = 'Nigeria';
+    svg.appendChild(text);
+    document.body.appendChild(svg);
+
+    try {
+      const exportedLight = serializeSvgWithExportStyles(svg, {
+        isDark: false,
+        commentHeader: 'Test Export Header',
+      });
+      expect(exportedLight).toContain('<!-- Test Export Header -->');
+      expect(exportedLight).toContain('xmlns="http://www.w3.org/2000/svg"');
+      expect(exportedLight).toContain('viewBox="0 0 400 200"');
+      expect(exportedLight).toContain('<style type="text/css">');
+      expect(exportedLight).toContain('.cartographic-label');
+      expect(exportedLight).toContain('.recharts-cartesian-grid');
+      expect(exportedLight).toContain('fill="#10b981"');
+      expect(exportedLight).toContain('fill: #18181b');
+
+      const exportedDark = serializeSvgWithExportStyles(svg, { isDark: true });
+      expect(exportedDark).toContain('fill: #f4f4f5');
+      expect(svg.querySelectorAll('style').length).toBe(0);
+    } finally {
+      document.documentElement.style.removeProperty('--atlas-stroke-test');
+      svg.remove();
+    }
+  });
+
+  it('indexes Regional Economic Communities (blocs) and UN M49 regions in the unified search index', () => {
+    const snapshots = buildSearchDatasetSnapshots();
+    const bundle = buildUnifiedSearchIndex([], snapshots);
+
+    const ecowasResults = bundle.mini.search('ECOWAS');
+    expect(
+      ecowasResults.some((hit) => {
+        const doc = bundle.docsById.get(hit.id);
+        return doc?.kind === 'bloc' && doc.payload.type === 'bloc' && doc.payload.data.id === 'ECOWAS';
+      })
+    ).toBe(true);
+
+    const westAfricaResults = bundle.mini.search('Western Africa');
+    expect(
+      westAfricaResults.some((hit) => {
+        const doc = bundle.docsById.get(hit.id);
+        return doc?.kind === 'region';
+      })
+    ).toBe(true);
+
+    const groups = getUnfilteredSearchGroups([], snapshots, 'all');
+    expect(groups.blocs.length).toBeGreaterThanOrEqual(2);
+    expect(groups.regions.length).toBe(5);
+  });
+
+  it('evicts deferred Workbox dataset cache entries and emits pin change events when unpinning offline tiers', async () => {
+    const origCaches = window.caches;
+    const pinnedDeleted: string[] = [];
+    const deferredDeleted: string[] = [];
+    let eventFired = false;
+    const onPinChanged = () => {
+      eventFired = true;
+    };
+    window.addEventListener(OFFLINE_PIN_CHANGED_EVENT, onPinChanged);
+
+    Object.defineProperty(window, 'caches', {
+      configurable: true,
+      value: {
+        open: async (name: string) => ({
+          match: async () => undefined,
+          keys: async () =>
+            name === DEFERRED_ATLAS_DATA_CACHE_NAME
+              ? [
+                  { url: 'https://example.org/assets/svgMaps-123.json' } as Request,
+                  { url: 'https://example.org/assets/unrelated-999.json' } as Request,
+                ]
+              : [],
+          delete: async (req: string | Request) => {
+            const u = typeof req === 'string' ? req : req.url;
+            if (name === DEFERRED_ATLAS_DATA_CACHE_NAME) deferredDeleted.push(u);
+            else pinnedDeleted.push(u);
+            return true;
+          },
+        }),
+        delete: async () => true,
+      },
+    });
+
+    try {
+      const status = await getExtendedArchivePinStatus();
+      expect(status.unifiedTotalCount).toBeGreaterThanOrEqual(20);
+      expect(status.totalTierCount).toBe(OFFLINE_ARCHIVE_TIERS.length);
+      expect(typeof status.allTiersPinned).toBe('boolean');
+
+      const removed = await unpinOfflineArchiveTier('cartography');
+      expect(removed).toBe(true);
+      expect(eventFired).toBe(true);
+      expect(deferredDeleted).toEqual(['https://example.org/assets/svgMaps-123.json']);
+      expect(pinnedDeleted.length).toBeGreaterThanOrEqual(1);
+    } finally {
+      window.removeEventListener(OFFLINE_PIN_CHANGED_EVENT, onPinChanged);
+      Object.defineProperty(window, 'caches', { configurable: true, value: origCaches });
+    }
+  });
+
+  it('extracts numeric observations from live API payloads and hydrates AtlasDataStore in-session', () => {
+    const wbPayload = [
+      { page: 1, total: 2 },
+      [
+        { indicator: { id: 'DT.DOD.DECT.CD' }, countryiso3code: 'GHA', date: '2024', value: null },
+        { indicator: { id: 'DT.DOD.DECT.CD' }, countryiso3code: 'GHA', date: '2025', value: 45_670_000_000 },
+      ],
+    ];
+    const extracted = extractLiveObservationFromPayload('wb_ids', wbPayload, 'GHA');
+    expect(extracted).toEqual(
+      expect.objectContaining({
+        entityId: 'GHA',
+        indicatorId: 'WB.IDS.DOD.TOTL',
+        period: 2025,
+        value: 45.67,
+        sourceId: 'wb_ids',
+      })
+    );
+
+    const pipExtracted = extractLiveObservationFromPayload(
+      'wb_pip',
+      [{ country_code: 'KEN', reporting_year: 2023, headcount: 0.361 }],
+      'KEN'
+    );
+    expect(pipExtracted?.indicatorId).toBe('WB.PIP.POV215');
+    expect(pipExtracted?.value).toBe(36.1);
+
+    const beforeRev = atlas.getObservationRevision();
+    let listenerCalls = 0;
+    const unsub = atlas.subscribeObservations(() => {
+      listenerCalls += 1;
+    });
+
+    try {
+      const inserted = atlas.upsertLiveObservation({
+        ...extracted!,
+        status: 'observed',
+      });
+      expect(inserted).not.toBeNull();
+      expect(atlas.getObservationRevision()).toBe(beforeRev + 1);
+      expect(listenerCalls).toBe(1);
+      expect(atlas.getIndicatorValue('GHA', 'WB.IDS.DOD.TOTL')).toBe(45.67);
+
+      const series = getMultiCountryTimeSeries(['GHA'], 'WB.IDS.DOD.TOTL');
+      expect(series.some((pt) => pt.year === '2025' && pt.GHA === 45.67)).toBe(true);
+    } finally {
+      unsub();
+    }
+  });
+
+  it('connects SavedEntitiesContext and compare queue workflows across ExploreView and CompareView', () => {
+    const onNavigateTab = vi.fn();
+    render(
+      <LanguageProvider>
+        <SavedEntitiesProvider>
+          <ExploreView onSelectCountry={vi.fn()} onNavigateTab={onNavigateTab} />
+        </SavedEntitiesProvider>
+      </LanguageProvider>
+    );
+
+    const savedFilterBtn = screen.getByRole('button', { name: /Saved \(/i });
+    fireEvent.click(savedFilterBtn);
+    expect(savedFilterBtn.getAttribute('aria-pressed')).toBe('true');
+
+    const queueButtons = screen.getAllByRole('button', { name: /compare queue/i });
+    fireEvent.click(queueButtons[0]);
+    fireEvent.click(queueButtons[1]);
+
+    const compareBtn = screen.getByRole('button', { name: /Compare Selected \(2\/4\)/i });
+    fireEvent.click(compareBtn);
+    expect(onNavigateTab).toHaveBeenCalledWith(expect.stringMatching(/^compare\?countries=/));
+    cleanup();
+
+    render(
+      <LanguageProvider>
+        <SavedEntitiesProvider>
+          <CompareView onSelectCountry={vi.fn()} initialCountries={['MAR', 'TUN']} />
+        </SavedEntitiesProvider>
+      </LanguageProvider>
+    );
+
+    const loadSavedBtn = screen.getByRole('button', { name: /Load Saved \(4\)/i });
+    fireEvent.click(loadSavedBtn);
+    expect(screen.getAllByText(/Nigeria/i).length).toBeGreaterThanOrEqual(1);
+
+    const metricTrigger = screen.getByRole('combobox', {
+      name: /Select any multi-year indicator for convergence trajectory/i,
+    });
+    expect(metricTrigger).toBeTruthy();
+    fireEvent.click(metricTrigger);
+    const listboxId = metricTrigger.getAttribute('aria-controls');
+    const metricListbox = listboxId ? document.getElementById(listboxId) : null;
+    expect(metricListbox).not.toBeNull();
+    expect(metricListbox!.querySelectorAll('[role="presentation"]').length).toBeGreaterThanOrEqual(2);
+    expect(metricListbox!.querySelectorAll('[role="option"]').length).toBeGreaterThanOrEqual(6);
+    cleanup();
   });
 });
 

@@ -180,6 +180,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
     const unsubKingdoms = subscribeDetailedKingdoms(bump);
     const unsubPorts = subscribeSlaveVoyagesPorts(bump);
     const unsubArchival = subscribeArchivalCartography(bump);
+    const unsubObs = atlas.subscribeObservations(bump);
     ensureUnescoHeritageSitesLoaded();
     ensureDetailedKingdomsLoaded();
     ensureSlaveVoyagesPortsLoaded();
@@ -189,6 +190,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       unsubKingdoms();
       unsubPorts();
       unsubArchival();
+      unsubObs();
     };
   }, [entityId]);
   

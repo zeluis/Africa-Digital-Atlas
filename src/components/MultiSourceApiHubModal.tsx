@@ -53,6 +53,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   const [testCountry, setTestCountry] = useState<string>('GHA');
   const [testingConnectorId, setTestingConnectorId] = useState<string | null>(null);
   const [testResults, setTestResults] = useState<Record<string, LiveApiTestResult>>({});
+  const [syncedKeys, setSyncedKeys] = useState<Record<string, boolean>>({});
   const [isBatchSyncing, setIsBatchSyncing] = useState<boolean>(false);
   const [batchProgress, setBatchProgress] = useState<number>(0);
   const [inspectedConnector, setInspectedConnector] = useState<ExternalApiConnector | null>(null);
@@ -64,7 +65,14 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
     const storeConnectors = atlas.getApiConnectors();
     return storeConnectors.length > 0 ? storeConnectors : EXTERNAL_API_CONNECTORS;
   }, [apisLoaded, extendedLoaded]);
-  const entities = useMemo(() => atlas.getAllEntities().filter(e => e.sovereign), []);
+  const entities = useMemo(
+    () =>
+      atlas
+        .getAllEntities()
+        .filter((e) => e.sovereign)
+        .sort((a, b) => a.name.localeCompare(b.name)),
+    []
+  );
 
   const categories = [
     'All',
@@ -99,6 +107,20 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
     return (Object.values(testResults) as LiveApiTestResult[]).filter(r => r.status === 'SUCCESS').length;
   }, [testResults]);
 
+  const getObsSyncKey = (connectorId: string, obs?: LiveApiTestResult['extractedObservation']) =>
+    obs ? `${connectorId}_${obs.entityId}_${obs.indicatorId}_${obs.period}` : connectorId;
+
+  const handleApplyObservation = (connectorId: string, obs?: LiveApiTestResult['extractedObservation']) => {
+    if (!obs) return;
+    const saved = atlas.upsertLiveObservation({
+      ...obs,
+      status: 'observed',
+    });
+    if (saved) {
+      setSyncedKeys((prev) => ({ ...prev, [getObsSyncKey(connectorId, obs)]: true }));
+    }
+  };
+
   const handleTestApi = async (connector: ExternalApiConnector) => {
     setTestingConnectorId(connector.id);
     try {
@@ -112,6 +134,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   };
 
   const handleBatchSync = async () => {
+    if (connectors.length === 0) return;
     setIsBatchSyncing(true);
     setBatchProgress(0);
     for (let i = 0; i < connectors.length; i++) {
@@ -174,7 +197,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                   Multilateral Data APIs &amp; Ingestion Hub
                 </h2>
                 <span className="text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
-                  · 17 Connectors
+                  · {connectors.length} Connectors
                 </span>
               </div>
               <p className="text-xs sm:text-sm text-stone-700 dark:text-stone-300 mt-0.5 max-w-3xl leading-relaxed">
@@ -196,7 +219,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
             <button
               type="button"
               onClick={handleBatchSync}
-              disabled={isBatchSyncing}
+              disabled={isBatchSyncing || connectors.length === 0}
               className={`px-3.5 py-2 text-xs font-bold rounded-xl flex items-center gap-2 border transition-all shadow-sm cursor-pointer ${
                 isBatchSyncing 
                   ? 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border-stone-300 dark:border-stone-700 cursor-wait' 
@@ -204,7 +227,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
               }`}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isBatchSyncing ? 'animate-spin' : ''}`} />
-              <span>{isBatchSyncing ? `Testing (${batchProgress}%)` : 'Live Test All 17 APIs'}</span>
+              <span>{isBatchSyncing ? `Testing (${batchProgress}%)` : `Live Test All ${connectors.length} APIs`}</span>
             </button>
             <button
               type="button"
@@ -229,7 +252,9 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
         {/* Swiss Precision Metrics & Telemetry Strip */}
         <div className="px-4 py-2 sm:px-7 border-b border-[#DFCBB0] dark:border-[#382F22] bg-[#F4EADA]/80 dark:bg-[#14110C] flex flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x items-center justify-between gap-4 text-[11px] sm:text-xs font-mono text-stone-800 dark:text-stone-300 shrink-0 tabular-nums">
           <div className="flex items-center gap-3 sm:gap-5 shrink-0 whitespace-nowrap">
-            <span className="font-bold text-emerald-800 dark:text-emerald-300">16/16 Connectors</span>
+            <span className="font-bold text-emerald-800 dark:text-emerald-300">
+              {connectors.length}/{connectors.length} Connectors
+            </span>
             <span className="text-stone-400">·</span>
             <span>
               <span className="text-stone-600 dark:text-stone-400">Series: </span>
@@ -238,7 +263,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
             <span className="text-stone-400">·</span>
             <span>
               <span className="text-stone-600 dark:text-stone-400">Scope: </span>
-              <strong className="text-stone-900 dark:text-stone-100">54 Sovereign Nations</strong>
+              <strong className="text-stone-900 dark:text-stone-100">{entities.length} Sovereign Nations</strong>
             </span>
             {verifiedSuccessCount > 0 && (
               <>
@@ -303,7 +328,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                 size="xs"
                 className="font-bold py-1.5 max-w-[160px] sm:max-w-[200px]"
               >
-                {entities.slice(0, 25).map(e => (
+                {entities.map(e => (
                   <option key={e.id} value={e.id}>{e.name} ({e.id})</option>
                 ))}
               </AtlasSelect>
@@ -433,6 +458,28 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                               : result.errorMessage || (result.statusCode > 0 ? `HTTP ${result.statusCode}` : 'Network / CORS blocked')}
                           </span>
                         </div>
+                        {result.status === 'SUCCESS' && result.extractedObservation && (
+                          <div className="mt-1.5 pt-1.5 border-t border-emerald-200/70 dark:border-emerald-800/60 flex items-center justify-between gap-2">
+                            <span className="truncate text-[10px] text-emerald-900 dark:text-emerald-200">
+                              <strong>{result.extractedObservation.indicatorId}</strong> ({result.extractedObservation.period}):{' '}
+                              {result.extractedObservation.value}
+                              {result.extractedObservation.unit ? ` ${result.extractedObservation.unit}` : ''}
+                            </span>
+                            {syncedKeys[getObsSyncKey(connector.id, result.extractedObservation)] ? (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 dark:text-emerald-300 shrink-0">
+                                <Check className="w-3 h-3" /> Synced to Session
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => handleApplyObservation(connector.id, result.extractedObservation)}
+                                className="px-2 py-0.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white text-[10px] font-bold shrink-0 cursor-pointer transition-colors"
+                              >
+                                Apply to Session Matrix
+                              </button>
+                            )}
+                          </div>
+                        )}
                       </div>
                     )}
 
@@ -472,7 +519,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
           <div className="flex items-center gap-2">
             <span className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 font-bold">
               <ShieldCheck className="w-4 h-4" />
-              17 Multilateral &amp; Specialized Connectors Synchronized
+              {connectors.length} Multilateral &amp; Specialized Connectors Synchronized
             </span>
           </div>
 

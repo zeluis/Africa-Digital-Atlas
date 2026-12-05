@@ -27,7 +27,7 @@ import { AtlasSelect } from '../components/common/AtlasSelect';
 import { AtlasDialog } from '../components/common/AtlasDialog';
 import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
-import { downloadFile } from '../utils/exportUtils';
+import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
 import {
@@ -102,12 +102,12 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
   const handleDownloadSVG = () => {
     const svgElement = document.getElementById(`editorial-silhouette-svg-${currentEntity.id}`);
-    if (!svgElement) return;
+    if (!(svgElement instanceof SVGSVGElement)) return;
 
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svgElement);
-    const commentedSource = `<!-- African Continental Atlas: ${currentEntity.name} (ISO3: ${currentEntity.id}, M49: ${m49Code}) -->\n${source}`;
-    downloadFile(`UN_M49_${m49Code}_${currentEntity.id}_silhouette.svg`, commentedSource, 'image/svg+xml;charset=utf-8');
+    const source = serializeSvgWithExportStyles(svgElement, {
+      commentHeader: `<!-- African Continental Atlas: ${currentEntity.name} (ISO3: ${currentEntity.id}, M49: ${m49Code}) -->\n`,
+    });
+    downloadFile(`UN_M49_${m49Code}_${currentEntity.id}_silhouette.svg`, source, 'image/svg+xml;charset=utf-8');
 
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 2500);

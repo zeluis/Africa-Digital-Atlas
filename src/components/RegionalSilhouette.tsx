@@ -5,7 +5,7 @@ import { AFRICA_SVG_MAP, useAfricaSvgMapLoaded } from '../data/svgMaps';
 import { CountryFlag } from './CountryFlag';
 import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
 import { AtlasDialog } from './common/AtlasDialog';
-import { downloadFile } from '../utils/exportUtils';
+import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { 
   Globe2, 
@@ -59,10 +59,11 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
     if (e) e.stopPropagation();
     const svgId = size === 'header' ? `regional-svg-header-${data.m49Code}` : `regional-svg-${data.m49Code}`;
     const svgEl = document.getElementById(svgId);
-    if (!svgEl) return;
+    if (!(svgEl instanceof SVGSVGElement)) return;
 
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svgEl);
+    const source = serializeSvgWithExportStyles(svgEl, {
+      commentHeader: `<!-- African Continental Atlas: ${data.name} (UN M49: ${data.m49Code}) -->\n`,
+    });
     downloadFile(
       `UN_M49_${data.m49Code}_${data.name.replace(/\s+/g, '_')}_silhouette.svg`,
       source,

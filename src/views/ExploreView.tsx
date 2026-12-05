@@ -10,6 +10,7 @@ import {
   usePrefersReducedMotion 
 } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AtlasEntity } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
@@ -19,6 +20,7 @@ import { useTranslation } from '../i18n/LanguageContext';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { 
   Search, 
   Filter, 
@@ -34,7 +36,10 @@ import {
   SlidersHorizontal,
   RotateCcw,
   ArrowRightLeft,
-  Check
+  Check,
+  Star,
+  GitCompare,
+  X
 } from 'lucide-react';
 import { getCountryTradeFlows } from '../data/criticalMineralsData';
 import { ENTITY_BLOCS, type EntityBlocId } from '../data/entityBlocs';
@@ -58,13 +63,34 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const { t } = useTranslation();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
+  const obsRevision = useAtlasObservationRevision();
+  const { savedCountries, isCountrySaved, toggleSaveCountry } = useOptionalSavedEntities();
   useCountrySilhouettesLoaded();
   const [searchQuery, setSearchQuery] = useState('');
   const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>('All');
   const [topologyFilter, setTopologyFilter] = useState<TopologyFilter>('all');
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [compareQueue, setCompareQueue] = useState<string[]>([]);
   const [sortField, setSortField] = useState<SortField>('population');
   const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
   const [viewLayout, setViewLayout] = useState<'grid' | 'table' | 'matrix'>('grid');
+
+  const savedCountrySet = useMemo(
+    () => new Set(savedCountries.map((id) => id.toUpperCase())),
+    [savedCountries]
+  );
+
+  const toggleCompareQueue = (entityId: string) => {
+    setCompareQueue((prev) => {
+      if (prev.includes(entityId)) {
+        return prev.filter((id) => id !== entityId);
+      }
+      if (prev.length >= 4) {
+        return [...prev.slice(1), entityId];
+      }
+      return [...prev, entityId];
+    });
+  };
 
   // Multivariate Screener States
   const [isScreenerOpen, setIsScreenerOpen] = useState(false);
@@ -137,8 +163,9 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         const matchesHdi = minHdi === 0 || hdiVal >= minHdi;
         const matchesTrade = minIntraTrade === 0 || tradeFlows.intraAfricanSharePct >= minIntraTrade;
         const matchesRec = recFilter === 'ALL' || Boolean(ENTITY_BLOCS[recFilter as EntityBlocId]?.memberIso3s.includes(entity.id));
+        const matchesSaved = !savedOnly || savedCountrySet.has(entity.id.toUpperCase());
 
-        return matchesRegion && matchesTopology && matchesQuery && matchesPop && matchesGdp && matchesHdi && matchesTrade && matchesRec;
+        return matchesRegion && matchesTopology && matchesQuery && matchesPop && matchesGdp && matchesHdi && matchesTrade && matchesRec && matchesSaved;
       })
       .sort((a, b) => {
         let valA: number | string = 0;
@@ -172,7 +199,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         }
         return sortOrder === 'asc' ? (valA as number) - (valB as number) : (valB as number) - (valA as number);
       });
-  }, [allEntities, regionFilter, topologyFilter, searchQuery, sortField, sortOrder, minPopulation, minGdp, minHdi, minIntraTrade, recFilter]);
+  }, [allEntities, regionFilter, topologyFilter, searchQuery, sortField, sortOrder, minPopulation, minGdp, minHdi, minIntraTrade, recFilter, savedOnly, savedCountrySet, obsRevision]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -319,7 +346,24 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             })}
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2.5">
+            {(savedCountries.length > 0 || savedOnly) && (
+              <button
+                type="button"
+                onClick={() => setSavedOnly(prev => !prev)}
+                aria-pressed={savedOnly}
+                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer select-none border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                  savedOnly
+                    ? 'bg-amber-100/90 dark:bg-amber-950/80 border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 shadow-xs'
+                    : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-amber-300'
+                }`}
+                title="Show only countries bookmarked in your saved dossier list"
+              >
+                <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
+                <span>Saved ({savedCountries.length})</span>
+              </button>
+            )}
+
             <m.button
               type="button"
               onClick={() => setIsScreenerOpen(prev => !prev)}
@@ -478,11 +522,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               {onNavigateTab && filteredAndSortedEntities.length >= 2 && (
                 <div className="flex items-center justify-between pt-2 text-xs">
                   <span className="text-zinc-500">
-                    Cohort ready for comparative econometric benchmarking:
+                    Cohort ready for comparative econometric benchmarking (top {Math.min(4, filteredAndSortedEntities.length)} matches):
                   </span>
                   <button
                     type="button"
-                    onClick={() => onNavigateTab('compare')}
+                    onClick={() => {
+                      const cohortIds = filteredAndSortedEntities.slice(0, 4).map(e => e.id).join(',');
+                      onNavigateTab(`compare?countries=${cohortIds}`);
+                    }}
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer"
                   >
                     <ArrowRightLeft className="w-3.5 h-3.5" />
@@ -494,6 +541,58 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           </m.div>
         )}
       </AnimatePresence>
+
+      {/* Compare Queue Tray */}
+      {compareQueue.length > 0 && (
+        <div
+          role="region"
+          aria-label="Comparison queue"
+          className="density-card-sm rounded-2xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
+        >
+          <div className="flex flex-wrap items-center gap-2 text-xs">
+            <span className="inline-flex items-center gap-1.5 font-mono font-bold text-emerald-800 dark:text-emerald-300">
+              <GitCompare className="w-4 h-4" />
+              Compare Queue ({compareQueue.length}/4):
+            </span>
+            {compareQueue.map((cId) => {
+              const ent = atlas.getEntity(cId);
+              return (
+                <button
+                  key={cId}
+                  type="button"
+                  onClick={() => toggleCompareQueue(cId)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700 text-zinc-900 dark:text-zinc-100 font-semibold hover:border-rose-400 cursor-pointer"
+                  title={`Remove ${ent?.name || cId} from compare queue`}
+                >
+                  <CountryFlag entityId={cId} size="sm" />
+                  <span>{ent?.name || cId}</span>
+                  <X className="w-3 h-3 text-zinc-400 hover:text-rose-500" />
+                </button>
+              );
+            })}
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setCompareQueue([])}
+              className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
+            >
+              Clear
+            </button>
+            {onNavigateTab && (
+              <button
+                type="button"
+                disabled={compareQueue.length < 2}
+                onClick={() => onNavigateTab(`compare?countries=${compareQueue.join(',')}`)}
+                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors cursor-pointer"
+              >
+                <ArrowRightLeft className="w-3.5 h-3.5" />
+                <span>{compareQueue.length < 2 ? 'Select at least 2 nations' : `Compare Selected (${compareQueue.length}/4)`}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
 
       {/* Results Count & Sort Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
@@ -563,6 +662,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               setSearchQuery('');
               setRegionFilter('All');
               setTopologyFilter('all');
+              setSavedOnly(false);
               handleResetScreener();
             }}
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer select-none"
@@ -593,21 +693,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             const silhouette = getCountrySilhouette(entity.id);
             const tonal = getCountryRegionTonalPalette(entity.id);
             const regionTonal = getRegionCardTonalStyle(entity.region);
+            const isSaved = isCountrySaved(entity.id);
+            const isQueued = compareQueue.includes(entity.id);
 
             return (
-              <m.div
+              <m.article
                 key={entity.id}
                 layout="position"
-                onClick={() => onSelectCountry(entity.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectCountry(entity.id);
-                  }
-                }}
-                tabIndex={0}
-                role="button"
-                aria-label={`Inspect ${entity.name} sovereign dossier`}
+                aria-label={`${entity.name} summary card`}
                 whileHover={
                   reducedMotion
                     ? undefined
@@ -618,17 +711,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         transition: SPRING_SNAPPY
                       }
                 }
-                whileTap={
-                  reducedMotion
-                    ? undefined
-                    : {
-                        scale: 0.985,
-                        transition: SPRING_TACTILE
-                      }
-                }
-                className="density-card cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs cursor-pointer flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card cv-auto group rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 sm:p-6 shadow-xs flex flex-col justify-between select-none"
               >
-                <div>
+                <button
+                  type="button"
+                  onClick={() => onSelectCountry(entity.id)}
+                  aria-label={`Inspect ${entity.name} sovereign dossier`}
+                  className="w-full text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl"
+                >
                   {/* Card Header: Flag + Regional ISO3 code on left, Prominent UN Geoscheme Vector Silhouette on right */}
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2.5">
@@ -706,13 +796,50 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       </span>
                     </div>
                   </div>
-                </div>
+                </button>
 
-                <div className={`mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs font-semibold ${tonal.card.accentText}`}>
-                  <span>View Full Dossier</span>
-                  <ChevronRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-200" />
+                <div className="mt-5 pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onSelectCountry(entity.id)}
+                    className={`inline-flex items-center gap-1 text-xs font-semibold cursor-pointer hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg ${tonal.card.accentText}`}
+                  >
+                    <span>View Full Dossier</span>
+                    <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
+                  </button>
+
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => toggleSaveCountry(entity.id)}
+                      aria-pressed={isSaved}
+                      aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name} to dossier`}
+                      title={isSaved ? 'Saved in research dossier' : 'Bookmark country'}
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                        isSaved
+                          ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400'
+                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-amber-600 dark:hover:text-amber-400'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-500 text-amber-500' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompareQueue(entity.id)}
+                      aria-pressed={isQueued}
+                      aria-label={isQueued ? `Remove ${entity.name} from compare queue` : `Add ${entity.name} to compare queue`}
+                      title={isQueued ? 'In compare queue' : 'Queue for side-by-side comparison'}
+                      className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                        isQueued
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400'
+                      }`}
+                    >
+                      {isQueued ? <Check className="w-3.5 h-3.5" /> : <GitCompare className="w-3.5 h-3.5" />}
+                    </button>
+                  </div>
                 </div>
-              </m.div>
+              </m.article>
             );
           })}
         </StaggerGrid>
@@ -774,10 +901,42 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       <td className="py-3.5 px-4 text-right font-mono text-zinc-600 dark:text-zinc-400">
                         {formatArea(entity.landAreaKm2)}
                       </td>
-                      <td className="py-3.5 px-4 text-center">
-                        <button className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-700 dark:text-zinc-300 font-semibold transition-all">
-                          Dossier →
-                        </button>
+                      <td className="py-3.5 px-4 text-center" onClick={(e) => e.stopPropagation()}>
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => toggleSaveCountry(entity.id)}
+                            aria-pressed={isCountrySaved(entity.id)}
+                            aria-label={isCountrySaved(entity.id) ? `Remove ${entity.name} from saved` : `Bookmark ${entity.name}`}
+                            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                              isCountrySaved(entity.id)
+                                ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600'
+                                : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-amber-600'
+                            }`}
+                          >
+                            <Star className={`w-3.5 h-3.5 ${isCountrySaved(entity.id) ? 'fill-amber-500 text-amber-500' : ''}`} />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleCompareQueue(entity.id)}
+                            aria-pressed={compareQueue.includes(entity.id)}
+                            aria-label={compareQueue.includes(entity.id) ? `Remove ${entity.name} from compare queue` : `Add ${entity.name} to compare queue`}
+                            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                              compareQueue.includes(entity.id)
+                                ? 'bg-emerald-600 border-emerald-600 text-white'
+                                : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-500 hover:text-emerald-600'
+                            }`}
+                          >
+                            {compareQueue.includes(entity.id) ? <Check className="w-3.5 h-3.5" /> : <GitCompare className="w-3.5 h-3.5" />}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => onSelectCountry(entity.id)}
+                            className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-700 dark:text-zinc-300 font-semibold transition-all cursor-pointer"
+                          >
+                            Dossier →
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -803,21 +962,14 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             const isSids = SIDS_SET.has(entity.id);
             const isLandlocked = LANDLOCKED_SET.has(entity.id);
             const gdpPerCap = (pop && gdp && pop > 0) ? Math.round((gdp * 1e9) / (pop * 1e6)) : null;
+            const isSaved = isCountrySaved(entity.id);
+            const isQueued = compareQueue.includes(entity.id);
 
             return (
-              <m.div
+              <m.article
                 key={entity.id}
                 layout="position"
-                onClick={() => onSelectCountry(entity.id)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    onSelectCountry(entity.id);
-                  }
-                }}
-                tabIndex={0}
-                role="button"
-                aria-label={`Inspect ${entity.name} sovereign dossier`}
+                aria-label={`${entity.name} density matrix card`}
                 whileHover={
                   reducedMotion
                     ? undefined
@@ -826,58 +978,97 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         transition: SPRING_TACTILE
                       }
                 }
-                whileTap={
-                  reducedMotion
-                    ? undefined
-                    : {
-                        scale: 0.985
-                      }
-                }
-                className="density-card-sm cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-shadow cursor-pointer shadow-xs hover:shadow-md space-y-2.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none"
+                className="density-card-sm cv-auto p-3.5 rounded-2xl border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-950 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-shadow shadow-xs hover:shadow-md space-y-2.5 select-none"
               >
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <CountryFlag entityId={entity.id} size="sm" />
-                    <div className="min-w-0">
-                      <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
-                        {entity.name}
-                      </div>
-                      <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
-                        {entity.id} · {entity.region}
+                <button
+                  type="button"
+                  onClick={() => onSelectCountry(entity.id)}
+                  aria-label={`Inspect ${entity.name} sovereign dossier`}
+                  className="w-full text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <CountryFlag entityId={entity.id} size="sm" />
+                      <div className="min-w-0">
+                        <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
+                          {entity.name}
+                        </div>
+                        <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
+                          {entity.id} · {entity.region}
+                        </div>
                       </div>
                     </div>
+
+                    <span className={`text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
+                      isSids
+                        ? 'text-cyan-700 dark:text-cyan-300'
+                        : isLandlocked
+                        ? 'text-amber-700 dark:text-amber-300'
+                        : 'text-emerald-700 dark:text-emerald-300'
+                    }`}>
+                      {isSids ? 'SIDS' : isLandlocked ? 'Landlocked' : 'Coastal'}
+                    </span>
                   </div>
 
-                  <span className={`text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
-                    isSids
-                      ? 'text-cyan-700 dark:text-cyan-300'
-                      : isLandlocked
-                      ? 'text-amber-700 dark:text-amber-300'
-                      : 'text-emerald-700 dark:text-emerald-300'
-                  }`}>
-                    {isSids ? 'SIDS' : isLandlocked ? 'Landlocked' : 'Coastal'}
-                  </span>
-                </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-[10px] font-mono tabular-nums">
+                    <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">POPULATION</span>
+                      <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatPopulation(pop)}</span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">NOM. GDP</span>
+                      <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatGDP(gdp)}</span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">PER CAPITA</span>
+                      <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${gdpPerCap.toLocaleString()}` : '—'}</span>
+                    </div>
+                    <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">HDI / ELEC</span>
+                      <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatHDI(hdi)} · {elec ? `${Math.round(elec)}%` : '—'}</span>
+                    </div>
+                  </div>
+                </button>
 
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-[10px] font-mono tabular-nums">
-                  <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                    <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">POPULATION</span>
-                    <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatPopulation(pop)}</span>
-                  </div>
-                  <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                    <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">NOM. GDP</span>
-                    <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatGDP(gdp)}</span>
-                  </div>
-                  <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                    <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">PER CAPITA</span>
-                    <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${gdpPerCap.toLocaleString()}` : '—'}</span>
-                  </div>
-                  <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                    <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">HDI / ELEC</span>
-                    <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatHDI(hdi)} · {elec ? `${Math.round(elec)}%` : '—'}</span>
+                <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px]">
+                  <button
+                    type="button"
+                    onClick={() => onSelectCountry(entity.id)}
+                    className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  >
+                    <span>Dossier</span>
+                    <ChevronRight className="w-3 h-3" />
+                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => toggleSaveCountry(entity.id)}
+                      aria-pressed={isSaved}
+                      aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name}`}
+                      className={`p-1 rounded-md border transition-colors cursor-pointer ${
+                        isSaved
+                          ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600'
+                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-amber-600'
+                      }`}
+                    >
+                      <Star className={`w-3 h-3 ${isSaved ? 'fill-amber-500 text-amber-500' : ''}`} />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => toggleCompareQueue(entity.id)}
+                      aria-pressed={isQueued}
+                      aria-label={isQueued ? `Remove ${entity.name} from compare queue` : `Queue ${entity.name} to compare`}
+                      className={`p-1 rounded-md border transition-colors cursor-pointer ${
+                        isQueued
+                          ? 'bg-emerald-600 border-emerald-600 text-white'
+                          : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500 hover:text-emerald-600'
+                      }`}
+                    >
+                      {isQueued ? <Check className="w-3 h-3" /> : <GitCompare className="w-3 h-3" />}
+                    </button>
                   </div>
                 </div>
-              </m.div>
+              </m.article>
             );
           })}
         </div>

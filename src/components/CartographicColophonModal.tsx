@@ -27,6 +27,12 @@ import {
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { CartographicCartouche } from './CartographicCartouche';
 import { prewarmAllArchivalCaches, checkArchivalCacheReadiness, type CacheReadinessReport } from '../utils/imagePrecache';
+import {
+  getExtendedArchivePinStatus,
+  pinExtendedOfflineArchive,
+  OFFLINE_PIN_CHANGED_EVENT,
+  type ExtendedArchivePinStatus,
+} from '../utils/offlineArchivePin';
 
 interface CartographicColophonModalProps {
   isOpen: boolean;
@@ -47,15 +53,28 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
   const [prewarmResult, setPrewarmResult] = useState<{ cached: number; total: number } | null>(null);
   const [readinessScore, setReadinessScore] = useState(96);
   const [cacheStats, setCacheStats] = useState<CacheReadinessReport | null>(null);
+  const [pinStatus, setPinStatus] = useState<ExtendedArchivePinStatus | null>(null);
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    if (isOpen) {
-      checkArchivalCacheReadiness().then(stats => {
+    if (!isOpen) return;
+    let active = true;
+    const refreshDiagnostics = () => {
+      void checkArchivalCacheReadiness().then(stats => {
+        if (!active) return;
         setCacheStats(stats);
         setReadinessScore(stats.score);
       });
-    }
+      void getExtendedArchivePinStatus().then(status => {
+        if (active) setPinStatus(status);
+      }).catch(() => {});
+    };
+    refreshDiagnostics();
+    window.addEventListener(OFFLINE_PIN_CHANGED_EVENT, refreshDiagnostics);
+    return () => {
+      active = false;
+      window.removeEventListener(OFFLINE_PIN_CHANGED_EVENT, refreshDiagnostics);
+    };
   }, [isOpen, activeTab]);
 
   const handleCopy = (text: string, key: string) => {
@@ -65,11 +84,18 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
   const handleTriggerPrewarm = async () => {
     setIsPrewarming(true);
     try {
-      const res = await prewarmAllArchivalCaches();
+      const [res] = await Promise.all([
+        prewarmAllArchivalCaches(),
+        pinExtendedOfflineArchive().catch(() => ({ pinnedCount: 0, totalCount: 0 })),
+      ]);
       setPrewarmResult(res);
-      const updated = await checkArchivalCacheReadiness();
+      const [updated, updatedPins] = await Promise.all([
+        checkArchivalCacheReadiness(),
+        getExtendedArchivePinStatus().catch(() => null),
+      ]);
       setCacheStats(updated);
       setReadinessScore(updated.score);
+      if (updatedPins) setPinStatus(updatedPins);
     } catch {
       // Graceful fallback
     } finally {
@@ -531,14 +557,16 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     </div>
                     <div>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        54 Sovereign Indicator Matrices
+                        54 Sovereign Indicator &amp; Corpus Packs
                       </h4>
                       <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        241 Macro Indicators
+                        {pinStatus
+                          ? `${pinStatus.pinnedTierCount}/${pinStatus.totalTierCount} Offline Tiers · ${pinStatus.unifiedPinnedCount}/${pinStatus.unifiedTotalCount} Corpora`
+                          : '241 Macro Indicators'}
                       </p>
                     </div>
                     <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
-                      Full historical development datasets, language phyla, and trade indicators pre-hydrated.
+                      Historical development matrices, regional &amp; bloc dossiers, climate profiles, and language corpora unified across Service Worker caches.
                     </p>
                   </div>
                 </div>
@@ -550,7 +578,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       Cache Synchronization &amp; Pre-warming Control
                     </span>
                     <span className="text-[11px] font-serif text-stone-500 dark:text-stone-400">
-                      Pre-warms high-resolution antique plates into browser CacheStorage for field expeditions.
+                      Pins all {pinStatus?.totalTierCount ?? 3} offline dataset packs and pre-warms antique archival plates into CacheStorage.
                     </span>
                   </div>
 

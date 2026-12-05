@@ -3,7 +3,7 @@ import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { atlas } from '../data/atlas-store';
-import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
   getCorrelationDataset, 
   getMultiCountryTimeSeries 
@@ -13,7 +13,7 @@ import { CountryFlag } from '../components/CountryFlag';
 import { DataSourceBadge } from '../components/DataSourceBadge';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { IndicatorQuickSearch } from '../components/IndicatorQuickSearch';
-import { exportBivariateCorrelationToCsv, downloadFile, escapeCsvCell } from '../utils/exportUtils';
+import { exportBivariateCorrelationToCsv, downloadFile, escapeCsvCell, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { formatValueByUnit } from '../data/atlas-formatters';
 import { computeLinearRegression, buildRegressionTrendline } from '../utils/statistics';
@@ -94,17 +94,14 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const [selectedCountries, setSelectedCountries] = useState<string[]>(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA']);
 
   const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded]);
   const allEntities = useMemo(() => atlas.getAllEntities(), []);
 
   const handleDownloadChartSvg = (filename: string) => {
     const svgEl = chartContainerRef.current?.querySelector('.recharts-surface') as SVGSVGElement | null;
     if (!svgEl) return;
-    const serializer = new XMLSerializer();
-    let source = serializer.serializeToString(svgEl);
-    if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
-      source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
-    }
+    const source = serializeSvgWithExportStyles(svgEl);
     downloadFile(`${filename}.svg`, source, 'image/svg+xml;charset=utf-8');
   };
 
@@ -195,12 +192,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       year: item.obs.period,
       source: item.obs.sourceId
     }));
-  }, [selectedIndicatorId, sortAscending, timelineYear, extendedLoaded]);
+  }, [selectedIndicatorId, sortAscending, timelineYear, extendedLoaded, obsRevision]);
 
   // Correlation Dataset
   const correlationData = useMemo(() => {
     return getCorrelationDataset(corrIndicatorX, corrIndicatorY);
-  }, [corrIndicatorX, corrIndicatorY, extendedLoaded]);
+  }, [corrIndicatorX, corrIndicatorY, extendedLoaded, obsRevision]);
 
   // Statistical Regression & Correlation Calculations
   const correlationStats = useMemo(() => {
@@ -224,7 +221,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // Time Series Dataset
   const timeSeriesData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedCountries, selectedIndicatorId);
-  }, [selectedCountries, selectedIndicatorId, extendedLoaded]);
+  }, [selectedCountries, selectedIndicatorId, extendedLoaded, obsRevision]);
 
   // Export CSV
   const handleExportCSV = () => {

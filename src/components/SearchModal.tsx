@@ -47,10 +47,20 @@ import {
   subscribeSlaveVoyagesPorts
 } from '../data/slaveVoyagesPorts';
 import type { AfricanEmbarkationPort } from '../data/slaveVoyagesPorts';
+import {
+  ensureWikipediaBlocAtlasLoaded,
+  subscribeWikipediaBlocAtlas
+} from '../data/wikipediaBlocAtlas';
+import {
+  ensureWikipediaRegionalAtlasLoaded,
+  subscribeWikipediaRegionalAtlas
+} from '../data/wikipediaRegionalAtlas';
 import type {
   IndexedHeritageRecord,
+  SearchBlocRecord,
   SearchCommandSpec,
   SearchItemType,
+  SearchRegionRecord,
 } from './search/searchIndexBuilder';
 import { 
   Search, 
@@ -72,7 +82,9 @@ import {
   Crown,
   Volume2,
   Users,
-  Anchor
+  Anchor,
+  Building2,
+  Compass
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 import { importWithRetry } from '../utils/lazyWithRetry';
@@ -92,6 +104,8 @@ export const APP_COMMAND_REGISTRY: AppCommandItem[] = [
   { id: 'cmd-overview', title: 'Executive Overview', subtitle: 'Continental dashboard, macro indicators & UN M49 geoscheme', tab: 'overview', iconName: 'Globe', category: 'Views', shortcut: 'G O', keywords: ['overview', 'dashboard', 'home', 'africa', 'un', 'geoscheme'] },
   { id: 'cmd-explore', title: '54 Sovereign Nations Directory', subtitle: 'Card directory, sorting by GDP, population, land area & HDI', tab: 'explore', iconName: 'Layers', category: 'Views', shortcut: 'G E', keywords: ['explore', 'countries', 'nations', 'sovereign', 'states', 'directory'] },
   { id: 'cmd-map', title: 'Vector Cartography Map', subtitle: '5,796 × 5,867 authentic canvas, 1,017 Admin-1 boundaries & graticules', tab: 'map', iconName: 'Compass', category: 'Views', shortcut: 'G M', keywords: ['map', 'cartography', 'admin1', 'provinces', 'gis', 'boundaries', 'graticule'] },
+  { id: 'cmd-regions', title: 'UN M49 Regional Benchmarks', subtitle: 'Northern, Western, Central, Eastern & Southern Africa geoscheme dossiers', tab: 'regions', iconName: 'Globe', category: 'Views', shortcut: 'G R', keywords: ['regions', 'un m49', 'geoscheme', 'northern', 'western', 'central', 'eastern', 'southern'] },
+  { id: 'cmd-blocs', title: 'Regional Economic Blocs & RECs', subtitle: '21 institutional blocs: ECOWAS, SADC, EAC, COMESA, AMU & monetary unions', tab: 'blocs', iconName: 'Building2', category: 'Views', shortcut: 'G B', keywords: ['blocs', 'ecowas', 'sadc', 'eac', 'comesa', 'waemu', 'cemac', 'amu', 'recs'] },
   { id: 'cmd-compare', title: 'Bilateral Nation Benchmark', subtitle: 'Side-by-side KPI comparison & convergence trajectories', tab: 'compare', iconName: 'Sliders', category: 'Analytics', shortcut: 'G C', keywords: ['compare', 'benchmark', 'bilateral', 'side-by-side', 'convergence'] },
   { id: 'cmd-analytics', title: 'Research Analytics & Regression', subtitle: 'Bivariate scatter matrix, Pearson r, R² variance & time-series', tab: 'analytics', iconName: 'TrendingUp', category: 'Analytics', shortcut: 'G A', keywords: ['analytics', 'regression', 'scatter', 'correlation', 'pearson', 'chart', 'trend'] },
   { id: 'cmd-pillars', title: '8 Thematic Pillars Radar', subtitle: 'Strategic development pillars, radar index & macro drivers', tab: 'pillars', iconName: 'Sparkles', category: 'Analytics', shortcut: 'G P', keywords: ['pillars', 'radar', 'economy', 'infrastructure', 'governance', 'climate'] },
@@ -117,6 +131,8 @@ type SearchCategory =
   | 'all'
   | 'commands'
   | 'countries'
+  | 'blocs'
+  | 'regions'
   | 'kingdoms'
   | 'ethnicities'
   | 'ports'
@@ -178,6 +194,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubTongues = subscribeMotherTonguesAudio(bump);
     const unsubEthnic = subscribeEthnicTreeData(bump);
     const unsubPorts = subscribeSlaveVoyagesPorts(bump);
+    const unsubExtended = atlas.subscribeExtendedCatalog(bump);
+    const unsubBlocs = subscribeWikipediaBlocAtlas(bump);
+    const unsubRegions = subscribeWikipediaRegionalAtlas(bump);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -189,12 +208,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubTongues();
       unsubEthnic();
       unsubPorts();
+      unsubExtended();
+      unsubBlocs();
+      unsubRegions();
     };
   }, [isOpen, indexBuilderReady]);
 
   useEffect(() => {
     if (!isOpen) return;
     const hasQuery = query.trim().length >= 2;
+    if (selectedCategory === 'indicators' || selectedCategory === 'all' || hasQuery) {
+      void atlas.ensureExtendedCatalogLoaded();
+    }
+    if (selectedCategory === 'blocs' || hasQuery) {
+      ensureWikipediaBlocAtlasLoaded();
+    }
+    if (selectedCategory === 'regions' || hasQuery) {
+      ensureWikipediaRegionalAtlasLoaded();
+    }
     if (selectedCategory === 'iconography' || hasQuery) {
       ensureSlaveTradeIllustrationsHydrated();
     }
@@ -254,6 +285,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       return {
         commands: fallbackCommands,
         entities: fallbackEntities,
+        blocs: [] as SearchBlocRecord[],
+        regions: [] as SearchRegionRecord[],
         kingdoms: [] as Array<PreColonialEntity & { detail?: KingdomDetailedRecord }>,
         ethnicities: [] as EthnicNode[],
         ports: [] as AfricanEmbarkationPort[],
@@ -277,11 +310,15 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const allowedKinds = new Set<SearchItemType['type']>(
       selectedCategory === 'all'
-        ? ['command', 'entity', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
+        ? ['command', 'entity', 'bloc', 'region', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
         : selectedCategory === 'commands'
         ? ['command']
         : selectedCategory === 'countries'
         ? ['entity']
+        : selectedCategory === 'blocs'
+        ? ['bloc']
+        : selectedCategory === 'regions'
+        ? ['region']
         : selectedCategory === 'kingdoms'
         ? ['kingdom']
         : selectedCategory === 'ethnicities'
@@ -309,6 +346,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const commands: AppCommandItem[] = [];
     const entities: AtlasEntity[] = [];
+    const blocs: SearchBlocRecord[] = [];
+    const regions: SearchRegionRecord[] = [];
     const kingdoms: Array<PreColonialEntity & { detail?: KingdomDetailedRecord }> = [];
     const ethnicities: EthnicNode[] = [];
     const ports: AfricanEmbarkationPort[] = [];
@@ -322,6 +361,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const maxEthnic = selectedCategory === 'ethnicities' ? 8 : 5;
     const maxPorts = selectedCategory === 'ports' ? 8 : 5;
+    const maxBlocs = selectedCategory === 'blocs' ? 12 : 4;
 
     for (const hit of hits) {
       const doc = searchState.bundle.docsById.get(String(hit.id));
@@ -329,6 +369,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       const { payload } = doc;
       if (payload.type === 'command' && commands.length < 5) commands.push(payload.data);
       else if (payload.type === 'entity' && entities.length < 6) entities.push(payload.data);
+      else if (payload.type === 'bloc' && blocs.length < maxBlocs) blocs.push(payload.data);
+      else if (payload.type === 'region' && regions.length < 5) regions.push(payload.data);
       else if (payload.type === 'kingdom' && kingdoms.length < 4) kingdoms.push(payload.data);
       else if (payload.type === 'ethnic' && ethnicities.length < maxEthnic) ethnicities.push(payload.data);
       else if (payload.type === 'port' && ports.length < maxPorts) ports.push(payload.data);
@@ -341,12 +383,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'heritage' && heritage.length < 5) heritage.push(payload.data);
     }
 
-    return { commands, entities, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
+    return { commands, entities, blocs, regions, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
   }, [q, selectedCategory, searchState]);
 
   const {
     commands: matchedCommands,
     entities: matchedEntities,
+    blocs: matchedBlocs,
+    regions: matchedRegions,
     kingdoms: matchedKingdoms,
     ethnicities: matchedEthnicities,
     ports: matchedPorts,
@@ -364,6 +408,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const list: SearchItemType[] = [];
     matchedCommands.forEach(data => list.push({ type: 'command', data }));
     matchedEntities.forEach(data => list.push({ type: 'entity', data }));
+    matchedBlocs.forEach(data => list.push({ type: 'bloc', data }));
+    matchedRegions.forEach(data => list.push({ type: 'region', data }));
     matchedKingdoms.forEach(data => list.push({ type: 'kingdom', data }));
     matchedEthnicities.forEach(data => list.push({ type: 'ethnic', data }));
     matchedPorts.forEach(data => list.push({ type: 'port', data }));
@@ -378,6 +424,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   }, [
     matchedCommands,
     matchedEntities,
+    matchedBlocs,
+    matchedRegions,
     matchedKingdoms,
     matchedEthnicities,
     matchedPorts,
@@ -461,6 +509,24 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     } else if (item.type === 'entity') {
       addRecentSearch(item.data.name);
       onSelectCountry(item.data.id);
+      onClose();
+    } else if (item.type === 'bloc') {
+      addRecentSearch(item.data.shortName);
+      const target = `blocs?bloc=${encodeURIComponent(item.data.id)}`;
+      if (onSelectTab) {
+        onSelectTab(target);
+      } else {
+        window.location.hash = target;
+      }
+      onClose();
+    } else if (item.type === 'region') {
+      addRecentSearch(item.data.region);
+      const target = `regions/${encodeURIComponent(item.data.region)}`;
+      if (onSelectTab) {
+        onSelectTab(target);
+      } else {
+        window.location.hash = target;
+      }
       onClose();
     } else if (item.type === 'kingdom') {
       addRecentSearch(item.data.name);
@@ -630,6 +696,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={selectedCategory === 'blocs'}
+            onClick={() => setSelectedCategory('blocs')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'blocs'
+                ? 'bg-sky-600 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Building2 className="w-3 h-3" />
+            <span>Blocs</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'regions'}
+            onClick={() => setSelectedCategory('regions')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'regions'
+                ? 'bg-cyan-600 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Compass className="w-3 h-3" />
+            <span>Regions</span>
+          </button>
+          <button
+            type="button"
             aria-pressed={selectedCategory === 'kingdoms'}
             onClick={() => setSelectedCategory('kingdoms')}
             className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
@@ -761,8 +853,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   ? `command:${item.data.id}`
                   : item.type === 'entity'
                     ? `entity:${item.data.id}`
-                    : item.type === 'kingdom'
-                      ? `kingdom:${item.data.id}`
+                    : item.type === 'bloc'
+                      ? `bloc:${item.data.id}`
+                      : item.type === 'region'
+                        ? `region:${item.data.m49Code}`
+                        : item.type === 'kingdom'
+                          ? `kingdom:${item.data.id}`
                       : item.type === 'ethnic'
                         ? `ethnic:${item.data.id}`
                         : item.type === 'port'
@@ -804,6 +900,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     )}
                     {item.type === 'entity' && (
                       <CountryFlag entityId={item.data.id} size="sm" />
+                    )}
+                    {item.type === 'bloc' && (
+                      <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                        <Building2 className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'region' && (
+                      <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                        <Compass className="w-4 h-4" />
+                      </div>
                     )}
                     {item.type === 'kingdom' && (
                       <div className="w-8 h-8 rounded-xl bg-purple-500/10 border border-purple-500/20 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
@@ -857,6 +963,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         <span className="text-sm font-sans font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           {item.type === 'command' && item.data.title}
                           {item.type === 'entity' && item.data.name}
+                          {item.type === 'bloc' && item.data.shortName}
+                          {item.type === 'region' && item.data.region}
                           {item.type === 'kingdom' && item.data.name}
                           {item.type === 'ethnic' && item.data.name}
                           {item.type === 'port' && item.data.name}
@@ -876,6 +984,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'entity' && (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                             {item.data.id}
+                          </span>
+                        )}
+                        {item.type === 'bloc' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                            {item.data.memberCount} States
+                          </span>
+                        )}
+                        {item.type === 'region' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+                            UN M49-{item.data.m49Code}
                           </span>
                         )}
                         {item.type === 'kingdom' && (
@@ -922,6 +1040,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <span className="text-xs font-serif text-zinc-500 dark:text-zinc-400 truncate">
                         {item.type === 'command' && (item.data.action ? item.data.subtitle : `${item.data.subtitle} (Route: #${item.data.tab})`)}
                         {item.type === 'entity' && `${item.data.region} · Capital: ${item.data.capital}`}
+                        {item.type === 'bloc' && `${item.data.name} · ${item.data.category}${item.data.headquarters ? ` · HQ: ${item.data.headquarters}` : ''}`}
+                        {item.type === 'region' && `${item.data.headline}`}
                         {item.type === 'kingdom' && `${item.data.region} · Capital: ${item.data.capital} · ${item.data.modernCountries.join(', ')}`}
                         {item.type === 'ethnic' && `${item.data.country} · ${item.data.region} · ${item.data.historicalEmbarkation}`}
                         {item.type === 'port' && `${item.data.countryModern} · ${item.data.fortOrType} · ${item.data.estimatedEmbarkations.toLocaleString()} embarked`}

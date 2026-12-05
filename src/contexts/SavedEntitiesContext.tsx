@@ -132,3 +132,22 @@ export const useSavedEntities = (): SavedEntitiesContextType => {
   }
   return context;
 };
+
+const NOOP_SAVED_CONTEXT: SavedEntitiesContextType = {
+  savedCountries: [],
+  savedRegions: [],
+  savedPlates: [],
+  recentSearches: [],
+  toggleSaveCountry: () => {},
+  isCountrySaved: () => false,
+  toggleSaveRegion: () => {},
+  isRegionSaved: () => false,
+  toggleSavePlate: () => {},
+  isPlateSaved: () => false,
+  addRecentSearch: () => {},
+  clearRecentSearches: () => {},
+};
+
+export const useOptionalSavedEntities = (): SavedEntitiesContextType => {
+  return useContext(SavedEntitiesContext) ?? NOOP_SAVED_CONTEXT;
+};

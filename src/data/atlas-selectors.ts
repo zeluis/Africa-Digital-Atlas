@@ -314,18 +314,34 @@ export function getCorrelationDataset(indicatorXId: string, indicatorYId: string
 
 // 6. Time Series Multi-Country Chart Selector
 export function getMultiCountryTimeSeries(entityIds: string[], indicatorId: string): any[] {
-  const periods = [2015, 2018, 2020, 2022, 2023, 2024];
-  const chartData = periods.map(year => {
+  const periodSet = new Set<number>();
+  const obsByEntity = new Map<string, Map<number, number>>();
+
+  for (const id of entityIds) {
+    const obsList = atlas.getObservations(id, indicatorId);
+    const yearMap = new Map<number, number>();
+    for (const o of obsList) {
+      if (o.value !== null && o.value !== undefined && !Number.isNaN(o.value)) {
+        periodSet.add(o.period);
+        yearMap.set(o.period, o.value);
+      }
+    }
+    obsByEntity.set(id, yearMap);
+  }
+
+  const periods =
+    periodSet.size > 0
+      ? Array.from(periodSet).sort((a, b) => a - b)
+      : [2015, 2018, 2020, 2022, 2023, 2024];
+
+  return periods.map(year => {
     const row: Record<string, any> = { year: year.toString() };
     for (const id of entityIds) {
-      const obsList = atlas.getObservations(id, indicatorId);
-      const matched = obsList.find(o => o.period === year);
-      if (matched && matched.value !== null) {
-        row[id] = matched.value;
+      const val = obsByEntity.get(id)?.get(year);
+      if (val !== undefined) {
+        row[id] = val;
       }
     }
     return row;
   });
-
-  return chartData;
 }

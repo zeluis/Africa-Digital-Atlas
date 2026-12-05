@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const xmlPath = path.resolve(__dirname, '../src/data/unesco-Africa-Arab-data.xml');
+const xmlPath = path.resolve(__dirname, '../scripts/sources/unesco-Africa-Arab-data.xml');
 const existingJsonPath = path.resolve(__dirname, '../src/data/unescoHeritageSites.json');
 const targetJsonPath = path.resolve(__dirname, '../src/data/unescoHeritageSites.json');
 

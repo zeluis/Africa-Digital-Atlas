@@ -5,7 +5,7 @@ import { atlas } from '../data/atlas-store';
 import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { AtlasDialog } from './common/AtlasDialog';
-import { downloadFile } from '../utils/exportUtils';
+import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { 
   MapPin, 
@@ -78,12 +78,12 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
 
   const handleDownloadSVG = () => {
     const svgElement = document.getElementById(`silhouette-svg-${entityId}`);
-    if (!svgElement) return;
+    if (!(svgElement instanceof SVGSVGElement)) return;
 
-    const serializer = new XMLSerializer();
-    const source = serializer.serializeToString(svgElement);
-    const commentedSource = `<!-- African Continental Atlas: ${entity?.name || silhouette.name} (ISO3: ${entityId}, M49: ${m49Code}) -->\n${source}`;
-    downloadFile(`UN_M49_${m49Code}_${entityId}_silhouette.svg`, commentedSource, 'image/svg+xml;charset=utf-8');
+    const source = serializeSvgWithExportStyles(svgElement, {
+      commentHeader: `<!-- African Continental Atlas: ${entity?.name || silhouette.name} (ISO3: ${entityId}, M49: ${m49Code}) -->\n`,
+    });
+    downloadFile(`UN_M49_${m49Code}_${entityId}_silhouette.svg`, source, 'image/svg+xml;charset=utf-8');
 
     setDownloadSuccess(true);
     setTimeout(() => setDownloadSuccess(false), 2500);

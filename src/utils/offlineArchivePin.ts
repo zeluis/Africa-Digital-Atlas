@@ -1,6 +1,8 @@
-import { resolveAssetPath } from './assetPath';
+import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
 
 export const OFFLINE_ARCHIVE_CACHE_NAME = 'afriata-pinned-archive';
+export const DEFERRED_ATLAS_DATA_CACHE_NAME = 'deferred-atlas-data-cache';
+export const OFFLINE_PIN_CHANGED_EVENT = 'afriata-offline-pin-changed';
 const TIER_PIN_MARKER_PREFIX = '__tier_pinned__:';
 
 export type OfflineArchiveTierId = 'vectors' | 'cartography' | 'scholarly';
@@ -11,7 +13,7 @@ export interface OfflineArchiveTierDescriptor {
   description: string;
   estimatedSizeLabel: string;
   assetPaths: string[];
-  chunkLoaders: Array<{ label: string; load: () => Promise<unknown> }>;
+  chunkLoaders: Array<{ label: string; cachePattern?: string; load: () => Promise<unknown> }>;
 }
 
 export interface OfflineArchiveTierStatus {
@@ -27,8 +29,15 @@ export interface OfflineArchiveTierStatus {
 export interface ExtendedArchivePinStatus {
   supported: boolean;
   isPinned: boolean;
+  isAnyTierPinned: boolean;
+  allTiersPinned: boolean;
+  pinnedTierCount: number;
+  totalTierCount: number;
   pinnedCount: number;
   totalCount: number;
+  unifiedPinnedCount: number;
+  unifiedTotalCount: number;
+  archivalImagesCached: number;
   tiers: OfflineArchiveTierStatus[];
 }
 
@@ -60,28 +69,38 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
   {
     id: 'cartography',
     label: 'Extended Cartography & Port Geometry',
-    description: 'Natural Earth coastline paths, country silhouettes, schematic SVGs, and embarkation ports.',
-    estimatedSizeLabel: '~1.2 MB',
+    description: 'Natural Earth coastline paths, country silhouettes, archival plates, schematic SVGs, and embarkation ports.',
+    estimatedSizeLabel: '~1.4 MB',
     assetPaths: [],
     chunkLoaders: [
       {
         label: 'Continental vector geometry',
+        cachePattern: 'svgMaps',
         load: () => import('../data/svgMaps').then((m) => m.ensureAfricaSvgMapLoaded()),
       },
       {
         label: 'Sovereign nation silhouettes',
+        cachePattern: 'countrySilhouettes',
         load: () => import('../data/countrySilhouettes').then((m) => m.ensureCountrySilhouettesLoaded()),
       },
       {
         label: 'Atlantic Natural Earth coastline paths',
+        cachePattern: 'atlanticNaturalEarthPaths',
         load: () => import('../components/slaveVoyages/atlanticNaturalEarthPaths').then((m) => m.ensureAtlanticPathsLoaded()),
       },
       {
         label: 'African embarkation ports registry',
+        cachePattern: 'slaveVoyagesPorts',
         load: () => import('../data/slaveVoyagesPorts').then((m) => m.ensureSlaveVoyagesPortsLoaded()),
       },
       {
+        label: 'Archival cartography plates & currents',
+        cachePattern: 'archivalCartographyData',
+        load: () => import('../data/archivalCartographyData').then((m) => m.ensureArchivalCartographyLoaded()),
+      },
+      {
         label: 'Admin-1 vector geometry index',
+        cachePattern: 'africaFinal',
         load: () => import('./svgMapLoader').then((m) => m.loadAfricaFinalCountryMap()),
       },
     ],
@@ -89,41 +108,103 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
   {
     id: 'scholarly',
     label: 'Scholarly, Heritage & Ethnic Corpora',
-    description: 'Extended macro catalog, iconography archive, pre-colonial kingdoms, UNESCO sites, and ethnic records.',
-    estimatedSizeLabel: '~2.6 MB',
+    description: 'Extended macro indicators, country dossiers, regional & bloc atlases, essays, climate, minerals, UNESCO, and ethnic corpora.',
+    estimatedSizeLabel: '~4.4 MB',
     assetPaths: [],
     chunkLoaders: [
       {
         label: 'Extended macroeconomic catalog',
+        cachePattern: 'atlas',
         load: () => import('../data/atlas-store').then((m) => m.atlas.ensureExtendedCatalogLoaded()),
       },
       {
+        label: 'Country header & institutional metadata',
+        cachePattern: 'countryHeaderData',
+        load: () => import('../data/countryHeaderData').then((m) => m.ensureCountryHeaderDataLoaded()),
+      },
+      {
+        label: 'Country historical trajectories',
+        cachePattern: 'countryHistoricalDevelopmentData',
+        load: () => import('../data/countryHistoricalDevelopmentData').then((m) => m.ensureCountryHistoricalLoaded()),
+      },
+      {
+        label: 'Country landmark image manifests',
+        cachePattern: 'countryLandmarkImages',
+        load: () => import('../data/countryLandmarkImages').then((m) => m.ensureCountryLandmarkImagesLoaded()),
+      },
+      {
+        label: 'UN M49 regional geo-dossiers',
+        cachePattern: 'wikipediaRegionalAtlas',
+        load: () => import('../data/wikipediaRegionalAtlas').then((m) => m.ensureWikipediaRegionalAtlasLoaded()),
+      },
+      {
+        label: 'Economic bloc & REC dossiers',
+        cachePattern: 'wikipediaBlocAtlas',
+        load: () => import('../data/wikipediaBlocAtlas').then((m) => m.ensureWikipediaBlocAtlasLoaded()),
+      },
+      {
         label: 'Slave Trade digital iconography',
+        cachePattern: 'slaveTradeIllustrations',
         load: () => import('../data/slaveTradeIllustrations').then((m) => m.ensureSlaveTradeIllustrationsHydrated()),
       },
       {
+        label: 'SlaveVoyages historical essays',
+        cachePattern: 'slaveVoyagesEssays',
+        load: () => import('../data/slaveVoyagesEssays').then((m) => m.ensureSlaveVoyagesEssaysLoaded()),
+      },
+      {
+        label: 'Castas colonial iconography archive',
+        cachePattern: 'castasArchive',
+        load: () => import('../data/castasArchive').then((m) => m.ensureCastasArchiveLoaded()),
+      },
+      {
+        label: 'Climate & ecological profiles',
+        cachePattern: 'climateData',
+        load: () => import('../data/climateData').then((m) => m.ensureClimateDataLoaded()),
+      },
+      {
+        label: 'Critical minerals & AfCFTA flows',
+        cachePattern: 'criticalMineralsData',
+        load: () => import('../data/criticalMineralsData').then((m) => m.ensureCriticalMineralsLoaded()),
+      },
+      {
+        label: 'African Development Foundations monograph data',
+        cachePattern: 'africanDevelopmentMasterData',
+        load: () => import('../data/africanDevelopmentMasterData').then((m) => m.ensureAfricanDevelopmentMasterLoaded()),
+      },
+      {
         label: 'Pre-colonial kingdoms dossiers',
+        cachePattern: 'preColonialKingdomsDetailed',
         load: () => import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
       },
       {
         label: 'UNESCO World Heritage registry',
+        cachePattern: 'unescoHeritageRegistry',
         load: () => import('../data/unescoHeritageRegistry').then((m) => m.ensureUnescoHeritageSitesLoaded()),
       },
       {
         label: 'Ethnographic & Wikipedia summaries',
+        cachePattern: 'wikipediaEthnicAtlas',
         load: () => import('../data/wikipediaEthnicAtlas').then((m) => m.ensureWikipediaAtlasLoaded()),
       },
       {
         label: 'Phylogenetic ethnic nodes dataset',
+        cachePattern: 'ethnicTreeData',
         load: () => import('../data/ethnicTreeData').then((m) => m.ensureEthnicTreeDataLoaded()),
       },
       {
         label: 'Multilingual offline executive summaries',
+        cachePattern: 'offlineSummaries',
         load: () => import('../i18n/offlineSummariesLoader').then((m) => m.ensureOfflineSummariesLoaded()),
       },
     ],
   },
 ];
+
+export function notifyOfflinePinStateChanged(): void {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(OFFLINE_PIN_CHANGED_EVENT));
+}
 
 function getTierMarkerUrl(tierId: OfflineArchiveTierId): string {
   return resolveAssetPath(`${TIER_PIN_MARKER_PREFIX}${tierId}`);
@@ -141,14 +222,47 @@ export function isExtendedArchivePinSupported(): boolean {
   return typeof window !== 'undefined' && 'caches' in window && typeof window.caches?.open === 'function';
 }
 
+async function countArchivalCachedImages(): Promise<number> {
+  if (!isExtendedArchivePinSupported()) return 0;
+  try {
+    const scope = getDeploymentCacheScope();
+    const cacheNames = [
+      `africa-archival-plates-${scope}-v1`,
+      `africa-atlas-heritage-${scope}-v1.4`,
+    ];
+    let total = 0;
+    for (const name of cacheNames) {
+      const cache = await window.caches.open(name);
+      if (typeof cache?.keys === 'function') {
+        const keys = await cache.keys();
+        total += keys.length;
+      }
+    }
+    return total;
+  } catch {
+    return 0;
+  }
+}
+
 export async function getExtendedArchivePinStatus(): Promise<ExtendedArchivePinStatus> {
   const staticUrls = getExtendedArchiveAssetUrls();
+  const unifiedTotalCount = OFFLINE_ARCHIVE_TIERS.reduce(
+    (sum, tier) => sum + tier.assetPaths.length + tier.chunkLoaders.length,
+    0
+  );
   if (!isExtendedArchivePinSupported()) {
     return {
       supported: false,
       isPinned: false,
+      isAnyTierPinned: false,
+      allTiersPinned: false,
+      pinnedTierCount: 0,
+      totalTierCount: OFFLINE_ARCHIVE_TIERS.length,
       pinnedCount: 0,
       totalCount: staticUrls.length,
+      unifiedPinnedCount: 0,
+      unifiedTotalCount,
+      archivalImagesCached: 0,
       tiers: OFFLINE_ARCHIVE_TIERS.map((tier) => ({
         id: tier.id,
         label: tier.label,
@@ -162,7 +276,10 @@ export async function getExtendedArchivePinStatus(): Promise<ExtendedArchivePinS
   }
 
   try {
-    const cache = await window.caches.open(OFFLINE_ARCHIVE_CACHE_NAME);
+    const [cache, archivalImagesCached] = await Promise.all([
+      window.caches.open(OFFLINE_ARCHIVE_CACHE_NAME),
+      countArchivalCachedImages(),
+    ]);
     const tierStatuses: OfflineArchiveTierStatus[] = await Promise.all(
       OFFLINE_ARCHIVE_TIERS.map(async (tier) => {
         const urls = getTierAssetUrls(tier);
@@ -198,20 +315,36 @@ export async function getExtendedArchivePinStatus(): Promise<ExtendedArchivePinS
     const vectorTier = tierStatuses.find((t) => t.id === 'vectors');
     const staticPinnedCount = vectorTier ? vectorTier.pinnedCount : 0;
     const isPinned = staticUrls.length > 0 && staticPinnedCount === staticUrls.length;
+    const pinnedTierCount = tierStatuses.filter((t) => t.isPinned).length;
+    const unifiedPinnedCount = tierStatuses.reduce((sum, t) => sum + t.pinnedCount, 0);
 
     return {
       supported: true,
       isPinned,
+      isAnyTierPinned: pinnedTierCount > 0,
+      allTiersPinned: tierStatuses.length > 0 && pinnedTierCount === tierStatuses.length,
+      pinnedTierCount,
+      totalTierCount: tierStatuses.length,
       pinnedCount: staticPinnedCount,
       totalCount: staticUrls.length,
+      unifiedPinnedCount,
+      unifiedTotalCount,
+      archivalImagesCached,
       tiers: tierStatuses,
     };
   } catch {
     return {
       supported: false,
       isPinned: false,
+      isAnyTierPinned: false,
+      allTiersPinned: false,
+      pinnedTierCount: 0,
+      totalTierCount: OFFLINE_ARCHIVE_TIERS.length,
       pinnedCount: 0,
       totalCount: staticUrls.length,
+      unifiedPinnedCount: 0,
+      unifiedTotalCount,
+      archivalImagesCached: 0,
       tiers: OFFLINE_ARCHIVE_TIERS.map((tier) => ({
         id: tier.id,
         label: tier.label,
@@ -322,6 +455,8 @@ export async function pinExtendedOfflineArchive(
     }
   }
 
+  notifyOfflinePinStateChanged();
+
   return {
     pinnedCount: isFullArchiveCall ? staticPinnedCount : totalPinnedCount,
     totalCount: isFullArchiveCall ? staticUrls.length : totalSteps,
@@ -339,6 +474,31 @@ export async function unpinOfflineArchiveTier(tierId: OfflineArchiveTierId): Pro
       ...urls.map((url) => cache.delete(url)),
       cache.delete(getTierMarkerUrl(tierId)),
     ]);
+
+    // Also evict matching runtime entries in Workbox's deferred-atlas-data-cache
+    try {
+      const patterns = tier.chunkLoaders
+        .map((c) => c.cachePattern?.toLowerCase())
+        .filter((p): p is string => Boolean(p));
+      if (patterns.length > 0) {
+        const deferredCache = await window.caches.open(DEFERRED_ATLAS_DATA_CACHE_NAME);
+        if (typeof deferredCache?.keys === 'function') {
+          const cachedRequests = await deferredCache.keys();
+          await Promise.all(
+            cachedRequests
+              .filter((req) => {
+                const lower = req.url.toLowerCase();
+                return patterns.some((p) => lower.includes(p));
+              })
+              .map((req) => deferredCache.delete(req))
+          );
+        }
+      }
+    } catch {
+      // Ignore deferred runtime cache eviction errors on unsupported environments
+    }
+
+    notifyOfflinePinStateChanged();
     return true;
   } catch {
     return false;
@@ -348,7 +508,10 @@ export async function unpinOfflineArchiveTier(tierId: OfflineArchiveTierId): Pro
 export async function unpinExtendedOfflineArchive(): Promise<boolean> {
   if (!isExtendedArchivePinSupported()) return false;
   try {
-    return await window.caches.delete(OFFLINE_ARCHIVE_CACHE_NAME);
+    const deleted = await window.caches.delete(OFFLINE_ARCHIVE_CACHE_NAME);
+    await Promise.allSettled([window.caches.delete(DEFERRED_ATLAS_DATA_CACHE_NAME)]);
+    notifyOfflinePinStateChanged();
+    return deleted;
   } catch {
     return false;
   }

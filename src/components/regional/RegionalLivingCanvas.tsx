@@ -84,7 +84,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
   // Viewport Auto-Sleep IntersectionObserver: Pauses all animations when out of view (0% CPU)
   useEffect(() => {
     const el = containerRef.current;
-    if (!el) return;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
 
     const observer = new IntersectionObserver(
       ([entry]) => {

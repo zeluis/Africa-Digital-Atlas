@@ -11,12 +11,14 @@ import {
 } from '../utils/motion';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { atlas } from '../data/atlas-store';
-import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getContinentalSummary } from '../data/atlas-selectors';
 import { useIsDarkTheme } from '../utils/a11y';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { AtlasSelect } from '../components/common/AtlasSelect';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { getEntityGeographyMetadata, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { 
   formatPopulation, 
@@ -43,7 +45,8 @@ import {
   ArrowRightLeft,
   RefreshCw,
   Sparkles,
-  Quote
+  Quote,
+  Star
 } from 'lucide-react';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
@@ -96,6 +99,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   onCountriesChange
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   useCountryHistoricalLoaded();
   const DEFAULT_COMPARE_IDS = ['NGA', 'ZAF', 'EGY', 'KEN'];
 
@@ -198,6 +202,22 @@ export const CompareView: React.FC<CompareViewProps> = ({
     [selectedIds]
   );
 
+  const { savedCountries } = useOptionalSavedEntities();
+
+  const validSavedCountries = useMemo(
+    () =>
+      savedCountries
+        .map((id) => id.toUpperCase())
+        .filter((id) => Boolean(atlas.getEntity(id)))
+        .slice(0, 4),
+    [savedCountries]
+  );
+
+  const isUsingSavedLineup =
+    validSavedCountries.length >= 2 &&
+    validSavedCountries.length === selectedIds.length &&
+    validSavedCountries.every((id, idx) => selectedIds[idx] === id);
+
   const convergenceMetrics = [
     { id: 'NY.GDP.MKTP.CD', label: 'Nominal GDP ($B)', unit: '$B' },
     { id: 'NY.GDP.MKTP.KD.ZG', label: 'Real GDP Growth (%)', unit: '%' },
@@ -206,9 +226,48 @@ export const CompareView: React.FC<CompareViewProps> = ({
     { id: 'SE.PRM.ENRR', label: 'Primary School Enrollment (%)', unit: '%' },
   ];
 
+  const availableSeriesByDomain = useMemo(() => {
+    const groups = new Map<string, { id: string; label: string; unit: string }[]>();
+    for (const ind of atlas.getAllIndicators()) {
+      const series = getMultiCountryTimeSeries(selectedIds, ind.id);
+      const validYears = series.filter((pt) =>
+        selectedIds.some((cId) => typeof pt[cId] === 'number' && !Number.isNaN(pt[cId]))
+      );
+      if (validYears.length >= 2 || ind.id === convergenceMetricId) {
+        const domain = ind.domain || 'General';
+        const list = groups.get(domain) || [];
+        list.push({
+          id: ind.id,
+          label: ind.label ? `${ind.label} (${ind.unit})` : ind.name,
+          unit: ind.unit,
+        });
+        groups.set(domain, list);
+      }
+    }
+    for (const list of groups.values()) {
+      list.sort((a, b) => a.label.localeCompare(b.label));
+    }
+    return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
+  }, [selectedIds, convergenceMetricId, extendedLoaded, obsRevision]);
+
   const convergenceData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedIds, convergenceMetricId);
-  }, [selectedIds, convergenceMetricId, extendedLoaded]);
+  }, [selectedIds, convergenceMetricId, extendedLoaded, obsRevision]);
+
+  const convergenceYearSpan = useMemo(() => {
+    const years = convergenceData
+      .map((pt) => Number(pt.year))
+      .filter((y) => !Number.isNaN(y));
+    if (years.length === 0) return '2015–2024';
+    const minYr = Math.min(...years);
+    const maxYr = Math.max(...years);
+    return minYr === maxYr ? String(minYr) : `${minYr}–${maxYr}`;
+  }, [convergenceData]);
+
+  const activeConvergenceTitle =
+    atlas.getIndicator(convergenceMetricId)?.name ||
+    convergenceMetrics.find((mItem) => mItem.id === convergenceMetricId)?.label ||
+    convergenceMetricId;
 
   const COUNTRY_CHART_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'];
 
@@ -549,6 +608,22 @@ export const CompareView: React.FC<CompareViewProps> = ({
               <span>{showSilhouettes ? 'Hide Silhouettes' : 'Show Silhouettes'}</span>
             </button>
 
+            {validSavedCountries.length >= 2 && (
+              <button
+                type="button"
+                onClick={() => setSelectedIds(validSavedCountries)}
+                className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border transition-all cursor-pointer tabular-nums ${
+                  isUsingSavedLineup
+                    ? 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300'
+                    : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300'
+                }`}
+                title={`Load saved countries (${validSavedCountries.join(', ')})`}
+              >
+                <Star className={`w-3.5 h-3.5 ${isUsingSavedLineup ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
+                <span>Load Saved ({validSavedCountries.length})</span>
+              </button>
+            )}
+
             {/* Sleek Add Country Button */}
             {selectedIds.length < 4 && (
               <button
@@ -814,14 +889,14 @@ export const CompareView: React.FC<CompareViewProps> = ({
         onSelectCountry={onSelectCountry}
       />
 
-      {/* Historical Convergence Trajectory (2015–2024) */}
+      {/* Historical Convergence Trajectory */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
           <div>
             <div className="flex items-center gap-2">
               <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 font-display">
-                Historical Convergence Trajectory (2015–2024)
+                Historical Convergence Trajectory ({convergenceYearSpan})
               </h2>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
@@ -837,33 +912,56 @@ export const CompareView: React.FC<CompareViewProps> = ({
             })()}
           </div>
 
-          <AtlasTabList<string>
-            ariaLabel="Convergence trajectory indicator"
-            className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0 max-w-full"
-            value={convergenceMetricId}
-            onChange={setConvergenceMetricId}
-            items={convergenceMetrics.map((mItem) => ({ id: mItem.id, label: mItem.label }))}
-            getTabClassName={(_item, isSelected) =>
-              `relative px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl text-xs font-mono font-semibold transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                isSelected
-                  ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                  : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300'
-              }`
-            }
-            renderActiveIndicator={() => (
-              <m.div
-                layoutId="compareConvergenceMetric"
-                className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs"
-                transition={SPRING_TACTILE}
-              />
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 max-w-full">
+            <AtlasTabList<string>
+              ariaLabel="Convergence trajectory quick presets"
+              className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0 max-w-full"
+              value={convergenceMetricId}
+              onChange={setConvergenceMetricId}
+              items={convergenceMetrics.map((mItem) => ({ id: mItem.id, label: mItem.label }))}
+              getTabClassName={(_item, isSelected) =>
+                `relative px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl text-xs font-mono font-semibold transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+                  isSelected
+                    ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
+                    : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300'
+                }`
+              }
+              renderActiveIndicator={() => (
+                <m.div
+                  layoutId="compareConvergenceMetric"
+                  className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs"
+                  transition={SPRING_TACTILE}
+                />
+              )}
+              renderItem={({ item, activeIndicator }) => (
+                <>
+                  {activeIndicator}
+                  <span className="relative z-10">{item.label}</span>
+                </>
+              )}
+            />
+
+            {availableSeriesByDomain.length > 0 && (
+              <AtlasSelect
+                aria-label="Select any multi-year indicator for convergence trajectory"
+                value={convergenceMetricId}
+                onChange={(e) => setConvergenceMetricId(e.target.value)}
+                accent="emerald"
+                size="xs"
+                className="font-semibold py-1.5 min-w-[200px] max-w-[260px]"
+              >
+                {availableSeriesByDomain.map(([domain, list]) => (
+                  <optgroup key={domain} label={domain}>
+                    {list.map((ind) => (
+                      <option key={ind.id} value={ind.id}>
+                        {ind.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                ))}
+              </AtlasSelect>
             )}
-            renderItem={({ item, activeIndicator }) => (
-              <>
-                {activeIndicator}
-                <span className="relative z-10">{item.label}</span>
-              </>
-            )}
-          />
+          </div>
         </div>
 
         <div className="h-64 sm:h-72 w-full pt-2">
@@ -906,10 +1004,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
           </ResponsiveContainer>
         </div>
         <div role="status" aria-live="polite" className="sr-only">
-          Comparing {countries.map(c => c.name).join(', ')} on {convergenceMetrics.find(m => m.id === convergenceMetricId)?.label || convergenceMetricId} ({valuationMode.toUpperCase()}, {normalizationScale}).
+          Comparing {countries.map(c => c.name).join(', ')} on {activeConvergenceTitle} ({valuationMode.toUpperCase()}, {normalizationScale}).
         </div>
         <ChartAccessibleTable
-          caption={`Multi-country convergence trajectory: ${convergenceMetrics.find(m => m.id === convergenceMetricId)?.label || convergenceMetricId}`}
+          caption={`Multi-country convergence trajectory: ${activeConvergenceTitle}`}
           headers={['Year', ...countries.map(c => c.name)]}
           rows={convergenceData.map((pt: Record<string, string | number | undefined>) => [
             pt.year ?? '—',

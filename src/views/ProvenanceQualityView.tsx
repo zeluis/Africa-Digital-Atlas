@@ -28,7 +28,8 @@ import {
   unpinOfflineArchiveTier,
   unpinExtendedOfflineArchive,
   getStorageEstimate,
-  isExtendedArchivePinSupported
+  isExtendedArchivePinSupported,
+  OFFLINE_PIN_CHANGED_EVENT
 } from '../utils/offlineArchivePin';
 
 const AkpCatalogueModal = lazyWithRetry(() => import('../components/AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
@@ -65,6 +66,7 @@ export const ProvenanceQualityView: React.FC = () => {
   const [cacheInfo, setCacheInfo] = useState(getCacheStatus());
   const [testingApiId, setTestingApiId] = useState<string | null>(null);
   const [apiTestResults, setApiTestResults] = useState<Record<string, LiveApiTestResult>>({});
+  const [syncedObsKeys, setSyncedObsKeys] = useState<Record<string, boolean>>({});
   const [isAkpModalOpen, setIsAkpModalOpen] = useState(false);
   const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
   const [storageEstimate, setStorageEstimate] = useState<{ usageMB: number; quotaMB: number } | null>(null);
@@ -73,18 +75,23 @@ export const ProvenanceQualityView: React.FC = () => {
 
   React.useEffect(() => {
     let active = true;
-    getExtendedArchivePinStatus()
-      .then((status) => {
-        if (active) setArchivePinStatus(status);
-      })
-      .catch(() => {});
-    getStorageEstimate()
-      .then((est) => {
-        if (active && est) setStorageEstimate(est);
-      })
-      .catch(() => {});
+    const loadMetrics = () => {
+      getExtendedArchivePinStatus()
+        .then((status) => {
+          if (active) setArchivePinStatus(status);
+        })
+        .catch(() => {});
+      getStorageEstimate()
+        .then((est) => {
+          if (active && est) setStorageEstimate(est);
+        })
+        .catch(() => {});
+    };
+    loadMetrics();
+    window.addEventListener(OFFLINE_PIN_CHANGED_EVENT, loadMetrics);
     return () => {
       active = false;
+      window.removeEventListener(OFFLINE_PIN_CHANGED_EVENT, loadMetrics);
     };
   }, []);
 
@@ -540,16 +547,46 @@ export const ProvenanceQualityView: React.FC = () => {
                 </div>
 
                 {testResult && (
-                  <div className={`text-[10px] font-mono p-2 rounded-lg border truncate ${
+                  <div className={`text-[10px] font-mono p-2 rounded-lg border space-y-1 ${
                     testResult.status === 'SUCCESS'
                       ? 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-800/40'
                       : testResult.status === 'UPSTREAM_ERROR'
                       ? 'bg-amber-50 dark:bg-amber-950/40 text-amber-800 dark:text-amber-300 border-amber-300 dark:border-amber-800/40'
                       : 'bg-rose-50 dark:bg-rose-950/40 text-rose-800 dark:text-rose-300 border-rose-300 dark:border-rose-800/40'
                   }`}>
-                    {testResult.status === 'SUCCESS'
-                      ? `✓ Handshake ok (${testResult.latencyMs}ms) • ${testResult.payloadSize}B`
-                      : `✕ ${testResult.errorMessage || `HTTP ${testResult.statusCode || '—'}`} (${testResult.latencyMs}ms) • ${testResult.payloadSize}B`}
+                    <div className="truncate">
+                      {testResult.status === 'SUCCESS'
+                        ? `✓ Handshake ok (${testResult.latencyMs}ms) • ${testResult.payloadSize}B`
+                        : `✕ ${testResult.errorMessage || `HTTP ${testResult.statusCode || '—'}`} (${testResult.latencyMs}ms) • ${testResult.payloadSize}B`}
+                    </div>
+                    {testResult.status === 'SUCCESS' && testResult.extractedObservation && (
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-emerald-300/60 dark:border-emerald-800/60">
+                        <span className="truncate">
+                          {testResult.extractedObservation.indicatorId} ({testResult.extractedObservation.period}):{' '}
+                          {testResult.extractedObservation.value}
+                        </span>
+                        {syncedObsKeys[`${connector.id}_${testResult.extractedObservation.indicatorId}_${testResult.extractedObservation.period}`] ? (
+                          <span className="font-bold shrink-0">✓ Synced</span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              const obs = testResult.extractedObservation;
+                              if (!obs) return;
+                              if (atlas.upsertLiveObservation({ ...obs, status: 'observed' })) {
+                                setSyncedObsKeys((prev) => ({
+                                  ...prev,
+                                  [`${connector.id}_${obs.indicatorId}_${obs.period}`]: true,
+                                }));
+                              }
+                            }}
+                            className="px-2 py-0.5 rounded bg-emerald-700 hover:bg-emerald-800 text-white font-bold shrink-0 cursor-pointer"
+                          >
+                            Apply to Session
+                          </button>
+                        )}
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

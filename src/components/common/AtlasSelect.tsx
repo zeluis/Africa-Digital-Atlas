@@ -374,7 +374,7 @@ export const AtlasSelect: React.FC<AtlasSelectProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const btn = optionRefs.current.get(highlightedIndex);
-    if (btn) {
+    if (btn && typeof btn.scrollIntoView === 'function') {
       btn.scrollIntoView({ block: 'nearest' });
     }
   }, [isOpen, highlightedIndex]);

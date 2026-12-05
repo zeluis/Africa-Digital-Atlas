@@ -7,6 +7,7 @@
 import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
 import { fetchWithTimeout } from './apiClient';
 import { readStorageJson } from './storageCache';
+import { notifyOfflinePinStateChanged } from './offlineArchivePin';
 
 const CACHE_SCOPE = getDeploymentCacheScope();
 const CACHE_NAME = `africa-archival-plates-${CACHE_SCOPE}-v1`;
@@ -238,6 +239,7 @@ export const prewarmAllArchivalCaches = async (): Promise<{ cached: number; tota
     prewarmArchivalImageCache(),
     prewarmUnescoHeritageCache(),
   ]);
+  notifyOfflinePinStateChanged();
   return {
     cached: archivalRes.cached + unescoRes.cached,
     total: archivalRes.total + unescoRes.total,

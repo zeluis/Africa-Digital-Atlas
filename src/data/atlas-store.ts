@@ -48,6 +48,8 @@ class AtlasDataStore {
   private extendedCatalogLoaded = false;
   private extendedCatalogPromise: Promise<void> | null = null;
   private extendedCatalogListeners = new Set<() => void>();
+  private observationListeners = new Set<() => void>();
+  private observationRevision = 0;
   private rawEntitiesCache: AtlasEntity[] = [];
   private existingObsKeys: Set<string> = new Set();
   private apiConnectors: ExternalApiConnector[] = [];
@@ -172,6 +174,76 @@ class AtlasDataStore {
     return () => {
       this.extendedCatalogListeners.delete(listener);
     };
+  }
+
+  public getObservationRevision(): number {
+    return this.observationRevision;
+  }
+
+  public subscribeObservations(listener: () => void): () => void {
+    this.observationListeners.add(listener);
+    return () => {
+      this.observationListeners.delete(listener);
+    };
+  }
+
+  public upsertLiveObservation(input: {
+    entityId: string;
+    indicatorId: string;
+    period: number;
+    value: number;
+    unit?: string;
+    sourceId: string;
+    datasetId?: string;
+    status?: Observation['status'];
+    notes?: string;
+  }): Observation | null {
+    const entityId = String(input.entityId || '').trim().toUpperCase();
+    const indicatorId = String(input.indicatorId || '').trim();
+    if (!entityId || !indicatorId || !this.entities.has(entityId)) return null;
+    if (typeof input.value !== 'number' || !Number.isFinite(input.value)) return null;
+    if (typeof input.period !== 'number' || !Number.isFinite(input.period)) return null;
+
+    const indDef = this.indicators.get(indicatorId);
+    const normalized: Observation = {
+      entityId,
+      indicatorId,
+      period: Math.round(input.period),
+      value: input.value,
+      unit: input.unit || indDef?.unit || '',
+      sourceId: input.sourceId || indDef?.preferredSource || 'LIVE_API',
+      datasetId: input.datasetId || 'LIVE_API_SESSION',
+      status: input.status || 'observed',
+      notes: input.notes || 'Synchronized in-session from live institutional API response.',
+    };
+
+    const matchesKey = (o: Observation) =>
+      o.entityId === normalized.entityId &&
+      o.indicatorId === normalized.indicatorId &&
+      o.period === normalized.period;
+
+    const upsertIntoList = (list: Observation[]) => {
+      const idx = list.findIndex(matchesKey);
+      if (idx >= 0) {
+        list[idx] = normalized;
+      } else {
+        list.push(normalized);
+      }
+      list.sort((a, b) => a.period - b.period);
+      return list;
+    };
+
+    this.observationsByEntity.set(entityId, upsertIntoList(this.observationsByEntity.get(entityId) || []));
+    this.observationsByIndicator.set(indicatorId, upsertIntoList(this.observationsByIndicator.get(indicatorId) || []));
+    const pairKey = `${entityId}_${indicatorId}`;
+    this.observationsByEntityAndIndicator.set(
+      pairKey,
+      upsertIntoList(this.observationsByEntityAndIndicator.get(pairKey) || [])
+    );
+    this.existingObsKeys.add(`${entityId}_${indicatorId}_${normalized.period}`);
+    this.observationRevision += 1;
+    this.observationListeners.forEach((fn) => fn());
+    return normalized;
   }
 
   public ensureExtendedCatalogLoaded(): Promise<void> {

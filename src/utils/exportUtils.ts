@@ -92,6 +92,109 @@ export async function rasterizeSvgToCanvas(
   }
 }
 
+export interface SerializeSvgExportOptions {
+  isDark?: boolean;
+  mutateClone?: (clone: SVGSVGElement) => void;
+  commentHeader?: string;
+}
+
+const SVG_CSS_VAR_RE = /var\(\s*(--[A-Za-z0-9_-]+)\s*(?:,\s*([^)]+))?\)/g;
+
+/**
+ * Clones a live SVG element and embeds standalone CSS rules + resolved CSS variables
+ * inside the exported SVG markup so downloaded .svg files and Blob PNG rasterization
+ * preserve typography, cartographic halos, fills, and Recharts styles offline without relaxing page CSP.
+ */
+export function serializeSvgWithExportStyles(
+  svgEl: SVGSVGElement,
+  options: SerializeSvgExportOptions = {}
+): string {
+  const doc = svgEl.ownerDocument || document;
+  const isDark =
+    options.isDark ??
+    (typeof document !== 'undefined' && document.documentElement.classList.contains('dark'));
+
+  const clonedSvg = svgEl.cloneNode(true) as SVGSVGElement;
+  clonedSvg.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
+  clonedSvg.setAttribute('xmlns:xlink', 'http://www.w3.org/1999/xlink');
+  clonedSvg.setAttribute('version', '1.1');
+
+  if (!clonedSvg.getAttribute('viewBox')) {
+    const rect = typeof svgEl.getBoundingClientRect === 'function' ? svgEl.getBoundingClientRect() : null;
+    const width = Number(clonedSvg.getAttribute('width')) || (rect && rect.width > 0 ? Math.round(rect.width) : 800);
+    const height = Number(clonedSvg.getAttribute('height')) || (rect && rect.height > 0 ? Math.round(rect.height) : 450);
+    clonedSvg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  }
+
+  // Resolve CSS custom properties on presentation attributes inside the cloned SVG
+  if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+    try {
+      const rootStyles = window.getComputedStyle(doc.documentElement);
+      const resolveVars = (val: string): string =>
+        val.replace(SVG_CSS_VAR_RE, (_m, varName: string, fallback?: string) => {
+          const resolved = rootStyles.getPropertyValue(varName)?.trim();
+          return resolved || (fallback ? fallback.trim() : '');
+        });
+
+      const elements = [clonedSvg, ...Array.from(clonedSvg.querySelectorAll('*'))];
+      for (const el of elements) {
+        for (const attr of ['fill', 'stroke', 'stop-color', 'color']) {
+          const raw = el.getAttribute(attr);
+          if (raw && raw.includes('var(')) {
+            const resolved = resolveVars(raw);
+            if (resolved) el.setAttribute(attr, resolved);
+          }
+        }
+      }
+    } catch {
+      // Non-browser or partial DOM test environment: skip runtime computed lookup
+    }
+  }
+
+  options.mutateClone?.(clonedSvg);
+
+  const textColor = isDark ? '#e4e4e7' : '#18181b';
+  const mutedTextColor = isDark ? '#a1a1aa' : '#52525b';
+  const gridStrokeColor = isDark ? '#3f3f46' : '#d4d4d8';
+  const standaloneCss = [
+    `svg { font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: ${textColor}; }`,
+    `* { animation: none !important; transition: none !important; }`,
+    `.cartographic-label { font-family: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif; paint-order: stroke fill; stroke-linejoin: round; stroke-linecap: round; text-rendering: geometricPrecision; }`,
+    `.font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }`,
+    `.font-bold { font-weight: 700; }`,
+    `.font-semibold { font-weight: 600; }`,
+    `.font-medium { font-weight: 500; }`,
+    `.select-none { user-select: none; }`,
+    `.pointer-events-none { pointer-events: none; }`,
+    `.text-\\[9px\\] { font-size: 9px; }`,
+    `.text-\\[10px\\] { font-size: 10px; }`,
+    `.text-\\[11px\\] { font-size: 11px; }`,
+    `.text-\\[12px\\] { font-size: 12px; }`,
+    isDark
+      ? `.fill-zinc-900, .dark\\:fill-zinc-100 { fill: #f4f4f5; }`
+      : `.fill-zinc-900 { fill: #18181b; } .fill-zinc-100 { fill: #f4f4f5; }`,
+    `.recharts-text, .recharts-cartesian-axis-tick-value, .recharts-label { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 11px; fill: ${mutedTextColor}; }`,
+    `.recharts-legend-item-text { font-family: system-ui, -apple-system, sans-serif; font-size: 12px; fill: ${textColor}; }`,
+    `.recharts-cartesian-grid line { stroke: ${gridStrokeColor}; stroke-opacity: 0.45; }`,
+  ].join('\n');
+
+  const styleEl = doc.createElementNS('http://www.w3.org/2000/svg', 'style');
+  styleEl.setAttribute('type', 'text/css');
+  styleEl.textContent = standaloneCss;
+  clonedSvg.insertBefore(styleEl, clonedSvg.firstChild);
+
+  const serializer = new XMLSerializer();
+  const serialized = serializer.serializeToString(clonedSvg);
+  if (options.commentHeader) {
+    const trimmedHeader = options.commentHeader.trim();
+    const formattedHeader = trimmedHeader.startsWith('<!--')
+      ? options.commentHeader
+      : `<!-- ${trimmedHeader} -->\n`;
+    return serialized.startsWith('<!--') ? serialized : `${formattedHeader}${serialized}`;
+  }
+  return serialized;
+}
+
 /**
  * Converts SVG markup directly to a rasterized PNG Blob with guaranteed resource cleanup.
  */

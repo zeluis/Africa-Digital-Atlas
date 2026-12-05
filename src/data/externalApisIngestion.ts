@@ -338,6 +338,17 @@ export function generateExternalApisObservations(entities: { id: string; name: s
   return observations;
 }
 
+export interface ExtractedLiveObservation {
+  entityId: string;
+  indicatorId: string;
+  period: number;
+  value: number;
+  unit?: string;
+  sourceId: string;
+  datasetId?: string;
+  notes?: string;
+}
+
 // Live Ingestion & Diagnostic Test Tool for External APIs
 export interface LiveApiTestResult {
   connectorId: string;
@@ -350,6 +361,7 @@ export interface LiveApiTestResult {
   corsSupported?: boolean;
   errorMessage?: string;
   sampleRecord: Record<string, any>;
+  extractedObservation?: ExtractedLiveObservation;
   retrievedAt: string;
 }
 
@@ -380,8 +392,145 @@ const CorsUpstreamPayloadSchema = v.union([
 
 export type StaticCorsResearchKind = 'worldbank' | 'crossref' | 'wikipedia' | 'open-meteo';
 
-function extractValidatedSampleRecord(rawText: string, connectorName: string, countryIso3: string): {
+const WB_SOURCE_TO_ATLAS_MAP: Record<
+  string,
+  { indicatorId: string; sourceId: string; scale?: number; unit?: string }
+> = {
+  'VA.PER.RNK': { indicatorId: 'WGI.VA.PER', sourceId: 'wgi', unit: '%' },
+  'SG.LAW.INDX': { indicatorId: 'WB.GEN.WBL', sourceId: 'wb_gender', unit: 'Score (0-100)' },
+  'SP.SPL.COV.TOTL': { indicatorId: 'SPID.SSN.COV', sourceId: 'spid', unit: '%' },
+  'per_sa_allsa.adq_pop_tot': { indicatorId: 'ASPIRE.ASST.ADEQ', sourceId: 'wb_aspire', unit: '%' },
+  'DT.DOD.DECT.CD': { indicatorId: 'WB.IDS.DOD.TOTL', sourceId: 'wb_ids', scale: 1e-9, unit: 'USD Billion' },
+  'IQ.CPA.OVRL.XQ': { indicatorId: 'WB.CPIA.OVERALL', sourceId: 'wb_cpia', unit: 'Score (1-6)' },
+  'NY.GDP.MKTP.CD': { indicatorId: 'NY.GDP.MKTP.CD', sourceId: 'world_bank', scale: 1e-9, unit: 'USD Billion' },
+};
+
+const CONNECTOR_FALLBACK_INDICATOR: Record<
+  string,
+  { indicatorId: string; sourceId: string; scale?: number; unit?: string }
+> = {
+  wgi: { indicatorId: 'WGI.VA.PER', sourceId: 'wgi', unit: '%' },
+  wb_gender: { indicatorId: 'WB.GEN.WBL', sourceId: 'wb_gender', unit: 'Score (0-100)' },
+  spid: { indicatorId: 'SPID.SSN.COV', sourceId: 'spid', unit: '%' },
+  wb_aspire: { indicatorId: 'ASPIRE.ASST.ADEQ', sourceId: 'wb_aspire', unit: '%' },
+  wb_ids: { indicatorId: 'WB.IDS.DOD.TOTL', sourceId: 'wb_ids', scale: 1e-9, unit: 'USD Billion' },
+  wb_cpia: { indicatorId: 'WB.CPIA.OVERALL', sourceId: 'wb_cpia', unit: 'Score (1-6)' },
+  cors_worldbank: { indicatorId: 'NY.GDP.MKTP.CD', sourceId: 'world_bank', scale: 1e-9, unit: 'USD Billion' },
+};
+
+export function extractLiveObservationFromPayload(
+  connectorId: string,
+  payload: unknown,
+  countryIso3: string
+): ExtractedLiveObservation | undefined {
+  const iso3 = String(countryIso3 || '').trim().toUpperCase();
+  if (!iso3 || !payload || typeof payload !== 'object') return undefined;
+
+  // 1. World Bank Open Data v2 envelope: [meta, records[]] (or pre-unwrapped records[] / single row)
+  const wbRows: any[] = Array.isArray(payload)
+    ? Array.isArray(payload[1])
+      ? payload[1]
+      : payload
+    : [payload];
+
+  for (const row of wbRows) {
+    if (!row || typeof row !== 'object') continue;
+    const rawVal = row.value;
+    if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
+      const sourceCode = String(row.indicator?.id || '');
+      const mapping = WB_SOURCE_TO_ATLAS_MAP[sourceCode] || CONNECTOR_FALLBACK_INDICATOR[connectorId];
+      if (!mapping) continue;
+      const period = parseInt(String(row.date || new Date().getFullYear()), 10) || new Date().getFullYear();
+      const scaled = mapping.scale ? Math.round(rawVal * mapping.scale * 100) / 100 : Math.round(rawVal * 100) / 100;
+      const entity = String(row.countryiso3code || iso3).toUpperCase();
+      return {
+        entityId: entity.length === 3 ? entity : iso3,
+        indicatorId: mapping.indicatorId,
+        period,
+        value: scaled,
+        unit: mapping.unit,
+        sourceId: mapping.sourceId,
+        datasetId: `LIVE_${connectorId.toUpperCase()}_${period}`,
+        notes: `Live-verified upstream reading (${sourceCode || connectorId}) synced during current browser session.`,
+      };
+    }
+  }
+
+  // 2. World Bank PIP v1 response: [{ country_code, reporting_year, headcount, ... }]
+  if (connectorId === 'wb_pip' && Array.isArray(payload)) {
+    for (const row of payload as any[]) {
+      if (row && typeof row === 'object' && typeof row.headcount === 'number' && Number.isFinite(row.headcount)) {
+        const pct = row.headcount <= 1 ? Math.round(row.headcount * 1000) / 10 : Math.round(row.headcount * 10) / 10;
+        const period = parseInt(String(row.reporting_year || row.year || 2022), 10) || 2022;
+        return {
+          entityId: iso3,
+          indicatorId: 'WB.PIP.POV215',
+          period,
+          value: pct,
+          unit: '% of population',
+          sourceId: 'wb_pip',
+          datasetId: `LIVE_WB_PIP_${period}`,
+          notes: 'Live-verified World Bank PIP $2.15/day headcount reading synced during current session.',
+        };
+      }
+    }
+  }
+
+  // 3. WHO GHO OData response: { value: [{ NumericValue, TimeDim, SpatialDim, IndicatorCode }] }
+  if (!Array.isArray(payload) && Array.isArray((payload as any).value)) {
+    const ghoRows = ((payload as any).value as any[])
+      .filter((r) => r && typeof r.NumericValue === 'number' && Number.isFinite(r.NumericValue))
+      .sort((a, b) => Number(b.TimeDim || 0) - Number(a.TimeDim || 0));
+    if (ghoRows.length > 0) {
+      const top = ghoRows[0];
+      const period = parseInt(String(top.TimeDim || new Date().getFullYear()), 10) || new Date().getFullYear();
+      return {
+        entityId: String(top.SpatialDim || iso3).toUpperCase().slice(0, 3),
+        indicatorId: 'WHO.GHO.UHC.SCI',
+        period,
+        value: Math.round(top.NumericValue * 10) / 10,
+        unit: 'Score (0-100)',
+        sourceId: 'who_gho',
+        datasetId: `LIVE_WHO_GHO_${period}`,
+        notes: 'Live-verified WHO Global Health Observatory reading synced during current session.',
+      };
+    }
+  }
+
+  // 4. IMF DataMapper response: { values: { NGDP_RPCH: { [iso3]: { "2024": 3.5, "2025": 4.1 } } } }
+  if (!Array.isArray(payload) && (payload as any).values?.NGDP_RPCH?.[iso3]) {
+    const yearMap = (payload as any).values.NGDP_RPCH[iso3] as Record<string, unknown>;
+    const numericYears = Object.keys(yearMap)
+      .map((y) => parseInt(y, 10))
+      .filter((y) => !Number.isNaN(y) && typeof yearMap[String(y)] === 'number')
+      .sort((a, b) => b - a);
+    if (numericYears.length > 0) {
+      const latestYr = numericYears[0];
+      const val = Number(yearMap[String(latestYr)]);
+      return {
+        entityId: iso3,
+        indicatorId: 'IMF.WEO.NGDP_RPCH_F25',
+        period: latestYr,
+        value: Math.round(val * 100) / 100,
+        unit: '%',
+        sourceId: 'imf_weo',
+        datasetId: `LIVE_IMF_WEO_${latestYr}`,
+        notes: 'Live-verified IMF DataMapper real GDP growth series synced during current session.',
+      };
+    }
+  }
+
+  return undefined;
+}
+
+function extractValidatedSampleRecord(
+  rawText: string,
+  connectorName: string,
+  countryIso3: string,
+  connectorId = ''
+): {
   sampleRecord: Record<string, any>;
+  extractedObservation?: ExtractedLiveObservation;
   parsedJson: boolean;
 } {
   try {
@@ -394,17 +543,22 @@ function extractValidatedSampleRecord(rawText: string, connectorName: string, co
       };
     }
     const payload = validated.output;
+    const extractedObservation = extractLiveObservationFromPayload(connectorId, payload, countryIso3);
     if (Array.isArray(payload)) {
-      const candidate = payload[1] ?? payload[0] ?? { items: payload.length };
+      const second = Array.isArray(payload[1])
+        ? payload[1].find((r: any) => r && typeof r === 'object' && typeof r.value === 'number') || payload[1][0]
+        : payload[1];
+      const candidate = second ?? payload[0] ?? { items: payload.length };
       return {
         sampleRecord:
           candidate && typeof candidate === 'object'
             ? (candidate as Record<string, any>)
             : { value: candidate },
+        extractedObservation,
         parsedJson: true,
       };
     }
-    return { sampleRecord: payload, parsedJson: true };
+    return { sampleRecord: payload, extractedObservation, parsedJson: true };
   } catch {
     return {
       sampleRecord: { rawPreview: rawText.slice(0, 240), source: connectorName, country: countryIso3 },
@@ -451,8 +605,12 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
         if (serverRes.ok) {
           const serverResult: LiveApiTestResult = await serverRes.json();
           if (serverResult && serverResult.connectorId) {
+            const extractedObservation =
+              serverResult.extractedObservation ||
+              extractLiveObservationFromPayload(connectorId, serverResult.sampleRecord, safeIso3);
             return {
               ...serverResult,
+              extractedObservation,
               transport: serverResult.transport || 'proxy',
               corsSupported,
             };
@@ -502,7 +660,12 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
 
     if (res.ok) {
       const rawText = await res.text();
-      const { sampleRecord } = extractValidatedSampleRecord(rawText, connector.name, safeIso3);
+      const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
+        rawText,
+        connector.name,
+        safeIso3,
+        connectorId
+      );
       return {
         connectorId,
         url: targetUrl,
@@ -513,6 +676,7 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
         transport: 'direct-cors',
         corsSupported: true,
         sampleRecord,
+        extractedObservation,
         retrievedAt: new Date().toISOString()
       };
     }
@@ -616,7 +780,12 @@ export async function probeStaticCorsEndpoint(
       };
     }
     const rawText = await res.text();
-    const { sampleRecord } = extractValidatedSampleRecord(rawText, spec.label, String(query || 'GHA'));
+    const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
+      rawText,
+      spec.label,
+      String(query || 'GHA'),
+      spec.id
+    );
     return {
       connectorId: spec.id,
       url: spec.url,
@@ -627,6 +796,7 @@ export async function probeStaticCorsEndpoint(
       transport: 'direct-cors',
       corsSupported: true,
       sampleRecord,
+      extractedObservation,
       retrievedAt: new Date().toISOString(),
     };
   } catch (err: any) {

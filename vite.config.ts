@@ -635,7 +635,6 @@ export default defineConfig(({ command }) => {
         'motion/react',
         'recharts',
         'd3',
-        'topojson-client',
         'jspdf',
         'html-to-image',
         '@floating-ui/dom',
@@ -658,9 +657,6 @@ export default defineConfig(({ command }) => {
               }
               if (id.includes('lucide-react') || id.includes('motion')) {
                 return 'vendor-ui';
-              }
-              if (id.includes('topojson-client') || id.includes('world-atlas')) {
-                return 'vendor-geo';
               }
               if (id.includes('jspdf')) {
                 return 'vendor-pdf';

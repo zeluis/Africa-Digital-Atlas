@@ -36,16 +36,31 @@ import {
 
 interface EntityBlocsBrowserProps {
   onSelectCountry: (entityId: string) => void;
-  initialBlocId?: EntityBlocId;
+  initialBlocId?: EntityBlocId | string;
+  onSelectBloc?: (blocId: EntityBlocId) => void;
 }
+
+const resolveCanonicalBlocId = (raw?: string): EntityBlocId | undefined => {
+  if (!raw) return undefined;
+  const trimmed = raw.trim();
+  if (trimmed in ENTITY_BLOCS) return trimmed as EntityBlocId;
+  const lower = trimmed.toLowerCase();
+  const matched = (Object.keys(ENTITY_BLOCS) as EntityBlocId[]).find(
+    key => key.toLowerCase() === lower || ENTITY_BLOCS[key].shortName.toLowerCase() === lower
+  );
+  return matched;
+};
 
 type WikiTabId = 'overview' | 'indicators' | 'demographics' | 'geography' | 'landmarks' | 'institutions';
 
 export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   onSelectCountry,
-  initialBlocId = 'ECOWAS'
+  initialBlocId = 'ECOWAS',
+  onSelectBloc
 }) => {
-  const [selectedBlocId, setSelectedBlocId] = useState<EntityBlocId>(initialBlocId);
+  const [selectedBlocId, setSelectedBlocId] = useState<EntityBlocId>(
+    () => resolveCanonicalBlocId(initialBlocId) || 'ECOWAS'
+  );
   const [searchFilter, setSearchFilter] = useState('');
   const [compareBlocId, setCompareBlocId] = useState<EntityBlocId>('EAC');
   const [showCompareMode, setShowCompareMode] = useState(false);
@@ -54,6 +69,18 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   const wikiLoaded = useWikipediaBlocAtlasLoaded();
   const headerLoaded = useCountryHeaderDataLoaded();
   const allBlocs = getAllBlocs();
+
+  useEffect(() => {
+    const resolved = resolveCanonicalBlocId(initialBlocId);
+    if (resolved) {
+      setSelectedBlocId(resolved);
+    }
+  }, [initialBlocId]);
+
+  const handleChooseBloc = (blocId: EntityBlocId) => {
+    setSelectedBlocId(blocId);
+    onSelectBloc?.(blocId);
+  };
 
   const categories: BlocCategory[] = [
     'Regional Economic Communities',
@@ -210,7 +237,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 <AtlasSelect
                   aria-label="Select primary regional bloc"
                   value={selectedBlocId}
-                  onChange={e => setSelectedBlocId(e.target.value as EntityBlocId)}
+                  onChange={e => handleChooseBloc(e.target.value as EntityBlocId)}
                   accent="emerald"
                   size="md"
                   className="w-full font-bold rounded-2xl"
@@ -362,7 +389,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                                   key={bloc.id}
                                   whileHover={{ x: 2 }}
                                   whileTap={{ scale: 0.98 }}
-                                  onClick={() => setSelectedBlocId(bloc.id)}
+                                  onClick={() => handleChooseBloc(bloc.id)}
                                   className={`w-full flex items-center justify-between p-2.5 rounded-xl text-left text-xs font-semibold transition-all cursor-pointer ${
                                     isSelected
                                       ? 'bg-zinc-950 text-white dark:bg-emerald-500/20 dark:text-emerald-300 dark:border dark:border-emerald-500/60 shadow-sm font-bold'

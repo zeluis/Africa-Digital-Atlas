@@ -1,6 +1,6 @@
 import MiniSearch from 'minisearch';
 import { atlas } from '../../data/atlas-store';
-import { AtlasEntity, IndicatorDefinition, HeritageSite } from '../../data/types';
+import { AtlasEntity, IndicatorDefinition, HeritageSite, AfricanRegion } from '../../data/types';
 import { SLAVE_TRADE_ILLUSTRATIONS, SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { CASTAS_ARCHIVE_ITEMS, CastasArchivalItem } from '../../data/castasArchive';
 import { ResearchReport } from '../../data/reportsData';
@@ -13,11 +13,65 @@ import { AFRICAN_MOTHER_TONGUES, MotherTongueEntry } from '../../data/motherTong
 import { WORKING_PAPERS_SERIES, WorkingPaperEntry } from '../../data/methodologyDossierData';
 import { ETHNIC_NODES, EthnicNode } from '../../data/ethnicTreeData';
 import { AFRICAN_EMBARKATION_PORTS, AfricanEmbarkationPort } from '../../data/slaveVoyagesPorts';
+import { getAllBlocs, EntityBlocDefinition } from '../../data/entityBlocs';
+import { WIKIPEDIA_BLOC_DOSSIERS, BlocWikiDossier } from '../../data/wikipediaBlocAtlas';
+import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
 
 export interface IndexedHeritageRecord extends HeritageSite {
   whcId?: number;
   states?: string;
 }
+
+export interface SearchRegionRecord {
+  region: AfricanRegion;
+  m49Code: string;
+  auRegion: string;
+  headline: string;
+  keywords: string;
+  wiki?: RegionalWikiDossier;
+}
+
+export interface SearchBlocRecord extends EntityBlocDefinition {
+  wiki?: BlocWikiDossier;
+}
+
+const CANONICAL_UN_REGION_BASELINES: Array<Omit<SearchRegionRecord, 'wiki'>> = [
+  {
+    region: 'Northern Africa',
+    m49Code: '015',
+    auRegion: 'North Africa',
+    headline: 'Mediterranean & Saharan northern tier (DZA, EGY, LBY, MAR, SDN, TUN)',
+    keywords: 'maghreb nile sahara arab union cairo casablanca algiers tunis',
+  },
+  {
+    region: 'Western Africa',
+    m49Code: '011',
+    auRegion: 'West Africa',
+    headline: 'ECOWAS & Sahel-Atlantic corridor (16 sovereign states from CPV to NGA)',
+    keywords: 'ecowas uemoa niger river guinea savanna sahel lagos dakar accra abidjan',
+  },
+  {
+    region: 'Central Africa',
+    m49Code: '017',
+    auRegion: 'Central Africa',
+    headline: 'Congo Basin & ECCAS/CEMAC states (9 sovereign nations)',
+    keywords: 'congo basin rainforest eccas cemac kinshasa yaounde libreville luanda',
+  },
+  {
+    region: 'Eastern Africa',
+    m49Code: '014',
+    auRegion: 'East Africa',
+    headline: 'Horn of Africa, Great Lakes & Indian Ocean islands (18 sovereign nations)',
+    keywords: 'eac igad rift valley horn ethiopia kenya tanzania rwanda nairobi addis ababa',
+  },
+  {
+    region: 'Southern Africa',
+    m49Code: '018',
+    auRegion: 'Southern Africa',
+    headline: 'SACU & Kalahari-Zambezi southern tier (BWA, SWZ, LSO, NAM, ZAF)',
+    keywords: 'sacu sadc kalahari zambezi johannesburg gaborone windhoek maseru mbabane',
+  },
+];
 
 export interface SearchCommandSpec {
   id: string;
@@ -34,6 +88,8 @@ export interface SearchCommandSpec {
 export type SearchItemType =
   | { type: 'command'; data: SearchCommandSpec }
   | { type: 'entity'; data: AtlasEntity }
+  | { type: 'bloc'; data: SearchBlocRecord }
+  | { type: 'region'; data: SearchRegionRecord }
   | { type: 'kingdom'; data: PreColonialEntity & { detail?: KingdomDetailedRecord } }
   | { type: 'ethnic'; data: EthnicNode }
   | { type: 'port'; data: AfricanEmbarkationPort }
@@ -60,6 +116,8 @@ export interface SearchDatasetSnapshots {
   heritage: IndexedHeritageRecord[];
   languages: MotherTongueEntry[];
   reports: ResearchReport[];
+  blocs?: SearchBlocRecord[];
+  regions?: SearchRegionRecord[];
 }
 
 export interface UnifiedSearchBundle {
@@ -127,11 +185,23 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
     mergedHeritage.push(site);
   }
 
+  const blocs: SearchBlocRecord[] = getAllBlocs().map((b) => ({
+    ...b,
+    wiki: WIKIPEDIA_BLOC_DOSSIERS[b.id],
+  }));
+
+  const regions: SearchRegionRecord[] = CANONICAL_UN_REGION_BASELINES.map((base) => ({
+    ...base,
+    wiki: WIKIPEDIA_REGIONAL_ATLAS[base.region],
+  }));
+
   return {
     kingdoms: Array.from(kingdomMap.values()),
     heritage: mergedHeritage,
     languages: Object.values(AFRICAN_MOTHER_TONGUES),
     reports: Object.values(getAllReports()),
+    blocs,
+    regions,
   };
 }
 
@@ -139,8 +209,11 @@ export function buildUnifiedSearchIndex(
   commands: SearchCommandSpec[],
   snapshots: SearchDatasetSnapshots
 ): UnifiedSearchBundle {
-  const { kingdoms, heritage, languages, reports } = snapshots;
-  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}`;
+  const { kingdoms, heritage, languages, reports, blocs = [], regions = [] } = snapshots;
+  const indicatorCount = atlas.getAllIndicators().length;
+  const blocWikiCount = Object.keys(WIKIPEDIA_BLOC_DOSSIERS).length;
+  const regionWikiCount = Object.keys(WIKIPEDIA_REGIONAL_ATLAS).length;
+  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}`;
   if (cachedSearchIndex && cachedSearchIndex.key === cacheKey) {
     return { mini: cachedSearchIndex.mini, docsById: cachedSearchIndex.docsById };
   }
@@ -167,6 +240,34 @@ export function buildUnifiedSearchIndex(
       secondary: `${e.officialName} ${e.capital}`,
       meta: `${e.region} ${e.subregion || ''}`,
       payload: { type: 'entity', data: e },
+    });
+  }
+  for (const bloc of blocs) {
+    const wikiText = bloc.wiki
+      ? `${bloc.wiki.foundingTreaty} ${bloc.wiki.headquartersCity} ${bloc.wiki.extract}`
+      : '';
+    docs.push({
+      id: `blc:${bloc.id}`,
+      kind: 'bloc',
+      primary: `${bloc.shortName} ${bloc.name}`,
+      code: `${bloc.id} ${bloc.headquarters || ''}`,
+      secondary: `${bloc.category} ${bloc.memberCount} states`,
+      meta: `${bloc.description} ${bloc.memberIso3s.join(' ')} ${wikiText}`,
+      payload: { type: 'bloc', data: bloc },
+    });
+  }
+  for (const reg of regions) {
+    const wikiText = reg.wiki
+      ? `${reg.wiki.extract} ${reg.wiki.economy.topCommodities.join(' ')} ${reg.wiki.politics.primaryRecs.map((r) => r.acronym).join(' ')}`
+      : '';
+    docs.push({
+      id: `reg:${reg.m49Code}`,
+      kind: 'region',
+      primary: reg.region,
+      code: `M49 ${reg.m49Code} ${reg.auRegion}`,
+      secondary: reg.headline,
+      meta: `${reg.keywords} ${wikiText}`,
+      payload: { type: 'region', data: reg },
     });
   }
   for (const kingdom of kingdoms) {
@@ -303,6 +404,8 @@ export function getUnfilteredSearchGroups(
   return {
     commands: (selectedCategory === 'all' || selectedCategory === 'commands') ? commands.slice(0, selectedCategory === 'commands' ? 8 : 4) : [],
     entities: (selectedCategory === 'all' || selectedCategory === 'countries') ? atlas.getAllEntities().slice(0, 6) : [],
+    blocs: (selectedCategory === 'all' || selectedCategory === 'blocs') ? (snapshots.blocs || []).slice(0, selectedCategory === 'blocs' ? 12 : 2) : [],
+    regions: (selectedCategory === 'all' || selectedCategory === 'regions') ? (snapshots.regions || []).slice(0, 5) : [],
     kingdoms: (selectedCategory === 'all' || selectedCategory === 'kingdoms') ? snapshots.kingdoms.slice(0, selectedCategory === 'kingdoms' ? 8 : 2) : [],
     ethnicities: (selectedCategory === 'all' || selectedCategory === 'ethnicities') ? ETHNIC_NODES.slice(0, selectedCategory === 'ethnicities' ? 8 : 2) : [],
     ports: (selectedCategory === 'all' || selectedCategory === 'ports') ? AFRICAN_EMBARKATION_PORTS.slice(0, selectedCategory === 'ports' ? 8 : 2) : [],

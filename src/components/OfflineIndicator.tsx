@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
-import { getExtendedArchivePinStatus } from '../utils/offlineArchivePin';
+import {
+  getExtendedArchivePinStatus,
+  OFFLINE_PIN_CHANGED_EVENT,
+  type ExtendedArchivePinStatus,
+} from '../utils/offlineArchivePin';
 import { WifiOff, Database, CheckCircle2, RefreshCw, X } from 'lucide-react';
 
 interface OfflineIndicatorProps {
@@ -14,17 +18,22 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
   const [showRestored, setShowRestored] = useState(false);
   const [swUpdateAvailable, setSwUpdateAvailable] = useState(false);
   const [updateDismissed, setUpdateDismissed] = useState(false);
-  const [isExtendedArchivePinned, setIsExtendedArchivePinned] = useState(false);
+  const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
 
   useEffect(() => {
     let active = true;
-    getExtendedArchivePinStatus()
-      .then((status) => {
-        if (active) setIsExtendedArchivePinned(status.isPinned);
-      })
-      .catch(() => {});
+    const refreshPinStatus = () => {
+      getExtendedArchivePinStatus()
+        .then((status) => {
+          if (active) setArchivePinStatus(status);
+        })
+        .catch(() => {});
+    };
+    refreshPinStatus();
+    window.addEventListener(OFFLINE_PIN_CHANGED_EVENT, refreshPinStatus);
     return () => {
       active = false;
+      window.removeEventListener(OFFLINE_PIN_CHANGED_EVENT, refreshPinStatus);
     };
   }, [isOnline]);
 
@@ -143,7 +152,13 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
               title="Inspect Offline Expedition Cache Diagnostics"
             >
               <Database className="w-3 h-3 text-emerald-400" />
-              <span>{isExtendedArchivePinned ? 'Extended Archive Pinned' : 'Vector Atlas 100% Primed'}</span>
+              <span>
+                {archivePinStatus?.allTiersPinned
+                  ? 'All Offline Packs Pinned'
+                  : archivePinStatus?.isAnyTierPinned
+                    ? `Extended Archive (${archivePinStatus.pinnedTierCount}/${archivePinStatus.totalTierCount} Packs)`
+                    : 'Vector Atlas 100% Primed'}
+              </span>
             </button>
           </div>
 

@@ -205,6 +205,7 @@ const parseUrlHash = (): {
   slaveTradeSubTab?: SlaveTradeSubTab;
   portId?: string;
   ethnicGroupId?: string;
+  blocId?: string;
 } => {
   if (typeof window === 'undefined') return { tab: 'overview' };
   const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
@@ -311,6 +312,12 @@ const parseUrlHash = (): {
     return { tab: 'ethnic-tree', ethnicGroupId };
   }
 
+  if (hashRoute.startsWith('blocs')) {
+    const params = getCombinedParams();
+    const blocId = params.get('bloc') || undefined;
+    return { tab: 'blocs', blocId };
+  }
+
   if (hashRoute.startsWith('compare')) {
     const params = getCombinedParams();
     const countriesParam = params.get('countries') || params.get('c');
@@ -388,6 +395,8 @@ function AppContent() {
   const [activeSlaveTradePortId, setActiveSlaveTradePortId] = useState<string | undefined>(initialRoute.portId);
   // Ethnic Tree of Life Deep-link target
   const [activeEthnicGroupId, setActiveEthnicGroupId] = useState<string | undefined>(initialRoute.ethnicGroupId);
+  // Regional Economic Bloc Deep-link target
+  const [activeBlocId, setActiveBlocId] = useState<string | undefined>(initialRoute.blocId);
 
   // Desktop Drawer starts open by default. It remains open on nav clicks; only Menu toggles it.
   const [isDesktopDrawerOpen, setIsDesktopDrawerOpen] = useState<boolean>(true);
@@ -482,6 +491,8 @@ function AppContent() {
       }
     } else if (currentTab === 'ethnic-tree') {
       targetHash = activeEthnicGroupId ? `ethnic-tree?group=${encodeURIComponent(activeEthnicGroupId)}` : 'ethnic-tree';
+    } else if (currentTab === 'blocs') {
+      targetHash = activeBlocId ? `blocs?bloc=${encodeURIComponent(activeBlocId)}` : 'blocs';
     } else if (currentTab === 'heritage') {
       targetHash = selectedHeritageSiteId ? `heritage?id=${selectedHeritageSiteId}` : 'heritage';
     } else if (currentTab === 'languages') {
@@ -505,7 +516,7 @@ function AppContent() {
       }
     }
     shouldPushHistoryRef.current = false;
-  }, [currentTab, selectedEntityId, activeRegion, selectedIndicatorForAnalytics, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId]);
+  }, [currentTab, selectedEntityId, activeRegion, selectedIndicatorForAnalytics, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId, activeBlocId]);
 
   // Listen to browser hash & popstate navigation (Back/Forward buttons & external hash links)
   useEffect(() => {
@@ -537,6 +548,11 @@ function AppContent() {
           setActiveEthnicGroupId(parsed.ethnicGroupId);
         } else {
           setActiveEthnicGroupId(undefined);
+        }
+        if (parsed.tab === 'blocs') {
+          setActiveBlocId(parsed.blocId);
+        } else {
+          setActiveBlocId(undefined);
         }
       });
     };
@@ -741,6 +757,12 @@ function AppContent() {
       } else {
         setActiveEthnicGroupId(undefined);
       }
+      if (targetTab === 'blocs') {
+        const blocParam = params.get('bloc') || undefined;
+        setActiveBlocId(blocParam);
+      } else {
+        setActiveBlocId(undefined);
+      }
     } else {
       if (targetTab !== 'iconography') {
         setActiveIconographyPlateId(undefined);
@@ -763,6 +785,11 @@ function AppContent() {
         setActiveEthnicGroupId(undefined);
       } else {
         setActiveEthnicGroupId(undefined);
+      }
+      if (targetTab !== 'blocs') {
+        setActiveBlocId(undefined);
+      } else {
+        setActiveBlocId(undefined);
       }
     }
 
@@ -1042,7 +1069,8 @@ function AppContent() {
                   {currentTab === 'blocs' && (
                     <EntityBlocsBrowser
                       onSelectCountry={handleSelectCountry}
-                      initialBlocId="ECOWAS"
+                      initialBlocId={activeBlocId || 'ECOWAS'}
+                      onSelectBloc={(blocId) => setActiveBlocId(blocId)}
                     />
                   )}
 

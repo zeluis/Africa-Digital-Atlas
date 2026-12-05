@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { atlas } from '../data/atlas-store';
 
 export function useAtlasExtendedLoaded(): boolean {
@@ -17,4 +17,12 @@ export function useAtlasExtendedLoaded(): boolean {
   }, []);
 
   return loaded;
+}
+
+export function useAtlasObservationRevision(): number {
+  return useSyncExternalStore(
+    (onStoreChange) => atlas.subscribeObservations(onStoreChange),
+    () => atlas.getObservationRevision(),
+    () => atlas.getObservationRevision()
+  );
 }
