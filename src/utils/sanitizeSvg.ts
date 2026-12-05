@@ -110,10 +110,16 @@ export function sanitizeSvgMarkup(rawMarkup: string, options: SanitizeSvgOptions
   if (!rawMarkup || typeof rawMarkup !== 'string') return '';
   const preserveStyleElement = Boolean(options.preserveStyleElement);
 
+  const markupForDom = preserveStyleElement
+    ? rawMarkup
+    : rawMarkup
+        .replace(/<style[^>]*>[\s\S]*?<\/style>/gi, '')
+        .replace(/<style[^>]*\/\s*>/gi, '');
+
   if (typeof DOMParser !== 'undefined' && typeof XMLSerializer !== 'undefined') {
     try {
       const parser = new DOMParser();
-      const doc = parser.parseFromString(rawMarkup, 'image/svg+xml');
+      const doc = parser.parseFromString(markupForDom, 'image/svg+xml');
       const parserError = doc.querySelector('parsererror');
       const root = doc.documentElement;
 
@@ -229,3 +235,74 @@ export function sanitizeSvgMarkup(rawMarkup: string, options: SanitizeSvgOptions
 
   return sanitized.trim();
 }
+
+export interface CspSafeSvgResult {
+  svgMarkup: string;
+  cssText: string;
+}
+
+/**
+ * Produces CSP-strict SVG markup with zero `<style>` elements and zero inline
+ * `style="..."` attributes, extracting sanitized CSS rules into `cssText`
+ * suitable for mounting via Constructable Stylesheets (`CSSStyleSheet`).
+ * Extracts `<style>` and inline `style="..."` prior to `DOMParser` so strict
+ * Chromium CSP never flags parsed SVG subdocuments.
+ */
+export function extractCspSafeSvg(rawMarkup: string): CspSafeSvgResult {
+  if (!rawMarkup || typeof rawMarkup !== 'string') {
+    return { svgMarkup: '', cssText: '' };
+  }
+
+  const cssChunks: string[] = [];
+
+  // 1. Pre-extract and remove <style> elements before DOMParser runs
+  let stripped = rawMarkup.replace(/<style[^>]*>([\s\S]*?)<\/style>/gi, (_m, rawCss: string) => {
+    const unwrapped = rawCss.replace(/^\s*<!\[CDATA\[([\s\S]*?)\]\]>\s*$/i, '$1');
+    const cleanCss = sanitizeSvgStyleSheet(unwrapped);
+    if (cleanCss) cssChunks.push(cleanCss);
+    return '';
+  });
+  stripped = stripped.replace(/<style[^>]*\/\s*>/gi, '');
+
+  // 2. Pre-promote inline style="..." attributes on elements before DOMParser runs
+  let preStyleCounter = 0;
+  stripped = stripped.replace(
+    /\sstyle\s*=\s*(?:"([^"]*)"|'([^']*)')/gi,
+    (_m, dblVal: string | undefined, sglVal: string | undefined) => {
+      const safeDecls = sanitizeInlineStyleValue(dblVal ?? sglVal ?? '');
+      if (!safeDecls) return '';
+      const classToken = `afriata-svg-s-${preStyleCounter++}`;
+      cssChunks.push(`.${classToken} { ${safeDecls}; }`);
+      return ` data-afriata-inline-class="${classToken}"`;
+    }
+  );
+
+  // Merge pre-extracted style tokens into class attributes cleanly
+  if (preStyleCounter > 0) {
+    stripped = stripped.replace(
+      /(<[^>]*?)data-afriata-inline-class="([^"]+)"([^>]*>)/gi,
+      (_m, before: string, token: string, after: string) => {
+        const combined = `${before}${after}`;
+        if (/\bclass\s*=\s*"([^"]*)"/i.test(combined)) {
+          return combined.replace(/\bclass\s*=\s*"([^"]*)"/i, `class="$1 ${token}"`);
+        }
+        if (/\bclass\s*=\s*'([^']*)'/i.test(combined)) {
+          return combined.replace(/\bclass\s*=\s*'([^']*)'/i, `class="$1 ${token}"`);
+        }
+        return `${before.replace(/\s+$/, '')} class="${token}"${after}`;
+      }
+    );
+  }
+
+  // 3. Run full DOMParser SVG sanitization with zero <style> elements left
+  const cleanSvg = sanitizeSvgMarkup(stripped, { preserveStyleElement: false });
+  if (!cleanSvg) {
+    return { svgMarkup: '', cssText: '' };
+  }
+
+  return {
+    svgMarkup: cleanSvg,
+    cssText: cssChunks.join('\n').trim(),
+  };
+}
+

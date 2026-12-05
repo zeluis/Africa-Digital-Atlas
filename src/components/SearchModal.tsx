@@ -75,6 +75,7 @@ import {
   Anchor
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
+import { importWithRetry } from '../utils/lazyWithRetry';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -153,12 +154,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
     let cancelled = false;
     if (!loadedIndexBuilder) {
-      void import('./search/searchIndexBuilder').then((mod) => {
-        loadedIndexBuilder = mod;
-        if (!cancelled) {
-          setIndexBuilderReady(true);
-        }
-      });
+      void importWithRetry(() => import('./search/searchIndexBuilder'), 2, 300)
+        .then((mod) => {
+          loadedIndexBuilder = mod;
+          if (!cancelled) {
+            setIndexBuilderReady(true);
+          }
+        })
+        .catch((err) => {
+          console.debug('[SearchModal] Deferred search index preload skipped:', err?.message || err);
+        });
     } else if (!indexBuilderReady) {
       setIndexBuilderReady(true);
     }

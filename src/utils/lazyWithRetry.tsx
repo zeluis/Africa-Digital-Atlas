@@ -3,6 +3,41 @@ import React, { ReactNode } from 'react';
 const LazyRetryEpochContext = React.createContext<number>(0);
 
 /**
+ * Retries transient dynamic import failures (such as dev server restarts or
+ * flaky network responses) with capped exponential backoff.
+ */
+export function importWithRetry<T>(
+  factory: () => Promise<T>,
+  retries = 2,
+  delayMs = 300
+): Promise<T> {
+  return factory().catch((err) => {
+    if (retries <= 0) throw err;
+    return new Promise<void>((resolve) => setTimeout(resolve, delayMs)).then(() =>
+      importWithRetry(factory, retries - 1, Math.min(delayMs * 1.5, 1500))
+    );
+  });
+}
+
+/**
+ * Fires an opportunistic dynamic module preload with automatic retry while
+ * suppressing errors so background hover/focus preloads never emit unhandled rejections.
+ */
+export function preloadSafely<T>(
+  factory: () => Promise<T>,
+  label?: string
+): Promise<void> {
+  return importWithRetry(factory, 2, 300)
+    .then(() => undefined)
+    .catch((err) => {
+      console.debug(
+        `[Module Preload] Deferred preload skipped${label ? ` (${label})` : ''}:`,
+        err instanceof Error ? err.message : err
+      );
+    });
+}
+
+/**
  * Robust lazy import with automatic retry on chunk failure.
  * Retries transient module load failures smoothly before delegating to the ErrorBoundary.
  */

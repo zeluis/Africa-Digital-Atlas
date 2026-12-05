@@ -9,7 +9,7 @@ import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { AfricanRegion } from './data/types';
-import { lazyWithRetry, ViewErrorBoundary } from './utils/lazyWithRetry';
+import { lazyWithRetry, preloadSafely, ViewErrorBoundary } from './utils/lazyWithRetry';
 import { runViewTransition } from './utils/motion';
 import { PanelLeftOpen } from 'lucide-react';
 import { getPageInfo, isReportOrPaperTab } from './utils/navigationTitles';
@@ -71,93 +71,93 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
   if (!baseTab) return;
   if (baseTab === 'regions' || baseTab.startsWith('region-')) {
     RegionalView.preload();
-    void import('./data/wikipediaRegionalAtlas').then(m => m.ensureWikipediaRegionalAtlasLoaded());
+    void preloadSafely(() => import('./data/wikipediaRegionalAtlas').then(m => m.ensureWikipediaRegionalAtlasLoaded()), 'wikipediaRegionalAtlas');
     return;
   }
   if (isReportOrPaperTab(baseTab)) {
     ResearchReportArticleView.preload();
-    void import('./data/reportsData').then(m => m.ensureReportsBodiesLoaded());
+    void preloadSafely(() => import('./data/reportsData').then(m => m.ensureReportsBodiesLoaded()), 'reportsData');
     return;
   }
   switch (baseTab) {
     case 'overview':
       OverviewView.preload();
-      void import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded());
+      void preloadSafely(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
       break;
     case 'explore':
       ExploreView.preload();
-      void import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded());
+      void preloadSafely(() => import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded()), 'countryLandmarkImages');
       break;
     case 'countries':
       CountryView.preload();
-      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
-      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
-      void import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded());
-      void import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded());
-      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
-      void import('./data/climateData').then(m => m.ensureClimateDataLoaded());
-      void import('./data/criticalMineralsData').then(m => m.ensureCriticalMineralsLoaded());
+      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded()), 'countryHistoricalDevelopmentData');
+      void preloadSafely(() => import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded()), 'countryLandmarkImages');
+      void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
+      void preloadSafely(() => import('./data/climateData').then(m => m.ensureClimateDataLoaded()), 'climateData');
+      void preloadSafely(() => import('./data/criticalMineralsData').then(m => m.ensureCriticalMineralsLoaded()), 'criticalMineralsData');
       break;
     case 'analytics':
       AnalyticsView.preload();
-      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
-      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
+      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
       break;
     case 'heritage':
       HeritageView.preload();
-      void import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded());
+      void preloadSafely(() => import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded()), 'unescoHeritageRegistry');
       break;
     case 'compare':
       CompareView.preload();
-      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
-      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
-      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
+      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
       break;
     case 'provenance':
       ProvenanceQualityView.preload();
-      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
+      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
       break;
     case 'map':
       MapView.preload();
-      void import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded());
-      void import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded());
-      void import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded());
+      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
       break;
     case 'languages':
       LanguagesView.preload();
-      void import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded());
+      void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
       break;
     case 'slave-trade':
       SlaveTradeView.preload();
-      void import('./data/slaveVoyagesPorts').then(m => m.ensureSlaveVoyagesPortsLoaded());
-      void import('./data/slaveVoyagesEssays').then(m => m.ensureSlaveVoyagesEssaysLoaded());
-      void import('./components/slaveVoyages/atlanticNaturalEarthPaths').then(m => m.ensureAtlanticPathsLoaded());
-      void import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated());
+      void preloadSafely(() => import('./data/slaveVoyagesPorts').then(m => m.ensureSlaveVoyagesPortsLoaded()), 'slaveVoyagesPorts');
+      void preloadSafely(() => import('./data/slaveVoyagesEssays').then(m => m.ensureSlaveVoyagesEssaysLoaded()), 'slaveVoyagesEssays');
+      void preloadSafely(() => import('./components/slaveVoyages/atlanticNaturalEarthPaths').then(m => m.ensureAtlanticPathsLoaded()), 'atlanticNaturalEarthPaths');
+      void preloadSafely(() => import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated()), 'slaveTradeIllustrations');
       break;
     case 'iconography':
       IconographyView.preload();
-      void import('./data/castasArchive').then(m => m.ensureCastasArchiveLoaded());
-      void import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated());
+      void preloadSafely(() => import('./data/castasArchive').then(m => m.ensureCastasArchiveLoaded()), 'castasArchive');
+      void preloadSafely(() => import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated()), 'slaveTradeIllustrations');
       break;
     case 'archival-cartography':
       ArchivalCartographyView.preload();
-      void import('./components/cartography/HistoricalMapCurtainViewer');
-      void import('./data/archivalCartographyData').then(m => m.ensureArchivalCartographyLoaded());
-      void import('./data/preColonialKingdomsDetailed').then(m => m.ensureDetailedKingdomsLoaded());
+      void preloadSafely(() => import('./components/cartography/HistoricalMapCurtainViewer'), 'HistoricalMapCurtainViewer');
+      void preloadSafely(() => import('./data/archivalCartographyData').then(m => m.ensureArchivalCartographyLoaded()), 'archivalCartographyData');
+      void preloadSafely(() => import('./data/preColonialKingdomsDetailed').then(m => m.ensureDetailedKingdomsLoaded()), 'preColonialKingdomsDetailed');
       break;
     case 'molecular-legacies': MolecularLegaciesArticleView.preload(); break;
     case 'african-development-foundations':
       AfricanDevelopmentMasterReportView.preload();
-      void import('./data/africanDevelopmentMasterData').then(m => m.ensureAfricanDevelopmentMasterLoaded());
+      void preloadSafely(() => import('./data/africanDevelopmentMasterData').then(m => m.ensureAfricanDevelopmentMasterLoaded()), 'africanDevelopmentMasterData');
       break;
     case 'pillars': ThematicPillarsView.preload(); break;
     case 'blocs':
       EntityBlocsBrowser.preload();
-      void import('./data/wikipediaBlocAtlas').then(m => m.ensureWikipediaBlocAtlasLoaded());
+      void preloadSafely(() => import('./data/wikipediaBlocAtlas').then(m => m.ensureWikipediaBlocAtlasLoaded()), 'wikipediaBlocAtlas');
       break;
     case 'ethnic-tree':
       EthnicTreeOfLifeView.preload();
-      void import('./data/ethnicTreeData').then(m => m.ensureEthnicTreeDataLoaded());
+      void preloadSafely(() => import('./data/ethnicTreeData').then(m => m.ensureEthnicTreeDataLoaded()), 'ethnicTreeData');
       break;
     case 'style-guide': UniversalStyleGuideView.preload(); break;
     case 'research-directory': ResearchReportsDirectoryView.preload(); break;

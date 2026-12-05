@@ -11,7 +11,8 @@ const MolecularMigrationCanvasLayer = lazyWithRetry(
   () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationCanvasLayer })),
   'MolecularMigrationCanvasLayer'
 );
-import { sanitizeSvgMarkup } from '../../utils/sanitizeSvg';
+import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
+import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
 import {
   VBW,
   VBH,
@@ -37,7 +38,7 @@ import {
   COUNTRY_TO_GEO_ID_MAP,
   getGeoCountryId,
   HISTORICAL_REGION_COUNTRY_MAP,
-  getCachedEthnicTreeSvgText,
+  getCachedEthnicTreeSvg,
   loadSharedEthnicTreeSvg,
 } from './afriataExplorerMaps';
 import { resolveEntityFromSvgElementData } from './afriataExplorerResolver';
@@ -101,15 +102,15 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   });
 
   // Custom SVG upload and dynamic fetch state
-  const [customSvgMarkup, setCustomSvgMarkup] = useState<string | null>(() => getCachedEthnicTreeSvgText());
-  const [isSvgLoading, setIsSvgLoading] = useState<boolean>(() => !getCachedEthnicTreeSvgText());
+  const [customSvgAsset, setCustomSvgAsset] = useState<CspSafeSvgResult | null>(() => getCachedEthnicTreeSvg());
+  const [isSvgLoading, setIsSvgLoading] = useState<boolean>(() => !getCachedEthnicTreeSvg());
   const [canvasBg, setCanvasBg] = useState<'parchment' | 'white' | 'sepia'>('parchment');
 
   // Dynamically fetch public master SVG once (shared across StrictMode mounts)
   useEffect(() => {
-    const cached = getCachedEthnicTreeSvgText();
+    const cached = getCachedEthnicTreeSvg();
     if (cached) {
-      setCustomSvgMarkup(prev => prev || cached);
+      setCustomSvgAsset(prev => prev || cached);
       setIsSvgLoading(false);
       return;
     }
@@ -120,9 +121,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     }, 450);
 
     loadSharedEthnicTreeSvg()
-      .then(svgText => {
-        if (isMounted && svgText) {
-          setCustomSvgMarkup(svgText);
+      .then(svgResult => {
+        if (isMounted && svgResult) {
+          setCustomSvgAsset(svgResult);
         }
       })
       .finally(() => {
@@ -137,31 +138,26 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     };
   }, []);
 
-  // Active raw SVG markup displayed in DOM with guaranteed sanitization, ID, and provenance metadata
-  const rawSvgToDisplay = useMemo(() => {
-    let svg = customSvgMarkup ? sanitizeSvgMarkup(customSvgMarkup, { preserveStyleElement: true }) : '';
-    if (svg) {
-      if (!svg.includes('id="afriata-master-sovereign-svg"')) {
-        svg = svg.replace(/<svg(?=[\s>])/i, '<svg id="afriata-master-sovereign-svg"');
-      }
-      if (!svg.includes('data-author=')) {
-        svg = svg.replace(/<svg(?=[\s>])/i, '<svg data-author="ZéLuis F. Correia" data-curator="Afriata" data-license="CC BY 4.0 (LICENSE-ASSETS)" data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0." data-doi="10.6084/m9.figshare.34065711"');
-      }
-      if (!svg.includes('AFRIATA CARTOGRAPHIC OBSERVATORY')) {
-        const comment = `<!--
-  ============================================================================
-  AFRIATA CARTOGRAPHIC OBSERVATORY — VECTOR TOPOLOGY ARCHITECTURE
-  Author & Cartographer: ZéLuis F. Correia
-  License: CC BY 4.0 (LICENSE-ASSETS) • Code: MIT (LICENSE-CODE)
-  Coordinate Space: 2000 x 2000 Sovereign Ethnic Radial Topology
-  DOI: 10.6084/m9.figshare.34065711 • Open Science Archive
-  ============================================================================
--->\n`;
-        svg = comment + svg;
-      }
+  // Active SVG markup & extracted CSS (mounted via Constructable Stylesheets for strict CSP)
+  const { rawSvgToDisplay, svgCssText } = useMemo(() => {
+    if (!customSvgAsset?.svgMarkup) {
+      return { rawSvgToDisplay: '', svgCssText: '' };
     }
-    return svg;
-  }, [customSvgMarkup]);
+    let svg = customSvgAsset.svgMarkup;
+    if (!svg.includes('id="afriata-master-sovereign-svg"')) {
+      svg = svg.replace(/<svg(?=[\s>])/i, '<svg id="afriata-master-sovereign-svg"');
+    }
+    if (!svg.includes('data-author=')) {
+      svg = svg.replace(/<svg(?=[\s>])/i, '<svg data-author="ZéLuis F. Correia" data-curator="Afriata" data-license="CC BY 4.0 (LICENSE-ASSETS)" data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0." data-doi="10.6084/m9.figshare.34065711"');
+    }
+    return {
+      rawSvgToDisplay: svg,
+      svgCssText: customSvgAsset.cssText,
+    };
+  }, [customSvgAsset]);
+
+  useAdoptedCssStyleSheet(svgCssText);
+  const svgCanvasHostRef = useRef<HTMLDivElement>(null);
 
   // Selection & Inspector state
   const [selectedEntity, setSelectedEntity] = useState<SelectedEntityData | null>(null);
@@ -955,6 +951,57 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     return activeCountryName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
   }, [activeCountryName]);
 
+  // Apply dynamic country silhouette & entity spotlight classes without inline <style> injection
+  useEffect(() => {
+    const host = svgCanvasHostRef.current;
+    if (!host) return;
+
+    const clearClasses = ['afriata-geo-active', 'afriata-tree-active', 'afriata-entity-active'];
+    clearClasses.forEach((cls) => {
+      host.querySelectorAll(`.${cls}`).forEach((el) => el.classList.remove(cls));
+    });
+
+    if (!silhouetteGlowEnabled || !activeGeoCountryId) {
+      return;
+    }
+
+    const escapeCssValue = (val: string) =>
+      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
+        ? CSS.escape(val)
+        : val.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
+
+    const safeGeoCountryId = escapeCssValue(activeGeoCountryId);
+    const geoEl = host.querySelector(`[id="${safeGeoCountryId}"]`);
+    if (geoEl) {
+      geoEl.classList.add('afriata-geo-active');
+    }
+
+    if (activeCountrySlug) {
+      const safeCountrySlug = escapeCssValue(activeCountrySlug);
+      try {
+        host
+          .querySelectorAll(
+            `[id="TREE"] [id*="${safeCountrySlug}" i],` +
+              `[id="LABELS"] [id*="${safeCountrySlug}" i],` +
+              `[id*="branch--country--${safeCountrySlug}" i],` +
+              `[id*="branches--country--${safeCountrySlug}" i],` +
+              `[id*="label--country--${safeCountrySlug}" i]`
+          )
+          .forEach((el) => el.classList.add('afriata-tree-active'));
+      } catch {
+        // Ignore case-insensitive selector engine edge cases
+      }
+    }
+
+    if (selectedEntity?.id) {
+      const safeSelectedId = escapeCssValue(selectedEntity.id);
+      const selectedEl = host.querySelector(`[id="${safeSelectedId}"]`);
+      if (selectedEl) {
+        selectedEl.classList.add('afriata-entity-active');
+      }
+    }
+  }, [rawSvgToDisplay, silhouetteGlowEnabled, activeGeoCountryId, activeCountrySlug, selectedEntity?.id]);
+
   const paperColor = canvasBg === 'white' ? '#FFFFFF' : canvasBg === 'sepia' ? '#F4EDE2' : '#FAF7F2';
 
   // Handle click on raw SVG elements directly with 100% fidelity & generous hit proximity
@@ -1101,9 +1148,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       // If it's an HTML file, extract the <svg>...</svg> and sanitize active content
       if (/<svg(?=[\s>])/i.test(content)) {
         const match = content.match(/<svg[\s\S]*?<\/svg>/i);
-        const cleanSvg = sanitizeSvgMarkup(match ? match[0] : content);
-        if (/<svg(?=[\s>])/i.test(cleanSvg)) {
-          setCustomSvgMarkup(cleanSvg);
+        const extracted = extractCspSafeSvg(match ? match[0] : content);
+        if (/<svg(?=[\s>])/i.test(extracted.svgMarkup)) {
+          setCustomSvgAsset(extracted);
         }
       }
     } catch (err) {
@@ -1219,220 +1266,22 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
             willChange: 'transform',
             transition: isDragging.current ? 'none' : 'transform 0.08s ease-out'
           }}
-          className="relative inline-block"
+          className="relative inline-block afriata-explorer-canvas"
+          data-low-zoom={zoom < 0.8 ? 'true' : undefined}
+          data-hide-nodes={!layerVisibility.nodes ? 'true' : undefined}
+          data-hide-branches={!layerVisibility.branches ? 'true' : undefined}
+          data-hide-crucibles={!layerVisibility.crucibles ? 'true' : undefined}
+          data-hide-labels={!layerVisibility.labels ? 'true' : undefined}
+          data-hide-tast={!layerVisibility.tastCohorts ? 'true' : undefined}
+          data-molecular-open={isMolecularOverlayOpen ? 'true' : undefined}
+          data-hide-un-geo={!showUnGeoScheme ? 'true' : undefined}
+          data-geo-spotlight={silhouetteGlowEnabled && activeGeoCountryId ? 'true' : undefined}
         >
-          {/* SVG Global Interactive Styles */}
-          <style>{`
-            #afriata-master-sovereign-svg text,
-            #afriata-master-sovereign-svg tspan,
-            #afriata-master-sovereign-svg [id^="label--"],
-            #afriata-master-sovereign-svg [id^="node--"],
-            #afriata-master-sovereign-svg [id^="nodes--"],
-            #afriata-master-sovereign-svg [id^="branch--"],
-            #afriata-master-sovereign-svg [id^="branches--"],
-            #afriata-master-sovereign-svg [id^="assoc--"],
-            #afriata-master-sovereign-svg [id^="geo--country--"],
-            #afriata-master-sovereign-svg ellipse,
-            #afriata-master-sovereign-svg circle {
-              cursor: pointer !important;
-              pointer-events: auto !important;
-            }
-            #afriata-master-sovereign-svg [id^="label--country--"] path {
-              cursor: pointer !important;
-              pointer-events: auto !important;
-              stroke: transparent !important;
-              stroke-width: 16px !important;
-              paint-order: stroke fill !important;
-            }
-            #afriata-master-sovereign-svg text {
-              cursor: pointer !important;
-              pointer-events: auto !important;
-              stroke: transparent !important;
-              stroke-width: 12px !important;
-              paint-order: stroke fill !important;
-            }
-            #afriata-master-sovereign-svg ellipse,
-            #afriata-master-sovereign-svg circle {
-              cursor: pointer !important;
-              pointer-events: auto !important;
-              stroke: transparent !important;
-              stroke-width: 10px !important;
-              paint-order: stroke fill !important;
-            }
-            #afriata-master-sovereign-svg [id^="label--country--"]:hover,
-            #afriata-master-sovereign-svg [id^="branch--country--"]:hover,
-            #afriata-master-sovereign-svg [id^="node--country--"]:hover {
-              filter: drop-shadow(0 0 12px rgba(230,126,72,0.95)) drop-shadow(0 0 24px rgba(230,126,72,0.6));
-            }
-            #afriata-master-sovereign-svg [id^="label--ethnic--"]:hover text,
-            #afriata-master-sovereign-svg [id^="assoc--ethnic--"]:hover text,
-            #afriata-master-sovereign-svg text:hover {
-              fill: #E67E48 !important;
-              filter: drop-shadow(0 0 8px rgba(230,126,72,0.85));
-            }
-            #afriata-master-sovereign-svg *:focus-visible {
-              outline: 2.5px dashed #E67E48 !important;
-              outline-offset: 4px !important;
-            }
-            #node--geo--country--cabo-verde,
-            #CABO-VERDE {
-              cursor: pointer;
-              transition: all 0.3s ease;
-            }
-            #node--geo--country--cabo-verde:hover,
-            #CABO-VERDE:hover {
-              filter: drop-shadow(0 0 16px rgba(230,126,72,0.95)) drop-shadow(0 0 28px rgba(230,126,72,0.5));
-            }
-            #assoc--ethnic--country--cabo-verde text {
-              cursor: pointer;
-              transition: fill 0.2s ease, font-weight 0.2s ease, filter 0.2s ease;
-            }
-            #assoc--ethnic--country--cabo-verde text:hover {
-              fill: #E67E48 !important;
-              font-weight: 700;
-              filter: drop-shadow(0 0 6px rgba(230,126,72,0.75));
-            }
-
-            /* Dynamic Level of Detail (LOD): At low zoom levels (<0.8x), declutter fine sub-branch text labels */
-            ${zoom < 0.8 ? `
-              #afriata-master-sovereign-svg [id^="label--ethnic--"],
-              #afriata-master-sovereign-svg [id^="assoc--ethnic--"] text {
-                opacity: 0 !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-                transition: opacity 0.2s ease-out;
-              }
-            ` : `
-              #afriata-master-sovereign-svg [id^="label--ethnic--"],
-              #afriata-master-sovereign-svg [id^="assoc--ethnic--"] text {
-                opacity: 1;
-                transition: opacity 0.25s ease-in;
-              }
-            `}
-
-            /* Reactive Scoped CSS Layer Visibility Toggles */
-            ${!layerVisibility.nodes ? `
-              #afriata-master-sovereign-svg [id^="node--"],
-              #afriata-master-sovereign-svg [id^="origin--"],
-              #afriata-master-sovereign-svg ellipse,
-              #afriata-master-sovereign-svg circle:not(.reticle) {
-                display: none !important;
-              }
-            ` : ''}
-
-            ${!layerVisibility.branches ? `
-              #afriata-master-sovereign-svg [id^="branch--"],
-              #afriata-master-sovereign-svg [id^="branches--"],
-              #afriata-master-sovereign-svg [id^="trunk--"],
-              #afriata-master-sovereign-svg path.branch,
-              #afriata-master-sovereign-svg path.trunk,
-              #afriata-master-sovereign-svg [id*="STEM" i],
-              #afriata-master-sovereign-svg [id*="CONDUIT" i] {
-                display: none !important;
-              }
-            ` : ''}
-
-            ${!layerVisibility.crucibles ? `
-              #afriata-master-sovereign-svg #assoc--ethnic--country--cabo-verde,
-              #afriata-master-sovereign-svg #CABO-VERDE,
-              #afriata-master-sovereign-svg [id*="cabo-verde" i],
-              #afriata-master-sovereign-svg [id*="crucible" i] {
-                opacity: 0.12 !important;
-                pointer-events: none !important;
-              }
-            ` : ''}
-
-            ${!layerVisibility.labels ? `
-              #afriata-master-sovereign-svg [id^="label--"],
-              #afriata-master-sovereign-svg [id^="assoc--"] text,
-              #afriata-master-sovereign-svg text {
-                display: none !important;
-              }
-            ` : ''}
-
-            ${!layerVisibility.tastCohorts ? `
-              #afriata-master-sovereign-svg [id*="TAST" i],
-              #afriata-master-sovereign-svg [id*="cohort" i],
-              #afriata-master-sovereign-svg [id*="slave-trade" i] {
-                display: none !important;
-              }
-            ` : ''}
-
-            /* Molecular Migration Mode Active: Subordinate underlying SVG pointer events to prevent selection conflicts */
-            ${isMolecularOverlayOpen ? `
-              #afriata-master-sovereign-svg * {
-                pointer-events: none !important;
-              }
-            ` : ''}
-          `}</style>
-
-          {/* Africa UN Geo Scheme Visibility Toggle Rule */}
-          {!showUnGeoScheme && (
-            <style>{`
-              #GEOGRAPHY,
-              #geo--Africa--un-geoscheme,
-              [id^="geo--region--"],
-              [id^="geo--country--"] {
-                display: none !important;
-                opacity: 0 !important;
-                visibility: hidden !important;
-                pointer-events: none !important;
-              }
-            `}</style>
-          )}
-
-          {/* Dynamic SVG Country Silhouette Spotlight and Continent Deep Dimming */}
-          {silhouetteGlowEnabled && activeGeoCountryId && (() => {
-            const escapeCssValue = (val: string) =>
-              typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-                ? CSS.escape(val)
-                : val.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
-            const safeGeoCountryId = escapeCssValue(activeGeoCountryId);
-            const safeCountrySlug = activeCountrySlug ? escapeCssValue(activeCountrySlug) : '';
-            const safeSelectedEntityId = selectedEntity?.id ? escapeCssValue(selectedEntity.id) : '';
-            return (
-              <style>{`
-                #geo--Africa--un-geoscheme {
-                  opacity: 0.12 !important;
-                  filter: grayscale(90%) contrast(85%) !important;
-                  transition: opacity 0.4s ease-in-out, filter 0.4s ease-in-out;
-                }
-                [id="${safeGeoCountryId}"] {
-                  opacity: 1 !important;
-                  fill: #E67E48 !important;
-                  stroke: #FFFFFF !important;
-                  stroke-width: 4.5px !important;
-                  stroke-linejoin: round !important;
-                  stroke-linecap: round !important;
-                  filter: drop-shadow(0 0 16px #E67E48) drop-shadow(0 0 32px rgba(230,126,72,0.85)) !important;
-                  transition: all 0.4s ease-in-out;
-                }
-                ${safeCountrySlug ? `
-                [id="TREE"] [id*="${safeCountrySlug}" i],
-                [id="LABELS"] [id*="${safeCountrySlug}" i],
-                [id*="branch--country--${safeCountrySlug}" i],
-                [id*="branches--country--${safeCountrySlug}" i],
-                [id*="label--country--${safeCountrySlug}" i] {
-                  opacity: 1 !important;
-                  filter: drop-shadow(0 0 8px rgba(230,126,72,0.75)) !important;
-                  transition: all 0.3s ease-in-out;
-                }
-                ` : ''}
-                ${safeSelectedEntityId ? `
-                [id="${safeSelectedEntityId}"] {
-                  opacity: 1 !important;
-                  filter: drop-shadow(0 0 14px #E67E48) !important;
-                  transition: all 0.3s ease-in-out;
-                }
-                ` : ''}
-              `}</style>
-            );
-          })()}
-
-          {/* Raw Authentic SVG rendered directly with 100% fidelity */}
-          <div 
-            style={{ 
-              width: `${VBW}px`, 
+          {/* Raw Authentic SVG rendered directly with CSS extracted to Constructable Stylesheets */}
+          <div
+            ref={svgCanvasHostRef}
+            style={{
+              width: `${VBW}px`,
               height: `${VBH}px`,
               backgroundColor: paperColor
             }}

@@ -35,7 +35,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   const isRTL = language === 'ar';
 
-  // Defer Google Translate bridge injection until a non-English language is active or selected
+  // Initialize self-hosted localization metadata when active language changes
   useEffect(() => {
     if (language !== 'en') {
       initNativeTranslationEngine();
@@ -69,7 +69,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     syncNativeTranslation(lang);
   };
 
-  // Synchronize document dir, lang attribute, and native translation bridge on state changes
+  // Synchronize document dir, lang attribute, and localization events on state changes
   useEffect(() => {
     syncNativeTranslation(language);
   }, [language]);

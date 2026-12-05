@@ -245,22 +245,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
           <feDropShadow dx="0" dy="12" stdDeviation="18" floodColor="#2B241E" floodOpacity="0.28" />
         </filter>
 
-        <style>{`
-          @keyframes molecularFlow {
-            from {
-              stroke-dashoffset: 140;
-            }
-            to {
-              stroke-dashoffset: 0;
-            }
-          }
-          .migration-flow-anim {
-            animation: molecularFlow 2.8s linear infinite;
-          }
-          .migration-pulse-aura {
-            animation: ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite;
-          }
-        `}</style>
+        {/* Flow corridor keyframes live in src/index.css for CSP strictness */}
       </defs>
 
       {/* Sleek Editorial Light Backdrop Tint to focus attention on migration corridors */}

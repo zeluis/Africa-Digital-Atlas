@@ -1,4 +1,4 @@
-import { sanitizeSvgMarkup } from '../../utils/sanitizeSvg';
+import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { resolveAssetPath } from '../../utils/assetPath';
 
 export interface SelectedEntityData {
@@ -235,16 +235,16 @@ export const HISTORICAL_REGION_COUNTRY_MAP: Record<string, string[]> = {
   'Eastern Africa': ['tanzania', 'kenya', 'uganda', 'rwanda', 'nubia-south-sudan', 'ethiopia', 'somalia', 'eritrea']
 };
 
-let cachedEthnicTreeSvgText: string | null = null;
-let cachedEthnicTreeSvgPromise: Promise<string | null> | null = null;
+let cachedEthnicTreeSvgResult: CspSafeSvgResult | null = null;
+let cachedEthnicTreeSvgPromise: Promise<CspSafeSvgResult | null> | null = null;
 
-export function getCachedEthnicTreeSvgText(): string | null {
-  return cachedEthnicTreeSvgText;
+export function getCachedEthnicTreeSvg(): CspSafeSvgResult | null {
+  return cachedEthnicTreeSvgResult;
 }
 
-export function loadSharedEthnicTreeSvg(): Promise<string | null> {
-  if (cachedEthnicTreeSvgText) {
-    return Promise.resolve(cachedEthnicTreeSvgText);
+export function loadSharedEthnicTreeSvg(): Promise<CspSafeSvgResult | null> {
+  if (cachedEthnicTreeSvgResult) {
+    return Promise.resolve(cachedEthnicTreeSvgResult);
   }
   if (cachedEthnicTreeSvgPromise) {
     return cachedEthnicTreeSvgPromise;
@@ -265,10 +265,10 @@ export function loadSharedEthnicTreeSvg(): Promise<string | null> {
     })
     .then(svgText => {
       if (svgText && /<svg(?=[\s>])/i.test(svgText)) {
-        const safeSvg = sanitizeSvgMarkup(svgText, { preserveStyleElement: true });
-        if (safeSvg) {
-          cachedEthnicTreeSvgText = safeSvg;
-          return safeSvg;
+        const safeResult = extractCspSafeSvg(svgText);
+        if (safeResult.svgMarkup) {
+          cachedEthnicTreeSvgResult = safeResult;
+          return safeResult;
         }
       }
       return null;

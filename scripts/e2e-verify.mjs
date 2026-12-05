@@ -240,12 +240,33 @@ async function verifyNodeServer(mountBase) {
     assert(rootRes.status === 200, `Expected 200 at ${base}/, got ${rootRes.status}`);
     assert(rootRes.headers.get('x-frame-options') === null, `Expected X-Frame-Options unset on ${base}/, got ${rootRes.headers.get('x-frame-options')}`);
     const rootCsp = rootRes.headers.get('content-security-policy') || '';
-    const rootScriptSrc = rootCsp.split(';').find((d) => d.trim().startsWith('script-src')) || '';
+    const cspDirectives = Object.fromEntries(
+      rootCsp
+        .split(';')
+        .map((part) => part.trim())
+        .filter(Boolean)
+        .map((part) => {
+          const spaceIdx = part.search(/\s+/);
+          return spaceIdx === -1 ? [part, ''] : [part.slice(0, spaceIdx), part.slice(spaceIdx).trim()];
+        })
+    );
+    const rootScriptSrc = cspDirectives['script-src'] || '';
+    const rootStyleSrc = cspDirectives['style-src'] || '';
+    const rootStyleSrcElem = cspDirectives['style-src-elem'] || '';
+    const rootStyleSrcAttr = cspDirectives['style-src-attr'] || '';
+    const rootConnectSrc = cspDirectives['connect-src'] || '';
+
     assert(rootScriptSrc.includes("'self'"), `Missing script-src in SPA CSP: ${rootCsp}`);
     assert(!rootScriptSrc.includes("'unsafe-inline'"), `Unexpected unsafe-inline in production SPA script-src: ${rootScriptSrc}`);
+    assert(!/translate\.google|gstatic\.com/i.test(rootScriptSrc), `Google Translate domain leaked into script-src: ${rootScriptSrc}`);
+    assert(rootStyleSrc === "'self'", `Expected strict style-src 'self', got "${rootStyleSrc}"`);
+    assert(rootStyleSrcElem === "'self'", `Expected strict style-src-elem 'self', got "${rootStyleSrcElem}"`);
+    assert(rootStyleSrcAttr === "'none'", `Expected strict style-src-attr 'none', got "${rootStyleSrcAttr}"`);
+    assert(!/translate\.google|gstatic\.com/i.test(rootConnectSrc), `Google Translate domain leaked into connect-src: ${rootConnectSrc}`);
+
     const rootHtml = await rootRes.text();
     assert(rootHtml.includes('<div id="root"></div>'), 'Root HTML missing #root');
-    logPass(`${prefix || ''}/ -> 200 SPA HTML (strict CSP, X-Frame-Options unset)`);
+    logPass(`${prefix || ''}/ -> 200 SPA HTML (strict script-src + style-src 'self'; style-src-elem 'self'; style-src-attr 'none', X-Frame-Options unset)`);
 
     const docsRedirectRes = await fetch(`${base}/docs`, { redirect: 'manual' });
     assert(docsRedirectRes.status === 301, `Expected 301 at ${base}/docs, got ${docsRedirectRes.status}`);
@@ -293,9 +314,138 @@ async function verifyNodeServer(mountBase) {
       'Expected Cache-Control: no-store on /api/ingest/test-connector'
     );
     logPass(`${prefix || ''}/api/ingest/test-connector enforces Cache-Control: no-store and 404 on unknown connector`);
+
+    await runServerCspAudit(`http://127.0.0.1:${port}`, prefix ? `${prefix}/` : '/');
   } finally {
     child.kill('SIGTERM');
     await new Promise((r) => child.once('exit', r));
+  }
+}
+
+async function runServerCspAudit(origin, mountBase) {
+  const pw = loadPlaywright();
+  const executablePath = pw ? resolveChromiumExecutable(pw.chromium) : undefined;
+  if (!pw || !executablePath) {
+    return;
+  }
+
+  logStep(`Auditing zero-CSP-violation enforcement across all 8 tabs + subviews against live dist/server.cjs (${origin}${mountBase})...`);
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'afriata-csp-'));
+  const context = await pw.chromium.launchPersistentContext(userDataDir, {
+    executablePath,
+    args: ['--no-sandbox', '--disable-dev-shm-usage'],
+    viewport: { width: 1280, height: 800 },
+  });
+
+  try {
+    const page = context.pages()[0] || (await context.newPage());
+    await page.addInitScript(() => {
+      try {
+        localStorage.setItem('afriata_onboarding_v1', 'true');
+      } catch {}
+      (window).__afriataCspViolations = [];
+      document.addEventListener('securitypolicyviolation', (e) => {
+        (window).__afriataCspViolations.push({
+          violatedDirective: e.violatedDirective,
+          effectiveDirective: e.effectiveDirective,
+          blockedURI: e.blockedURI,
+          sourceFile: e.sourceFile,
+          lineNumber: e.lineNumber,
+          sample: e.sample,
+        });
+      });
+    });
+
+    const cspConsoleErrors = [];
+    const pageErrors = [];
+    const httpErrors = [];
+
+    page.on('pageerror', (err) => pageErrors.push(err.message));
+    page.on('console', (msg) => {
+      if (msg.type() === 'error') {
+        const txt = msg.text();
+        if (/Content Security Policy|Refused to apply|Refused to load|Refused to execute/i.test(txt)) {
+          cspConsoleErrors.push(txt);
+        }
+      }
+    });
+    page.on('response', (res) => {
+      const u = new URL(res.url());
+      if (u.origin === origin && res.status() >= 400) {
+        httpErrors.push(`${res.status()} ${u.pathname}`);
+      }
+    });
+
+    const allTabsAndViews = [
+      '#overview',
+      '#map',
+      '#explore',
+      '#analytics',
+      '#slave-trade',
+      '#ethnic-tree',
+      '#regions',
+      '#compare',
+      '#languages',
+      '#provenance',
+      '#archival-cartography',
+      '#heritage',
+      '#countries/NGA',
+    ];
+
+    for (const hash of allTabsAndViews) {
+      await page.goto(`${origin}${mountBase}${hash}`, { waitUntil: 'load', timeout: 30000 });
+      await page.waitForSelector('main', { timeout: 15000 });
+      await page.waitForFunction(
+        () => !document.querySelector('main [aria-busy="true"]'),
+        undefined,
+        { timeout: 12000 }
+      ).catch(() => {});
+      await page.waitForTimeout(250);
+
+      const inlineStyleTagCount = await page.evaluate(() => document.querySelectorAll('style').length);
+      assert(inlineStyleTagCount === 0, `Unexpected <style> tag(s) in DOM on ${hash}: found ${inlineStyleTagCount}`);
+    }
+
+    // Also exercise interactive controls that dynamically toggle layers/locales under strict CSP
+    await page.goto(`${origin}${mountBase}#map`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('#country-group-NGA path[id]', { timeout: 15000 });
+    await page.getByRole('button', { name: /Choropleth/i }).first().click();
+
+    await page.goto(`${origin}${mountBase}#ethnic-tree`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('#afriata-master-sovereign-svg', { timeout: 20000 });
+
+    await page.goto(`${origin}${mountBase}#overview`, { waitUntil: 'load', timeout: 30000 });
+    await page.waitForSelector('#app-language-selector button', { timeout: 15000 });
+    await page.click('#app-language-selector button');
+    await page.locator('#app-language-selector button', { hasText: 'العربية' }).click();
+    await page.waitForFunction(
+      () => document.documentElement.dir === 'rtl' && document.documentElement.lang === 'ar',
+      undefined,
+      { timeout: 10000 }
+    );
+    await page.click('#app-language-selector button');
+    await page.locator('#app-language-selector button', { hasText: 'English' }).click();
+    await page.waitForFunction(
+      () => document.documentElement.dir !== 'rtl' && document.documentElement.lang === 'en',
+      undefined,
+      { timeout: 10000 }
+    );
+
+    const violations = await page.evaluate(() => (window).__afriataCspViolations || []);
+    assert(
+      violations.length === 0,
+      `Chromium reported ${violations.length} CSP violation(s): ${JSON.stringify(violations)}`
+    );
+    assert(
+      cspConsoleErrors.length === 0,
+      `Console reported CSP errors: ${cspConsoleErrors.join(' | ')}`
+    );
+    assert(pageErrors.length === 0, `Page errors during live CSP audit: ${pageErrors.join(' | ')}`);
+    assert(httpErrors.length === 0, `Same-origin HTTP errors during live CSP audit: ${httpErrors.join(' | ')}`);
+    logPass(`Strict CSP audit passed with 0 securitypolicyviolation events & 0 DOM <style> tags across all ${allTabsAndViews.length} routes`);
+  } finally {
+    await context.close();
+    fs.rmSync(userDataDir, { recursive: true, force: true });
   }
 }
 
@@ -605,14 +755,16 @@ async function runBrowserSuite(origin, mountBase) {
     assertCleanMonitors('./docs/ navigation with SW active');
     logPass(`./docs/ and guide page rendered VitePress docs (bypassing SPA SW fallback) with 0 errors`);
 
-    // 6. Initial English load defers Google Translate injection
+    // 6. Self-hosted localization works without third-party Google Translate injection (Solution C1)
     resetMonitors();
     await page.goto(`${origin}${mountBase}`, { waitUntil: 'load', timeout: 30000 });
     await page.waitForSelector('#root > *', { timeout: 15000 });
-    const hasTranslateOnEnglish = await page.evaluate(() => Boolean(document.getElementById('google-translate-script')));
-    assert(!hasTranslateOnEnglish, 'Google Translate script should not load on initial English boot');
-    assertCleanMonitors('Deferred translation bridge on English load');
-    logPass('Google Translate bridge deferred on initial English load');
+    const hasTranslateOnLoad = await page.evaluate(
+      () => Boolean(document.getElementById('google-translate-script') || document.getElementById('google_translate_element'))
+    );
+    assert(!hasTranslateOnLoad, 'Third-party Google Translate script/element should never be injected');
+    assertCleanMonitors('Self-hosted localization check');
+    logPass('Zero external Google Translate scripts or widgets verified on load');
 
     // 7. #map interactive metric/layer toggle + country navigation
     resetMonitors();

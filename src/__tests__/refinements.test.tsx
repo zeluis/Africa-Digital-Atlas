@@ -1,8 +1,15 @@
 // @vitest-environment jsdom
+import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
+import { render, cleanup } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { extractCspSafeSvg } from '../utils/sanitizeSvg';
+import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
+import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
+import { MolecularMigrationCanvasLayer } from '../components/ethnicTree/MolecularMigrationOverlay';
+import { importWithRetry, preloadSafely } from '../utils/lazyWithRetry';
 
 import {
   testLiveApiConnection,
@@ -230,4 +237,100 @@ describe('High-Impact Refinements Verification', () => {
     });
     expect(bundle.docsById.size).toBeGreaterThan(50);
   });
+
+  it('extracts <style> blocks and inline style attributes into CSS rules for Constructable Stylesheets', () => {
+    const rawSvg = `
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" onload="alert(1)">
+        <style>
+          @import url('https://evil.example/a.css');
+          .cls-branch { stroke: #059669; }
+        </style>
+        <path class="cls-branch" style="fill: #f59e0b; background: url(https://evil.example/x.png)" d="M0 0h20v20z" />
+      </svg>
+    `;
+    const extracted = extractCspSafeSvg(rawSvg);
+    expect(extracted.svgMarkup).not.toContain('<style');
+    expect(extracted.svgMarkup).not.toContain('style=');
+    expect(extracted.svgMarkup).not.toContain('onload');
+    expect(extracted.svgMarkup).toContain('afriata-svg-s-0');
+    expect(extracted.cssText).toContain('.cls-branch { stroke: #059669; }');
+    expect(extracted.cssText).toContain('fill: #f59e0b');
+    expect(extracted.cssText).not.toContain('@import');
+    expect(extracted.cssText).not.toContain('evil.example');
+  });
+
+  it('keeps nativeTranslationBridge 100% self-hosted without injecting Google Translate scripts or cookies (Solution C1)', () => {
+    delete (window as any).__afriataTranslationInitialized;
+    const events: CustomEvent[] = [];
+    const listener = (ev: Event) => events.push(ev as CustomEvent);
+    window.addEventListener('afriata-language-changed', listener);
+
+    try {
+      const codeEl = document.createElement('code');
+      codeEl.textContent = 'NGA';
+      document.body.appendChild(codeEl);
+
+      initNativeTranslationEngine();
+      syncNativeTranslation('ar');
+
+      expect(document.getElementById('google-translate-script')).toBeNull();
+      expect(document.getElementById('google_translate_element')).toBeNull();
+      expect(document.documentElement.lang).toBe('ar');
+      expect(document.documentElement.dir).toBe('rtl');
+      expect(document.documentElement.classList.contains('rtl-mode')).toBe(true);
+      expect(codeEl.classList.contains('notranslate')).toBe(true);
+      expect(codeEl.getAttribute('translate')).toBe('no');
+      expect(events.at(-1)?.detail).toEqual({ language: 'ar', code: 'ar', isRTL: true });
+
+      syncNativeTranslation('en');
+      expect(document.documentElement.lang).toBe('en');
+      expect(document.documentElement.dir).toBe('ltr');
+      expect(document.documentElement.classList.contains('rtl-mode')).toBe(false);
+    } finally {
+      window.removeEventListener('afriata-language-changed', listener);
+      document.body.innerHTML = '';
+    }
+  });
+
+  it('mounts RegionalLivingCanvas and MolecularMigrationCanvasLayer with zero inline <style> elements', () => {
+    const regional = render(<RegionalLivingCanvas region="Western Africa" />);
+    expect(regional.container.querySelectorAll('style').length).toBe(0);
+
+    const molecular = render(
+      <svg viewBox="0 0 100 100">
+        <MolecularMigrationCanvasLayer
+          isVisible={true}
+          selectedNode={null}
+          onSelectNode={() => {}}
+          zoomToCoords={() => {}}
+        />
+      </svg>
+    );
+    expect(molecular.container.querySelectorAll('style').length).toBe(0);
+    cleanup();
+  });
+
+  it('retries transient dynamic import failures in importWithRetry and suppresses preload rejections in preloadSafely', async () => {
+    let attempts = 0;
+    const recovered = await importWithRetry(async () => {
+      attempts += 1;
+      if (attempts < 3) {
+        throw new TypeError('Failed to fetch dynamically imported module');
+      }
+      return { ok: true };
+    }, 2, 1);
+
+    expect(attempts).toBe(3);
+    expect(recovered).toEqual({ ok: true });
+
+    let failedAttempts = 0;
+    await expect(
+      preloadSafely(async () => {
+        failedAttempts += 1;
+        throw new TypeError('Failed to fetch dynamically imported module');
+      }, 'test-preload')
+    ).resolves.toBeUndefined();
+    expect(failedAttempts).toBe(3);
+  });
 });
+

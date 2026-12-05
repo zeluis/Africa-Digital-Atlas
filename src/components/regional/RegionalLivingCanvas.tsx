@@ -124,46 +124,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
       id="regional-living-canvas"
       className={`rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-b from-white via-zinc-50/50 to-zinc-100/50 dark:from-zinc-950 dark:via-zinc-900/60 dark:to-zinc-950 p-4 md:p-6 shadow-2xl relative overflow-hidden transition-all duration-300 ${className}`}
     >
-      {/* Hardware-Accelerated CSS Keyframes embedded inside the component */}
-      <style>{`
-        @keyframes regionalDashMove {
-          to { stroke-dashoffset: -200; }
-        }
-        @keyframes regionalDashReverse {
-          to { stroke-dashoffset: 200; }
-        }
-        @keyframes regionalRadarPulse {
-          0% { r: 6px; opacity: 0.9; }
-          50% { opacity: 0.45; }
-          100% { r: 24px; opacity: 0; }
-        }
-        @keyframes regionalPulseSlow {
-          0%, 100% { opacity: 0.15; }
-          50% { opacity: 0.35; }
-        }
-        .animate-dash-fast {
-          animation: regionalDashMove 10s linear infinite;
-        }
-        .animate-dash-med {
-          animation: regionalDashMove 18s linear infinite;
-        }
-        .animate-dash-slow {
-          animation: regionalDashMove 28s linear infinite;
-        }
-        .animate-dash-reverse {
-          animation: regionalDashReverse 12s linear infinite;
-        }
-        .animate-radar-pulse {
-          animation: regionalRadarPulse 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
-        }
-        .animate-pulse-slow {
-          animation: regionalPulseSlow 4s ease-in-out infinite;
-        }
-        /* ZERO-COST AUTO SLEEP & ECO MODE: freezes all GPU & CPU animation ticks */
-        .canvas-paused * {
-          animation-play-state: paused !important;
-        }
-      `}</style>
+      {/* Vector dash & radar animations live in src/index.css for CSP strictness */}
 
       {/* Atmospheric Ambient Glow */}
       <div 

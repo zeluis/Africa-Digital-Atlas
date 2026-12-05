@@ -509,29 +509,12 @@ html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
 }
 
 /* =========================================================================
-   Integrated Native Translation Hub & Provenance Shielding Rules
+   Integrated First-Party Multilingual Layout & Provenance Shielding Rules
    ========================================================================= */
 
-/* Suppress Google Translate default banner frames so Afriata navigation remains pristine */
-.goog-te-banner-frame,
-.goog-tooltip,
-#goog-gt-tt,
-.goog-te-balloon-frame,
-.goog-te-spinner-pos {
-  display: none !important;
-  visibility: hidden !important;
-  height: 0 !important;
-}
-
-body {
-  top: 0px !important;
-  position: static !important;
-}
-
-.goog-text-highlight {
-  background-color: transparent !important;
-  border: none !important;
-  box-shadow: none !important;
+[data-notranslate="true"],
+.notranslate {
+  unicode-bidi: isolate;
 }
 
 /* Skip Navigation Link for Accessibility */
@@ -1053,3 +1036,205 @@ html[dir="rtl"] .scroll-reading-progress {
     transform: none !important;
   }
 }
+
+/* =========================================================================
+   CSP-Strict Component & Cartographic SVG Animation Rules
+   ========================================================================= */
+
+/* RegionalLivingCanvas hardware-accelerated vector dash & radar animations */
+@keyframes regionalDashMove {
+  to { stroke-dashoffset: -200; }
+}
+@keyframes regionalDashReverse {
+  to { stroke-dashoffset: 200; }
+}
+@keyframes regionalRadarPulse {
+  0% { r: 6px; opacity: 0.9; }
+  50% { opacity: 0.45; }
+  100% { r: 24px; opacity: 0; }
+}
+@keyframes regionalPulseSlow {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.35; }
+}
+.animate-dash-fast { animation: regionalDashMove 10s linear infinite; }
+.animate-dash-med { animation: regionalDashMove 18s linear infinite; }
+.animate-dash-slow { animation: regionalDashMove 28s linear infinite; }
+.animate-dash-reverse { animation: regionalDashReverse 12s linear infinite; }
+.animate-radar-pulse { animation: regionalRadarPulse 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.animate-pulse-slow { animation: regionalPulseSlow 4s ease-in-out infinite; }
+.canvas-paused * { animation-play-state: paused !important; }
+
+/* MolecularMigrationOverlay flow corridor animations */
+@keyframes molecularFlow {
+  from { stroke-dashoffset: 140; }
+  to { stroke-dashoffset: 0; }
+}
+.migration-flow-anim { animation: molecularFlow 2.8s linear infinite; }
+.migration-pulse-aura { animation: ping 2.5s cubic-bezier(0, 0, 0.2, 1) infinite; }
+
+/* AfriataExplorer SVG Interactive Styles & Data-Attribute Layer Toggles */
+#afriata-master-sovereign-svg text,
+#afriata-master-sovereign-svg tspan,
+#afriata-master-sovereign-svg [id^="label--"],
+#afriata-master-sovereign-svg [id^="node--"],
+#afriata-master-sovereign-svg [id^="nodes--"],
+#afriata-master-sovereign-svg [id^="branch--"],
+#afriata-master-sovereign-svg [id^="branches--"],
+#afriata-master-sovereign-svg [id^="assoc--"],
+#afriata-master-sovereign-svg [id^="geo--country--"],
+#afriata-master-sovereign-svg ellipse,
+#afriata-master-sovereign-svg circle {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+}
+#afriata-master-sovereign-svg [id^="label--country--"] path {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  stroke: transparent !important;
+  stroke-width: 16px !important;
+  paint-order: stroke fill !important;
+}
+#afriata-master-sovereign-svg text {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  stroke: transparent !important;
+  stroke-width: 12px !important;
+  paint-order: stroke fill !important;
+}
+#afriata-master-sovereign-svg ellipse,
+#afriata-master-sovereign-svg circle {
+  cursor: pointer !important;
+  pointer-events: auto !important;
+  stroke: transparent !important;
+  stroke-width: 10px !important;
+  paint-order: stroke fill !important;
+}
+#afriata-master-sovereign-svg [id^="label--country--"]:hover,
+#afriata-master-sovereign-svg [id^="branch--country--"]:hover,
+#afriata-master-sovereign-svg [id^="node--country--"]:hover {
+  filter: drop-shadow(0 0 12px rgba(230, 126, 72, 0.95)) drop-shadow(0 0 24px rgba(230, 126, 72, 0.6));
+}
+#afriata-master-sovereign-svg [id^="label--ethnic--"]:hover text,
+#afriata-master-sovereign-svg [id^="assoc--ethnic--"]:hover text,
+#afriata-master-sovereign-svg text:hover {
+  fill: #E67E48 !important;
+  filter: drop-shadow(0 0 8px rgba(230, 126, 72, 0.85));
+}
+#afriata-master-sovereign-svg *:focus-visible {
+  outline: 2.5px dashed #E67E48 !important;
+  outline-offset: 4px !important;
+}
+#node--geo--country--cabo-verde,
+#CABO-VERDE {
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+#node--geo--country--cabo-verde:hover,
+#CABO-VERDE:hover {
+  filter: drop-shadow(0 0 16px rgba(230, 126, 72, 0.95)) drop-shadow(0 0 28px rgba(230, 126, 72, 0.5));
+}
+#assoc--ethnic--country--cabo-verde text {
+  cursor: pointer;
+  transition: fill 0.2s ease, font-weight 0.2s ease, filter 0.2s ease;
+}
+#assoc--ethnic--country--cabo-verde text:hover {
+  fill: #E67E48 !important;
+  font-weight: 700;
+  filter: drop-shadow(0 0 6px rgba(230, 126, 72, 0.75));
+}
+
+#afriata-master-sovereign-svg [id^="label--ethnic--"],
+#afriata-master-sovereign-svg [id^="assoc--ethnic--"] text {
+  opacity: 1;
+  transition: opacity 0.25s ease-in;
+}
+
+.afriata-explorer-canvas[data-low-zoom="true"] #afriata-master-sovereign-svg [id^="label--ethnic--"],
+.afriata-explorer-canvas[data-low-zoom="true"] #afriata-master-sovereign-svg [id^="assoc--ethnic--"] text {
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+  transition: opacity 0.2s ease-out;
+}
+
+.afriata-explorer-canvas[data-hide-nodes="true"] #afriata-master-sovereign-svg [id^="node--"],
+.afriata-explorer-canvas[data-hide-nodes="true"] #afriata-master-sovereign-svg [id^="origin--"],
+.afriata-explorer-canvas[data-hide-nodes="true"] #afriata-master-sovereign-svg ellipse,
+.afriata-explorer-canvas[data-hide-nodes="true"] #afriata-master-sovereign-svg circle:not(.reticle) {
+  display: none !important;
+}
+
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg [id^="branch--"],
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg [id^="branches--"],
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg [id^="trunk--"],
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg path.branch,
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg path.trunk,
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg [id*="STEM" i],
+.afriata-explorer-canvas[data-hide-branches="true"] #afriata-master-sovereign-svg [id*="CONDUIT" i] {
+  display: none !important;
+}
+
+.afriata-explorer-canvas[data-hide-crucibles="true"] #afriata-master-sovereign-svg #assoc--ethnic--country--cabo-verde,
+.afriata-explorer-canvas[data-hide-crucibles="true"] #afriata-master-sovereign-svg #CABO-VERDE,
+.afriata-explorer-canvas[data-hide-crucibles="true"] #afriata-master-sovereign-svg [id*="cabo-verde" i],
+.afriata-explorer-canvas[data-hide-crucibles="true"] #afriata-master-sovereign-svg [id*="crucible" i] {
+  opacity: 0.12 !important;
+  pointer-events: none !important;
+}
+
+.afriata-explorer-canvas[data-hide-labels="true"] #afriata-master-sovereign-svg [id^="label--"],
+.afriata-explorer-canvas[data-hide-labels="true"] #afriata-master-sovereign-svg [id^="assoc--"] text,
+.afriata-explorer-canvas[data-hide-labels="true"] #afriata-master-sovereign-svg text {
+  display: none !important;
+}
+
+.afriata-explorer-canvas[data-hide-tast="true"] #afriata-master-sovereign-svg [id*="TAST" i],
+.afriata-explorer-canvas[data-hide-tast="true"] #afriata-master-sovereign-svg [id*="cohort" i],
+.afriata-explorer-canvas[data-hide-tast="true"] #afriata-master-sovereign-svg [id*="slave-trade" i] {
+  display: none !important;
+}
+
+.afriata-explorer-canvas[data-molecular-open="true"] #afriata-master-sovereign-svg * {
+  pointer-events: none !important;
+}
+
+.afriata-explorer-canvas[data-hide-un-geo="true"] #GEOGRAPHY,
+.afriata-explorer-canvas[data-hide-un-geo="true"] #geo--Africa--un-geoscheme,
+.afriata-explorer-canvas[data-hide-un-geo="true"] [id^="geo--region--"],
+.afriata-explorer-canvas[data-hide-un-geo="true"] [id^="geo--country--"] {
+  display: none !important;
+  opacity: 0 !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+.afriata-explorer-canvas[data-geo-spotlight="true"] #geo--Africa--un-geoscheme {
+  opacity: 0.12 !important;
+  filter: grayscale(90%) contrast(85%) !important;
+  transition: opacity 0.4s ease-in-out, filter 0.4s ease-in-out;
+}
+
+.afriata-explorer-canvas .afriata-geo-active {
+  opacity: 1 !important;
+  fill: #E67E48 !important;
+  stroke: #FFFFFF !important;
+  stroke-width: 4.5px !important;
+  stroke-linejoin: round !important;
+  stroke-linecap: round !important;
+  filter: drop-shadow(0 0 16px #E67E48) drop-shadow(0 0 32px rgba(230, 126, 72, 0.85)) !important;
+  transition: all 0.4s ease-in-out;
+}
+
+.afriata-explorer-canvas .afriata-tree-active {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 8px rgba(230, 126, 72, 0.75)) !important;
+  transition: all 0.3s ease-in-out;
+}
+
+.afriata-explorer-canvas .afriata-entity-active {
+  opacity: 1 !important;
+  filter: drop-shadow(0 0 14px #E67E48) !important;
+  transition: all 0.3s ease-in-out;
+}
+

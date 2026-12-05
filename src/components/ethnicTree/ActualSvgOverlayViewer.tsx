@@ -20,7 +20,8 @@ import {
 } from 'lucide-react';
 import { ETHNIC_NODES, CORE_CLUSTERS, EthnicNode, useEthnicTreeDataLoaded } from '../../data/ethnicTreeData';
 import { AtlasDialog } from '../common/AtlasDialog';
-import { sanitizeSvgMarkup } from '../../utils/sanitizeSvg';
+import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
+import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
 import { readUploadedTextFile } from '../../utils/fileUpload';
 
 interface ActualSvgOverlayViewerProps {
@@ -123,8 +124,10 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   onNavigateToSlaveTrade
 }) => {
   useEthnicTreeDataLoaded();
-  // SVG Content state (can be default or uploaded by user)
-  const [svgMarkup, setSvgMarkup] = useState<string>(DEFAULT_AUTHENTIC_SVG);
+  // SVG Content state (pre-extracted to CSSStyleSheet + CSP-clean SVG markup)
+  const [svgAsset, setSvgAsset] = useState<CspSafeSvgResult>(() =>
+    extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG)
+  );
   const [isCustomSvgLoaded, setIsCustomSvgLoaded] = useState<boolean>(false);
   const [svgFileName, setSvgFileName] = useState<string>('ethnic_tree_authentic_master.svg');
 
@@ -190,10 +193,10 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
     setInspectedElement(null);
   }, []);
 
-  const safeSvgMarkup = useMemo(
-    () => sanitizeSvgMarkup(svgMarkup, { preserveStyleElement: true }),
-    [svgMarkup]
-  );
+  const safeSvgMarkup = svgAsset.svgMarkup;
+  const svgCssText = svgAsset.cssText;
+
+  useAdoptedCssStyleSheet(showBaseSvg ? svgCssText : '');
 
   // Zoom In / Out
   const handleZoom = (delta: number) => {
@@ -339,12 +342,12 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         maxSizeErrorMessage: 'The uploaded SVG exceeds the 10 MB maximum file size.',
       });
       if (content && /<svg(?=[\s>])/i.test(content)) {
-        const cleanSvg = sanitizeSvgMarkup(content);
-        if (!/<svg(?=[\s>])/i.test(cleanSvg)) {
+        const extracted: CspSafeSvgResult = extractCspSafeSvg(content);
+        if (!/<svg(?=[\s>])/i.test(extracted.svgMarkup)) {
           setUploadError('The uploaded SVG did not contain valid vector markup.');
           return;
         }
-        setSvgMarkup(cleanSvg);
+        setSvgAsset(extracted);
         setIsCustomSvgLoaded(true);
         setSvgFileName(file.name);
         setIsUploadModalOpen(false);
@@ -869,7 +872,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setSvgMarkup(DEFAULT_AUTHENTIC_SVG);
+                  setSvgAsset(extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG));
                   setIsCustomSvgLoaded(false);
                   setSvgFileName('ethnic_tree_authentic_master.svg');
                   setUploadError(null);
@@ -896,9 +899,9 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                   type="button"
                   disabled={!/<svg(?=[\s>])/i.test(pastedSvgText.trim())}
                   onClick={() => {
-                    const cleanSvg = sanitizeSvgMarkup(pastedSvgText.trim(), { preserveStyleElement: true });
-                    if (/<svg(?=[\s>])/i.test(cleanSvg)) {
-                      setSvgMarkup(cleanSvg);
+                    const extracted = extractCspSafeSvg(pastedSvgText.trim());
+                    if (/<svg(?=[\s>])/i.test(extracted.svgMarkup)) {
+                      setSvgAsset(extracted);
                       setIsCustomSvgLoaded(true);
                       setSvgFileName('pasted_custom_tree.svg');
                       setUploadError(null);

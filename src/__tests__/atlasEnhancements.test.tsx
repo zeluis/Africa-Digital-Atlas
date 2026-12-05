@@ -146,7 +146,8 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
         expect(customSvg).toBeTruthy();
         expect(customSvg?.innerHTML).not.toContain('<script');
         expect(customSvg?.innerHTML).not.toContain('onclick');
-        expect(customSvg?.innerHTML).toContain('<style>');
+        expect(customSvg?.innerHTML).not.toContain('<style');
+        expect(customSvg?.querySelector('circle')).toBeTruthy();
       });
     });
   });

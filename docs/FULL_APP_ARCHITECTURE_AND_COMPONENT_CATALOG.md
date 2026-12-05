@@ -96,7 +96,7 @@ The application features **21 modular views** dynamically loaded via `lazyWithRe
 - **Audio, Language & Translation**:
   - `afriataVoiceEngine.ts`: Zero-key 3-tier hybrid narrator (Curated 46-clip MP3 Audio Pack → ranked OS `window.speechSynthesis` voices → Web Audio pentatonic kalimba resonator) + optional `/api/tts/synthesize` Gemini streaming fallback.
   - `africanLanguageGreetings.ts`, `historicalVoiceNarrations.ts`: Curated phonetic greetings, proverbs, and archival script payloads.
-  - `nativeTranslationBridge.ts`: Deferred loader for `translate.google.com/translate_a/element.js`, protecting `code, pre, [data-notranslate="true"]` and syncing subpath cookies.
+  - `nativeTranslationBridge.ts`: Zero-dependency client-side synchronization for `lang`, RTL directionality (`dir="rtl"` / `.rtl-mode`), `afriata-language-changed` events, and `code, pre, [data-notranslate="true"]` provenance isolation (no external translation scripts).
   - `textNormalize.ts`: Diacritic-insensitive search normalization across Latin-Ext African orthographies.
 - **Lazy Loading, Offline Pinning & Caching**:
   - `lazyWithRetry.tsx`: Dynamic import wrapper with automatic retry and `ViewErrorBoundary` recovery.

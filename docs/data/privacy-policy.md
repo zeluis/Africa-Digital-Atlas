@@ -10,7 +10,7 @@ Afriata (Africa Data Atlas) operates under an uncompromising sovereign data gove
 
 ### Zero-Surveillance & Client-Side Architecture
 The Atlas does not deploy advertising trackers, behavioral fingerprinting scripts, third-party pixel beacons, or cross-site tracking telemetry:
-- **No Third-Party Cookies**: No tracking cookies or commercial ad network scripts are loaded (Google Translate bridge scripts remain dormant unless explicitly toggled on by the user in Preferences).
+- **No Third-Party Cookies or External Translators**: No tracking cookies, commercial ad network scripts, or third-party translation widgets are loaded. All 15 UI locales and 6-language executive summaries execute 100% client-side from bundled dictionaries.
 - **Client-Side Storage**: All active user state (`atlas_theme`, `atlas_density`, `atlas_language`, `atlas_saved_countries`, `atlas_saved_regions`, `atlas_saved_plates`, and `atlas_recent_searches`) is stored strictly client-side in `localStorage`, while optional offline archival packs (`afriata-pinned-archive`) are pinned explicitly in browser `CacheStorage`.
 - **Stateless & Offline-First Audio**: Pronunciation playback prioritizes bundled static MP3 clips and local browser Web Speech synthesis; optional server-proxied Gemini speech streams (`server.ts`) are capped at 800 characters, validated against prompt injection, rate-limited per IP, held only in transient bounded memory caches, and never written to server disk.
 - **Security Hardening**: Production responses enforce dynamically hashed SHA-256 Content Security Policy rules (`script-src`), strict SSRF checks on API connector probes (`serverValidation.ts`), and `DOMParser`-based SVG XSS sanitization (`sanitizeSvg.ts`).

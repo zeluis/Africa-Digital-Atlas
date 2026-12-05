@@ -1,6 +1,7 @@
 import express from "express";
 import crypto from "crypto";
 import dns from "node:dns/promises";
+import http from "node:http";
 import net from "node:net";
 import fs from "fs";
 import path from "path";
@@ -150,10 +151,6 @@ const CONNECT_SRC_ALLOWLIST = [
   "https://flagcdn.com",
   "https://si.regeneratedidentities.org",
   "https://images.unsplash.com",
-  "https://translate.google.com",
-  "https://translate.googleapis.com",
-  "https://translate-pa.googleapis.com",
-  "https://www.gstatic.com",
   "https://doi.org",
 ];
 
@@ -185,12 +182,15 @@ app.use((req, res, next) => {
   const scriptSrcTokens = [
     "'self'",
     ...prodScriptPolicy,
-    "https://translate.google.com",
-    "https://translate.googleapis.com",
-    "https://translate-pa.googleapis.com",
-    "https://www.gstatic.com",
     ...(isProdEnv ? [] : ["'unsafe-eval'"]),
   ];
+
+  // Enforce strict zero-'unsafe-inline' style CSP across all production SPA routes;
+  // allow 'unsafe-inline' only for Vite dev HMR style injection or VitePress static docs.
+  const styleDirectives =
+    isProdEnv && !isDocsRoute
+      ? ["style-src 'self'", "style-src-elem 'self'", "style-src-attr 'none'"]
+      : ["style-src 'self' 'unsafe-inline'"];
 
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
@@ -205,8 +205,7 @@ app.use((req, res, next) => {
       "img-src 'self' data: blob: https:",
       "media-src 'self' data: blob: https:",
       "font-src 'self' data: https:",
-      // Note: 'unsafe-inline' in style-src supports Framer Motion runtime inline style attributes and Google Translate DOM widget stylesheets; first-party progress/slider components avoid JSX style objects where possible.
-      "style-src 'self' 'unsafe-inline' https://translate.googleapis.com https://www.gstatic.com",
+      ...styleDirectives,
       "worker-src 'self' blob:",
       `script-src ${scriptSrcTokens.join(" ")}`,
       `connect-src ${CONNECT_SRC_ALLOWLIST.join(" ")}${isProdEnv ? "" : " ws: wss:"}`,
@@ -668,7 +667,10 @@ async function startServer() {
     }, express.static(docsPath, { setHeaders: createStaticCacheHeaders(docsPath) }));
   }
 
+  const httpServer = http.createServer(app);
+
   if (process.env.NODE_ENV !== "production") {
+    const hmrDisabled = process.env.DISABLE_HMR === "true";
     let viteInstance: any = null;
     const viteReady = import("vite")
       .then(({ createServer: createViteServer }) =>
@@ -676,6 +678,9 @@ async function startServer() {
           server: {
             middlewareMode: true,
             allowedHosts: true,
+            ...(hmrDisabled
+              ? { hmr: false, ws: false }
+              : { hmr: { server: httpServer } }),
           },
           appType: "spa",
         })
@@ -688,6 +693,27 @@ async function startServer() {
         console.error("Failed to initialize Vite dev middleware:", err);
         throw err;
       });
+
+    if (hmrDisabled) {
+      app.get("/@vite/client", async (_req, res, next) => {
+        try {
+          const vite = viteInstance || (await viteReady);
+          const result = await vite.transformRequest("/@vite/client");
+          if (!result?.code) return next();
+          // Neutralize Vite's client WebSocket transport when HMR is explicitly disabled
+          // so browsers do not log failed ws://host:24678 attempts, unhandled rejections, or ws.send errors.
+          const patched = result.code
+            .replace("await wsTransport.connect(handlers);", "return;")
+            .replace("await wsTransport.disconnect();", "return;")
+            .replace("wsTransport.send(data);", "return;");
+          res.setHeader("Content-Type", "application/javascript; charset=utf-8");
+          res.setHeader("Cache-Control", "no-cache");
+          res.send(patched);
+        } catch (err) {
+          next(err);
+        }
+      });
+    }
 
     app.use(async (req, res, next) => {
       if (viteInstance) {
@@ -718,7 +744,7 @@ async function startServer() {
     });
   }
 
-  const httpServer = app.listen(PORT, "0.0.0.0", () => {
+  httpServer.listen(PORT, "0.0.0.0", () => {
     console.log(`Afriata server running on http://0.0.0.0:${PORT}${mountPrefix || "/"}`);
   });
 
