@@ -5,9 +5,8 @@ import {
   normalizeEthnicKey,
   ensureWikipediaAtlasLoaded
 } from '../data/wikipediaEthnicAtlas';
-import { parseWikipediaSummaryResponse } from '../utils/apiSchemas';
-import { fetchWithTimeout } from '../utils/apiClient';
-import { createBoundedStorageLru } from '../utils/storageCache';
+import { parseWikipediaSummaryResponse, WikipediaSummarySchema } from '../utils/apiSchemas';
+import { createCachedApiFetcher } from '../utils/apiClient';
 
 export type ThematicPillarId = 
   | 'geography' 
@@ -145,28 +144,34 @@ function isNonPhotographicWikiThumb(rawThumb: string): boolean {
   );
 }
 
-export async function fetchWikipediaSummary(articleTitle: string): Promise<WikiSummaryData | null> {
-  try {
-    const cleanTitle = articleTitle.replace(/\s+/g, '_');
-    const res = await fetchWithTimeout(
-      `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`,
-      { headers: { 'Accept': 'application/json' } }
-    );
-    if (!res.ok) return null;
-    const raw = await res.json();
-    const validated = parseWikipediaSummaryResponse(raw);
-    if (!validated.success) return null;
-    const j = validated.output;
-
+const wikiSummaryFetcher = createCachedApiFetcher<
+  string,
+  WikiSummaryData | null,
+  import('valibot').InferOutput<typeof WikipediaSummarySchema>
+>({
+  getCacheKey: (cleanTitle) => cleanTitle,
+  maxMemoryEntries: 100,
+  getUrl: (cleanTitle) =>
+    `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(cleanTitle)}`,
+  fetchOptions: { headers: { Accept: 'application/json' } },
+  schema: WikipediaSummarySchema,
+  transform: (j) => {
     let rawThumb = j.thumbnail?.source || null;
     if (rawThumb && isNonPhotographicWikiThumb(rawThumb)) {
       rawThumb = null;
     }
-
     return {
       ...j,
-      thumbnailUrl: rawThumb
+      thumbnailUrl: rawThumb,
     };
+  },
+  shouldCache: (val) => val !== null,
+});
+
+export async function fetchWikipediaSummary(articleTitle: string): Promise<WikiSummaryData | null> {
+  try {
+    const cleanTitle = articleTitle.replace(/\s+/g, '_');
+    return await wikiSummaryFetcher.fetch(cleanTitle);
   } catch (err) {
     console.warn(`Error fetching wiki summary for ${articleTitle}:`, err);
     return null;
@@ -300,63 +305,32 @@ interface CachedLiveWikiSummary {
   url?: string;
 }
 
-const RUNTIME_SUMMARY_CACHE = new Map<string, Partial<WikipediaEthnicEntry>>();
-const INFLIGHT_SUMMARY_REQUESTS = new Map<string, Promise<CachedLiveWikiSummary | null>>();
-const WIKI_SUMMARY_LRU = createBoundedStorageLru<CachedLiveWikiSummary>({
-  prefix: 'wiki_summary_',
-  indexKey: 'wiki_summary_index',
-  maxEntries: 150,
-});
-
-/**
- * Clean and parse language lineage string into a navigable chain of badges
- * e.g. "Atlantic–Congo → Bantu → Gusii" -> ["Atlantic–Congo", "Bantu", "Gusii"]
- */
-export function parseLanguageChain(languageStr: string): string[] {
-  if (!languageStr) return [];
-  return languageStr
-    .split(/\s*→\s*|\s*,\s*|\s*–\s*/)
-    .map(s => s.trim())
-    .filter(s => s.length > 1 && !s.startsWith('(') && !s.endsWith(')'));
-}
-
-/**
- * Fetch Wikipedia summary dynamically from official Wikipedia REST API (CORS enabled)
- * Supports multilingual subdomains (e.g., es.wikipedia.org, it.wikipedia.org, nl.wikipedia.org, pt.wikipedia.org, fr.wikipedia.org, de.wikipedia.org)
- */
-export async function fetchLiveWikipediaSummary(
-  articleTitle: string,
-  lang: string = 'en'
-): Promise<CachedLiveWikiSummary | null> {
-  const cleanTitle = articleTitle.replace(/\s+/g, '_');
-  const cacheKey = `${lang}:${cleanTitle}`;
-  if (RUNTIME_SUMMARY_CACHE.has(cacheKey)) {
-    return RUNTIME_SUMMARY_CACHE.get(cacheKey) || null;
-  }
-
-  // Check localStorage for offline persistence (with LRU bump)
-  const lruKey = `${lang}_${cleanTitle}`;
-  const stored = WIKI_SUMMARY_LRU.get(lruKey);
-  if (stored) {
-    RUNTIME_SUMMARY_CACHE.set(cacheKey, stored);
-    return stored;
-  }
-
-  const inflight = INFLIGHT_SUMMARY_REQUESTS.get(cacheKey);
-  if (inflight) {
-    return inflight;
-  }
-
-  const requestPromise = (async (): Promise<CachedLiveWikiSummary | null> => {
-    const tryFetchSummary = async (targetLang: string, titleToFetch: string): Promise<CachedLiveWikiSummary | null> => {
+const liveWikiSummaryFetcher = createCachedApiFetcher<
+  { cleanTitle: string; lang: string },
+  CachedLiveWikiSummary | null
+>({
+  getCacheKey: ({ lang, cleanTitle }) => `${lang}:${cleanTitle}`,
+  getStorageKey: ({ lang, cleanTitle }) => `${lang}_${cleanTitle}`,
+  maxMemoryEntries: 150,
+  storage: {
+    prefix: 'wiki_summary_',
+    indexKey: 'wiki_summary_index',
+    maxEntries: 150,
+  },
+  shouldCache: (val) => Boolean(val && val.extract),
+  fetcher: async ({ cleanTitle, lang }, { fetchJson }) => {
+    const tryFetchSummary = async (
+      targetLang: string,
+      titleToFetch: string
+    ): Promise<CachedLiveWikiSummary | null> => {
       try {
-        const res = await fetchWithTimeout(
+        const res = await fetchJson<Record<string, unknown>>(
           `https://${targetLang}.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(titleToFetch)}`,
           { headers: { Accept: 'application/json' } }
         );
         if (!res.ok) return null;
-        const raw = await res.json();
-        if (raw && typeof raw === 'object' && (raw as { type?: string }).type === 'disambiguation') return null;
+        const raw = res.data;
+        if (raw && typeof raw === 'object' && raw.type === 'disambiguation') return null;
         const validated = parseWikipediaSummaryResponse(raw);
         if (!validated.success) return null;
         const j = validated.output;
@@ -373,7 +347,7 @@ export async function fetchLiveWikipediaSummary(
           extract: j.extract,
           thumbnail: thumb,
           description: j.description,
-          url: j.content_urls?.desktop?.page
+          url: j.content_urls?.desktop?.page,
         };
       } catch {
         return null;
@@ -383,21 +357,18 @@ export async function fetchLiveWikipediaSummary(
     // If language is not English, first attempt direct translation lookup via Wikipedia interwiki langlinks
     if (lang && lang !== 'en') {
       try {
-        const langlinkRes = await fetchWithTimeout(
+        const langlinkRes = await fetchJson<any>(
           `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(cleanTitle)}&prop=langlinks&lllang=${encodeURIComponent(lang)}&format=json&origin=*`
         );
         if (langlinkRes.ok) {
-          const langlinkData = await langlinkRes.json();
-          const pages = langlinkData?.query?.pages;
+          const pages = langlinkRes.data?.query?.pages;
           if (pages) {
             const pageId = Object.keys(pages)[0];
             const foreignTitle = pages[pageId]?.langlinks?.[0]?.['*'];
             if (foreignTitle) {
               const localizedSummary = await tryFetchSummary(lang, foreignTitle.replace(/\s+/g, '_'));
               if (localizedSummary && localizedSummary.extract) {
-                RUNTIME_SUMMARY_CACHE.set(cacheKey, localizedSummary);
-                WIKI_SUMMARY_LRU.set(lruKey, localizedSummary);
-                return localizedSummary;
+                return { value: localizedSummary, cacheable: true };
               }
             }
           }
@@ -424,21 +395,40 @@ export async function fetchLiveWikipediaSummary(
       for (const candidate of candidates) {
         const result = await tryFetchSummary(targetLang, candidate);
         if (result) {
-          RUNTIME_SUMMARY_CACHE.set(cacheKey, result);
-          WIKI_SUMMARY_LRU.set(lruKey, result);
-          return result;
+          return { value: result, cacheable: true };
         }
       }
     }
 
-    return null;
-  })();
+    return { value: null, cacheable: false };
+  },
+});
 
-  INFLIGHT_SUMMARY_REQUESTS.set(cacheKey, requestPromise);
+/**
+ * Clean and parse language lineage string into a navigable chain of badges
+ * e.g. "Atlantic–Congo → Bantu → Gusii" -> ["Atlantic–Congo", "Bantu", "Gusii"]
+ */
+export function parseLanguageChain(languageStr: string): string[] {
+  if (!languageStr) return [];
+  return languageStr
+    .split(/\s*→\s*|\s*,\s*|\s*–\s*/)
+    .map(s => s.trim())
+    .filter(s => s.length > 1 && !s.startsWith('(') && !s.endsWith(')'));
+}
+
+/**
+ * Fetch Wikipedia summary dynamically from official Wikipedia REST API (CORS enabled)
+ * Supports multilingual subdomains (e.g., es.wikipedia.org, it.wikipedia.org, nl.wikipedia.org, pt.wikipedia.org, fr.wikipedia.org, de.wikipedia.org)
+ */
+export async function fetchLiveWikipediaSummary(
+  articleTitle: string,
+  lang: string = 'en'
+): Promise<CachedLiveWikiSummary | null> {
+  const cleanTitle = articleTitle.replace(/\s+/g, '_');
   try {
-    return await requestPromise;
-  } finally {
-    INFLIGHT_SUMMARY_REQUESTS.delete(cacheKey);
+    return await liveWikiSummaryFetcher.fetch({ cleanTitle, lang });
+  } catch {
+    return null;
   }
 }
 

@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import './ethnicTreeCanvas.css';
 import { m, AnimatePresence } from 'motion/react';
 import { Dna, Compass, Activity, MapPin, Calendar, Layers, X, Sparkles, ChevronRight, ArrowRight } from 'lucide-react';
 import { VBW, VBH, CX, CY } from '../../data/afriataMasterTreeData';

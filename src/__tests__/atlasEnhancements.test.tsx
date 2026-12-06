@@ -30,11 +30,9 @@ import {
   ensureMotherTonguesAudioLoaded,
 } from '../data/motherTonguesAudioData';
 import {
-  TTS_MAX_CHARS,
   isPrivateOrReservedIp,
   isBlockedConnectorUrl,
   normalizeConnectorIso3,
-  validateAndNormalizeTtsPayload,
 } from '../server/serverValidation';
 
 function resolveTestJsonPath(rawUrl: string): string | null {
@@ -253,36 +251,6 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
       expect(normalizeConnectorIso3('nga')).toBe('NGA');
       expect(normalizeConnectorIso3('gh-a/1')).toBe('GHA');
       expect(normalizeConnectorIso3('')).toBe('GHA');
-    });
-
-    it('enforces /api/tts text bounds and parameter sanitization', () => {
-      expect(validateAndNormalizeTtsPayload({})).toEqual({
-        ok: false,
-        error: 'Text parameter is required',
-      });
-      expect(validateAndNormalizeTtsPayload({ text: '   ' })).toEqual({
-        ok: false,
-        error: 'Text parameter is required',
-      });
-      expect(validateAndNormalizeTtsPayload({ text: 'a'.repeat(TTS_MAX_CHARS + 1) })).toEqual({
-        ok: false,
-        error: `Text exceeds maximum allowed length of ${TTS_MAX_CHARS} characters`,
-      });
-
-      const valid = validateAndNormalizeTtsPayload({
-        text: '  Jambo Afrika  ',
-        langTag: 'sw-KE',
-        languageName: 'Kiswahili\n<script>`',
-        voiceGender: 'MALE',
-      });
-      expect(valid).toEqual({
-        ok: true,
-        normalizedText: 'Jambo Afrika',
-        safeLangTag: 'sw-KE',
-        safeLanguageName: 'Kiswahili  script',
-        normalizedGender: 'male',
-        voiceName: 'Charon',
-      });
     });
   });
 

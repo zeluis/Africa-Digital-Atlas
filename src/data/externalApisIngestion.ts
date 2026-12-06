@@ -1,5 +1,6 @@
 import { DataSource, IndicatorDefinition, Observation, ObservationStatus } from './types';
 import * as v from 'valibot';
+import apiRegistry from './apiRegistry.json';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import {
   fetchWithTimeout,
@@ -27,6 +28,7 @@ export interface ExternalApiConnector {
 
 const externalApisJsonUrl = resolveLazyAssetUrl(() => new URL('./externalApisIngestion.json', import.meta.url).href);
 
+export const EXTERNAL_API_CONNECTOR_COUNT = 17;
 export const EXTERNAL_API_CONNECTORS: ExternalApiConnector[] = [];
 export const EXTERNAL_DATA_SOURCES: DataSource[] = [];
 export const EXTERNAL_INDICATORS_CATALOG: IndicatorDefinition[] = [];
@@ -369,17 +371,7 @@ export interface LiveApiTestResult {
  * Upstream institutional APIs whose public endpoints send permissive CORS headers
  * and can be probed directly from static deployments (e.g. GitHub Pages).
  */
-export const CORS_DIRECT_CONNECTOR_IDS = new Set<string>([
-  'wgi',
-  'wb_gender',
-  'spid',
-  'wb_pip',
-  'wb_aspire',
-  'wb_ids',
-  'wb_cpia',
-  'who_gho',
-  'unesco_uis',
-]);
+export const CORS_DIRECT_CONNECTOR_IDS = new Set<string>(apiRegistry.corsDirectConnectorIds);
 
 export function isCorsDirectConnector(connectorId: string): boolean {
   return CORS_DIRECT_CONNECTOR_IDS.has(connectorId);
@@ -517,6 +509,68 @@ export function extractLiveObservationFromPayload(
         datasetId: `LIVE_IMF_WEO_${latestYr}`,
         notes: 'Live-verified IMF DataMapper real GDP growth series synced during current session.',
       };
+    }
+  }
+
+  // 5. UNESCO UIS SDMX 2.1 JSON or UIS API v1 records response
+  if (connectorId === 'unesco_uis' && !Array.isArray(payload)) {
+    const recArr = (payload as any).records;
+    if (Array.isArray(recArr)) {
+      const valid = recArr
+        .filter((r: any) => r && typeof r.value === 'number' && Number.isFinite(r.value))
+        .sort((a: any, b: any) => Number(b.year || 0) - Number(a.year || 0));
+      if (valid.length > 0) {
+        const top = valid[0];
+        const period = parseInt(String(top.year || new Date().getFullYear()), 10) || new Date().getFullYear();
+        return {
+          entityId: String(top.geoUnit || iso3).toUpperCase().slice(0, 3),
+          indicatorId: 'UIS.OOS.RATE.PRIM',
+          period,
+          value: Math.round(top.value * 10) / 10,
+          unit: '%',
+          sourceId: 'unesco_uis',
+          datasetId: `LIVE_UIS_API_${period}`,
+          notes: 'Live-verified UNESCO UIS API reading synced during current session.',
+        };
+      }
+    }
+
+    const dataSets = (payload as any).dataSets;
+    const obsDims = (payload as any).structure?.dimensions?.observation;
+    if (Array.isArray(dataSets) && dataSets[0]?.series && typeof dataSets[0].series === 'object') {
+      const seriesValues = Object.values(dataSets[0].series) as any[];
+      const timeDim = Array.isArray(obsDims)
+        ? obsDims.find((d: any) => d?.id === 'TIME_PERIOD') || obsDims[obsDims.length - 1]
+        : null;
+      const timeValues: any[] = Array.isArray(timeDim?.values) ? timeDim.values : [];
+      let bestPeriod = 0;
+      let bestValue: number | null = null;
+      for (const s of seriesValues) {
+        if (!s?.observations || typeof s.observations !== 'object') continue;
+        for (const [idxStr, tuple] of Object.entries(s.observations as Record<string, unknown>)) {
+          const val = Array.isArray(tuple) ? tuple[0] : tuple;
+          if (typeof val !== 'number' || !Number.isFinite(val)) continue;
+          const idx = parseInt(idxStr, 10);
+          const yrRaw = timeValues[idx]?.id ?? timeValues[idx]?.name ?? new Date().getFullYear();
+          const yr = parseInt(String(yrRaw), 10) || 2024;
+          if (yr >= bestPeriod) {
+            bestPeriod = yr;
+            bestValue = val;
+          }
+        }
+      }
+      if (bestValue !== null && bestPeriod > 0) {
+        return {
+          entityId: iso3,
+          indicatorId: 'UIS.OOS.RATE.PRIM',
+          period: bestPeriod,
+          value: Math.round(bestValue * 10) / 10,
+          unit: '%',
+          sourceId: 'unesco_uis',
+          datasetId: `LIVE_UIS_SDMX_${bestPeriod}`,
+          notes: 'Live-verified UNESCO UIS SDMX 2.1 observation synced during current session.',
+        };
+      }
     }
   }
 
@@ -816,4 +870,26 @@ export async function probeStaticCorsEndpoint(
       retrievedAt: new Date().toISOString(),
     };
   }
+}
+
+export async function syncAllCorsConnectorsForCountry(
+  countryIso3 = 'GHA',
+  maxConcurrency = 3
+): Promise<LiveApiTestResult[]> {
+  await ensureExternalApisLoaded();
+  const safeIso3 = String(countryIso3 || 'GHA').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3) || 'GHA';
+  const corsConnectorIds = Array.from(CORS_DIRECT_CONNECTOR_IDS);
+  const concurrency = Math.max(1, Math.min(maxConcurrency, corsConnectorIds.length || 1));
+  const results = new Array<LiveApiTestResult>(corsConnectorIds.length);
+  let nextIndex = 0;
+
+  const worker = async () => {
+    while (nextIndex < corsConnectorIds.length) {
+      const idx = nextIndex++;
+      results[idx] = await testLiveApiConnection(corsConnectorIds[idx], safeIso3);
+    }
+  };
+
+  await Promise.all(Array.from({ length: concurrency }, () => worker()));
+  return results;
 }

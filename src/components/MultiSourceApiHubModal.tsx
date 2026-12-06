@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
-import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import {
   EXTERNAL_API_CONNECTORS,
   ExternalApiConnector,
   LiveApiTestResult,
   isCorsDirectConnector,
+  syncAllCorsConnectorsForCountry,
   useExternalApisLoaded
 } from '../data/externalApisIngestion';
 import { OrganizationLogo } from './OrganizationLogo';
@@ -60,7 +61,12 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   const reducedMotion = usePrefersReducedMotion();
 
   const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const apisLoaded = useExternalApisLoaded();
+  const liveOverridesCount = useMemo(
+    () => atlas.getLiveObservationOverrides().length,
+    [obsRevision]
+  );
   const connectors = useMemo(() => {
     const storeConnectors = atlas.getApiConnectors();
     return storeConnectors.length > 0 ? storeConnectors : EXTERNAL_API_CONNECTORS;
@@ -150,6 +156,45 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
     setIsBatchSyncing(false);
   };
 
+  const handleBatchCorsSync = async () => {
+    setIsBatchSyncing(true);
+    setBatchProgress(15);
+    try {
+      const results = await syncAllCorsConnectorsForCountry(testCountry);
+      setBatchProgress(80);
+      setTestResults(prev => {
+        const next = { ...prev };
+        for (const res of results) {
+          next[res.connectorId] = res;
+        }
+        return next;
+      });
+      const newlySynced: Record<string, boolean> = {};
+      for (const res of results) {
+        if (res.status === 'SUCCESS' && res.extractedObservation) {
+          const saved = atlas.upsertLiveObservation({
+            ...res.extractedObservation,
+            status: 'observed',
+          });
+          if (saved) {
+            newlySynced[getObsSyncKey(res.connectorId, res.extractedObservation)] = true;
+          }
+        }
+      }
+      if (Object.keys(newlySynced).length > 0) {
+        setSyncedKeys(prev => ({ ...prev, ...newlySynced }));
+      }
+    } finally {
+      setBatchProgress(100);
+      setIsBatchSyncing(false);
+    }
+  };
+
+  const handleResetSessionOverrides = () => {
+    atlas.clearLiveObservationOverrides();
+    setSyncedKeys({});
+  };
+
   const handleDownloadApiManifest = () => {
     const payload = {
       atlasApiIngestionEngine: 'v1.4.0',
@@ -215,7 +260,21 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
           </div>
 
           {/* Header Action Buttons */}
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={handleBatchCorsSync}
+              disabled={isBatchSyncing || connectors.length === 0}
+              className={`px-3 py-2 text-xs font-bold rounded-xl flex items-center gap-1.5 border transition-all shadow-sm cursor-pointer ${
+                isBatchSyncing
+                  ? 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border-stone-300 dark:border-stone-700 cursor-wait'
+                  : 'bg-emerald-700 hover:bg-emerald-800 text-white border-emerald-700 hover:shadow'
+              }`}
+              title={`Fetch all browser-CORS feeds for ${testCountry} and hydrate session indicators`}
+            >
+              <Zap className="w-3.5 h-3.5" />
+              <span>Sync CORS Feeds ({testCountry})</span>
+            </button>
             <button
               type="button"
               onClick={handleBatchSync}
@@ -271,6 +330,21 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                 <span className="inline-flex items-center gap-1 text-emerald-800 dark:text-emerald-300 font-bold">
                   <Check className="w-3.5 h-3.5" />
                   <span>{verifiedSuccessCount} Verified</span>
+                </span>
+              </>
+            )}
+            {liveOverridesCount > 0 && (
+              <>
+                <span className="text-stone-400">·</span>
+                <span className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 font-bold">
+                  <span>Session Overrides ({liveOverridesCount})</span>
+                  <button
+                    type="button"
+                    onClick={handleResetSessionOverrides}
+                    className="underline hover:text-amber-950 dark:hover:text-amber-100 cursor-pointer"
+                  >
+                    Reset
+                  </button>
                 </span>
               </>
             )}

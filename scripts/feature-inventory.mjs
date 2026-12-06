@@ -8,7 +8,10 @@ import path from 'node:path';
 function* walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? (f !== 'node_modules' && (yield* walk(p))) : yield p; } }
 const src = [...walk('src')].filter((f) => /\.(ts|tsx)$/.test(f));
 const read = (f) => fs.readFileSync(f, 'utf8');
-const app = fs.existsSync('src/App.tsx') ? read('src/App.tsx') : '';
+const app = [
+  'src/App.tsx',
+  'src/components/AtlasModalContainer.tsx',
+].filter((f) => fs.existsSync(f)).map(read).join('\n');
 
 const views = src.filter((f) => f.startsWith('src/views/')).map((f) => path.basename(f).replace(/\.tsx?$/, '')).sort();
 const lazy = [...app.matchAll(/import\(\s*['"]([^'"]+)['"]\s*\)/g)].map((m) => path.basename(m[1])).sort();

@@ -28,6 +28,7 @@
     "AfricanDevelopmentMasterReportView",
     "AnalyticsView",
     "ArchivalCartographyView",
+    "AtlasModalContainer",
     "CartographicColophonModal",
     "CitePublicationModal",
     "CompareView",
@@ -124,12 +125,14 @@
     "exportUtils.ts:downloadBlob",
     "exportUtils.ts:downloadFile",
     "exportUtils.ts:escapeCsvCell",
+    "exportUtils.ts:escapeXml",
     "exportUtils.ts:exportAcademicBibtex",
     "exportUtils.ts:exportBivariateCorrelationToCsv",
     "exportUtils.ts:exportCountriesToCsv",
     "exportUtils.ts:exportCountriesToJson",
     "exportUtils.ts:exportSlaveVoyagesToCsv",
     "exportUtils.ts:rasterizeSvgToCanvas",
+    "exportUtils.ts:serializeSvgWithExportStyles",
     "exportUtils.ts:svgMarkupToPngBlob"
   ],
   "languages": [

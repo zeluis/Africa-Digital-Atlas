@@ -29,6 +29,9 @@ import type {
   LiveApiTestResult
 } from './externalApisIngestion';
 
+export const LIVE_OBSERVATIONS_STORAGE_KEY = 'afriata_live_observations_v1';
+export const REGISTERED_API_CONNECTOR_COUNT = 17;
+
 class AtlasDataStore {
   private manifest: AtlasManifest;
   private entities: Map<string, AtlasEntity> = new Map();
@@ -53,6 +56,9 @@ class AtlasDataStore {
   private rawEntitiesCache: AtlasEntity[] = [];
   private existingObsKeys: Set<string> = new Set();
   private apiConnectors: ExternalApiConnector[] = [];
+  private liveOverrides: Map<string, Observation> = new Map();
+  private baselineSnapshots: Map<string, Observation | null> = new Map();
+  private baselineObsKeys: Set<string> = new Set();
 
   constructor() {
     this.manifest = ATLAS_MANIFEST;
@@ -161,8 +167,110 @@ class AtlasDataStore {
     }
 
     this.existingObsKeys = existingObsKeys;
+    this.baselineObsKeys = new Set(existingObsKeys);
     this.indexObservations(allObservations);
+    this.hydrateLiveOverridesFromStorage();
     this.isInitialized = true;
+  }
+
+  private persistLiveOverridesToStorage(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const items = Array.from(this.liveOverrides.values());
+      if (items.length === 0) {
+        window.sessionStorage.removeItem(LIVE_OBSERVATIONS_STORAGE_KEY);
+      } else {
+        window.sessionStorage.setItem(LIVE_OBSERVATIONS_STORAGE_KEY, JSON.stringify(items));
+      }
+    } catch {
+      // Ignore storage quota/privacy mode failures
+    }
+  }
+
+  private hydrateLiveOverridesFromStorage(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw = window.sessionStorage.getItem(LIVE_OBSERVATIONS_STORAGE_KEY);
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return;
+      for (const item of parsed) {
+        if (item && typeof item === 'object') {
+          this.applyLiveObservationInternal(item, false);
+        }
+      }
+    } catch {
+      // Ignore corrupt session payload
+    }
+  }
+
+  private applyLiveObservationInternal(
+    input: {
+      entityId: string;
+      indicatorId: string;
+      period: number;
+      value: number;
+      unit?: string;
+      sourceId: string;
+      datasetId?: string;
+      status?: Observation['status'];
+      notes?: string;
+    },
+    persist: boolean
+  ): Observation | null {
+    const entityId = String(input.entityId || '').trim().toUpperCase();
+    const indicatorId = String(input.indicatorId || '').trim();
+    if (!entityId || !indicatorId || !this.entities.has(entityId)) return null;
+    if (typeof input.value !== 'number' || !Number.isFinite(input.value)) return null;
+    if (typeof input.period !== 'number' || !Number.isFinite(input.period)) return null;
+
+    const indDef = this.indicators.get(indicatorId);
+    const period = Math.round(input.period);
+    const normalized: Observation = {
+      entityId,
+      indicatorId,
+      period,
+      value: input.value,
+      unit: input.unit || indDef?.unit || '',
+      sourceId: input.sourceId || indDef?.preferredSource || 'LIVE_API',
+      datasetId: input.datasetId || 'LIVE_API_SESSION',
+      status: input.status || 'observed',
+      notes: input.notes || 'Synchronized in-session from live institutional API response.',
+    };
+
+    const obsKey = `${entityId}_${indicatorId}_${period}`;
+    const pairKey = `${entityId}_${indicatorId}`;
+    const existingList = this.observationsByEntityAndIndicator.get(pairKey) || [];
+    const existingMatch = existingList.find(o => o.period === period) || null;
+    if (!this.baselineSnapshots.has(obsKey)) {
+      this.baselineSnapshots.set(obsKey, existingMatch ? { ...existingMatch } : null);
+    }
+
+    const matchesKey = (o: Observation) =>
+      o.entityId === normalized.entityId &&
+      o.indicatorId === normalized.indicatorId &&
+      o.period === normalized.period;
+
+    const upsertIntoList = (list: Observation[]) => {
+      const idx = list.findIndex(matchesKey);
+      if (idx >= 0) {
+        list[idx] = normalized;
+      } else {
+        list.push(normalized);
+      }
+      list.sort((a, b) => a.period - b.period);
+      return list;
+    };
+
+    this.observationsByEntity.set(entityId, upsertIntoList(this.observationsByEntity.get(entityId) || []));
+    this.observationsByIndicator.set(indicatorId, upsertIntoList(this.observationsByIndicator.get(indicatorId) || []));
+    this.observationsByEntityAndIndicator.set(pairKey, upsertIntoList(existingList));
+    this.existingObsKeys.add(obsKey);
+    this.liveOverrides.set(obsKey, normalized);
+    if (persist) {
+      this.persistLiveOverridesToStorage();
+    }
+    return normalized;
   }
 
   public isExtendedCatalogLoaded(): boolean {
@@ -187,6 +295,67 @@ class AtlasDataStore {
     };
   }
 
+  public getLiveObservationOverrides(): Observation[] {
+    return Array.from(this.liveOverrides.values());
+  }
+
+  public isLiveObservationOverride(entityId: string, indicatorId: string, period?: number): boolean {
+    const normEnt = String(entityId || '').trim().toUpperCase();
+    const normInd = String(indicatorId || '').trim();
+    if (!normEnt || !normInd) return false;
+    if (typeof period === 'number' && Number.isFinite(period)) {
+      return this.liveOverrides.has(`${normEnt}_${normInd}_${Math.round(period)}`);
+    }
+    const prefix = `${normEnt}_${normInd}_`;
+    for (const key of this.liveOverrides.keys()) {
+      if (key.startsWith(prefix)) return true;
+    }
+    return false;
+  }
+
+  public clearLiveObservationOverrides(): number {
+    const count = this.liveOverrides.size;
+    if (count === 0) return 0;
+
+    for (const [obsKey, snapshot] of this.baselineSnapshots.entries()) {
+      const overrideObs = this.liveOverrides.get(obsKey);
+      if (!overrideObs) continue;
+      const { entityId, indicatorId, period } = overrideObs;
+      const pairKey = `${entityId}_${indicatorId}`;
+      const matchesKey = (o: Observation) =>
+        o.entityId === entityId && o.indicatorId === indicatorId && o.period === period;
+
+      const reconcileList = (list: Observation[]) => {
+        const idx = list.findIndex(matchesKey);
+        if (snapshot) {
+          if (idx >= 0) list[idx] = snapshot;
+          else list.push(snapshot);
+          list.sort((a, b) => a.period - b.period);
+        } else if (idx >= 0) {
+          list.splice(idx, 1);
+        }
+        return list;
+      };
+
+      this.observationsByEntity.set(entityId, reconcileList(this.observationsByEntity.get(entityId) || []));
+      this.observationsByIndicator.set(indicatorId, reconcileList(this.observationsByIndicator.get(indicatorId) || []));
+      this.observationsByEntityAndIndicator.set(
+        pairKey,
+        reconcileList(this.observationsByEntityAndIndicator.get(pairKey) || [])
+      );
+      if (!snapshot && !this.baselineObsKeys.has(obsKey)) {
+        this.existingObsKeys.delete(obsKey);
+      }
+    }
+
+    this.liveOverrides.clear();
+    this.baselineSnapshots.clear();
+    this.persistLiveOverridesToStorage();
+    this.observationRevision += 1;
+    this.observationListeners.forEach((fn) => fn());
+    return count;
+  }
+
   public upsertLiveObservation(input: {
     entityId: string;
     indicatorId: string;
@@ -198,49 +367,8 @@ class AtlasDataStore {
     status?: Observation['status'];
     notes?: string;
   }): Observation | null {
-    const entityId = String(input.entityId || '').trim().toUpperCase();
-    const indicatorId = String(input.indicatorId || '').trim();
-    if (!entityId || !indicatorId || !this.entities.has(entityId)) return null;
-    if (typeof input.value !== 'number' || !Number.isFinite(input.value)) return null;
-    if (typeof input.period !== 'number' || !Number.isFinite(input.period)) return null;
-
-    const indDef = this.indicators.get(indicatorId);
-    const normalized: Observation = {
-      entityId,
-      indicatorId,
-      period: Math.round(input.period),
-      value: input.value,
-      unit: input.unit || indDef?.unit || '',
-      sourceId: input.sourceId || indDef?.preferredSource || 'LIVE_API',
-      datasetId: input.datasetId || 'LIVE_API_SESSION',
-      status: input.status || 'observed',
-      notes: input.notes || 'Synchronized in-session from live institutional API response.',
-    };
-
-    const matchesKey = (o: Observation) =>
-      o.entityId === normalized.entityId &&
-      o.indicatorId === normalized.indicatorId &&
-      o.period === normalized.period;
-
-    const upsertIntoList = (list: Observation[]) => {
-      const idx = list.findIndex(matchesKey);
-      if (idx >= 0) {
-        list[idx] = normalized;
-      } else {
-        list.push(normalized);
-      }
-      list.sort((a, b) => a.period - b.period);
-      return list;
-    };
-
-    this.observationsByEntity.set(entityId, upsertIntoList(this.observationsByEntity.get(entityId) || []));
-    this.observationsByIndicator.set(indicatorId, upsertIntoList(this.observationsByIndicator.get(indicatorId) || []));
-    const pairKey = `${entityId}_${indicatorId}`;
-    this.observationsByEntityAndIndicator.set(
-      pairKey,
-      upsertIntoList(this.observationsByEntityAndIndicator.get(pairKey) || [])
-    );
-    this.existingObsKeys.add(`${entityId}_${indicatorId}_${normalized.period}`);
+    const normalized = this.applyLiveObservationInternal(input, true);
+    if (!normalized) return null;
     this.observationRevision += 1;
     this.observationListeners.forEach((fn) => fn());
     return normalized;
@@ -269,6 +397,9 @@ class AtlasDataStore {
         this.apiConnectors = extMod.EXTERNAL_API_CONNECTORS;
         const wbObs = wbMod.generateAllWorldBankObservations(this.rawEntitiesCache, this.existingObsKeys);
         const extObs = extMod.generateExternalApisObservations(this.rawEntitiesCache, this.existingObsKeys);
+        for (const obs of [...wbObs, ...extObs]) {
+          this.baselineObsKeys.add(`${obs.entityId}_${obs.indicatorId}_${obs.period}`);
+        }
         this.indexObservations([...wbObs, ...extObs]);
         this.extendedCatalogLoaded = true;
         this.extendedCatalogListeners.forEach((fn) => fn());
@@ -672,6 +803,10 @@ class AtlasDataStore {
 
   public getApiConnectors(): ExternalApiConnector[] {
     return this.apiConnectors;
+  }
+
+  public getTotalApiConnectorCount(): number {
+    return this.apiConnectors.length || REGISTERED_API_CONNECTOR_COUNT;
   }
 
   public async testLiveApi(connectorId: string, countryIso3 = 'GHA'): Promise<LiveApiTestResult> {

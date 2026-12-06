@@ -1,9 +1,27 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
+import crypto from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+
+interface ApiRegistryFile {
+  corsDirectConnectorIds: string[];
+  connectSrcAllowlist: string[];
+  runtimeCachingRules: Array<{
+    host: string;
+    cacheName: string;
+    handler: 'StaleWhileRevalidate' | 'CacheFirst' | 'NetworkFirst';
+    maxEntries: number;
+    maxAgeSeconds: number;
+    statuses: number[];
+  }>;
+}
+
+const apiRegistry: ApiRegistryFile = JSON.parse(
+  fs.readFileSync(path.resolve(__dirname, 'src/data/apiRegistry.json'), 'utf8')
+);
 
 function normalizeViteBase(raw?: string): string {
   if (!raw || raw.trim() === '.' || raw.trim() === './') return './';
@@ -33,6 +51,48 @@ export default defineConfig(({ command }) => {
           }
         },
       },
+      ...(process.env.VITE_STATIC_ONLY === 'true'
+        ? [
+            {
+              name: 'inject-static-csp-meta',
+              transformIndexHtml: {
+                order: 'post' as const,
+                handler(html: string) {
+                  const hashes: string[] = [];
+                  const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
+                  let match: RegExpExecArray | null;
+                  while ((match = scriptRegex.exec(html)) !== null) {
+                    const body = match[1];
+                    if (body && body.trim().length > 0) {
+                      const digest = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
+                      const token = `'sha256-${digest}'`;
+                      if (!hashes.includes(token)) {
+                        hashes.push(token);
+                      }
+                    }
+                  }
+                  const csp = [
+                    "default-src 'self'",
+                    "base-uri 'self'",
+                    "object-src 'none'",
+                    "form-action 'self'",
+                    "img-src 'self' data: blob: https:",
+                    "media-src 'self' data: blob: https:",
+                    "font-src 'self' data: https:",
+                    "style-src 'self'",
+                    "style-src-elem 'self'",
+                    "style-src-attr 'none'",
+                    "worker-src 'self' blob:",
+                    `script-src ${["'self'", ...hashes].join(' ')}`,
+                    `connect-src ${apiRegistry.connectSrcAllowlist.join(' ')}`,
+                  ].join('; ');
+                  const metaTag = `    <meta http-equiv="Content-Security-Policy" content="${csp}" />`;
+                  return html.replace(/<head>/i, (headTag) => `${headTag}\n${metaTag}`);
+                },
+              },
+            },
+          ]
+        : []),
       react(),
       tailwindcss(),
       {
@@ -280,6 +340,8 @@ export default defineConfig(({ command }) => {
             '**/docs/**',
             '**/noto-sans-arabic-*.woff2',
             '**/noto-sans-ethiopic-*.woff2',
+            '**/noto-serif-*-latin-ext-*.woff2',
+            '**/noto-serif-latin-ext-*.woff2',
             '**/records-with-descriptions-*.json',
             '**/unescoPhotoRegistry-*.json',
             '**/unescoHeritageSites-*.json',
@@ -291,6 +353,19 @@ export default defineConfig(({ command }) => {
             '**/wikipediaPreCache-*.json',
             '**/africaFinalAdmin1Paths-*.json',
             '**/offlineSummaries-*.json',
+            '**/africanDevelopmentMasterData-*.json',
+            '**/climateData-*.json',
+            '**/criticalMineralsData-*.json',
+            '**/castasArchive-*.json',
+            '**/archivalCartographyData-*.json',
+            '**/slaveVoyagesPorts-*.json',
+            '**/slaveVoyagesEssays-*.json',
+            '**/wikipediaBlocAtlas-*.json',
+            '**/ethnicTreeData-*.json',
+            '**/akp*-*.json',
+            '**/reportsDataBodies-*.json',
+            '**/worldBankComprehensiveData-*.json',
+            '**/regionalSpecializedAtlas-*.json',
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
@@ -319,7 +394,7 @@ export default defineConfig(({ command }) => {
               options: {
                 cacheName: 'deferred-atlas-data-cache',
                 expiration: {
-                  maxEntries: 50,
+                  maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {
@@ -341,272 +416,20 @@ export default defineConfig(({ command }) => {
                 },
               },
             },
-            {
-              urlPattern: /^https:\/\/thumb\.wikimedia\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
+            ...apiRegistry.runtimeCachingRules.map((rule) => ({
+              urlPattern: new RegExp(`^https://${rule.host.replace(/\./g, '\\.')}/.*`, 'i'),
+              handler: rule.handler,
               options: {
-                cacheName: 'wikimedia-thumbs',
+                cacheName: rule.cacheName,
                 expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                  maxEntries: rule.maxEntries,
+                  maxAgeSeconds: rule.maxAgeSeconds,
                 },
                 cacheableResponse: {
-                  statuses: [0, 200],
+                  statuses: rule.statuses,
                 },
               },
-            },
-            {
-              urlPattern: /^https:\/\/images\.unsplash\.com\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'unsplash-images-cache',
-                expiration: {
-                  maxEntries: 120,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/en\.wikipedia\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'wikipedia-rest-cache',
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/flagcdn\.com\/.*/i,
-              handler: 'CacheFirst',
-              options: {
-                cacheName: 'flagcdn-flags-cache',
-                expiration: {
-                  maxEntries: 120,
-                  maxAgeSeconds: 60 * 60 * 24 * 60, // 60 days
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/upload\.wikimedia\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'wikimedia-media-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/si\.regeneratedidentities\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'archival-iconography-cache',
-                expiration: {
-                  maxEntries: 200,
-                  maxAgeSeconds: 60 * 60 * 24 * 30, // 30 days
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/whc\.unesco\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'unesco-heritage-cache',
-                expiration: {
-                  maxEntries: 250,
-                  maxAgeSeconds: 60 * 60 * 24 * 60, // 60 days
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/api\.worldbank\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'worldbank-api-cache',
-                expiration: {
-                  maxEntries: 100,
-                  maxAgeSeconds: 60 * 60 * 24 * 14,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/data\.worldbank\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'worldbank-data-cache',
-                expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 * 14,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/api\.slavevoyages\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'slavevoyages-api-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/www\.wikidata\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'wikidata-api-cache',
-                expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/www\.imf\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'imf-data-cache',
-                expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/au\.int\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'au-portal-cache',
-                expiration: {
-                  maxEntries: 50,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/data\.un\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'un-data-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/commons\.wikimedia\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'wikimedia-commons-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [0, 200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/api\.crossref\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'crossref-api-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 30,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/api\.open-meteo\.com\/.*/i,
-              handler: 'NetworkFirst',
-              options: {
-                cacheName: 'open-meteo-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 6,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/ghoapi\.azureedge\.net\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'who-gho-api-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 14,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
-            {
-              urlPattern: /^https:\/\/api\.uis\.unesco\.org\/.*/i,
-              handler: 'StaleWhileRevalidate',
-              options: {
-                cacheName: 'unesco-uis-api-cache',
-                expiration: {
-                  maxEntries: 60,
-                  maxAgeSeconds: 60 * 60 * 24 * 14,
-                },
-                cacheableResponse: {
-                  statuses: [200],
-                },
-              },
-            },
+            })),
           ],
         },
         devOptions: {

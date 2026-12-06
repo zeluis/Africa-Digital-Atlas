@@ -214,6 +214,7 @@ const INDIGENOUS_LINGUA_FRANCAS: IndigenousLinguaFranca[] = [
 interface LanguagesViewProps {
   onSelectCountry: (entityId: string) => void;
   initialLanguageId?: string;
+  onSelectLanguage?: (langId: string) => void;
 }
 
 type LangSubTab = 'families' | 'waveforms' | 'comparator' | 'typology' | 'lingua-francas' | 'countries';
@@ -230,7 +231,8 @@ const LANG_TAB_TO_GROUP: Record<LangSubTab, LangPrimaryGroup> = {
 
 export const LanguagesView: React.FC<LanguagesViewProps> = ({
   onSelectCountry,
-  initialLanguageId
+  initialLanguageId,
+  onSelectLanguage
 }) => {
   useCountrySilhouettesLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
@@ -270,6 +272,11 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   }, [allEntities, searchQuery, headerLoaded]);
 
   const activeGroup = LANG_TAB_TO_GROUP[activeTab];
+
+  const handleSelectWaveformLang = (langId: string) => {
+    setActiveWaveformLangId(langId);
+    onSelectLanguage?.(langId);
+  };
 
   const selectSubTab = (tab: LangSubTab) => {
     setActiveTab(tab);
@@ -404,7 +411,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
         <div className="space-y-6">
           <MotherTonguesWaveformScrubber
             initialLanguageId={activeWaveformLangId}
-            onSelectLanguage={(id) => setActiveWaveformLangId(id)}
+            onSelectLanguage={handleSelectWaveformLang}
           />
         </div>
       )}
@@ -415,7 +422,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
           {/* Featured Phonetic & Waveform Scrubber Highlight */}
           <MotherTonguesWaveformScrubber
             initialLanguageId={activeWaveformLangId}
-            onSelectLanguage={(id) => setActiveWaveformLangId(id)}
+            onSelectLanguage={handleSelectWaveformLang}
           />
 
           <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -481,7 +488,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                             'khoisan': 'khoekhoegowab',
                             'indo-european': 'kabuverdianu'
                           };
-                          setActiveWaveformLangId(targetMap[family.id] || 'yoruba');
+                          handleSelectWaveformLang(targetMap[family.id] || 'yoruba');
                           selectSubTab('waveforms');
                         }}
                         className="text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 font-bold flex items-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"

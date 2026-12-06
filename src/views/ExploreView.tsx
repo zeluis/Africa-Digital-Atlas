@@ -56,6 +56,46 @@ type TopologyFilter = 'all' | 'coastal' | 'landlocked' | 'sids';
 const SIDS_SET = new Set(['CPV', 'STP', 'MUS', 'SYC', 'COM']);
 const LANDLOCKED_SET = new Set(['BFA', 'BDI', 'CAF', 'TCD', 'SWZ', 'ETH', 'LSO', 'MWI', 'MLI', 'NER', 'RWA', 'SSD', 'UGA', 'ZMB', 'ZWE']);
 
+const VALID_REGIONS = new Set<string>([
+  'All',
+  'Northern Africa',
+  'Western Africa',
+  'Central Africa',
+  'Eastern Africa',
+  'Southern Africa',
+]);
+const VALID_TOPOLOGIES = new Set<TopologyFilter>(['all', 'coastal', 'landlocked', 'sids']);
+const VALID_SORT_FIELDS = new Set<SortField>(['name', 'population', 'gdp', 'hdi', 'area']);
+const VALID_LAYOUTS = new Set<'grid' | 'table' | 'matrix'>(['grid', 'table', 'matrix']);
+
+function readExploreHashParams() {
+  if (typeof window === 'undefined') return {};
+  const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+  if (!rawHash.startsWith('explore')) return {};
+  const qIdx = rawHash.indexOf('?');
+  const queryStr = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
+  if (!queryStr) return {};
+  const params = new URLSearchParams(queryStr);
+  const regionRaw = params.get('region');
+  const topoRaw = params.get('topology') as TopologyFilter | null;
+  const sortRaw = params.get('sort') as SortField | null;
+  const orderRaw = params.get('order') as SortOrder | null;
+  const viewRaw = params.get('view') as 'grid' | 'table' | 'matrix' | null;
+  const queueRaw = params.get('queue');
+  return {
+    q: params.get('q') || '',
+    region: regionRaw && VALID_REGIONS.has(regionRaw) ? (regionRaw as AfricanRegion | 'All') : undefined,
+    topology: topoRaw && VALID_TOPOLOGIES.has(topoRaw) ? topoRaw : undefined,
+    savedOnly: params.get('saved') === '1',
+    sort: sortRaw && VALID_SORT_FIELDS.has(sortRaw) ? sortRaw : undefined,
+    order: orderRaw === 'asc' || orderRaw === 'desc' ? orderRaw : undefined,
+    view: viewRaw && VALID_LAYOUTS.has(viewRaw) ? viewRaw : undefined,
+    queue: queueRaw
+      ? queueRaw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 4)
+      : undefined,
+  };
+}
+
 export const ExploreView: React.FC<ExploreViewProps> = ({
   onSelectCountry,
   onNavigateTab
@@ -66,14 +106,39 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const obsRevision = useAtlasObservationRevision();
   const { savedCountries, isCountrySaved, toggleSaveCountry } = useOptionalSavedEntities();
   useCountrySilhouettesLoaded();
-  const [searchQuery, setSearchQuery] = useState('');
-  const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>('All');
-  const [topologyFilter, setTopologyFilter] = useState<TopologyFilter>('all');
-  const [savedOnly, setSavedOnly] = useState(false);
-  const [compareQueue, setCompareQueue] = useState<string[]>([]);
-  const [sortField, setSortField] = useState<SortField>('population');
-  const [sortOrder, setSortOrder] = useState<SortOrder>('desc');
-  const [viewLayout, setViewLayout] = useState<'grid' | 'table' | 'matrix'>('grid');
+  const initialHashState = useMemo(() => readExploreHashParams(), []);
+  const [searchQuery, setSearchQuery] = useState(initialHashState.q || '');
+  const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>(initialHashState.region || 'All');
+  const [topologyFilter, setTopologyFilter] = useState<TopologyFilter>(initialHashState.topology || 'all');
+  const [savedOnly, setSavedOnly] = useState(Boolean(initialHashState.savedOnly));
+  const [compareQueue, setCompareQueue] = useState<string[]>(initialHashState.queue || []);
+  const [sortField, setSortField] = useState<SortField>(initialHashState.sort || 'population');
+  const [sortOrder, setSortOrder] = useState<SortOrder>(initialHashState.order || 'desc');
+  const [viewLayout, setViewLayout] = useState<'grid' | 'table' | 'matrix'>(initialHashState.view || 'grid');
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!rawHash.startsWith('explore')) return;
+    const params = new URLSearchParams();
+    if (searchQuery.trim()) params.set('q', searchQuery.trim());
+    if (regionFilter !== 'All') params.set('region', regionFilter);
+    if (topologyFilter !== 'all') params.set('topology', topologyFilter);
+    if (savedOnly) params.set('saved', '1');
+    if (compareQueue.length > 0) params.set('queue', compareQueue.join(','));
+    if (sortField !== 'population') params.set('sort', sortField);
+    if (sortOrder !== 'desc') params.set('order', sortOrder);
+    if (viewLayout !== 'grid') params.set('view', viewLayout);
+    const qs = params.toString();
+    const targetHash = qs ? `explore?${qs}` : 'explore';
+    if (rawHash !== targetHash) {
+      try {
+        window.history.replaceState(null, '', `#${targetHash}`);
+      } catch {
+        // Ignore opaque-origin iframe history errors
+      }
+    }
+  }, [searchQuery, regionFilter, topologyFilter, savedOnly, compareQueue, sortField, sortOrder, viewLayout]);
 
   const savedCountrySet = useMemo(
     () => new Set(savedCountries.map((id) => id.toUpperCase())),

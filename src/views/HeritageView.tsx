@@ -58,6 +58,7 @@ export type { BiomeFilter };
 interface HeritageViewProps {
   onSelectCountry: (entityId: string) => void;
   initialSiteId?: number;
+  onSelectSite?: (siteId: number) => void;
 }
 
 type RegionFilter = 'All' | 'Africa' | 'Arab States';
@@ -68,7 +69,8 @@ const UNESCO_CUSTOM_XML_STORAGE_KEY = 'afriata_unesco_xml_sites_v1';
 
 export const HeritageView: React.FC<HeritageViewProps> = ({
   onSelectCountry,
-  initialSiteId
+  initialSiteId,
+  onSelectSite
 }) => {
   // Load custom ingested XML rows from localStorage or hydrate the curated Africa + Arab States registry lazily
   const [hasCustomXml, setHasCustomXml] = useState<boolean>(() => {
@@ -493,7 +495,11 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             <ArchivalImageViewer
               illustration={activeIllustration}
               illustrationsList={illustrationsList}
-              onSelectIllustration={item => setActiveIllustration(item)}
+              onSelectIllustration={item => {
+                setActiveIllustration(item);
+                const numId = item.unescoMeta?.idNumber ?? Number(item.objectId);
+                if (Number.isFinite(numId) && numId > 0) onSelectSite?.(numId);
+              }}
               onOpenModal={() => setInspectedModalIllustration(activeIllustration)}
               mode="embedded"
               showThumbnails={true}
@@ -556,11 +562,13 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                       e.preventDefault();
                       setActiveIllustration(item);
                       setViewMode('viewer');
+                      if (meta?.idNumber) onSelectSite?.(meta.idNumber);
                     }
                   }}
                   onClick={() => {
                     setActiveIllustration(item);
                     setViewMode('viewer');
+                    if (meta?.idNumber) onSelectSite?.(meta.idNumber);
                   }}
                   whileHover={
                     reducedMotion
@@ -717,6 +725,8 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             onSelectIllustration={item => {
               setInspectedModalIllustration(item);
               setActiveIllustration(item);
+              const numId = item.unescoMeta?.idNumber ?? Number(item.objectId);
+              if (Number.isFinite(numId) && numId > 0) onSelectSite?.(numId);
             }}
             onClose={() => setInspectedModalIllustration(null)}
             academiaVariant="unesco"

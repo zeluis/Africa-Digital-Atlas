@@ -12,6 +12,10 @@ const MobileCountryPeekSheet = lazyWithRetry(
 interface MapViewProps {
   onSelectCountry: (entityId: string) => void;
   selectedEntityId?: string;
+  initialMetric?: string;
+  onMetricChange?: (metric: string) => void;
+  initialRegionFilter?: AfricanRegion | 'All';
+  onRegionFilterChange?: (region: AfricanRegion | 'All') => void;
   onNavigateToHeritage?: (siteId: number) => void;
   onOpenCompare?: (entityId: string) => void;
   showUnescoSites?: boolean;
@@ -21,19 +25,50 @@ interface MapViewProps {
 export const MapView: React.FC<MapViewProps> = ({
   onSelectCountry,
   selectedEntityId = 'NGA',
+  initialMetric = 'NY.GDP.MKTP.CD',
+  onMetricChange,
+  initialRegionFilter = 'All',
+  onRegionFilterChange,
   onNavigateToHeritage,
   onOpenCompare,
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites: externalOnToggleUnescoSites
 }) => {
   useAtlasExtendedLoaded();
-  const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>('All');
-  const [mapMode, setMapMode] = useState<MapDisplayMode>('authentic_palette');
-  const [activeMetric, setActiveMetric] = useState<string>('NY.GDP.MKTP.CD');
+  const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>(initialRegionFilter);
+  const [mapMode, setMapMode] = useState<MapDisplayMode>(
+    initialMetric && initialMetric !== 'NY.GDP.MKTP.CD' ? 'choropleth' : 'authentic_palette'
+  );
+  const [activeMetric, setActiveMetric] = useState<string>(initialMetric);
   const [internalShowUnescoSites, setInternalShowUnescoSites] = useState<boolean>(true);
   const [showCriticalMinerals, setShowCriticalMinerals] = useState<boolean>(false);
   const [peekCountryId, setPeekCountryId] = useState<string | null>(null);
   const [isPeekOpen, setIsPeekOpen] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    if (initialMetric) {
+      setActiveMetric(initialMetric);
+      if (initialMetric !== 'NY.GDP.MKTP.CD') {
+        setMapMode(prev => (prev === 'authentic_palette' || prev === 'un_geoscheme' ? 'choropleth' : prev));
+      }
+    }
+  }, [initialMetric]);
+
+  React.useEffect(() => {
+    if (initialRegionFilter) {
+      setRegionFilter(initialRegionFilter);
+    }
+  }, [initialRegionFilter]);
+
+  const handleRegionFilterSelect = (nextRegion: AfricanRegion | 'All') => {
+    setRegionFilter(nextRegion);
+    onRegionFilterChange?.(nextRegion);
+  };
+
+  const handleMetricSelect = (nextMetric: string) => {
+    setActiveMetric(nextMetric);
+    onMetricChange?.(nextMetric);
+  };
 
   const showUnesco = externalShowUnescoSites !== undefined ? externalShowUnescoSites : internalShowUnescoSites;
   const handleToggleUnesco = externalOnToggleUnescoSites || (() => setInternalShowUnescoSites(prev => !prev));
@@ -59,11 +94,11 @@ export const MapView: React.FC<MapViewProps> = ({
           onSelectEntity={handleCountrySelect}
           onSelectCountry={onSelectCountry}
           regionFilter={regionFilter}
-          onSelectRegionFilter={setRegionFilter}
+          onSelectRegionFilter={handleRegionFilterSelect}
           mapMode={mapMode}
           onMapModeChange={setMapMode}
           activeMetric={activeMetric}
-          onActiveMetricChange={setActiveMetric}
+          onActiveMetricChange={handleMetricSelect}
           showUnescoSites={showUnesco}
           onToggleUnescoSites={handleToggleUnesco}
           onNavigateToHeritage={onNavigateToHeritage}

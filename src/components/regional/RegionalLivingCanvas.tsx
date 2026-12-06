@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
+import './regionalCanvas.css';
 import { AfricanRegion } from '../../data/types';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { getRegionTonalPalette } from '../../data/unGeoschemeColors';

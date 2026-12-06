@@ -3,9 +3,9 @@
  * Provides real-time meteorological observations for African capital cities
  * with offline resilience, WMO code decoding, wind vectors, and localStorage caching.
  */
-import { parseOpenMeteoResponse } from '../utils/apiSchemas';
-import { fetchWithTimeout } from '../utils/apiClient';
-import { createBoundedStorageLru } from '../utils/storageCache';
+import * as v from 'valibot';
+import { OpenMeteoForecastSchema } from '../utils/apiSchemas';
+import { createCachedApiFetcher } from '../utils/apiClient';
 
 export interface LiveWeatherData {
   temperatureC: number;
@@ -77,101 +77,103 @@ const CACHE_INDEX_KEY = 'atlas_weather_cache_index_v1';
 const CACHE_TTL_MS = 15 * 60 * 1000; // 15 minutes fresh cache
 const MAX_WEATHER_CACHE_ENTRIES = 54;
 
-interface CachedWeatherEntry {
-  timestamp: number;
-  data: LiveWeatherData;
+interface WeatherBaseline {
+  tempC: number;
+  humidity: number;
+  windSpeedKmh: number;
+  windDirectionDeg: number;
+  weatherCode: number;
+  condition: string;
 }
 
-const weatherCacheLru = createBoundedStorageLru<CachedWeatherEntry>({
-  prefix: CACHE_PREFIX,
-  indexKey: CACHE_INDEX_KEY,
-  maxEntries: MAX_WEATHER_CACHE_ENTRIES,
+interface WeatherFetchParams {
+  entityId: string;
+  lat: number;
+  lng: number;
+  fallbackBaseline: WeatherBaseline;
+}
+
+const weatherFetcher = createCachedApiFetcher<
+  WeatherFetchParams,
+  LiveWeatherData,
+  v.InferOutput<typeof OpenMeteoForecastSchema>
+>({
+  getCacheKey: ({ entityId }) => entityId.toUpperCase(),
+  ttlMs: CACHE_TTL_MS,
+  maxMemoryEntries: MAX_WEATHER_CACHE_ENTRIES,
+  timeoutMs: 5000,
+  storage: {
+    prefix: CACHE_PREFIX,
+    indexKey: CACHE_INDEX_KEY,
+    maxEntries: MAX_WEATHER_CACHE_ENTRIES,
+    parseLegacyEntry: (raw) => {
+      if (!raw || typeof raw !== 'object') return null;
+      const legacy = raw as { timestamp?: unknown; data?: LiveWeatherData };
+      if (typeof legacy.timestamp === 'number' && legacy.data) {
+        return { value: legacy.data, timestamp: legacy.timestamp };
+      }
+      return null;
+    },
+  },
+  getUrl: ({ lat, lng }) =>
+    `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto`,
+  schema: OpenMeteoForecastSchema,
+  transform: (validated, { fallbackBaseline }) => {
+    const current = validated.current;
+    const tempC = Math.round(current.temperature_2m * 10) / 10;
+    const tempF = Math.round((tempC * 9) / 5 + 32);
+    const apparentC = current.apparent_temperature != null ? Math.round(current.apparent_temperature * 10) / 10 : tempC;
+    const apparentF = Math.round((apparentC * 9) / 5 + 32);
+    const humidity = Math.round(current.relative_humidity_2m ?? fallbackBaseline.humidity);
+    const windSpeed = Math.round(current.wind_speed_10m ?? fallbackBaseline.windSpeedKmh);
+    const windDir = Math.round(current.wind_direction_10m ?? fallbackBaseline.windDirectionDeg);
+    const weatherCode = current.weather_code ?? fallbackBaseline.weatherCode;
+    const condition = decodeWmoCode(weatherCode).description;
+    const isDay = current.is_day === 1;
+
+    return {
+      temperatureC: tempC,
+      temperatureF: tempF,
+      apparentTempC: apparentC,
+      apparentTempF: apparentF,
+      humidity,
+      windSpeedKmh: windSpeed,
+      windDirectionDeg: windDir,
+      windCardinal: degreesToCardinal(windDir),
+      precipitationMm: current.precipitation ?? 0,
+      weatherCode,
+      condition,
+      isDay,
+      isLive: true,
+      isCached: false,
+      lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      source: 'Open-Meteo API',
+    };
+  },
 });
 
 export async function fetchLiveWeather(
   entityId: string,
   lat: number,
   lng: number,
-  fallbackBaseline: {
-    tempC: number;
-    humidity: number;
-    windSpeedKmh: number;
-    windDirectionDeg: number;
-    weatherCode: number;
-    condition: string;
-  }
+  fallbackBaseline: WeatherBaseline
 ): Promise<LiveWeatherData> {
-  const cacheEntryKey = entityId.toUpperCase();
-  const now = Date.now();
+  const params: WeatherFetchParams = { entityId, lat, lng, fallbackBaseline };
 
-  // Check cached copy first
-  const freshCached = weatherCacheLru.get(cacheEntryKey);
-  if (freshCached && now - freshCached.timestamp < CACHE_TTL_MS && freshCached.data) {
-    return {
-      ...freshCached.data,
-      isCached: true,
-    };
-  }
-
-  // Attempt live fetch from Open-Meteo
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lng}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m,wind_direction_10m&timezone=auto`;
-    const res = await fetchWithTimeout(url, { timeoutMs: 5000 });
-
-    if (res.ok) {
-      const rawPayload = await res.json();
-      const validated = parseOpenMeteoResponse(rawPayload);
-      if (validated.success) {
-        const current = validated.output.current;
-        const tempC = Math.round(current.temperature_2m * 10) / 10;
-        const tempF = Math.round((tempC * 9) / 5 + 32);
-        const apparentC = current.apparent_temperature != null ? Math.round(current.apparent_temperature * 10) / 10 : tempC;
-        const apparentF = Math.round((apparentC * 9) / 5 + 32);
-        const humidity = Math.round(current.relative_humidity_2m ?? fallbackBaseline.humidity);
-        const windSpeed = Math.round(current.wind_speed_10m ?? fallbackBaseline.windSpeedKmh);
-        const windDir = Math.round(current.wind_direction_10m ?? fallbackBaseline.windDirectionDeg);
-        const weatherCode = current.weather_code ?? fallbackBaseline.weatherCode;
-        const condition = decodeWmoCode(weatherCode).description;
-        const isDay = current.is_day === 1;
-
-        const liveData: LiveWeatherData = {
-          temperatureC: tempC,
-          temperatureF: tempF,
-          apparentTempC: apparentC,
-          apparentTempF: apparentF,
-          humidity,
-          windSpeedKmh: windSpeed,
-          windDirectionDeg: windDir,
-          windCardinal: degreesToCardinal(windDir),
-          precipitationMm: current.precipitation ?? 0,
-          weatherCode,
-          condition,
-          isDay,
-          isLive: true,
-          isCached: false,
-          lastUpdated: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          source: 'Open-Meteo API',
-        };
-
-        // Cache successful response with bounded LRU eviction
-        weatherCacheLru.set(cacheEntryKey, { timestamp: now, data: liveData });
-
-        return liveData;
-      }
-    }
+    const res = await weatherFetcher.fetchWithMeta(params);
+    return res.cached ? { ...res.value, isCached: true } : res.value;
   } catch {
-    // Network failure or timeout: graceful fallback to offline cached data
-  }
-
-  // Graceful offline fallback: Use previously stored cache or realistic climatology baseline
-  const staleCached = weatherCacheLru.get(cacheEntryKey);
-  if (staleCached?.data) {
-    return {
-      ...staleCached.data,
-      isLive: false,
-      isCached: true,
-      source: 'Offline Climatology Cache',
-    };
+    // Graceful offline fallback: Use previously stored stale cache or baseline climatology
+    const staleCached = weatherFetcher.getCached(params, { allowStale: true });
+    if (staleCached?.value) {
+      return {
+        ...staleCached.value,
+        isLive: false,
+        isCached: true,
+        source: 'Offline Climatology Cache',
+      };
+    }
   }
 
   // Fallback to baseline climatology

@@ -1,0 +1,23 @@
+/* RegionalLivingCanvas hardware-accelerated vector dash & radar animations */
+@keyframes regionalDashMove {
+  to { stroke-dashoffset: -200; }
+}
+@keyframes regionalDashReverse {
+  to { stroke-dashoffset: 200; }
+}
+@keyframes regionalRadarPulse {
+  0% { r: 6px; opacity: 0.9; }
+  50% { opacity: 0.45; }
+  100% { r: 24px; opacity: 0; }
+}
+@keyframes regionalPulseSlow {
+  0%, 100% { opacity: 0.15; }
+  50% { opacity: 0.35; }
+}
+.animate-dash-fast { animation: regionalDashMove 10s linear infinite; }
+.animate-dash-med { animation: regionalDashMove 18s linear infinite; }
+.animate-dash-slow { animation: regionalDashMove 28s linear infinite; }
+.animate-dash-reverse { animation: regionalDashReverse 12s linear infinite; }
+.animate-radar-pulse { animation: regionalRadarPulse 2.4s cubic-bezier(0.2, 0.6, 0.4, 1) infinite; }
+.animate-pulse-slow { animation: regionalPulseSlow 4s ease-in-out infinite; }
+.canvas-paused * { animation-play-state: paused !important; }

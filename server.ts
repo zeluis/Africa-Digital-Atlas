@@ -6,17 +6,15 @@ import net from "node:net";
 import fs from "fs";
 import path from "path";
 import dotenv from "dotenv";
-import { GoogleGenAI, Modality } from "@google/genai";
 import {
-  TTS_MAX_CHARS,
   isPrivateOrReservedIp,
   isBlockedConnectorUrl,
   buildConnectorHostAllowlist,
   isAllowedConnectorHost,
   normalizeConnectorIso3,
-  validateAndNormalizeTtsPayload,
 } from "./src/server/serverValidation";
-import { BoundedTtlAudioCache, createRateLimiter } from "./src/server/runtimeHygiene";
+import { createRateLimiter } from "./src/server/runtimeHygiene";
+import apiRegistry from "./src/data/apiRegistry.json";
 
 dotenv.config();
 
@@ -115,44 +113,7 @@ function computeDocsInlineScriptHashes(docsDir: string): string[] {
   return Array.from(hashSet);
 }
 
-const CONNECT_SRC_ALLOWLIST = [
-  "'self'",
-  "https://api.crossref.org",
-  "https://api.open-meteo.com",
-  "https://*.wikipedia.org",
-  "https://upload.wikimedia.org",
-  "https://thumb.wikimedia.org",
-  "https://commons.wikimedia.org",
-  "https://api.slavevoyages.org",
-  "https://api.worldbank.org",
-  "https://data.worldbank.org",
-  "https://climateknowledgeportal.worldbank.org",
-  "https://pip.worldbank.org",
-  "https://scorecard.worldbank.org",
-  "https://api.uis.unesco.org",
-  "https://whc.unesco.org",
-  "https://uis.unesco.org",
-  "https://www.wikidata.org",
-  "https://dataservices.imf.org",
-  "https://www.imf.org",
-  "https://au.int",
-  "https://data.un.org",
-  "https://comtradeapi.un.org",
-  "https://comtradeplus.un.org",
-  "https://ghoapi.azureedge.net",
-  "https://www.who.int",
-  "https://africa-knowledge-platform.ec.europa.eu",
-  "https://dataportal.opendataforafrica.org",
-  "https://freedomhouse.org",
-  "https://integrity.globalintegrity.org",
-  "https://www.globalintegrity.org",
-  "https://mo.ibrahim.foundation",
-  "https://www.economicsandpeace.org",
-  "https://flagcdn.com",
-  "https://si.regeneratedidentities.org",
-  "https://images.unsplash.com",
-  "https://doi.org",
-];
+const CONNECT_SRC_ALLOWLIST: string[] = apiRegistry.connectSrcAllowlist;
 
 const mountPrefixForCsp = resolveMountPrefix();
 const docsPathPrefix = `${mountPrefixForCsp}/docs`;
@@ -219,7 +180,6 @@ app.use(express.json({ limit: "16kb" }));
 const MAX_CONNECTOR_PROBE_BYTES = 1024 * 1024; // 1 MB upstream probe read cap
 
 const connectorProbeLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
-const ttsLimiter = createRateLimiter({ windowMs: 60_000, max: 30 });
 
 async function readUpstreamBytesCapped(
   response: globalThis.Response,
@@ -278,32 +238,6 @@ async function readUpstreamTextCapped(response: globalThis.Response, maxBytes: n
   };
 }
 
-// In-memory speech audio cache keyed by phrase text + language (bounded LRU + TTL with periodic .unref() expiry sweeps)
-const audioCache = new BoundedTtlAudioCache({
-  maxEntries: 100,
-  ttlMs: 60 * 60 * 1000,
-  sweepIntervalMs: 10 * 60 * 1000,
-});
-
-// Rate-limit backoff tracker to prevent hammering API during quota exhaustion
-let geminiTtsRateLimitedUntil = 0;
-
-// Lazy-initialized Gemini AI client with telemetry user-agent header
-let aiClient: GoogleGenAI | null = null;
-function getGenAI(): GoogleGenAI | null {
-  if (!aiClient && process.env.GEMINI_API_KEY) {
-    aiClient = new GoogleGenAI({
-      apiKey: process.env.GEMINI_API_KEY,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  }
-  return aiClient;
-}
-
 import externalApisPayload from "./src/data/externalApisIngestion.json";
 import akpRegistryPayload from "./src/data/akpRegistry241.json";
 import { INITIAL_PIPELINE_STEPS } from "./src/data/atlas-pipeline";
@@ -320,10 +254,9 @@ const apiRouter = express.Router();
 /**
  * Health check endpoint
  */
-apiRouter.get("/health", (req, res) => {
+apiRouter.get("/health", (_req, res) => {
   res.json({
     status: "ok",
-    geminiEnabled: !!process.env.GEMINI_API_KEY,
     ingestionEngine: "operational",
     timestamp: new Date().toISOString()
   });
@@ -530,99 +463,6 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
       },
       retrievedAt: new Date().toISOString()
     });
-  }
-});
-
-/**
- * High-Fidelity Voice Synthesis Endpoint
- * Generates or retrieves natural, warm, expressive African female speech
- */
-apiRouter.post("/tts", ttsLimiter, async (req, res) => {
-  try {
-    const parsed = validateAndNormalizeTtsPayload(req.body);
-    if (!parsed.ok) {
-      return res.status(400).json({ error: parsed.error });
-    }
-    const { normalizedText, safeLangTag, safeLanguageName, normalizedGender, voiceName } = parsed;
-
-    const cacheKey = `${safeLangTag}:${normalizedGender}:${normalizedText}`;
-    const cached = audioCache.get(cacheKey);
-    if (cached) {
-      return res.json({
-        success: true,
-        source: "cache",
-        audioBase64: cached.base64Audio,
-        mimeType: cached.mimeType,
-      });
-    }
-
-    // 1. Priority: Gemini Generative TTS (gemini-3.8-flash-lite-tts)
-    const now = Date.now();
-    const isRateLimited = now < geminiTtsRateLimitedUntil;
-    const ai = isRateLimited ? null : getGenAI();
-
-    if (ai) {
-      try {
-        const speechPrompt = `Speak in ${safeLanguageName} (${safeLangTag}) using a warm, welcoming, natural ${normalizedGender} voice (friendly, articulate, smooth conversational cadence): ${normalizedText}`;
-
-        let timeoutTimer: ReturnType<typeof setTimeout> | undefined;
-        const response = await Promise.race([
-          ai.models.generateContent({
-            model: "gemini-3.8-flash-lite-tts",
-            contents: [{ parts: [{ text: speechPrompt }] }],
-            config: {
-              responseModalities: [Modality.AUDIO],
-              speechConfig: {
-                voiceConfig: {
-                  prebuiltVoiceConfig: { voiceName },
-                },
-              },
-            },
-          }),
-          new Promise<never>((_, reject) => {
-            timeoutTimer = setTimeout(() => reject(new Error("Gemini TTS request timed out")), 10000);
-          }),
-        ]).finally(() => {
-          if (timeoutTimer) clearTimeout(timeoutTimer);
-        });
-
-        const part = response.candidates?.[0]?.content?.parts?.[0];
-        const audioData = part?.inlineData?.data;
-        const mimeType = part?.inlineData?.mimeType || "audio/wav";
-
-        if (audioData) {
-          audioCache.set(cacheKey, {
-            base64Audio: audioData,
-            mimeType,
-            timestamp: Date.now(),
-          });
-
-          return res.json({
-            success: true,
-            source: "gemini-tts",
-            audioBase64: audioData,
-            mimeType,
-          });
-        }
-      } catch (geminiErr: any) {
-        // Detect 429 quota exhaustion and trigger backoff without noisy exceptions
-        const errMsg = String(geminiErr?.message || geminiErr || "");
-        const isQuotaErr = errMsg.includes("429") || errMsg.includes("RESOURCE_EXHAUSTED") || errMsg.includes("Quota exceeded");
-        if (isQuotaErr) {
-          geminiTtsRateLimitedUntil = Date.now() + 60000; // Back off for 60 seconds
-        }
-      }
-    }
-
-    // 3. If neither cloud API key is configured or both errored/quota-exhausted, notify client to use client-side neural synthesis
-    return res.json({
-      success: false,
-      fallback: true,
-      message: "Cloud speech unavailable or rate-limited; using browser enhanced acoustic synthesis.",
-    });
-  } catch (error: any) {
-    console.error("TTS endpoint error:", error);
-    return res.status(500).json({ error: "TTS synthesis service encountered an internal error" });
   }
 });
 

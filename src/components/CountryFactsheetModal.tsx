@@ -15,8 +15,9 @@ import {
   formatHDI, 
   formatArea 
 } from '../data/atlas-formatters';
-import { downloadFile } from '../utils/exportUtils';
+import { downloadFile, escapeXml } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
   exportCountryIntelligenceBriefingPDF,
   exportCountryDossierBibTeX,
@@ -38,7 +39,8 @@ import {
   Zap,
   Building2,
   Trees,
-  FileText
+  FileText,
+  AlertTriangle
 } from 'lucide-react';
 
 interface CountryFactsheetModalProps {
@@ -66,7 +68,10 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 }) => {
   useCountryHeaderDataLoaded();
   useCountryHistoricalLoaded();
+  useAtlasObservationRevision();
   const { copied, copyToClipboard } = useCopyToClipboard({ resetMs: 2200 });
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+  const [exportError, setExportError] = useState<string | null>(null);
 
   if (!isOpen) return null;
 
@@ -133,7 +138,20 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
   };
 
   const handleExportSvg = () => {
-    const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
+    setExportError(null);
+    try {
+      const safeTitle = escapeXml(`${country.name.toUpperCase()} (${country.id})`);
+      const safeOfficial = escapeXml(country.officialName || country.name);
+      const safeCapital = escapeXml(country.capital || 'N/A');
+      const safeRegion = escapeXml(country.region);
+      const safeM49 = escapeXml(m49);
+      const safeHeritageNames = escapeXml(
+        heritageSites.slice(0, 5).map(s => s.name).join(' • ') || 'None formally registered'
+      );
+      const safeBlocs = escapeXml(memberBlocs.join(' • '));
+      const safeId = escapeXml(country.id);
+
+      const svgContent = `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600" width="1200" height="1600" style="background:#ffffff;font-family:'Plus Jakarta Sans Variable','Plus Jakarta Sans',sans-serif;">
   <style>
     .title { font-size: 48px; font-weight: 900; fill: #111827; }
@@ -147,8 +165,8 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
   <!-- Header Banner -->
   <rect x="40" y="40" width="1120" height="180" class="header-box" />
-  <text x="80" y="110" class="title">${country.name.toUpperCase()} (${country.id})</text>
-  <text x="80" y="155" class="subtitle">${country.officialName || country.name} • Capital: ${country.capital || 'N/A'} • UN Region: ${country.region} • M49: ${m49}</text>
+  <text x="80" y="110" class="title">${safeTitle}</text>
+  <text x="80" y="155" class="subtitle">${safeOfficial} • Capital: ${safeCapital} • UN Region: ${safeRegion} • M49: ${safeM49}</text>
   <text x="80" y="190" style="font-size: 14px; fill: #059669; font-weight: bold;">AFRIATA PAN-AFRICAN DATA PLATFORM • EXECUTIVE 1-PAGE DOSSIER BRIEF</text>
 
   <!-- Macro Grid -->
@@ -156,78 +174,94 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
   
   <rect x="40" y="290" width="350" height="110" class="card" />
   <text x="65" y="325" class="label">Total Population</text>
-  <text x="65" y="370" class="val">${formatPopulation(pop)}</text>
+  <text x="65" y="370" class="val">${escapeXml(formatPopulation(pop))}</text>
 
   <rect x="425" y="290" width="350" height="110" class="card" />
   <text x="450" y="325" class="label">Nominal GDP</text>
-  <text x="450" y="370" class="val">${formatGDP(gdpNominal)}</text>
+  <text x="450" y="370" class="val">${escapeXml(formatGDP(gdpNominal))}</text>
 
   <rect x="810" y="290" width="350" height="110" class="card" />
   <text x="835" y="325" class="label">PPP-Adjusted GDP</text>
-  <text x="835" y="370" class="val">${formatGDP(gdpPpp)}</text>
+  <text x="835" y="370" class="val">${escapeXml(formatGDP(gdpPpp))}</text>
 
   <rect x="40" y="420" width="350" height="110" class="card" />
   <text x="65" y="455" class="label">GDP Per Capita (Nominal)</text>
-  <text x="65" y="500" class="val">${formatCurrency(gdpPerCapitaNominal)}</text>
+  <text x="65" y="500" class="val">${escapeXml(formatCurrency(gdpPerCapitaNominal))}</text>
 
   <rect x="425" y="420" width="350" height="110" class="card" />
   <text x="450" y="455" class="label">GDP Per Capita (PPP)</text>
-  <text x="450" y="500" class="val">${formatCurrency(gdpPerCapitaPpp)}</text>
+  <text x="450" y="500" class="val">${escapeXml(formatCurrency(gdpPerCapitaPpp))}</text>
 
   <rect x="810" y="420" width="350" height="110" class="card" />
   <text x="835" y="455" class="label">Human Development Index</text>
-  <text x="835" y="500" class="val">${formatHDI(hdi)}</text>
+  <text x="835" y="500" class="val">${escapeXml(formatHDI(hdi))}</text>
 
   <!-- Development Pillars -->
   <text x="40" y="590" class="section-title">II. Infrastructure &amp; Quality of Life</text>
 
   <rect x="40" y="610" width="350" height="100" class="card" />
   <text x="65" y="645" class="label">Electricity Grid Access</text>
-  <text x="65" y="685" class="val">${formatPercentage(elec)}</text>
+  <text x="65" y="685" class="val">${escapeXml(formatPercentage(elec))}</text>
 
   <rect x="425" y="610" width="350" height="100" class="card" />
   <text x="450" y="645" class="label">Renewable Energy Share</text>
-  <text x="450" y="685" class="val">${formatPercentage(renew)}</text>
+  <text x="450" y="685" class="val">${escapeXml(formatPercentage(renew))}</text>
 
   <rect x="810" y="610" width="350" height="100" class="card" />
   <text x="835" y="645" class="label">Adult Literacy Rate</text>
-  <text x="835" y="685" class="val">${formatPercentage(literacy)}</text>
+  <text x="835" y="685" class="val">${escapeXml(formatPercentage(literacy))}</text>
 
   <rect x="40" y="730" width="350" height="100" class="card" />
   <text x="65" y="765" class="label">Life Expectancy</text>
-  <text x="65" y="805" class="val">${lifeExp ? lifeExp.toFixed(1) + ' yrs' : 'N/A'}</text>
+  <text x="65" y="805" class="val">${escapeXml(lifeExp ? `${lifeExp.toFixed(1)} yrs` : 'N/A')}</text>
 
   <rect x="425" y="730" width="350" height="100" class="card" />
   <text x="450" y="765" class="label">Internet Penetration</text>
-  <text x="450" y="805" class="val">${formatPercentage(internet)}</text>
+  <text x="450" y="805" class="val">${escapeXml(formatPercentage(internet))}</text>
 
   <rect x="810" y="730" width="350" height="100" class="card" />
   <text x="835" y="765" class="label">Forest Cover</text>
-  <text x="835" y="805" class="val">${formatPercentage(forest)}</text>
+  <text x="835" y="805" class="val">${escapeXml(formatPercentage(forest))}</text>
 
   <!-- Heritage & Governance -->
   <text x="40" y="890" class="section-title">III. Sovereignty &amp; Cultural Heritage</text>
   <rect x="40" y="910" width="1120" height="160" class="card" />
   <text x="65" y="950" class="label">UNESCO World Heritage Sites (${heritageSites.length} Documented)</text>
-  <text x="65" y="985" style="font-size: 16px; fill: #374151;">${heritageSites.slice(0, 5).map(s => s.name).join(' • ') || 'None formally registered'}</text>
+  <text x="65" y="985" style="font-size: 16px; fill: #374151;">${safeHeritageNames}</text>
   <text x="65" y="1030" class="label">Regional Economic Blocs</text>
-  <text x="65" y="1055" style="font-size: 16px; fill: #059669; font-weight: bold;">${memberBlocs.join(' • ')}</text>
+  <text x="65" y="1055" style="font-size: 16px; fill: #059669; font-weight: bold;">${safeBlocs}</text>
 
   <!-- Footer Provenance Stamp -->
   <rect x="40" y="1480" width="1120" height="80" fill="#f3f4f6" rx="12" />
   <text x="65" y="1525" style="font-size: 13px; fill: #6b7280;">Curated Data Sources: World Bank WDI (2024), IMF World Economic Outlook, UN DESA WPP, UNESCO World Heritage Centre.</text>
-  <text x="65" y="1545" style="font-size: 12px; fill: #9ca3af; font-family: monospace;">Afriata Platform Document ID: AFRIATA-FACTSHEET-${country.id}-2024 • ISO 3166-1 alpha-3: ${country.id}</text>
+  <text x="65" y="1545" style="font-size: 12px; fill: #9ca3af; font-family: monospace;">Afriata Platform Document ID: AFRIATA-FACTSHEET-${safeId}-2024 • ISO 3166-1 alpha-3: ${safeId}</text>
 </svg>`;
 
-    downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.svg`, svgContent, 'image/svg+xml');
+      downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.svg`, svgContent, 'image/svg+xml');
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Unable to generate SVG factsheet card.');
+    }
   };
 
   const handleExportHtml = () => {
-    const htmlDoc = `<!DOCTYPE html>
+    setExportError(null);
+    try {
+      const safeName = escapeXml(country.name);
+      const safeId = escapeXml(country.id);
+      const safeOfficial = escapeXml(country.officialName || country.name);
+      const safeCapital = escapeXml(country.capital || 'N/A');
+      const safeRegion = escapeXml(country.region);
+      const safeM49 = escapeXml(m49);
+      const safeHeritageNames = escapeXml(
+        heritageSites.slice(0, 6).map(s => s.name).join(' • ') || 'None formally registered'
+      );
+      const safeBlocs = escapeXml(memberBlocs.join(' • '));
+
+      const htmlDoc = `<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>${country.name} (${country.id}) — Executive 1-Page Country Brief</title>
+  <title>${safeName} (${safeId}) — Executive 1-Page Country Brief</title>
   <style>
     @page { size: A4 portrait; margin: 12mm; }
     body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #111827; background: #fff; margin: 0; padding: 20px; line-height: 1.5; }
@@ -245,8 +279,8 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 <body>
   <div class="header">
     <div>
-      <h1 class="title">${country.name} (${country.id})</h1>
-      <div class="subtitle">${country.officialName || country.name} • Capital: ${country.capital || 'N/A'} • UN Region: ${country.region} • M49: ${m49}</div>
+      <h1 class="title">${safeName} (${safeId})</h1>
+      <div class="subtitle">${safeOfficial} • Capital: ${safeCapital} • UN Region: ${safeRegion} • M49: ${safeM49}</div>
     </div>
     <div style="text-align: right; font-size: 11px; font-weight: bold; color: #059669;">
       AFRIATA PAN-AFRICAN DATA PLATFORM<br>
@@ -256,39 +290,54 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
   <div class="sec-title">I. Core Macroeconomics &amp; Demographics</div>
   <div class="grid">
-    <div class="card"><div class="label">Total Population</div><div class="val">${formatPopulation(pop)}</div></div>
-    <div class="card"><div class="label">Nominal GDP</div><div class="val">${formatGDP(gdpNominal)}</div></div>
-    <div class="card"><div class="label">PPP-Adjusted GDP (${pppFactor}×)</div><div class="val">${formatGDP(gdpPpp)}</div></div>
-    <div class="card"><div class="label">GDP Per Capita (Nominal)</div><div class="val">${formatCurrency(gdpPerCapitaNominal)}</div></div>
-    <div class="card"><div class="label">GDP Per Capita (PPP)</div><div class="val">${formatCurrency(gdpPerCapitaPpp)}</div></div>
-    <div class="card"><div class="label">Human Development Index</div><div class="val">${formatHDI(hdi)}</div></div>
+    <div class="card"><div class="label">Total Population</div><div class="val">${escapeXml(formatPopulation(pop))}</div></div>
+    <div class="card"><div class="label">Nominal GDP</div><div class="val">${escapeXml(formatGDP(gdpNominal))}</div></div>
+    <div class="card"><div class="label">PPP-Adjusted GDP (${escapeXml(pppFactor)}×)</div><div class="val">${escapeXml(formatGDP(gdpPpp))}</div></div>
+    <div class="card"><div class="label">GDP Per Capita (Nominal)</div><div class="val">${escapeXml(formatCurrency(gdpPerCapitaNominal))}</div></div>
+    <div class="card"><div class="label">GDP Per Capita (PPP)</div><div class="val">${escapeXml(formatCurrency(gdpPerCapitaPpp))}</div></div>
+    <div class="card"><div class="label">Human Development Index</div><div class="val">${escapeXml(formatHDI(hdi))}</div></div>
   </div>
 
   <div class="sec-title">II. Infrastructure, Quality of Life &amp; Energy</div>
   <div class="grid">
-    <div class="card"><div class="label">Electricity Grid Access</div><div class="val">${formatPercentage(elec)}</div></div>
-    <div class="card"><div class="label">Renewable Energy Share</div><div class="val">${formatPercentage(renew)}</div></div>
-    <div class="card"><div class="label">Adult Literacy Rate</div><div class="val">${formatPercentage(literacy)}</div></div>
-    <div class="card"><div class="label">Life Expectancy at Birth</div><div class="val">${lifeExp ? lifeExp.toFixed(1) + ' yrs' : 'N/A'}</div></div>
-    <div class="card"><div class="label">Internet Penetration</div><div class="val">${formatPercentage(internet)}</div></div>
-    <div class="card"><div class="label">Real GDP Growth</div><div class="val">${formatPercentage(growth)}</div></div>
+    <div class="card"><div class="label">Electricity Grid Access</div><div class="val">${escapeXml(formatPercentage(elec))}</div></div>
+    <div class="card"><div class="label">Renewable Energy Share</div><div class="val">${escapeXml(formatPercentage(renew))}</div></div>
+    <div class="card"><div class="label">Adult Literacy Rate</div><div class="val">${escapeXml(formatPercentage(literacy))}</div></div>
+    <div class="card"><div class="label">Life Expectancy at Birth</div><div class="val">${escapeXml(lifeExp ? `${lifeExp.toFixed(1)} yrs` : 'N/A')}</div></div>
+    <div class="card"><div class="label">Internet Penetration</div><div class="val">${escapeXml(formatPercentage(internet))}</div></div>
+    <div class="card"><div class="label">Real GDP Growth</div><div class="val">${escapeXml(formatPercentage(growth))}</div></div>
   </div>
 
   <div class="sec-title">III. Sovereignty, Regional Integration &amp; Heritage</div>
   <div class="card" style="margin-bottom: 12px;">
     <div class="label">UNESCO World Heritage Sites (${heritageSites.length})</div>
-    <div style="font-size: 12px; margin-top: 4px;">${heritageSites.slice(0, 6).map(s => s.name).join(' • ') || 'None formally registered'}</div>
+    <div style="font-size: 12px; margin-top: 4px;">${safeHeritageNames}</div>
     <div class="label" style="margin-top: 8px;">Regional Blocs</div>
-    <div style="font-size: 12px; font-weight: bold; color: #059669;">${memberBlocs.join(' • ')}</div>
+    <div style="font-size: 12px; font-weight: bold; color: #059669;">${safeBlocs}</div>
   </div>
 
   <div class="footer">
-    Afriata Platform Document ID: AFRIATA-FACTSHEET-${country.id}-2024 • Sources: World Bank WDI, IMF WEO, UN DESA, UNESCO.
+    Afriata Platform Document ID: AFRIATA-FACTSHEET-${safeId}-2024 • Sources: World Bank WDI, IMF WEO, UN DESA, UNESCO.
   </div>
 </body>
 </html>`;
 
-    downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.html`, htmlDoc, 'text/html');
+      downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.html`, htmlDoc, 'text/html');
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Unable to generate HTML briefing document.');
+    }
+  };
+
+  const handleExportPdf = async () => {
+    setExportError(null);
+    setIsExportingPdf(true);
+    try {
+      await exportCountryIntelligenceBriefingPDF(country, { headerElementId: 'country-dossier-header-card' });
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Failed to generate PDF briefing.');
+    } finally {
+      setIsExportingPdf(false);
+    }
   };
 
   return (
@@ -329,12 +378,13 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
             <button
               type="button"
-              onClick={() => exportCountryIntelligenceBriefingPDF(country, { headerElementId: 'country-dossier-header-card' })}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              disabled={isExportingPdf}
+              onClick={handleExportPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
               title="Download Publication-Grade 2-Page Intelligence Dossier PDF"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>2-Page Dossier (PDF)</span>
+              <span>{isExportingPdf ? 'Generating PDF…' : '2-Page Dossier (PDF)'}</span>
             </button>
 
             <button
@@ -397,6 +447,27 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             </button>
           </div>
         </div>
+
+        {exportError && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="mx-4 sm:mx-6 mt-3 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center justify-between gap-3 shrink-0 print:hidden"
+          >
+            <div className="flex items-center gap-2 min-w-0">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span className="font-medium truncate">{exportError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setExportError(null)}
+              aria-label="Dismiss export error"
+              className="p-1 rounded-lg hover:bg-rose-200/60 dark:hover:bg-rose-900/60 cursor-pointer shrink-0"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Printable 1-Page Document Body */}
         <div id="printable-country-factsheet" className="density-section flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar p-5 sm:p-6 md:p-8 safe-pb space-y-6 text-zinc-900 dark:text-zinc-100 print:overflow-visible print:text-black print:p-0">

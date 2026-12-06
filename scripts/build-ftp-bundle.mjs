@@ -111,6 +111,9 @@ ErrorDocument 404 ${baseUrl}404.html
 </IfModule>
 
 <IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   <FilesMatch "^(index\\.html|404\\.html|sw\\.js|registerSW\\.js|manifest\\.webmanifest)$">
     Header set Cache-Control "no-cache, max-age=0, must-revalidate"
   </FilesMatch>

@@ -12,6 +12,7 @@ import { PWAInstallButton } from './PWAInstallButton';
 import { getPageInfo } from '../utils/navigationTitles';
 import { AfricanRegion } from '../data/types';
 import { ATLAS_VERSION } from '../data/platformMetadata';
+import { atlas } from '../data/atlas-store';
 import { 
   Search, 
   WifiOff,
@@ -214,24 +215,27 @@ export const Navbar: React.FC<NavbarProps> = ({
               </JapandiTooltip>
             )}
 
-            {/* Live Data Hub Indicator Pill (17 APIs) */}
-            {onOpenApiHub && (
-              <JapandiTooltip
-                title="Multilateral Data APIs (17 Active)"
-                content="Explore 17 institutional API connectors: World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, and historical archives."
-                regionalAccent="#10b981"
-              >
-                <button 
-                  onClick={onOpenApiHub}
-                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
-                  title="Open Multilateral Data APIs & Ingestion Hub"
-                  aria-label="Open 17 Multilateral Data APIs hub"
+            {/* Live Data Hub Indicator Pill */}
+            {onOpenApiHub && (() => {
+              const apiConnectorCount = atlas.getTotalApiConnectorCount();
+              return (
+                <JapandiTooltip
+                  title={`Multilateral Data APIs (${apiConnectorCount} Active)`}
+                  content={`Explore ${apiConnectorCount} institutional API connectors: World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, and historical archives.`}
+                  regionalAccent="#10b981"
                 >
-                  <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span className="tracking-tight hidden md:inline">17 APIs</span>
-                </button>
-              </JapandiTooltip>
-            )}
+                  <button 
+                    onClick={onOpenApiHub}
+                    className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
+                    title="Open Multilateral Data APIs & Ingestion Hub"
+                    aria-label={`Open ${apiConnectorCount} Multilateral Data APIs hub`}
+                  >
+                    <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="tracking-tight hidden md:inline">{apiConnectorCount} APIs</span>
+                  </button>
+                </JapandiTooltip>
+              );
+            })()}
 
             {/* PWA In-App Install Button */}
             <PWAInstallButton className="hidden sm:flex" />

@@ -42,9 +42,9 @@ export interface AfricaMapFinalLayerProps {
   activeBlocFilter?: string | null;
   blocMemberSet?: Set<string> | null;
   getCountryFill: (country: { id: string; unRegion: AfricanRegion; originalColor?: string }, isSelected: boolean, isHovered: boolean) => string;
-  handleCountryHover: (countryId: string, event: React.MouseEvent) => void;
+  handleCountryHover: (countryId: string, event?: React.SyntheticEvent) => void;
   handleCountryLeave: () => void;
-  handleCountryClick: (countryId: string, event: React.MouseEvent) => void;
+  handleCountryClick: (countryId: string, event?: React.SyntheticEvent) => void;
   handleAdmin1Click?: (admin1: { id: string; name: string; countryId: string }, event: React.MouseEvent) => void;
   setHoveredAdmin1: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
   onOpenColophonModal?: () => void;
@@ -62,9 +62,9 @@ interface CountryVectorGroupFinalProps {
   hoveredAdmin1Id: string | null;
   selectedAdmin1Id: string | null;
   selectedAdmin1NameLower: string | null;
-  handleCountryHover: (countryId: string, event: React.MouseEvent) => void;
+  handleCountryHover: (countryId: string, event?: React.SyntheticEvent) => void;
   handleCountryLeave: () => void;
-  handleCountryClick: (countryId: string, event: React.MouseEvent) => void;
+  handleCountryClick: (countryId: string, event?: React.SyntheticEvent) => void;
   handleAdmin1Click?: (admin1: { id: string; name: string; countryId: string }, event: React.MouseEvent) => void;
   setHoveredAdmin1: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
 }
@@ -86,6 +86,8 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
   handleAdmin1Click,
   setHoveredAdmin1
 }) => {
+  const [isFocused, setIsFocused] = React.useState(false);
+
   const resolveAdmin1Target = (target: EventTarget | null): { id: string; name: string } | null => {
     const el = target instanceof Element ? target.closest<SVGPathElement>('path[data-admin1-id]') : null;
     if (!el) return null;
@@ -97,11 +99,24 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
   return (
     <g
       id={`country-group-${country.id}`}
+      tabIndex={isDimmed ? undefined : 0}
+      role={isDimmed ? undefined : 'button'}
+      aria-label={isDimmed ? undefined : `${country.name} (${country.id}) · ${country.unRegion}`}
+      aria-pressed={isDimmed ? undefined : isSelected}
       style={{
         opacity: isDimmed ? 0.08 : 1,
         transition: 'opacity 0.25s ease'
       }}
-      className={isDimmed ? 'pointer-events-none' : ''}
+      className={isDimmed ? 'pointer-events-none' : 'cursor-pointer focus:outline-none'}
+      onFocus={(e) => {
+        if (isDimmed) return;
+        setIsFocused(true);
+        handleCountryHover(country.id, e);
+      }}
+      onBlur={() => {
+        setIsFocused(false);
+        handleCountryLeave();
+      }}
       onMouseOver={(e) => {
         const sub = resolveAdmin1Target(e.target);
         if (sub) {
@@ -124,27 +139,22 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
       }}
       onKeyDown={(e) => {
         if (e.key !== 'Enter' && e.key !== ' ') return;
-        const sub = resolveAdmin1Target(e.target);
-        if (!sub) return;
         e.preventDefault();
-        if (handleAdmin1Click) {
-          handleAdmin1Click({ id: sub.id, name: sub.name, countryId: country.id }, e as unknown as React.MouseEvent);
-        } else {
-          handleCountryClick(country.id, e as unknown as React.MouseEvent);
-        }
+        e.stopPropagation();
+        handleCountryClick(country.id, e);
       }}
     >
-      {/* Country Boundary Halo when Hovered or Selected */}
-      {(isHovered || isSelected) && admin1 && admin1.length > 0 && (
+      {/* Country Boundary Halo when Hovered, Focused, or Selected */}
+      {(isHovered || isSelected || isFocused) && admin1 && admin1.length > 0 && (
         <g className="pointer-events-none">
           {admin1.map(sub => (
             <path
               key={`halo-${sub.id}`}
               d={sub.d}
               fill="none"
-              stroke={isSelected ? '#10b981' : '#38bdf8'}
-              strokeWidth={isSelected ? 14 : 9}
-              strokeOpacity={isSelected ? 0.6 : 0.45}
+              stroke={isSelected ? '#10b981' : isFocused ? '#f59e0b' : '#38bdf8'}
+              strokeWidth={isSelected ? 14 : isFocused ? 12 : 9}
+              strokeOpacity={isSelected ? 0.6 : isFocused ? 0.75 : 0.45}
               strokeLinejoin="round"
               strokeLinecap="round"
             />
@@ -172,6 +182,8 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
                   ? '#ffffff'
                   : isSelected
                   ? '#059669'
+                  : isFocused
+                  ? '#d97706'
                   : isSubHovered
                   ? '#ffffff'
                   : isHovered
@@ -185,6 +197,8 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
                   ? 5
                   : isSelected
                   ? 4.5
+                  : isFocused
+                  ? 3.8
                   : isSubHovered
                   ? 3.8
                   : isHovered
@@ -195,10 +209,7 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
               }
               strokeLinejoin="round"
               strokeLinecap="round"
-              tabIndex={0}
-              role="button"
-              aria-label={`${sub.name}, ${country.name} (${country.id})`}
-              className="cursor-pointer focus:outline-none focus-visible:stroke-amber-400"
+              className="cursor-pointer"
             >
               <title>{`${sub.name}, ${country.name} (${country.id})`}</title>
             </path>
@@ -217,54 +228,36 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
         )
       )}
 
-      {/* Generous Target Hit Area for Small Island States */}
+      {/* Generous Target Hit Area for Small Island States (pointer hitbox only; sovereign <g> handles keyboard focus) */}
       {['CPV', 'STP', 'SYC', 'MUS', 'COM'].includes(country.id) && country.centroid && (
         <circle
           cx={country.centroid.x}
           cy={country.centroid.y}
           r={country.id === 'CPV' ? 180 : 130}
           fill="transparent"
-          tabIndex={0}
-          role="button"
-          aria-label={`Select ${country.name} (${country.id})`}
-          className="cursor-pointer focus:outline-none focus-visible:stroke-amber-400"
+          className="cursor-pointer"
           onMouseEnter={(e) => handleCountryHover(country.id, e)}
           onMouseLeave={handleCountryLeave}
           onClick={(e) => handleCountryClick(country.id, e)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleCountryClick(country.id, e as unknown as React.MouseEvent);
-            }
-          }}
         />
       )}
 
-      {/* Dedicated Cabo Verde Oceanic Locator Beacon */}
+      {/* Dedicated Cabo Verde Oceanic Locator Beacon (pointer hitbox only; sovereign <g> handles keyboard focus) */}
       {country.id === 'CPV' && country.centroid && (
         <g
           transform={`translate(${country.centroid.x}, ${country.centroid.y})`}
-          tabIndex={0}
-          role="button"
-          aria-label="Select Cabo Verde (CPV)"
-          className="cursor-pointer focus:outline-none"
+          className="cursor-pointer"
           onMouseEnter={(e) => handleCountryHover('CPV', e)}
           onMouseLeave={handleCountryLeave}
           onClick={(e) => handleCountryClick('CPV', e)}
-          onKeyDown={(e) => {
-            if (e.key === 'Enter' || e.key === ' ') {
-              e.preventDefault();
-              handleCountryClick('CPV', e as unknown as React.MouseEvent);
-            }
-          }}
         >
-          {(isSelected || isHovered) && (
-            <circle r="170" fill="#81dc05" opacity="0.22" className="pointer-events-none" />
+          {(isSelected || isHovered || isFocused) && (
+            <circle r="170" fill={isFocused && !isSelected ? '#f59e0b' : '#81dc05'} opacity="0.24" className="pointer-events-none" />
           )}
           <circle
             r="150"
             fill="transparent"
-            stroke={isSelected ? '#059669' : isHovered ? '#10b981' : 'rgba(129, 220, 5, 0.75)'}
+            stroke={isSelected ? '#059669' : isFocused ? '#f59e0b' : isHovered ? '#10b981' : 'rgba(129, 220, 5, 0.75)'}
             strokeWidth={isSelected ? 8 : 5}
             strokeDasharray="16 12"
           />

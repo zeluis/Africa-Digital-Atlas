@@ -1,0 +1,205 @@
+{
+  "corsDirectConnectorIds": [
+    "wgi",
+    "wb_gender",
+    "spid",
+    "wb_pip",
+    "wb_aspire",
+    "wb_ids",
+    "wb_cpia",
+    "who_gho",
+    "unesco_uis"
+  ],
+  "connectSrcAllowlist": [
+    "'self'",
+    "https://api.crossref.org",
+    "https://api.open-meteo.com",
+    "https://*.wikipedia.org",
+    "https://upload.wikimedia.org",
+    "https://thumb.wikimedia.org",
+    "https://commons.wikimedia.org",
+    "https://api.slavevoyages.org",
+    "https://api.worldbank.org",
+    "https://data.worldbank.org",
+    "https://climateknowledgeportal.worldbank.org",
+    "https://pip.worldbank.org",
+    "https://scorecard.worldbank.org",
+    "https://api.uis.unesco.org",
+    "https://whc.unesco.org",
+    "https://uis.unesco.org",
+    "https://www.wikidata.org",
+    "https://dataservices.imf.org",
+    "https://www.imf.org",
+    "https://au.int",
+    "https://data.un.org",
+    "https://comtradeapi.un.org",
+    "https://comtradeplus.un.org",
+    "https://ghoapi.azureedge.net",
+    "https://www.who.int",
+    "https://africa-knowledge-platform.ec.europa.eu",
+    "https://dataportal.opendataforafrica.org",
+    "https://freedomhouse.org",
+    "https://integrity.globalintegrity.org",
+    "https://www.globalintegrity.org",
+    "https://mo.ibrahim.foundation",
+    "https://www.economicsandpeace.org",
+    "https://flagcdn.com",
+    "https://si.regeneratedidentities.org",
+    "https://images.unsplash.com",
+    "https://doi.org"
+  ],
+  "runtimeCachingRules": [
+    {
+      "host": "thumb.wikimedia.org",
+      "cacheName": "wikimedia-thumbs",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "images.unsplash.com",
+      "cacheName": "unsplash-images-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 120,
+      "maxAgeSeconds": 2592000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "en.wikipedia.org",
+      "cacheName": "wikipedia-rest-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 100,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "flagcdn.com",
+      "cacheName": "flagcdn-flags-cache",
+      "handler": "CacheFirst",
+      "maxEntries": 120,
+      "maxAgeSeconds": 5184000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "upload.wikimedia.org",
+      "cacheName": "wikimedia-media-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "si.regeneratedidentities.org",
+      "cacheName": "archival-iconography-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 200,
+      "maxAgeSeconds": 2592000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "whc.unesco.org",
+      "cacheName": "unesco-heritage-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 250,
+      "maxAgeSeconds": 5184000,
+      "statuses": [200]
+    },
+    {
+      "host": "api.worldbank.org",
+      "cacheName": "worldbank-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 100,
+      "maxAgeSeconds": 1209600,
+      "statuses": [200]
+    },
+    {
+      "host": "data.worldbank.org",
+      "cacheName": "worldbank-data-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 50,
+      "maxAgeSeconds": 1209600,
+      "statuses": [200]
+    },
+    {
+      "host": "api.slavevoyages.org",
+      "cacheName": "slavevoyages-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "www.wikidata.org",
+      "cacheName": "wikidata-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 50,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "www.imf.org",
+      "cacheName": "imf-data-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 50,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "au.int",
+      "cacheName": "au-portal-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 50,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "data.un.org",
+      "cacheName": "un-data-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "commons.wikimedia.org",
+      "cacheName": "wikimedia-commons-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [0, 200]
+    },
+    {
+      "host": "api.crossref.org",
+      "cacheName": "crossref-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 2592000,
+      "statuses": [200]
+    },
+    {
+      "host": "api.open-meteo.com",
+      "cacheName": "open-meteo-cache",
+      "handler": "NetworkFirst",
+      "maxEntries": 60,
+      "maxAgeSeconds": 21600,
+      "statuses": [200]
+    },
+    {
+      "host": "ghoapi.azureedge.net",
+      "cacheName": "who-gho-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 1209600,
+      "statuses": [200]
+    },
+    {
+      "host": "api.uis.unesco.org",
+      "cacheName": "unesco-uis-api-cache",
+      "handler": "StaleWhileRevalidate",
+      "maxEntries": 60,
+      "maxAgeSeconds": 1209600,
+      "statuses": [200]
+    }
+  ]
+}

@@ -21,7 +21,9 @@ const section = (t) => console.log(`\n${t}`);
 
 const cfgTs = fs.existsSync('vite.config.ts') ? fs.readFileSync('vite.config.ts', 'utf8') : '';
 const hasWoff2RuntimeRule = /\.woff2/i.test(cfgTs);
-const isDeferredLocaleFont = (f) => hasWoff2RuntimeRule && /^assets\/noto-sans-(?:arabic|ethiopic)-.*\.woff2$/i.test(f);
+const isDeferredLocaleFont = (f) =>
+  hasWoff2RuntimeRule &&
+  /^assets\/(?:noto-sans-(?:arabic|ethiopic)|noto-serif-(?:.+-)?latin-ext)-.*\.woff2$/i.test(f);
 
 // 1. App code must work offline
 const code = files.filter((f) => (/^assets\/.*\.(js|css|woff2)$/.test(f) || f === 'index.html') && !isDeferredLocaleFont(f));
@@ -45,7 +47,15 @@ section('3. Precache cost');
 console.log(`   ${pre.length} files, storage ${mb(pre.reduce((s, u) => s + size(u), 0))} MB, approx first-visit transfer ${mb(pre.reduce((s, u) => s + transfer(u), 0))} MB`);
 
 // 4. Local media that is neither precached nor covered by a runtime rule
-const runtimeHosts = [...cfgTs.matchAll(/urlPattern:\s*\/\^https:\\\/\\\/(.+?)\\\//g)].map((m) => m[1].replace(/\\\./g, '.'));
+const apiRegistryHosts = fs.existsSync('src/data/apiRegistry.json')
+  ? (JSON.parse(fs.readFileSync('src/data/apiRegistry.json', 'utf8')).runtimeCachingRules || []).map((r) => r.host)
+  : [];
+const runtimeHosts = Array.from(
+  new Set([
+    ...apiRegistryHosts,
+    ...[...cfgTs.matchAll(/urlPattern:\s*\/\^https:\\\/\\\/(.+?)\\\//g)].map((m) => m[1].replace(/\\\./g, '.')),
+  ])
+);
 const sameOriginRule = /urlPattern:\s*\(\s*\{\s*url\s*\}\s*\)/.test(cfgTs);
 const media = files.filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f) && !precached.has(f));
 const mediaBytes = media.reduce((s, f) => s + size(f), 0);

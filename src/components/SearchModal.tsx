@@ -27,6 +27,7 @@ import {
 } from '../data/preColonialKingdomsDetailed';
 import type { KingdomDetailedRecord } from '../data/preColonialKingdomsDetailed';
 import {
+  INITIAL_UNESCO_HERITAGE_SITES,
   ensureUnescoHeritageSitesLoaded,
   subscribeUnescoHeritageSites
 } from '../data/unescoHeritageRegistry';
@@ -257,14 +258,34 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const normalizedQuery = normalizeSearchText(isCommandPrefix ? rawTrimmed.slice(1) : rawTrimmed);
   const q = normalizedQuery;
 
+  const resolvedCommandRegistry = useMemo(() => {
+    const connectorCount = atlas.getTotalApiConnectorCount();
+    const unescoCount = INITIAL_UNESCO_HERITAGE_SITES.length > 0 ? INITIAL_UNESCO_HERITAGE_SITES.length : 104;
+    return APP_COMMAND_REGISTRY.map((cmd) => {
+      if (cmd.id === 'cmd-provenance') {
+        return {
+          ...cmd,
+          subtitle: `Cryptographic dataset hashes & ${connectorCount} multilateral API connectors`,
+        };
+      }
+      if (cmd.id === 'cmd-heritage') {
+        return {
+          ...cmd,
+          subtitle: `${unescoCount} Africa & Arab States cultural, natural, mixed and in-danger monuments`,
+        };
+      }
+      return cmd;
+    });
+  }, [lazyDataVersion]);
+
   const searchState = useMemo(() => {
     if (!isOpen || !indexBuilderReady || !loadedIndexBuilder) {
       return null;
     }
     const snapshots = loadedIndexBuilder.buildSearchDatasetSnapshots();
-    const bundle = loadedIndexBuilder.buildUnifiedSearchIndex(APP_COMMAND_REGISTRY, snapshots);
+    const bundle = loadedIndexBuilder.buildUnifiedSearchIndex(resolvedCommandRegistry, snapshots);
     return { mod: loadedIndexBuilder, snapshots, bundle };
-  }, [isOpen, indexBuilderReady, lazyDataVersion]);
+  }, [isOpen, indexBuilderReady, lazyDataVersion, resolvedCommandRegistry]);
 
   const groupedResults = useMemo(() => {
     if (!searchState) {
@@ -276,9 +297,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               ).slice(0, 6)
             : []);
       const fallbackCommands = !q
-        ? (selectedCategory === 'all' || selectedCategory === 'commands' ? APP_COMMAND_REGISTRY.slice(0, 4) : [])
+        ? (selectedCategory === 'all' || selectedCategory === 'commands' ? resolvedCommandRegistry.slice(0, 4) : [])
         : (selectedCategory === 'all' || selectedCategory === 'commands'
-            ? APP_COMMAND_REGISTRY.filter(c =>
+            ? resolvedCommandRegistry.filter(c =>
                 normalizeSearchText(`${c.title} ${c.subtitle} ${c.keywords.join(' ')}`).includes(q)
               ).slice(0, 5)
             : []);
@@ -302,7 +323,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     if (!q) {
       return searchState.mod.getUnfilteredSearchGroups(
-        APP_COMMAND_REGISTRY,
+        resolvedCommandRegistry,
         searchState.snapshots,
         selectedCategory
       );

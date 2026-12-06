@@ -27,6 +27,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
   const observations = atlas.getObservations(entityId, indicatorId);
   const latestObs = observations[observations.length - 1];
   const source = latestObs ? atlas.getSource(latestObs.sourceId) : undefined;
+  const isSessionOverride = atlas.isLiveObservationOverride(entityId, indicatorId, latestObs?.period);
   const qualityFlags = atlas.getQualityFlags(entityId).filter(q => !q.indicatorId || q.indicatorId === indicatorId);
 
   return (
@@ -78,6 +79,12 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                 <span>Reference Period: <strong className="text-zinc-900 dark:text-zinc-200">{latestObs?.period || 'Latest'}</strong></span>
                 <span aria-hidden="true" className="mx-1">·</span>
                 <span className="capitalize font-medium text-zinc-700 dark:text-zinc-300">Status: {latestObs?.status}</span>
+                {isSessionOverride && (
+                  <>
+                    <span aria-hidden="true" className="mx-1">·</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-300">Session Override</span>
+                  </>
+                )}
               </div>
             </div>
             {latestObs?.notes && (
@@ -213,6 +220,7 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
   const [modalOpen, setModalOpen] = React.useState(false);
   const obs = atlas.getLatestObservation(entityId, indicatorId);
   const source = obs ? atlas.getSource(obs.sourceId) : undefined;
+  const isSessionOverride = obs ? atlas.isLiveObservationOverride(entityId, indicatorId, obs.period) : false;
   const flags = atlas.getQualityFlags(entityId).filter(q => !q.indicatorId || q.indicatorId === indicatorId);
   const hasConflict = flags.some(f => f.severity === 'conflict');
 
@@ -226,13 +234,16 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
         className={`inline-flex items-center gap-1.5 text-[11px] font-sans font-medium px-2 py-0.5 rounded-full border transition-all hover:scale-105 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
           hasConflict 
             ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60' 
+            : isSessionOverride
+            ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300/80 dark:border-amber-700/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/50'
             : 'bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 hover:text-zinc-900 dark:hover:text-zinc-100'
         } ${className}`}
-        title="Click to view full data provenance, methodology and confidence rating"
+        title={isSessionOverride ? 'Session override synced from live API — click for provenance' : 'Click to view full data provenance, methodology and confidence rating'}
       >
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400" />
+        <span className={`w-1.5 h-1.5 rounded-full ${isSessionOverride ? 'bg-amber-500 dark:bg-amber-400' : 'bg-emerald-500 dark:bg-emerald-400'}`} />
         <span className="font-semibold">{formatCompactOrgName(source?.organization || source?.name)}</span>
         <span className="text-zinc-700 dark:text-zinc-400">({obs.period})</span>
+        {isSessionOverride && <span className="font-mono text-[10px] font-bold text-amber-800 dark:text-amber-300">· Live</span>}
         {hasConflict && <AlertCircle className="w-3 h-3 text-amber-700 dark:text-amber-400" />}
         {showDetails && <Info className="w-3 h-3 text-zinc-600 dark:text-zinc-400" />}
       </button>

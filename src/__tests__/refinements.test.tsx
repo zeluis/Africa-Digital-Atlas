@@ -1,12 +1,13 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractCspSafeSvg } from '../utils/sanitizeSvg';
-import { serializeSvgWithExportStyles } from '../utils/exportUtils';
+import { serializeSvgWithExportStyles, escapeXml } from '../utils/exportUtils';
+import * as academicExport from '../utils/academicExport';
 import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
 import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
 import { MolecularMigrationCanvasLayer } from '../components/ethnicTree/MolecularMigrationOverlay';
@@ -59,6 +60,10 @@ import {
   getUnfilteredSearchGroups,
 } from '../components/search/searchIndexBuilder';
 import { LanguageProvider } from '../i18n/LanguageContext';
+import { CountryFactsheetModal } from '../components/CountryFactsheetModal';
+import { AfricaMapFinalLayer } from '../components/AfricaMapFinalLayer';
+import { AnalyticsView } from '../views/AnalyticsView';
+import type { AfricaFinalCountryPath } from '../data/africaFinalGeometry';
 
 function resolveLocalAssetPath(rawUrl: string): string | null {
   const cleanUrl = rawUrl.split('?')[0].split('#')[0];
@@ -561,5 +566,249 @@ describe('High-Impact Refinements Verification', () => {
     expect(metricListbox!.querySelectorAll('[role="option"]').length).toBeGreaterThanOrEqual(6);
     cleanup();
   });
+
+  it('persists live observation overrides in sessionStorage, rolls back cleanly, and parses UNESCO UIS SDMX & v1 payloads', async () => {
+    window.sessionStorage.clear();
+    const baselineGdp = atlas.getIndicatorValue('GHA', 'NY.GDP.MKTP.CD');
+
+    const inserted = atlas.upsertLiveObservation({
+      entityId: 'GHA',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2024,
+      value: 123.45,
+      sourceId: 'imf_weo',
+      status: 'observed',
+    });
+    expect(inserted).not.toBeNull();
+    expect(atlas.isLiveObservationOverride('GHA', 'NY.GDP.MKTP.CD')).toBe(true);
+    expect(atlas.getLiveObservationOverrides().length).toBeGreaterThanOrEqual(1);
+    expect(atlas.getIndicatorValue('GHA', 'NY.GDP.MKTP.CD')).toBe(123.45);
+    expect(window.sessionStorage.getItem('afriata_live_observations_v1')).toContain('123.45');
+
+    vi.resetModules();
+    const freshStoreMod = await import('../data/atlas-store');
+    expect(freshStoreMod.atlas.isLiveObservationOverride('GHA', 'NY.GDP.MKTP.CD')).toBe(true);
+    expect(freshStoreMod.atlas.getIndicatorValue('GHA', 'NY.GDP.MKTP.CD')).toBe(123.45);
+
+    const clearedCount = freshStoreMod.atlas.clearLiveObservationOverrides();
+    expect(clearedCount).toBeGreaterThanOrEqual(1);
+    expect(freshStoreMod.atlas.isLiveObservationOverride('GHA', 'NY.GDP.MKTP.CD')).toBe(false);
+    expect(freshStoreMod.atlas.getIndicatorValue('GHA', 'NY.GDP.MKTP.CD')).toBe(baselineGdp);
+    expect(window.sessionStorage.getItem('afriata_live_observations_v1')).toBeNull();
+
+    atlas.clearLiveObservationOverrides();
+
+    const uisSdmx = extractLiveObservationFromPayload(
+      'unesco_uis',
+      {
+        dataSets: [
+          {
+            series: {
+              '0:0': { observations: { '0': [78.4], '1': [81.2] } },
+            },
+          },
+        ],
+        structure: {
+          dimensions: {
+            observation: [{ id: 'TIME_PERIOD', values: [{ id: '2022' }, { id: '2023' }] }],
+          },
+        },
+      },
+      'KEN'
+    );
+    expect(uisSdmx).toEqual(
+      expect.objectContaining({
+        entityId: 'KEN',
+        indicatorId: 'UIS.OOS.RATE.PRIM',
+        period: 2023,
+        value: 81.2,
+      })
+    );
+
+    const uisV1 = extractLiveObservationFromPayload(
+      'unesco_uis',
+      {
+        records: [
+          { geoUnit: 'SEN', year: 2022, value: 57.7 },
+          { geoUnit: 'SEN', year: 2024, value: 60.1 },
+        ],
+      },
+      'SEN'
+    );
+    expect(uisV1).toEqual(
+      expect.objectContaining({
+        entityId: 'SEN',
+        indicatorId: 'UIS.OOS.RATE.PRIM',
+        period: 2024,
+        value: 60.1,
+      })
+    );
+  });
+
+  it('escapes XML/HTML entities in SVG/HTML factsheet exports and surfaces PDF export errors', async () => {
+    expect(escapeXml(`São Tomé & Príncipe <STP> "1" '2'`)).toBe(
+      'São Tomé &amp; Príncipe &lt;STP&gt; &quot;1&quot; &#39;2&#39;'
+    );
+
+    const origEntity = atlas.getEntity('STP')!;
+    const getEntitySpy = vi.spyOn(atlas, 'getEntity').mockReturnValue({
+      ...origEntity,
+      name: 'São Tomé & Príncipe <script>alert("x")</script>',
+      officialName: 'Democratic Republic <of> "São Tomé"',
+      capital: 'São Tomé & Harbor',
+    });
+
+    const capturedBlobs: Blob[] = [];
+    const origCreateObjectUrl = URL.createObjectURL;
+    const origRevokeObjectUrl = URL.revokeObjectURL;
+    URL.createObjectURL = vi.fn((blob: Blob | MediaSource) => {
+      if (blob instanceof Blob) capturedBlobs.push(blob);
+      return 'blob:mock-afriata';
+    });
+    URL.revokeObjectURL = vi.fn();
+
+    const pdfSpy = vi
+      .spyOn(academicExport, 'exportCountryIntelligenceBriefingPDF')
+      .mockRejectedValueOnce(new Error('Simulated PDF renderer error'));
+
+    try {
+      render(<CountryFactsheetModal entityId="STP" isOpen={true} onClose={vi.fn()} />);
+
+      fireEvent.click(screen.getByRole('button', { name: /SVG Card/i }));
+      fireEvent.click(screen.getByRole('button', { name: /HTML Brief/i }));
+
+      expect(capturedBlobs.length).toBe(2);
+      const svgText = await capturedBlobs[0].text();
+      const htmlText = await capturedBlobs[1].text();
+
+      expect(svgText).not.toContain('<script>');
+      expect(svgText).toContain('&lt;SCRIPT&gt;ALERT(&quot;X&quot;)&lt;/SCRIPT&gt;');
+      expect(svgText).toContain('&lt;of&gt;');
+      expect(htmlText).not.toContain('<script>');
+      expect(htmlText).toContain('São Tomé &amp; Príncipe &lt;script&gt;');
+
+      fireEvent.click(screen.getByRole('button', { name: /2-Page Dossier \(PDF\)/i }));
+      await waitFor(() => {
+        expect(screen.getByRole('alert').textContent).toContain('Simulated PDF renderer error');
+      });
+      expect(pdfSpy).toHaveBeenCalledTimes(1);
+    } finally {
+      getEntitySpy.mockRestore();
+      URL.createObjectURL = origCreateObjectUrl;
+      URL.revokeObjectURL = origRevokeObjectUrl;
+      cleanup();
+    }
+  });
+
+  it('assigns single sovereign keyboard focus stops without 1,017 Admin-1 tab traps in AfricaMapFinalLayer', () => {
+    const hoverSpy = vi.fn();
+    const clickSpy = vi.fn();
+    const admin1Mock = (prefix: string) =>
+      Array.from({ length: 5 }, (_, idx) => ({
+        id: `${prefix}-sub-${idx}`,
+        name: `${prefix} Province ${idx}`,
+        seq: `0${idx + 1}`,
+        d: `M${idx * 10} 0L${idx * 10 + 5} 5Z`,
+      }));
+
+    const syntheticMap: Record<string, AfricaFinalCountryPath> = {
+      NGA: {
+        id: 'NGA',
+        groupId: 'country-NGA',
+        name: 'Nigeria',
+        m49: '566',
+        unRegion: 'Western Africa',
+        originalColor: '#10b981',
+        centroid: { x: 100, y: 100 },
+        admin1: admin1Mock('nga'),
+      },
+      GHA: {
+        id: 'GHA',
+        groupId: 'country-GHA',
+        name: 'Ghana',
+        m49: '288',
+        unRegion: 'Western Africa',
+        originalColor: '#3b82f6',
+        centroid: { x: 200, y: 200 },
+        admin1: admin1Mock('gha'),
+      },
+    };
+
+    const { container } = render(
+      <svg viewBox="0 0 1000 1000">
+        <AfricaMapFinalLayer
+          mapData={syntheticMap}
+          selectedEntityId={null}
+          activeTooltipEntityId={null}
+          hoveredEntityId={null}
+          hoveredAdmin1={null}
+          showAdmin1Borders={true}
+          showGraticuleAndCompass={false}
+          showCartouche={false}
+          showThematicOverlays={false}
+          visibleRegions={new Set(['Western Africa'])}
+          activeRegionFilter="All"
+          getCountryFill={(c) => c.originalColor || '#10b981'}
+          handleCountryHover={hoverSpy}
+          handleCountryLeave={vi.fn()}
+          handleCountryClick={clickSpy}
+          setHoveredAdmin1={vi.fn()}
+        />
+      </svg>
+    );
+
+    expect(container.querySelectorAll('path[data-admin1-id]').length).toBe(10);
+    expect(container.querySelectorAll('path[data-admin1-id][tabindex]').length).toBe(0);
+
+    const sovereignStops = container.querySelectorAll('g[id^="country-group-"][tabindex="0"][role="button"]');
+    expect(sovereignStops.length).toBe(2);
+
+    const ngaGroup = container.querySelector('#country-group-NGA')!;
+    fireEvent.focus(ngaGroup);
+    expect(hoverSpy).toHaveBeenCalledWith('NGA', expect.anything());
+
+    fireEvent.keyDown(ngaGroup, { key: 'Enter' });
+    expect(clickSpy).toHaveBeenCalledWith('NGA', expect.anything());
+    cleanup();
+  });
+
+  it('synchronizes ExploreView hash query params and AnalyticsView mode/indicator callbacks', async () => {
+    window.location.hash = '#explore?q=ghana&region=Western+Africa&layout=table';
+    render(
+      <LanguageProvider>
+        <SavedEntitiesProvider>
+          <ExploreView onSelectCountry={vi.fn()} onNavigateTab={vi.fn()} />
+        </SavedEntitiesProvider>
+      </LanguageProvider>
+    );
+
+    const searchInput = screen.getByPlaceholderText(/Search by country, capital or ISO code/i) as HTMLInputElement;
+    expect(searchInput.value).toBe('ghana');
+    fireEvent.change(searchInput, { target: { value: 'kenya' } });
+
+    await waitFor(() => {
+      expect(window.location.hash).toContain('q=kenya');
+    });
+    cleanup();
+
+    const onSelectTabMode = vi.fn();
+    render(
+      <LanguageProvider>
+        <AnalyticsView
+          onSelectCountry={vi.fn()}
+          initialIndicatorId="NY.GDP.MKTP.CD"
+          initialTab="rankings"
+          onSelectIndicator={vi.fn()}
+          onSelectTabMode={onSelectTabMode}
+        />
+      </LanguageProvider>
+    );
+
+    fireEvent.click(screen.getByRole('tab', { name: /Correlation/i }));
+    expect(onSelectTabMode).toHaveBeenCalledWith('correlation');
+    cleanup();
+    window.location.hash = '';
+  });
 });
+
 

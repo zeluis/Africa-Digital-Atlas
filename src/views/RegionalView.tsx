@@ -3,6 +3,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getRegionalSummaries, getBlocSummaries } from '../data/atlas-selectors';
 import { AfricanRegion, UNRegionName } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
@@ -134,6 +135,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   onSelectRegion
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  useAtlasObservationRevision();
   const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();
   const [viewMode, setViewMode] = useState<RegionalTabMode>('region-dossier');
   const [selectedRegion, setSelectedRegion] = useState<AfricanRegion>(initialRegion);

@@ -68,6 +68,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   const [isExportingImage, setIsExportingImage] = useState<boolean>(false);
   const [isGeneratingDossier, setIsGeneratingDossier] = useState<boolean>(false);
   const [isPackagingZip, setIsPackagingZip] = useState<boolean>(false);
+  const [exportError, setExportError] = useState<string | null>(null);
   const { savedCountries, savedPlates, toggleSaveCountry, toggleSavePlate } = useSavedEntities();
 
   if (!isOpen) return null;
@@ -121,6 +122,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   };
 
   const handleDownloadZipBundle = async () => {
+    setExportError(null);
     setIsPackagingZip(true);
     try {
       await exportReproducibilityBundleZip({
@@ -130,6 +132,8 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
         pageUrl,
         version: citationMetadata.version,
       });
+    } catch (err) {
+      setExportError(err instanceof Error ? err.message : 'Unable to compile export archive (.zip).');
     } finally {
       setIsPackagingZip(false);
     }
@@ -144,7 +148,15 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
       className="relative w-full max-w-3xl max-h-[92dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col atlas-modal-panel"
     >
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {isGeneratingDossier ? 'Generating academic dossier PDF briefing.' : copied ? 'Citation copied to clipboard.' : ''}
+          {exportError
+            ? exportError
+            : isGeneratingDossier
+            ? 'Generating academic dossier PDF briefing.'
+            : isPackagingZip
+            ? 'Packaging export archive bundle.'
+            : copied
+            ? 'Citation copied to clipboard.'
+            : ''}
         </div>
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">
@@ -195,6 +207,24 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
+
+        {exportError && (
+          <div
+            role="alert"
+            aria-live="polite"
+            className="mx-4 sm:mx-6 mt-3 px-3.5 py-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-300 dark:border-rose-800 text-rose-800 dark:text-rose-200 text-xs flex items-center justify-between gap-3 shrink-0"
+          >
+            <span className="font-medium">{exportError}</span>
+            <button
+              type="button"
+              onClick={() => setExportError(null)}
+              className="p-1 rounded-lg hover:bg-rose-200/60 dark:hover:bg-rose-900/60 cursor-pointer shrink-0"
+              aria-label="Dismiss export error"
+            >
+              <X className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        )}
 
         {/* Primary Mode Switcher (Citation vs Custom Dossier Builder) */}
         <AtlasTabList
@@ -450,9 +480,12 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
                 type="button"
                 disabled={isGeneratingDossier || (savedCountries.length === 0 && savedPlates.length === 0)}
                 onClick={async () => {
+                  setExportError(null);
                   setIsGeneratingDossier(true);
                   try {
                     await exportCustomBriefingDossierPDF(savedCountries, savedPlates);
+                  } catch (err) {
+                    setExportError(err instanceof Error ? err.message : 'Unable to compile academic dossier PDF.');
                   } finally {
                     setIsGeneratingDossier(false);
                   }

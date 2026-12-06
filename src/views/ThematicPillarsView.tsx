@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence, useReducedMotion } from 'motion/react';
 import { atlas } from '../data/atlas-store';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { 
@@ -64,6 +65,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
   const headerLoaded = useCountryHeaderDataLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
   const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialPillar);
   const [wikiData, setWikiData] = useState<WikiSummaryData | null>(null);
@@ -205,6 +207,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
     return atlas.getHeritageSites(currentEntity.id);
   }, [currentEntity.id]);
 
+  // Note: primaryIndicators depends on currentEntity, activePillar, currentPillarMeta, headerData, heritageSites, and obsRevision
   const primaryIndicators = useMemo(() => {
     return currentPillarMeta.primaryIndicatorIds.map(indId => {
       const def = atlas.getIndicator(indId);
@@ -568,7 +571,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
         }
       }
     });
-  }, [currentEntity, currentPillarMeta, headerData, heritageSites]);
+  }, [currentEntity, currentPillarMeta, headerData, heritageSites, obsRevision]);
 
   const handleCountrySwitch = (id: string) => {
     setSelectedEntityId(id);

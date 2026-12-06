@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   getContinentalSummary, 
@@ -6,6 +6,12 @@ import {
   getIndicatorRankings 
 } from '../data/atlas-selectors';
 import { atlas } from '../data/atlas-store';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import {
+  INITIAL_UNESCO_HERITAGE_SITES,
+  ensureUnescoHeritageSitesLoaded,
+  useUnescoHeritageSitesLoaded
+} from '../data/unescoHeritageRegistry';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
@@ -126,11 +132,30 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const activeLanguage = i18n?.language ?? 'en';
   const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
+  useAtlasObservationRevision();
+  const unescoLoaded = useUnescoHeritageSitesLoaded();
+
+  useEffect(() => {
+    ensureUnescoHeritageSitesLoaded();
+  }, []);
+
   const continental = getContinentalSummary();
   const regionalSummaries = getRegionalSummaries();
   const topEconomies = getIndicatorRankings('NY.GDP.MKTP.CD', 6);
   const topHdi = getIndicatorRankings('UNDP.HDI.INDEX', 6);
-  const heritageNationsCount = new Set(atlas.getHeritageSites().map(site => site.entityId)).size || 42;
+
+  const africanUnescoSites = unescoLoaded && INITIAL_UNESCO_HERITAGE_SITES.length > 0
+    ? INITIAL_UNESCO_HERITAGE_SITES.filter(site => site.entityId && Boolean(atlas.getEntity(site.entityId)))
+    : [];
+  const unescoPropertyCount = africanUnescoSites.length > 0 ? africanUnescoSites.length : 104;
+  const unescoTotalRegistryCount = unescoLoaded && INITIAL_UNESCO_HERITAGE_SITES.length > 0
+    ? INITIAL_UNESCO_HERITAGE_SITES.length
+    : unescoPropertyCount;
+  const heritageNationsCount = (
+    africanUnescoSites.length > 0
+      ? new Set(africanUnescoSites.map(site => site.entityId)).size
+      : new Set(atlas.getHeritageSites().map(site => site.entityId)).size
+  ) || 42;
 
   return (
     <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 animate-enter-japandi">
@@ -637,8 +662,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               <ExplorationCard
                 title="UNESCO World Heritage Registry"
-                badge="104 PROPERTIES"
-                description="Curated cultural and natural landmarks across 42 African nations with inscription criteria, danger status monitoring, and spatial coordinate mapping."
+                badge={`${unescoPropertyCount} PROPERTIES`}
+                description={`Curated cultural and natural landmarks across ${heritageNationsCount} African nations (${unescoTotalRegistryCount} Africa & Arab States registry records) with inscription criteria, danger status monitoring, and spatial coordinate mapping.`}
                 actionPrompt="Launch Heritage Explorer"
                 onClick={() => onNavigateTab('heritage')}
                 regionalAccent="#ec4899"
@@ -687,8 +712,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               <ReferenceCard
                 sourceAgency="UNESCO World Heritage Centre"
-                indicatorCode="WHC.STAT.104"
-                methodologyNote="104 inscribed cultural and natural properties across 42 African state parties, including danger list status tracking and geospatial boundary polygons."
+                indicatorCode={`WHC.STAT.${unescoPropertyCount}`}
+                methodologyNote={`${unescoPropertyCount} inscribed cultural and natural properties across ${heritageNationsCount} African state parties (${unescoTotalRegistryCount} Africa & Arab States registry records), including danger list status tracking and geospatial boundary polygons.`}
                 updateCadence="Annual Committee Session"
                 license="Open UNESCO Metadata"
                 verifiedYear={2024}

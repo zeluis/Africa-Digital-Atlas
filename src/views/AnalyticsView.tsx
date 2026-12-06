@@ -51,6 +51,9 @@ import {
 interface AnalyticsViewProps {
   onSelectCountry: (entityId: string) => void;
   initialIndicatorId?: string;
+  initialTab?: 'rankings' | 'timeseries' | 'correlation';
+  onSelectIndicator?: (indicatorId: string) => void;
+  onSelectTabMode?: (tab: 'rankings' | 'timeseries' | 'correlation') => void;
 }
 
 interface DomainConfig {
@@ -75,12 +78,37 @@ const DOMAIN_CONFIGS: DomainConfig[] = [
 
 export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onSelectCountry,
-  initialIndicatorId = 'NY.GDP.MKTP.CD'
+  initialIndicatorId = 'NY.GDP.MKTP.CD',
+  initialTab = 'rankings',
+  onSelectIndicator,
+  onSelectTabMode
 }) => {
   const prefersReducedMotion = useReducedMotion();
-  const [activeTab, setActiveTab] = useState<'rankings' | 'timeseries' | 'correlation'>('rankings');
+  const [activeTab, setActiveTab] = useState<'rankings' | 'timeseries' | 'correlation'>(initialTab);
   const [selectedDomain, setSelectedDomain] = useState<string>('All');
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string>(initialIndicatorId);
+
+  React.useEffect(() => {
+    if (initialIndicatorId) {
+      setSelectedIndicatorId(initialIndicatorId);
+    }
+  }, [initialIndicatorId]);
+
+  React.useEffect(() => {
+    if (initialTab) {
+      setActiveTab(initialTab);
+    }
+  }, [initialTab]);
+
+  const handleIndicatorChange = (id: string) => {
+    setSelectedIndicatorId(id);
+    onSelectIndicator?.(id);
+  };
+
+  const handleAnalyticsTabChange = (tab: 'rankings' | 'timeseries' | 'correlation') => {
+    setActiveTab(tab);
+    onSelectTabMode?.(tab);
+  };
   const [sortAscending, setSortAscending] = useState<boolean>(false);
 
   // Correlation state
@@ -121,7 +149,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       const domainIndicators = allIndicators.filter(i => indicatorMatchesDomain(i, domainId));
       if (domainIndicators.length > 0) {
         const preferred = domainIndicators.find(i => i.id === config?.defaultIndicator) || domainIndicators[0];
-        setSelectedIndicatorId(preferred.id);
+        handleIndicatorChange(preferred.id);
 
         // If in correlation tab, also set Y-axis indicator to this domain's indicator
         if (activeTab === 'correlation') {
@@ -319,7 +347,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             ariaLabel="Analytical mode switcher"
             className="relative flex bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1 sm:p-1.5 rounded-2xl shrink-0 max-w-full overflow-x-auto no-scrollbar"
             value={activeTab}
-            onChange={setActiveTab}
+            onChange={handleAnalyticsTabChange}
             items={[
               { id: 'rankings', tabId: 'analytics-mode-tab-rankings', controlsId: 'analytics-mode-panel-rankings', label: 'Rankings', icon: <TrendingUp className="w-4 h-4 relative z-10" /> },
               { id: 'timeseries', tabId: 'analytics-mode-tab-timeseries', controlsId: 'analytics-mode-panel-timeseries', label: 'Time Series', icon: <Layers className="w-4 h-4 relative z-10" /> },
@@ -400,7 +428,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <IndicatorQuickSearch
               selectedIndicatorId={selectedIndicatorId}
               onSelectIndicator={id => {
-                setSelectedIndicatorId(id);
+                handleIndicatorChange(id);
                 const ind = atlas.getIndicator(id);
                 if (ind) {
                   const matchingDomain = DOMAIN_CONFIGS.find(d => indicatorMatchesDomain(ind, d.id));

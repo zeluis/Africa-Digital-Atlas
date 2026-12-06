@@ -225,7 +225,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       gdp: o.value,
       growth: atlas.getObservations(entity.id, 'NY.GDP.MKTP.KD.ZG').find(g => g.period === o.period)?.value ?? null
     }));
-  }, [entity.id, extendedLoaded]);
+  }, [entity.id, extendedLoaded, observatoryVersion]);
 
   // Historical Population Trend Data
   const popSeries = useMemo(() => {
@@ -234,7 +234,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       year: o.period.toString(),
       population: o.value
     }));
-  }, [entity.id, extendedLoaded]);
+  }, [entity.id, extendedLoaded, observatoryVersion]);
 
   // Critical Energy Transition Minerals Profile
   const mineralsProfile = useMemo(() => {

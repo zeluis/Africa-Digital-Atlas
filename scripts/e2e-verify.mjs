@@ -288,21 +288,6 @@ async function verifyNodeServer(mountBase) {
     assert(api404Json.error === 'API endpoint not found', 'Expected structured JSON 404 for unknown /api/*');
     logPass(`${prefix || ''}/api/nonexistent-route -> 404 JSON`);
 
-    const ttsEmptyRes = await fetch(`${base}/api/tts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: '   ' }),
-    });
-    assert(ttsEmptyRes.status === 400, `Expected 400 for empty /api/tts payload, got ${ttsEmptyRes.status}`);
-
-    const ttsLongRes = await fetch(`${base}/api/tts`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: 'a'.repeat(5000) }),
-    });
-    assert(ttsLongRes.status === 400, `Expected 400 for oversized /api/tts payload, got ${ttsLongRes.status}`);
-    logPass(`${prefix || ''}/api/tts rejects empty & oversized payloads with 400`);
-
     const connectorUnknownRes = await fetch(`${base}/api/ingest/test-connector`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

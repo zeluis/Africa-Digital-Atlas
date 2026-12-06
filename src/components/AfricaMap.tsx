@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } fr
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AfriataAdmin1 } from '../data/types';
 import {
   AFRICA_SVG_MAP,
@@ -120,6 +121,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const svgMapLoaded = useAfricaSvgMapLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
   const akpDatasetsLoaded = useAkpDatasetsLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const [extendedCatalogLoaded, setExtendedCatalogLoaded] = useState<boolean>(() => atlas.isExtendedCatalogLoaded());
 
   useEffect(() => {
@@ -329,7 +331,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       pearsonR,
       sampleSize: pairedSamples.length
     };
-  }, [activeBivariateMeta, bivariateThresholds, resolveBivariateIndicator]);
+  }, [activeBivariateMeta, bivariateThresholds, resolveBivariateIndicator, obsRevision]);
 
   // Overlays toggle state (Graticule lines & Compass Rose, AKP Infrastructure & Biospheres)
   const [showGraticuleAndCompass, setShowGraticuleAndCompass] = useState<boolean>(true);
@@ -680,7 +682,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       modeledEntityIds: modeledIds,
       totalMappedCount: count
     };
-  }, [activeMetric, choroplethYear, svgMapLoaded, akpDatasetsLoaded, extendedCatalogLoaded]);
+  }, [activeMetric, choroplethYear, svgMapLoaded, akpDatasetsLoaded, extendedCatalogLoaded, obsRevision]);
 
   // Visibility toggle handlers
   const handleToggleRegion = (region: AfricanRegion) => {
@@ -971,7 +973,37 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     };
   }, []);
 
-  const handleCountryHover = useCallback((countryId: string, e?: React.MouseEvent) => {
+  const resolveEventTooltipCoords = useCallback((e?: React.SyntheticEvent): { x: number; y: number } | null => {
+    if (!containerRef.current) return null;
+    const rect = containerRef.current.getBoundingClientRect();
+    if (e && 'clientX' in e && typeof (e as React.MouseEvent).clientX === 'number') {
+      const me = e as React.MouseEvent;
+      if (!Number.isNaN(me.clientX) && !Number.isNaN(me.clientY) && (me.clientX !== 0 || me.clientY !== 0)) {
+        return { x: me.clientX - rect.left, y: me.clientY - rect.top };
+      }
+    }
+    const targetEl =
+      e?.currentTarget instanceof Element
+        ? e.currentTarget
+        : e?.target instanceof Element
+          ? e.target
+          : null;
+    if (targetEl) {
+      const targetRect = targetEl.getBoundingClientRect();
+      if (targetRect.width > 0 || targetRect.height > 0) {
+        return {
+          x: targetRect.left + targetRect.width / 2 - rect.left,
+          y: targetRect.top + targetRect.height / 2 - rect.top,
+        };
+      }
+    }
+    return {
+      x: Math.round(rect.width / 2),
+      y: Math.round(rect.height / 2),
+    };
+  }, []);
+
+  const handleCountryHover = useCallback((countryId: string, e?: React.SyntheticEvent) => {
     if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
       return;
     }
@@ -980,13 +1012,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       hoverTimeoutRef.current = null;
     }
     setHoveredEntityId(countryId);
-    if (e && containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      setCursorPos({ x, y });
+    const coords = resolveEventTooltipCoords(e);
+    if (coords) {
+      setCursorPos(coords);
     }
-  }, [activeTooltipEntityId]);
+  }, [activeTooltipEntityId, resolveEventTooltipCoords]);
 
   const handleCountryLeave = useCallback(() => {
     if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
@@ -1002,19 +1032,17 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }, 600);
   }, [activeTooltipEntityId]);
 
-  const handleCountryClick = useCallback((countryId: string, e: React.MouseEvent) => {
-    e.stopPropagation();
+  const handleCountryClick = useCallback((countryId: string, e?: React.SyntheticEvent) => {
+    e?.stopPropagation();
     triggerHaptic('selection');
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      setFixedTooltipCoords({ x, y });
+    const coords = resolveEventTooltipCoords(e);
+    if (coords) {
+      setFixedTooltipCoords(coords);
     }
     setActiveTooltipEntityId(countryId);
     setHoveredEntityId(countryId);
     zoomToCountry(countryId);
-  }, [zoomToCountry]);
+  }, [resolveEventTooltipCoords, zoomToCountry]);
 
   const handleAdmin1Focus = (admin1: AfriataAdmin1) => {
     setSelectedAdmin1(admin1);
