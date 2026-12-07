@@ -228,3 +228,110 @@ export function createBoundedStorageLru<T>({
     },
   };
 }
+
+export const ATLAS_STORAGE_KEYS = [
+  'afriata_onboarding_v1',
+  'africalia_onboarding_v1',
+  'afriata_theme',
+  'atlas_theme',
+  'afriata_language',
+  'atlas_language',
+  'atlas_language_v1',
+  'afriata_density',
+  'atlas_density',
+  'atlas_saved_countries',
+  'atlas_saved_regions',
+  'atlas_saved_plates',
+  'atlas_recent_searches',
+  'afriata_unesco_xml_sites_v1',
+  'africalia_unesco_xml_sites_v1',
+  'afriata_custom_working_papers',
+  'africalia_custom_working_papers',
+  'afriata_custom_reports',
+  'africalia_custom_reports',
+  'afriata_user_doi_concordance_v1',
+  'AFRICA_DATA_ATLAS_VERSION',
+  'AFRICA_DATA_ATLAS_LAST_SYNC',
+  'afriata_crossref_index_v1',
+  'atlas_weather_cache_index_v1',
+  'wiki_summary_index',
+  'afriata_crossref_lru_v1',
+] as const;
+
+export const ATLAS_STORAGE_PREFIXES = [
+  'afriata_crossref_v1_',
+  'atlas_weather_cache_',
+  'wiki_summary_',
+] as const;
+
+export const ATLAS_SESSION_KEYS = [
+  'afriata_live_observations_v1',
+] as const;
+
+export const ATLAS_CACHE_STORAGE_NAMES = [
+  'afriata-pinned-archive',
+  'deferred-atlas-data-cache',
+] as const;
+
+export function clearAllAtlasClientStorage(options: { clearCacheStorage?: boolean } = {}): number {
+  let removedCount = 0;
+  const storage = getSafeLocalStorage();
+  if (storage) {
+    try {
+      for (const key of ATLAS_STORAGE_KEYS) {
+        if (storage.getItem(key) !== null) {
+          removedCount += 1;
+        }
+        storage.removeItem(key);
+      }
+
+      const keysToDelete: string[] = [];
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
+        if (!key) continue;
+        if (ATLAS_STORAGE_PREFIXES.some((prefix) => key.startsWith(prefix))) {
+          keysToDelete.push(key);
+        }
+      }
+      for (const key of keysToDelete) {
+        storage.removeItem(key);
+        removedCount += 1;
+      }
+    } catch {
+      // Ignore sandboxed storage access errors
+    }
+  }
+
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      for (const key of ATLAS_SESSION_KEYS) {
+        if (window.sessionStorage.getItem(key) !== null) {
+          removedCount += 1;
+        }
+        window.sessionStorage.removeItem(key);
+      }
+      const sessionPrefixes: string[] = [];
+      for (let i = 0; i < window.sessionStorage.length; i++) {
+        const key = window.sessionStorage.key(i);
+        if (key && key.startsWith('afriata_chunk_reload_')) {
+          sessionPrefixes.push(key);
+        }
+      }
+      for (const key of sessionPrefixes) {
+        window.sessionStorage.removeItem(key);
+        removedCount += 1;
+      }
+    }
+  } catch {
+    // Ignore restricted sessionStorage errors
+  }
+
+  if (options.clearCacheStorage !== false && typeof window !== 'undefined' && 'caches' in window) {
+    for (const cacheName of ATLAS_CACHE_STORAGE_NAMES) {
+      void window.caches.delete(cacheName).catch(() => {});
+    }
+  }
+
+  return removedCount;
+}
+

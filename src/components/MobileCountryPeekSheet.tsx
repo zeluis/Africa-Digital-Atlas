@@ -22,6 +22,8 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 import { handleFocusTrapTabKey } from '../utils/focusTrap';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
 
@@ -45,6 +47,8 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
   const previousFocusRef = useRef<HTMLElement | null>(null);
   const wasOpenRef = useRef(false);
   const reducedMotion = usePrefersReducedMotion();
+  useAtlasObservationRevision();
+  useCountryHeaderDataLoaded();
   const dragStartY = useRef<number | null>(null);
   const dragStartTime = useRef<number>(0);
   const lastTouchY = useRef<number | null>(null);

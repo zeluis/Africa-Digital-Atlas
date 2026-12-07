@@ -31,6 +31,9 @@ import { CanonicalNavTab } from '../components/NavigationDrawer';
 import { useTranslation } from '../i18n/LanguageContext';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { clearAllAtlasClientStorage } from '../utils/storageCache';
+import { atlas } from '../data/atlas-store';
 
 interface PrivacySectionViewProps {
   onBackToOverview: () => void;
@@ -71,6 +74,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
 }) => {
   const { t, language } = useTranslation();
   const { density } = useDensity();
+  const { resetSavedEntities } = useOptionalSavedEntities();
   const [activeTab, setActiveTab] = useState<PillarTab>('privacy');
   const { copiedKey: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 3000 });
   const [localCacheCleared, setLocalCacheCleared] = useState<boolean>(false);
@@ -101,6 +105,15 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
         } else if (key.includes('density')) {
           cat = 'preferences';
           desc = 'Analytical information layout density setting';
+        } else if (key.includes('saved') || key.includes('recent_searches')) {
+          cat = 'preferences';
+          desc = 'Saved countries, plates, or recent workspace queries';
+        } else if (key.includes('cache') || key.includes('crossref') || key.includes('wiki_summary') || key.includes('AFRICA_DATA_ATLAS')) {
+          cat = 'other';
+          desc = 'Bounded client API or offline cache entry';
+        } else if (key.includes('custom_') || key.includes('unesco_xml') || key.includes('doi_concordance')) {
+          cat = 'other';
+          desc = 'User-imported research document or concordance entry';
         }
 
         items.push({
@@ -131,14 +144,9 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
 
   const handleClearAllStorage = () => {
     try {
-      localStorage.removeItem('afriata_onboarding_v1');
-      localStorage.removeItem('africalia_onboarding_v1');
-      localStorage.removeItem('afriata_theme');
-      localStorage.removeItem('atlas_theme');
-      localStorage.removeItem('afriata_language');
-      localStorage.removeItem('atlas_language');
-      localStorage.removeItem('afriata_density');
-      localStorage.removeItem('atlas_density');
+      resetSavedEntities();
+      atlas.clearLiveObservationOverrides();
+      clearAllAtlasClientStorage({ clearCacheStorage: true });
       setLocalCacheCleared(true);
       refreshStorageInspector();
       setTimeout(() => setLocalCacheCleared(false), 4000);

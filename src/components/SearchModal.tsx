@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { atlas } from '../data/atlas-store';
-import type { AtlasEntity, IndicatorDefinition } from '../data/types';
+import type { AtlasEntity, IndicatorDefinition, AfriataAdmin1 } from '../data/types';
 import {
   ensureSlaveTradeIllustrationsHydrated,
   subscribeSlaveTradeIllustrations
@@ -56,6 +56,10 @@ import {
   ensureWikipediaRegionalAtlasLoaded,
   subscribeWikipediaRegionalAtlas
 } from '../data/wikipediaRegionalAtlas';
+import {
+  ensureAfriataGeographyLoaded,
+  subscribeAfriataGeography
+} from '../data/afriataGeographyData';
 import type {
   IndexedHeritageRecord,
   SearchBlocRecord,
@@ -85,7 +89,8 @@ import {
   Users,
   Anchor,
   Building2,
-  Compass
+  Compass,
+  MapPin
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 import { importWithRetry } from '../utils/lazyWithRetry';
@@ -132,6 +137,7 @@ type SearchCategory =
   | 'all'
   | 'commands'
   | 'countries'
+  | 'admin1'
   | 'blocs'
   | 'regions'
   | 'kingdoms'
@@ -198,6 +204,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubExtended = atlas.subscribeExtendedCatalog(bump);
     const unsubBlocs = subscribeWikipediaBlocAtlas(bump);
     const unsubRegions = subscribeWikipediaRegionalAtlas(bump);
+    const unsubGeo = subscribeAfriataGeography(bump);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -212,6 +219,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubExtended();
       unsubBlocs();
       unsubRegions();
+      unsubGeo();
     };
   }, [isOpen, indexBuilderReady]);
 
@@ -220,6 +228,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const hasQuery = query.trim().length >= 2;
     if (selectedCategory === 'indicators' || selectedCategory === 'all' || hasQuery) {
       void atlas.ensureExtendedCatalogLoaded();
+    }
+    if (selectedCategory === 'admin1' || query.trim().length >= 3) {
+      ensureAfriataGeographyLoaded();
     }
     if (selectedCategory === 'blocs' || hasQuery) {
       ensureWikipediaBlocAtlasLoaded();
@@ -306,6 +317,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       return {
         commands: fallbackCommands,
         entities: fallbackEntities,
+        admin1: [] as AfriataAdmin1[],
         blocs: [] as SearchBlocRecord[],
         regions: [] as SearchRegionRecord[],
         kingdoms: [] as Array<PreColonialEntity & { detail?: KingdomDetailedRecord }>,
@@ -331,11 +343,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const allowedKinds = new Set<SearchItemType['type']>(
       selectedCategory === 'all'
-        ? ['command', 'entity', 'bloc', 'region', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
+        ? ['command', 'entity', 'admin1', 'bloc', 'region', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
         : selectedCategory === 'commands'
         ? ['command']
         : selectedCategory === 'countries'
         ? ['entity']
+        : selectedCategory === 'admin1'
+        ? ['admin1']
         : selectedCategory === 'blocs'
         ? ['bloc']
         : selectedCategory === 'regions'
@@ -367,6 +381,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const commands: AppCommandItem[] = [];
     const entities: AtlasEntity[] = [];
+    const admin1: AfriataAdmin1[] = [];
     const blocs: SearchBlocRecord[] = [];
     const regions: SearchRegionRecord[] = [];
     const kingdoms: Array<PreColonialEntity & { detail?: KingdomDetailedRecord }> = [];
@@ -383,6 +398,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const maxEthnic = selectedCategory === 'ethnicities' ? 8 : 5;
     const maxPorts = selectedCategory === 'ports' ? 8 : 5;
     const maxBlocs = selectedCategory === 'blocs' ? 12 : 4;
+    const maxAdmin1 = selectedCategory === 'admin1' ? 10 : 6;
 
     for (const hit of hits) {
       const doc = searchState.bundle.docsById.get(String(hit.id));
@@ -390,6 +406,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       const { payload } = doc;
       if (payload.type === 'command' && commands.length < 5) commands.push(payload.data);
       else if (payload.type === 'entity' && entities.length < 6) entities.push(payload.data);
+      else if (payload.type === 'admin1' && admin1.length < maxAdmin1) admin1.push(payload.data);
       else if (payload.type === 'bloc' && blocs.length < maxBlocs) blocs.push(payload.data);
       else if (payload.type === 'region' && regions.length < 5) regions.push(payload.data);
       else if (payload.type === 'kingdom' && kingdoms.length < 4) kingdoms.push(payload.data);
@@ -404,12 +421,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'heritage' && heritage.length < 5) heritage.push(payload.data);
     }
 
-    return { commands, entities, blocs, regions, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
+    return { commands, entities, admin1, blocs, regions, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
   }, [q, selectedCategory, searchState]);
 
   const {
     commands: matchedCommands,
     entities: matchedEntities,
+    admin1: matchedAdmin1,
     blocs: matchedBlocs,
     regions: matchedRegions,
     kingdoms: matchedKingdoms,
@@ -429,6 +447,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const list: SearchItemType[] = [];
     matchedCommands.forEach(data => list.push({ type: 'command', data }));
     matchedEntities.forEach(data => list.push({ type: 'entity', data }));
+    matchedAdmin1.forEach(data => list.push({ type: 'admin1', data }));
     matchedBlocs.forEach(data => list.push({ type: 'bloc', data }));
     matchedRegions.forEach(data => list.push({ type: 'region', data }));
     matchedKingdoms.forEach(data => list.push({ type: 'kingdom', data }));
@@ -445,6 +464,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   }, [
     matchedCommands,
     matchedEntities,
+    matchedAdmin1,
     matchedBlocs,
     matchedRegions,
     matchedKingdoms,
@@ -530,6 +550,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     } else if (item.type === 'entity') {
       addRecentSearch(item.data.name);
       onSelectCountry(item.data.id);
+      onClose();
+    } else if (item.type === 'admin1') {
+      addRecentSearch(item.data.name);
+      const iso = item.data.iso3 || item.data.parent;
+      const target = `map?country=${encodeURIComponent(iso)}&admin1=${encodeURIComponent(item.data.name)}`;
+      if (onSelectTab) {
+        onSelectTab(target);
+      } else {
+        onSelectCountry(iso);
+      }
       onClose();
     } else if (item.type === 'bloc') {
       addRecentSearch(item.data.shortName);
@@ -717,6 +747,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={selectedCategory === 'admin1'}
+            onClick={() => setSelectedCategory('admin1')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'admin1'
+                ? 'bg-emerald-600 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <MapPin className="w-3 h-3" />
+            <span>Admin-1</span>
+          </button>
+          <button
+            type="button"
             aria-pressed={selectedCategory === 'blocs'}
             onClick={() => setSelectedCategory('blocs')}
             className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
@@ -874,7 +917,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                   ? `command:${item.data.id}`
                   : item.type === 'entity'
                     ? `entity:${item.data.id}`
-                    : item.type === 'bloc'
+                    : item.type === 'admin1'
+                      ? `admin1:${item.data.id}`
+                      : item.type === 'bloc'
                       ? `bloc:${item.data.id}`
                       : item.type === 'region'
                         ? `region:${item.data.m49Code}`
@@ -921,6 +966,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     )}
                     {item.type === 'entity' && (
                       <CountryFlag entityId={item.data.id} size="sm" />
+                    )}
+                    {item.type === 'admin1' && (
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <MapPin className="w-4 h-4" />
+                      </div>
                     )}
                     {item.type === 'bloc' && (
                       <div className="w-8 h-8 rounded-xl bg-sky-500/10 border border-sky-500/20 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
@@ -984,6 +1034,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         <span className="text-sm font-sans font-bold text-zinc-900 dark:text-zinc-100 truncate">
                           {item.type === 'command' && item.data.title}
                           {item.type === 'entity' && item.data.name}
+                          {item.type === 'admin1' && item.data.name}
                           {item.type === 'bloc' && item.data.shortName}
                           {item.type === 'region' && item.data.region}
                           {item.type === 'kingdom' && item.data.name}
@@ -1005,6 +1056,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'entity' && (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                             {item.data.id}
+                          </span>
+                        )}
+                        {item.type === 'admin1' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                            {item.data.iso3 || item.data.parent} · Admin-1
                           </span>
                         )}
                         {item.type === 'bloc' && (
@@ -1061,6 +1117,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       <span className="text-xs font-serif text-zinc-500 dark:text-zinc-400 truncate">
                         {item.type === 'command' && (item.data.action ? item.data.subtitle : `${item.data.subtitle} (Route: #${item.data.tab})`)}
                         {item.type === 'entity' && `${item.data.region} · Capital: ${item.data.capital}`}
+                        {item.type === 'admin1' && `${item.data.countryName || item.data.parent} · ${item.data.regionName || 'Subnational'} · ${item.data.admin1Code}`}
                         {item.type === 'bloc' && `${item.data.name} · ${item.data.category}${item.data.headquarters ? ` · HQ: ${item.data.headquarters}` : ''}`}
                         {item.type === 'region' && `${item.data.headline}`}
                         {item.type === 'kingdom' && `${item.data.region} · Capital: ${item.data.capital} · ${item.data.modernCountries.join(', ')}`}

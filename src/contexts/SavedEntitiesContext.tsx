@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { readStorageJson, writeStorageJson } from '../utils/storageCache';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { readStorageJson, writeStorageJson, removeStorageKey } from '../utils/storageCache';
 
 interface SavedEntitiesContextType {
   savedCountries: string[];
@@ -14,6 +14,7 @@ interface SavedEntitiesContextType {
   isPlateSaved: (plateId: string) => boolean;
   addRecentSearch: (term: string) => void;
   clearRecentSearches: () => void;
+  resetSavedEntities: () => void;
 }
 
 const SavedEntitiesContext = createContext<SavedEntitiesContextType | undefined>(undefined);
@@ -23,6 +24,8 @@ const DEFAULT_SAVED_PLATES = ['danville-1749', 'arrows-1802'];
 const DEFAULT_RECENT_SEARCHES = ['Nigeria', 'GDP', 'Serengeti', 'Kenya'];
 
 export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const skipPersistRef = useRef(false);
+
   const [savedCountries, setSavedCountries] = useState<string[]>(() => {
     const parsed = readStorageJson<unknown>('atlas_saved_countries', DEFAULT_SAVED_COUNTRIES);
     return Array.isArray(parsed) ? parsed : DEFAULT_SAVED_COUNTRIES;
@@ -44,22 +47,30 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
   });
 
   useEffect(() => {
+    if (skipPersistRef.current) return;
     writeStorageJson('atlas_saved_countries', savedCountries);
   }, [savedCountries]);
 
   useEffect(() => {
+    if (skipPersistRef.current) return;
     writeStorageJson('atlas_saved_regions', savedRegions);
   }, [savedRegions]);
 
   useEffect(() => {
+    if (skipPersistRef.current) return;
     writeStorageJson('atlas_saved_plates', savedPlates);
   }, [savedPlates]);
 
   useEffect(() => {
+    if (skipPersistRef.current) {
+      skipPersistRef.current = false;
+      return;
+    }
     writeStorageJson('atlas_recent_searches', recentSearches);
   }, [recentSearches]);
 
   const toggleSaveCountry = (countryId: string) => {
+    skipPersistRef.current = false;
     const id = countryId.toUpperCase();
     setSavedCountries(prev => 
       prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
@@ -71,6 +82,7 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const toggleSaveRegion = (region: string) => {
+    skipPersistRef.current = false;
     setSavedRegions(prev => 
       prev.includes(region) ? prev.filter(r => r !== region) : [...prev, region]
     );
@@ -81,7 +93,8 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const toggleSavePlate = (plateId: string) => {
-    setSavedPlates(prev =>
+    skipPersistRef.current = false;
+    setSavedPlates(prev => 
       prev.includes(plateId) ? prev.filter(p => p !== plateId) : [...prev, plateId]
     );
   };
@@ -91,6 +104,7 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const addRecentSearch = (term: string) => {
+    skipPersistRef.current = false;
     const clean = term.trim();
     if (!clean) return;
     setRecentSearches(prev => {
@@ -100,7 +114,20 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
   };
 
   const clearRecentSearches = () => {
+    skipPersistRef.current = false;
     setRecentSearches([]);
+  };
+
+  const resetSavedEntities = () => {
+    skipPersistRef.current = true;
+    setSavedCountries([]);
+    setSavedRegions([]);
+    setSavedPlates([]);
+    setRecentSearches([]);
+    removeStorageKey('atlas_saved_countries');
+    removeStorageKey('atlas_saved_regions');
+    removeStorageKey('atlas_saved_plates');
+    removeStorageKey('atlas_recent_searches');
   };
 
   return (
@@ -117,7 +144,8 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
         toggleSavePlate,
         isPlateSaved,
         addRecentSearch,
-        clearRecentSearches
+        clearRecentSearches,
+        resetSavedEntities
       }}
     >
       {children}
@@ -146,6 +174,7 @@ const NOOP_SAVED_CONTEXT: SavedEntitiesContextType = {
   isPlateSaved: () => false,
   addRecentSearch: () => {},
   clearRecentSearches: () => {},
+  resetSavedEntities: () => {},
 };
 
 export const useOptionalSavedEntities = (): SavedEntitiesContextType => {

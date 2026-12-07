@@ -65,6 +65,7 @@ export interface CountrySecondaryTabsProps {
   heritageSites: HeritageSite[];
   subnationalUnits: SubnationalUnit[];
   media: MediaLinks | undefined;
+  onSelectIndicator?: (indicatorId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
@@ -87,10 +88,32 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
   heritageSites,
   subnationalUnits,
   media,
+  onSelectIndicator,
   onNavigateTab,
 }) => {
   const navigateToHeritageSite = (unescoId: number) => {
     const target = `heritage?id=${unescoId}`;
+    if (onNavigateTab) {
+      onNavigateTab(target);
+    } else if (typeof window !== 'undefined') {
+      window.location.hash = target;
+    }
+  };
+
+  const drillToIndicator = (indicatorId: string) => {
+    if (onSelectIndicator) {
+      onSelectIndicator(indicatorId);
+    } else if (onNavigateTab) {
+      onNavigateTab(`analytics?indicator=${encodeURIComponent(indicatorId)}`);
+    } else if (typeof window !== 'undefined') {
+      window.location.hash = `analytics?indicator=${encodeURIComponent(indicatorId)}`;
+    }
+  };
+
+  const drillToMapMetric = (indicatorId?: string) => {
+    const target = indicatorId
+      ? `map?country=${encodeURIComponent(entity.id)}&metric=${encodeURIComponent(indicatorId)}`
+      : `map?country=${encodeURIComponent(entity.id)}`;
     if (onNavigateTab) {
       onNavigateTab(target);
     } else if (typeof window !== 'undefined') {
@@ -109,34 +132,82 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               style={{ backgroundColor: countryCalmBg }}
             >
               <span className="text-xs text-zinc-500 font-medium">Real GDP Growth</span>
-              <div className="text-xl font-bold font-mono text-emerald-600 dark:text-emerald-400">+{gdpGrowth || 0}%</div>
-              <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.KD.ZG" />
+              <div
+                className={`text-xl font-bold font-mono tabular-nums ${
+                  gdpGrowth === null || gdpGrowth === undefined || Number.isNaN(gdpGrowth)
+                    ? 'text-zinc-500 dark:text-zinc-400'
+                    : gdpGrowth < 0
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : 'text-emerald-600 dark:text-emerald-400'
+                }`}
+              >
+                {gdpGrowth === null || gdpGrowth === undefined || Number.isNaN(gdpGrowth)
+                  ? '—'
+                  : `${gdpGrowth > 0 ? '+' : ''}${gdpGrowth.toFixed(1)}%`}
+              </div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.KD.ZG" />
+                <button
+                  type="button"
+                  onClick={() => drillToIndicator('NY.GDP.MKTP.KD.ZG')}
+                  className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                >
+                  Rankings ↗
+                </button>
+              </div>
             </div>
             <div
               className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
               style={{ backgroundColor: countryCalmBg }}
             >
               <span className="text-xs text-zinc-500 font-medium">Annual Inflation (CPI)</span>
-              <div className="text-xl font-bold font-mono text-amber-600 dark:text-amber-400">{formatPercentage(inflation)}</div>
-              <DataSourceBadge entityId={entity.id} indicatorId="FP.CPI.TOTL.ZG" />
+              <div className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">{formatPercentage(inflation)}</div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <DataSourceBadge entityId={entity.id} indicatorId="FP.CPI.TOTL.ZG" />
+                <button
+                  type="button"
+                  onClick={() => drillToIndicator('FP.CPI.TOTL.ZG')}
+                  className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                >
+                  Rankings ↗
+                </button>
+              </div>
             </div>
             <div
               className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
               style={{ backgroundColor: countryCalmBg }}
             >
               <span className="text-xs text-zinc-500 font-medium">General Govt Debt / GDP</span>
-              <div className="text-xl font-bold font-mono text-rose-600 dark:text-rose-400">{formatPercentage(debtGdp)}</div>
-              <DataSourceBadge entityId={entity.id} indicatorId="GC.DOD.TOTL.GD.ZS" />
+              <div className="text-xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">{formatPercentage(debtGdp)}</div>
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <DataSourceBadge entityId={entity.id} indicatorId="GC.DOD.TOTL.GD.ZS" />
+                <button
+                  type="button"
+                  onClick={() => drillToIndicator('GC.DOD.TOTL.GD.ZS')}
+                  className="text-[10px] font-mono font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  Rankings ↗
+                </button>
+              </div>
             </div>
             <div
               className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
               style={{ backgroundColor: countryCalmBg }}
             >
               <span className="text-xs text-zinc-500 font-medium">Trade Openness (% GDP)</span>
-              <div className="text-xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
+              <div className="text-xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
                 {formatPercentage(atlas.getIndicatorValue(entity.id, 'NE.TRD.GNFS.ZS'))}
               </div>
-              <DataSourceBadge entityId={entity.id} indicatorId="NE.TRD.GNFS.ZS" />
+              <div className="flex items-center justify-between gap-2 pt-0.5">
+                <DataSourceBadge entityId={entity.id} indicatorId="NE.TRD.GNFS.ZS" />
+                <button
+                  type="button"
+                  onClick={() => drillToIndicator('NE.TRD.GNFS.ZS')}
+                  className="text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                >
+                  Rankings ↗
+                </button>
+              </div>
             </div>
           </div>
 
@@ -462,12 +533,28 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">Ibrahim Index of African Governance (IIAG)</span>
               <DataSourceBadge entityId={entity.id} indicatorId="MO.IIAG.SCORE" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-purple-600 dark:text-purple-400">
+            <div className="text-3xl font-extrabold font-mono text-purple-600 dark:text-purple-400 tabular-nums">
               {ibrahimScore ? `${ibrahimScore.toFixed(1)} / 100` : 'Data Pending'}
             </div>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Evaluates Security & Rule of Law, Participation, Rights & Inclusion, Economic Opportunity, and Human Development.
             </p>
+            <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => drillToIndicator('MO.IIAG.SCORE')}
+                className="font-semibold text-purple-700 dark:text-purple-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+              >
+                Compare Continental Rankings ↗
+              </button>
+              <button
+                type="button"
+                onClick={() => drillToMapMetric('MO.IIAG.SCORE')}
+                className="font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                Map Layer ↗
+              </button>
+            </div>
           </div>
 
           <div
@@ -478,12 +565,28 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">Global Peace Index (GPI)</span>
               <DataSourceBadge entityId={entity.id} indicatorId="IEP.GPI.SCORE" />
             </div>
-            <div className="text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400">
+            <div className="text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
               {peaceIndex ? `${peaceIndex.toFixed(2)} (1-5)` : 'Data Pending'}
             </div>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Measures societal safety and security, ongoing domestic and international conflict, and militarization levels.
             </p>
+            <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
+              <button
+                type="button"
+                onClick={() => drillToIndicator('IEP.GPI.SCORE')}
+                className="font-semibold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+              >
+                Compare Continental Rankings ↗
+              </button>
+              <button
+                type="button"
+                onClick={() => drillToMapMetric('IEP.GPI.SCORE')}
+                className="font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                Map Layer ↗
+              </button>
+            </div>
           </div>
         </div>
       )}
@@ -554,16 +657,26 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {/* TAB 8: SUBNATIONAL UNITS */}
       {activeTab === 'subnational' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Layers className="w-5 h-5 text-emerald-500" /> First-Level Administrative Units
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">Provinces, regions, and federal states in {entity.name}</p>
             </div>
-            <span className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums shrink-0">
-              {subnationalUnits.length} Primary Divisions
-            </span>
+            <div className="flex items-center gap-3 shrink-0">
+              <span className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300 tabular-nums">
+                {subnationalUnits.length} Primary Divisions
+              </span>
+              <button
+                type="button"
+                onClick={() => drillToMapMetric()}
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                <span>Locate on Map</span>
+                <ArrowUpRight className="w-3.5 h-3.5" />
+              </button>
+            </div>
           </div>
 
           {subnationalUnits.length > 0 ? (

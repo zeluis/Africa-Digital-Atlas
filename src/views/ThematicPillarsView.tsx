@@ -52,6 +52,7 @@ import {
 interface ThematicPillarsViewProps {
   initialEntityId?: string;
   initialPillar?: ThematicPillarId;
+  onPillarChange?: (pillar: ThematicPillarId) => void;
   onSelectCountry: (entityId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
@@ -59,6 +60,7 @@ interface ThematicPillarsViewProps {
 export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   initialEntityId = 'NGA',
   initialPillar = 'geography',
+  onPillarChange,
   onSelectCountry,
   onNavigateTab
 }) => {
@@ -68,6 +70,18 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const obsRevision = useAtlasObservationRevision();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
   const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialPillar);
+
+  useEffect(() => {
+    if (initialEntityId) {
+      setSelectedEntityId(initialEntityId);
+    }
+  }, [initialEntityId]);
+
+  useEffect(() => {
+    if (initialPillar) {
+      setActivePillar(initialPillar);
+    }
+  }, [initialPillar]);
   const [wikiData, setWikiData] = useState<WikiSummaryData | null>(null);
   const [isLoadingWiki, setIsLoadingWiki] = useState<boolean>(false);
   const [showFullWiki, setShowFullWiki] = useState<boolean>(false);
@@ -644,7 +658,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           {/* Bottom Row: 8 Pillars Navigation Tabs Ribbon */}
           <ThematicPillarNav
             activePillar={activePillar}
-            onSelectPillar={setActivePillar}
+            onSelectPillar={(pillar) => {
+              setActivePillar(pillar);
+              onPillarChange?.(pillar);
+            }}
             entityName={currentEntity.name}
             isEmbedded={true}
           />

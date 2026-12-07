@@ -1,7 +1,7 @@
 import React, { useState, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { atlas } from '../data/atlas-store';
-import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { runAtlasIntegrityAudit, IntegrityAuditResult } from '../data/atlas-diagnostics';
 import { INITIAL_PIPELINE_STEPS, PipelineStep } from '../data/atlas-pipeline';
 import { refreshLocalCache, getCacheStatus } from '../data/atlas-cache';
@@ -155,6 +155,7 @@ export const ProvenanceQualityView: React.FC = () => {
   };
 
   const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const apisLoaded = useExternalApisLoaded();
   const manifest = atlas.getManifest();
   const sources = React.useMemo(() => atlas.getAllSources(), [extendedLoaded]);
@@ -162,6 +163,9 @@ export const ProvenanceQualityView: React.FC = () => {
     () => (apisLoaded || extendedLoaded || atlas.getApiConnectors().length > 0 ? atlas.getApiConnectors() : []),
     [apisLoaded, extendedLoaded]
   );
+  React.useEffect(() => {
+    setAuditResult(runAtlasIntegrityAudit());
+  }, [obsRevision, extendedLoaded]);
   const qualityFlags = atlas.getQualityFlags();
   const geoStats = getSvgGeographySystemStats();
 
@@ -593,6 +597,78 @@ export const ProvenanceQualityView: React.FC = () => {
             );
           })}
         </div>
+        {/* Active Live Session Observation Diffs & Rollback */}
+        {(() => {
+          const liveDiffs = atlas.getLiveObservationDiffs();
+          if (liveDiffs.length === 0) return null;
+          return (
+            <div className="rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50/50 dark:bg-emerald-950/30 p-4 md:p-5 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <h3 className="text-sm font-bold text-zinc-900 dark:text-zinc-100">
+                    Active Live Session Overrides ({liveDiffs.length})
+                  </h3>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400">
+                    In-session API observations overriding local curated baselines. Changes stay strictly client-side and can be reverted individually.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    atlas.clearLiveObservationOverrides();
+                    setSyncedObsKeys({});
+                  }}
+                  className="px-3 py-1.5 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-zinc-900 text-rose-700 dark:text-rose-300 hover:bg-rose-50 dark:hover:bg-rose-950/60 text-xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                >
+                  Revert All Overrides
+                </button>
+              </div>
+              <div className="overflow-x-auto rounded-xl border border-emerald-200/80 dark:border-emerald-800/60 bg-white dark:bg-zinc-950">
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/70 font-mono text-zinc-500 dark:text-zinc-400">
+                    <tr>
+                      <th className="py-2.5 px-3">Entity</th>
+                      <th className="py-2.5 px-3">Indicator</th>
+                      <th className="py-2.5 px-3">Year</th>
+                      <th className="py-2.5 px-3">Baseline</th>
+                      <th className="py-2.5 px-3">Live Session Value</th>
+                      <th className="py-2.5 px-3">Source</th>
+                      <th className="py-2.5 px-3 text-right">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800/60 font-mono">
+                    {liveDiffs.map(({ override, baseline }) => {
+                      const rowKey = `${override.entityId}_${override.indicatorId}_${override.period}`;
+                      return (
+                        <tr key={rowKey}>
+                          <td className="py-2 px-3 font-bold text-zinc-900 dark:text-zinc-100">{override.entityId}</td>
+                          <td className="py-2 px-3 text-zinc-700 dark:text-zinc-300">{override.indicatorId}</td>
+                          <td className="py-2 px-3 tabular-nums text-zinc-600 dark:text-zinc-400">{override.period}</td>
+                          <td className="py-2 px-3 tabular-nums text-zinc-500 dark:text-zinc-400">
+                            {baseline && baseline.value !== null ? baseline.value : '—'}
+                          </td>
+                          <td className="py-2 px-3 tabular-nums font-bold text-emerald-700 dark:text-emerald-400">
+                            {override.value}
+                          </td>
+                          <td className="py-2 px-3 text-zinc-600 dark:text-zinc-400">{override.sourceId}</td>
+                          <td className="py-2 px-3 text-right">
+                            <button
+                              type="button"
+                              onClick={() => atlas.revertLiveObservation(override.entityId, override.indicatorId, override.period)}
+                              className="px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 font-sans font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                            >
+                              Revert
+                            </button>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          );
+        })()}
       </div>
 
       {/* Academic Research Data Export Workbench */}

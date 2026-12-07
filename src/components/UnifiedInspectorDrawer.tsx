@@ -8,6 +8,9 @@ import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters
 import { AfriataAdmin1 } from '../data/types';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
+import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
@@ -29,7 +32,9 @@ import {
   Building2,
   Clock,
   Compass,
-  FileText
+  FileText,
+  Star,
+  GitCompare
 } from 'lucide-react';
 
 export interface UnifiedInspectorDrawerProps {
@@ -37,6 +42,7 @@ export interface UnifiedInspectorDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onOpenDossier: (entityId: string) => void;
+  onOpenCompare?: (entityId: string) => void;
   selectedAdmin1?: { id: string; name: string; countryId?: string; admin1Code?: string } | null;
   hoveredAdmin1?: { id: string; name: string; countryId: string } | null;
 }
@@ -46,10 +52,14 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   isOpen,
   onClose,
   onOpenDossier,
+  onOpenCompare,
   selectedAdmin1,
   hoveredAdmin1
 }) => {
   const [showFactsheet, setShowFactsheet] = useState(false);
+  useAtlasObservationRevision();
+  useCountryHeaderDataLoaded();
+  const savedCtx = useOptionalSavedEntities();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const drawerRef = React.useRef<HTMLElement | null>(null);
@@ -114,7 +124,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         animate={reducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
         exit={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -16, scale: 0.98 }}
         transition={reducedMotion ? { duration: 0.1 } : { duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-        className={`absolute top-3 right-3 left-3 md:left-auto ${
+        className={`absolute top-3 end-3 start-3 md:start-auto ${
           density === 'analytical'
             ? 'md:w-[420px]'
             : density === 'editorial'
@@ -153,15 +163,33 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={onClose}
-            className="min-touch-target p-2 rounded-xl bg-stone-200/60 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-            title="Dismiss Inspector Drawer (Esc)"
-            aria-label="Close tactical inspector"
-          >
-            <X className="w-4 h-4" />
-          </button>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {savedCtx && (
+              <button
+                type="button"
+                onClick={() => savedCtx.toggleSaveCountry(entity.id)}
+                aria-pressed={savedCtx.isCountrySaved(entity.id)}
+                aria-label={savedCtx.isCountrySaved(entity.id) ? `Remove ${entity.name} from Saved Workspace` : `Save ${entity.name} to Saved Workspace`}
+                title={savedCtx.isCountrySaved(entity.id) ? 'Remove from Saved Workspace' : 'Save to Saved Workspace'}
+                className={`min-touch-target p-2 rounded-xl border transition-colors cursor-pointer ${
+                  savedCtx.isCountrySaved(entity.id)
+                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400'
+                    : 'bg-stone-200/60 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 border-transparent text-stone-600 dark:text-stone-300'
+                }`}
+              >
+                <Star className={`w-4 h-4 ${savedCtx.isCountrySaved(entity.id) ? 'fill-amber-500 text-amber-500' : ''}`} />
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onClose}
+              className="min-touch-target p-2 rounded-xl bg-stone-200/60 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+              title="Dismiss Inspector Drawer (Esc)"
+              aria-label="Close tactical inspector"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
         </div>
 
         {/* Admin-1 Subdivision Highlight (if active) */}
@@ -179,7 +207,12 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         )}
 
         {/* Content Body: Tactical Telemetry & Quantitative Metrics */}
-        <div className="density-card-sm density-section p-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar">
+        <div
+          tabIndex={0}
+          role="region"
+          aria-label={`Tactical metrics and citations for ${entity.name}`}
+          className="density-card-sm density-section p-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
+        >
           {/* Tactical Telemetry Chips */}
           <div className="density-grid grid grid-cols-2 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
@@ -324,6 +357,25 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           >
             <FileText className="w-3.5 h-3.5 text-purple-600" />
             <span className="hidden sm:inline">1-Page Brief</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              if (onOpenCompare) {
+                onOpenCompare(entity.id);
+              } else {
+                const existing = savedCtx?.savedCountries ?? [];
+                const merged = [entity.id, ...existing.filter(id => id !== entity.id)].slice(0, 4);
+                window.location.hash = `#compare?countries=${merged.join(',')}`;
+              }
+              onClose();
+            }}
+            className="py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800 transition-all flex items-center gap-1.5 cursor-pointer"
+            title={`Compare ${entity.name} with other African nations`}
+          >
+            <GitCompare className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
+            <span className="hidden sm:inline">Compare</span>
           </button>
 
           <button

@@ -1,4 +1,5 @@
 import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
+import { fetchWithTimeout } from './apiClient';
 
 export const OFFLINE_ARCHIVE_CACHE_NAME = 'afriata-pinned-archive';
 export const DEFERRED_ATLAS_DATA_CACHE_NAME = 'deferred-atlas-data-cache';
@@ -414,7 +415,7 @@ export async function pinExtendedOfflineArchive(
           staticPinnedCount += 1;
           totalPinnedCount += 1;
         } else {
-          const response = await fetch(url, { credentials: 'same-origin' });
+          const response = await fetchWithTimeout(url, { credentials: 'same-origin', timeoutMs: 12000 });
           if (response.ok) {
             await cache.put(url, response.clone());
             staticPinnedCount += 1;

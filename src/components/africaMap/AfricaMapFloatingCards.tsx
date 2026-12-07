@@ -64,6 +64,7 @@ export interface AfricaMapFloatingCardsProps {
   zoomToCountry: (countryId: string) => void;
   setShowAdmin1Borders: React.Dispatch<React.SetStateAction<boolean>>;
   handleSelectCountry: (entityId: string) => void;
+  onOpenCompare?: (entityId: string) => void;
 }
 
 export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
@@ -98,6 +99,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
   zoomToCountry,
   setShowAdmin1Borders,
   handleSelectCountry,
+  onOpenCompare,
 }) => {
   return (
     <>
@@ -351,6 +353,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               handleSelectCountry(id);
               setActiveTooltipEntityId(null);
             }}
+            onOpenCompare={onOpenCompare}
             selectedAdmin1={selectedAdmin1}
             hoveredAdmin1={hoveredAdmin1}
           />

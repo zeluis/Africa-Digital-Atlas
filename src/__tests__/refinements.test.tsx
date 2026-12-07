@@ -63,7 +63,15 @@ import { LanguageProvider } from '../i18n/LanguageContext';
 import { CountryFactsheetModal } from '../components/CountryFactsheetModal';
 import { AfricaMapFinalLayer } from '../components/AfricaMapFinalLayer';
 import { AnalyticsView } from '../views/AnalyticsView';
+import { clearAllAtlasClientStorage, ATLAS_STORAGE_KEYS } from '../utils/storageCache';
+import { CountrySecondaryTabs } from '../components/country/CountrySecondaryTabs';
+import { getCountryMineralsProfile, getCountryTradeFlows } from '../data/criticalMineralsData';
 import type { AfricaFinalCountryPath } from '../data/africaFinalGeometry';
+import { UnifiedInspectorDrawer } from '../components/UnifiedInspectorDrawer';
+import { NavigationDrawer } from '../components/NavigationDrawer';
+import { ProvenanceQualityView } from '../views/ProvenanceQualityView';
+import { CountryView } from '../views/CountryView';
+import { ensureAfriataGeographyLoaded, isAfriataGeographyLoaded } from '../data/afriataGeographyData';
 
 function resolveLocalAssetPath(rawUrl: string): string | null {
   const cleanUrl = rawUrl.split('?')[0].split('#')[0];
@@ -809,6 +817,227 @@ describe('High-Impact Refinements Verification', () => {
     cleanup();
     window.location.hash = '';
   });
+
+  it('tracks live observation diffs, supports single-row revert, wipes all registered client storage, and formats negative/null GDP growth cleanly', async () => {
+    window.sessionStorage.clear();
+    const origGdp = atlas.getIndicatorValue('NGA', 'NY.GDP.MKTP.CD');
+    const origPop = atlas.getIndicatorValue('GHA', 'SP.POP.TOTL');
+
+    atlas.upsertLiveObservation({
+      entityId: 'NGA',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2024,
+      value: 999.9,
+      sourceId: 'wb_ids',
+      status: 'observed',
+    });
+    atlas.upsertLiveObservation({
+      entityId: 'GHA',
+      indicatorId: 'SP.POP.TOTL',
+      period: 2024,
+      value: 44.4,
+      sourceId: 'wb_ids',
+      status: 'observed',
+    });
+
+    const diffs = atlas.getLiveObservationDiffs();
+    expect(diffs.length).toBeGreaterThanOrEqual(2);
+    const ngaDiff = diffs.find((d) => d.override.entityId === 'NGA' && d.override.indicatorId === 'NY.GDP.MKTP.CD');
+    expect(ngaDiff?.override.value).toBe(999.9);
+    expect(ngaDiff?.baseline?.value).toBe(origGdp);
+
+    expect(atlas.revertLiveObservation('NGA', 'NY.GDP.MKTP.CD', 2024)).toBe(true);
+    expect(atlas.getIndicatorValue('NGA', 'NY.GDP.MKTP.CD')).toBe(origGdp);
+    expect(atlas.getIndicatorValue('GHA', 'SP.POP.TOTL')).toBe(44.4);
+    atlas.clearLiveObservationOverrides();
+    expect(atlas.getIndicatorValue('GHA', 'SP.POP.TOTL')).toBe(origPop);
+
+    const ngaObs = atlas.getObservations('NGA', 'NY.GDP.MKTP.CD');
+    for (let i = 1; i < ngaObs.length; i += 1) {
+      expect(ngaObs[i].period).toBeGreaterThanOrEqual(ngaObs[i - 1].period);
+    }
+
+    expect(ATLAS_STORAGE_KEYS).toContain('atlas_language_v1');
+    expect(ATLAS_STORAGE_KEYS).toContain('atlas_saved_countries');
+    window.localStorage.setItem('atlas_language_v1', 'fr');
+    window.localStorage.setItem('atlas_saved_countries', '["NGA"]');
+    window.localStorage.setItem('afriata_crossref_v1_test_entry', '1');
+    window.sessionStorage.setItem('afriata_live_observations_v1', '[]');
+
+    const cleared = clearAllAtlasClientStorage({ clearCacheStorage: false });
+    expect(cleared).toBeGreaterThanOrEqual(4);
+    expect(window.localStorage.getItem('atlas_language_v1')).toBeNull();
+    expect(window.localStorage.getItem('atlas_saved_countries')).toBeNull();
+    expect(window.localStorage.getItem('afriata_crossref_v1_test_entry')).toBeNull();
+    expect(window.sessionStorage.getItem('afriata_live_observations_v1')).toBeNull();
+
+    const baseProps = {
+      activeTab: 'economy' as const,
+      entity: { id: 'NGA', name: 'Nigeria' },
+      countryCalmBg: '#ffffff',
+      inflation: 12.1,
+      debtGdp: 42.0,
+      life: 55.2,
+      literacy: 62.0,
+      electricity: 60.5,
+      ibrahimScore: 48.1,
+      peaceIndex: 2.7,
+      gdpSeries: [],
+      prefersReducedMotion: true,
+      mineralsProfile: getCountryMineralsProfile('NGA', 'Nigeria'),
+      tradeProfile: getCountryTradeFlows('NGA', 'Nigeria'),
+      heritageSites: [],
+      subnationalUnits: [],
+      media: undefined,
+    };
+
+    const { rerender } = render(<CountrySecondaryTabs {...(baseProps as any)} gdpGrowth={null} />);
+    expect(screen.getByText('—')).toBeTruthy();
+
+    rerender(<CountrySecondaryTabs {...(baseProps as any)} gdpGrowth={-2.44} />);
+    expect(screen.getByText('-2.4%')).toBeTruthy();
+    cleanup();
+  });
+
+  it('connects UnifiedInspectorDrawer save/compare and NavigationDrawer Saved Workspace workflows', () => {
+    window.localStorage.clear();
+    const onOpenCompare = vi.fn();
+    const onSelectTab = vi.fn();
+
+    render(
+      <LanguageProvider>
+        <SavedEntitiesProvider>
+          <UnifiedInspectorDrawer
+            entityId="RWA"
+            isOpen={true}
+            onClose={vi.fn()}
+            onOpenDossier={vi.fn()}
+            onOpenCompare={onOpenCompare}
+          />
+          <NavigationDrawer
+            currentTab="overview"
+            onSelectTab={onSelectTab}
+            isDesktopOpen={true}
+            isMobileOpen={false}
+            onCloseMobile={vi.fn()}
+          />
+        </SavedEntitiesProvider>
+      </LanguageProvider>
+    );
+
+    const saveBtn = screen.getByRole('button', { name: /Save Rwanda to Saved Workspace/i });
+    fireEvent.click(saveBtn);
+    expect(screen.getByRole('button', { name: /Remove Rwanda from Saved Workspace/i }).getAttribute('aria-pressed')).toBe('true');
+
+    const workspaceToggle = screen.getByRole('button', { name: /Saved Workspace ·/i });
+    fireEvent.click(workspaceToggle);
+
+    const compareSavedBtn = screen.getByRole('button', { name: /Compare Saved \(/i });
+    fireEvent.click(compareSavedBtn);
+    expect(onSelectTab).toHaveBeenCalledWith(expect.stringMatching(/^compare\?countries=/));
+
+    const rwandaItemBtn = screen.getByRole('button', { name: /Rwanda · RWA/i });
+    fireEvent.click(rwandaItemBtn);
+    expect(onSelectTab).toHaveBeenCalledWith('countries/RWA');
+
+    fireEvent.click(screen.getByRole('button', { name: /^Compare$/i }));
+    expect(onOpenCompare).toHaveBeenCalledWith('RWA');
+    cleanup();
+
+    // Verify UnifiedInspectorDrawer renders safely even without SavedEntitiesProvider
+    render(
+      <LanguageProvider>
+        <UnifiedInspectorDrawer
+          entityId="NGA"
+          isOpen={true}
+          onClose={vi.fn()}
+          onOpenDossier={vi.fn()}
+        />
+      </LanguageProvider>
+    );
+    expect(screen.getByText('Nigeria')).toBeTruthy();
+    cleanup();
+  });
+
+  it('surfaces Live Session Overrides diff table in ProvenanceQualityView with single-row revert and supports CountryView tab deep-linking', async () => {
+    window.sessionStorage.clear();
+    atlas.clearLiveObservationOverrides();
+    const origGdp = atlas.getIndicatorValue('KEN', 'NY.GDP.MKTP.CD');
+
+    atlas.upsertLiveObservation({
+      entityId: 'KEN',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2024,
+      value: 777.7,
+      sourceId: 'imf_weo',
+      status: 'observed',
+    });
+
+    render(
+      <LanguageProvider>
+        <ProvenanceQualityView />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByText(/Active Live Session Overrides \(1\)/i)).toBeTruthy();
+    expect(screen.getByText('777.7')).toBeTruthy();
+
+    fireEvent.click(screen.getByRole('button', { name: /^Revert$/i }));
+    await waitFor(() => {
+      expect(screen.queryByText(/Active Live Session Overrides/i)).toBeNull();
+    });
+    expect(atlas.getIndicatorValue('KEN', 'NY.GDP.MKTP.CD')).toBe(origGdp);
+    cleanup();
+
+    const onTabChange = vi.fn();
+    render(
+      <LanguageProvider>
+        <SavedEntitiesProvider>
+          <CountryView
+            entityId="NGA"
+            initialTab="economy"
+            onTabChange={onTabChange}
+            onSelectCountry={vi.fn()}
+          />
+        </SavedEntitiesProvider>
+      </LanguageProvider>
+    );
+
+    const economyTab = screen.getByRole('tab', { name: /Economy & Trade/i });
+    expect(economyTab.getAttribute('aria-selected')).toBe('true');
+
+    fireEvent.click(screen.getByRole('tab', { name: /Infrastructure & Tech/i }));
+    expect(onTabChange).toHaveBeenCalledWith('infrastructure');
+    cleanup();
+  });
+
+  it('keeps Admin-1 subdivisions excluded from unified search index until afriataGeographyData is hydrated', async () => {
+    const snapshots = buildSearchDatasetSnapshots();
+    if (!isAfriataGeographyLoaded()) {
+      const beforeBundle = buildUnifiedSearchIndex([], snapshots);
+      expect(Array.from(beforeBundle.docsById.values()).some((d) => d.kind === 'admin1')).toBe(false);
+    }
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    await ensureAfriataGeographyLoaded();
+    const afterBundle = buildUnifiedSearchIndex([], snapshots);
+    const admin1Docs = Array.from(afterBundle.docsById.values()).filter((d) => d.kind === 'admin1');
+    expect(admin1Docs.length).toBeGreaterThan(100);
+    const lagosHits = afterBundle.mini.search('Lagos');
+    expect(lagosHits.some((h) => afterBundle.docsById.get(h.id)?.kind === 'admin1')).toBe(true);
+  });
 });
+
 
 

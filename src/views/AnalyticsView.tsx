@@ -2,6 +2,7 @@ import React, { useState, useMemo, useRef } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
@@ -84,6 +85,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onSelectTabMode
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const [activeTab, setActiveTab] = useState<'rankings' | 'timeseries' | 'correlation'>(initialTab);
   const [selectedDomain, setSelectedDomain] = useState<string>('All');
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string>(initialIndicatorId);
@@ -332,10 +336,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Africa Atlas · Indicator Analytics
+              {tOr('app.title', 'Africa Atlas')} · {tOr('nav.analytics', 'Indicator Analytics')}
             </p>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display text-balance">
-              Indicator Analytics &amp; Comparative Engine
+              {tOr('nav.analytics', 'Indicator Analytics & Comparative Engine')}
             </h1>
             <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400">
               Explore 50+ normalized socio-economic indicators across 54 African nations with real-time domain filtering and live search.

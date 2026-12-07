@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   getContinentalSummary, 
@@ -130,19 +130,21 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const [activePerspective, setActivePerspective] = useState<OverviewPerspective>('mosaic');
   const i18n = useOptionalTranslation();
   const activeLanguage = i18n?.language ?? 'en';
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
-  useAtlasObservationRevision();
+  const obsRevision = useAtlasObservationRevision();
   const unescoLoaded = useUnescoHeritageSitesLoaded();
 
   useEffect(() => {
     ensureUnescoHeritageSitesLoaded();
   }, []);
 
-  const continental = getContinentalSummary();
-  const regionalSummaries = getRegionalSummaries();
-  const topEconomies = getIndicatorRankings('NY.GDP.MKTP.CD', 6);
-  const topHdi = getIndicatorRankings('UNDP.HDI.INDEX', 6);
+  const continental = useMemo(() => getContinentalSummary(), [obsRevision]);
+  const regionalSummaries = useMemo(() => getRegionalSummaries(), [obsRevision]);
+  const topEconomies = useMemo(() => getIndicatorRankings('NY.GDP.MKTP.CD', 6), [obsRevision]);
+  const topHdi = useMemo(() => getIndicatorRankings('UNDP.HDI.INDEX', 6), [obsRevision]);
 
   const africanUnescoSites = unescoLoaded && INITIAL_UNESCO_HERITAGE_SITES.length > 0
     ? INITIAL_UNESCO_HERITAGE_SITES.filter(site => site.entityId && Boolean(atlas.getEntity(site.entityId)))
@@ -161,10 +163,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
     <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 animate-enter-japandi">
       <header className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-1">
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-zinc-900 dark:text-zinc-100">
-          Afriata: Africa Data Atlas
+          {tOr('app.title', 'Afriata: Africa Data Atlas')}
         </h1>
         <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-          54 Sovereign States · Curated Statistical &amp; Cartographic Observatory
+          {tOr('app.subtitle', '54 Sovereign States · Curated Statistical & Cartographic Observatory')}
         </p>
       </header>
 

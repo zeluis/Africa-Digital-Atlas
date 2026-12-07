@@ -14,6 +14,7 @@ import { AtlasTabList } from '../components/common/AtlasTabList';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
 import { 
@@ -135,6 +136,16 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   onSelectRegion
 }) => {
   const prefersReducedMotion = useReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const REGION_KEY_MAP: Record<AfricanRegion, string> = {
+    'Northern Africa': 'nav.northern_africa',
+    'Western Africa': 'nav.western_africa',
+    'Central Africa': 'nav.central_africa',
+    'Eastern Africa': 'nav.eastern_africa',
+    'Southern Africa': 'nav.southern_africa',
+  };
   useAtlasObservationRevision();
   const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();
   const [viewMode, setViewMode] = useState<RegionalTabMode>('region-dossier');
@@ -321,10 +332,10 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           <div className="space-y-1">
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-emerald-500" />
-              African Regional Portal · UN Geoscheme M49
+              {tOr('nav.regions', 'African Regional Portal')} · UN Geoscheme M49
             </span>
             <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-              Select an African Region or Continental Matrix:
+              Select an African Region or Comparative Matrix:
             </div>
           </div>
 
@@ -353,7 +364,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                           boxShadow: `0 0 6px ${tonal.glowRgba}`
                         }}
                       />
-                      <span className="relative z-10">{reg}</span>
+                      <span className="relative z-10">{tOr(REGION_KEY_MAP[reg], reg)}</span>
                       <span className="relative z-10 text-[10px] font-mono tabular-nums opacity-70 font-normal">
                         ({summary?.countryCount || 0})
                       </span>

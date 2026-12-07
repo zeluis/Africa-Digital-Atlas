@@ -3,8 +3,9 @@ import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import type { CanonicalNavTab } from './components/NavigationDrawer';
 import type { SlaveTradeSubTab } from './views/SlaveTradeView';
+import type { CountryTabType } from './views/CountryView';
+import type { ThematicPillarId } from './services/wikipediaService';
 import { MainContentSkeleton } from './components/MainContentSkeleton';
-import { OfflineIndicator } from './components/OfflineIndicator';
 import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
 import { LanguageProvider } from './i18n/LanguageContext';
@@ -20,6 +21,7 @@ import { readStorageString, writeStorageString } from './utils/storageCache';
 const NavigationDrawer = lazyWithRetry(() => import('./components/NavigationDrawer').then(m => ({ default: m.NavigationDrawer })), 'NavigationDrawer');
 const Footer = lazyWithRetry(() => import('./components/Footer').then(m => ({ default: m.Footer })), 'Footer');
 const OverviewView = lazyWithRetry(() => import('./views/OverviewView').then(m => ({ default: m.OverviewView })), 'OverviewView');
+const OfflineIndicator = lazyWithRetry(() => import('./components/OfflineIndicator').then(m => ({ default: m.OfflineIndicator })), 'OfflineIndicator');
 
 // Centralized Modal Orchestration (lazy-loaded only when a modal opens)
 const AtlasModalContainer = lazyWithRetry(
@@ -176,13 +178,26 @@ const VALID_SLAVE_TRADE_SUBTABS = new Set<string>([
   'cartography',
 ]);
 
+const VALID_COUNTRY_TABS = new Set<string>([
+  'overview', 'climate', 'economy', 'demographics', 'health_edu',
+  'infrastructure', 'governance', 'heritage', 'subnational', 'provenance'
+]);
+
+const VALID_PILLAR_IDS = new Set<string>([
+  'people', 'climate', 'future', 'history', 'culture', 'economy', 'languages', 'geography'
+]);
+
 const parseUrlHash = (): { 
   tab: CanonicalNavTab; 
   entityId?: string; 
   region?: AfricanRegion; 
   indicator?: string;
   analyticsTab?: 'rankings' | 'timeseries' | 'correlation';
+  countryTab?: CountryTabType;
+  pillarId?: ThematicPillarId;
   mapRegion?: AfricanRegion | 'All';
+  mapAdmin1?: string;
+  mapFocusCountry?: boolean;
   plateId?: string;
   searchQuery?: string;
   siteId?: number;
@@ -238,10 +253,29 @@ const parseUrlHash = (): {
     return { tab: 'heritage' as CanonicalNavTab, siteId: siteId && !isNaN(siteId) ? siteId : undefined };
   }
 
-  if (hashRoute.startsWith('countries/') || hashRoute.startsWith('country/')) {
+  if (hashRoute.startsWith('countries/') || hashRoute.startsWith('country/') || hashRoute === 'countries') {
     const parts = hashRoute.split('/');
-    const code = (parts[1] || 'NGA').toUpperCase();
-    return { tab: 'countries', entityId: code };
+    const params = getCombinedParams();
+    const code = (parts[1] || params.get('country') || 'NGA').toUpperCase();
+    const rawCountryTab = params.get('tab');
+    const countryTab = rawCountryTab && VALID_COUNTRY_TABS.has(rawCountryTab)
+      ? (rawCountryTab as CountryTabType)
+      : undefined;
+    return { tab: 'countries', entityId: code, countryTab };
+  }
+
+  if (hashRoute.startsWith('pillars')) {
+    const params = getCombinedParams();
+    const country = params.get('country') || params.get('c');
+    const rawPillar = params.get('pillar');
+    const pillarId = rawPillar && VALID_PILLAR_IDS.has(rawPillar)
+      ? (rawPillar as ThematicPillarId)
+      : undefined;
+    return {
+      tab: 'pillars',
+      entityId: country ? country.toUpperCase() : undefined,
+      pillarId,
+    };
   }
 
   if (hashRoute.startsWith('regions/') || hashRoute.startsWith('region/')) {
@@ -329,6 +363,7 @@ const parseUrlHash = (): {
     const params = getCombinedParams();
     const country = params.get('country') || params.get('c');
     const metric = params.get('metric') || params.get('ind');
+    const admin1 = params.get('admin1') || undefined;
     const rawRegion = params.get('region');
     const validRegions = ['Northern Africa', 'Western Africa', 'Central Africa', 'Eastern Africa', 'Southern Africa'];
     const mapRegion = rawRegion && (rawRegion === 'All' || validRegions.includes(rawRegion))
@@ -337,6 +372,8 @@ const parseUrlHash = (): {
     return { 
       tab: 'map', 
       entityId: country ? country.toUpperCase() : undefined,
+      mapFocusCountry: Boolean(country),
+      mapAdmin1: admin1,
       indicator: metric || undefined,
       mapRegion
     };
@@ -363,6 +400,8 @@ function AppContent() {
   
   // Active selected country
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialRoute.entityId || 'NGA');
+  const [countryActiveTab, setCountryActiveTab] = useState<CountryTabType>(initialRoute.countryTab || 'overview');
+  const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialRoute.pillarId || 'geography');
   
   // Deep-linked region for RegionalView
   const [activeRegion, setActiveRegion] = useState<AfricanRegion | undefined>(initialRoute.region);
@@ -374,12 +413,18 @@ function AppContent() {
   const [activeAnalyticsTab, setActiveAnalyticsTab] = useState<'rankings' | 'timeseries' | 'correlation'>(
     initialRoute.analyticsTab || 'rankings'
   );
-  // Vector Map metric & region deep-link state
+  // Vector Map metric, region & deep-link focus state
   const [activeMapMetric, setActiveMapMetric] = useState<string | undefined>(
     initialRoute.tab === 'map' ? initialRoute.indicator : undefined
   );
   const [activeMapRegion, setActiveMapRegion] = useState<AfricanRegion | 'All' | undefined>(
     initialRoute.tab === 'map' ? initialRoute.mapRegion : undefined
+  );
+  const [activeMapFocusCountryId, setActiveMapFocusCountryId] = useState<string | undefined>(
+    initialRoute.tab === 'map' && initialRoute.mapFocusCountry ? initialRoute.entityId : undefined
+  );
+  const [activeMapAdmin1Name, setActiveMapAdmin1Name] = useState<string | undefined>(
+    initialRoute.tab === 'map' ? initialRoute.mapAdmin1 : undefined
   );
 
   // Universal Search & Deep link target for Iconography and Archival Cartography
@@ -413,12 +458,27 @@ function AppContent() {
   const [isMobileNavOpen, setIsMobileNavOpen] = useState<boolean>(false);
 
   // Navigation History Stack for Top Bar Back Button & Alt+Left Shortcut
-  const [navHistory, setNavHistory] = useState<Array<{
+  interface NavSnapshot {
     tab: CanonicalNavTab;
     entityId?: string;
     region?: AfricanRegion;
     indicator?: string;
-  }>>([]);
+    analyticsTab?: 'rankings' | 'timeseries' | 'correlation';
+    countryTab?: CountryTabType;
+    pillarId?: ThematicPillarId;
+    slaveTradeSubTab?: SlaveTradeSubTab;
+    slaveTradePortId?: string;
+    activeBlocId?: string;
+    activeEthnicGroupId?: string;
+    activeMapMetric?: string;
+    activeMapRegion?: AfricanRegion | 'All';
+    activeMapFocusCountryId?: string;
+    activeMapAdmin1Name?: string;
+    compareInitialCountries?: string[];
+    selectedHeritageSiteId?: number;
+    activeLanguageId?: string;
+  }
+  const [navHistory, setNavHistory] = useState<NavSnapshot[]>([]);
   const shouldPushHistoryRef = useRef<boolean>(false);
 
   // Active Typographic & Conceptual Core: Economics, Archival, or Academic
@@ -457,7 +517,15 @@ function AppContent() {
     if (typeof window === 'undefined') return;
     let targetHash = currentTab as string;
     if (currentTab === 'countries' && selectedEntityId) {
-      targetHash = `countries/${selectedEntityId}`;
+      targetHash = countryActiveTab && countryActiveTab !== 'overview'
+        ? `countries/${selectedEntityId}?tab=${countryActiveTab}`
+        : `countries/${selectedEntityId}`;
+    } else if (currentTab === 'pillars') {
+      const pillarParams = new URLSearchParams();
+      if (selectedEntityId) pillarParams.set('country', selectedEntityId);
+      if (activePillar && activePillar !== 'geography') pillarParams.set('pillar', activePillar);
+      const pillarQs = pillarParams.toString();
+      targetHash = pillarQs ? `pillars?${pillarQs}` : 'pillars';
     } else if (currentTab === 'regions' && activeRegion) {
       targetHash = `regions/${encodeURIComponent(activeRegion)}`;
     } else if (currentTab === 'analytics' && selectedIndicatorForAnalytics) {
@@ -473,7 +541,12 @@ function AppContent() {
         : 'compare';
     } else if (currentTab === 'map') {
       const mapParams = new URLSearchParams();
-      if (selectedEntityId) mapParams.set('country', selectedEntityId);
+      if (activeMapFocusCountryId) {
+        mapParams.set('country', activeMapFocusCountryId);
+      }
+      if (activeMapAdmin1Name) {
+        mapParams.set('admin1', activeMapAdmin1Name);
+      }
       if (activeMapMetric && activeMapMetric !== 'NY.GDP.MKTP.CD') {
         mapParams.set('metric', activeMapMetric);
       }
@@ -544,7 +617,7 @@ function AppContent() {
       }
     }
     shouldPushHistoryRef.current = false;
-  }, [currentTab, selectedEntityId, activeRegion, selectedIndicatorForAnalytics, activeAnalyticsTab, activeMapMetric, activeMapRegion, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId, activeBlocId]);
+  }, [currentTab, selectedEntityId, countryActiveTab, activePillar, activeRegion, selectedIndicatorForAnalytics, activeAnalyticsTab, activeMapMetric, activeMapRegion, activeMapFocusCountryId, activeMapAdmin1Name, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId, activeBlocId]);
 
   // Listen to browser hash & popstate navigation (Back/Forward buttons & external hash links)
   useEffect(() => {
@@ -554,6 +627,12 @@ function AppContent() {
       React.startTransition(() => {
         setCurrentTab(parsed.tab);
         if (parsed.entityId) setSelectedEntityId(parsed.entityId);
+        if (parsed.tab === 'countries') {
+          setCountryActiveTab(parsed.countryTab || 'overview');
+        }
+        if (parsed.tab === 'pillars') {
+          setActivePillar(parsed.pillarId || 'geography');
+        }
         if (parsed.region) setActiveRegion(parsed.region);
         else if (parsed.tab === 'regions') setActiveRegion(undefined);
         if (parsed.indicator) {
@@ -568,6 +647,11 @@ function AppContent() {
         }
         if (parsed.tab === 'map') {
           setActiveMapRegion(parsed.mapRegion || 'All');
+          setActiveMapFocusCountryId(parsed.mapFocusCountry ? parsed.entityId : undefined);
+          setActiveMapAdmin1Name(parsed.mapAdmin1);
+        } else {
+          setActiveMapFocusCountryId(undefined);
+          setActiveMapAdmin1Name(undefined);
         }
         if (parsed.plateId !== undefined) {
           setActiveIconographyPlateId(parsed.plateId);
@@ -726,7 +810,21 @@ function AppContent() {
         tab: currentTab,
         entityId: selectedEntityId,
         region: activeRegion,
-        indicator: selectedIndicatorForAnalytics
+        indicator: selectedIndicatorForAnalytics,
+        analyticsTab: activeAnalyticsTab,
+        countryTab: countryActiveTab,
+        pillarId: activePillar,
+        slaveTradeSubTab,
+        slaveTradePortId: activeSlaveTradePortId,
+        activeBlocId,
+        activeEthnicGroupId,
+        activeMapMetric,
+        activeMapRegion,
+        activeMapFocusCountryId,
+        activeMapAdmin1Name,
+        compareInitialCountries,
+        selectedHeritageSiteId,
+        activeLanguageId,
       }
     ]);
   };
@@ -739,9 +837,24 @@ function AppContent() {
 
   // High-performance canonical tab navigation handler
   const handleSelectTab = (tab: CanonicalNavTab | string) => {
-    const rawTabStr = tab as string;
-    const [baseTab, queryString] = rawTabStr.split('?');
-    const targetTab = baseTab as CanonicalNavTab;
+    const rawTabStr = (tab as string).replace(/^#\/?/, '').trim();
+    const [baseTabRaw, queryString] = rawTabStr.split('?');
+    const baseTabClean = baseTabRaw.replace(/\/+$/, '');
+    let targetTab = baseTabClean as CanonicalNavTab;
+    let routeEntityOverride: string | undefined;
+    let routeRegionOverride: AfricanRegion | undefined;
+
+    if (baseTabClean.startsWith('countries/') || baseTabClean.startsWith('country/')) {
+      const code = baseTabClean.split('/')[1];
+      targetTab = 'countries';
+      if (code) routeEntityOverride = code.toUpperCase();
+    } else if (baseTabClean.startsWith('regions/') || baseTabClean.startsWith('region/')) {
+      const rawReg = decodeURIComponent(baseTabClean.replace(/^(regions|region)\//, ''));
+      targetTab = 'regions';
+      if (['Northern Africa', 'Western Africa', 'Central Africa', 'Eastern Africa', 'Southern Africa'].includes(rawReg)) {
+        routeRegionOverride = rawReg as AfricanRegion;
+      }
+    }
 
     if (queryString) {
       const params = new URLSearchParams(queryString);
@@ -769,6 +882,16 @@ function AppContent() {
         if (parsedCountries.length > 0) {
           setCompareInitialCountries(parsedCountries);
         }
+      }
+      if (targetTab === 'countries') {
+        const tabParam = params.get('tab');
+        setCountryActiveTab(tabParam && VALID_COUNTRY_TABS.has(tabParam) ? (tabParam as CountryTabType) : 'overview');
+      }
+      if (targetTab === 'pillars') {
+        const countryParam = params.get('country') || params.get('c');
+        const pillarParam = params.get('pillar');
+        if (countryParam) setSelectedEntityId(countryParam.toUpperCase());
+        setActivePillar(pillarParam && VALID_PILLAR_IDS.has(pillarParam) ? (pillarParam as ThematicPillarId) : 'geography');
       }
       const kingdomParam = params.get('kingdom');
       if (kingdomParam && targetTab === 'archival-cartography') {
@@ -815,11 +938,25 @@ function AppContent() {
         const countryParam = params.get('country') || params.get('c');
         const metricParam = params.get('metric') || params.get('ind');
         const regionParam = params.get('region');
-        if (countryParam) setSelectedEntityId(countryParam.toUpperCase());
+        const admin1Param = params.get('admin1') || undefined;
+        if (countryParam) {
+          const upper = countryParam.toUpperCase();
+          setSelectedEntityId(upper);
+          setActiveMapFocusCountryId(upper);
+        } else {
+          setActiveMapFocusCountryId(undefined);
+        }
+        setActiveMapAdmin1Name(admin1Param);
         if (metricParam) setActiveMapMetric(metricParam);
         if (regionParam) setActiveMapRegion(regionParam as AfricanRegion | 'All');
+      } else {
+        setActiveMapFocusCountryId(undefined);
+        setActiveMapAdmin1Name(undefined);
       }
     } else {
+      if (targetTab === 'countries') {
+        setCountryActiveTab('overview');
+      }
       if (targetTab !== 'iconography') {
         setActiveIconographyPlateId(undefined);
         setActiveIconographySearchQuery(undefined);
@@ -847,15 +984,34 @@ function AppContent() {
       } else {
         setActiveBlocId(undefined);
       }
+      if (targetTab !== 'map') {
+        setActiveMapFocusCountryId(undefined);
+        setActiveMapAdmin1Name(undefined);
+      } else {
+        setActiveMapFocusCountryId(undefined);
+        setActiveMapAdmin1Name(undefined);
+      }
     }
 
-    if (targetTab === currentTab && !queryString) return;
+    if (
+      targetTab === currentTab &&
+      !queryString &&
+      (!routeEntityOverride || routeEntityOverride === selectedEntityId) &&
+      (!routeRegionOverride || routeRegionOverride === activeRegion)
+    ) {
+      return;
+    }
     pushNavSnapshot();
     React.startTransition(() => {
+      if (routeEntityOverride) {
+        setSelectedEntityId(routeEntityOverride);
+      }
       setCurrentTab(targetTab);
       
       // If selecting a specific region, set the activeRegion for RegionalView
-      if (targetTab.startsWith('region-') && REGION_ID_TO_NAME[targetTab]) {
+      if (routeRegionOverride) {
+        setActiveRegion(routeRegionOverride);
+      } else if (targetTab.startsWith('region-') && REGION_ID_TO_NAME[targetTab]) {
         setActiveRegion(REGION_ID_TO_NAME[targetTab]);
       } else if (targetTab === 'regions') {
         setActiveRegion(undefined);
@@ -870,6 +1026,7 @@ function AppContent() {
     pushNavSnapshot();
     React.startTransition(() => {
       setSelectedEntityId(formattedId);
+      setCountryActiveTab('overview');
       setCurrentTab('countries');
     });
     resetViewportScroll();
@@ -896,6 +1053,20 @@ function AppContent() {
         if (lastItem.region) setActiveRegion(lastItem.region);
         else if (lastItem.tab === 'regions') setActiveRegion(undefined);
         if (lastItem.indicator) setSelectedIndicatorForAnalytics(lastItem.indicator);
+        if (lastItem.analyticsTab) setActiveAnalyticsTab(lastItem.analyticsTab);
+        if (lastItem.countryTab) setCountryActiveTab(lastItem.countryTab);
+        if (lastItem.pillarId) setActivePillar(lastItem.pillarId);
+        if (lastItem.slaveTradeSubTab) setSlaveTradeSubTab(lastItem.slaveTradeSubTab);
+        setActiveSlaveTradePortId(lastItem.slaveTradePortId);
+        setActiveBlocId(lastItem.activeBlocId);
+        setActiveEthnicGroupId(lastItem.activeEthnicGroupId);
+        if (lastItem.activeMapMetric !== undefined) setActiveMapMetric(lastItem.activeMapMetric);
+        if (lastItem.activeMapRegion !== undefined) setActiveMapRegion(lastItem.activeMapRegion);
+        setActiveMapFocusCountryId(lastItem.activeMapFocusCountryId);
+        setActiveMapAdmin1Name(lastItem.activeMapAdmin1Name);
+        if (lastItem.compareInitialCountries !== undefined) setCompareInitialCountries(lastItem.compareInitialCountries);
+        if (lastItem.selectedHeritageSiteId !== undefined) setSelectedHeritageSiteId(lastItem.selectedHeritageSiteId);
+        if (lastItem.activeLanguageId !== undefined) setActiveLanguageId(lastItem.activeLanguageId);
       });
       resetViewportScroll();
     } else if (currentTab !== 'overview') {
@@ -969,7 +1140,7 @@ function AppContent() {
         {!isDesktopDrawerOpen && (
           <button
             onClick={handleToggleMenu}
-            className="hidden lg:flex fixed top-[4.75rem] left-3 sm:left-6 lg:left-8 z-30 p-2 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-900/95 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 shadow-md backdrop-blur-md transition-all duration-200 cursor-pointer items-center justify-center hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            className="hidden lg:flex fixed top-[4.75rem] start-3 sm:start-6 lg:start-8 z-30 p-2 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-900/95 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 shadow-md backdrop-blur-md transition-all duration-200 cursor-pointer items-center justify-center hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             title="Expand Navigation Drawer (⌘B)"
             aria-label="Expand Navigation Drawer"
           >
@@ -1117,6 +1288,8 @@ function AppContent() {
                   {currentTab === 'pillars' && (
                     <ThematicPillarsView
                       initialEntityId={selectedEntityId}
+                      initialPillar={activePillar}
+                      onPillarChange={setActivePillar}
                       onSelectCountry={handleSelectCountry}
                       onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
                     />
@@ -1144,11 +1317,17 @@ function AppContent() {
                     <MapView
                       onSelectCountry={handleSelectCountry}
                       selectedEntityId={selectedEntityId}
+                      focusCountryId={activeMapFocusCountryId}
+                      initialAdmin1Name={activeMapAdmin1Name}
                       initialMetric={activeMapMetric}
                       onMetricChange={setActiveMapMetric}
                       initialRegionFilter={activeMapRegion}
                       onRegionFilterChange={setActiveMapRegion}
-                      onOpenCompare={(entityId: string) => handleSelectTab(`compare?countries=${entityId}`)}
+                      onOpenCompare={(entityId: string) => {
+                        const upper = entityId.toUpperCase();
+                        const merged = [upper, ...(compareInitialCountries || []).filter(id => id !== upper)].slice(0, 4);
+                        handleSelectTab(`compare?countries=${merged.join(',')}`);
+                      }}
                       onNavigateToHeritage={(siteId: number) => {
                         setSelectedHeritageSiteId(siteId);
                         handleSelectTab(`heritage?id=${siteId}`);
@@ -1175,6 +1354,8 @@ function AppContent() {
                   {currentTab === 'countries' && (
                     <CountryView
                       entityId={selectedEntityId}
+                      initialTab={countryActiveTab}
+                      onTabChange={setCountryActiveTab}
                       onSelectCountry={handleSelectCountry}
                       onSelectIndicator={handleSelectIndicator}
                       onNavigateTab={handleSelectTab}
@@ -1278,7 +1459,9 @@ function AppContent() {
       )}
 
       {/* Offline Status Toast / Banner */}
-      <OfflineIndicator onOpenColophon={() => atlasModalStore.openColophon()} />
+      <Suspense fallback={null}>
+        <OfflineIndicator onOpenColophon={() => atlasModalStore.openColophon()} />
+      </Suspense>
     </div>
   );
 }

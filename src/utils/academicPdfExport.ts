@@ -9,6 +9,7 @@ import { COUNTRY_SILHOUETTES, ensureCountrySilhouettesLoaded } from '../data/cou
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { rasterizeSvgToCanvas } from './exportUtils';
+import { fetchWithTimeout } from './apiClient';
 
 export interface LoadedImageData {
   dataUrl: string;
@@ -112,7 +113,7 @@ export async function loadImageAsDataUrl(
     let objectUrl = '';
     try {
       try {
-        const res = await fetch(url);
+        const res = await fetchWithTimeout(url, { timeoutMs: 8000 });
         if (res.ok) {
           const blob = await res.blob();
           objectUrl = URL.createObjectURL(blob);

@@ -3,7 +3,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
-import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
@@ -100,14 +100,18 @@ import {
 import { speakAcademicNarration, stopAfriataSpeech } from '../utils/afriataVoiceEngine';
 import { getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 
+export type CountryTabType = 'overview' | 'climate' | 'economy' | 'demographics' | 'health_edu' | 'infrastructure' | 'governance' | 'heritage' | 'subnational' | 'provenance';
+
 interface CountryViewProps {
   entityId: string;
+  initialTab?: CountryTabType;
+  onTabChange?: (tab: CountryTabType) => void;
   onSelectCountry: (entityId: string) => void;
   onSelectIndicator?: (indicatorId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
-type TabType = 'overview' | 'climate' | 'economy' | 'demographics' | 'health_edu' | 'infrastructure' | 'governance' | 'heritage' | 'subnational' | 'provenance';
+type TabType = CountryTabType;
 type PrimaryGroup = 'overview' | 'economy-infra' | 'people-society' | 'territory-heritage' | 'provenance';
 
 const TAB_TO_GROUP: Record<TabType, PrimaryGroup> = {
@@ -151,18 +155,22 @@ const getEntitySearchAliases = (name: string, officialName: string): string[] =>
 
 export const CountryView: React.FC<CountryViewProps> = ({
   entityId,
+  initialTab = 'overview',
+  onTabChange,
   onSelectCountry,
+  onSelectIndicator,
   onNavigateTab
 }) => {
   const { t, language, isRTL } = useTranslation();
   const offlineSummaryPack = useOfflineLanguageSummary(language);
   const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   useCountryHeaderDataLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const prefersReducedMotion = useReducedMotion();
   const { isCountrySaved, toggleSaveCountry } = useSavedEntities();
-  const [activeTab, setActiveTab] = useState<TabType>('overview');
+  const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [lastTabByGroup, setLastTabByGroup] = useState<Record<PrimaryGroup, TabType>>({
     overview: 'overview',
     'economy-infra': 'economy',
@@ -170,6 +178,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
     'territory-heritage': 'climate',
     provenance: 'provenance',
   });
+
+  useEffect(() => {
+    if (initialTab && initialTab !== activeTab) {
+      setActiveTab(initialTab);
+      const group = TAB_TO_GROUP[initialTab];
+      setLastTabByGroup((prev) => ({ ...prev, [group]: initialTab }));
+    }
+  }, [initialTab]);
   const [showFactsheet, setShowFactsheet] = useState<boolean>(false);
   const [isSpeakingName, setIsSpeakingName] = useState<boolean>(false);
   const [observatoryVersion, setObservatoryVersion] = useState<number>(0);
@@ -225,7 +241,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       gdp: o.value,
       growth: atlas.getObservations(entity.id, 'NY.GDP.MKTP.KD.ZG').find(g => g.period === o.period)?.value ?? null
     }));
-  }, [entity.id, extendedLoaded, observatoryVersion]);
+  }, [entity.id, extendedLoaded, observatoryVersion, obsRevision]);
 
   // Historical Population Trend Data
   const popSeries = useMemo(() => {
@@ -234,7 +250,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       year: o.period.toString(),
       population: o.value
     }));
-  }, [entity.id, extendedLoaded, observatoryVersion]);
+  }, [entity.id, extendedLoaded, observatoryVersion, obsRevision]);
 
   // Critical Energy Transition Minerals Profile
   const mineralsProfile = useMemo(() => {
@@ -252,11 +268,13 @@ export const CountryView: React.FC<CountryViewProps> = ({
     const group = TAB_TO_GROUP[tab];
     setActiveTab(tab);
     setLastTabByGroup((prev) => ({ ...prev, [group]: tab }));
+    onTabChange?.(tab);
   };
 
   const selectGroup = (group: PrimaryGroup) => {
     const preferred = lastTabByGroup[group] || GROUP_SUBTABS[group][0];
     setActiveTab(preferred);
+    onTabChange?.(preferred);
   };
 
   const primaryGroups: { id: PrimaryGroup; label: string; icon: React.ReactNode }[] = [
@@ -642,7 +660,17 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     )}
                   </div>
                   <div className="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-50 tabular-nums">{formatPopulation(pop)}</div>
-                  <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
+                    <button
+                      type="button"
+                      onClick={() => onSelectIndicator ? onSelectIndicator('SP.POP.TOTL') : navigateObservatoryTab('analytics?indicator=SP.POP.TOTL')}
+                      className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      aria-label={`Analyze Population rankings across Africa`}
+                    >
+                      Rankings ↗
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-between">
@@ -657,19 +685,49 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     )}
                   </div>
                   <div className="font-mono font-bold text-sm text-cyan-700 dark:text-cyan-300 tabular-nums">{formatGDP(gdp)}</div>
-                  <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
+                    <button
+                      type="button"
+                      onClick={() => onSelectIndicator ? onSelectIndicator('NY.GDP.MKTP.CD') : navigateObservatoryTab('analytics?indicator=NY.GDP.MKTP.CD')}
+                      className="text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                      aria-label={`Analyze Nominal GDP rankings across Africa`}
+                    >
+                      Rankings ↗
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-0.5">
                   <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">GDP Per Capita</span>
                   <div className="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300 tabular-nums">{formatCurrency(gdpPerCapita)}</div>
-                  <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">Calculated</span>
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">Calculated</span>
+                    <button
+                      type="button"
+                      onClick={() => navigateObservatoryTab('map?metric=NY.GDP.PCAP.CD')}
+                      className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      aria-label={`View GDP Per Capita on continental map`}
+                    >
+                      Map ↗
+                    </button>
+                  </div>
                 </div>
                 <div className="space-y-0.5">
                   <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Human Dev. (HDI)</span>
                   <div className="font-mono font-bold text-sm text-amber-700 dark:text-amber-300 tabular-nums">{formatHDI(hdi)}</div>
-                  <span className="text-[11px] font-sans font-semibold text-zinc-600 dark:text-zinc-300">
-                    {hdiCat.label.split(' ')[0]} Development
-                  </span>
+                  <div className="flex items-center justify-between gap-1 flex-wrap">
+                    <span className="text-[11px] font-sans font-semibold text-zinc-600 dark:text-zinc-300">
+                      {hdiCat.label.split(' ')[0]} Development
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => onSelectIndicator ? onSelectIndicator('UNDP.HDI.INDEX') : navigateObservatoryTab('analytics?indicator=UNDP.HDI.INDEX')}
+                      className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      aria-label={`Analyze HDI rankings across Africa`}
+                    >
+                      Rankings ↗
+                    </button>
+                  </div>
                 </div>
               </div>
             </div>
@@ -707,6 +765,40 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   {countryBrief.narrative}
                 </p>
               </aside>
+            );
+          })()}
+
+          {/* Active Live Session Overrides Banner (if any for this country) */}
+          {(() => {
+            const countryDiffs = atlas.getLiveObservationDiffs().filter((d) => d.override.entityId === entity.id);
+            if (countryDiffs.length === 0) return null;
+            return (
+              <div className="mt-4 rounded-2xl border border-emerald-300/80 dark:border-emerald-800/70 bg-emerald-50/85 dark:bg-emerald-950/50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="text-emerald-900 dark:text-emerald-200 font-sans">
+                  <strong className="font-semibold">Active Live Session Overrides ({countryDiffs.length}):</strong>{' '}
+                  <span className="font-mono tabular-nums">
+                    {countryDiffs.slice(0, 2).map((d) => `${d.override.indicatorId} (${d.override.period})`).join(' · ')}
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {countryDiffs.length === 1 && (
+                    <button
+                      type="button"
+                      onClick={() => atlas.revertLiveObservation(countryDiffs[0].override.entityId, countryDiffs[0].override.indicatorId, countryDiffs[0].override.period)}
+                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                    >
+                      Revert Override
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => navigateObservatoryTab('provenance')}
+                    className="text-emerald-800 dark:text-emerald-300 font-semibold underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  >
+                    Inspect Diffs →
+                  </button>
+                </div>
+              </div>
             );
           })()}
 
@@ -1270,6 +1362,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               heritageSites={heritageSites}
               subnationalUnits={subnationalUnits}
               media={media}
+              onSelectIndicator={onSelectIndicator}
               onNavigateTab={onNavigateTab}
             />
           </Suspense>

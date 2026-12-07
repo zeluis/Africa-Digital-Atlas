@@ -1,6 +1,6 @@
 import MiniSearch from 'minisearch';
 import { atlas } from '../../data/atlas-store';
-import { AtlasEntity, IndicatorDefinition, HeritageSite, AfricanRegion } from '../../data/types';
+import { AtlasEntity, IndicatorDefinition, HeritageSite, AfricanRegion, AfriataAdmin1 } from '../../data/types';
 import { SLAVE_TRADE_ILLUSTRATIONS, SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { CASTAS_ARCHIVE_ITEMS, CastasArchivalItem } from '../../data/castasArchive';
 import { ResearchReport } from '../../data/reportsData';
@@ -16,6 +16,7 @@ import { AFRICAN_EMBARKATION_PORTS, AfricanEmbarkationPort } from '../../data/sl
 import { getAllBlocs, EntityBlocDefinition } from '../../data/entityBlocs';
 import { WIKIPEDIA_BLOC_DOSSIERS, BlocWikiDossier } from '../../data/wikipediaBlocAtlas';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
+import { ALL_ADMIN1_SUBDIVISIONS, isAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 
 export interface IndexedHeritageRecord extends HeritageSite {
   whcId?: number;
@@ -88,6 +89,7 @@ export interface SearchCommandSpec {
 export type SearchItemType =
   | { type: 'command'; data: SearchCommandSpec }
   | { type: 'entity'; data: AtlasEntity }
+  | { type: 'admin1'; data: AfriataAdmin1 }
   | { type: 'bloc'; data: SearchBlocRecord }
   | { type: 'region'; data: SearchRegionRecord }
   | { type: 'kingdom'; data: PreColonialEntity & { detail?: KingdomDetailedRecord } }
@@ -213,7 +215,8 @@ export function buildUnifiedSearchIndex(
   const indicatorCount = atlas.getAllIndicators().length;
   const blocWikiCount = Object.keys(WIKIPEDIA_BLOC_DOSSIERS).length;
   const regionWikiCount = Object.keys(WIKIPEDIA_REGIONAL_ATLAS).length;
-  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}`;
+  const admin1Count = isAfriataGeographyLoaded() ? ALL_ADMIN1_SUBDIVISIONS.length : 0;
+  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}:${admin1Count}`;
   if (cachedSearchIndex && cachedSearchIndex.key === cacheKey) {
     return { mini: cachedSearchIndex.mini, docsById: cachedSearchIndex.docsById };
   }
@@ -383,6 +386,19 @@ export function buildUnifiedSearchIndex(
       payload: { type: 'port', data: port },
     });
   }
+  if (admin1Count > 0) {
+    for (const adm of ALL_ADMIN1_SUBDIVISIONS) {
+      docs.push({
+        id: `adm:${adm.id}`,
+        kind: 'admin1',
+        primary: adm.name,
+        code: `${adm.iso3 || adm.parent} ${adm.admin1Code}`,
+        secondary: `${adm.countryName || adm.parent} ${adm.regionName || ''}`,
+        meta: `${adm.sourceName || ''} admin1 province state region subdivision`,
+        payload: { type: 'admin1', data: adm },
+      });
+    }
+  }
 
   const docsById = new Map<string, UnifiedSearchDoc>(docs.map((d) => [d.id, d]));
   const mini = new MiniSearch<UnifiedSearchDoc>({
@@ -404,6 +420,7 @@ export function getUnfilteredSearchGroups(
   return {
     commands: (selectedCategory === 'all' || selectedCategory === 'commands') ? commands.slice(0, selectedCategory === 'commands' ? 8 : 4) : [],
     entities: (selectedCategory === 'all' || selectedCategory === 'countries') ? atlas.getAllEntities().slice(0, 6) : [],
+    admin1: selectedCategory === 'admin1' ? ALL_ADMIN1_SUBDIVISIONS.slice(0, 8) : [],
     blocs: (selectedCategory === 'all' || selectedCategory === 'blocs') ? (snapshots.blocs || []).slice(0, selectedCategory === 'blocs' ? 12 : 2) : [],
     regions: (selectedCategory === 'all' || selectedCategory === 'regions') ? (snapshots.regions || []).slice(0, 5) : [],
     kingdoms: (selectedCategory === 'all' || selectedCategory === 'kingdoms') ? snapshots.kingdoms.slice(0, selectedCategory === 'kingdoms' ? 8 : 2) : [],

@@ -23,7 +23,12 @@ import {
 import { generateFullObservations, MEDIA_REGISTRY } from './atlas-observations-seed';
 import { EXPANDED_INDICATORS, EXPANDED_PRESET_COUNTRIES, generateExpandedObservations } from './expandedIndicators';
 import { ENTITY_BLOCS, ENTITY_BLOC_MEMBERSHIP, EntityBlocId } from './entityBlocs';
-import { COUNTRY_HEADER_DATA } from './countryHeaderData';
+import {
+  COUNTRY_HEADER_DATA,
+  ensureCountryHeaderDataLoaded,
+  isCountryHeaderDataLoaded,
+  subscribeCountryHeaderData,
+} from './countryHeaderData';
 import type { 
   ExternalApiConnector,
   LiveApiTestResult
@@ -63,22 +68,44 @@ class AtlasDataStore {
   constructor() {
     this.manifest = ATLAS_MANIFEST;
     this.initialize();
+    subscribeCountryHeaderData(() => {
+      this.observationRevision += 1;
+      this.observationListeners.forEach((fn) => fn());
+    });
   }
 
   private indexObservations(observations: Observation[]) {
+    const touchedEnt = new Set<string>();
+    const touchedInd = new Set<string>();
+    const touchedPair = new Set<string>();
+
     for (const obs of observations) {
       const byEnt = this.observationsByEntity.get(obs.entityId) || [];
       byEnt.push(obs);
       this.observationsByEntity.set(obs.entityId, byEnt);
+      touchedEnt.add(obs.entityId);
 
       const byInd = this.observationsByIndicator.get(obs.indicatorId) || [];
       byInd.push(obs);
       this.observationsByIndicator.set(obs.indicatorId, byInd);
+      touchedInd.add(obs.indicatorId);
 
       const pairKey = `${obs.entityId}_${obs.indicatorId}`;
       const byPair = this.observationsByEntityAndIndicator.get(pairKey) || [];
       byPair.push(obs);
       this.observationsByEntityAndIndicator.set(pairKey, byPair);
+      touchedPair.add(pairKey);
+    }
+
+    const byPeriodAsc = (a: Observation, b: Observation) => a.period - b.period;
+    for (const k of touchedEnt) {
+      this.observationsByEntity.get(k)?.sort(byPeriodAsc);
+    }
+    for (const k of touchedInd) {
+      this.observationsByIndicator.get(k)?.sort(byPeriodAsc);
+    }
+    for (const k of touchedPair) {
+      this.observationsByEntityAndIndicator.get(k)?.sort(byPeriodAsc);
     }
   }
 
@@ -297,6 +324,60 @@ class AtlasDataStore {
 
   public getLiveObservationOverrides(): Observation[] {
     return Array.from(this.liveOverrides.values());
+  }
+
+  public getLiveObservationDiffs(): Array<{ override: Observation; baseline: Observation | null }> {
+    const diffs: Array<{ override: Observation; baseline: Observation | null }> = [];
+    for (const [obsKey, override] of this.liveOverrides.entries()) {
+      const baseline = this.baselineSnapshots.get(obsKey) ?? null;
+      diffs.push({
+        override,
+        baseline: baseline ? { ...baseline } : null,
+      });
+    }
+    return diffs;
+  }
+
+  public revertLiveObservation(entityId: string, indicatorId: string, period: number): boolean {
+    const normEnt = String(entityId || '').trim().toUpperCase();
+    const normInd = String(indicatorId || '').trim();
+    const normPeriod = Math.round(period);
+    const obsKey = `${normEnt}_${normInd}_${normPeriod}`;
+    const overrideObs = this.liveOverrides.get(obsKey);
+    if (!overrideObs) return false;
+
+    const snapshot = this.baselineSnapshots.get(obsKey) ?? null;
+    const pairKey = `${normEnt}_${normInd}`;
+    const matchesKey = (o: Observation) =>
+      o.entityId === normEnt && o.indicatorId === normInd && o.period === normPeriod;
+
+    const reconcileList = (list: Observation[]) => {
+      const idx = list.findIndex(matchesKey);
+      if (snapshot) {
+        if (idx >= 0) list[idx] = snapshot;
+        else list.push(snapshot);
+        list.sort((a, b) => a.period - b.period);
+      } else if (idx >= 0) {
+        list.splice(idx, 1);
+      }
+      return list;
+    };
+
+    this.observationsByEntity.set(normEnt, reconcileList(this.observationsByEntity.get(normEnt) || []));
+    this.observationsByIndicator.set(normInd, reconcileList(this.observationsByIndicator.get(normInd) || []));
+    this.observationsByEntityAndIndicator.set(
+      pairKey,
+      reconcileList(this.observationsByEntityAndIndicator.get(pairKey) || [])
+    );
+    if (!snapshot && !this.baselineObsKeys.has(obsKey)) {
+      this.existingObsKeys.delete(obsKey);
+    }
+    this.liveOverrides.delete(obsKey);
+    this.baselineSnapshots.delete(obsKey);
+    this.persistLiveOverridesToStorage();
+    this.observationRevision += 1;
+    this.observationListeners.forEach((fn) => fn());
+    return true;
   }
 
   public isLiveObservationOverride(entityId: string, indicatorId: string, period?: number): boolean {
@@ -648,14 +729,15 @@ class AtlasDataStore {
 
   public getObservations(entityId: string, indicatorId: string): Observation[] {
     const pairKey = `${entityId.toUpperCase()}_${indicatorId}`;
-    const obs = this.observationsByEntityAndIndicator.get(pairKey) || [];
-    return [...obs].sort((a, b) => a.period - b.period);
+    const obs = this.observationsByEntityAndIndicator.get(pairKey);
+    return obs ? obs.slice() : [];
   }
 
   public getLatestObservation(entityId: string, indicatorId: string): Observation | null {
-    const list = this.getObservations(entityId, indicatorId);
-    if (list.length === 0) return null;
-    return list[list.length - 1];
+    const pairKey = `${entityId.toUpperCase()}_${indicatorId}`;
+    const obs = this.observationsByEntityAndIndicator.get(pairKey);
+    if (!obs || obs.length === 0) return null;
+    return obs[obs.length - 1];
   }
 
   public getIndicatorValue(entityId: string, indicatorId: string): number | null {
@@ -712,6 +794,9 @@ class AtlasDataStore {
       case 'CO2_EMISSIONS':
         return this.getIndicatorValue(normId, 'EN.ATM.CO2E.PC');
       case 'CLIMATE_VULNERABILITY': {
+        if (!isCountryHeaderDataLoaded()) {
+          void ensureCountryHeaderDataLoaded();
+        }
         const tempC = COUNTRY_HEADER_DATA[normId]?.climate?.baseTempC;
         return typeof tempC === 'number' && !isNaN(tempC) ? tempC : null;
       }

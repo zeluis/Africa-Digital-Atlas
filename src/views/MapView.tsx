@@ -12,6 +12,8 @@ const MobileCountryPeekSheet = lazyWithRetry(
 interface MapViewProps {
   onSelectCountry: (entityId: string) => void;
   selectedEntityId?: string;
+  focusCountryId?: string;
+  initialAdmin1Name?: string;
   initialMetric?: string;
   onMetricChange?: (metric: string) => void;
   initialRegionFilter?: AfricanRegion | 'All';
@@ -25,6 +27,8 @@ interface MapViewProps {
 export const MapView: React.FC<MapViewProps> = ({
   onSelectCountry,
   selectedEntityId = 'NGA',
+  focusCountryId,
+  initialAdmin1Name,
   initialMetric = 'NY.GDP.MKTP.CD',
   onMetricChange,
   initialRegionFilter = 'All',
@@ -91,6 +95,8 @@ export const MapView: React.FC<MapViewProps> = ({
           isFullBleed={true}
           initialCartographySource="authentic_final"
           selectedEntityId={selectedEntityId}
+          focusCountryId={focusCountryId}
+          initialAdmin1Name={initialAdmin1Name}
           onSelectEntity={handleCountrySelect}
           onSelectCountry={onSelectCountry}
           regionFilter={regionFilter}
@@ -102,6 +108,7 @@ export const MapView: React.FC<MapViewProps> = ({
           showUnescoSites={showUnesco}
           onToggleUnescoSites={handleToggleUnesco}
           onNavigateToHeritage={onNavigateToHeritage}
+          onOpenCompare={onOpenCompare}
           showCriticalMinerals={showCriticalMinerals}
           onToggleCriticalMinerals={() => setShowCriticalMinerals(prev => !prev)}
         />

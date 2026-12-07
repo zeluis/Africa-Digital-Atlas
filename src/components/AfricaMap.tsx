@@ -85,6 +85,9 @@ export interface AfricaMapProps {
   showUnescoSites?: boolean;
   onToggleUnescoSites?: () => void;
   onNavigateToHeritage?: (siteId: number) => void;
+  onOpenCompare?: (entityId: string) => void;
+  focusCountryId?: string;
+  initialAdmin1Name?: string;
   showCriticalMinerals?: boolean;
   onToggleCriticalMinerals?: () => void;
 }
@@ -110,6 +113,9 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites,
   onNavigateToHeritage,
+  onOpenCompare,
+  focusCountryId,
+  initialAdmin1Name,
   showCriticalMinerals: externalShowCriticalMinerals,
   onToggleCriticalMinerals
 }) => {
@@ -215,7 +221,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
     const atlasVal = atlas.getIndicatorValue(id, metricId);
     return atlasVal !== null && !isNaN(atlasVal) ? atlasVal : null;
-  }, [akpDatasetsLoaded, extendedCatalogLoaded]);
+  }, [akpDatasetsLoaded, extendedCatalogLoaded, obsRevision]);
 
   const bivariateData = useMemo(() => {
     const entities = atlas.getAllEntities();
@@ -951,6 +957,27 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const [fixedTooltipCoords, setFixedTooltipCoords] = useState<{ x: number; y: number } | null>(null);
   const isInteractingWithTooltipRef = useRef<boolean>(false);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+
+  useEffect(() => {
+    if (!focusCountryId && !initialAdmin1Name) return;
+    const targetIso = focusCountryId?.toUpperCase();
+    if (targetIso && (AFRICA_FINAL_MAP[targetIso] || AFRICA_SVG_MAP[targetIso])) {
+      zoomToCountry(targetIso);
+      setActiveTooltipEntityId(targetIso);
+      setHoveredEntityId(targetIso);
+    }
+    if (initialAdmin1Name) {
+      setShowAdmin1Borders(true);
+      const qLower = initialAdmin1Name.trim().toLowerCase();
+      const match = ALL_ADMIN1_SUBDIVISIONS.find(
+        (a) => (!targetIso || a.iso3 === targetIso) && a.name.toLowerCase() === qLower
+      );
+      if (match) {
+        setSelectedAdmin1(match);
+        setHoveredAdmin1({ id: match.id, name: match.name, countryId: match.iso3 || targetIso || '' });
+      }
+    }
+  }, [focusCountryId, initialAdmin1Name, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
 
   useEffect(() => {
     if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {
@@ -1731,6 +1758,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           zoomToCountry={zoomToCountry}
           setShowAdmin1Borders={setShowAdmin1Borders}
           handleSelectCountry={handleSelectCountry}
+          onOpenCompare={onOpenCompare}
         />
       </div>
 

@@ -19,6 +19,7 @@ import { AtlasSelect } from '../components/common/AtlasSelect';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { getEntityGeographyMetadata, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { 
   formatPopulation, 
@@ -93,6 +94,31 @@ const PPP_PRICE_LEVEL_FACTORS: Record<string, number> = {
   STP: 2.30, SYC: 1.65, SSD: 2.40, CAF: 2.70, COG: 2.10, LBY: 2.30
 };
 
+const DEFAULT_COMPARE_IDS = ['NGA', 'ZAF', 'EGY', 'KEN'];
+
+function resolveCountrySelection(rawIds?: string[]): { valid: string[]; invalid: string[] } {
+  const valid: string[] = [];
+  const invalid: string[] = [];
+  for (const raw of rawIds || []) {
+    const normalized = String(raw || '').trim().toUpperCase();
+    if (!normalized) continue;
+    if (atlas.getEntity(normalized)) {
+      if (!valid.includes(normalized) && valid.length < 4) {
+        valid.push(normalized);
+      }
+    } else if (!invalid.includes(normalized)) {
+      invalid.push(normalized);
+    }
+  }
+  for (const fallbackId of DEFAULT_COMPARE_IDS) {
+    if (valid.length >= 2) break;
+    if (!valid.includes(fallbackId) && atlas.getEntity(fallbackId)) {
+      valid.push(fallbackId);
+    }
+  }
+  return { valid, invalid };
+}
+
 export const CompareView: React.FC<CompareViewProps> = ({
   onSelectCountry,
   initialCountries = ['NGA', 'ZAF', 'EGY', 'KEN'],
@@ -100,35 +126,14 @@ export const CompareView: React.FC<CompareViewProps> = ({
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   useCountryHistoricalLoaded();
-  const DEFAULT_COMPARE_IDS = ['NGA', 'ZAF', 'EGY', 'KEN'];
 
-  const resolveCountrySelection = (rawIds?: string[]): { valid: string[]; invalid: string[] } => {
-    const valid: string[] = [];
-    const invalid: string[] = [];
-    for (const raw of rawIds || []) {
-      const normalized = String(raw || '').trim().toUpperCase();
-      if (!normalized) continue;
-      if (atlas.getEntity(normalized)) {
-        if (!valid.includes(normalized) && valid.length < 4) {
-          valid.push(normalized);
-        }
-      } else if (!invalid.includes(normalized)) {
-        invalid.push(normalized);
-      }
-    }
-    for (const fallbackId of DEFAULT_COMPARE_IDS) {
-      if (valid.length >= 2) break;
-      if (!valid.includes(fallbackId) && atlas.getEntity(fallbackId)) {
-        valid.push(fallbackId);
-      }
-    }
-    return { valid, invalid };
-  };
-
-  const initialResolved = resolveCountrySelection(initialCountries);
-  const [selectedIds, setSelectedIds] = useState<string[]>(initialResolved.valid);
-  const [invalidRequestedIds, setInvalidRequestedIds] = useState<string[]>(initialResolved.invalid);
+  const initialResolved = React.useMemo(() => resolveCountrySelection(initialCountries), [initialCountries]);
+  const [selectedIds, setSelectedIds] = useState<string[]>(() => initialResolved.valid);
+  const [invalidRequestedIds, setInvalidRequestedIds] = useState<string[]>(() => initialResolved.invalid);
 
   // Sync external initialCountries (e.g., from deep link or browser navigation)
   useEffect(() => {
@@ -583,10 +588,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
-              <GitCompare className="w-3.5 h-3.5" /> Head-to-Head Comparative Matrix
+              <GitCompare className="w-3.5 h-3.5" /> {tOr('nav.compare', 'Head-to-Head Comparative Matrix')}
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display">
-              Multi-Nation Comparative Matrix
+              {tOr('nav.compare', 'Multi-Nation Comparative Matrix')}
             </h1>
             <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
               Select 2 to 4 African nations to analyze deterministic SVG vector geometries, macroeconomic indicators, and demographic profiles side-by-side.
