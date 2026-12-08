@@ -86,6 +86,7 @@ export interface AfricaMapProps {
   onToggleUnescoSites?: () => void;
   onNavigateToHeritage?: (siteId: number) => void;
   onOpenCompare?: (entityId: string) => void;
+  onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
   focusCountryId?: string;
   initialAdmin1Name?: string;
   showCriticalMinerals?: boolean;
@@ -114,6 +115,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   onToggleUnescoSites,
   onNavigateToHeritage,
   onOpenCompare,
+  onOpenAnalyticsCorrelation,
   focusCountryId,
   initialAdmin1Name,
   showCriticalMinerals: externalShowCriticalMinerals,
@@ -840,11 +842,9 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
   // Automated Smooth Centering and Zoom-to-Fit for Country & Admin-1 Subdivisions
   const zoomToCountry = useCallback((countryId: string) => {
-    const country = AFRICA_FINAL_MAP[countryId] || AFRICA_SVG_MAP[countryId];
-    if (!country) return;
-
-    // Use bounding box if available
-    const bbox = (country as any).bbox || (country as any).boundingBox;
+    const finalCountry = AFRICA_FINAL_MAP[countryId];
+    const svgCountry = AFRICA_SVG_MAP[countryId];
+    const bbox = finalCountry?.bbox ?? svgCountry?.boundingBox;
     if (!bbox) return;
 
     const svgViewBox = { width: 5796, height: 5867, cx: 2898, cy: 2933 };
@@ -888,7 +888,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       const metricColorResult = getMetricChoroplethColor(
         activeMetric,
         norm,
-        Boolean((currentMetricDef as any).reverseScale)
+        Boolean(currentMetricDef.reverseScale)
       );
       return metricColorResult.color;
     }
@@ -1529,6 +1529,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         bivariateData={bivariateData}
         bivariateThresholds={bivariateThresholds}
         setBivariateThresholds={setBivariateThresholds}
+        onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
       />
 
       {/* SVG Canvas Map Container */}
@@ -1655,9 +1656,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           <g
             id="africa-map-viewport"
             transform={`translate(${panOffset.x}, ${panOffset.y}) scale(${zoomLevel})`}
+            className="origin-[2898px_2933px] [contain:paint]"
             style={{
-              transformOrigin: '2898px 2933px',
-              contain: 'paint',
               willChange: isDragging ? 'transform' : 'auto',
               transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)'
             }}
@@ -1818,7 +1818,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
             }}
             className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl shadow-xl backdrop-blur-md transition-all active-tactile cursor-pointer ${
               zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0
-                ? 'bg-amber-600 hover:bg-amber-700 text-white border border-amber-500/80 shadow-amber-500/25'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white border border-amber-600/80 shadow-amber-600/25'
                 : 'bg-white/95 dark:bg-zinc-900/95 text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-zinc-800/90'
             }`}
             title="Recenter and reset map view (100%)"

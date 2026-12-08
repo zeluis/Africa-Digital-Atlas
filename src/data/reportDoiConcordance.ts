@@ -420,9 +420,23 @@ export function importUserConcordanceJson(jsonContent: string): {
         count++;
       });
     } else if (typeof parsed === 'object' && parsed !== null) {
+      interface UploadedConcordanceEntry {
+        doi?: string;
+        url?: string;
+        canonicalUrl?: string;
+        title?: string;
+        verifiedTitle?: string;
+        journal?: string;
+        publisher?: string;
+        authors?: unknown;
+        year?: unknown;
+        notes?: string;
+      }
       for (const [key, val] of Object.entries(parsed)) {
-        const item = val as any;
-        const cleanDoi = item.doi ? sanitizeDoi(item.doi) : (typeof item === 'string' ? sanitizeDoi(item) : undefined);
+        const isStr = typeof val === 'string';
+        const item: UploadedConcordanceEntry =
+          !isStr && typeof val === 'object' && val !== null ? (val as UploadedConcordanceEntry) : {};
+        const cleanDoi = item.doi ? sanitizeDoi(item.doi) : (isStr ? sanitizeDoi(val) : undefined);
         const canonicalUrl = item.url || item.canonicalUrl || (cleanDoi ? `https://doi.org/${cleanDoi}` : '');
 
         normalizedMap[key] = {

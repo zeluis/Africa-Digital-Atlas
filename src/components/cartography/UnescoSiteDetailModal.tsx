@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { UNESCO_CATEGORY_PALETTES } from './UnescoHeritageMapLayer';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { navigateToAtlasRoute } from '../../utils/urlRouting';
 
 export interface UnescoSiteDetailModalProps {
   site: UnescoSiteMetadata | null;
@@ -50,7 +51,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
     if (onNavigateToHeritage) {
       onNavigateToHeritage(site.idNumber);
     } else {
-      window.location.hash = `#heritage?id=${site.idNumber}`;
+      navigateToAtlasRoute(`heritage?id=${site.idNumber}`);
     }
     onClose();
   };
@@ -463,7 +464,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
               {/* PRIMARY ACTION: Link to Full UNESCO Viewer */}
               <button
                 onClick={handleOpenViewer}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 dark:bg-amber-600 dark:hover:bg-amber-500 text-white text-xs font-serif font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
+                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 dark:bg-amber-700 dark:hover:bg-amber-800 text-white text-xs font-serif font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
               >
                 <Landmark className="w-4 h-4 text-amber-300" />
                 <span>Open in Full UNESCO Viewer</span>

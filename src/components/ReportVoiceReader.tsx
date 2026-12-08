@@ -194,7 +194,7 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
         onClick={handleTogglePlay}
         className={`px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 transition-all cursor-pointer border ${
           isPlaying
-            ? 'bg-amber-600 text-white border-amber-700 shadow-xs ring-2 ring-amber-400/40'
+            ? 'bg-amber-700 hover:bg-amber-800 text-white border-amber-800 shadow-xs ring-2 ring-amber-400/40'
             : 'bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-700'
         }`}
         title={isPlaying ? 'Stop voice reading' : 'Listen to report narration'}

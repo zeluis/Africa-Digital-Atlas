@@ -925,7 +925,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
         <div className="flex flex-col items-center justify-center gap-2 pt-6">
           <button
             onClick={() => setVisibleStreamCount(prev => prev + 36)}
-            className="px-6 py-3 rounded-xl bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-600 text-white font-sans font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
+            className="px-6 py-3 rounded-xl bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-800 text-white font-sans font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
           >
             <BookOpen className="w-3.5 h-3.5 animate-pulse" />
             <span>Load More Historical Records (+36 of {filteredIllustrations.length - visibleStreamCount} remaining)</span>

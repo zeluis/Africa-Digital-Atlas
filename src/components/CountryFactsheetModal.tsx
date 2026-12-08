@@ -3,7 +3,7 @@ import { atlas } from '../data/atlas-store';
 import { CountryFlag } from './CountryFlag';
 import { CountrySilhouette } from './CountrySilhouette';
 import { AtlasDialog } from './common/AtlasDialog';
-import { UN_M49_NUMERIC_CODES, getEntityGeographyMetadata } from '../data/svgGeographySystem';
+import { UN_M49_NUMERIC_CODES, getEntityGeographyMetadata, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { ENTITY_BLOC_MEMBERSHIP } from '../data/entityBlocs';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
@@ -68,6 +68,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 }) => {
   useCountryHeaderDataLoaded();
   useCountryHistoricalLoaded();
+  useM49EntitiesLoaded();
   useAtlasObservationRevision();
   const { copied, copyToClipboard } = useCopyToClipboard({ resetMs: 2200 });
   const [isExportingPdf, setIsExportingPdf] = useState(false);

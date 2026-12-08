@@ -639,7 +639,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     onClose();
                     onOpenCitationModal();
                   }}
-                  className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Cite this Platform
                 </button>

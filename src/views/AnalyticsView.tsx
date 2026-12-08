@@ -3,6 +3,8 @@ import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
@@ -53,8 +55,12 @@ interface AnalyticsViewProps {
   onSelectCountry: (entityId: string) => void;
   initialIndicatorId?: string;
   initialTab?: 'rankings' | 'timeseries' | 'correlation';
+  initialCorrX?: string;
+  initialCorrY?: string;
   onSelectIndicator?: (indicatorId: string) => void;
   onSelectTabMode?: (tab: 'rankings' | 'timeseries' | 'correlation') => void;
+  onSelectCorrAxes?: (varX: string, varY: string) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 interface DomainConfig {
@@ -81,13 +87,22 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onSelectCountry,
   initialIndicatorId = 'NY.GDP.MKTP.CD',
   initialTab = 'rankings',
+  initialCorrX = 'NY.GDP.PCAP.CD',
+  initialCorrY = 'SP.DYN.LE00.IN',
   onSelectIndicator,
-  onSelectTabMode
+  onSelectTabMode,
+  onSelectCorrAxes,
+  onNavigateTab,
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const savedCtx = useOptionalSavedEntities();
+  const validSavedCountries = useMemo(
+    () => (savedCtx?.savedCountries ?? []).filter((id) => Boolean(atlas.getEntity(id))),
+    [savedCtx?.savedCountries]
+  );
   const [activeTab, setActiveTab] = useState<'rankings' | 'timeseries' | 'correlation'>(initialTab);
   const [selectedDomain, setSelectedDomain] = useState<string>('All');
   const [selectedIndicatorId, setSelectedIndicatorId] = useState<string>(initialIndicatorId);
@@ -116,8 +131,27 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const [sortAscending, setSortAscending] = useState<boolean>(false);
 
   // Correlation state
-  const [corrIndicatorX, setCorrIndicatorX] = useState<string>('NY.GDP.PCAP.CD');
-  const [corrIndicatorY, setCorrIndicatorY] = useState<string>('SP.DYN.LE00.IN');
+  const [corrIndicatorX, setCorrIndicatorX] = useState<string>(initialCorrX);
+  const [corrIndicatorY, setCorrIndicatorY] = useState<string>(initialCorrY);
+
+  React.useEffect(() => {
+    if (initialCorrX) setCorrIndicatorX(initialCorrX);
+  }, [initialCorrX]);
+
+  React.useEffect(() => {
+    if (initialCorrY) setCorrIndicatorY(initialCorrY);
+  }, [initialCorrY]);
+
+  const updateCorrAxes = (nextX: string, nextY: string) => {
+    setCorrIndicatorX(nextX);
+    setCorrIndicatorY(nextY);
+    onSelectCorrAxes?.(nextX, nextY);
+  };
+
+  const handleVisualizeOnMap = (metricId: string) => {
+    navigateToAtlasRoute(`map?metric=${encodeURIComponent(metricId)}`, onNavigateTab);
+  };
+
   const [bubbleSizing, setBubbleSizing] = useState<'population' | 'uniform'>('population');
   const [showRegressionLine, setShowRegressionLine] = useState<boolean>(true);
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -127,7 +161,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
-  const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded]);
+  const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded, obsRevision]);
   const allEntities = useMemo(() => atlas.getAllEntities(), []);
 
   const handleDownloadChartSvg = (filename: string) => {
@@ -158,10 +192,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         // If in correlation tab, also set Y-axis indicator to this domain's indicator
         if (activeTab === 'correlation') {
           if (config?.corrPreset) {
-            setCorrIndicatorX(config.corrPreset.x);
-            setCorrIndicatorY(config.corrPreset.y);
+            updateCorrAxes(config.corrPreset.x, config.corrPreset.y);
           } else {
-            setCorrIndicatorY(preferred.id);
+            updateCorrAxes(corrIndicatorX, preferred.id);
           }
         }
       }
@@ -504,8 +537,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
         <div className="density-section space-y-6">
           {/* Indicator Info Banner - Styled as elevated sub-card */}
           <div 
-            className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs transition-colors"
-            style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+            className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 flex flex-col md:flex-row md:items-center justify-between gap-4 text-xs shadow-xs transition-colors bg-[var(--region-pan-african-calm)]"
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
@@ -519,9 +551,18 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{currentIndicator.definition}</p>
             </div>
 
-            <div className="flex items-center gap-3 font-mono text-zinc-600 dark:text-zinc-400 shrink-0">
+            <div className="flex flex-wrap items-center gap-3 font-mono text-zinc-600 dark:text-zinc-400 shrink-0">
               <span>Unit: <strong className="text-zinc-900 dark:text-zinc-200">{currentIndicator.unit}</strong></span>
               <span aria-hidden="true">·</span>
+              <button
+                type="button"
+                onClick={() => handleVisualizeOnMap(selectedIndicatorId)}
+                className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer font-semibold shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                title="Inspect this indicator across all African nations on the spatial map"
+              >
+                <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                <span>{tOr('analytics.visualize_map', 'Visualize on Map ↗')}</span>
+              </button>
               <button
                 type="button"
                 onClick={() => setSortAscending(!sortAscending)}
@@ -541,7 +582,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 onClick={() => setIsPlayingTimeline(prev => !prev)}
                 className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-xs ${
                   isPlayingTimeline
-                    ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-amber-700/30'
                     : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
                 }`}
                 title={isPlayingTimeline ? 'Pause temporal playback' : 'Play 2015–2024 temporal progression'}
@@ -694,8 +735,21 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
                 Select Nations to Compare (Historical Trajectory 2015–2024):
               </span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                {validSavedCountries.length > 0 && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedCountries(validSavedCountries)}
+                      className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
+                    >
+                      {tOr('analytics.load_saved', 'Load Saved')} ({validSavedCountries.length})
+                    </button>
+                    <span className="text-zinc-300 dark:text-zinc-700">•</span>
+                  </>
+                )}
                 <button
+                  type="button"
                   onClick={() => setSelectedCountries(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA'])}
                   className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
@@ -853,8 +907,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <button
                   key={preset.label}
                   onClick={() => {
-                    setCorrIndicatorX(preset.x);
-                    setCorrIndicatorY(preset.y);
+                    updateCorrAxes(preset.x, preset.y);
                   }}
                   className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
                     corrIndicatorX === preset.x && corrIndicatorY === preset.y
@@ -875,7 +928,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <div className="space-y-2">
                 <IndicatorQuickSearch
                   selectedIndicatorId={corrIndicatorX}
-                  onSelectIndicator={id => setCorrIndicatorX(id)}
+                  onSelectIndicator={id => updateCorrAxes(id, corrIndicatorY)}
                   label="X-Axis Independent Variable (Quick Search):"
                   placeholder="Type to search X-Axis indicator..."
                   compact
@@ -886,7 +939,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <div className="space-y-2">
                 <IndicatorQuickSearch
                   selectedIndicatorId={corrIndicatorY}
-                  onSelectIndicator={id => setCorrIndicatorY(id)}
+                  onSelectIndicator={id => updateCorrAxes(corrIndicatorX, id)}
                   label="Y-Axis Dependent Variable (Quick Search):"
                   placeholder="Type to search Y-Axis indicator..."
                   compact
@@ -986,6 +1039,17 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 >
                   <TrendingUp className="w-3 h-3 text-amber-500" />
                   <span>OLS Line ({showRegressionLine ? 'ON' : 'OFF'})</span>
+                </button>
+
+                {/* Map Bridge CTA */}
+                <button
+                  type="button"
+                  onClick={() => handleVisualizeOnMap(corrIndicatorX)}
+                  className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  title="Inspect X-Axis indicator spatially on the interactive African map"
+                >
+                  <Globe2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                  <span>{tOr('analytics.visualize_map', 'Visualize on Map ↗')}</span>
                 </button>
 
                 {/* Vector SVG Export */}

@@ -138,9 +138,9 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
           {isPlaying ? (
             <div className="flex items-center gap-1">
               <span className="flex items-end gap-0.5 h-3.5 w-3.5">
-                <span className="w-0.5 h-3 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
-                <span className="w-0.5 h-4 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
-                <span className="w-0.5 h-2 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
+                <span className="w-0.5 h-3 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce" />
+                <span className="w-0.5 h-4 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce [animation-delay:150ms]" />
+                <span className="w-0.5 h-2 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce [animation-delay:300ms]" />
               </span>
               <span className="hidden xl:inline text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300">
                 Playing
@@ -204,9 +204,9 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
       >
         {isPlaying ? (
           <span className="flex items-end gap-0.5 h-3.5 w-3.5">
-            <span className="w-0.5 h-3 bg-white rounded-full motion-safe:animate-bounce" style={{ animationDelay: '0ms' }} />
-            <span className="w-0.5 h-4 bg-white rounded-full motion-safe:animate-bounce" style={{ animationDelay: '150ms' }} />
-            <span className="w-0.5 h-2.5 bg-white rounded-full motion-safe:animate-bounce" style={{ animationDelay: '300ms' }} />
+            <span className="w-0.5 h-3 bg-white rounded-full motion-safe:animate-bounce" />
+            <span className="w-0.5 h-4 bg-white rounded-full motion-safe:animate-bounce [animation-delay:150ms]" />
+            <span className="w-0.5 h-2.5 bg-white rounded-full motion-safe:animate-bounce [animation-delay:300ms]" />
           </span>
         ) : (
           <Volume2 className="w-4 h-4 transition-transform group-hover/fab:scale-110" />

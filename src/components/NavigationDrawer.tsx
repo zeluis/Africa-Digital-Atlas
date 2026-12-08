@@ -269,7 +269,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   isIconographyIngestion,
   onPreloadTab
 }) => {
-  const { t } = useTranslation();
+  const { t, isRTL } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   useRegionalSilhouettesLoaded();
   const savedCtx = useOptionalSavedEntities();
@@ -448,7 +448,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   const analyticsSubItems: Array<{
     id: string;
     label: string;
-    icon: any;
+    icon: string | React.ComponentType<{ className?: string }>;
     badge: string;
     isAction?: boolean;
     onClick?: () => void;
@@ -574,7 +574,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             }`}>
               {!isDesktopCollapsed && (
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  Navigation
+                  {t('nav.navigation', 'Navigation')}
                 </span>
               )}
               <button
@@ -613,7 +613,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 title={t('nav.overview', 'Overview')}
                 className={`relative w-full flex items-center ${
                   isDesktopCollapsed ? 'justify-center p-2.5' : 'justify-between py-2.5 px-3.5 text-sm'
-                } text-left rounded-2xl transition-all cursor-pointer group ${
+                } text-start rounded-2xl transition-all cursor-pointer group ${
                   currentTab === 'overview'
                     ? 'bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-500/25 shadow-xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -660,8 +660,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     aria-label={t('nav.explore', 'Explore')}
                     title={t('nav.explore', 'Explore')}
                     className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 pl-3.5 pr-1 text-sm rounded-l-2xl'
-                    } text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
+                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
+                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
                   >
                     <Compass className={`w-5 h-5 shrink-0 ${isExploreGroupActive ? 'text-blue-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                     {!isDesktopCollapsed && <span>{t('nav.explore', 'Explore')}</span>}
@@ -672,13 +672,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onClick={() => toggleSubmenuExclusively('explore')}
                       aria-expanded={isExploreExpanded}
                       aria-label={isExploreExpanded ? "Collapse Explore submenu" : "Expand Explore submenu"}
-                      className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
+                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
                       title={isExploreExpanded ? "Collapse Explore submenu" : "Expand Explore submenu"}
                     >
                       <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
                         {exploreSubItems.length}
                       </span>
-                      {isExploreExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+                      {isExploreExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
                     </button>
                   )}
                 </div>
@@ -691,7 +691,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                         initial="hidden"
                         animate="visible"
                         exit="hidden"
-                        className="overflow-hidden ml-4 pl-3 border-l-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
+                        className="overflow-hidden ms-4 ps-3 border-s-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
                       >
                         {exploreSubItems.map(sub => {
                           const isSubActive = currentTab === sub.id;
@@ -704,13 +704,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                 }}
                                 onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
                                 onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-left rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
+                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
                                   isSubActive
                                     ? 'bg-blue-500/15 border border-blue-500/30 text-blue-800 dark:text-blue-300 font-bold'
                                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                                 }`}
                               >
-                                <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
                                   <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                                   <div className="flex flex-col min-w-0">
                                     <span className="truncate">{sub.label}</span>
@@ -749,8 +749,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     aria-label={t('nav.history', 'History')}
                     title={t('nav.history', 'History')}
                     className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 pl-3.5 pr-1 text-sm rounded-l-2xl'
-                    } text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500`}
+                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
+                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500`}
                   >
                     <Anchor className={`w-5 h-5 shrink-0 ${isHistoricalLegaciesGroupActive ? 'text-amber-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                     {!isDesktopCollapsed && <span className="truncate">{t('nav.history', 'History')}</span>}
@@ -761,13 +761,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onClick={() => toggleSubmenuExclusively('history')}
                       aria-expanded={isHistoricalLegaciesExpanded}
                       aria-label={isHistoricalLegaciesExpanded ? "Collapse History submenu" : "Expand History submenu"}
-                      className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       title={isHistoricalLegaciesExpanded ? "Collapse History submenu" : "Expand History submenu"}
                     >
                       <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/25">
                         {historicalLegaciesSubItems.length}
                       </span>
-                      {isHistoricalLegaciesExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+                      {isHistoricalLegaciesExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
                     </button>
                   )}
                 </div>
@@ -780,7 +780,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                         initial="hidden"
                         animate="visible"
                         exit="hidden"
-                        className="overflow-hidden ml-4 pl-3 border-l-2 border-amber-300/40 dark:border-amber-500/30 space-y-1 my-1.5"
+                        className="overflow-hidden ms-4 ps-3 border-s-2 border-amber-300/40 dark:border-amber-500/30 space-y-1 my-1.5"
                       >
                         {historicalLegaciesSubItems.map(sub => {
                           const isSubActive = currentTab === sub.id;
@@ -793,18 +793,18 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                 }}
                                 onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
                                 onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-left rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
+                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
                                   isSubActive
                                     ? 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold'
                                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                                 }`}
                               >
-                                <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
                                   {typeof sub.icon === 'string' ? (
                                     <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                                   ) : (
                                     (() => {
-                                      const SubIconComponent = sub.icon as any;
+                                      const SubIconComponent = sub.icon;
                                       return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />;
                                     })()
                                   )}
@@ -845,8 +845,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     aria-label={t('nav.reports', 'Reports')}
                     title={t('nav.reports', 'Reports')}
                     className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 pl-3.5 pr-1 text-sm rounded-l-2xl'
-                    } text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500`}
+                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
+                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500`}
                   >
                     <DynamicIcon icon="lucide:book-open-text" className={`w-5 h-5 shrink-0 ${isReportsGroupActive ? 'text-indigo-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                     {!isDesktopCollapsed && <span>{t('nav.reports', 'Reports')}</span>}
@@ -857,13 +857,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onClick={() => toggleSubmenuExclusively('reports')}
                       aria-expanded={isReportsExpanded}
                       aria-label={isReportsExpanded ? "Collapse Reports submenu" : "Expand Reports submenu"}
-                      className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
                       title={isReportsExpanded ? "Collapse Reports submenu" : "Expand Reports submenu"}
                     >
                       <span className="text-[10px] font-mono font-bold text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/90 px-1.5 py-0.5 rounded-md border border-indigo-500/25">
                         {totalReportsCount}
                       </span>
-                      {isReportsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+                      {isReportsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
                     </button>
                   )}
                 </div>
@@ -876,7 +876,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                         initial="hidden"
                         animate="visible"
                         exit="hidden"
-                        className="overflow-hidden ml-4 pl-3 border-l-2 border-indigo-200 dark:border-indigo-800/80 space-y-3 my-1.5"
+                        className="overflow-hidden ms-4 ps-3 border-s-2 border-indigo-200 dark:border-indigo-800/80 space-y-3 my-1.5"
                       >
                         {reportsSubGroups.map(group => (
                           <div key={group.title} className="space-y-1">
@@ -894,13 +894,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                     }}
                                     onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
                                     onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                    className={`relative w-full flex items-center justify-between text-left rounded-xl transition-all cursor-pointer px-3 py-1.5 text-xs group ${
+                                    className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-1.5 text-xs group ${
                                       isSubActive
                                         ? 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold'
                                         : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                                     }`}
                                   >
-                                    <div className="flex items-center gap-2 min-w-0 pr-1">
+                                    <div className="flex items-center gap-2 min-w-0 pe-1">
                                       <DynamicIcon
                                         icon={sub.icon}
                                         className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`}
@@ -944,8 +944,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     aria-label={t('nav.culture', 'Culture')}
                     title={t('nav.culture', 'Culture')}
                     className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 pl-3.5 pr-1 text-sm rounded-l-2xl'
-                    } text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500`}
+                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
+                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500`}
                   >
                     <Landmark className={`w-5 h-5 shrink-0 ${isCultureGroupActive ? 'text-purple-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                     {!isDesktopCollapsed && <span>{t('nav.culture', 'Culture')}</span>}
@@ -956,13 +956,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onClick={() => toggleSubmenuExclusively('culture')}
                       aria-expanded={isCultureExpanded}
                       aria-label={isCultureExpanded ? "Collapse Culture submenu" : "Expand Culture submenu"}
-                      className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
                       title={isCultureExpanded ? "Collapse Culture submenu" : "Expand Culture submenu"}
                     >
                       <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
                         {cultureSubItems.length}
                       </span>
-                      {isCultureExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+                      {isCultureExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
                     </button>
                   )}
                 </div>
@@ -975,7 +975,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                         initial="hidden"
                         animate="visible"
                         exit="hidden"
-                        className="overflow-hidden ml-4 pl-3 border-l-2 border-purple-300/40 dark:border-purple-800/80 space-y-1 my-1.5"
+                        className="overflow-hidden ms-4 ps-3 border-s-2 border-purple-300/40 dark:border-purple-800/80 space-y-1 my-1.5"
                       >
                         {cultureSubItems.map(sub => {
                           const isSubActive = currentTab === sub.id;
@@ -988,18 +988,18 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                 }}
                                 onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
                                 onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-left rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
+                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
                                   isSubActive
                                     ? 'bg-purple-500/15 border border-purple-500/30 text-purple-800 dark:text-purple-300 font-bold'
                                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                                 }`}
                               >
-                                <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
                                   {typeof sub.icon === 'string' ? (
                                     <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-purple-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                                   ) : (
                                     (() => {
-                                      const SubIconComponent = sub.icon as any;
+                                      const SubIconComponent = sub.icon;
                                       return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-purple-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />;
                                     })()
                                   )}
@@ -1040,8 +1040,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     aria-label={t('nav.analytics', 'Analytics')}
                     title={t('nav.analytics', 'Analytics')}
                     className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 pl-3.5 pr-1 text-sm rounded-l-2xl'
-                    } text-left cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500`}
+                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
+                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500`}
                   >
                     <DynamicIcon icon="glyphs-poly:analytics" className={`w-5 h-5 shrink-0 ${isAnalyticsGroupActive ? 'text-emerald-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
                     {!isDesktopCollapsed && <span>{t('nav.analytics', 'Analytics')}</span>}
@@ -1052,13 +1052,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onClick={() => toggleSubmenuExclusively('analytics')}
                       aria-expanded={isAnalyticsExpanded}
                       aria-label={isAnalyticsExpanded ? "Collapse Analytics submenu" : "Expand Analytics submenu"}
-                      className="flex items-center gap-1.5 py-2 pr-3 pl-1.5 mr-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       title={isAnalyticsExpanded ? "Collapse Analytics submenu" : "Expand Analytics submenu"}
                     >
                       <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
                         {analyticsSubItems.length}
                       </span>
-                      {isAnalyticsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400" />}
+                      {isAnalyticsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
                     </button>
                   )}
                 </div>
@@ -1071,7 +1071,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                         initial="hidden"
                         animate="visible"
                         exit="hidden"
-                        className="overflow-hidden ml-4 pl-3 border-l-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
+                        className="overflow-hidden ms-4 ps-3 border-s-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
                       >
                         {analyticsSubItems.map(sub => {
                           const isSubActive = !sub.isAction && currentTab === sub.id;
@@ -1088,18 +1088,18 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                 }}
                                 onPointerEnter={() => { if (!sub.isAction) onPreloadTab?.(sub.id as CanonicalNavTab); }}
                                 onFocus={() => { if (!sub.isAction) onPreloadTab?.(sub.id as CanonicalNavTab); }}
-                                className={`relative w-full flex items-center justify-between text-left rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
+                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
                                   isSubActive
                                     ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-bold'
                                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
                                 }`}
                               >
-                                <div className="flex items-center gap-2.5 min-w-0 pr-1">
+                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
                                   {typeof sub.icon === 'string' ? (
                                     <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'}`} />
                                   ) : (
                                     (() => {
-                                      const SubIconComponent = sub.icon as any;
+                                      const SubIconComponent = sub.icon;
                                       return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'}`} />;
                                     })()
                                   )}
@@ -1154,7 +1154,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     title={item.defaultLabel}
                     className={`relative w-full flex items-center ${
                       isDesktopCollapsed ? 'justify-center p-1.5' : 'justify-between py-2 px-3 text-sm'
-                    } text-left rounded-2xl transition-all cursor-pointer group ${
+                    } text-start rounded-2xl transition-all cursor-pointer group ${
                       isActive
                         ? `font-bold shadow-xs ${regionTonal?.badge.text || 'text-zinc-900 dark:text-zinc-100'}`
                         : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -1188,16 +1188,16 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 type="button"
                 onClick={() => setIsSavedWorkspaceOpen(prev => !prev)}
                 aria-expanded={isSavedWorkspaceOpen}
-                className="w-full px-4 mb-2 flex items-center justify-between text-left cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
+                className="w-full px-4 mb-2 flex items-center justify-between text-start cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
               >
                 <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200 flex items-center gap-1.5">
                   <Star className={`w-3.5 h-3.5 ${savedTotalCount > 0 ? 'text-amber-500 fill-amber-500' : 'text-zinc-400'}`} />
-                  <span>Saved Workspace · {savedTotalCount}</span>
+                  <span>{t('nav.saved_workspace', 'Saved Workspace')} · {savedTotalCount}</span>
                 </span>
                 {isSavedWorkspaceOpen ? (
                   <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
                 ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-zinc-400" />
+                  <ChevronRight className="w-3.5 h-3.5 text-zinc-400 rtl:rotate-180" />
                 )}
               </button>
 
@@ -1238,7 +1238,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                     onSelectTab(`countries/${id}` as CanonicalNavTab);
                                     if (isMobile) onCloseMobile();
                                   }}
-                                  className="flex-1 min-w-0 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
+                                  className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
                                 >
                                   {ent ? `${ent.name} · ${id}` : id}
                                 </button>
@@ -1270,7 +1270,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                   onSelectTab(`regions/${encodeURIComponent(reg)}` as CanonicalNavTab);
                                   if (isMobile) onCloseMobile();
                                 }}
-                                className="flex-1 min-w-0 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
+                                className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
                               >
                                 {reg}
                               </button>
@@ -1301,7 +1301,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                                   onSelectTab(`archival-cartography?plate=${encodeURIComponent(plate)}` as CanonicalNavTab);
                                   if (isMobile) onCloseMobile();
                                 }}
-                                className="flex-1 min-w-0 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
+                                className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
                               >
                                 {plate}
                               </button>
@@ -1339,7 +1339,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             title={t('nav.provenance', 'Pipeline')}
             className={`relative w-full flex items-center ${
               isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-            } text-left rounded-xl transition-all cursor-pointer ${
+            } text-start rounded-xl transition-all cursor-pointer ${
               currentTab === 'provenance'
                 ? 'bg-emerald-500/10 dark:bg-emerald-500/15 border border-emerald-500/25 text-emerald-800 dark:text-emerald-300 font-bold'
                 : 'text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-white/[0.04] hover:text-emerald-900 dark:hover:text-emerald-200'
@@ -1365,11 +1365,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               title="Working Papers & Policy Briefs"
               className={`w-full flex items-center ${
                 isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-              } text-left rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1`}
+              } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1`}
             >
               <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-2.5'}`}>
                 <FileText className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                {!isDesktopCollapsed && <span>Working Papers</span>}
+                {!isDesktopCollapsed && <span>{t('nav.working_papers', 'Working Papers')}</span>}
               </div>
               {!isDesktopCollapsed && (
                 <span className="text-[10px] font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-800 dark:text-amber-300 font-semibold">
@@ -1390,7 +1390,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               title={t('nav.orientation', 'Orientation & Heritage')}
               className={`w-full flex items-center ${
                 isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-              } text-left rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
+              } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
             >
               <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-2.5'}`}>
                 <Sparkles className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
@@ -1415,11 +1415,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               title="Cartographic Colophon & Imprint"
               className={`w-full flex items-center ${
                 isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-              } text-left rounded-xl transition-all cursor-pointer text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 mt-1`}
+              } text-start rounded-xl transition-all cursor-pointer text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 mt-1`}
             >
               <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-2.5'}`}>
                 <Award className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                {!isDesktopCollapsed && <span>Colophon & Imprint</span>}
+                {!isDesktopCollapsed && <span>{t('nav.colophon', 'Colophon & Imprint')}</span>}
               </div>
               {!isDesktopCollapsed && (
                 <span className="text-[10px] font-mono uppercase bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded text-stone-700 dark:text-stone-300">
@@ -1440,11 +1440,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               title="Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)"
               className={`w-full flex items-center ${
                 isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-              } text-left rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
+              } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
             >
               <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-2.5'}`}>
                 <Quote className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
-                {!isDesktopCollapsed && <span>Cite Observatory</span>}
+                {!isDesktopCollapsed && <span>{t('nav.cite_observatory', 'Cite Observatory')}</span>}
               </div>
               {!isDesktopCollapsed && (
                 <span className="text-[10px] font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-bold">
@@ -1466,7 +1466,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             title={t('nav.styleGuide', 'Style & Architecture')}
             className={`w-full flex items-center ${
               isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-            } text-left rounded-xl transition-all cursor-pointer ${
+            } text-start rounded-xl transition-all cursor-pointer ${
               currentTab === 'style-guide'
                 ? 'bg-amber-700 text-white font-bold shadow-sm'
                 : 'text-stone-700 dark:text-stone-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 hover:text-amber-900 dark:hover:text-amber-200'
@@ -1496,7 +1496,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             title={t('nav.docs', 'Documentation & Guides')}
             className={`w-full flex items-center ${
               isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
-            } text-left rounded-xl transition-all cursor-pointer text-stone-700 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-stone-900 dark:hover:text-stone-100 mt-1`}
+            } text-start rounded-xl transition-all cursor-pointer text-stone-700 dark:text-stone-300 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-stone-900 dark:hover:text-stone-100 mt-1`}
           >
             <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-2.5'}`}>
               <BookOpen className="w-4 h-4 text-stone-700 dark:text-stone-300 shrink-0" />
@@ -1535,9 +1535,9 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
           '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
         } as React.CSSProperties}
-        className={`hidden lg:flex flex-col shrink-0 sticky top-14 sm:top-16 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] border-r border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md z-30 transition-[width,padding,box-shadow] duration-300 ease-out relative overflow-hidden ${
+        className={`hidden lg:flex flex-col shrink-0 sticky top-14 sm:top-16 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] border-e border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md z-30 transition-[width,padding,box-shadow] duration-300 ease-out relative overflow-hidden ${
           !isDesktopOpen
-            ? 'w-0 p-0 border-r-0 overflow-hidden'
+            ? 'w-0 p-0 border-e-0 overflow-hidden'
             : isAutoCollapsePage
               ? isDrawerHovered
                 ? 'w-72 shadow-2xl'
@@ -1557,7 +1557,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
             {/* Click-Through Bottom Fade Overlay */}
             <div 
-              className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white dark:from-zinc-950 to-transparent pointer-events-none z-10"
+              className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-t from-white dark:from-zinc-950 to-transparent pointer-events-none z-10"
               aria-hidden="true" 
             />
           </div>
@@ -1582,15 +1582,15 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               aria-modal="true"
               aria-label="Navigation Menu"
               tabIndex={-1}
-              initial={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
+              initial={prefersReducedMotion ? { opacity: 0 } : { x: isRTL ? '100%' : '-100%' }}
               animate={{ opacity: 1, x: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { x: '-100%' }}
+              exit={prefersReducedMotion ? { opacity: 0 } : { x: isRTL ? '100%' : '-100%' }}
               transition={{ duration: prefersReducedMotion ? 0.01 : 0.25, ease: MD3_STANDARD_EASE }}
               style={{
                 '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
                 '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
               } as React.CSSProperties}
-              className="fixed inset-y-0 left-0 w-80 max-w-[85vw] h-dvh max-h-dvh bg-white dark:bg-zinc-950 border-r border-zinc-200 dark:border-zinc-800 z-50 overflow-hidden lg:hidden flex flex-col justify-between shadow-2xl touch-sheet safe-pb focus:outline-none"
+              className="fixed inset-y-0 start-0 w-80 max-w-[85vw] h-dvh max-h-dvh bg-white dark:bg-zinc-950 border-e border-zinc-200 dark:border-zinc-800 z-50 overflow-hidden lg:hidden flex flex-col justify-between shadow-2xl touch-sheet safe-pb focus:outline-none"
             >
               <div className="p-5 pb-0 flex flex-col flex-1 min-h-0 relative overflow-hidden">
                 <div className="flex items-center justify-between pb-4 mb-2 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
@@ -1609,7 +1609,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain stable-gutter sleek-scrollbar pb-12 pr-1">
+                <div className="flex-1 overflow-y-auto overflow-x-hidden overscroll-contain stable-gutter sleek-scrollbar pb-12 pe-1">
                   <div className="mb-3 sm:hidden">
                     <PWAInstallButton className="w-full justify-center py-2.5" />
                   </div>
@@ -1618,7 +1618,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
                 {/* Click-Through Bottom Fade Overlay */}
                 <div 
-                  className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white dark:from-zinc-950 to-transparent pointer-events-none z-10"
+                  className="absolute bottom-0 inset-x-0 h-10 bg-gradient-to-t from-white dark:from-zinc-950 to-transparent pointer-events-none z-10"
                   aria-hidden="true" 
                 />
               </div>

@@ -16,6 +16,7 @@ import { CountryFlag } from './CountryFlag';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText } from '../utils/textNormalize';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 import {
   ensureArchivalCartographyLoaded,
   subscribeArchivalCartography
@@ -60,11 +61,21 @@ import {
   ensureAfriataGeographyLoaded,
   subscribeAfriataGeography
 } from '../data/afriataGeographyData';
+import {
+  ensureCriticalMineralsLoaded,
+  subscribeCriticalMinerals
+} from '../data/criticalMineralsData';
+import {
+  ensureAkpRegistry241Loaded,
+  subscribeAkpRegistry241
+} from '../data/akpRegistry241';
+import type { AkpDatasetRecord } from '../data/akpRegistry241';
 import type {
   IndexedHeritageRecord,
   SearchBlocRecord,
   SearchCommandSpec,
   SearchItemType,
+  SearchMineralRecord,
   SearchRegionRecord,
 } from './search/searchIndexBuilder';
 import { 
@@ -90,7 +101,9 @@ import {
   Anchor,
   Building2,
   Compass,
-  MapPin
+  MapPin,
+  Gem,
+  Database
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 import { importWithRetry } from '../utils/lazyWithRetry';
@@ -140,6 +153,8 @@ type SearchCategory =
   | 'admin1'
   | 'blocs'
   | 'regions'
+  | 'minerals'
+  | 'datasets'
   | 'kingdoms'
   | 'ethnicities'
   | 'ports'
@@ -205,6 +220,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubBlocs = subscribeWikipediaBlocAtlas(bump);
     const unsubRegions = subscribeWikipediaRegionalAtlas(bump);
     const unsubGeo = subscribeAfriataGeography(bump);
+    const unsubMinerals = subscribeCriticalMinerals(bump);
+    const unsubAkp = subscribeAkpRegistry241(bump);
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -220,6 +237,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubBlocs();
       unsubRegions();
       unsubGeo();
+      unsubMinerals();
+      unsubAkp();
     };
   }, [isOpen, indexBuilderReady]);
 
@@ -237,6 +256,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
     if (selectedCategory === 'regions' || hasQuery) {
       ensureWikipediaRegionalAtlasLoaded();
+    }
+    if (selectedCategory === 'minerals' || hasQuery) {
+      void ensureCriticalMineralsLoaded();
+    }
+    if (selectedCategory === 'datasets' || hasQuery) {
+      void ensureAkpRegistry241Loaded();
     }
     if (selectedCategory === 'iconography' || hasQuery) {
       ensureSlaveTradeIllustrationsHydrated();
@@ -320,6 +345,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         admin1: [] as AfriataAdmin1[],
         blocs: [] as SearchBlocRecord[],
         regions: [] as SearchRegionRecord[],
+        minerals: [] as SearchMineralRecord[],
+        datasets: [] as AkpDatasetRecord[],
         kingdoms: [] as Array<PreColonialEntity & { detail?: KingdomDetailedRecord }>,
         ethnicities: [] as EthnicNode[],
         ports: [] as AfricanEmbarkationPort[],
@@ -343,7 +370,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const allowedKinds = new Set<SearchItemType['type']>(
       selectedCategory === 'all'
-        ? ['command', 'entity', 'admin1', 'bloc', 'region', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
+        ? ['command', 'entity', 'admin1', 'bloc', 'region', 'mineral', 'dataset', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
         : selectedCategory === 'commands'
         ? ['command']
         : selectedCategory === 'countries'
@@ -354,6 +381,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         ? ['bloc']
         : selectedCategory === 'regions'
         ? ['region']
+        : selectedCategory === 'minerals'
+        ? ['mineral']
+        : selectedCategory === 'datasets'
+        ? ['dataset']
         : selectedCategory === 'kingdoms'
         ? ['kingdom']
         : selectedCategory === 'ethnicities'
@@ -384,6 +415,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const admin1: AfriataAdmin1[] = [];
     const blocs: SearchBlocRecord[] = [];
     const regions: SearchRegionRecord[] = [];
+    const minerals: SearchMineralRecord[] = [];
+    const datasets: AkpDatasetRecord[] = [];
     const kingdoms: Array<PreColonialEntity & { detail?: KingdomDetailedRecord }> = [];
     const ethnicities: EthnicNode[] = [];
     const ports: AfricanEmbarkationPort[] = [];
@@ -399,6 +432,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const maxPorts = selectedCategory === 'ports' ? 8 : 5;
     const maxBlocs = selectedCategory === 'blocs' ? 12 : 4;
     const maxAdmin1 = selectedCategory === 'admin1' ? 10 : 6;
+    const maxMinerals = selectedCategory === 'minerals' ? 8 : 4;
+    const maxDatasets = selectedCategory === 'datasets' ? 8 : 4;
 
     for (const hit of hits) {
       const doc = searchState.bundle.docsById.get(String(hit.id));
@@ -409,6 +444,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'admin1' && admin1.length < maxAdmin1) admin1.push(payload.data);
       else if (payload.type === 'bloc' && blocs.length < maxBlocs) blocs.push(payload.data);
       else if (payload.type === 'region' && regions.length < 5) regions.push(payload.data);
+      else if (payload.type === 'mineral' && minerals.length < maxMinerals) minerals.push(payload.data);
+      else if (payload.type === 'dataset' && datasets.length < maxDatasets) datasets.push(payload.data);
       else if (payload.type === 'kingdom' && kingdoms.length < 4) kingdoms.push(payload.data);
       else if (payload.type === 'ethnic' && ethnicities.length < maxEthnic) ethnicities.push(payload.data);
       else if (payload.type === 'port' && ports.length < maxPorts) ports.push(payload.data);
@@ -421,7 +458,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'heritage' && heritage.length < 5) heritage.push(payload.data);
     }
 
-    return { commands, entities, admin1, blocs, regions, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
+    return { commands, entities, admin1, blocs, regions, minerals, datasets, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
   }, [q, selectedCategory, searchState]);
 
   const {
@@ -430,6 +467,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     admin1: matchedAdmin1,
     blocs: matchedBlocs,
     regions: matchedRegions,
+    minerals: matchedMinerals,
+    datasets: matchedDatasets,
     kingdoms: matchedKingdoms,
     ethnicities: matchedEthnicities,
     ports: matchedPorts,
@@ -450,6 +489,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedAdmin1.forEach(data => list.push({ type: 'admin1', data }));
     matchedBlocs.forEach(data => list.push({ type: 'bloc', data }));
     matchedRegions.forEach(data => list.push({ type: 'region', data }));
+    matchedMinerals.forEach(data => list.push({ type: 'mineral', data }));
+    matchedDatasets.forEach(data => list.push({ type: 'dataset', data }));
     matchedKingdoms.forEach(data => list.push({ type: 'kingdom', data }));
     matchedEthnicities.forEach(data => list.push({ type: 'ethnic', data }));
     matchedPorts.forEach(data => list.push({ type: 'port', data }));
@@ -467,6 +508,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedAdmin1,
     matchedBlocs,
     matchedRegions,
+    matchedMinerals,
+    matchedDatasets,
     matchedKingdoms,
     matchedEthnicities,
     matchedPorts,
@@ -541,10 +584,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         atlasModalStore.openAcademicExport();
       } else if (item.data.action === 'openDoiVerification') {
         atlasModalStore.openDoiVerification();
-      } else if (onSelectTab) {
-        onSelectTab(item.data.tab);
       } else {
-        window.location.hash = item.data.tab;
+        navigateToAtlasRoute(item.data.tab, onSelectTab);
       }
       onClose();
     } else if (item.type === 'entity') {
@@ -563,57 +604,40 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       onClose();
     } else if (item.type === 'bloc') {
       addRecentSearch(item.data.shortName);
-      const target = `blocs?bloc=${encodeURIComponent(item.data.id)}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`blocs?bloc=${encodeURIComponent(item.data.id)}`, onSelectTab);
       onClose();
     } else if (item.type === 'region') {
       addRecentSearch(item.data.region);
-      const target = `regions/${encodeURIComponent(item.data.region)}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`regions/${encodeURIComponent(item.data.region)}`, onSelectTab);
+      onClose();
+    } else if (item.type === 'mineral') {
+      addRecentSearch(`${item.data.deposit.mineral} (${item.data.countryName})`);
+      navigateToAtlasRoute(`countries/${encodeURIComponent(item.data.iso3)}?tab=economy`, onSelectTab);
+      onClose();
+    } else if (item.type === 'dataset') {
+      addRecentSearch(item.data.title);
+      const route = searchState?.mod.resolveDatasetRoute
+        ? searchState.mod.resolveDatasetRoute(item.data)
+        : (item.data.choroplethMetricId
+            ? `map?metric=${encodeURIComponent(item.data.choroplethMetricId)}`
+            : `pillars?pillar=${encodeURIComponent(item.data.pillar)}`);
+      navigateToAtlasRoute(route, onSelectTab);
       onClose();
     } else if (item.type === 'kingdom') {
       addRecentSearch(item.data.name);
-      const target = `archival-cartography?tab=kingdoms&kingdom=${item.data.id}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`archival-cartography?tab=kingdoms&kingdom=${item.data.id}`, onSelectTab);
       onClose();
     } else if (item.type === 'ethnic') {
       addRecentSearch(item.data.name);
-      const target = `ethnic-tree?group=${encodeURIComponent(item.data.name || item.data.id)}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`ethnic-tree?group=${encodeURIComponent(item.data.name || item.data.id)}`, onSelectTab);
       onClose();
     } else if (item.type === 'port') {
       addRecentSearch(item.data.name);
-      const target = `slave-trade?subtab=ports&port=${encodeURIComponent(item.data.id)}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`slave-trade?subtab=ports&port=${encodeURIComponent(item.data.id)}`, onSelectTab);
       onClose();
     } else if (item.type === 'language') {
       addRecentSearch(item.data.language);
-      const target = `languages?lang=${item.data.id}`;
-      if (onSelectTab) {
-        onSelectTab(target);
-      } else {
-        window.location.hash = target;
-      }
+      navigateToAtlasRoute(`languages?lang=${item.data.id}`, onSelectTab);
       onClose();
     } else if (item.type === 'indicator') {
       addRecentSearch(item.data.name);
@@ -786,6 +810,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           </button>
           <button
             type="button"
+            aria-pressed={selectedCategory === 'minerals'}
+            onClick={() => setSelectedCategory('minerals')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'minerals'
+                ? 'bg-amber-700 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Gem className="w-3 h-3" />
+            <span>Minerals</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'datasets'}
+            onClick={() => setSelectedCategory('datasets')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'datasets'
+                ? 'bg-emerald-700 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Database className="w-3 h-3" />
+            <span>AKP Datasets</span>
+          </button>
+          <button
+            type="button"
             aria-pressed={selectedCategory === 'kingdoms'}
             onClick={() => setSelectedCategory('kingdoms')}
             className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
@@ -868,7 +918,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             onClick={() => setSelectedCategory('iconography')}
             className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
               selectedCategory === 'iconography'
-                ? 'bg-amber-600 text-white font-bold shadow-xs'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white font-bold shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
             }`}
           >
@@ -923,9 +973,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       ? `bloc:${item.data.id}`
                       : item.type === 'region'
                         ? `region:${item.data.m49Code}`
-                        : item.type === 'kingdom'
-                          ? `kingdom:${item.data.id}`
-                      : item.type === 'ethnic'
+                        : item.type === 'mineral'
+                          ? `mineral:${item.data.iso3}:${item.data.deposit.chemicalSymbol}:${idx}`
+                          : item.type === 'dataset'
+                            ? `dataset:${item.data.id}`
+                            : item.type === 'kingdom'
+                              ? `kingdom:${item.data.id}`
+                              : item.type === 'ethnic'
                         ? `ethnic:${item.data.id}`
                         : item.type === 'port'
                           ? `port:${item.data.id}`
@@ -980,6 +1034,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                     {item.type === 'region' && (
                       <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
                         <Compass className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'mineral' && (
+                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Gem className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'dataset' && (
+                      <div className="w-8 h-8 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                        <Database className="w-4 h-4" />
                       </div>
                     )}
                     {item.type === 'kingdom' && (
@@ -1037,6 +1101,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {item.type === 'admin1' && item.data.name}
                           {item.type === 'bloc' && item.data.shortName}
                           {item.type === 'region' && item.data.region}
+                          {item.type === 'mineral' && `${item.data.deposit.mineral} (${item.data.deposit.chemicalSymbol})`}
+                          {item.type === 'dataset' && item.data.title}
                           {item.type === 'kingdom' && item.data.name}
                           {item.type === 'ethnic' && item.data.name}
                           {item.type === 'port' && item.data.name}
@@ -1071,6 +1137,16 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'region' && (
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
                             UN M49-{item.data.m49Code}
+                          </span>
+                        )}
+                        {item.type === 'mineral' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                            {item.data.countryName} · {item.data.iso3}
+                          </span>
+                        )}
+                        {item.type === 'dataset' && (
+                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                            {item.data.code}
                           </span>
                         )}
                         {item.type === 'kingdom' && (
@@ -1120,6 +1196,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'admin1' && `${item.data.countryName || item.data.parent} · ${item.data.regionName || 'Subnational'} · ${item.data.admin1Code}`}
                         {item.type === 'bloc' && `${item.data.name} · ${item.data.category}${item.data.headquarters ? ` · HQ: ${item.data.headquarters}` : ''}`}
                         {item.type === 'region' && `${item.data.headline}`}
+                        {item.type === 'mineral' && `${item.data.deposit.category} · ${item.data.deposit.primaryLocations.slice(0, 2).join(', ')} · ${item.data.deposit.refiningStatus}`}
+                        {item.type === 'dataset' && `${item.data.leadAgency} · ${item.data.subDomain} · ${item.data.spatialResolution}`}
                         {item.type === 'kingdom' && `${item.data.region} · Capital: ${item.data.capital} · ${item.data.modernCountries.join(', ')}`}
                         {item.type === 'ethnic' && `${item.data.country} · ${item.data.region} · ${item.data.historicalEmbarkation}`}
                         {item.type === 'port' && `${item.data.countryModern} · ${item.data.fortOrType} · ${item.data.estimatedEmbarkations.toLocaleString()} embarked`}

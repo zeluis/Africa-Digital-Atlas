@@ -96,6 +96,85 @@ export async function fetchWithTimeout(
 }
 
 /**
+ * Validates that a response Content-Type header represents JSON or plain-text JSON fallback
+ * (application/json, *+json, or text/plain), rejecting HTML/XML error pages before res.json().
+ */
+export function isPermittedJsonContentType(contentType: string | null | undefined): boolean {
+  if (!contentType) return false;
+  const mediaType = String(contentType).split(';')[0].trim().toLowerCase();
+  if (!mediaType) return false;
+  return mediaType === 'application/json' || mediaType === 'text/plain' || mediaType.endsWith('+json');
+}
+
+function parseRetryAfterMs(headerVal: string | null, maxDelayMs: number): number | null {
+  if (!headerVal) return null;
+  const asSeconds = Number(headerVal.trim());
+  if (Number.isFinite(asSeconds) && asSeconds >= 0) {
+    return Math.min(maxDelayMs, Math.round(asSeconds * 1000));
+  }
+  const asDateMs = Date.parse(headerVal);
+  if (Number.isFinite(asDateMs)) {
+    const delta = asDateMs - Date.now();
+    if (delta > 0) return Math.min(maxDelayMs, delta);
+  }
+  return null;
+}
+
+function sleepWithSignal(ms: number, signal?: AbortSignal | null): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      if (signal && onAbort) {
+        signal.removeEventListener('abort', onAbort);
+      }
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason instanceof Error ? signal.reason : new DOMException('Aborted', 'AbortError'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
+
+/**
+ * Wraps fetchWithTimeout with bounded exponential backoff retries on transient 429 and 503 responses.
+ */
+export async function fetchWithTransientRetry(
+  url: string,
+  options: RequestInit & {
+    timeoutMs?: number;
+    maxRetries?: number;
+    baseDelayMs?: number;
+    maxDelayMs?: number;
+  } = {}
+): Promise<Response> {
+  const {
+    maxRetries = 2,
+    baseDelayMs = 150,
+    maxDelayMs = 800,
+    ...fetchOpts
+  } = options;
+  const boundedRetries = Math.max(0, Math.min(3, Math.floor(maxRetries)));
+
+  let attempt = 0;
+  while (true) {
+    const res = await fetchWithTimeout(url, fetchOpts);
+    if ((res.status !== 429 && res.status !== 503) || attempt >= boundedRetries) {
+      return res;
+    }
+    const retryAfter = parseRetryAfterMs(res.headers?.get?.('retry-after') ?? null, maxDelayMs);
+    const backoff = retryAfter ?? Math.min(maxDelayMs, baseDelayMs * Math.pow(2, attempt));
+    attempt += 1;
+    await sleepWithSignal(backoff, fetchOpts.signal);
+  }
+}
+
+/**
  * Capability probe for the optional Express backend (`/api/health`).
  * Memoizes `true` for the session and caches `false` for 60s (`API_FAILURE_RETRY_TTL_MS`)
  * before permitting a re-probe if the backend recovers.
@@ -188,7 +267,7 @@ export interface FetchJsonHelpers {
     }
   ) => Promise<
     | { ok: true; status: number; data: TParsed }
-    | { ok: false; status: number; data: null; schemaInvalid?: boolean }
+    | { ok: false; status: number; data: null; schemaInvalid?: boolean; contentTypeInvalid?: boolean }
   >;
 }
 
@@ -372,9 +451,13 @@ export function createCachedApiFetcher<TParams, TValue, TSchemaOutput = unknown>
       }
     ) {
       const { schema: callSchema, timeoutMs = defaultTimeoutMs, ...rest } = opts || {};
-      const res = await fetchWithTimeout(url, { timeoutMs, ...rest });
+      const res = await fetchWithTransientRetry(url, { timeoutMs, ...rest });
       if (!res.ok) {
         return { ok: false as const, status: res.status, data: null };
+      }
+      const contentType = res.headers?.get?.('content-type') ?? null;
+      if (!isPermittedJsonContentType(contentType)) {
+        return { ok: false as const, status: res.status, data: null, contentTypeInvalid: true };
       }
       const rawJson = await res.json();
       if (callSchema) {
@@ -423,7 +506,9 @@ export function createCachedApiFetcher<TParams, TValue, TSchemaOutput = unknown>
 
     if (!jsonRes.ok) {
       const err = new Error(
-        jsonRes.schemaInvalid
+        jsonRes.contentTypeInvalid
+          ? `Disallowed API response Content-Type for ${url}`
+          : jsonRes.schemaInvalid
           ? `Invalid API response payload for ${url}`
           : `Upstream HTTP ${jsonRes.status}`
       );

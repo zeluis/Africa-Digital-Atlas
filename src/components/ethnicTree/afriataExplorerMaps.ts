@@ -1,5 +1,6 @@
 import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { fetchWithTimeout } from '../../utils/apiClient';
 
 export interface SelectedEntityData {
   id: string;
@@ -250,11 +251,9 @@ export function loadSharedEthnicTreeSvg(): Promise<CspSafeSvgResult | null> {
     return cachedEthnicTreeSvgPromise;
   }
 
-  const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-  const fetchTimer = controller ? setTimeout(() => controller.abort(), 15000) : null;
   const assetUrl = resolveAssetPath('afriata-ethnic-tree.svg');
 
-  cachedEthnicTreeSvgPromise = fetch(assetUrl, controller ? { signal: controller.signal } : undefined)
+  cachedEthnicTreeSvgPromise = fetchWithTimeout(assetUrl, { timeoutMs: 15000 })
     .then(res => {
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const contentType = (res.headers.get('content-type') || '').toLowerCase();
@@ -279,9 +278,6 @@ export function loadSharedEthnicTreeSvg(): Promise<CspSafeSvgResult | null> {
         console.info('Fallback SVG fetch warning:', err);
       }
       return null;
-    })
-    .finally(() => {
-      if (fetchTimer) clearTimeout(fetchTimer);
     });
 
   return cachedEthnicTreeSvgPromise;

@@ -125,7 +125,20 @@ const haDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Na Nazarin Bayanai",
   "prefs.density_analytical_desc": "Tsararrun tebura masu cike da bayanai",
   "prefs.density_editorial": "Na Karatu",
-  "prefs.density_editorial_desc": "Faffadan wurin karatu da tazara mai yalwa"
+  "prefs.density_editorial_desc": "Faffadan wurin karatu da tazara mai yalwa",
+  "nav.navigation": "Kewaya",
+  "nav.saved_workspace": "Wurin Ajiya",
+  "nav.working_papers": "Takardun Aiki",
+  "nav.colophon": "Bayanin Bugawa",
+  "nav.cite_observatory": "Ambaci Cibiyar Bincike",
+  "analytics.visualize_map": "Duba a Taswira",
+  "analytics.load_saved": "Loda Ajiyayyu",
+  "pillars.header_aria": "Mai Binciken Ginshiƙai 8",
+  "pillars.select_country": "Zaɓi Ƙasa",
+  "quality.title": "Tsarin Bayanai da Taswira",
+  "quality.api_connectors": "Haɗin API na Ƙididdigar Duniya",
+  "quality.sync_all_cors": "Daidaita Dukan Bayanan CORS",
+  "provenance.revert_baseline": "Koma zuwa Asali"
 };
 
 export default haDictionary;

@@ -33,6 +33,7 @@ import { ExploreView } from '../views/ExploreView';
 import { CompareView } from '../views/CompareView';
 import {
   OFFLINE_SUMMARY_LANGUAGES,
+  ensureOfflineSummariesLoaded,
   loadOfflineLanguageSummaries,
   getOfflineCountrySummary,
   __resetOfflineSummariesCacheForTest,
@@ -72,6 +73,7 @@ import { NavigationDrawer } from '../components/NavigationDrawer';
 import { ProvenanceQualityView } from '../views/ProvenanceQualityView';
 import { CountryView } from '../views/CountryView';
 import { ensureAfriataGeographyLoaded, isAfriataGeographyLoaded } from '../data/afriataGeographyData';
+import { DataProvenanceModal } from '../components/DataSourceBadge';
 
 function resolveLocalAssetPath(rawUrl: string): string | null {
   const cleanUrl = rawUrl.split('?')[0].split('#')[0];
@@ -1036,6 +1038,172 @@ describe('High-Impact Refinements Verification', () => {
     expect(admin1Docs.length).toBeGreaterThan(100);
     const lagosHits = afterBundle.mini.search('Lagos');
     expect(lagosHits.some((h) => afterBundle.docsById.get(h.id)?.kind === 'admin1')).toBe(true);
+  });
+
+  it('supports inline Revert to Baseline in DataProvenanceModal and Sync All CORS Feeds in ProvenanceQualityView', async () => {
+    window.sessionStorage.clear();
+    const baselineVal = atlas.getIndicatorValue('NGA', 'NY.GDP.MKTP.CD');
+
+    atlas.upsertLiveObservation({
+      entityId: 'NGA',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2024,
+      value: 999.9,
+      sourceId: 'imf_weo',
+      status: 'observed',
+    });
+
+    const onClose = vi.fn();
+    render(
+      <LanguageProvider>
+        <DataProvenanceModal
+          isOpen={true}
+          onClose={onClose}
+          entityId="NGA"
+          indicatorId="NY.GDP.MKTP.CD"
+        />
+      </LanguageProvider>
+    );
+
+    expect(screen.getByText(/Session Override/i)).toBeTruthy();
+    const revertBtn = screen.getByRole('button', { name: /Revert to Baseline/i });
+    fireEvent.click(revertBtn);
+    expect(atlas.isLiveObservationOverride('NGA', 'NY.GDP.MKTP.CD', 2024)).toBe(false);
+    expect(atlas.getIndicatorValue('NGA', 'NY.GDP.MKTP.CD')).toBe(baselineVal);
+    cleanup();
+
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      if (url.includes('/api/health')) {
+        return new Response('Not Found', { status: 404 });
+      }
+      return new Response(
+        JSON.stringify([{ page: 1 }, [{ indicator: { id: 'NY.GDP.MKTP.CD' }, countryiso3code: 'GHA', date: '2025', value: 88_000_000_000 }]]),
+        { status: 200, headers: { 'Content-Type': 'application/json' } }
+      );
+    });
+
+    render(
+      <LanguageProvider>
+        <ProvenanceQualityView />
+      </LanguageProvider>
+    );
+
+    const syncAllBtn = screen.getByRole('button', { name: /Sync All CORS Feeds/i });
+    fireEvent.click(syncAllBtn);
+
+    await waitFor(() => {
+      expect(screen.getByText(/ok •/i)).toBeTruthy();
+    });
+    cleanup();
+    atlas.clearLiveObservationOverrides();
+  });
+
+  it('resets offlineSummariesLoader loadPromise on HTTP and schema errors so subsequent calls retry', async () => {
+    __resetOfflineSummariesCacheForTest();
+    const validBundleJson = readFileSync(
+      pathResolve(process.cwd(), 'src/i18n/offlineSummaries.json'),
+      'utf8'
+    );
+
+    let mode: 'http-error' | 'bad-schema' | 'ok' = 'http-error';
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async () => {
+      if (mode === 'http-error') {
+        return new Response('Service Unavailable', { status: 503 });
+      }
+      if (mode === 'bad-schema') {
+        return new Response(JSON.stringify({ unexpected: true }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(validBundleJson, {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    });
+
+    const firstAttempt = await ensureOfflineSummariesLoaded();
+    expect(firstAttempt).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+
+    mode = 'bad-schema';
+    const secondAttempt = await ensureOfflineSummariesLoaded();
+    expect(secondAttempt).toBeNull();
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+
+    mode = 'ok';
+    const thirdAttempt = await ensureOfflineSummariesLoaded();
+    expect(thirdAttempt).not.toBeNull();
+    expect(thirdAttempt?.packs.fr.lang).toBe('fr');
+    expect(fetchSpy).toHaveBeenCalledTimes(3);
+  });
+
+  it('copies observation arrays immutably on upsertLiveObservation, revertLiveObservation, and clearLiveObservationOverrides', () => {
+    atlas.clearLiveObservationOverrides();
+    const storeInternals = atlas as unknown as {
+      observationsByEntity: Map<string, Array<{ period: number; value: number }>>;
+      observationsByIndicator: Map<string, Array<{ period: number; value: number }>>;
+      observationsByEntityAndIndicator: Map<string, Array<{ period: number; value: number }>>;
+    };
+
+    const entBefore = storeInternals.observationsByEntity.get('GHA')!;
+    const indBefore = storeInternals.observationsByIndicator.get('NY.GDP.MKTP.CD')!;
+    const pairBefore = storeInternals.observationsByEntityAndIndicator.get('GHA_NY.GDP.MKTP.CD')!;
+    const entLenBefore = entBefore.length;
+    const indLenBefore = indBefore.length;
+    const pairLenBefore = pairBefore.length;
+
+    const inserted = atlas.upsertLiveObservation({
+      entityId: 'GHA',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2099,
+      value: 123456,
+      sourceId: 'imf_weo',
+      status: 'observed',
+    });
+    expect(inserted).not.toBeNull();
+
+    const entAfterUpsert = storeInternals.observationsByEntity.get('GHA')!;
+    const indAfterUpsert = storeInternals.observationsByIndicator.get('NY.GDP.MKTP.CD')!;
+    const pairAfterUpsert = storeInternals.observationsByEntityAndIndicator.get('GHA_NY.GDP.MKTP.CD')!;
+
+    expect(entAfterUpsert).not.toBe(entBefore);
+    expect(indAfterUpsert).not.toBe(indBefore);
+    expect(pairAfterUpsert).not.toBe(pairBefore);
+    expect(entBefore).toHaveLength(entLenBefore);
+    expect(indBefore).toHaveLength(indLenBefore);
+    expect(pairBefore).toHaveLength(pairLenBefore);
+    expect(pairBefore.some((o) => o.period === 2099)).toBe(false);
+    expect(pairAfterUpsert.some((o) => o.period === 2099 && o.value === 123456)).toBe(true);
+
+    expect(atlas.revertLiveObservation('GHA', 'NY.GDP.MKTP.CD', 2099)).toBe(true);
+    const pairAfterRevert = storeInternals.observationsByEntityAndIndicator.get('GHA_NY.GDP.MKTP.CD')!;
+    expect(pairAfterRevert).not.toBe(pairAfterUpsert);
+    expect(pairAfterUpsert.some((o) => o.period === 2099)).toBe(true);
+    expect(pairAfterRevert.some((o) => o.period === 2099)).toBe(false);
+
+    atlas.upsertLiveObservation({
+      entityId: 'GHA',
+      indicatorId: 'NY.GDP.MKTP.CD',
+      period: 2098,
+      value: 654321,
+      sourceId: 'imf_weo',
+      status: 'observed',
+    });
+    const pairBeforeClear = storeInternals.observationsByEntityAndIndicator.get('GHA_NY.GDP.MKTP.CD')!;
+    expect(atlas.clearLiveObservationOverrides()).toBe(1);
+    const pairAfterClear = storeInternals.observationsByEntityAndIndicator.get('GHA_NY.GDP.MKTP.CD')!;
+    expect(pairAfterClear).not.toBe(pairBeforeClear);
+    expect(pairBeforeClear.some((o) => o.period === 2098)).toBe(true);
+    expect(pairAfterClear.some((o) => o.period === 2098)).toBe(false);
   });
 });
 

@@ -182,7 +182,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
               onClick={() => setFilterType('monarch')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer ${
                 filterType === 'monarch'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >

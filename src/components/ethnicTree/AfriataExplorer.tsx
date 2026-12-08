@@ -1257,17 +1257,15 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
           3. RAW AUTHENTIC SVG CANVAS WITH FULL 100% FIDELITY & ZOOM/PAN
           ========================================================================= */}
       <div 
-        className="absolute inset-0 w-full h-full overflow-hidden transition-colors duration-300"
-        style={{ touchAction: 'none', backgroundColor: paperColor, contain: 'layout paint' }}
+        className="absolute inset-0 w-full h-full overflow-hidden transition-colors duration-300 touch-none [contain:layout_paint]"
+        style={{ backgroundColor: paperColor }}
       >
         <div
           style={{
             transform: `translate3d(${pos.x}px, ${pos.y}px, 0) scale(${fitScale * zoom})`,
-            transformOrigin: '0 0',
-            willChange: 'transform',
             transition: isDragging.current ? 'none' : 'transform 0.08s ease-out'
           }}
-          className="relative inline-block afriata-explorer-canvas"
+          className="relative inline-block afriata-explorer-canvas origin-top-left will-change-transform"
           data-low-zoom={zoom < 0.8 ? 'true' : undefined}
           data-hide-nodes={!layerVisibility.nodes ? 'true' : undefined}
           data-hide-branches={!layerVisibility.branches ? 'true' : undefined}

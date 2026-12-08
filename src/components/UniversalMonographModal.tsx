@@ -125,7 +125,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
               getTabClassName={(_item, isActive) =>
                 `flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                   isActive
-                    ? 'bg-amber-600 text-white shadow-sm font-bold'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-sm font-bold'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
                 }`
               }

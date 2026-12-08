@@ -237,7 +237,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   onClick={() => setSelectedPillar(meta.id)}
                   className={`flex flex-col justify-between min-h-[74px] p-2.5 sm:p-3 rounded-2xl border text-left transition-all cursor-pointer select-none group relative ${
                     active
-                      ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-600/20'
+                      ? 'bg-amber-700 hover:bg-amber-800 text-white border-amber-700 shadow-md ring-2 ring-amber-700/20'
                       : 'bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800/90 hover:border-amber-400/70 dark:hover:border-amber-600/70 hover:bg-amber-50/30 dark:hover:bg-amber-950/20 shadow-xs'
                   }`}
                   title={`${meta.label} (${meta.count} datasets)`}

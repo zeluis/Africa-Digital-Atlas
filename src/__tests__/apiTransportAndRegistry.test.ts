@@ -13,7 +13,13 @@ import {
 import {
   CORS_DIRECT_CONNECTOR_IDS,
   syncAllCorsConnectorsForCountry,
+  extractLiveObservationFromPayload,
 } from '../data/externalApisIngestion';
+import {
+  parseAtlasHash,
+  serializeAtlasRoute,
+  navigateToAtlasRoute,
+} from '../utils/urlRouting';
 
 describe('Unified API Registry & Shared Client Transport', () => {
   afterEach(() => {
@@ -160,5 +166,95 @@ describe('Unified API Registry & Shared Client Transport', () => {
     expect(results.map((r) => r.connectorId)).toEqual(apiRegistry.corsDirectConnectorIds);
     expect(peakActive).toBeGreaterThanOrEqual(1);
     expect(peakActive).toBeLessThanOrEqual(3);
+  });
+
+  it('parses and serializes deep-linked Atlas routes via urlRouting pure helpers', () => {
+    expect(parseAtlasHash({ hash: '' })).toEqual({ tab: 'overview' });
+
+    expect(
+      parseAtlasHash({
+        hash: '#analytics?tab=correlation&x=NY.GDP.MKTP.CD&y=SP.DYN.LE00.IN&indicator=UNDP.HDI.INDEX',
+      })
+    ).toEqual({
+      tab: 'analytics',
+      indicator: 'UNDP.HDI.INDEX',
+      analyticsTab: 'correlation',
+      corrX: 'NY.GDP.MKTP.CD',
+      corrY: 'SP.DYN.LE00.IN',
+    });
+
+    expect(
+      parseAtlasHash({
+        hash: '#map?country=nga&admin1=Lagos&metric=SP.POP.TOTL&region=Western%20Africa',
+      })
+    ).toEqual({
+      tab: 'map',
+      entityId: 'NGA',
+      mapFocusCountry: true,
+      mapAdmin1: 'Lagos',
+      indicator: 'SP.POP.TOTL',
+      mapRegion: 'Western Africa',
+    });
+
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'analytics',
+        selectedIndicatorForAnalytics: 'NY.GDP.MKTP.CD',
+        activeAnalyticsTab: 'correlation',
+        analyticsCorrX: 'A',
+        analyticsCorrY: 'B',
+      })
+    ).toBe('analytics?ind=NY.GDP.MKTP.CD&tab=correlation&x=A&y=B');
+
+    const navSpy = vi.fn();
+    navigateToAtlasRoute('#/analytics?tab=correlation&x=A&y=B', navSpy);
+    expect(navSpy).toHaveBeenCalledWith('analytics?tab=correlation&x=A&y=B');
+  });
+
+  it('validates WHO GHO, IMF DataMapper, World Bank, and malformed upstream payloads strictly via Valibot', () => {
+    const whoObs = extractLiveObservationFromPayload(
+      'who_gho',
+      {
+        value: [
+          { NumericValue: null, TimeDim: 2021, SpatialDim: 'GHA' },
+          { NumericValue: 68.44, TimeDim: 2023, SpatialDim: 'GHA' },
+        ],
+      },
+      'GHA'
+    );
+    expect(whoObs).toEqual(
+      expect.objectContaining({
+        entityId: 'GHA',
+        indicatorId: 'WHO.GHO.UHC.SCI',
+        period: 2023,
+        value: 68.4,
+      })
+    );
+
+    const imfObs = extractLiveObservationFromPayload(
+      'imf_weo',
+      {
+        values: {
+          NGDP_RPCH: {
+            MAR: { '2024': 3.456, '2025': 4.129 },
+          },
+        },
+      },
+      'MAR'
+    );
+    expect(imfObs).toEqual(
+      expect.objectContaining({
+        entityId: 'MAR',
+        indicatorId: 'IMF.WEO.NGDP_RPCH_F25',
+        period: 2025,
+        value: 4.13,
+      })
+    );
+
+    // Malformed payloads return undefined safely without throwing
+    expect(extractLiveObservationFromPayload('who_gho', { value: 'invalid' }, 'GHA')).toBeUndefined();
+    expect(extractLiveObservationFromPayload('imf_weo', { values: { NGDP_RPCH: { GHA: { '2025': 'NaN' } } } }, 'GHA')).toBeUndefined();
+    expect(extractLiveObservationFromPayload('unesco_uis', { dataSets: [] }, 'KEN')).toBeUndefined();
+    expect(extractLiveObservationFromPayload('wb_ids', null, 'GHA')).toBeUndefined();
   });
 });

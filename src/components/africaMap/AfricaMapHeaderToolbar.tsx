@@ -96,6 +96,7 @@ export interface AfricaMapHeaderToolbarProps {
   };
   bivariateThresholds: BivariateThresholds;
   setBivariateThresholds: React.Dispatch<React.SetStateAction<BivariateThresholds>>;
+  onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
 }
 
 export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
@@ -150,6 +151,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
   bivariateData,
   bivariateThresholds,
   setBivariateThresholds,
+  onOpenAnalyticsCorrelation,
 }) => {
   return (
     <div
@@ -728,6 +730,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               pearsonR={bivariateData.pearsonR}
               sampleSize={bivariateData.sampleSize}
               countryRows={bivariateData.countryRows}
+              onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
             />
           </Suspense>
         )}

@@ -85,7 +85,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
 
   return (
     <div
-      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-4 lg:right-5 z-50 flex flex-col items-end gap-2 pointer-events-none max-w-[calc(100vw-2rem)]"
+      className="fixed bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] lg:bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] end-4 lg:end-5 z-50 flex flex-col items-end gap-2 pointer-events-none max-w-[calc(100vw-2rem)]"
     >
       {showSwUpdate && (
         <div
@@ -166,7 +166,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
             type="button"
             onClick={() => setDismissed(true)}
             aria-label="Dismiss offline notice"
-            className="p-1 text-zinc-400 hover:text-white rounded-lg transition-colors ml-1 cursor-pointer"
+            className="p-1 text-zinc-400 hover:text-white rounded-lg transition-colors ms-1 cursor-pointer"
             title="Dismiss notice"
           >
             <X className="w-3.5 h-3.5" />

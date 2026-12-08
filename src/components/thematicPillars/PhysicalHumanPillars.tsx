@@ -329,7 +329,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
               {onNavigateTab && (
                 <button
                   onClick={() => onNavigateTab('slave-trade')}
-                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
+                  className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
                 >
                   <span>Launch</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -569,7 +569,7 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
                 <span className="font-mono text-indigo-600 dark:text-indigo-400">~60%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-indigo-500 rounded-full" style={{ width: '60%' }} />
+                <div className="h-full bg-indigo-500 rounded-full w-[60%]" />
               </div>
             </div>
 
@@ -579,7 +579,7 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">~36%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-emerald-500 rounded-full" style={{ width: '36%' }} />
+                <div className="h-full bg-emerald-500 rounded-full w-[36%]" />
               </div>
             </div>
 
@@ -589,7 +589,7 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
                 <span className="font-mono text-amber-600 dark:text-amber-400">~4%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
-                <div className="h-full bg-amber-500 rounded-full" style={{ width: '4%' }} />
+                <div className="h-full bg-amber-500 rounded-full w-[4%]" />
               </div>
             </div>
           </div>

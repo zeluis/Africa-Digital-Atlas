@@ -527,7 +527,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
 
       {/* SVG Canvas Workspace */}
       <svg
-        className="w-full h-full"
+        className="w-full h-full origin-center"
         viewBox={`0 0 ${SVG_SIZE} ${SVG_SIZE}`}
         preserveAspectRatio="xMidYMid meet"
         xmlns="http://www.w3.org/2000/svg"
@@ -538,7 +538,6 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
         data-doi="10.6084/m9.figshare.34065711"
         style={{
           transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
-          transformOrigin: 'center center',
           transition: isDragging ? 'none' : 'transform 0.15s ease-out'
         }}
       >
@@ -795,8 +794,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       stroke="#FBBF24"
                       strokeWidth="2.5"
                       strokeDasharray="4 4"
-                      className="animate-spin"
-                      style={{ animationDuration: '14s' }}
+                      className="animate-spin [animation-duration:14s]"
                     />
                   )}
 

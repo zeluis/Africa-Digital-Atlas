@@ -125,7 +125,20 @@ const xhDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Uhlalutyo",
   "prefs.density_analytical_desc": "Iigridi zedatha ezishinyeneyo nolwazi oluninzi",
   "prefs.density_editorial": "Ushicilelo",
-  "prefs.density_editorial_desc": "Ukufunda okubanzi kwezifundo kunye nemida epholileyo"
+  "prefs.density_editorial_desc": "Ukufunda okubanzi kwezifundo kunye nemida epholileyo",
+  "nav.navigation": "Ukukhangela",
+  "nav.saved_workspace": "Indawo Egciniweyo",
+  "nav.working_papers": "Amaphepha Okusebenza",
+  "nav.colophon": "Inkcukacha Zoshicilelo",
+  "nav.cite_observatory": "Caphula Iziko Lophando",
+  "analytics.visualize_map": "Bonisa kwiMephu",
+  "analytics.load_saved": "Layisha Ezigciniweyo",
+  "pillars.header_aria": "Umhloli weZintsika ezi-8",
+  "pillars.select_country": "Khetha Ilizwe",
+  "quality.title": "Inkqubo Yedatha NeJografi",
+  "quality.api_connectors": "Iikhonektha ze-API Yeenkcukacha Zamazwe",
+  "quality.sync_all_cors": "Vumelanisa Zonke iCORS Feeds",
+  "provenance.revert_baseline": "Buyela kwisiseko"
 };
 
 export default xhDictionary;

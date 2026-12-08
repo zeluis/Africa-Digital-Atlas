@@ -15,6 +15,7 @@ import {
 import { AtlasSelect } from './common/AtlasSelect';
 import { ChartAccessibleTable } from './common/ChartAccessibleTable';
 import { downloadFile } from '../utils/exportUtils';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 import {
   BivariatePreset,
@@ -57,6 +58,7 @@ interface BivariateMapTrayProps {
   pearsonR?: number | null;
   sampleSize?: number;
   countryRows?: BivariateCountryRow[];
+  onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
 }
 
 export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
@@ -75,7 +77,8 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
   cutoffs,
   pearsonR = null,
   sampleSize = 0,
-  countryRows = []
+  countryRows = [],
+  onOpenAnalyticsCorrelation,
 }) => {
   const [showBracketControls, setShowBracketControls] = useState(true);
   const [statusMessage, setStatusMessage] = useState('');
@@ -341,6 +344,23 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                 <span>Export CSV</span>
               </button>
             )}
+
+            <button
+              type="button"
+              onClick={() => {
+                if (onOpenAnalyticsCorrelation) {
+                  onOpenAnalyticsCorrelation(resolvedX.id, resolvedY.id);
+                } else {
+                  navigateToAtlasRoute(
+                    `analytics?tab=correlation&x=${encodeURIComponent(resolvedX.id)}&y=${encodeURIComponent(resolvedY.id)}`
+                  );
+                }
+              }}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              title="Open this bivariate pair in the Analytics OLS Regression workbench"
+            >
+              <span>Correlate in Analytics ↗</span>
+            </button>
           </div>
         </div>
 

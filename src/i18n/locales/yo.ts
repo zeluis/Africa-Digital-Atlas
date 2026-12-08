@@ -125,7 +125,20 @@ const yoDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Ìtúpalẹ̀",
   "prefs.density_analytical_desc": "Àtẹ dátà tó kún pẹ̀lú àlàyé púpọ̀",
   "prefs.density_editorial": "Ìwé-kíkà",
-  "prefs.density_editorial_desc": "Ìkàwé ìwádìí gbígbòòrò àti àlàfo tó rọrùn"
+  "prefs.density_editorial_desc": "Ìkàwé ìwádìí gbígbòòrò àti àlàfo tó rọrùn",
+  "nav.navigation": "Ìtọ́sọ́nà",
+  "nav.saved_workspace": "Àyè Iṣẹ́ Tó Fipamọ́",
+  "nav.working_papers": "Àwọn Ìwé Iṣẹ́",
+  "nav.colophon": "Àlàyé Ìtẹ̀jáde",
+  "nav.cite_observatory": "Tọ́ka sí Ibùdó Ìwádìí",
+  "analytics.visualize_map": "Wò lórí Àwòrán Ilẹ̀",
+  "analytics.load_saved": "Gba Àwọn Tó Fipamọ́",
+  "pillars.header_aria": "Olùwádìí Àwọn Òpó 8",
+  "pillars.select_country": "Yan Orílẹ̀-èdè",
+  "quality.title": "Ètò Dátà àti Ìtọ́sọ́nà Ilẹ̀",
+  "quality.api_connectors": "Àwọn Asopọ̀ API Ìṣirò Àgbáyé",
+  "quality.sync_all_cors": "Mú Gbogbo CORS Dọ́gba",
+  "provenance.revert_baseline": "Padà sí Ìpìlẹ̀"
 };
 
 export default yoDictionary;

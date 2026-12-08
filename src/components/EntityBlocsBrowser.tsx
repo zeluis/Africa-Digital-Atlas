@@ -34,10 +34,13 @@ import {
   Activity
 } from 'lucide-react';
 
+import { navigateToAtlasRoute } from '../utils/urlRouting';
+
 interface EntityBlocsBrowserProps {
   onSelectCountry: (entityId: string) => void;
   initialBlocId?: EntityBlocId | string;
   onSelectBloc?: (blocId: EntityBlocId) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const resolveCanonicalBlocId = (raw?: string): EntityBlocId | undefined => {
@@ -56,7 +59,8 @@ type WikiTabId = 'overview' | 'indicators' | 'demographics' | 'geography' | 'lan
 export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   onSelectCountry,
   initialBlocId = 'ECOWAS',
-  onSelectBloc
+  onSelectBloc,
+  onNavigateTab
 }) => {
   const [selectedBlocId, setSelectedBlocId] = useState<EntityBlocId>(
     () => resolveCanonicalBlocId(initialBlocId) || 'ECOWAS'
@@ -128,6 +132,17 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
         );
       });
   }, [currentBloc, searchFilter, headerLoaded]);
+
+  const topCompareIso3s = useMemo(() => {
+    return (currentBloc?.memberIso3s || [])
+      .map((iso) => ({
+        iso,
+        gdp: atlas.getIndicatorValue(iso, 'NY.GDP.MKTP.CD') ?? 0,
+      }))
+      .sort((a, b) => b.gdp - a.gdp)
+      .slice(0, 4)
+      .map((item) => item.iso);
+  }, [currentBloc]);
 
   // Aggregate stats calculator
   const calculateBlocAggregates = (blocId: EntityBlocId) => {
@@ -465,6 +480,28 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           Est. {currentBloc.establishedYear}
                         </span>
                       )}
+                      {topCompareIso3s.length >= 2 && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigateToAtlasRoute(`compare?countries=${topCompareIso3s.join(',')}`, onNavigateTab)
+                          }
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/70 text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-800/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
+                        >
+                          <ArrowRightLeft className="w-3.5 h-3.5" />
+                          <span>Compare Top {topCompareIso3s.length}</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigateToAtlasRoute('analytics?tab=correlation&x=NY.GDP.MKTP.CD&y=UNDP.HDI.INDEX', onNavigateTab)
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-xs font-mono font-bold text-indigo-800 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-800/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 transition-colors cursor-pointer"
+                      >
+                        <TrendingUp className="w-3.5 h-3.5" />
+                        <span>GDP vs HDI</span>
+                      </button>
                       {wikiDossier && (
                         <a
                           href={wikiDossier.url}

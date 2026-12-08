@@ -310,7 +310,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     type="button"
                     onClick={handleVerifyAll}
                     disabled={isVerifying}
-                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-bold transition-all cursor-pointer shadow-xs"
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white font-bold transition-all cursor-pointer shadow-xs"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isVerifying ? 'animate-spin' : ''}`} />
                     <span>{isVerifying ? 'Validating via Crossref...' : 'Run Full Crossref Audit'}</span>
@@ -606,7 +606,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                   <button
                     type="button"
                     onClick={handleProcessUpload}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
+                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Apply Concordance Mapping</span>

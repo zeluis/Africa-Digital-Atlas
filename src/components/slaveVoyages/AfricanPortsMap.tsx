@@ -21,6 +21,7 @@ import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import { useSvgViewBoxPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
+import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import {
   Castle,
   Shield,
@@ -390,8 +391,8 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   const filteredPorts = useMemo(() => {
     return AFRICAN_EMBARKATION_PORTS.filter(port => {
       const matchRegion = selectedRegion === 'All' || port.region === selectedRegion;
-      const matchPower = selectedPower === 'All' || port.europeanPowers.includes(selectedPower as any);
-      const matchCentury = selectedCentury === 'All' || port.activeCentury.includes(selectedCentury as any);
+      const matchPower = selectedPower === 'All' || port.europeanPowers.some((p) => p === selectedPower);
+      const matchCentury = selectedCentury === 'All' || port.activeCentury.some((c) => c === selectedCentury);
 
       // Historical year range filter (1514–1866)
       const portCenturyStarts: number[] = [];
@@ -1110,8 +1111,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                 tabIndex={0}
                 role="region"
                 aria-label="Scrollable list of African embarkation ports"
-                className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 scrollbar-thin scrollbar-thumb-stone-400 dark:scrollbar-thumb-stone-600 scrollbar-track-stone-200/40 dark:scrollbar-track-stone-950/40 overscroll-contain focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500"
-                style={{ scrollbarWidth: 'thin' }}
+                className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 sleek-scrollbar scrollbar-thin scrollbar-thumb-stone-400 dark:scrollbar-thumb-stone-600 scrollbar-track-stone-200/40 dark:scrollbar-track-stone-950/40 overscroll-contain focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500"
               >
                 {filteredPorts.map((port) => {
                   const isSelected = activePort?.id === port.id;
@@ -1171,11 +1171,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
           <>
           {/* Archival Matting Background Pattern */}
           <div
-            className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none"
-            style={{
-              backgroundImage: 'radial-gradient(#78716c 1px, transparent 1px)',
-              backgroundSize: '16px 16px'
-            }}
+            className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none archival-dot-matting"
           />
 
           {/* Floating Pills Deck (Positioned below the top bar of the map with clearance) */}
@@ -1333,8 +1329,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
           >
             <svg
               viewBox={`${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`}
-              className="w-full h-full block object-contain select-none transition-[filter] duration-200 drop-shadow-sm pointer-events-auto"
-              style={{ shapeRendering: 'geometricPrecision' }}
+              className="w-full h-full block object-contain select-none transition-[filter] duration-200 drop-shadow-sm pointer-events-auto svg-crisp-geometry"
             >
               <defs>
                 <pattern id="parchment-grid-5k" width="200" height="200" patternUnits="userSpaceOnUse">
@@ -1853,10 +1848,8 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                                   onClick={() => {
                                     if (onSelectCountry) {
                                       onSelectCountry(iso3);
-                                    } else if (onNavigateTab) {
-                                      onNavigateTab(`countries/${iso3}`);
-                                    } else if (typeof window !== 'undefined') {
-                                      window.location.hash = `countries/${iso3}`;
+                                    } else {
+                                      navigateToAtlasRoute(`countries/${iso3}`, onNavigateTab);
                                     }
                                   }}
                                   className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
@@ -1885,11 +1878,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             onClick={() => {
                               const whcId = PORT_UNESCO_ID_MAP[activePort.id];
                               const target = whcId ? `heritage?id=${whcId}` : 'heritage';
-                              if (onNavigateTab) {
-                                onNavigateTab(target);
-                              } else if (typeof window !== 'undefined') {
-                                window.location.hash = target;
-                              }
+                              navigateToAtlasRoute(target, onNavigateTab);
                             }}
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 text-xs font-medium border border-amber-300 dark:border-amber-800/60 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                             title="Inspect property in UNESCO Heritage Archive"
@@ -1953,12 +1942,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                                   key={eth}
                                   type="button"
                                   onClick={() => {
-                                    const target = `ethnic-tree?group=${encodeURIComponent(eth)}`;
-                                    if (onNavigateTab) {
-                                      onNavigateTab(target);
-                                    } else if (typeof window !== 'undefined') {
-                                      window.location.hash = target;
-                                    }
+                                    navigateToAtlasRoute(`ethnic-tree?group=${encodeURIComponent(eth)}`, onNavigateTab);
                                   }}
                                   className="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-300 text-[10px] font-medium border border-amber-500/20 hover:border-amber-500/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                                   title={`Inspect ${eth} in Ancestral Tree of Life`}

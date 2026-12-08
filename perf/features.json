@@ -48,6 +48,7 @@
     "MolecularLegaciesArticleView",
     "MultiSourceApiHubModal",
     "NavigationDrawer",
+    "OfflineIndicator",
     "OnboardingModal",
     "OverviewView",
     "PrivacySectionView",

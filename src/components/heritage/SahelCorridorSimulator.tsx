@@ -251,7 +251,7 @@ export const SahelCorridorSimulator: React.FC = () => {
             onClick={() => setActiveSeason('harmattan')}
             className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors cursor-pointer ${
               activeSeason === 'harmattan'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900'
             }`}
           >

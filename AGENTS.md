@@ -22,6 +22,15 @@ When making changes, preserve GitBook sync metadata such as frontmatter, `SUMMAR
 
 # Africa Data Atlas — Project Guidelines & Cartographic Conventions
 
+## 0. Execution Discipline, Token Efficiency & Optional E2E Directive (CRITICAL)
+All engineering sessions on Afriata MUST enforce these core operational rules without exception:
+1. **Token & Session Discipline**: Never exceed token or session limits. Keep every file inspection and code edit surgical, minimal, and targeted—never rewrite entire modules when a localized patch suffices.
+2. **No In-Between Builds or Tests**: Never run intermediate builds, test suites, or verification scripts between edits unless strictly necessary to diagnose an active blocker.
+3. **Preserve All Guardrails & Guidelines**: Strictly maintain every project standard (`AGENTS.md`, `docs/UNIVERSAL_AUDIT_SPECIFICATION.md`, `research/rules.json`, strict Express/static CSP, dual component exports, `perf/budget.json`, `perf/features.json`, `perf/offline.json`, WCAG 2.0 AA contrast, and zero-pill discipline).
+4. **Deferred Final Verification Only (Runs LAST)**: All production builds (`npm run build`), linters (`npm run lint`), provenance/integrity audits (`npm run research:check && npm run research:integrity`), performance budget checks (`npm run perf:budget`), feature inventory checks (`npm run perf:features`), offline precache audits (`node scripts/offline-audit.mjs --check`), and unit tests (`npm run test:unit`) **ALWAYS RUN LAST**, after all implementations are complete.
+5. **Playwright E2E Is Always Optional**: Never run Playwright E2E (`npm run test:e2e`, `--root-only`, `--subpath-only`) proactively or automatically. The **user decides** when to run E2E checks.
+6. **Mandatory Continuation Prompt**: Always conclude handoffs, stopped turns, or major milestones with a concise, ready-to-paste **continuation prompt** for a new chat so the next session resumes immediately from where work stopped.
+
 ## 1. SVG Color Fidelity & Palette Integrity
 - **Original Vector Colors**: Always preserve and prioritize the exact original hex colors extracted directly from `public/africa-final.svg` (`originalColor` / `originalClass` in `src/data/africaFinalGeometry.ts` and `src/data/africaFinalMapData.json`). No compromises.
 - **Derived Choropleth Scales**: In choropleth metric mode for the authentic map, derive alpha-modulated tonal ramps directly from each country's canonical SVG base color.

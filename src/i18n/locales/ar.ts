@@ -125,7 +125,20 @@ const arDictionary: TranslationDictionary = {
   "prefs.density_analytical": "تحليلي",
   "prefs.density_analytical_desc": "جداول بيانات مدمجة وكثافة معلومات عالية",
   "prefs.density_editorial": "تحريري",
-  "prefs.density_editorial_desc": "قراءة بحثية واسعة وهوامش مريحة"
+  "prefs.density_editorial_desc": "قراءة بحثية واسعة وهوامش مريحة",
+  "nav.navigation": "التنقل",
+  "nav.saved_workspace": "مساحة العمل المحفوظة",
+  "nav.working_papers": "أوراق العمل",
+  "nav.colophon": "بيانات الإصدار والطبع",
+  "nav.cite_observatory": "الاستشهاد بالمرصد",
+  "analytics.visualize_map": "عرض على الخريطة",
+  "analytics.load_saved": "تحميل المحفوظة",
+  "pillars.header_aria": "مستكشف الركائز الموضوعية الثماني",
+  "pillars.select_country": "اختر دولة",
+  "quality.title": "مسار البيانات والنظام الجغرافي",
+  "quality.api_connectors": "موصلات واجهات البيانات الإحصائية الدولية",
+  "quality.sync_all_cors": "مزامنة جميع تغذيات CORS",
+  "provenance.revert_baseline": "العودة إلى خط الأساس"
 };
 
 export default arDictionary;

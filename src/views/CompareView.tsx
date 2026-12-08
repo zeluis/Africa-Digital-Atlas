@@ -20,7 +20,7 @@ import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
-import { getEntityGeographyMetadata, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
+import { getEntityGeographyMetadata, UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { 
   formatPopulation, 
   formatGDP, 
@@ -53,15 +53,15 @@ import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academ
 import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
 import { MultiCountryRadarMatrix } from '../components/MultiCountryRadarMatrix';
 const CountryFactsheetModal = lazyWithRetry(
-  () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
+  () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
   'CountryFactsheetModal'
 );
 const BilateralTradeComplementaritySection = lazyWithRetry(
-  () => import('../components/afcfta/BilateralTradeComplementaritySection').then(m => ({ default: m.BilateralTradeComplementaritySection || (m as any).default })),
+  () => import('../components/afcfta/BilateralTradeComplementaritySection').then(m => ({ default: m.BilateralTradeComplementaritySection })),
   'BilateralTradeComplementaritySection'
 );
 const CompareCountrySelectorModal = lazyWithRetry(
-  () => import('../components/compare/CompareCountrySelectorModal').then(m => ({ default: m.CompareCountrySelectorModal || (m as any).default })),
+  () => import('../components/compare/CompareCountrySelectorModal').then(m => ({ default: m.CompareCountrySelectorModal })),
   'CompareCountrySelectorModal'
 );
 import { 
@@ -126,6 +126,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
+  useM49EntitiesLoaded();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
@@ -1131,8 +1132,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
       {/* Comparison Grid Matrix Table (Horizontal scroll-shadow-x with sticky indicator column on mobile) */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md overflow-hidden transition-colors"
-        style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md overflow-hidden transition-colors bg-[var(--region-pan-african-calm)]"
       >
         <div className="overflow-x-auto scroll-shadow-x">
           <div className="min-w-[640px]">

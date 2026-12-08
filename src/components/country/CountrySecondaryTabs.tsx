@@ -28,6 +28,7 @@ import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../../data/externalLinksRegistry';
 import type { HeritageSite, SubnationalUnit, MediaLinks } from '../../data/types';
 import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/criticalMineralsData';
+import { navigateToAtlasRoute } from '../../utils/urlRouting';
 
 export type CountrySecondaryTabType =
   | 'economy'
@@ -92,21 +93,14 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
   onNavigateTab,
 }) => {
   const navigateToHeritageSite = (unescoId: number) => {
-    const target = `heritage?id=${unescoId}`;
-    if (onNavigateTab) {
-      onNavigateTab(target);
-    } else if (typeof window !== 'undefined') {
-      window.location.hash = target;
-    }
+    navigateToAtlasRoute(`heritage?id=${unescoId}`, onNavigateTab);
   };
 
   const drillToIndicator = (indicatorId: string) => {
     if (onSelectIndicator) {
       onSelectIndicator(indicatorId);
-    } else if (onNavigateTab) {
-      onNavigateTab(`analytics?indicator=${encodeURIComponent(indicatorId)}`);
-    } else if (typeof window !== 'undefined') {
-      window.location.hash = `analytics?indicator=${encodeURIComponent(indicatorId)}`;
+    } else {
+      navigateToAtlasRoute(`analytics?indicator=${encodeURIComponent(indicatorId)}`, onNavigateTab);
     }
   };
 
@@ -114,11 +108,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
     const target = indicatorId
       ? `map?country=${encodeURIComponent(entity.id)}&metric=${encodeURIComponent(indicatorId)}`
       : `map?country=${encodeURIComponent(entity.id)}`;
-    if (onNavigateTab) {
-      onNavigateTab(target);
-    } else if (typeof window !== 'undefined') {
-      window.location.hash = target;
-    }
+    navigateToAtlasRoute(target, onNavigateTab);
   };
 
   return (
@@ -697,7 +687,22 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <tbody className="divide-y divide-zinc-200/60 dark:divide-zinc-800/60">
                   {subnationalUnits.map(unit => (
                     <tr key={unit.id} className="hover:bg-black/5 dark:hover:bg-zinc-800/40 transition-colors">
-                      <td className="py-3 px-4 font-semibold text-zinc-800 dark:text-zinc-200">{unit.name}</td>
+                      <td className="py-3 px-4 font-semibold text-zinc-800 dark:text-zinc-200">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            navigateToAtlasRoute(
+                              `map?country=${encodeURIComponent(entity.id)}&admin1=${encodeURIComponent(unit.name)}`,
+                              onNavigateTab
+                            )
+                          }
+                          className="inline-flex items-center gap-1 text-start hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                          title={`Locate ${unit.name} on the interactive continental map`}
+                        >
+                          <span>{unit.name}</span>
+                          <ArrowUpRight className="w-3 h-3 opacity-60 shrink-0" />
+                        </button>
+                      </td>
                       <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400">{unit.type}</td>
                       <td className="py-3 px-4 text-zinc-700 dark:text-zinc-300">{unit.capital}</td>
                       <td className="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400">{formatPopulation(unit.population)}</td>

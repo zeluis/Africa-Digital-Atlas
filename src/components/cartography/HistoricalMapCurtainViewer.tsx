@@ -88,6 +88,7 @@ import {
   KINGDOM_CHRONOLOGY,
   CHRONOLOGY_MILESTONES,
   KINGDOM_SPATIAL_COORDINATES,
+  useHistoricalToponymsLoaded,
 } from '../../data/historicalToponymsData';
 
 interface HistoricalMapCurtainViewerProps {
@@ -104,6 +105,177 @@ interface HistoricalMapCurtainViewerProps {
 type ComparisonMode = 'curtain' | 'opacity' | 'sideBySide';
 type BorderVibrancy = 'vibrant' | 'balanced' | 'subdued' | 'contrast';
 
+interface PreColonialKingdomBeaconsLayerProps {
+  id: string;
+  keyPrefix: string;
+  variant: 'compact' | 'detailed';
+  entities: PreColonialEntity[];
+  selectedEntityId: string | null;
+  hoveredEntityId: string | null;
+  selectedTradeCorridorKingdomId: string | null;
+  dimInactiveKingdoms: boolean;
+  isEntityActiveInChronology: (entityId: string) => boolean;
+  onSelectEntity: (entity: PreColonialEntity) => void;
+  onHoverEntity: (entity: PreColonialEntity | null) => void;
+}
+
+const PreColonialKingdomBeaconsLayer: React.FC<PreColonialKingdomBeaconsLayerProps> = ({
+  id,
+  keyPrefix,
+  variant,
+  entities,
+  selectedEntityId,
+  hoveredEntityId,
+  selectedTradeCorridorKingdomId,
+  dimInactiveKingdoms,
+  isEntityActiveInChronology,
+  onSelectEntity,
+  onHoverEntity,
+}) => (
+  <g id={id} transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
+    {entities.map(entity => {
+      const [x, y] = entity.svgCoordinates;
+      const isSelected = selectedEntityId === entity.id;
+      const isHovered = hoveredEntityId === entity.id;
+      const isChronologyActive = isEntityActiveInChronology(entity.id);
+      if (!isChronologyActive && !dimInactiveKingdoms) return null;
+
+      let beaconOpacity = 1.0;
+      if (selectedEntityId) {
+        beaconOpacity = isSelected ? 1.0 : 0.04;
+      } else if (selectedTradeCorridorKingdomId) {
+        beaconOpacity = selectedTradeCorridorKingdomId === entity.id ? 0.9 : 0.04;
+      } else if (!isChronologyActive) {
+        beaconOpacity = 0.22;
+      }
+
+      const cleanName = entity.name.split('(')[0].trim();
+      const textWidth = Math.max(460, cleanName.length * 52 + 180);
+
+      let labelOffsetX = 0;
+      let labelOffsetY = -190;
+      if (entity.id === 'dahomey-kingdom') {
+        labelOffsetX = 20;
+        labelOffsetY = -200;
+      } else if (entity.id === 'benin-kingdom') {
+        labelOffsetX = 220;
+        labelOffsetY = 190;
+      } else if (entity.id === 'ashanti-empire') {
+        labelOffsetX = -560;
+        labelOffsetY = 0;
+      } else if (entity.id === 'oyo-empire') {
+        labelOffsetX = 460;
+        labelOffsetY = 2;
+      } else if (entity.id === 'mali-empire') {
+        labelOffsetX = -120;
+        labelOffsetY = -190;
+      } else if (entity.id === 'kongo-kingdom') {
+        labelOffsetX = -100;
+        labelOffsetY = 200;
+      } else if (entity.id === 'great-zimbabwe') {
+        labelOffsetX = -240;
+        labelOffsetY = -190;
+      }
+
+      return (
+        <g
+          key={`${keyPrefix}-${entity.id}`}
+          transform={`translate(${x}, ${y})`}
+          className="cursor-pointer group transition-opacity duration-300 ease-out"
+          opacity={beaconOpacity}
+          onPointerDown={(e) => e.stopPropagation()}
+          onClick={(e) => {
+            e.stopPropagation();
+            onSelectEntity(entity);
+          }}
+          onMouseEnter={() => onHoverEntity(entity)}
+          onMouseLeave={() => onHoverEntity(null)}
+        >
+          {isChronologyActive && (isSelected || isHovered) && (
+            <>
+              <circle cx="0" cy="0" r="100" fill={entity.color}>
+                <animate attributeName="r" values="90;480" dur="2.6s" repeatCount="indefinite" />
+                <animate attributeName="opacity" values="0.85;0;0" dur="2.6s" repeatCount="indefinite" />
+              </circle>
+              {variant === 'detailed' && (
+                <>
+                  <circle cx="0" cy="0" r="100" fill={entity.color}>
+                    <animate attributeName="r" values="90;480" dur="2.6s" begin="1.3s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.85;0;0" dur="2.6s" begin="1.3s" repeatCount="indefinite" />
+                  </circle>
+                  <circle
+                    cx="0"
+                    cy="0"
+                    r="170"
+                    fill="none"
+                    stroke={entity.color}
+                    strokeWidth="20"
+                    strokeDasharray="28,14"
+                    opacity="1"
+                  >
+                    <animate attributeName="r" values="120;175;120" dur="2s" repeatCount="indefinite" />
+                    <animate attributeName="opacity" values="0.9;0.5;0.9" dur="2s" repeatCount="indefinite" />
+                  </circle>
+                </>
+              )}
+            </>
+          )}
+
+          <circle cx="0" cy="0" r="75" fill={entity.color} stroke="#ffffff" strokeWidth="18" className="drop-shadow-2xl" />
+          <circle cx="0" cy="0" r="26" fill="#ffffff" />
+
+          <g
+            transform={`translate(${labelOffsetX}, ${labelOffsetY})`}
+            className="cursor-pointer pointer-events-auto"
+            onClick={(e) => {
+              e.stopPropagation();
+              onSelectEntity(entity);
+            }}
+          >
+            {variant === 'detailed' && (
+              <rect
+                x={-textWidth / 2 - 16}
+                y="-105"
+                width={textWidth + 32}
+                height="200"
+                rx="100"
+                fill={entity.color}
+                opacity={isSelected || isHovered ? '0.65' : '0.3'}
+                className="pointer-events-auto cursor-pointer"
+              />
+            )}
+            <rect
+              x={-textWidth / 2}
+              y="-90"
+              width={textWidth}
+              height="170"
+              rx="85"
+              fill={isSelected ? '#3b0764' : '#09090b'}
+              stroke={isSelected || isHovered ? '#fbbf24' : entity.color}
+              strokeWidth={isSelected || isHovered ? '16' : '10'}
+              className="drop-shadow-2xl pointer-events-auto cursor-pointer"
+            />
+            <text
+              x="0"
+              y="2"
+              textAnchor="middle"
+              dominantBaseline="middle"
+              fill="#ffffff"
+              fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif"
+              fontSize="72"
+              fontWeight="900"
+              letterSpacing="1"
+              className="select-none pointer-events-none"
+            >
+              {cleanName}
+            </text>
+          </g>
+        </g>
+      );
+    })}
+  </g>
+);
+
 export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProps> = ({
   selectedPlate,
   onSelectPlate,
@@ -116,6 +288,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
 }) => {
   const { mapData } = useAfricaFinalMap();
   useDetailedKingdomsLoaded();
+  useHistoricalToponymsLoaded();
 
   // Mode & Controls state
   const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('curtain');
@@ -396,7 +569,9 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     if (e.button !== 0) return; // Only primary mouse button or touch
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch (err) {
+      console.debug('[HistoricalMapCurtainViewer] setPointerCapture skipped:', err);
+    }
 
     setIsDraggingPan(true);
     setActivePanTarget(target);
@@ -437,7 +612,9 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     if (isDraggingPan) {
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
-      } catch {}
+      } catch (err) {
+        console.debug('[HistoricalMapCurtainViewer] releasePointerCapture skipped:', err);
+      }
       setIsDraggingPan(false);
     }
   };
@@ -833,7 +1010,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                   onClick={() => setIsSyncedPanZoom(s => !s)}
                   className={`px-2 py-1 rounded-lg text-[10px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     isSyncedPanZoom
-                      ? 'bg-amber-600 text-white shadow-2xs'
+                      ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-2xs'
                       : 'bg-stone-200 dark:bg-stone-800 text-stone-700 dark:text-stone-300'
                   }`}
                   title={isSyncedPanZoom ? "Pan & Zoom is Synchronized between panes (Click to unlock independent pan)" : "Pan & Zoom is Independent (Click to synchronize)"}
@@ -1136,6 +1313,9 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                   <span>
                     {(() => {
                       const activeCount = PRE_COLONIAL_ENTITIES.filter(e => isEntityActiveInChronology(e.id)).length;
+                      if (CHRONOLOGY_MILESTONES.length === 0) {
+                        return `${activeCount} kingdoms active in ${selectedChronologyYear} CE`;
+                      }
                       const closestMilestone = CHRONOLOGY_MILESTONES.reduce((prev, curr) => 
                         Math.abs(curr.year - selectedChronologyYear) < Math.abs(prev.year - selectedChronologyYear) ? curr : prev
                       );
@@ -1464,114 +1644,22 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
 
                       {/* Optional Pre-Colonial Kingdoms Beacons in Side-by-Side */}
                       {showPreColonialKingdoms && (
-                        <g id="preColonialKingdomBeaconsSideBySide" transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
-                          {PRE_COLONIAL_ENTITIES.map(entity => {
-                            const [x, y] = entity.svgCoordinates;
-                            const isSelected = selectedEntity?.id === entity.id;
-                            const isHovered = hoveredEntity?.id === entity.id;
-                            const isChronologyActive = isEntityActiveInChronology(entity.id);
-                            if (!isChronologyActive && !dimInactiveKingdoms) return null;
-
-                            let beaconOpacity = 1.0;
-                            if (selectedEntity) {
-                              beaconOpacity = isSelected ? 1.0 : 0.04;
-                            } else if (selectedTradeCorridor) {
-                              const isRelatedKingdom = selectedTradeCorridor.kingdomId === entity.id;
-                              beaconOpacity = isRelatedKingdom ? 0.9 : 0.04;
-                            } else if (!isChronologyActive) {
-                              beaconOpacity = 0.22;
-                            }
-
-                            const cleanName = entity.name.split('(')[0].trim();
-                            const textWidth = Math.max(460, cleanName.length * 52 + 180);
-                            
-                            let labelOffsetX = 0;
-                            let labelOffsetY = -190;
-                            if (entity.id === 'dahomey-kingdom') {
-                              labelOffsetX = 20;
-                              labelOffsetY = -200;
-                            } else if (entity.id === 'benin-kingdom') {
-                              labelOffsetX = 220;
-                              labelOffsetY = 190;
-                            } else if (entity.id === 'ashanti-empire') {
-                              labelOffsetX = -560;
-                              labelOffsetY = 0;
-                            } else if (entity.id === 'oyo-empire') {
-                              labelOffsetX = 460;
-                              labelOffsetY = 2;
-                            } else if (entity.id === 'mali-empire') {
-                              labelOffsetX = -120;
-                              labelOffsetY = -190;
-                            } else if (entity.id === 'kongo-kingdom') {
-                              labelOffsetX = -100;
-                              labelOffsetY = 200;
-                            } else if (entity.id === 'great-zimbabwe') {
-                              labelOffsetX = -240;
-                              labelOffsetY = -190;
-                            }
-
-                            return (
-                              <g
-                                key={`svg-beacon-sbs-${entity.id}`}
-                                transform={`translate(${x}, ${y})`}
-                                className="cursor-pointer group transition-opacity duration-300 ease-out"
-                                opacity={beaconOpacity}
-                                onPointerDown={(e) => e.stopPropagation()}
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  focusOnEntity(entity);
-                                  if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
-                                }}
-                                onMouseEnter={() => setHoveredEntity(entity)}
-                                onMouseLeave={() => setHoveredEntity(null)}
-                              >
-                                {isChronologyActive && (isSelected || isHovered) && (
-                                  <circle cx="0" cy="0" r="100" fill={entity.color}>
-                                    <animate attributeName="r" values="90;480" dur="2.6s" repeatCount="indefinite" />
-                                    <animate attributeName="opacity" values="0.85;0;0" dur="2.6s" repeatCount="indefinite" />
-                                  </circle>
-                                )}
-                                <circle cx="0" cy="0" r="75" fill={entity.color} stroke="#ffffff" strokeWidth="18" className="drop-shadow-2xl" />
-                                <circle cx="0" cy="0" r="26" fill="#ffffff" />
-                                <g 
-                                  transform={`translate(${labelOffsetX}, ${labelOffsetY})`}
-                                  className="cursor-pointer pointer-events-auto"
-                                  onClick={(e) => {
-                                    e.stopPropagation();
-                                    focusOnEntity(entity);
-                                    if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
-                                  }}
-                                >
-                                  <rect 
-                                    x={-textWidth / 2} 
-                                    y="-90" 
-                                    width={textWidth} 
-                                    height="170" 
-                                    rx="85" 
-                                    fill={isSelected ? '#3b0764' : '#09090b'} 
-                                    stroke={isSelected || isHovered ? '#fbbf24' : entity.color} 
-                                    strokeWidth={isSelected || isHovered ? '16' : '10'} 
-                                    className="drop-shadow-2xl pointer-events-auto cursor-pointer" 
-                                  />
-                                  <text 
-                                    x="0" 
-                                    y="2" 
-                                    textAnchor="middle" 
-                                    dominantBaseline="middle" 
-                                    fill="#ffffff" 
-                                    fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif" 
-                                    fontSize="72" 
-                                    fontWeight="900" 
-                                    letterSpacing="1" 
-                                    className="select-none pointer-events-none"
-                                  >
-                                    {cleanName}
-                                  </text>
-                                </g>
-                              </g>
-                            );
-                          })}
-                        </g>
+                        <PreColonialKingdomBeaconsLayer
+                          id="preColonialKingdomBeaconsSideBySide"
+                          keyPrefix="svg-beacon-sbs"
+                          variant="compact"
+                          entities={PRE_COLONIAL_ENTITIES}
+                          selectedEntityId={selectedEntity?.id || null}
+                          hoveredEntityId={hoveredEntity?.id || null}
+                          selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
+                          dimInactiveKingdoms={dimInactiveKingdoms}
+                          isEntityActiveInChronology={isEntityActiveInChronology}
+                          onSelectEntity={(entity) => {
+                            focusOnEntity(entity);
+                            if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
+                          }}
+                          onHoverEntity={setHoveredEntity}
+                        />
                       )}
 
                       {/* Pre-Colonial Trade Corridors in Side-by-Side View */}
@@ -1601,7 +1689,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                   onClick={() => setIsSyncedPanZoom(s => !s)}
                   className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
                     isSyncedPanZoom
-                      ? 'bg-amber-600 text-white shadow-xs'
+                      ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                       : 'bg-white/10 text-stone-300 hover:text-white'
                   }`}
                   title={isSyncedPanZoom ? "Pan & Zoom is Synchronized between panes (Click to unlock independent pan)" : "Pan & Zoom is Independent (Click to synchronize)"}
@@ -1775,194 +1863,22 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                     )}
 
                     {showPreColonialKingdoms && (
-                      <g id="preColonialKingdomBeaconsTop" transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
-                      {PRE_COLONIAL_ENTITIES.map(entity => {
-                        const [x, y] = entity.svgCoordinates;
-                        const isSelected = selectedEntity?.id === entity.id;
-                        const isHovered = hoveredEntity?.id === entity.id;
-                        const isChronologyActive = isEntityActiveInChronology(entity.id);
-                        if (!isChronologyActive && !dimInactiveKingdoms) return null;
-
-                        let beaconOpacity = 1.0;
-                        if (selectedEntity) {
-                          beaconOpacity = isSelected ? 1.0 : 0.04;
-                        } else if (selectedTradeCorridor) {
-                          const isRelatedKingdom = selectedTradeCorridor.kingdomId === entity.id;
-                          beaconOpacity = isRelatedKingdom ? 0.9 : 0.04;
-                        } else if (!isChronologyActive) {
-                          beaconOpacity = 0.22;
-                        }
-
-                        const cleanName = entity.name.split('(')[0].trim();
-                        const textWidth = Math.max(460, cleanName.length * 52 + 180);
-                        
-                        let labelOffsetX = 0;
-                        let labelOffsetY = -190;
-                        if (entity.id === 'dahomey-kingdom') {
-                          labelOffsetX = 20;
-                          labelOffsetY = -200;
-                        } else if (entity.id === 'benin-kingdom') {
-                          labelOffsetX = 220;
-                          labelOffsetY = 190;
-                        } else if (entity.id === 'ashanti-empire') {
-                          labelOffsetX = -560;
-                          labelOffsetY = 0;
-                        } else if (entity.id === 'oyo-empire') {
-                          labelOffsetX = 460;
-                          labelOffsetY = 2;
-                        } else if (entity.id === 'mali-empire') {
-                          labelOffsetX = -120;
-                          labelOffsetY = -190;
-                        } else if (entity.id === 'kongo-kingdom') {
-                          labelOffsetX = -100;
-                          labelOffsetY = 200;
-                        } else if (entity.id === 'great-zimbabwe') {
-                          labelOffsetX = -240;
-                          labelOffsetY = -190;
-                        }
-
-                        return (
-                          <g
-                            key={`svg-beacon-top-${entity.id}`}
-                            transform={`translate(${x}, ${y})`}
-                            className="cursor-pointer group transition-opacity duration-300 ease-out"
-                            opacity={beaconOpacity}
-                            onPointerDown={(e) => e.stopPropagation()}
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              focusOnEntity(entity);
-                              if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
-                            }}
-                            onMouseEnter={() => setHoveredEntity(entity)}
-                            onMouseLeave={() => setHoveredEntity(null)}
-                          >
-                            {/* Radiating Pulsating Radar Wave & Rings */}
-                            {isChronologyActive && (isSelected || isHovered) && (
-                              <>
-                                <circle cx="0" cy="0" r="100" fill={entity.color}>
-                                  <animate
-                                    attributeName="r"
-                                    values="90;480"
-                                    dur="2.6s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <animate
-                                    attributeName="opacity"
-                                    values="0.85;0;0"
-                                    dur="2.6s"
-                                    repeatCount="indefinite"
-                                  />
-                                </circle>
-
-                                <circle cx="0" cy="0" r="100" fill={entity.color}>
-                                  <animate
-                                    attributeName="r"
-                                    values="90;480"
-                                    dur="2.6s"
-                                    begin="1.3s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <animate
-                                    attributeName="opacity"
-                                    values="0.85;0;0"
-                                    dur="2.6s"
-                                    begin="1.3s"
-                                    repeatCount="indefinite"
-                                  />
-                                </circle>
-
-                                <circle
-                                  cx="0"
-                                  cy="0"
-                                  r="170"
-                                  fill="none"
-                                  stroke={entity.color}
-                                  strokeWidth="20"
-                                  strokeDasharray="28,14"
-                                  opacity="1"
-                                >
-                                  <animate
-                                    attributeName="r"
-                                    values="120;175;120"
-                                    dur="2s"
-                                    repeatCount="indefinite"
-                                  />
-                                  <animate
-                                    attributeName="opacity"
-                                    values="0.9;0.5;0.9"
-                                    dur="2s"
-                                    repeatCount="indefinite"
-                                  />
-                                </circle>
-                              </>
-                            )}
-
-                            {/* Solid Inner Jewel Core with Thick White Rim */}
-                            <circle
-                              cx="0"
-                              cy="0"
-                              r="75"
-                              fill={entity.color}
-                              stroke="#ffffff"
-                              strokeWidth="18"
-                              className="drop-shadow-2xl"
-                            />
-
-                            {/* Core Center White Dot */}
-                            <circle cx="0" cy="0" r="26" fill="#ffffff" />
-
-                            {/* High-Contrast Floating Pill Label (Clickable) */}
-                            <g 
-                              transform={`translate(${labelOffsetX}, ${labelOffsetY})`}
-                              className="cursor-pointer pointer-events-auto"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                focusOnEntity(entity);
-                                if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
-                              }}
-                            >
-                              <rect
-                                x={-textWidth / 2 - 16}
-                                y="-105"
-                                width={textWidth + 32}
-                                height="200"
-                                rx="100"
-                                fill={entity.color}
-                                opacity={isSelected || isHovered ? '0.65' : '0.3'}
-                                className="pointer-events-auto cursor-pointer"
-                              />
-
-                              <rect
-                                x={-textWidth / 2}
-                                y="-90"
-                                width={textWidth}
-                                height="170"
-                                rx="85"
-                                fill={isSelected ? '#3b0764' : '#09090b'}
-                                stroke={isSelected || isHovered ? '#fbbf24' : entity.color}
-                                strokeWidth={isSelected || isHovered ? '16' : '10'}
-                                className="drop-shadow-2xl pointer-events-auto cursor-pointer"
-                              />
-
-                              <text
-                                x="0"
-                                y="2"
-                                textAnchor="middle"
-                                dominantBaseline="middle"
-                                fill="#ffffff"
-                                fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif"
-                                fontSize="72"
-                                fontWeight="900"
-                                letterSpacing="1"
-                                className="select-none pointer-events-none"
-                              >
-                                {cleanName}
-                              </text>
-                            </g>
-                          </g>
-                        );
-                      })}
-                      </g>
+                      <PreColonialKingdomBeaconsLayer
+                        id="preColonialKingdomBeaconsTop"
+                        keyPrefix="svg-beacon-top"
+                        variant="detailed"
+                        entities={PRE_COLONIAL_ENTITIES}
+                        selectedEntityId={selectedEntity?.id || null}
+                        hoveredEntityId={hoveredEntity?.id || null}
+                        selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
+                        dimInactiveKingdoms={dimInactiveKingdoms}
+                        isEntityActiveInChronology={isEntityActiveInChronology}
+                        onSelectEntity={(entity) => {
+                          focusOnEntity(entity);
+                          if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
+                        }}
+                        onHoverEntity={setHoveredEntity}
+                      />
                     )}
 
                     {/* Pre-Colonial Trade Corridors Vector Layer (Inside SVG coordinate space) */}

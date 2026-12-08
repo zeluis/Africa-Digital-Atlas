@@ -125,7 +125,20 @@ const amDictionary: TranslationDictionary = {
   "prefs.density_analytical": "ትንተናዊ",
   "prefs.density_analytical_desc": "ጥብቅ የዳታ ሰንጠረዦች እና ከፍተኛ የመረጃ ጥግግት",
   "prefs.density_editorial": "አርታኢያዊ",
-  "prefs.density_editorial_desc": "ሰፊ የምርምር ንባብ እና ምቹ ህዳጎች"
+  "prefs.density_editorial_desc": "ሰፊ የምርምር ንባብ እና ምቹ ህዳጎች",
+  "nav.navigation": "አሰሳ",
+  "nav.saved_workspace": "የተቀመጠ የስራ ቦታ",
+  "nav.working_papers": "የስራ ወረቀቶች",
+  "nav.colophon": "ኮሎፎን እና ህትመት",
+  "nav.cite_observatory": "ኦብዘርቫቶሪውን ጥቀስ",
+  "analytics.visualize_map": "በካርታ ላይ አሳይ",
+  "analytics.load_saved": "የተቀመጡትን ጫን",
+  "pillars.header_aria": "8 የርዕስ ምሰሶዎች አሳሽ",
+  "pillars.select_country": "ሀገር ይምረጡ",
+  "quality.title": "የውሂብ መስመር እና የጂኦግራፊ ስርዓት",
+  "quality.api_connectors": "ዓለም አቀፍ የስታቲስቲክስ API ማገናኛዎች",
+  "quality.sync_all_cors": "ሁሉንም የCORS ምግቦች አመሳስል",
+  "provenance.revert_baseline": "ወደ መሰረቱ መልስ"
 };
 
 export default amDictionary;

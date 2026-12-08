@@ -513,8 +513,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="lg:col-span-5 density-section space-y-6">
                 {/* Top Economies Card */}
                 <div 
-                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
-                  style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors bg-[var(--region-pan-african-calm)]"
                 >
                   <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-3">
                     <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -555,8 +554,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
                 {/* Top HDI Leaders Card */}
                 <div 
-                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors"
-                  style={{ backgroundColor: 'var(--region-pan-african-calm)' }}
+                  className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-4 shadow-xs transition-colors bg-[var(--region-pan-african-calm)]"
                 >
                   <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-3">
                     <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">

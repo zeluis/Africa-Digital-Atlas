@@ -504,7 +504,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             <AtlasSelect
               aria-label="Filter trans-Atlantic destination corridor"
               value={destinationFilter}
-              onChange={(e) => setDestinationFilter(e.target.value as any)}
+              onChange={(e) => setDestinationFilter(e.target.value as 'all' | 'Brazil' | 'British Caribbean' | 'French Caribbean' | 'Spanish Americas' | 'North America')}
               accent="amber"
               size="xs"
               variant="ghost"
@@ -624,18 +624,18 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
         <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#78716C] dark:text-zinc-400 mr-2">
           MAJOR CORRIDORS:
         </span>
-        {[
+        {([
           { id: 'all', label: 'All Corridors (12.5M Captives)' },
           { id: 'Brazil', label: 'Brazil' },
           { id: 'British Caribbean', label: 'British Caribbean' },
           { id: 'French Caribbean', label: 'French Caribbean' },
           { id: 'Spanish Americas', label: 'Spanish Americas' },
           { id: 'North America', label: 'North America' }
-        ].map(corr => (
+        ] as const).map(corr => (
           <button
             key={corr.id}
             type="button"
-            onClick={() => setDestinationFilter(corr.id as any)}
+            onClick={() => setDestinationFilter(corr.id)}
             className={`px-3 py-1 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shadow-xs ${
               destinationFilter === corr.id
                 ? 'bg-[#C2410C] text-white shadow-xs'
@@ -651,8 +651,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       <div className="relative w-full overflow-hidden bg-[#FAF6EE] dark:bg-zinc-950 flex items-center justify-center min-h-[540px] select-none">
           <svg
             viewBox="0 0 1000 580"
-            className="w-full h-full block"
-            style={{ shapeRendering: 'geometricPrecision' }}
+            className="w-full h-full block svg-crisp-geometry"
           >
             <defs>
               <filter id="flowGlow" x="-20%" y="-20%" width="140%" height="140%">
@@ -1096,16 +1095,16 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                       Select Departure Season:
                     </span>
                     <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                      {[
+                      {([
                         { id: 'summer', label: 'Summer ☀️', desc: 'Jun–Aug' },
                         { id: 'autumn', label: 'Autumn 🍂', desc: 'Sept–Nov' },
                         { id: 'winter', label: 'Winter ❄️', desc: 'Dec–Feb' },
                         { id: 'spring', label: 'Spring 🌱', desc: 'Mar–May' }
-                      ].map(season => (
+                      ] as const).map(season => (
                         <button
                           key={season.id}
                           type="button"
-                          onClick={() => setSelectedSeason(season.id as any)}
+                          onClick={() => setSelectedSeason(season.id)}
                           className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
                             selectedSeason === season.id
                               ? 'bg-amber-100 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200'
@@ -1208,15 +1207,9 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                           <div className="w-full bg-[#E8DFCE] dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
                             <div 
                               className={`h-full rounded-full transition-all duration-500 ${
-                                selectedSeason === 'winter' ? 'bg-emerald-500' :
-                                selectedSeason === 'autumn' ? 'bg-rose-500' : 'bg-amber-500'
+                                selectedSeason === 'winter' ? 'bg-emerald-500 w-[40%]' :
+                                selectedSeason === 'autumn' ? 'bg-rose-500 w-[95%]' : 'bg-amber-500 w-[65%]'
                               }`}
-                              style={{ 
-                                width: `${
-                                  selectedSeason === 'winter' ? '40%' :
-                                  selectedSeason === 'autumn' ? '95%' : '65%'
-                                }` 
-                              }}
                             />
                           </div>
                           <p className="text-[9px] text-right text-[#78716C] dark:text-zinc-500 italic">

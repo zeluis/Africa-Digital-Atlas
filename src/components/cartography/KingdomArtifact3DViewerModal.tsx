@@ -85,7 +85,9 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
     setLastMousePos({ x: e.clientX, y: e.clientY });
     try {
       e.currentTarget.setPointerCapture(e.pointerId);
-    } catch {}
+    } catch (err) {
+      console.debug('[KingdomArtifact3DViewerModal] setPointerCapture skipped:', err);
+    }
   };
 
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -101,7 +103,9 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
     setIsDragging(false);
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch (err) {
+      console.debug('[KingdomArtifact3DViewerModal] releasePointerCapture skipped:', err);
+    }
   };
 
   // Preset camera angle views
@@ -1110,18 +1114,18 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
             {/* Dossier Tabs */}
             <div className="flex items-center gap-1 p-2 border-b border-zinc-800 bg-zinc-900/80">
-              {[
+              {([
                 { id: 'overview', label: 'Overview', icon: BookOpen },
                 { id: 'materiality', label: 'Materiality', icon: Scale },
                 { id: 'provenance', label: 'Provenance', icon: ShieldCheck },
                 { id: 'significance', label: 'Significance', icon: Award }
-              ].map(tab => {
+              ] as const).map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
                   <button
                     key={tab.id}
-                    onClick={() => setActiveTab(tab.id as any)}
+                    onClick={() => setActiveTab(tab.id)}
                     className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                       isActive
                         ? 'bg-zinc-800 text-amber-400 shadow-sm border border-zinc-700'

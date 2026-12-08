@@ -125,7 +125,20 @@ const enDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Analytical",
   "prefs.density_analytical_desc": "Compact data grids and high information density",
   "prefs.density_editorial": "Editorial",
-  "prefs.density_editorial_desc": "Spacious scholarly reading and relaxed margins"
+  "prefs.density_editorial_desc": "Spacious scholarly reading and relaxed margins",
+  "nav.navigation": "Navigation",
+  "nav.saved_workspace": "Saved Workspace",
+  "nav.working_papers": "Working Papers",
+  "nav.colophon": "Colophon & Imprint",
+  "nav.cite_observatory": "Cite Observatory",
+  "analytics.visualize_map": "Visualize on Map",
+  "analytics.load_saved": "Load Saved",
+  "pillars.header_aria": "8 Thematic Pillars Explorer",
+  "pillars.select_country": "Select Country",
+  "quality.title": "Data Pipeline & Geography System",
+  "quality.api_connectors": "International Statistical API Connectors",
+  "quality.sync_all_cors": "Sync All CORS Feeds",
+  "provenance.revert_baseline": "Revert to Baseline"
 };
 
 export default enDictionary;

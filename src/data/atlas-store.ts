@@ -33,6 +33,7 @@ import type {
   ExternalApiConnector,
   LiveApiTestResult
 } from './externalApisIngestion';
+import { readSessionString, writeSessionString, removeSessionKey } from '../utils/storageCache';
 
 export const LIVE_OBSERVATIONS_STORAGE_KEY = 'afriata_live_observations_v1';
 export const REGISTERED_API_CONNECTOR_COUNT = 17;
@@ -75,37 +76,49 @@ class AtlasDataStore {
   }
 
   private indexObservations(observations: Observation[]) {
-    const touchedEnt = new Set<string>();
-    const touchedInd = new Set<string>();
-    const touchedPair = new Set<string>();
+    const nextEnt = new Map<string, Observation[]>();
+    const nextInd = new Map<string, Observation[]>();
+    const nextPair = new Map<string, Observation[]>();
 
     for (const obs of observations) {
-      const byEnt = this.observationsByEntity.get(obs.entityId) || [];
+      let byEnt = nextEnt.get(obs.entityId);
+      if (!byEnt) {
+        const existingEnt = this.observationsByEntity.get(obs.entityId);
+        byEnt = existingEnt ? [...existingEnt] : [];
+        nextEnt.set(obs.entityId, byEnt);
+      }
       byEnt.push(obs);
-      this.observationsByEntity.set(obs.entityId, byEnt);
-      touchedEnt.add(obs.entityId);
 
-      const byInd = this.observationsByIndicator.get(obs.indicatorId) || [];
+      let byInd = nextInd.get(obs.indicatorId);
+      if (!byInd) {
+        const existingInd = this.observationsByIndicator.get(obs.indicatorId);
+        byInd = existingInd ? [...existingInd] : [];
+        nextInd.set(obs.indicatorId, byInd);
+      }
       byInd.push(obs);
-      this.observationsByIndicator.set(obs.indicatorId, byInd);
-      touchedInd.add(obs.indicatorId);
 
       const pairKey = `${obs.entityId}_${obs.indicatorId}`;
-      const byPair = this.observationsByEntityAndIndicator.get(pairKey) || [];
+      let byPair = nextPair.get(pairKey);
+      if (!byPair) {
+        const existingPair = this.observationsByEntityAndIndicator.get(pairKey);
+        byPair = existingPair ? [...existingPair] : [];
+        nextPair.set(pairKey, byPair);
+      }
       byPair.push(obs);
-      this.observationsByEntityAndIndicator.set(pairKey, byPair);
-      touchedPair.add(pairKey);
     }
 
     const byPeriodAsc = (a: Observation, b: Observation) => a.period - b.period;
-    for (const k of touchedEnt) {
-      this.observationsByEntity.get(k)?.sort(byPeriodAsc);
+    for (const [k, list] of nextEnt) {
+      list.sort(byPeriodAsc);
+      this.observationsByEntity.set(k, list);
     }
-    for (const k of touchedInd) {
-      this.observationsByIndicator.get(k)?.sort(byPeriodAsc);
+    for (const [k, list] of nextInd) {
+      list.sort(byPeriodAsc);
+      this.observationsByIndicator.set(k, list);
     }
-    for (const k of touchedPair) {
-      this.observationsByEntityAndIndicator.get(k)?.sort(byPeriodAsc);
+    for (const [k, list] of nextPair) {
+      list.sort(byPeriodAsc);
+      this.observationsByEntityAndIndicator.set(k, list);
     }
   }
 
@@ -201,24 +214,18 @@ class AtlasDataStore {
   }
 
   private persistLiveOverridesToStorage(): void {
-    if (typeof window === 'undefined') return;
-    try {
-      const items = Array.from(this.liveOverrides.values());
-      if (items.length === 0) {
-        window.sessionStorage.removeItem(LIVE_OBSERVATIONS_STORAGE_KEY);
-      } else {
-        window.sessionStorage.setItem(LIVE_OBSERVATIONS_STORAGE_KEY, JSON.stringify(items));
-      }
-    } catch {
-      // Ignore storage quota/privacy mode failures
+    const items = Array.from(this.liveOverrides.values());
+    if (items.length === 0) {
+      removeSessionKey(LIVE_OBSERVATIONS_STORAGE_KEY);
+    } else {
+      writeSessionString(LIVE_OBSERVATIONS_STORAGE_KEY, JSON.stringify(items));
     }
   }
 
   private hydrateLiveOverridesFromStorage(): void {
-    if (typeof window === 'undefined') return;
+    const raw = readSessionString(LIVE_OBSERVATIONS_STORAGE_KEY);
+    if (!raw) return;
     try {
-      const raw = window.sessionStorage.getItem(LIVE_OBSERVATIONS_STORAGE_KEY);
-      if (!raw) return;
       const parsed = JSON.parse(raw);
       if (!Array.isArray(parsed)) return;
       for (const item of parsed) {
@@ -279,14 +286,15 @@ class AtlasDataStore {
       o.period === normalized.period;
 
     const upsertIntoList = (list: Observation[]) => {
-      const idx = list.findIndex(matchesKey);
+      const next = [...list];
+      const idx = next.findIndex(matchesKey);
       if (idx >= 0) {
-        list[idx] = normalized;
+        next[idx] = normalized;
       } else {
-        list.push(normalized);
+        next.push(normalized);
       }
-      list.sort((a, b) => a.period - b.period);
-      return list;
+      next.sort((a, b) => a.period - b.period);
+      return next;
     };
 
     this.observationsByEntity.set(entityId, upsertIntoList(this.observationsByEntity.get(entityId) || []));
@@ -352,15 +360,16 @@ class AtlasDataStore {
       o.entityId === normEnt && o.indicatorId === normInd && o.period === normPeriod;
 
     const reconcileList = (list: Observation[]) => {
-      const idx = list.findIndex(matchesKey);
+      const next = [...list];
+      const idx = next.findIndex(matchesKey);
       if (snapshot) {
-        if (idx >= 0) list[idx] = snapshot;
-        else list.push(snapshot);
-        list.sort((a, b) => a.period - b.period);
+        if (idx >= 0) next[idx] = snapshot;
+        else next.push(snapshot);
+        next.sort((a, b) => a.period - b.period);
       } else if (idx >= 0) {
-        list.splice(idx, 1);
+        next.splice(idx, 1);
       }
-      return list;
+      return next;
     };
 
     this.observationsByEntity.set(normEnt, reconcileList(this.observationsByEntity.get(normEnt) || []));
@@ -407,15 +416,16 @@ class AtlasDataStore {
         o.entityId === entityId && o.indicatorId === indicatorId && o.period === period;
 
       const reconcileList = (list: Observation[]) => {
-        const idx = list.findIndex(matchesKey);
+        const next = [...list];
+        const idx = next.findIndex(matchesKey);
         if (snapshot) {
-          if (idx >= 0) list[idx] = snapshot;
-          else list.push(snapshot);
-          list.sort((a, b) => a.period - b.period);
+          if (idx >= 0) next[idx] = snapshot;
+          else next.push(snapshot);
+          next.sort((a, b) => a.period - b.period);
         } else if (idx >= 0) {
-          list.splice(idx, 1);
+          next.splice(idx, 1);
         }
-        return list;
+        return next;
       };
 
       this.observationsByEntity.set(entityId, reconcileList(this.observationsByEntity.get(entityId) || []));

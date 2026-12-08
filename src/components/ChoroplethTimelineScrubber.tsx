@@ -87,7 +87,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
             onClick={onTogglePlay}
             className={`w-9 h-9 rounded-xl flex items-center justify-center transition-all cursor-pointer shadow-xs ${
               isPlaying
-                ? 'bg-amber-600 hover:bg-amber-700 text-white shadow-amber-600/30'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-amber-700/30'
                 : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
             }`}
             title={isPlaying ? 'Pause time-series animation' : 'Play time-series 1990–2024'}

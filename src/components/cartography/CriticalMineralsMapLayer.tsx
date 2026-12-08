@@ -365,7 +365,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
               fontSize={node.symbol.length > 1 ? 21 : 25}
               fontFamily="ui-sans-serif, system-ui, sans-serif"
               fontWeight="800"
-              style={{ pointerEvents: 'none', userSelect: 'none' }}
+              className="pointer-events-none select-none"
             >
               {node.symbol}
             </text>
@@ -382,7 +382,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
               fontSize={15}
               fontFamily="ui-sans-serif, system-ui, sans-serif"
               fontWeight="700"
-              style={{ pointerEvents: 'none', userSelect: 'none' }}
+              className="pointer-events-none select-none"
             >
               {node.mineral}
             </text>

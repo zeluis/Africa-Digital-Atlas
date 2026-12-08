@@ -52,51 +52,51 @@ import { useDensity } from '../contexts/DensityContext';
 
 // Lazy-load heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const AtlanticFlowMap = lazyWithRetry(
-  () => import('../components/slaveVoyages/AtlanticFlowMap').then(m => ({ default: m.AtlanticFlowMap || (m as any).default })),
+  () => import('../components/slaveVoyages/AtlanticFlowMap').then(m => ({ default: m.AtlanticFlowMap })),
   'AtlanticFlowMap'
 );
 const AfricanPortsMap = lazyWithRetry(
-  () => import('../components/slaveVoyages/AfricanPortsMap').then(m => ({ default: m.AfricanPortsMap || (m as any).default })),
+  () => import('../components/slaveVoyages/AfricanPortsMap').then(m => ({ default: m.AfricanPortsMap })),
   'AfricanPortsMap'
 );
 const VoyageDossierModal = lazyWithRetry(
-  () => import('../components/slaveVoyages/VoyageDossierModal').then(m => ({ default: m.VoyageDossierModal || (m as any).default })),
+  () => import('../components/slaveVoyages/VoyageDossierModal').then(m => ({ default: m.VoyageDossierModal })),
   'VoyageDossierModal'
 );
 const QueryBuilderPanel = lazyWithRetry(
-  () => import('../components/slaveVoyages/QueryBuilderPanel').then(m => ({ default: m.QueryBuilderPanel || (m as any).default })),
+  () => import('../components/slaveVoyages/QueryBuilderPanel').then(m => ({ default: m.QueryBuilderPanel })),
   'QueryBuilderPanel'
 );
 const MolecularLegaciesView = lazyWithRetry(
-  () => import('../components/slaveVoyages/MolecularLegaciesView').then(m => ({ default: m.MolecularLegaciesView || (m as any).default })),
+  () => import('../components/slaveVoyages/MolecularLegaciesView').then(m => ({ default: m.MolecularLegaciesView })),
   'MolecularLegaciesView'
 );
 const AfricanDevelopmentMasterReportView = lazyWithRetry(
-  () => import('./AfricanDevelopmentMasterReportView').then(m => ({ default: m.AfricanDevelopmentMasterReportView || (m as any).default })),
+  () => import('./AfricanDevelopmentMasterReportView').then(m => ({ default: m.AfricanDevelopmentMasterReportView })),
   'AfricanDevelopmentMasterReportView'
 );
 const SlaveVoyagesEssaysViewer = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveVoyagesEssaysViewer').then(m => ({ default: m.SlaveVoyagesEssaysViewer || (m as any).default })),
+  () => import('../components/slaveVoyages/SlaveVoyagesEssaysViewer').then(m => ({ default: m.SlaveVoyagesEssaysViewer })),
   'SlaveVoyagesEssaysViewer'
 );
 const StorytellingGallery = lazyWithRetry(
-  () => import('../components/slaveVoyages/StorytellingGallery').then(m => ({ default: m.StorytellingGallery || (m as any).default })),
+  () => import('../components/slaveVoyages/StorytellingGallery').then(m => ({ default: m.StorytellingGallery })),
   'StorytellingGallery'
 );
 const SlaveTradeIconography = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeIconography').then(m => ({ default: m.SlaveTradeIconography || (m as any).default })),
+  () => import('../components/slaveVoyages/SlaveTradeIconography').then(m => ({ default: m.SlaveTradeIconography })),
   'SlaveTradeIconography'
 );
 const SlaveTradeRegistriesSection = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeRegistriesSection').then(m => ({ default: m.SlaveTradeRegistriesSection || (m as any).default })),
+  () => import('../components/slaveVoyages/SlaveTradeRegistriesSection').then(m => ({ default: m.SlaveTradeRegistriesSection })),
   'SlaveTradeRegistriesSection'
 );
 const SlaveTradeAnalyticsPanel = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeAnalyticsPanel').then(m => ({ default: m.SlaveTradeAnalyticsPanel || (m as any).default })),
+  () => import('../components/slaveVoyages/SlaveTradeAnalyticsPanel').then(m => ({ default: m.SlaveTradeAnalyticsPanel })),
   'SlaveTradeAnalyticsPanel'
 );
 const SlaveTradeMethodologyPanel = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeMethodologyPanel').then(m => ({ default: m.SlaveTradeMethodologyPanel || (m as any).default })),
+  () => import('../components/slaveVoyages/SlaveTradeMethodologyPanel').then(m => ({ default: m.SlaveTradeMethodologyPanel })),
   'SlaveTradeMethodologyPanel'
 );
 

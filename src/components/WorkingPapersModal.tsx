@@ -150,7 +150,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               <button
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
                 title="Download High-Resolution Publication PDF"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -200,7 +200,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               getTabClassName={(_item, isSelected) =>
                 `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                   isSelected
-                    ? 'bg-amber-600 text-white shadow-xs font-bold'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs font-bold'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800'
                 }`
               }
@@ -238,7 +238,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                   {selectedPaper.isIngestedMarkdown && selectedPaper.reportId && onSelectReport && (
                     <button
                       onClick={() => onSelectReport(selectedPaper.reportId!)}
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-sans font-bold text-xs shadow-sm transition-all cursor-pointer"
+                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-sans font-bold text-xs shadow-sm transition-all cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
                       <span>Read Full Interactive Working Paper</span>
@@ -320,7 +320,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               {selectedPaper.isIngestedMarkdown && selectedPaper.reportId && onSelectReport && (
                 <button
                   onClick={() => onSelectReport(selectedPaper.reportId!)}
-                  className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-colors cursor-pointer"
+                  className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
                   Open Full Monograph View
                 </button>
@@ -328,7 +328,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               <button
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
-                className="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5 inline mr-1" />
                 {isGeneratingPdf ? 'Generating PDF...' : 'Download PDF'}

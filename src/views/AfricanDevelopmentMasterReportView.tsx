@@ -168,7 +168,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             <button
               type="button"
               onClick={() => void retryMaster()}
-              className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-600 text-white text-xs font-mono font-bold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer"
             >
               Retry Loading Treatise
             </button>

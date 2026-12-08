@@ -5,7 +5,7 @@ import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/us
 import { runAtlasIntegrityAudit, IntegrityAuditResult } from '../data/atlas-diagnostics';
 import { INITIAL_PIPELINE_STEPS, PipelineStep } from '../data/atlas-pipeline';
 import { refreshLocalCache, getCacheStatus } from '../data/atlas-cache';
-import { getSvgGeographySystemStats, UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
+import { getSvgGeographySystemStats, UN_M49_REGIONS, UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { 
   exportCountriesToCsv, 
   exportCountriesToJson, 
@@ -13,11 +13,17 @@ import {
   exportAcademicBibtex,
   downloadFile
 } from '../utils/exportUtils';
-import { ExternalApiConnector, LiveApiTestResult, useExternalApisLoaded } from '../data/externalApisIngestion';
+import {
+  ExternalApiConnector,
+  LiveApiTestResult,
+  useExternalApisLoaded,
+  syncAllCorsConnectorsForCountry
+} from '../data/externalApisIngestion';
 import { OrganizationLogo } from '../components/OrganizationLogo';
 import { DATASET_INTEGRITY_HASHES } from '../data/methodologyDossierData';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import {
   ExtendedArchivePinStatus,
   OfflineArchiveTierId,
@@ -65,8 +71,12 @@ export const ProvenanceQualityView: React.FC = () => {
   const [auditResult, setAuditResult] = useState<IntegrityAuditResult>(() => runAtlasIntegrityAudit());
   const [cacheInfo, setCacheInfo] = useState(getCacheStatus());
   const [testingApiId, setTestingApiId] = useState<string | null>(null);
+  const [isSyncingBatchCors, setIsSyncingBatchCors] = useState(false);
+  const [batchSyncSummary, setBatchSyncSummary] = useState<string | null>(null);
   const [apiTestResults, setApiTestResults] = useState<Record<string, LiveApiTestResult>>({});
   const [syncedObsKeys, setSyncedObsKeys] = useState<Record<string, boolean>>({});
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   const [isAkpModalOpen, setIsAkpModalOpen] = useState(false);
   const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
   const [storageEstimate, setStorageEstimate] = useState<{ usageMB: number; quotaMB: number } | null>(null);
@@ -157,6 +167,7 @@ export const ProvenanceQualityView: React.FC = () => {
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const apisLoaded = useExternalApisLoaded();
+  useM49EntitiesLoaded();
   const manifest = atlas.getManifest();
   const sources = React.useMemo(() => atlas.getAllSources(), [extendedLoaded]);
   const apiConnectors = React.useMemo(
@@ -178,6 +189,45 @@ export const ProvenanceQualityView: React.FC = () => {
       console.error(e);
     } finally {
       setTestingApiId(null);
+    }
+  };
+
+  const handleSyncAllCorsFeeds = async () => {
+    if (isSyncingBatchCors) return;
+    setIsSyncingBatchCors(true);
+    setBatchSyncSummary(null);
+    try {
+      const results = await syncAllCorsConnectorsForCountry('GHA', 3);
+      setApiTestResults(prev => {
+        const next = { ...prev };
+        for (const r of results) {
+          if (r) next[r.connectorId] = r;
+        }
+        return next;
+      });
+      const newlySynced: Record<string, boolean> = {};
+      let okCount = 0;
+      let appliedCount = 0;
+      for (const res of results) {
+        if (!res) continue;
+        if (res.status === 'SUCCESS') {
+          okCount += 1;
+          const obs = res.extractedObservation;
+          if (obs && atlas.upsertLiveObservation({ ...obs, status: 'observed' })) {
+            appliedCount += 1;
+            newlySynced[`${res.connectorId}_${obs.indicatorId}_${obs.period}`] = true;
+          }
+        }
+      }
+      if (Object.keys(newlySynced).length > 0) {
+        setSyncedObsKeys(prev => ({ ...prev, ...newlySynced }));
+      }
+      setBatchSyncSummary(`${okCount}/${results.length} ok • ${appliedCount} applied`);
+    } catch (e) {
+      console.error(e);
+      setBatchSyncSummary('Sync failed');
+    } finally {
+      setIsSyncingBatchCors(false);
     }
   };
 
@@ -249,7 +299,7 @@ export const ProvenanceQualityView: React.FC = () => {
               <ShieldCheck className="w-3.5 h-3.5" /> Provenance &amp; Quality Assurance Subsystem
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display">
-              Data Pipeline & Geography System
+              {tOr('quality.title', 'Data Pipeline & Geography System')}
             </h1>
             <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
               Inspection console for ingestion pipelines, build-phase SVG geography systems, conflict resolution flags, and raw canonical artifacts.
@@ -479,15 +529,32 @@ export const ProvenanceQualityView: React.FC = () => {
               <Globe2 className="w-3.5 h-3.5" /> {apiConnectors.length} Multilateral &amp; Specialized Data Feeds
             </div>
             <h2 className="text-xl md:text-2xl font-bold text-zinc-900 dark:text-zinc-100">
-              International Statistical API Connectors
+              {tOr('quality.api_connectors', 'International Statistical API Connectors')}
             </h2>
             <p className="density-prose text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
               Curated snapshot datasets with on-demand API handshake checks from EC JRC AKP (241 Datasets), FH_FIW, WGI, UNESCO, GHO, PIP, IDS, UN Comtrade, IMF WEO, WB CPIA, and WB Climate.
             </p>
           </div>
-          <span className="text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold shrink-0">
-            Snapshot Harmonized
-          </span>
+          <div className="flex flex-wrap items-center gap-3 shrink-0">
+            <button
+              type="button"
+              onClick={handleSyncAllCorsFeeds}
+              disabled={isSyncingBatchCors}
+              className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingBatchCors ? 'animate-spin' : ''}`} />
+              <span>{isSyncingBatchCors ? 'Syncing CORS Feeds...' : tOr('quality.sync_all_cors', 'Sync All CORS Feeds')}</span>
+            </button>
+            {batchSyncSummary ? (
+              <span className="text-amber-700 dark:text-amber-300 text-xs font-mono font-bold">
+                {batchSyncSummary}
+              </span>
+            ) : (
+              <span className="text-emerald-700 dark:text-emerald-300 text-xs font-mono font-bold">
+                Snapshot Harmonized
+              </span>
+            )}
+          </div>
         </div>
 
         <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">

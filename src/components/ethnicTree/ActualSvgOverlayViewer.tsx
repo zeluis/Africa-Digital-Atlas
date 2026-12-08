@@ -295,7 +295,9 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
     }
     try {
       e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {}
+    } catch (err) {
+      console.debug('[ActualSvgOverlayViewer] releasePointerCapture skipped:', err);
+    }
   };
 
   // Non-destructive SVG Element click inspection
@@ -512,15 +514,9 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         <div
           style={{
             transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
-            transformOrigin: 'center center',
-            transition: isDragging ? 'none' : 'transform 0.1s ease-out',
-            width: '100%',
-            height: '100%',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center'
+            transition: isDragging ? 'none' : 'transform 0.1s ease-out'
           }}
-          className="pointer-events-auto"
+          className="pointer-events-auto origin-center w-full h-full flex items-center justify-center"
         >
           {/* SVG Frame (2000x2000 viewBox coordinate envelope) */}
           <div 
@@ -564,8 +560,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                             r="28"
                             fill={node.color}
                             opacity={isSelected ? 0.35 : 0.15}
-                            className="motion-safe:animate-ping"
-                            style={{ animationDuration: '3s' }}
+                            className="motion-safe:animate-ping [animation-duration:3s]"
                           />
                           <circle
                             r="14"

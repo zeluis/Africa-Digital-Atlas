@@ -125,7 +125,20 @@ const zuDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Ukuhlaziya",
   "prefs.density_analytical_desc": "Amagridi edatha ahlangene nolwazi oluningi",
   "prefs.density_editorial": "Ukufunda",
-  "prefs.density_editorial_desc": "Ukufunda okubanzi kocwaningo nemiphetho ekhululekile"
+  "prefs.density_editorial_desc": "Ukufunda okubanzi kocwaningo nemiphetho ekhululekile",
+  "nav.navigation": "Ukuzulazula",
+  "nav.saved_workspace": "Indawo Egciniwe",
+  "nav.working_papers": "Amaphepha Okusebenza",
+  "nav.colophon": "Imininingwane Yokushicilela",
+  "nav.cite_observatory": "Caphuna Isikhungo",
+  "analytics.visualize_map": "Buka kuMephu",
+  "analytics.load_saved": "Layisha Ezigciniwe",
+  "pillars.header_aria": "Umhloli Wezinsika eziyi-8",
+  "pillars.select_country": "Khetha Izwe",
+  "quality.title": "Uhlelo Lwedatha NeJografi",
+  "quality.api_connectors": "Izixhumi ze-API Yezibalo Zamazwe",
+  "quality.sync_all_cors": "Vumelanisa Zonke iCORS Feeds",
+  "provenance.revert_baseline": "Buyela Emgomweni Wokuqala"
 };
 
 export default zuDictionary;

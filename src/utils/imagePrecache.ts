@@ -13,10 +13,22 @@ const CACHE_SCOPE = getDeploymentCacheScope();
 const CACHE_NAME = `africa-archival-plates-${CACHE_SCOPE}-v1`;
 export const UNESCO_CACHE_NAME = `africa-atlas-heritage-${CACHE_SCOPE}-v1.4`;
 
+interface NetworkInformationLike {
+  saveData?: boolean;
+  effectiveType?: string;
+}
+
+interface NavigatorWithConnection extends Navigator {
+  connection?: NetworkInformationLike;
+  mozConnection?: NetworkInformationLike;
+  webkitConnection?: NetworkInformationLike;
+}
+
 function canPrewarmOnNetwork(): boolean {
   if (typeof navigator === 'undefined') return false;
   if (!navigator.onLine) return false;
-  const conn = (navigator as any).connection || (navigator as any).mozConnection || (navigator as any).webkitConnection;
+  const nav = navigator as NavigatorWithConnection;
+  const conn = nav.connection || nav.mozConnection || nav.webkitConnection;
   if (conn?.saveData) return false;
   if (conn?.effectiveType === 'slow-2g' || conn?.effectiveType === '2g') return false;
   return true;

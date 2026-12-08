@@ -82,11 +82,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
             <div className="w-full h-full relative bg-gradient-to-br from-[#F5F0E6] via-[#EADBCE] to-[#DDD0BE] dark:from-stone-900 dark:via-stone-950 dark:to-stone-900">
               {/* Subtle antique parchment grid texture */}
               <div 
-                className="absolute inset-0 opacity-[0.08] dark:opacity-[0.06] pointer-events-none"
-                style={{
-                  backgroundImage: 'radial-gradient(#854d0e 1px, transparent 1px)',
-                  backgroundSize: '12px 12px'
-                }}
+                className="absolute inset-0 opacity-[0.08] dark:opacity-[0.06] pointer-events-none parchment-dot-matting"
               />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/30 dark:via-amber-900/10 to-transparent animate-pulse" />
               {showParchementPlaceholder && (

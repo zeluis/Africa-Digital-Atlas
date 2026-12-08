@@ -106,7 +106,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-amber-50 dark:bg-amber-500/15',
       border: 'border-amber-200/80 dark:border-amber-400/35',
       text: 'text-amber-950 dark:text-amber-200 font-medium',
-      activeBg: 'bg-[#EA580C] text-white',
+      activeBg: 'bg-[#C2410C] text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -116,7 +116,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-amber-800 dark:text-amber-300'
     },
     button: {
-      primary: 'bg-[#EA580C] hover:bg-amber-600 text-white shadow-amber-500/20',
+      primary: 'bg-[#C2410C] hover:bg-amber-800 text-white shadow-amber-500/20',
       outline: 'border-amber-500/30 text-amber-900 dark:text-amber-300 hover:bg-amber-500/10'
     },
     gradient: 'from-[#FFA500] via-amber-500 to-orange-600'

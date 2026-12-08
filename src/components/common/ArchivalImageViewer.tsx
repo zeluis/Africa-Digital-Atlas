@@ -606,13 +606,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
           <>
           
           {/* Subtle Archival Matting Background Pattern */}
-          <div 
-            className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none"
-            style={{
-              backgroundImage: 'radial-gradient(#78716c 1px, transparent 1px)',
-              backgroundSize: '16px 16px'
-            }}
-          />
+          <div className="absolute inset-0 opacity-[0.035] dark:opacity-[0.06] pointer-events-none archival-dot-matting" />
 
 
 
@@ -746,8 +740,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
               {/* Scrollable Container with all images */}
               <div 
                 ref={filmstripRef}
-                className="flex items-center gap-2.5 overflow-x-auto py-1 scroll-smooth no-scrollbar flex-1 min-w-0 overscroll-contain"
-                style={{ scrollbarWidth: 'thin' }}
+                className="flex items-center gap-2.5 overflow-x-auto py-1 scroll-smooth sleek-scrollbar flex-1 min-w-0 overscroll-contain"
               >
                 {illustrationsList.map((item, idx) => {
                   const isCurrent = item.objectId === illustration.objectId;

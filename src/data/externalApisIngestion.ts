@@ -4,7 +4,9 @@ import apiRegistry from './apiRegistry.json';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import {
   fetchWithTimeout,
+  fetchWithTransientRetry,
   isBackendApiAvailable,
+  isPermittedJsonContentType,
   isStaticOnlyDeployment,
   resolveApiUrl
 } from '../utils/apiClient';
@@ -410,6 +412,73 @@ const CONNECTOR_FALLBACK_INDICATOR: Record<
   cors_worldbank: { indicatorId: 'NY.GDP.MKTP.CD', sourceId: 'world_bank', scale: 1e-9, unit: 'USD Billion' },
 };
 
+const FiniteNumberSchema = v.pipe(v.number(), v.finite());
+
+const WbEnvelopeTupleSchema = v.tuple([v.unknown(), v.array(v.unknown())]);
+const WbRowSchema = v.object({
+  value: FiniteNumberSchema,
+  indicator: v.optional(v.nullable(v.object({ id: v.optional(v.unknown()) }))),
+  date: v.optional(v.unknown()),
+  countryiso3code: v.optional(v.unknown()),
+});
+
+const PipRowSchema = v.object({
+  headcount: FiniteNumberSchema,
+  reporting_year: v.optional(v.unknown()),
+  year: v.optional(v.unknown()),
+});
+
+const WhoGhoEnvelopeSchema = v.object({
+  value: v.array(v.unknown()),
+});
+const WhoGhoRowSchema = v.object({
+  NumericValue: FiniteNumberSchema,
+  TimeDim: v.optional(v.unknown()),
+  SpatialDim: v.optional(v.unknown()),
+});
+
+const ImfDataMapperEnvelopeSchema = v.object({
+  values: v.object({
+    NGDP_RPCH: v.record(v.string(), v.record(v.string(), v.unknown())),
+  }),
+});
+
+const UisRecordsEnvelopeSchema = v.object({
+  records: v.array(v.unknown()),
+});
+const UisRecordRowSchema = v.object({
+  value: FiniteNumberSchema,
+  year: v.optional(v.unknown()),
+  geoUnit: v.optional(v.unknown()),
+});
+
+const UisSdmxSeriesSchema = v.object({
+  observations: v.record(v.string(), v.unknown()),
+});
+const UisSdmxTimeValueSchema = v.object({
+  id: v.optional(v.unknown()),
+  name: v.optional(v.unknown()),
+});
+const UisSdmxObsDimSchema = v.object({
+  id: v.optional(v.string()),
+  values: v.optional(v.array(v.unknown())),
+});
+const UisSdmxEnvelopeSchema = v.object({
+  dataSets: v.tupleWithRest(
+    [v.object({ series: v.record(v.string(), v.unknown()) })],
+    v.unknown()
+  ),
+  structure: v.optional(
+    v.object({
+      dimensions: v.optional(
+        v.object({
+          observation: v.optional(v.array(v.unknown())),
+        })
+      ),
+    })
+  ),
+});
+
 export function extractLiveObservationFromPayload(
   connectorId: string,
   payload: unknown,
@@ -419,106 +488,120 @@ export function extractLiveObservationFromPayload(
   if (!iso3 || !payload || typeof payload !== 'object') return undefined;
 
   // 1. World Bank Open Data v2 envelope: [meta, records[]] (or pre-unwrapped records[] / single row)
-  const wbRows: any[] = Array.isArray(payload)
-    ? Array.isArray(payload[1])
-      ? payload[1]
-      : payload
-    : [payload];
+  const wbTuple = v.safeParse(WbEnvelopeTupleSchema, payload);
+  const wbRows: unknown[] = wbTuple.success
+    ? wbTuple.output[1]
+    : Array.isArray(payload)
+      ? payload
+      : [payload];
 
-  for (const row of wbRows) {
-    if (!row || typeof row !== 'object') continue;
-    const rawVal = row.value;
-    if (typeof rawVal === 'number' && Number.isFinite(rawVal)) {
-      const sourceCode = String(row.indicator?.id || '');
-      const mapping = WB_SOURCE_TO_ATLAS_MAP[sourceCode] || CONNECTOR_FALLBACK_INDICATOR[connectorId];
-      if (!mapping) continue;
-      const period = parseInt(String(row.date || new Date().getFullYear()), 10) || new Date().getFullYear();
-      const scaled = mapping.scale ? Math.round(rawVal * mapping.scale * 100) / 100 : Math.round(rawVal * 100) / 100;
-      const entity = String(row.countryiso3code || iso3).toUpperCase();
-      return {
-        entityId: entity.length === 3 ? entity : iso3,
-        indicatorId: mapping.indicatorId,
-        period,
-        value: scaled,
-        unit: mapping.unit,
-        sourceId: mapping.sourceId,
-        datasetId: `LIVE_${connectorId.toUpperCase()}_${period}`,
-        notes: `Live-verified upstream reading (${sourceCode || connectorId}) synced during current browser session.`,
-      };
-    }
+  for (const rawRow of wbRows) {
+    const parsedRow = v.safeParse(WbRowSchema, rawRow);
+    if (!parsedRow.success) continue;
+    const row = parsedRow.output;
+    const sourceCode = String(row.indicator?.id || '');
+    const mapping = WB_SOURCE_TO_ATLAS_MAP[sourceCode] || CONNECTOR_FALLBACK_INDICATOR[connectorId];
+    if (!mapping) continue;
+    const period = parseInt(String(row.date || new Date().getFullYear()), 10) || new Date().getFullYear();
+    const scaled = mapping.scale ? Math.round(row.value * mapping.scale * 100) / 100 : Math.round(row.value * 100) / 100;
+    const entity = String(row.countryiso3code || iso3).toUpperCase();
+    return {
+      entityId: entity.length === 3 ? entity : iso3,
+      indicatorId: mapping.indicatorId,
+      period,
+      value: scaled,
+      unit: mapping.unit,
+      sourceId: mapping.sourceId,
+      datasetId: `LIVE_${connectorId.toUpperCase()}_${period}`,
+      notes: `Live-verified upstream reading (${sourceCode || connectorId}) synced during current browser session.`,
+    };
   }
 
   // 2. World Bank PIP v1 response: [{ country_code, reporting_year, headcount, ... }]
   if (connectorId === 'wb_pip' && Array.isArray(payload)) {
-    for (const row of payload as any[]) {
-      if (row && typeof row === 'object' && typeof row.headcount === 'number' && Number.isFinite(row.headcount)) {
-        const pct = row.headcount <= 1 ? Math.round(row.headcount * 1000) / 10 : Math.round(row.headcount * 10) / 10;
-        const period = parseInt(String(row.reporting_year || row.year || 2022), 10) || 2022;
+    for (const rawRow of payload) {
+      const parsedRow = v.safeParse(PipRowSchema, rawRow);
+      if (!parsedRow.success) continue;
+      const row = parsedRow.output;
+      const pct = row.headcount <= 1 ? Math.round(row.headcount * 1000) / 10 : Math.round(row.headcount * 10) / 10;
+      const period = parseInt(String(row.reporting_year || row.year || 2022), 10) || 2022;
+      return {
+        entityId: iso3,
+        indicatorId: 'WB.PIP.POV215',
+        period,
+        value: pct,
+        unit: '% of population',
+        sourceId: 'wb_pip',
+        datasetId: `LIVE_WB_PIP_${period}`,
+        notes: 'Live-verified World Bank PIP $2.15/day headcount reading synced during current session.',
+      };
+    }
+  }
+
+  // 3. WHO GHO OData response: { value: [{ NumericValue, TimeDim, SpatialDim, IndicatorCode }] }
+  if (!Array.isArray(payload)) {
+    const ghoEnvelope = v.safeParse(WhoGhoEnvelopeSchema, payload);
+    if (ghoEnvelope.success) {
+      const ghoRows = ghoEnvelope.output.value
+        .map((r) => v.safeParse(WhoGhoRowSchema, r))
+        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof WhoGhoRowSchema>; issues: undefined } => res.success)
+        .map((res) => res.output)
+        .sort((a, b) => Number(b.TimeDim || 0) - Number(a.TimeDim || 0));
+      if (ghoRows.length > 0) {
+        const top = ghoRows[0];
+        const period = parseInt(String(top.TimeDim || new Date().getFullYear()), 10) || new Date().getFullYear();
         return {
-          entityId: iso3,
-          indicatorId: 'WB.PIP.POV215',
+          entityId: String(top.SpatialDim || iso3).toUpperCase().slice(0, 3),
+          indicatorId: 'WHO.GHO.UHC.SCI',
           period,
-          value: pct,
-          unit: '% of population',
-          sourceId: 'wb_pip',
-          datasetId: `LIVE_WB_PIP_${period}`,
-          notes: 'Live-verified World Bank PIP $2.15/day headcount reading synced during current session.',
+          value: Math.round(top.NumericValue * 10) / 10,
+          unit: 'Score (0-100)',
+          sourceId: 'who_gho',
+          datasetId: `LIVE_WHO_GHO_${period}`,
+          notes: 'Live-verified WHO Global Health Observatory reading synced during current session.',
         };
       }
     }
   }
 
-  // 3. WHO GHO OData response: { value: [{ NumericValue, TimeDim, SpatialDim, IndicatorCode }] }
-  if (!Array.isArray(payload) && Array.isArray((payload as any).value)) {
-    const ghoRows = ((payload as any).value as any[])
-      .filter((r) => r && typeof r.NumericValue === 'number' && Number.isFinite(r.NumericValue))
-      .sort((a, b) => Number(b.TimeDim || 0) - Number(a.TimeDim || 0));
-    if (ghoRows.length > 0) {
-      const top = ghoRows[0];
-      const period = parseInt(String(top.TimeDim || new Date().getFullYear()), 10) || new Date().getFullYear();
-      return {
-        entityId: String(top.SpatialDim || iso3).toUpperCase().slice(0, 3),
-        indicatorId: 'WHO.GHO.UHC.SCI',
-        period,
-        value: Math.round(top.NumericValue * 10) / 10,
-        unit: 'Score (0-100)',
-        sourceId: 'who_gho',
-        datasetId: `LIVE_WHO_GHO_${period}`,
-        notes: 'Live-verified WHO Global Health Observatory reading synced during current session.',
-      };
-    }
-  }
-
   // 4. IMF DataMapper response: { values: { NGDP_RPCH: { [iso3]: { "2024": 3.5, "2025": 4.1 } } } }
-  if (!Array.isArray(payload) && (payload as any).values?.NGDP_RPCH?.[iso3]) {
-    const yearMap = (payload as any).values.NGDP_RPCH[iso3] as Record<string, unknown>;
-    const numericYears = Object.keys(yearMap)
-      .map((y) => parseInt(y, 10))
-      .filter((y) => !Number.isNaN(y) && typeof yearMap[String(y)] === 'number')
-      .sort((a, b) => b - a);
-    if (numericYears.length > 0) {
-      const latestYr = numericYears[0];
-      const val = Number(yearMap[String(latestYr)]);
-      return {
-        entityId: iso3,
-        indicatorId: 'IMF.WEO.NGDP_RPCH_F25',
-        period: latestYr,
-        value: Math.round(val * 100) / 100,
-        unit: '%',
-        sourceId: 'imf_weo',
-        datasetId: `LIVE_IMF_WEO_${latestYr}`,
-        notes: 'Live-verified IMF DataMapper real GDP growth series synced during current session.',
-      };
+  if (!Array.isArray(payload)) {
+    const imfParsed = v.safeParse(ImfDataMapperEnvelopeSchema, payload);
+    const yearMap = imfParsed.success ? imfParsed.output.values.NGDP_RPCH[iso3] : undefined;
+    if (yearMap) {
+      const numericYears = Object.keys(yearMap)
+        .map((y) => parseInt(y, 10))
+        .filter((y) => {
+          const vRaw = yearMap[String(y)];
+          return !Number.isNaN(y) && typeof vRaw === 'number' && Number.isFinite(vRaw);
+        })
+        .sort((a, b) => b - a);
+      if (numericYears.length > 0) {
+        const latestYr = numericYears[0];
+        const val = Number(yearMap[String(latestYr)]);
+        return {
+          entityId: iso3,
+          indicatorId: 'IMF.WEO.NGDP_RPCH_F25',
+          period: latestYr,
+          value: Math.round(val * 100) / 100,
+          unit: '%',
+          sourceId: 'imf_weo',
+          datasetId: `LIVE_IMF_WEO_${latestYr}`,
+          notes: 'Live-verified IMF DataMapper real GDP growth series synced during current session.',
+        };
+      }
     }
   }
 
   // 5. UNESCO UIS SDMX 2.1 JSON or UIS API v1 records response
   if (connectorId === 'unesco_uis' && !Array.isArray(payload)) {
-    const recArr = (payload as any).records;
-    if (Array.isArray(recArr)) {
-      const valid = recArr
-        .filter((r: any) => r && typeof r.value === 'number' && Number.isFinite(r.value))
-        .sort((a: any, b: any) => Number(b.year || 0) - Number(a.year || 0));
+    const uisRecordsEnvelope = v.safeParse(UisRecordsEnvelopeSchema, payload);
+    if (uisRecordsEnvelope.success) {
+      const valid = uisRecordsEnvelope.output.records
+        .map((r) => v.safeParse(UisRecordRowSchema, r))
+        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof UisRecordRowSchema>; issues: undefined } => res.success)
+        .map((res) => res.output)
+        .sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
       if (valid.length > 0) {
         const top = valid[0];
         const period = parseInt(String(top.year || new Date().getFullYear()), 10) || new Date().getFullYear();
@@ -535,23 +618,30 @@ export function extractLiveObservationFromPayload(
       }
     }
 
-    const dataSets = (payload as any).dataSets;
-    const obsDims = (payload as any).structure?.dimensions?.observation;
-    if (Array.isArray(dataSets) && dataSets[0]?.series && typeof dataSets[0].series === 'object') {
-      const seriesValues = Object.values(dataSets[0].series) as any[];
-      const timeDim = Array.isArray(obsDims)
-        ? obsDims.find((d: any) => d?.id === 'TIME_PERIOD') || obsDims[obsDims.length - 1]
-        : null;
-      const timeValues: any[] = Array.isArray(timeDim?.values) ? timeDim.values : [];
+    const sdmxEnvelope = v.safeParse(UisSdmxEnvelopeSchema, payload);
+    if (sdmxEnvelope.success) {
+      const seriesValues = Object.values(sdmxEnvelope.output.dataSets[0].series);
+      const rawObsDims = sdmxEnvelope.output.structure?.dimensions?.observation ?? [];
+      const obsDims = rawObsDims
+        .map((d) => v.safeParse(UisSdmxObsDimSchema, d))
+        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof UisSdmxObsDimSchema>; issues: undefined } => res.success)
+        .map((res) => res.output);
+      const timeDim = obsDims.find((d) => d.id === 'TIME_PERIOD') || obsDims[obsDims.length - 1] || null;
+      const timeValues = (timeDim?.values ?? []).map((tv) => {
+        const parsedTv = v.safeParse(UisSdmxTimeValueSchema, tv);
+        return parsedTv.success ? parsedTv.output : null;
+      });
       let bestPeriod = 0;
       let bestValue: number | null = null;
-      for (const s of seriesValues) {
-        if (!s?.observations || typeof s.observations !== 'object') continue;
-        for (const [idxStr, tuple] of Object.entries(s.observations as Record<string, unknown>)) {
+      for (const rawSeries of seriesValues) {
+        const parsedSeries = v.safeParse(UisSdmxSeriesSchema, rawSeries);
+        if (!parsedSeries.success) continue;
+        for (const [idxStr, tuple] of Object.entries(parsedSeries.output.observations)) {
           const val = Array.isArray(tuple) ? tuple[0] : tuple;
           if (typeof val !== 'number' || !Number.isFinite(val)) continue;
           const idx = parseInt(idxStr, 10);
-          const yrRaw = timeValues[idx]?.id ?? timeValues[idx]?.name ?? new Date().getFullYear();
+          const timeEntry = timeValues[idx];
+          const yrRaw = timeEntry?.id ?? timeEntry?.name ?? new Date().getFullYear();
           const yr = parseInt(String(yrRaw), 10) || 2024;
           if (yr >= bestPeriod) {
             bestPeriod = yr;
@@ -583,12 +673,12 @@ function extractValidatedSampleRecord(
   countryIso3: string,
   connectorId = ''
 ): {
-  sampleRecord: Record<string, any>;
+  sampleRecord: Record<string, unknown>;
   extractedObservation?: ExtractedLiveObservation;
   parsedJson: boolean;
 } {
   try {
-    const parsed = JSON.parse(rawText);
+    const parsed: unknown = JSON.parse(rawText);
     const validated = v.safeParse(CorsUpstreamPayloadSchema, parsed);
     if (!validated.success) {
       return {
@@ -600,13 +690,13 @@ function extractValidatedSampleRecord(
     const extractedObservation = extractLiveObservationFromPayload(connectorId, payload, countryIso3);
     if (Array.isArray(payload)) {
       const second = Array.isArray(payload[1])
-        ? payload[1].find((r: any) => r && typeof r === 'object' && typeof r.value === 'number') || payload[1][0]
+        ? payload[1].find((r) => v.safeParse(WbRowSchema, r).success) ?? payload[1][0]
         : payload[1];
       const candidate = second ?? payload[0] ?? { items: payload.length };
       return {
         sampleRecord:
-          candidate && typeof candidate === 'object'
-            ? (candidate as Record<string, any>)
+          candidate && typeof candidate === 'object' && !Array.isArray(candidate)
+            ? (candidate as Record<string, unknown>)
             : { value: candidate },
         extractedObservation,
         parsedJson: true,
@@ -656,7 +746,7 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
           body: JSON.stringify({ connectorId, countryIso3: safeIso3 }),
           timeoutMs: 5500
         });
-        if (serverRes.ok) {
+        if (serverRes.ok && isPermittedJsonContentType(serverRes.headers?.get?.('content-type'))) {
           const serverResult: LiveApiTestResult = await serverRes.json();
           if (serverResult && serverResult.connectorId) {
             const extractedObservation =
@@ -705,14 +795,35 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
 
   // 3. Direct browser CORS probe for CORS-enabled public endpoints
   try {
-    const res = await fetchWithTimeout(targetUrl, {
+    const res = await fetchWithTransientRetry(targetUrl, {
       timeoutMs: 5000,
+      maxRetries: 2,
       mode: 'cors',
       headers: { Accept: 'application/json' },
     });
     const latency = Math.round(performance.now() - startTime);
 
     if (res.ok) {
+      const contentType = res.headers?.get?.('content-type') ?? null;
+      if (!isPermittedJsonContentType(contentType)) {
+        return {
+          connectorId,
+          url: targetUrl,
+          status: 'UPSTREAM_ERROR',
+          latencyMs: latency,
+          statusCode: res.status,
+          payloadSize: 0,
+          transport: 'direct-cors',
+          corsSupported: true,
+          errorMessage: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
+          sampleRecord: {
+            error: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
+            source: connector.name,
+            country: safeIso3,
+          },
+          retrievedAt: new Date().toISOString(),
+        };
+      }
       const rawText = await res.text();
       const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
         rawText,
@@ -812,8 +923,9 @@ export async function probeStaticCorsEndpoint(
 
   const spec = urlMap[kind];
   try {
-    const res = await fetchWithTimeout(spec.url, {
+    const res = await fetchWithTransientRetry(spec.url, {
       timeoutMs: 5000,
+      maxRetries: 2,
       mode: 'cors',
       headers: { Accept: 'application/json' },
     });
@@ -830,6 +942,22 @@ export async function probeStaticCorsEndpoint(
         corsSupported: true,
         errorMessage: `Upstream HTTP ${res.status}`,
         sampleRecord: { source: spec.label, status: res.status },
+        retrievedAt: new Date().toISOString(),
+      };
+    }
+    const contentType = res.headers?.get?.('content-type') ?? null;
+    if (!isPermittedJsonContentType(contentType)) {
+      return {
+        connectorId: spec.id,
+        url: spec.url,
+        status: 'UPSTREAM_ERROR',
+        latencyMs,
+        statusCode: res.status,
+        payloadSize: 0,
+        transport: 'direct-cors',
+        corsSupported: true,
+        errorMessage: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
+        sampleRecord: { source: spec.label, error: `Disallowed Content-Type: ${contentType || 'missing'}` },
         retrievedAt: new Date().toISOString(),
       };
     }

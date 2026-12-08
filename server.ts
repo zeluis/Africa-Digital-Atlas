@@ -180,6 +180,7 @@ app.use(express.json({ limit: "16kb" }));
 const MAX_CONNECTOR_PROBE_BYTES = 1024 * 1024; // 1 MB upstream probe read cap
 
 const connectorProbeLimiter = createRateLimiter({ windowMs: 60_000, max: 60 });
+const datasetRawLimiter = createRateLimiter({ windowMs: 60_000, max: 120 });
 
 async function readUpstreamBytesCapped(
   response: globalThis.Response,
@@ -296,7 +297,7 @@ const ALLOWED_TRACKED_DATASETS = new Set([
   "src/data/atlas-observations-seed.ts"
 ]);
 
-apiRouter.get("/research/dataset-raw", async (req, res) => {
+apiRouter.get("/research/dataset-raw", datasetRawLimiter, async (req, res) => {
   const fileScope = String(req.query.file || "");
   if (!ALLOWED_TRACKED_DATASETS.has(fileScope)) {
     return res.status(400).json({ error: "Invalid dataset scope" });

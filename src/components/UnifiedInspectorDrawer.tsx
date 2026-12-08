@@ -11,9 +11,10 @@ import { useDensity } from '../contexts/DensityContext';
 import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 const CountryFactsheetModal = lazyWithRetry(
-  () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal || (m as any).default })),
+  () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
   'CountryFactsheetModal'
 );
 import {
@@ -367,7 +368,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               } else {
                 const existing = savedCtx?.savedCountries ?? [];
                 const merged = [entity.id, ...existing.filter(id => id !== entity.id)].slice(0, 4);
-                window.location.hash = `#compare?countries=${merged.join(',')}`;
+                navigateToAtlasRoute(`compare?countries=${merged.join(',')}`);
               }
               onClose();
             }}

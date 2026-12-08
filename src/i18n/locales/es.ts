@@ -125,7 +125,20 @@ const esDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Analítico",
   "prefs.density_analytical_desc": "Tablas compactas y alta densidad de datos",
   "prefs.density_editorial": "Editorial",
-  "prefs.density_editorial_desc": "Lectura académica amplia y márgenes relajados"
+  "prefs.density_editorial_desc": "Lectura académica amplia y márgenes relajados",
+  "nav.navigation": "Navegación",
+  "nav.saved_workspace": "Espacio Guardado",
+  "nav.working_papers": "Documentos de Trabajo",
+  "nav.colophon": "Colofón e Imprenta",
+  "nav.cite_observatory": "Citar Observatorio",
+  "analytics.visualize_map": "Visualizar en Mapa",
+  "analytics.load_saved": "Cargar Guardados",
+  "pillars.header_aria": "Explorador de 8 Pilares Temáticos",
+  "pillars.select_country": "Seleccionar País",
+  "quality.title": "Flujo de Datos y Sistema Geográfico",
+  "quality.api_connectors": "Conectores API Estadísticos Internacionales",
+  "quality.sync_all_cors": "Sincronizar Fuentes CORS",
+  "provenance.revert_baseline": "Volver a la Línea Base"
 };
 
 export default esDictionary;

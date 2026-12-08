@@ -403,7 +403,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
           </div>
           <div className="w-[1px] h-3 bg-[#E5DDD0] dark:bg-[#38322B]" />
           <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#9A4312] dark:text-[#FBBF24]">
-            <Sparkles className="w-3 h-3 text-[#9A4312] dark:text-[#F59E0B] motion-safe:animate-spin" style={{ animationDuration: '4s' }} aria-hidden="true" />
+            <Sparkles className="w-3 h-3 text-[#9A4312] dark:text-[#F59E0B] motion-safe:animate-spin [animation-duration:4s]" aria-hidden="true" />
             <span className="tabular-nums">8 Basins</span>
           </div>
         </m.div>

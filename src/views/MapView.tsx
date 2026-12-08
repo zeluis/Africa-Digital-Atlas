@@ -3,6 +3,7 @@ import { AfricaMap, MapDisplayMode } from '../components/AfricaMap';
 import { AfricanRegion } from '../data/types';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 const MobileCountryPeekSheet = lazyWithRetry(
   () => import('../components/MobileCountryPeekSheet').then(m => ({ default: m.MobileCountryPeekSheet })),
@@ -20,6 +21,8 @@ interface MapViewProps {
   onRegionFilterChange?: (region: AfricanRegion | 'All') => void;
   onNavigateToHeritage?: (siteId: number) => void;
   onOpenCompare?: (entityId: string) => void;
+  onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
+  onNavigateTab?: (tab: string) => void;
   showUnescoSites?: boolean;
   onToggleUnescoSites?: () => void;
 }
@@ -35,6 +38,8 @@ export const MapView: React.FC<MapViewProps> = ({
   onRegionFilterChange,
   onNavigateToHeritage,
   onOpenCompare,
+  onOpenAnalyticsCorrelation,
+  onNavigateTab,
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites: externalOnToggleUnescoSites
 }) => {
@@ -109,6 +114,7 @@ export const MapView: React.FC<MapViewProps> = ({
           onToggleUnescoSites={handleToggleUnesco}
           onNavigateToHeritage={onNavigateToHeritage}
           onOpenCompare={onOpenCompare}
+          onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
           showCriticalMinerals={showCriticalMinerals}
           onToggleCriticalMinerals={() => setShowCriticalMinerals(prev => !prev)}
         />
@@ -129,7 +135,7 @@ export const MapView: React.FC<MapViewProps> = ({
                 if (onOpenCompare) {
                   onOpenCompare(cid);
                 } else {
-                  window.location.hash = `#compare?countries=${cid}`;
+                  navigateToAtlasRoute(`compare?countries=${cid}`, onNavigateTab);
                 }
               }}
             />

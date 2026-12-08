@@ -24,11 +24,11 @@ import type { TelemetryData } from '../components/cartography/OceanCurrentPartic
 import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, ToponymConcordanceItem, useDetailedKingdomsLoaded, ensureDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
 
 const HistoricalMapCurtainViewer = lazyWithRetry(
-  () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer || (m as any).default })),
+  () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer })),
   'HistoricalMapCurtainViewer'
 );
 const OceanCurrentParticleCanvas = lazyWithRetry(
-  () => import('../components/cartography/OceanCurrentParticleCanvas').then(m => ({ default: m.OceanCurrentParticleCanvas || (m as any).default })),
+  () => import('../components/cartography/OceanCurrentParticleCanvas').then(m => ({ default: m.OceanCurrentParticleCanvas })),
   'OceanCurrentParticleCanvas'
 );
 const KingdomDynasticTreeModal = lazyWithRetry(() => import('../components/cartography/KingdomDynasticTreeModal').then(m => ({ default: m.KingdomDynasticTreeModal })), 'KingdomDynasticTreeModal');
@@ -36,8 +36,9 @@ const KingdomArtifact3DViewerModal = lazyWithRetry(() => import('../components/c
 const ToponymConcordanceModal = lazyWithRetry(() => import('../components/cartography/ToponymConcordanceModal').then(m => ({ default: m.ToponymConcordanceModal })), 'ToponymConcordanceModal');
 import { SEASONAL_HYDRO_METRICS } from '../services/oceanHydrodynamicsService';
 import { CanonicalNavTab } from '../components/NavigationDrawer';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
-const Footer = lazyWithRetry(() => import('../components/Footer').then(m => ({ default: m.Footer || (m as any).default })), 'Footer');
+const Footer = lazyWithRetry(() => import('../components/Footer').then(m => ({ default: m.Footer })), 'Footer');
 import { 
   Map as MapIcon, 
   Wind, 
@@ -169,11 +170,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   };
 
   const handleFooterNavigate = (tab: CanonicalNavTab) => {
-    if (onNavigateTab) {
-      onNavigateTab(tab);
-    } else {
-      window.location.hash = tab;
-    }
+    navigateToAtlasRoute(tab, onNavigateTab);
   };
 
   if (!archivalLoaded || !selectedPlate || HISTORICAL_MAP_PLATES.length === 0) {
@@ -201,7 +198,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 <button
                   type="button"
                   onClick={() => void retryArchival()}
-                  className="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-mono font-bold cursor-pointer"
+                  className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer"
                 >
                   Retry Loading Plates
                 </button>

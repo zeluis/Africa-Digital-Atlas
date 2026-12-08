@@ -125,7 +125,20 @@ const woDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Saytu",
   "prefs.density_analytical_desc": "Tablo yu daj te bari xibaar",
   "prefs.density_editorial": "Jàng",
-  "prefs.density_editorial_desc": "Jàngu xam-xam bu yaatu te noflaay"
+  "prefs.density_editorial_desc": "Jàngu xam-xam bu yaatu te noflaay",
+  "nav.navigation": "Wër",
+  "nav.saved_workspace": "Barabu Dencukaay",
+  "nav.working_papers": "Këyiti Liggeey",
+  "nav.colophon": "Xibaaru Móol",
+  "nav.cite_observatory": "Tudd Barabu Gëstu",
+  "analytics.visualize_map": "Xool ci Kàrt bi",
+  "analytics.load_saved": "Yeb yi ñu Denc",
+  "pillars.header_aria": "Gëstukaayu 8 Jéego yi",
+  "pillars.select_country": "Tànnal Benn Réew",
+  "quality.title": "Yoonu Xibaar ak Kàrt",
+  "quality.api_connectors": "Lëkkalekaayu API Xibaari Àdduna",
+  "quality.sync_all_cors": "Mëngale Yëgle CORS yépp",
+  "provenance.revert_baseline": "Dellu ci Natt bu Njëkk"
 };
 
 export default woDictionary;

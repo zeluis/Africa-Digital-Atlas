@@ -125,7 +125,20 @@ const frDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Analytique",
   "prefs.density_analytical_desc": "Grilles compactes et haute densité de données",
   "prefs.density_editorial": "Éditorial",
-  "prefs.density_editorial_desc": "Lecture académique spacieuse et marges aérées"
+  "prefs.density_editorial_desc": "Lecture académique spacieuse et marges aérées",
+  "nav.navigation": "Navigation",
+  "nav.saved_workspace": "Espace Enregistré",
+  "nav.working_papers": "Documents de Travail",
+  "nav.colophon": "Colophon & Mentions",
+  "nav.cite_observatory": "Citer l'Observatoire",
+  "analytics.visualize_map": "Visualiser sur la Carte",
+  "analytics.load_saved": "Charger Enregistrés",
+  "pillars.header_aria": "Explorateur des 8 Piliers Thématiques",
+  "pillars.select_country": "Sélectionner un Pays",
+  "quality.title": "Pipeline de Données & Système Géographique",
+  "quality.api_connectors": "Connecteurs API Statistiques Internationaux",
+  "quality.sync_all_cors": "Synchroniser les Flux CORS",
+  "provenance.revert_baseline": "Revenir à la Référence"
 };
 
 export default frDictionary;

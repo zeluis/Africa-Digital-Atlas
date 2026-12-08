@@ -98,6 +98,53 @@ export function writeStorageJson(key: string, value: unknown): boolean {
   }
 }
 
+function getSafeSessionStorage(): Storage | null {
+  try {
+    if (typeof window !== 'undefined' && window.sessionStorage) {
+      return window.sessionStorage;
+    }
+    if (typeof globalThis !== 'undefined') {
+      const storage = (globalThis as { sessionStorage?: Storage }).sessionStorage;
+      if (storage) return storage;
+    }
+  } catch {
+    // Access to sessionStorage can throw SecurityError in sandboxed iframes
+  }
+  return null;
+}
+
+export function readSessionString(key: string, fallback?: string): string | undefined {
+  const storage = getSafeSessionStorage();
+  if (!storage) return fallback;
+  try {
+    const raw = storage.getItem(key);
+    return raw === null ? fallback : raw;
+  } catch {
+    return fallback;
+  }
+}
+
+export function writeSessionString(key: string, value: string): boolean {
+  const storage = getSafeSessionStorage();
+  if (!storage) return false;
+  try {
+    storage.setItem(key, value);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+export function removeSessionKey(key: string): void {
+  const storage = getSafeSessionStorage();
+  if (!storage) return;
+  try {
+    storage.removeItem(key);
+  } catch {
+    // Ignore restricted iframe sessionStorage errors
+  }
+}
+
 export interface BoundedStorageLruOptions {
   prefix: string;
   indexKey: string;

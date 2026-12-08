@@ -224,7 +224,7 @@ export const CulturePillarSection: React.FC<
           {onNavigateTab && (
             <button
               onClick={() => onNavigateTab('heritage')}
-              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer ml-auto"
+              className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer ml-auto"
             >
               <Landmark className="w-3.5 h-3.5" />
               <span>Heritage Sites Page</span>
@@ -253,7 +253,7 @@ export const CulturePillarSection: React.FC<
             {onNavigateTab && (
               <button
                 onClick={() => onNavigateTab('heritage')}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
+                className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
               >
                 <span>Open Database</span>
                 <ArrowRight className="w-3.5 h-3.5" />

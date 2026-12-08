@@ -125,7 +125,20 @@ const igDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Nyocha",
   "prefs.density_analytical_desc": "Tebụl data dị mkpirikpi na njupụta ozi dị elu",
   "prefs.density_editorial": "Ọgụgụ",
-  "prefs.density_editorial_desc": "Ọgụgụ agụmakwụkwọ sara mbara na oghere dị mfe"
+  "prefs.density_editorial_desc": "Ọgụgụ agụmakwụkwọ sara mbara na oghere dị mfe",
+  "nav.navigation": "Nduzi",
+  "nav.saved_workspace": "Oghere Echekwara",
+  "nav.working_papers": "Akwụkwọ Nnyocha",
+  "nav.colophon": "Nkọwa Mbipụta",
+  "nav.cite_observatory": "Kpọtụrụ Ebe Nnyocha",
+  "analytics.visualize_map": "Lee na Maapụ",
+  "analytics.load_saved": "Tinye Ndị Echekwara",
+  "pillars.header_aria": "Nnyocha Ogidi Isiokwu 8",
+  "pillars.select_country": "Họrọ Obodo",
+  "quality.title": "Usoro Data na Mpaghara",
+  "quality.api_connectors": "Njikọ API Ndekọ Ọnụọgụgụ Mba Ụwa",
+  "quality.sync_all_cors": "Mekọrịta CORS Nile",
+  "provenance.revert_baseline": "Laghachi na Isi Mmalite"
 };
 
 export default igDictionary;

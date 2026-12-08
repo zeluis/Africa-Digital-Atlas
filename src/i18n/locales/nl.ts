@@ -125,7 +125,20 @@ const nlDictionary: TranslationDictionary = {
   "prefs.density_analytical": "Analytisch",
   "prefs.density_analytical_desc": "Compacte datatabellen en hoge informatiedichtheid",
   "prefs.density_editorial": "Redactioneel",
-  "prefs.density_editorial_desc": "Ruime academische leesweergave en bredere marges"
+  "prefs.density_editorial_desc": "Ruime academische leesweergave en bredere marges",
+  "nav.navigation": "Navigatie",
+  "nav.saved_workspace": "Opgeslagen Werkruimte",
+  "nav.working_papers": "Werkdocumenten",
+  "nav.colophon": "Colofon & Colofoon",
+  "nav.cite_observatory": "Citeer Observatorium",
+  "analytics.visualize_map": "Bekijk op Kaart",
+  "analytics.load_saved": "Laad Opgeslagen",
+  "pillars.header_aria": "Verkenner van 8 Thematische Pijlers",
+  "pillars.select_country": "Selecteer Land",
+  "quality.title": "Gegevenspijplijn & Geografisch Systeem",
+  "quality.api_connectors": "Internationale Statistische API-Connectors",
+  "quality.sync_all_cors": "Synchroniseer Alle CORS-Feeds",
+  "provenance.revert_baseline": "Herstel naar Basiswaarde"
 };
 
 export default nlDictionary;

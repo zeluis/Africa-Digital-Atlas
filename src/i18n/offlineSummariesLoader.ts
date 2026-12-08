@@ -63,10 +63,16 @@ export async function ensureOfflineSummariesLoaded(): Promise<OfflineSummariesBu
 
   loadPromise = fetchWithTimeout(offlineSummariesJsonUrl, { timeoutMs: 12000 })
     .then(async (res) => {
-      if (!res.ok) return null;
+      if (!res.ok) {
+        loadPromise = null;
+        return null;
+      }
       const raw = await res.json();
       const parsed = v.safeParse(OfflineSummariesBundleSchema, raw);
-      if (!parsed.success) return null;
+      if (!parsed.success) {
+        loadPromise = null;
+        return null;
+      }
       cachedBundle = parsed.output;
       return cachedBundle;
     })

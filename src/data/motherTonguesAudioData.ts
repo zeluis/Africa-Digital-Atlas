@@ -96,7 +96,8 @@ export function playMotherTongueAudio(
 
   // 2. Play complementary tonal harmonic resonance chord (Marimba / Kalimba style chime)
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
 
     if (!sharedMotherTongueAudioCtx || sharedMotherTongueAudioCtx.state === 'closed') {

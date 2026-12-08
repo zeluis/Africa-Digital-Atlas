@@ -1,4 +1,5 @@
 import React, { ReactNode } from 'react';
+import { readSessionString, writeSessionString } from './storageCache';
 
 const LazyRetryEpochContext = React.createContext<number>(0);
 
@@ -61,21 +62,22 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
     cachedPromise = factory()
       .then(module => {
         // Robust component extraction supporting default export, named export matching componentName, or single functional export
-        let comp: any = (module as any)?.default;
-        if (!comp && (module as any)?.[componentName]) {
-          comp = (module as any)[componentName];
+        const modObj = typeof module === 'object' && module !== null ? (module as Record<string, unknown>) : null;
+        let comp: unknown = modObj?.default;
+        if (!comp && modObj && componentName in modObj) {
+          comp = modObj[componentName];
         }
-        if (!comp && typeof module === 'object' && module !== null) {
-          const matchedKey = Object.keys(module).find(k => k.toLowerCase() === componentName.toLowerCase());
-          if (matchedKey && (module as any)[matchedKey]) {
-            comp = (module as any)[matchedKey];
+        if (!comp && modObj) {
+          const matchedKey = Object.keys(modObj).find(k => k.toLowerCase() === componentName.toLowerCase());
+          if (matchedKey && modObj[matchedKey]) {
+            comp = modObj[matchedKey];
           }
         }
-        if (!comp && (typeof module === 'function' || (typeof module === 'object' && module !== null && '$$typeof' in module))) {
+        if (!comp && (typeof module === 'function' || (modObj && '$$typeof' in modObj))) {
           comp = module;
         }
-        if (!comp && typeof module === 'object' && module !== null) {
-          const exportValues = Object.values(module).filter(
+        if (!comp && modObj) {
+          const exportValues = Object.values(modObj).filter(
             v => typeof v === 'function' || (typeof v === 'object' && v !== null && '$$typeof' in v)
           );
           if (exportValues.length === 1) {
@@ -109,18 +111,13 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
           if (
             isStaleChunkError &&
             typeof window !== 'undefined' &&
-            typeof sessionStorage !== 'undefined' &&
-            !(import.meta as any).env?.DEV
+            !(import.meta as ImportMeta & { env?: { DEV?: boolean } }).env?.DEV
           ) {
-            try {
-              const key = 'afriata_chunk_reload_at';
-              const last = Number(sessionStorage.getItem(key) || 0);
-              if (!last || Date.now() - last > 60_000) {
-                sessionStorage.setItem(key, String(Date.now()));
-                window.location.reload();
-              }
-            } catch {
-              // Ignore storage restrictions
+            const key = 'afriata_chunk_reload_at';
+            const last = Number(readSessionString(key, '0') || 0);
+            if (!last || Date.now() - last > 60_000) {
+              writeSessionString(key, String(Date.now()));
+              window.location.reload();
             }
           }
         }
@@ -205,7 +202,9 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
             k.endsWith('-cache')
         );
         await Promise.all(appCacheKeys.map((key) => caches.delete(key)));
-      } catch (e) {}
+      } catch (e) {
+        console.debug('[ViewErrorBoundary] Cache purge skipped:', e instanceof Error ? e.message : e);
+      }
     }
     // Hard reload
     window.location.reload();
@@ -231,7 +230,7 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
             <button
               type="button"
               onClick={this.handleReload}
-              className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-white font-semibold shrink-0 cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0 cursor-pointer"
             >
               Reload
             </button>
@@ -261,7 +260,7 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
                 onClick={this.handleReload}
-                className="px-5 py-2.5 text-xs font-bold rounded-xl bg-amber-600 hover:bg-amber-500 text-white dark:bg-amber-500 dark:text-stone-950 shadow-sm transition-all"
+                className="px-5 py-2.5 text-xs font-bold rounded-xl bg-amber-700 hover:bg-amber-800 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 shadow-sm transition-all"
               >
                 Reload & Update Atlas
               </button>

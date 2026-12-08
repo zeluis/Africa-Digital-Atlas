@@ -65,7 +65,8 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
   // Play a quick resonant micro-chime on scrub
   const playScrubMicroChime = useCallback((fraction: number) => {
     try {
-      const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+      const AudioContextClass =
+        window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AudioContextClass) return;
       if (!audioCtxRef.current || audioCtxRef.current.state === 'closed') {
         audioCtxRef.current = new AudioContextClass();
@@ -488,7 +489,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
                 onClick={handleToggleProverbAudio}
                 className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-[10px] font-mono font-bold transition-colors cursor-pointer ${
                   isPlayingProverb
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                     : 'bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 hover:bg-amber-300/80 dark:hover:bg-amber-800/80'
                 }`}
                 aria-label={isPlayingProverb ? `Stop ${activeEntry.language} proverb audio` : `Listen to ${activeEntry.language} proverb`}

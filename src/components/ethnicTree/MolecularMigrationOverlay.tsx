@@ -454,8 +454,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                 className="overflow-visible pointer-events-none"
               >
                 <div 
-                  className="w-full h-full p-3.5 rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1916] border-4 border-[#E67E48] shadow-2xl flex flex-col justify-center items-center text-center select-none overflow-hidden box-border"
-                  style={{ filter: 'drop-shadow(0 16px 24px rgba(43,36,30,0.35))' }}
+                  className="w-full h-full p-3.5 rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1916] border-4 border-[#E67E48] shadow-2xl drop-shadow-[0_16px_24px_rgba(43,36,30,0.35)] flex flex-col justify-center items-center text-center select-none overflow-hidden box-border"
                 >
                   <div className="w-full text-[13px] font-extrabold uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573] truncate">
                     {node.haplogroup}

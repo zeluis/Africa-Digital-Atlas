@@ -292,7 +292,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 onClick={() => setActiveTab('overview')}
                 className={`flex items-center gap-1 px-2.5 py-1 rounded-lg transition-all cursor-pointer whitespace-nowrap ${
                   activeTab === 'overview'
-                    ? 'bg-amber-600 text-white shadow-2xs'
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-2xs'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100'
                 }`}
               >

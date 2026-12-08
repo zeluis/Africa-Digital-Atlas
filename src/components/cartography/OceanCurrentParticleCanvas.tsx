@@ -1093,7 +1093,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
         />
 
         {/* Topographic Typography Labels */}
-        <g className="pointer-events-none select-none font-serif" style={{ paintOrder: 'stroke fill' }}>
+        <g className="pointer-events-none select-none font-serif svg-paint-stroke-fill">
           <text 
             x="706" 
             y="356" 
@@ -1265,7 +1265,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                   fontWeight={isPinned || isHovered ? "bold" : "600"}
                   stroke={isLight ? "#FFFFFF" : "#020617"}
                   strokeWidth="3.4px"
-                  style={{ paintOrder: 'stroke fill' }}
+                  className="svg-paint-stroke-fill"
                 >
                   {port.name}
                 </text>

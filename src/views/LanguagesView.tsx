@@ -19,7 +19,7 @@ import { STATIC_AFRICAN_AUDIO_CLIPS } from '../utils/afriataVoiceEngine';
 import { LANGUAGE_FAMILY_GREETINGS } from '../utils/africanLanguageGreetings';
 import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { MotherTonguesWaveformScrubber } from '../components/MotherTonguesWaveformScrubber';
-import { AFRICAN_TYPOLOGICAL_FEATURES } from '../data/africanLinguisticTypology';
+import { AFRICAN_TYPOLOGICAL_FEATURES, useAfricanTypologyLoaded } from '../data/africanLinguisticTypology';
 import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
@@ -236,6 +236,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 }) => {
   useCountrySilhouettesLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
+  const typologyLoaded = useAfricanTypologyLoaded();
   const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
@@ -798,6 +799,13 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
       {/* TAB 4: PHONEMIC & TYPOLOGY LAB */}
       {activeTab === 'typology' && (() => {
         const activeFeature = AFRICAN_TYPOLOGICAL_FEATURES.find(f => f.id === selectedTypologyId) || AFRICAN_TYPOLOGICAL_FEATURES[0];
+        if (!typologyLoaded || !activeFeature) {
+          return (
+            <div className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
+              Loading Continental Phonemic &amp; Typology Registry...
+            </div>
+          );
+        }
         return (
           <div className="space-y-6">
             {/* Feature Selection Ribbon Cards */}

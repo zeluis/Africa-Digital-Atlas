@@ -234,7 +234,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
                 onClick={() => setActiveIndex(idx)}
                 className={`px-3 py-1 text-[11px] font-sans transition-all rounded-md cursor-pointer ${
                   idx === activeIndex 
-                    ? 'bg-amber-600 text-white font-semibold' 
+                    ? 'bg-amber-700 hover:bg-amber-800 text-white font-semibold' 
                     : 'bg-black/60 hover:bg-black/80 text-stone-300 font-medium'
                 }`}
               >

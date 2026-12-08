@@ -77,7 +77,10 @@ if (deferredJsons.length > 0) {
 }
 
 // 5. Remote hosts the UI depends on
-const srcText = [...walk('src')].filter((f) => /\.(ts|tsx)$/.test(f)).map((f) => fs.readFileSync(f, 'utf8')).join('\n');
+const srcText = [...walk('src')]
+  .filter((f) => /\.(ts|tsx)$/.test(f) && !/(?:^|[\\/])__tests__(?:[\\/]|$)/.test(f))
+  .map((f) => fs.readFileSync(f, 'utf8'))
+  .join('\n');
 const hosts = {};
 for (const m of srcText.matchAll(/https:\/\/([a-z0-9.-]+)\//g)) hosts[m[1]] = (hosts[m[1]] || 0) + 1;
 const ignore = /doi\.org|creativecommons|w3\.org|github|orcid|zenodo|schema\.org|iconify|googleapis|gstatic/;

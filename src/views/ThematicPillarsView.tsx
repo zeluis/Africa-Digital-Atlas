@@ -20,7 +20,7 @@ import {
 } from '../services/wikipediaService';
 import { ThematicPillarNav } from '../components/ThematicPillarNav';
 const ThematicPillarBottomSection = lazyWithRetry(
-  () => import('../components/ThematicPillarBottomSection').then(m => ({ default: m.ThematicPillarBottomSection || (m as any).default })),
+  () => import('../components/ThematicPillarBottomSection').then(m => ({ default: m.ThematicPillarBottomSection })),
   'ThematicPillarBottomSection'
 );
 import { CountryFlag } from '../components/CountryFlag';
@@ -31,6 +31,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import {
   ExternalLink,
   BookOpen,
@@ -66,6 +67,8 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   const headerLoaded = useCountryHeaderDataLoaded();
   const obsRevision = useAtlasObservationRevision();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
@@ -594,7 +597,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
   return (
     <section
-      aria-label="Eight Pillars of Continental Analysis Observatory"
+      aria-label={tOr('pillars.header_aria', 'Eight Pillars of Continental Analysis Observatory')}
       data-density={density}
       style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}
       className="density-section animate-enter-japandi"
@@ -629,7 +632,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             {/* Quick Country Switcher & Wiki Link */}
             <div className="flex items-center gap-2.5 self-start md:self-auto shrink-0">
               <AtlasSelect
-                aria-label="Select sovereign nation for thematic pillar inspection"
+                aria-label={tOr('pillars.select_country', 'Select sovereign nation for thematic pillar inspection')}
                 value={selectedEntityId}
                 onChange={e => handleCountrySwitch(e.target.value)}
                 accent="amber"
@@ -875,11 +878,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
                     {/* Unified Image Overlay Capsule with Warm Tonal Background & Controlled Pills */}
                     <div 
-                      className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 rounded-2xl p-3 sm:p-4 backdrop-blur-md shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-0 transition-all duration-300"
-                      style={{
-                        backgroundColor: 'rgba(20, 16, 15, 0.82)',
-                        boxShadow: '0 8px 32px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
-                      }}
+                      className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 rounded-2xl p-3 sm:p-4 backdrop-blur-md bg-[#14100f]/82 shadow-[0_8px_32px_-4px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-0 transition-all duration-300"
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         {/* Unboxed Editorial Overlay Metadata */}

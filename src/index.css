@@ -11,7 +11,10 @@
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.json";
 @source not "./components/slaveVoyages/atlanticMapGeometry.ts";
 @source not "./components/ethnicTree/afriataExplorerMaps.ts";
+@source not "./components/ethnicTree/afriataExplorerResolver.ts";
 @source not "./components/africaMap/africaMapPresets.ts";
+@source not "./components/africaMap/africaMapExport.ts";
+@source not "./components/search/searchIndexBuilder.ts";
 
 @custom-variant dark (.dark &);
 
@@ -1036,3 +1039,27 @@ html[dir="rtl"] .scroll-reading-progress {
     transform: none !important;
   }
 }
+
+.svg-crisp-geometry {
+  shape-rendering: geometricPrecision;
+}
+
+.dossier-container {
+  container-type: inline-size;
+  container-name: dossier;
+}
+
+.archival-dot-matting {
+  background-image: radial-gradient(#78716c 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+.parchment-dot-matting {
+  background-image: radial-gradient(#854d0e 1px, transparent 1px);
+  background-size: 12px 12px;
+}
+
+.svg-paint-stroke-fill {
+  paint-order: stroke fill;
+}
+

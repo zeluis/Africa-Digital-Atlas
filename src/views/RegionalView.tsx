@@ -1,4 +1,4 @@
-import React, { useState, useEffect, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
@@ -54,31 +54,33 @@ import {
   Zap
 } from 'lucide-react';
 const RegionalAfcftaTradeSection = lazyWithRetry(
-  () => import('../components/RegionalAfcftaTradeSection').then(m => ({ default: m.RegionalAfcftaTradeSection || (m as any).default })),
+  () => import('../components/RegionalAfcftaTradeSection').then(m => ({ default: m.RegionalAfcftaTradeSection })),
   'RegionalAfcftaTradeSection'
 );
 const RegionalHistoricCorridorsSection = lazyWithRetry(
-  () => import('../components/RegionalHistoricCorridorsSection').then(m => ({ default: m.RegionalHistoricCorridorsSection || (m as any).default })),
+  () => import('../components/RegionalHistoricCorridorsSection').then(m => ({ default: m.RegionalHistoricCorridorsSection })),
   'RegionalHistoricCorridorsSection'
 );
 const RegionalEcologySection = lazyWithRetry(
-  () => import('../components/RegionalEcologySection').then(m => ({ default: m.RegionalEcologySection || (m as any).default })),
+  () => import('../components/RegionalEcologySection').then(m => ({ default: m.RegionalEcologySection })),
   'RegionalEcologySection'
 );
 const RegionalPowerPoolsSection = lazyWithRetry(
-  () => import('../components/RegionalPowerPoolsSection').then(m => ({ default: m.RegionalPowerPoolsSection || (m as any).default })),
+  () => import('../components/RegionalPowerPoolsSection').then(m => ({ default: m.RegionalPowerPoolsSection })),
   'RegionalPowerPoolsSection'
 );
 const RegionalMatrixSection = lazyWithRetry(
-  () => import('../components/regional/RegionalMatrixSection').then(m => ({ default: m.RegionalMatrixSection || (m as any).default })),
+  () => import('../components/regional/RegionalMatrixSection').then(m => ({ default: m.RegionalMatrixSection })),
   'RegionalMatrixSection'
 );
 import { getRegionCalmColor } from '../data/unGeoschemeColors';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 interface RegionalViewProps {
   onSelectCountry: (entityId: string) => void;
   initialRegion?: AfricanRegion;
   onSelectRegion?: (region: AfricanRegion) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 type RegionalTabMode = 'region-dossier' | 'matrix';
@@ -133,7 +135,8 @@ const PRIMARY_REGION_GROUPS: Array<{
 export const RegionalView: React.FC<RegionalViewProps> = ({
   onSelectCountry,
   initialRegion = 'Western Africa',
-  onSelectRegion
+  onSelectRegion,
+  onNavigateTab
 }) => {
   const prefersReducedMotion = useReducedMotion();
   const i18n = useOptionalTranslation();
@@ -146,7 +149,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     'Eastern Africa': 'nav.eastern_africa',
     'Southern Africa': 'nav.southern_africa',
   };
-  useAtlasObservationRevision();
+  const obsRevision = useAtlasObservationRevision();
   const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();
   const [viewMode, setViewMode] = useState<RegionalTabMode>('region-dossier');
   const [selectedRegion, setSelectedRegion] = useState<AfricanRegion>(initialRegion);
@@ -187,8 +190,8 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     }
   }, [initialRegion]);
 
-  const regionalSummaries = getRegionalSummaries();
-  const blocSummaries = getBlocSummaries();
+  const regionalSummaries = useMemo(() => getRegionalSummaries(), [obsRevision]);
+  const blocSummaries = useMemo(() => getBlocSummaries(), [obsRevision]);
 
   const currentRegionSummary = regionalSummaries.find(r => r.region === selectedRegion) || regionalSummaries[0];
   const m49RegionMeta = UN_M49_REGIONS[selectedRegion];
@@ -198,7 +201,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   const panAfricanCalmBg = getRegionCalmColor();
 
   // Member nations sorted by GDP for regional charts
-  const sortedMemberCountries = [...currentRegionSummary.countries].map(c => {
+  const sortedMemberCountries = useMemo(() => [...currentRegionSummary.countries].map(c => {
     const gdp = atlas.getIndicatorValue(c.id, 'NY.GDP.MKTP.CD');
     const pop = atlas.getIndicatorValue(c.id, 'SP.POP.TOTL');
     const hdi = atlas.getIndicatorValue(c.id, 'UNDP.HDI.INDEX');
@@ -211,9 +214,9 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       hdi,
       gdpPerCapita: pop !== null && pop > 0 && gdp !== null ? (gdp * 1000) / pop : null
     };
-  }).sort((a, b) => (b.gdp ?? -1) - (a.gdp ?? -1));
+  }).sort((a, b) => (b.gdp ?? -1) - (a.gdp ?? -1)), [currentRegionSummary, obsRevision]);
 
-  const topEconomiesChartData = sortedMemberCountries
+  const topEconomiesChartData = useMemo(() => sortedMemberCountries
     .filter(c => c.gdp !== null && c.pop !== null)
     .slice(0, 8)
     .map(c => ({
@@ -222,7 +225,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       gdp: Number((c.gdp as number).toFixed(1)),
       pop: Number((c.pop as number).toFixed(1)),
       gdpPerCapita: Math.round(c.gdpPerCapita ?? 0)
-    }));
+    })), [sortedMemberCountries]);
 
   const allFiveRegions: AfricanRegion[] = [
     'Northern Africa',
@@ -537,6 +540,35 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                         {wikiDossier.demographics.urbanizationRate}
                       </span>
                     </div>
+                  </div>
+
+                  {/* Quick Deep-Link Launchers to Compare & Regression Correlation */}
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
+                    {sortedMemberCountries.length >= 2 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigateToAtlasRoute(
+                            `compare?countries=${sortedMemberCountries.slice(0, 4).map(c => c.id).join(',')}`,
+                            onNavigateTab
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                      >
+                        <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Compare Top {Math.min(4, sortedMemberCountries.length)} Regional Economies</span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigateToAtlasRoute('analytics?tab=correlation&x=NY.GDP.MKTP.CD&y=UNDP.HDI.INDEX', onNavigateTab)
+                      }
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-400 dark:hover:border-indigo-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
+                    >
+                      <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                      <span>GDP vs HDI Correlation</span>
+                    </button>
                   </div>
                 </div>
 

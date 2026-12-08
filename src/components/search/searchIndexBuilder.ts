@@ -17,6 +17,8 @@ import { getAllBlocs, EntityBlocDefinition } from '../../data/entityBlocs';
 import { WIKIPEDIA_BLOC_DOSSIERS, BlocWikiDossier } from '../../data/wikipediaBlocAtlas';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
 import { ALL_ADMIN1_SUBDIVISIONS, isAfriataGeographyLoaded } from '../../data/afriataGeographyData';
+import { CRITICAL_MINERALS_REGISTRY, CriticalMineralDeposit } from '../../data/criticalMineralsData';
+import { AKP_REGISTRY_241_DATASETS, AkpDatasetRecord } from '../../data/akpRegistry241';
 
 export interface IndexedHeritageRecord extends HeritageSite {
   whcId?: number;
@@ -86,12 +88,37 @@ export interface SearchCommandSpec {
   keywords: string[];
 }
 
+export interface SearchMineralRecord {
+  iso3: string;
+  countryName: string;
+  deposit: CriticalMineralDeposit;
+  profileSummary: string;
+}
+
+const AKP_PILLAR_TO_THEMATIC: Record<AkpDatasetRecord['pillar'], string> = {
+  demographics: 'demographics',
+  energy_infra: 'energy',
+  environment: 'climate',
+  agriculture: 'agriculture',
+  economic: 'trade',
+};
+
+export function resolveDatasetRoute(dataset: AkpDatasetRecord): string {
+  if (dataset.choroplethMetricId) {
+    return `map?metric=${encodeURIComponent(dataset.choroplethMetricId)}`;
+  }
+  const pillar = AKP_PILLAR_TO_THEMATIC[dataset.pillar] || 'geography';
+  return `pillars?pillar=${encodeURIComponent(pillar)}`;
+}
+
 export type SearchItemType =
   | { type: 'command'; data: SearchCommandSpec }
   | { type: 'entity'; data: AtlasEntity }
   | { type: 'admin1'; data: AfriataAdmin1 }
   | { type: 'bloc'; data: SearchBlocRecord }
   | { type: 'region'; data: SearchRegionRecord }
+  | { type: 'mineral'; data: SearchMineralRecord }
+  | { type: 'dataset'; data: AkpDatasetRecord }
   | { type: 'kingdom'; data: PreColonialEntity & { detail?: KingdomDetailedRecord } }
   | { type: 'ethnic'; data: EthnicNode }
   | { type: 'port'; data: AfricanEmbarkationPort }
@@ -120,6 +147,8 @@ export interface SearchDatasetSnapshots {
   reports: ResearchReport[];
   blocs?: SearchBlocRecord[];
   regions?: SearchRegionRecord[];
+  minerals?: SearchMineralRecord[];
+  datasets?: AkpDatasetRecord[];
 }
 
 export interface UnifiedSearchBundle {
@@ -197,6 +226,19 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
     wiki: WIKIPEDIA_REGIONAL_ATLAS[base.region],
   }));
 
+  const minerals: SearchMineralRecord[] = [];
+  for (const profile of Object.values(CRITICAL_MINERALS_REGISTRY)) {
+    const countryName = atlas.getEntity(profile.iso3)?.name || profile.iso3;
+    for (const deposit of profile.keyMinerals || []) {
+      minerals.push({
+        iso3: profile.iso3,
+        countryName,
+        deposit,
+        profileSummary: profile.summary,
+      });
+    }
+  }
+
   return {
     kingdoms: Array.from(kingdomMap.values()),
     heritage: mergedHeritage,
@@ -204,6 +246,8 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
     reports: Object.values(getAllReports()),
     blocs,
     regions,
+    minerals,
+    datasets: [...AKP_REGISTRY_241_DATASETS],
   };
 }
 
@@ -211,12 +255,12 @@ export function buildUnifiedSearchIndex(
   commands: SearchCommandSpec[],
   snapshots: SearchDatasetSnapshots
 ): UnifiedSearchBundle {
-  const { kingdoms, heritage, languages, reports, blocs = [], regions = [] } = snapshots;
+  const { kingdoms, heritage, languages, reports, blocs = [], regions = [], minerals = [], datasets = [] } = snapshots;
   const indicatorCount = atlas.getAllIndicators().length;
   const blocWikiCount = Object.keys(WIKIPEDIA_BLOC_DOSSIERS).length;
   const regionWikiCount = Object.keys(WIKIPEDIA_REGIONAL_ATLAS).length;
   const admin1Count = isAfriataGeographyLoaded() ? ALL_ADMIN1_SUBDIVISIONS.length : 0;
-  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}:${admin1Count}`;
+  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}:${admin1Count}:${minerals.length}:${datasets.length}`;
   if (cachedSearchIndex && cachedSearchIndex.key === cacheKey) {
     return { mini: cachedSearchIndex.mini, docsById: cachedSearchIndex.docsById };
   }
@@ -400,6 +444,30 @@ export function buildUnifiedSearchIndex(
     }
   }
 
+  for (let mIdx = 0; mIdx < minerals.length; mIdx++) {
+    const min = minerals[mIdx];
+    docs.push({
+      id: `min:${min.iso3}:${mIdx}`,
+      kind: 'mineral',
+      primary: `${min.deposit.mineral} ${min.countryName}`,
+      code: `${min.iso3} ${min.deposit.chemicalSymbol}`,
+      secondary: `${min.deposit.category} ${min.deposit.primaryLocations.join(' ')}`,
+      meta: `${min.deposit.strategicApplication} ${min.deposit.refiningStatus} ${min.profileSummary} critical mineral economy`,
+      payload: { type: 'mineral', data: min },
+    });
+  }
+  for (const ds of datasets) {
+    docs.push({
+      id: `akp:${ds.id}`,
+      kind: 'dataset',
+      primary: ds.title,
+      code: `${ds.code} ${ds.choroplethMetricId || ''}`,
+      secondary: `${ds.leadAgency} ${ds.subDomain}`,
+      meta: `${ds.description} ${ds.tags.join(' ')} ${ds.pillar} akp dataset`,
+      payload: { type: 'dataset', data: ds },
+    });
+  }
+
   const docsById = new Map<string, UnifiedSearchDoc>(docs.map((d) => [d.id, d]));
   const mini = new MiniSearch<UnifiedSearchDoc>({
     fields: ['primary', 'code', 'secondary', 'meta'],
@@ -423,6 +491,8 @@ export function getUnfilteredSearchGroups(
     admin1: selectedCategory === 'admin1' ? ALL_ADMIN1_SUBDIVISIONS.slice(0, 8) : [],
     blocs: (selectedCategory === 'all' || selectedCategory === 'blocs') ? (snapshots.blocs || []).slice(0, selectedCategory === 'blocs' ? 12 : 2) : [],
     regions: (selectedCategory === 'all' || selectedCategory === 'regions') ? (snapshots.regions || []).slice(0, 5) : [],
+    minerals: selectedCategory === 'minerals' ? (snapshots.minerals || []).slice(0, 8) : [],
+    datasets: selectedCategory === 'datasets' ? (snapshots.datasets || []).slice(0, 8) : [],
     kingdoms: (selectedCategory === 'all' || selectedCategory === 'kingdoms') ? snapshots.kingdoms.slice(0, selectedCategory === 'kingdoms' ? 8 : 2) : [],
     ethnicities: (selectedCategory === 'all' || selectedCategory === 'ethnicities') ? ETHNIC_NODES.slice(0, selectedCategory === 'ethnicities' ? 8 : 2) : [],
     ports: (selectedCategory === 'all' || selectedCategory === 'ports') ? AFRICAN_EMBARKATION_PORTS.slice(0, selectedCategory === 'ports' ? 8 : 2) : [],

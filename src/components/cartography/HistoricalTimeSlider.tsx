@@ -40,7 +40,7 @@ export const HistoricalTimeSlider: React.FC<HistoricalTimeSliderProps> = ({
             onClick={onToggleEnabled}
             className={`flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
               isEnabled
-                ? 'bg-amber-500 text-white shadow-sm'
+                ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-sm'
                 : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700'
             }`}
           >

@@ -157,7 +157,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('all')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'all'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -168,7 +168,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('polity')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'polity'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -179,7 +179,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('metropolis')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'metropolis'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -190,7 +190,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('coast')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'coast'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -201,7 +201,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('river')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'river'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -212,7 +212,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               onClick={() => setCategoryFilter('mountain')}
               className={`px-3 py-1 rounded-xl transition-all cursor-pointer whitespace-nowrap ${
                 categoryFilter === 'mountain'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
@@ -271,7 +271,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   }}
                   className={`p-2 rounded-xl transition-all cursor-pointer ${
                     speakingIndex === idx
-                      ? 'bg-amber-600 text-white shadow-xs'
+                      ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                       : 'bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300'
                   }`}
                   title="Pronounce antique toponym and scholarly concordance audio"
@@ -286,7 +286,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                 <button
                   type="button"
                   onClick={() => onLocateToponym(item)}
-                  className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-600 text-amber-900 dark:text-amber-200 hover:text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
                   <span>Locate on Curtain</span>

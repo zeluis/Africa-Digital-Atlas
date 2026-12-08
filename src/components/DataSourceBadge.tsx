@@ -6,6 +6,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { formatCompactOrgName } from '../data/atlas-formatters';
 import { ATLAS_DISPLAY_VERSION, ATLAS_SCHEMA_VERSION } from '../data/platformMetadata';
 import { AtlasDialog } from './common/AtlasDialog';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 interface DataProvenanceModalProps {
   isOpen: boolean;
@@ -20,6 +21,8 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
   entityId,
   indicatorId
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   if (!isOpen) return null;
 
   const entity = atlas.getEntity(entityId);
@@ -83,6 +86,18 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                   <>
                     <span aria-hidden="true" className="mx-1">·</span>
                     <span className="font-mono font-bold text-amber-700 dark:text-amber-300">Session Override</span>
+                    {latestObs?.period !== undefined && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          atlas.revertLiveObservation(entityId, indicatorId, latestObs.period);
+                        }}
+                        className="ms-1.5 px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-mono text-[10px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        title="Discard the live-synced override for this session and restore the curated baseline observation"
+                      >
+                        {tOr('provenance.revert_baseline', 'Revert to Baseline')}
+                      </button>
+                    )}
                   </>
                 )}
               </div>

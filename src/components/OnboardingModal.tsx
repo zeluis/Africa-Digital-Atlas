@@ -456,11 +456,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.6, ease: 'easeInOut' }}
-        className={`fixed inset-0 bg-gradient-to-br ${activeScreen.fullscreenBackdrop} pointer-events-none transition-colors duration-700`}
-        style={{
-          backdropFilter: 'blur(24px)',
-          WebkitBackdropFilter: 'blur(24px)'
-        }}
+        className={`fixed inset-0 bg-gradient-to-br ${activeScreen.fullscreenBackdrop} backdrop-blur-2xl pointer-events-none transition-colors duration-700`}
       />
 
       {/* 2. Soft, Relaxed Ambient Universal Continental Vector (AfricaUnLogo) Aura */}

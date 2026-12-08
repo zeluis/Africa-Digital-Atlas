@@ -275,7 +275,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             type="button"
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
-            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold transition-all cursor-pointer text-xs shadow-2xs disabled:opacity-50"
+            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold transition-all cursor-pointer text-xs shadow-2xs disabled:opacity-50"
             title="Download publication-grade academic PDF"
           >
             <Download className="w-3.5 h-3.5" />

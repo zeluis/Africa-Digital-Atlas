@@ -5,7 +5,7 @@
  * and Admin-1 Subdivisions color assignments based on the curated M49 palette.
  */
 
-import canonicalColorsData from './africaCanonicalColors.json';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface CanonicalColorGroup {
   label: string;
@@ -17,7 +17,12 @@ export interface CanonicalColorPaletteData {
   groups: Record<string, CanonicalColorGroup>;
 }
 
-export const CANONICAL_PALETTE_DATA: CanonicalColorPaletteData = canonicalColorsData as CanonicalColorPaletteData;
+const canonicalColorsUrl = resolveLazyAssetUrl(() => new URL('./africaCanonicalColors.json', import.meta.url).href);
+
+export const CANONICAL_PALETTE_DATA: CanonicalColorPaletteData = {
+  title: 'Africa Canonical M49 & Admin-1 Palette',
+  groups: {},
+};
 
 // Country Name / ISO aliases to canonical Hex
 export const COUNTRY_CANONICAL_HEX: Record<string, string> = {};
@@ -161,34 +166,63 @@ export const ISO3_ALIASES: Record<string, string> = {
   "XS": "#fff626"
 };
 
-// Populate the lookup tables
-for (const [hex, group] of Object.entries(CANONICAL_PALETTE_DATA.groups)) {
-  COUNTRY_CANONICAL_HEX[group.label.toLowerCase()] = hex;
-  const iso3 = CANONICAL_LABEL_TO_ISO3[group.label];
-  if (iso3) {
-    COUNTRY_CANONICAL_HEX[iso3.toUpperCase()] = hex;
-  }
+// Synchronously register all ISO3 aliases and canonical country labels
+for (const [iso3, hex] of Object.entries(ISO3_ALIASES)) {
+  COUNTRY_CANONICAL_HEX[iso3.toUpperCase()] = hex;
+  COUNTRY_CANONICAL_HEX[iso3.toLowerCase()] = hex;
+}
 
-  for (const pathId of group.paths) {
-    PATH_CANONICAL_HEX[pathId] = hex;
-    PATH_CANONICAL_HEX[pathId.toLowerCase()] = hex;
-    
-    // Extract country ISO2 suffix (e.g. "_DZ" from "Oran_DZ")
-    const match = pathId.match(/_([A-Z]{2})$/);
-    if (match) {
-      const iso2 = match[1];
-      if (!COUNTRY_CANONICAL_HEX[iso2]) {
-        COUNTRY_CANONICAL_HEX[iso2] = hex;
+for (const [label, iso3] of Object.entries(CANONICAL_LABEL_TO_ISO3)) {
+  const hex = ISO3_ALIASES[iso3.toUpperCase()];
+  if (hex) {
+    COUNTRY_CANONICAL_HEX[label.toLowerCase()] = hex;
+  }
+}
+
+function hydratePaletteLookupTables(data: CanonicalColorPaletteData): void {
+  if (!data?.groups) return;
+  if (data.title) {
+    CANONICAL_PALETTE_DATA.title = data.title;
+  }
+  Object.assign(CANONICAL_PALETTE_DATA.groups, data.groups);
+
+  for (const [hex, group] of Object.entries(data.groups)) {
+    COUNTRY_CANONICAL_HEX[group.label.toLowerCase()] = hex;
+    const iso3 = CANONICAL_LABEL_TO_ISO3[group.label];
+    if (iso3) {
+      COUNTRY_CANONICAL_HEX[iso3.toUpperCase()] = hex;
+    }
+
+    for (const pathId of group.paths) {
+      PATH_CANONICAL_HEX[pathId] = hex;
+      PATH_CANONICAL_HEX[pathId.toLowerCase()] = hex;
+
+      // Extract country ISO2 suffix (e.g. "_DZ" from "Oran_DZ")
+      const match = pathId.match(/_([A-Z]{2})$/);
+      if (match) {
+        const iso2 = match[1];
+        if (!COUNTRY_CANONICAL_HEX[iso2]) {
+          COUNTRY_CANONICAL_HEX[iso2] = hex;
+        }
       }
     }
   }
 }
 
-// Ensure all ISO3 aliases are registered
-for (const [iso3, hex] of Object.entries(ISO3_ALIASES)) {
-  COUNTRY_CANONICAL_HEX[iso3.toUpperCase()] = hex;
-  COUNTRY_CANONICAL_HEX[iso3.toLowerCase()] = hex;
-}
+const canonicalPaletteStore = createLazyAssetStore<CanonicalColorPaletteData>(
+  [canonicalColorsUrl],
+  ([payload]) => {
+    if (payload && typeof payload === 'object') {
+      hydratePaletteLookupTables(payload as CanonicalColorPaletteData);
+    }
+    return CANONICAL_PALETTE_DATA;
+  },
+  () => CANONICAL_PALETTE_DATA
+);
+
+export const ensureCanonicalPaletteLoaded = canonicalPaletteStore.ensureLoaded;
+export const isCanonicalPaletteLoaded = canonicalPaletteStore.isLoaded;
+export const subscribeCanonicalPalette = canonicalPaletteStore.subscribe;
 
 /**
  * Get the curated canonical color for any Country (by ISO3, ISO2, or full Name)

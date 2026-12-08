@@ -625,7 +625,8 @@ export function formatSpeechTextWithNaturalBreaths(rawText: string): string {
 export function playWarmAfricanChime() {
   if (typeof window === 'undefined') return;
   try {
-    const AudioContextClass = window.AudioContext || (window as any).webkitAudioContext;
+    const AudioContextClass =
+      window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AudioContextClass) return;
 
     if (!activeAudioCtx || activeAudioCtx.state === 'closed') {

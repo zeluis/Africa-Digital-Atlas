@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
-import { getEntityGeographyMetadata, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
+import { UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { atlas } from '../data/atlas-store';
 import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
@@ -42,6 +42,7 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
   const [downloadSuccess, setDownloadSuccess] = useState(false);
 
   useCountrySilhouettesLoaded();
+  useM49EntitiesLoaded();
   const { mapData, isLoaded } = useAfricaFinalMap();
   const countryMapItem = mapData[entityId];
   const silhouette = getCountrySilhouette(entityId);
@@ -147,8 +148,7 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
     <>
       {/* Prominent Header Capsule */}
       <div 
-        className={`relative group rounded-3xl border border-zinc-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/90 p-4 lg:p-5 shadow-xs overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700 flex flex-col justify-between ${className}`}
-        style={{ minWidth: '260px', maxWidth: '340px' }}
+        className={`relative group rounded-3xl border border-zinc-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/90 p-4 lg:p-5 shadow-xs overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700 flex flex-col justify-between min-w-[260px] max-w-[340px] ${className}`}
       >
         {/* Ambient Top Glow */}
         <div 

@@ -332,13 +332,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
           </AnimatePresence>
           
           {/* Subtle Archival Texture Grid */}
-          <div 
-            className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05] pointer-events-none"
-            style={{
-              backgroundImage: 'radial-gradient(#78716c 1px, transparent 1px)',
-              backgroundSize: '16px 16px'
-            }}
-          />
+          <div className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05] pointer-events-none archival-dot-matting" />
 
           {/* Balanced Scrim: Preserves typography contrast while letting artwork shine */}
           <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/98 via-[#FAF8F5]/80 via-45% to-transparent dark:from-stone-950/98 dark:via-stone-950/80 dark:via-45% dark:to-transparent w-full md:w-4/5 pointer-events-none" />
