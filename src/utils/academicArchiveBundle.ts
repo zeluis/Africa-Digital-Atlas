@@ -3,6 +3,7 @@
  */
 
 import { downloadBlob, escapeCsvCell } from './exportUtils';
+import { atlas } from '../data/atlas-store';
 import {
   AFRIATA_DOI,
   AFRIATA_ORCID_URL,
@@ -22,10 +23,7 @@ export async function exportReproducibilityBundleZip(options?: {
   pageUrl?: string;
   version?: string;
 }): Promise<void> {
-  const [{ zipSync, strToU8 }, { atlas }] = await Promise.all([
-    import('fflate'),
-    import('../data/atlas-store'),
-  ]);
+  const { zipSync, strToU8 } = await import('fflate');
 
   const citations = buildPlatformCitations({
     doi: options?.doi || AFRIATA_DOI,

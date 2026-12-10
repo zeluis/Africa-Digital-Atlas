@@ -10,7 +10,8 @@ import {
   BookOpen, 
   Layers, 
   SlidersHorizontal, 
-  Mic 
+  Mic,
+  Radio
 } from 'lucide-react';
 import { speakAcademicNarration } from '../../utils/afriataVoiceEngine';
 import { AtlasSelect } from '../common/AtlasSelect';
@@ -217,7 +218,13 @@ export const COMPARATIVE_LANGUAGES: LanguageTypologyProfile[] = [
   }
 ];
 
-export const LinguisticTypologyComparator: React.FC = () => {
+export interface LinguisticTypologyComparatorProps {
+  onOpenWaveform?: (langId: string) => void;
+}
+
+export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparatorProps> = ({
+  onOpenWaveform,
+}) => {
   const [langAId, setLangAId] = useState<string>('swahili');
   const [langBId, setLangBId] = useState<string>('zulu');
 
@@ -345,9 +352,9 @@ export const LinguisticTypologyComparator: React.FC = () => {
             </p>
           </div>
 
-          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80 flex flex-col justify-between">
+          <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80 flex flex-col justify-between gap-2">
             <div className="text-[11px] font-mono uppercase text-zinc-500">Acoustic Audio Playback</div>
-            <div className="flex items-center gap-2 mt-2">
+            <div className="flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => handleSpeak(langA)}
@@ -367,6 +374,28 @@ export const LinguisticTypologyComparator: React.FC = () => {
                 <span>{langB.name}</span>
               </button>
             </div>
+            {onOpenWaveform && (
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenWaveform(langA.id)}
+                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  title={`Open ${langA.name} waveform lab`}
+                >
+                  <Radio className="w-3 h-3" />
+                  <span>{langA.name} Waveform</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onOpenWaveform(langB.id)}
+                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-[10px] font-mono font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  title={`Open ${langB.name} waveform lab`}
+                >
+                  <Radio className="w-3 h-3" />
+                  <span>{langB.name} Waveform</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </div>

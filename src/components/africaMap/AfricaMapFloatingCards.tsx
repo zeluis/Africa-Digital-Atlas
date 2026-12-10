@@ -7,6 +7,7 @@ import {
   Compass,
   Sparkles,
   AlertTriangle,
+  ArrowUpRight,
 } from 'lucide-react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { atlas } from '../../data/atlas-store';
@@ -65,6 +66,8 @@ export interface AfricaMapFloatingCardsProps {
   setShowAdmin1Borders: React.Dispatch<React.SetStateAction<boolean>>;
   handleSelectCountry: (entityId: string) => void;
   onOpenCompare?: (entityId: string) => void;
+  onNavigateRoute?: (route: string) => void;
+  onOpenAkpCatalogue?: () => void;
 }
 
 export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
@@ -100,6 +103,8 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
   setShowAdmin1Borders,
   handleSelectCountry,
   onOpenCompare,
+  onNavigateRoute,
+  onOpenAkpCatalogue,
 }) => {
   return (
     <>
@@ -117,15 +122,11 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             className="absolute z-40 pointer-events-none w-84 p-4 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span
-                className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border"
-                style={{
-                  backgroundColor: `${info.accentColor}18`,
-                  color: info.accentColor,
-                  borderColor: `${info.accentColor}40`
-                }}
-              >
-                {info.badge}
+              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
+                <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
+                  <circle cx="4" cy="4" r="4" fill={info.accentColor} />
+                </svg>
+                <span>{info.badge}</span>
               </span>
               <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold uppercase truncate max-w-[120px]">
                 {info.category}
@@ -137,7 +138,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             </h4>
 
             {info.subtitle && (
-              <p className="text-[11px] font-semibold mb-2" style={{ color: info.accentColor }}>
+              <p className="text-[11px] font-semibold mb-2 text-zinc-700 dark:text-zinc-300">
                 {info.subtitle}
               </p>
             )}
@@ -176,15 +177,11 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               className="absolute top-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-[420px] max-w-[calc(100vw-32px)] z-50 p-5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl"
             >
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span
-                  className="text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border"
-                  style={{
-                    backgroundColor: `${info.accentColor}18`,
-                    color: info.accentColor,
-                    borderColor: `${info.accentColor}40`
-                  }}
-                >
-                  {info.badge}
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
+                  <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
+                    <circle cx="4" cy="4" r="4" fill={info.accentColor} />
+                  </svg>
+                  <span>{info.badge}</span>
                 </span>
                 <button
                   type="button"
@@ -202,7 +199,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               </h3>
 
               {info.subtitle && (
-                <p className="text-xs font-semibold mb-2.5" style={{ color: info.accentColor }}>
+                <p className="text-xs font-semibold mb-2.5 text-zinc-700 dark:text-zinc-300">
                   {info.subtitle}
                 </p>
               )}
@@ -220,18 +217,56 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                 ))}
               </div>
 
-              <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
-                <div className="flex flex-col min-w-0 pr-2">
-                  <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
-                  <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
+              <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+                {(info.countryIso3 || onOpenAkpCatalogue) && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    {info.countryIso3 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const targetIso = info.countryIso3!;
+                          setSelectedThematicItem(null);
+                          if (onNavigateRoute) {
+                            onNavigateRoute(`countries/${targetIso}`);
+                          } else {
+                            handleSelectCountry(targetIso);
+                          }
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-300/70 dark:border-emerald-700/60 text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <span>Host Country ({info.countryIso3})</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </button>
+                    )}
+                    {onOpenAkpCatalogue && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSelectedThematicItem(null);
+                          onOpenAkpCatalogue();
+                        }}
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-700 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-300/70 dark:border-amber-700/60 text-[11px] font-semibold transition-colors cursor-pointer"
+                      >
+                        <span>AKP Data Registry</span>
+                        <ArrowUpRight className="w-3 h-3" />
+                      </button>
+                    )}
+                  </div>
+                )}
+
+                <div className="flex items-center justify-between">
+                  <div className="flex flex-col min-w-0 pr-2">
+                    <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
+                    <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedThematicItem(null)}
+                    className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
+                  >
+                    Dismiss
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setSelectedThematicItem(null)}
-                  className="px-3.5 py-1.5 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
-                >
-                  Dismiss
-                </button>
               </div>
             </m.div>
           );

@@ -129,8 +129,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
 
       {/* Atmospheric Ambient Glow */}
       <div 
-        className="absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25 transition-opacity"
-        style={{ background: tonal.warmAccent }}
+        className={`absolute -top-32 -left-32 w-96 h-96 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25 transition-opacity ${tonal.badge.dot}`}
       />
 
       {/* Top Controls Ribbon */}
@@ -321,7 +320,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
         </div>
 
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2 h-2 rounded-full" style={{ backgroundColor: tonal.warmAccent }} />
+          <span className={`inline-block w-2 h-2 rounded-full ${tonal.badge.dot}`} />
           <span>{region} ({memberIso3s.size} Member States)</span>
         </div>
       </div>

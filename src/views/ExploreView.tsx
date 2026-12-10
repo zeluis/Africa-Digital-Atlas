@@ -190,13 +190,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     'Southern Africa'
   ];
 
-  const REGION_ACCENT_COLORS: Record<AfricanRegion | 'All', string> = {
-    'All': '#047857',
-    'Northern Africa': '#1D4ED8',
-    'Western Africa': '#15803D',
-    'Central Africa': '#A21CAF',
-    'Eastern Africa': '#A16207',
-    'Southern Africa': '#B91C1C'
+  const REGION_PILL_BG_CLASSES: Record<AfricanRegion | 'All', string> = {
+    'All': 'bg-[#047857]',
+    'Northern Africa': 'bg-[#1D4ED8]',
+    'Western Africa': 'bg-[#15803D]',
+    'Central Africa': 'bg-[#A21CAF]',
+    'Eastern Africa': 'bg-[#A16207]',
+    'Southern Africa': 'bg-[#B91C1C]'
   };
 
   const filteredAndSortedEntities = useMemo(() => {
@@ -349,7 +349,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </span>
             {regions.map(r => {
               const isSelected = regionFilter === r;
-              const accentColor = REGION_ACCENT_COLORS[r];
+              const pillBgClass = REGION_PILL_BG_CLASSES[r];
               return (
                 <button
                   key={r}
@@ -363,8 +363,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   {isSelected && (
                     <SlidingPill
                       layoutId="exploreRegionPill"
-                      className="absolute inset-0 rounded-xl shadow-xs"
-                      style={{ backgroundColor: accentColor }}
+                      className={`absolute inset-0 rounded-xl shadow-xs ${pillBgClass}`}
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
@@ -799,8 +798,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       >
                         <svg
                           viewBox={silhouette.viewBox}
-                          className="w-full h-full max-w-[46px] max-h-[46px] group-hover:scale-105 transition-transform duration-300 select-none"
-                          style={{ color: tonal.warmAccent }}
+                          className={`w-full h-full max-w-[46px] max-h-[46px] group-hover:scale-105 transition-transform duration-300 select-none ${tonal.card.accentText}`}
                           xmlns="http://www.w3.org/2000/svg"
                           aria-label={`${entity.name} map silhouette`}
                         >

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { getCountryClimateData, CountryClimateData, useClimateDataLoaded } from '../data/climateData';
 import { fetchLiveWeather, LiveWeatherData, decodeWmoCode } from '../services/weatherService';
 import { atlas } from '../data/atlas-store';
-import { getRegionCalmColor, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
+import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTranslation } from '../i18n/LanguageContext';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { ChartAccessibleTable } from './common/ChartAccessibleTable';
@@ -68,7 +68,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
   const climateLoaded = useClimateDataLoaded();
   const climateData = getCountryClimateData(entityId, countryName);
   const entity = atlas.getEntity(entityId);
-  const regionCalmBg = entity ? getRegionCalmColor(entity.region) : 'var(--region-pan-african-calm, #f4f5f4)';
+  const regionCalmClass = getRegionCalmClass(entity?.region);
   const regionPalette = getCountryRegionTonalPalette(entityId);
 
   // Fetch live weather data with fallback
@@ -309,8 +309,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {/* Dual Axis 12-Month Temperature Cycle & Monthly Precipitation */}
         <div 
-          className="lg:col-span-7 rounded-2xl border border-zinc-200/80 p-6 space-y-4 shadow-xs transition-colors"
-          style={{ backgroundColor: regionCalmBg }}
+          className={`lg:col-span-7 rounded-2xl border border-zinc-200/80 p-6 space-y-4 shadow-xs transition-colors ${regionCalmClass}`}
         >
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 pb-3">
             <div>
@@ -332,8 +331,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             </div>
           </div>
 
-          <div className="h-72 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-72 min-h-[288px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={240}>
               <ComposedChart data={chartCycleData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="tempGradCycle" x1="0" y1="0" x2="0" y2="1">
@@ -390,8 +389,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
         {/* Historical Warming Trend (1970-2024) */}
         <div 
-          className="lg:col-span-5 rounded-2xl border border-zinc-200/80 p-6 space-y-4 shadow-xs transition-colors"
-          style={{ backgroundColor: regionCalmBg }}
+          className={`lg:col-span-5 rounded-2xl border border-zinc-200/80 p-6 space-y-4 shadow-xs transition-colors ${regionCalmClass}`}
         >
           <div className="flex items-center justify-between border-b border-zinc-200/60 pb-3">
             <div>
@@ -406,8 +404,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             </span>
           </div>
 
-          <div className="h-48 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-48 min-h-[192px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={160}>
               <AreaChart data={chartTrendData} margin={{ top: 10, right: 10, left: -10, bottom: 0 }}>
                 <defs>
                   <linearGradient id="warmGrad" x1="0" y1="0" x2="0" y2="1">
@@ -458,8 +456,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
       {/* Climate Vulnerability & Risk Matrix */}
       <div 
-        className="rounded-2xl border border-zinc-200/80 p-6 space-y-5 shadow-xs transition-colors"
-        style={{ backgroundColor: regionCalmBg }}
+        className={`rounded-2xl border border-zinc-200/80 p-6 space-y-5 shadow-xs transition-colors ${regionCalmClass}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 pb-3">
           <div>
@@ -566,8 +563,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
       {/* National Ecological Profile & Clamped Resilience Narrative */}
       <div 
-        className="rounded-2xl border border-zinc-200/80 p-6 space-y-5 shadow-xs transition-colors"
-        style={{ backgroundColor: regionCalmBg }}
+        className={`rounded-2xl border border-zinc-200/80 p-6 space-y-5 shadow-xs transition-colors ${regionCalmClass}`}
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 pb-3">
           <div>

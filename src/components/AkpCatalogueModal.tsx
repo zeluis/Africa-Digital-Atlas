@@ -19,10 +19,19 @@ import {
 import { AKP_REGISTRY_241_DATASETS, AKP_PILLARS_META, AkpDatasetRecord, useAkpRegistry241Loaded } from '../data/akpRegistry241';
 import { AtlasDialog } from './common/AtlasDialog';
 
+const AKP_PILLAR_TO_CANONICAL_PILLAR: Record<AkpDatasetRecord['pillar'], string> = {
+  demographics: 'people',
+  energy_infra: 'future',
+  environment: 'climate',
+  agriculture: 'geography',
+  economic: 'economy',
+};
+
 export interface AkpCatalogueModalProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectMetric?: (metricId: string) => void;
+  onNavigateRoute?: (route: string) => void;
   currentChoroplethMetricId?: string;
 }
 
@@ -30,6 +39,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
   isOpen,
   onClose,
   onSelectMetric,
+  onNavigateRoute,
   currentChoroplethMetricId
 }) => {
   const akpRegistryLoaded = useAkpRegistry241Loaded();
@@ -361,6 +371,21 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                         <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 italic">
                           Catalog Reference
                         </span>
+                      )}
+
+                      {onNavigateRoute && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const pillarId = AKP_PILLAR_TO_CANONICAL_PILLAR[dataset.pillar] || 'geography';
+                            onNavigateRoute(`pillars?pillar=${encodeURIComponent(pillarId)}`);
+                            onClose();
+                          }}
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          <span>Explore Pillar</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </button>
                       )}
 
                       <div className="flex items-center gap-1 text-[11px] text-zinc-500 font-mono">

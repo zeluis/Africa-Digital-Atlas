@@ -2,7 +2,7 @@
 **Technical Specification, View Registry, Common Primitives, Hooks, Utilities, Services, Security & Build Pipeline**
 
 *Scientific Direction & Cartographic Curation: **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-12-02*  
+*Observatory Edition: 2026.2 • Updated 2026-12-10*  
 *DOI: [10.6084/m9.figshare.34065711](https://doi.org/10.6084/m9.figshare.34065711) • Dual-Licensed: MIT (Code) & CC BY 4.0 (Cartography & SVG Assets)*
 
 ---
@@ -15,10 +15,10 @@ Afriata (the Africa Data Atlas) is a full-stack, offline-ready cartographic obse
 | Verification Domain | Standard / Tool | Status | Metrics / Details |
 | :--- | :--- | :---: | :--- |
 | **TypeScript Compilation** | `tsc --noEmit` (TypeScript 5.8.2) | **PASSED** | Zero compiler errors in strict module mode across views, hooks, stores, and Express handlers. |
-| **Dual-Export & Chunk Check** | `scripts/verify-views-and-chunks.mjs` | **PASSED** | Verifies named + default exports across all 21 views and lazy modals plus `vite.config.ts` pre-bundling exclusions. |
+| **Dual-Export & Chunk Check** | `scripts/verify-views-and-chunks.mjs` | **PASSED** | Verifies named + default exports across all 21 views and modularized/lazy components (`SavedWorkspaceSection`, `PreColonialKingdomBeaconsLayer`, `CurtainSideBySideViewport`, etc.) plus `vite.config.ts` pre-bundling rules. |
 | **Research Lexicon & Baseline** | `scripts/research-check.mjs` | **PASSED** | Zero errors and zero warnings across `src/`, `docs/`, `documentation/`, `help-center/`, `api-reference/`, `home/`, and `README.md`. |
 | **Cryptographic Integrity** | `scripts/research-integrity.mjs` | **PASSED** | All 8 tracked foundational datasets verified against SHA-256 digests (`research/datasets.json`). |
-| **Unit Test Suite** | Vitest 5.1 (`bun run test`) | **PASSED** | **4 suites / 86 tests**: density tokens, i18n parity, ARIA/dialog semantics, export loaders, SVG sanitizer, server validation. |
+| **Unit Test Suite** | Vitest 5.1 (`npm run test:unit`) | **PASSED** | **8 Vitest suites (`jsdom`)**: density tokens, i18n parity, ARIA/dialog semantics, URL routing, cross-links, offline cache eviction, export loaders, SVG sanitizer, server validation. |
 | **Optional E2E & Accessibility** | Playwright + Axe-core (`npm run test:e2e`) | **SUPPORTED** | 15-step smoke + density persistence + WCAG 2.2 accessibility audit (run manually when desired). |
 | **Production Bundler & Perf** | Vite 6.2.3 + VitePress 1.6.4 | **PASSED** | Enforced against `perf/budget.json`, `perf/features.json`, and `perf/offline.json` (`scripts/perf-budget.mjs`, `scripts/offline-audit.mjs --check`). |
 | **Dual-Licensing Compliance** | `LICENSE-CODE` & `LICENSE-ASSETS` | **PASSED** | MIT License for application code; CC BY 4.0 for cartographic SVG assets and Ethnic Tree graphics. |
@@ -31,18 +31,18 @@ The application features **21 modular views** dynamically loaded via `lazyWithRe
 
 1. **`OverviewView.tsx`** — Top continental macroeconomic ribbon, 4-perspective switcher (*54 Nations Mosaic*, *Authentic Vector Map*, *UN Geoscheme Regions*, *Harmonization & Provenance*), quick-jump search, and density-aware layout.
 2. **`ExploreView.tsx`** — 54-country grid with live filtering across name, capital, ISO3, RECs, and official languages.
-3. **`CountryView.tsx`** — National dossier (`NGA` default) featuring flags, coats of arms, 8-pillar time series (2015–2024), bilateral trade matrices, Admin-1 boundaries, and PDF/CSV/BibTeX exports.
-4. **`RegionalView.tsx`** — UN M49 macro-region deep dives (Northern, Western, Central, Eastern, Southern Africa) using curated `.region-*` calm CSS tokens, infrastructure corridors, power pools, and climate metrics.
-5. **`ThematicPillarsView.tsx`** — Cross-country comparison organized across the **8 Pan-African Thematic Pillars**: History & Deep Time; Demographics & Peoples; Macroeconomy & Trade (AfCFTA); Society, Health & Education; Climate, Ecology & Energy; Governance & Geopolitics; Infrastructure & Corridors; Tourism & Cultural Heritage.
+3. **`CountryView.tsx`** — National dossier (`NGA` default) featuring flags, coats of arms, 8-pillar time series (2015–2024) rendered via modular `CountrySecondaryTabs.tsx` (with direct Critical Minerals map launchers via `map?country=...&minerals=1`), bilateral trade matrices, Admin-1 boundaries, static `.bg-region-*-calm` tab/card surfaces, cross-view entity launchers (`atlasCrossLinks.ts` including historical toponym concordance links inside `ConnectedObservatoryPanel.tsx`), and PDF/CSV/BibTeX exports.
+4. **`RegionalView.tsx`** — UN M49 macro-region deep dives (Northern, Western, Central, Eastern, Southern Africa) using curated `.bg-region-*-calm` / `.region-*` CSS surface tokens, infrastructure corridors (`RegionalHistoricCorridorsSection`), power pools (`RegionalPowerPoolsSection`), ecological corridors (`RegionalEcologySection`), AfCFTA matrices (`RegionalAfcftaTradeSection`), and living SVG canvases (`RegionalLivingCanvas`).
+5. **`ThematicPillarsView.tsx`** — Cross-country comparison organized across the **8 Pan-African Thematic Pillars** (modularized into `PhysicalHumanPillars.tsx`, `CulturalEconomicPillars.tsx`, `ThematicPillarNav.tsx`, and `ThematicPillarBottomSection.tsx`), with parameterized cross-links (`atlasCrossLinks.ts`) directly into `#ethnic-tree?group=...`, `#languages?lang=...`, and `#archival-cartography?tab=kingdoms&kingdom=...`.
 6. **`AnalyticsView.tsx`** — Bivariate correlation scatter plots ($r$ / $R^2$), multi-country normalized radar matrices, quantile rankings, and accessible table alternatives (`ChartAccessibleTable`).
-7. **`MapView.tsx`** — Native $5,796 \times 5,867$ SVG workspace with quantile/equal-interval choropleths, 1,017 Admin-1 boundaries, hairline graticules, SIDS target reticles, keyboard pan/zoom, and 300 DPI PNG/SVG export.
-8. **`LanguagesView.tsx`** — African linguistic phylogeny explorer, 46-clip offline indigenous audio pack with real RMS waveforms (`motherTonguesAudioData.ts`, 3-tier `afriataVoiceEngine.ts`), Phonemic Typology Lab (clicks, tones, noun classes), and 15-locale interface switcher (`ar` RTL, `am` Ge'ez, Yoruba/Igbo `U+1EA0-1EF9`).
+7. **`MapView.tsx`** — Native $5,796 \times 5,867$ SVG workspace with quantile/equal-interval choropleths, 1,017 Admin-1 boundaries, hairline graticules, SIDS target reticles, keyboard pan/zoom, URL-persisted overlays (`?minerals=1`, `?akp=...`), cross-links from `CriticalMineralsInspector` / `AkpCatalogueModal` to Country Economy dossiers & Thematic Pillars, and 300 DPI PNG/SVG export.
+8. **`LanguagesView.tsx`** — African linguistic phylogeny explorer, 46-clip offline indigenous audio pack with real RMS waveforms (`motherTonguesAudioData.ts`, 3-tier `afriataVoiceEngine.ts`), Phonemic Typology Lab (clicks, tones, noun classes with per-sample pronunciation & Waveform Lab jumps), `LinguisticTypologyComparator` waveform synchronization, and 15-locale interface switcher (`ar` RTL, `am` Ge'ez, Yoruba/Igbo `U+1EA0-1EF9`).
 9. **`HeritageView.tsx`** — 145+ UNESCO World Heritage properties mapped across 7 ecological biomes with slide-over drawer filters, danger status flags, and `UnescoSiteDetailModal`.
 10. **`CompareView.tsx`** — Side-by-side bilateral country KPI deltas, overlaid radar polygons, and 2015–2024 synchronized trajectories.
-11. **`EthnicTreeOfLifeView.tsx`** — Radial cladogram and zoomable SVG canvas tracing 310 contemporary ethnic groups (Wikipedia 2026-01 list) organized via the clustering framing of Bird et al. (2023) and Tishkoff et al. (2009).
+11. **`EthnicTreeOfLifeView.tsx`** — Radial cladogram (`EthnicTreeCanvas.tsx`) and zoomable authentic SVG overlay viewer (`ActualSvgOverlayViewer.tsx`) sharing the `usePanZoomViewport` (`useTransformPanZoom`) camera controller to explore 310 contemporary ethnic groups (Wikipedia 2026-01 list) organized via the clustering framing of Bird et al. (2023) and Tishkoff et al. (2009).
 12. **`SlaveTradeView.tsx`** — 15-subtab transatlantic & intra-American voyages observatory (`01 — overview` through `15 — cartography`) indexing 36,108 voyages (1514–1866), 91,491 liberated African names, 18 individually curated voyage dossiers, `AtlanticFlowMap.tsx` with spring Seasonality Simulator, and `AfricanPortsMap.tsx`.
 13. **`IconographyView.tsx`** — 1,252 historical plates (1,220 Middle Passage illustrations + 32 colonial *Pintura de Castas* works) powered by `ArchivalImageViewer.tsx` (`w-7/12 xl:w-2/3` vs `w-5/12 xl:w-1/3`), non-passive wheel zoom, and 2-finger pinch.
-14. **`ArchivalCartographyView.tsx`** — Interactive split curtain slider comparing antique plates (1688–1851) against sovereign borders, plus 60 FPS ocean current vector particle simulation and quarterly monsoon toggles.
+14. **`ArchivalCartographyView.tsx`** — Interactive split curtain slider (`HistoricalMapCurtainViewer`, modularized with `CurtainSideBySideViewport.tsx` and `PreColonialKingdomBeaconsLayer.tsx`) comparing antique plates (1688–1851) against sovereign borders, 60 FPS ocean current vector particle simulation, quarterly monsoon toggles, `ToponymConcordanceModal` Country Dossier links, and URL-persisted `?tab=curtain|streamlines|kingdoms` & `?toponym=...` deep links.
 15. **`MolecularLegaciesArticleView.tsx`** — Paleogenomics synthesis monograph (50,000+ genomes, IBD deconvolution, ancient DNA benchmarks, Maroon isolate retention) with Information Density typography and audio reader.
 16. **`AfricanDevelopmentMasterReportView.tsx`** — 7-epoch Foundations of African Development master report covering Ashraf-Galor gradients, Nunn mistrust persistence, Henn-Robinson governance, Tadei monopsonies, and the March 2026 UNGA Resolution.
 17. **`ResearchReportsDirectoryView.tsx`** — Institutional working papers catalog with thematic filters, CrossRef citation lookups, DOI verification, and lazy-loaded scholarly PDF/BibTeX exporters.
@@ -59,7 +59,7 @@ The application features **21 modular views** dynamically loaded via `lazyWithRe
 - **`DensityContext.tsx`**: Persists `atlas_density` (`standard` | `analytical` | `editorial`) to `localStorage`, updates `html.density-{mode}` + `document.documentElement.dataset.density`, and provides `setDensity` / `cycleDensity`.
 - **`SavedEntitiesContext.tsx`**: Manages persisted saved countries, saved regions, saved archival plates, and recent search queries (`localStorage`).
 - **`useAtlasModalStore.ts`**: Central store coordinating active modal state (Factsheet, Voyage Dossier, Loupe, API Hub, AfCFTA Simulator, DOI Verification, Academic Export, Working Papers, AKP Catalogue, Methodology Audit, Colophon, Onboarding, Keyboard Shortcuts).
-- **`LanguageContext.tsx` (`src/i18n/`)**: Code-split 15-locale i18n provider (`en` eager + 14 on-demand locale chunks), setting `document.documentElement.lang`, `dir="rtl"` + `.rtl-mode` for Arabic, and localized `Intl` formatting helpers.
+- **`LanguageContext.tsx` (`src/i18n/`)**: Code-split 15-locale i18n provider (`en` eager + 14 on-demand locale chunks) paired with 15-locale offline continental/regional executive summary packs (`offlineSummaries.json` + `offlineSummariesLoader.ts`), setting `document.documentElement.lang`, `dir="rtl"` + `.rtl-mode` for Arabic, and localized `Intl` formatting helpers.
 
 ### 2. Hardened Shared Primitives (`src/components/common/`)
 - **`AtlasDialog.tsx`**: Accessible modal dialog primitive supporting `role="dialog"`, `aria-modal="true"`, Escape/backdrop dismissal via `useDismissibleLayer`, automatic focus trap/restore via `focusTrap.ts`, `@starting-style` entrance animations, and root `html:has([data-dialog-open="true"])` scroll locking.
@@ -69,57 +69,61 @@ The application features **21 modular views** dynamically loaded via `lazyWithRe
 - **`ArchivalImageViewer.tsx`**: Deep-zoom plate scrutinizer enforcing the `7/12` / `5/12` (`2/3` / `1/3`) split invariant, `{ passive: false }` wheel isolation, and two-finger pinch zoom.
 - **`AfricaVectorContinent.tsx`**, **`MicroSparkline.tsx`**, **`ProgressiveImage.tsx`**: Standalone schematic continental map, inline sparkline renderer, and `decoding="async"` / placeholder-stabilized image loader.
 
-### 3. Preferences, Chrome & Specialized Panels (`src/components/`)
+### 3. Preferences, Chrome, Navigation & Cartographic Submodules (`src/components/` & `src/data/`)
 - **`Navbar.tsx` & `PreferencesDropdown.tsx`**: Top utility bar grouping Theme toggle, Information Density switcher (`Standard` / `Analytical` / `Editorial`), 15-locale Language selector, Optional Google Translate Bridge toggle, and Quick Offline Archive Pinning.
 - **`PWAInstallButton.tsx`**: Listens to `beforeinstallprompt` (`usePWAInstall`) and Service Worker `afriata-sw-update-available` events for one-click install and atomic SW updates.
-- **`NavigationDrawer.tsx`**: Desktop collapsible rail + mobile bottom-sheet drawer (`sectioned` across Culture, Analytics, Historical Flows, and Governance).
+- **`NavigationDrawer.tsx` & `navigation/`**: Desktop collapsible rail + mobile bottom-sheet drawer modularized with `src/components/navigation/navigationDrawerConfig.ts` (static navigation definitions, variants, region icon classes) and `src/components/navigation/SavedWorkspaceSection.tsx` (dual-exported saved countries/bookmarks strip).
 - **`UnifiedInspectorDrawer.tsx`**: Sticky/slide-out dossier drawer responding to container queries (`@container dossier`) and `data-density`.
-- **Cartographic Engines**: `AfricaMapFinalLayer.tsx`, `AfricanPortsMap.tsx`, `AtlanticFlowMap.tsx`, `ActualSvgOverlayViewer.tsx`, `HistoricalMapCurtainViewer.tsx`, `OceanCurrentParticleCanvas.tsx`, `FiftyFourNationMosaic.tsx`.
+- **Cartographic Engines & Modular Viewports**: `AfricaMapFinalLayer.tsx`, `AfricanPortsMap.tsx`, `AtlanticFlowMap.tsx`, `ActualSvgOverlayViewer.tsx`, `HistoricalMapCurtainViewer.tsx` (split with `PreColonialKingdomBeaconsLayer.tsx` and `CurtainSideBySideViewport.tsx`), `OceanCurrentParticleCanvas.tsx`, and `FiftyFourNationMosaic.tsx`.
+- **Deferred Registries & Cross-View Linkers (`src/data/`)**: Static lookups externalized into `.json` assets loaded via `createLazyAssetStore` (`expandedIndicators.json`, `reportDoiConcordance.json`, `atlasRawSupplementary.json`, `ethnicToCountryMap.json`, `afriataGeographyData.json`, `slaveTradeIllustrations*.json`, etc.) alongside `atlasCrossLinks.ts` linking sovereign entities with pre-colonial kingdoms, archival toponyms, critical minerals, languages/waveforms, and ethnic lineages.
 - **Modals & Catalogs**: `CountryFactsheetModal.tsx`, `VoyageDossierModal.tsx`, `ArchivalLoupeModal.tsx`, `MultiSourceApiHubModal.tsx`, `AfcftaSimulatorModal.tsx`, `AfcftaTradeCorridorSimulator.tsx`, `DoiVerificationModal.tsx`, `AcademicExportModal.tsx`, `WorkingPapersModal.tsx`, `AkpCatalogueModal.tsx`, `MethodologyAuditModal.tsx`, `CartographicColophonModal.tsx`, `CitePublicationModal.tsx`, `KeyboardShortcutsModal.tsx`, `OnboardingModal.tsx`, `SearchModal.tsx`, `UnescoSiteDetailModal.tsx`.
 
 ---
 
 ## 🪝 SECTION 4: HOOKS (`src/hooks/`) & UTILITIES (`src/utils/`)
 
-### Custom React Hooks (`src/hooks/` — 9 Modules)
+### Custom React Hooks (`src/hooks/` — 11 Modules)
 1. **`useCanvasViewport.ts`**: Manages zoom/pan transforms inside `requestAnimationFrame`, keyboard arrow/`+`/`-`/`0` navigation, and non-passive wheel/touch listeners.
-2. **`useDismissibleLayer.ts`**: Coordinates Escape key and pointer outside-click dismissal stacks for layered drawers and popovers.
-3. **`useFullscreenContainer.ts`**: Wraps the HTML5 Fullscreen API and `F` hotkey on workspace containers.
-4. **`usePWAInstall.ts`**: Captures `beforeinstallprompt`, tracks standalone display state, and exposes `triggerInstall()`.
-5. **`useNetworkStatus.ts`**: Monitors `navigator.onLine` offline/online state transitions.
-6. **`useAnimationActive.ts`**: Synchronizes `useReducedMotion()` and low-power guards across animated components.
-7. **`useAtlasExtendedLoaded.ts`**: Subscribes to deferred JSON store hydration readiness.
-8. **`useCopyToClipboard.ts`**: Asynchronous clipboard writer returning live ARIA feedback announcements.
-9. **`useSectionSpy.ts`**: IntersectionObserver scroll-spy tracking active headings in longform articles.
+2. **`usePanZoomViewport.ts`**: Shared pan/zoom transform state controller (including `useTransformPanZoom` with configurable initial zoom, cursor-centered wheel zooming, and scrollable panel exclusions) powering `EthnicTreeCanvas.tsx`, `ActualSvgOverlayViewer.tsx`, and deep-zoom SVG/image workspaces.
+3. **`useDismissibleLayer.ts`**: Coordinates Escape key and pointer outside-click dismissal stacks for layered drawers and popovers.
+4. **`useFullscreenContainer.ts`**: Wraps the HTML5 Fullscreen API and `F` hotkey on workspace containers.
+5. **`usePWAInstall.ts`**: Captures `beforeinstallprompt`, tracks standalone display state, and exposes `triggerInstall()`.
+6. **`useNetworkStatus.ts`**: Monitors `navigator.onLine` offline/online state transitions.
+7. **`useAnimationActive.ts`**: Synchronizes `useReducedMotion()` and low-power guards across animated components.
+8. **`useAdoptedCssStyleSheet.ts`**: Attaches Constructable Stylesheets cleanly to shadow/scoped containers under strict `style-src-attr 'none'` CSP rules.
+9. **`useAtlasExtendedLoaded.ts`**: Subscribes to deferred JSON store hydration readiness.
+10. **`useCopyToClipboard.ts`**: Asynchronous clipboard writer returning live ARIA feedback announcements.
+11. **`useSectionSpy.ts`**: IntersectionObserver scroll-spy tracking active headings in longform articles.
 
-### Specialized Utilities (`src/utils/` — 27 Modules)
+### Specialized Utilities (`src/utils/` — 30 Modules)
 - **Audio, Language & Translation**:
   - `afriataVoiceEngine.ts`: Zero-key 3-tier hybrid narrator (Curated 46-clip MP3 Audio Pack → ranked OS `window.speechSynthesis` voices → Web Audio pentatonic kalimba resonator) + optional `/api/tts/synthesize` Gemini streaming fallback.
   - `africanLanguageGreetings.ts`, `historicalVoiceNarrations.ts`: Curated phonetic greetings, proverbs, and archival script payloads.
   - `nativeTranslationBridge.ts`: Zero-dependency client-side synchronization for `lang`, RTL directionality (`dir="rtl"` / `.rtl-mode`), `afriata-language-changed` events, and `code, pre, [data-notranslate="true"]` provenance isolation (no external translation scripts).
   - `textNormalize.ts`: Diacritic-insensitive search normalization across Latin-Ext African orthographies.
-- **Lazy Loading, Offline Pinning & Caching**:
+- **Routing, Lazy Loading, Offline Pinning & Caching**:
+  - `urlRouting.ts`: Bi-directional `parseAtlasHash` and `serializeAtlasRoute` supporting deep-links (`countries/:id?tab=...`, `map?country=...&minerals=1&akp=...`, `pillars?country=...&pillar=...`, `archival-cartography?tab=curtain|streamlines|kingdoms&toponym=...`, `slave-trade?subtab=...&port=...`, `ethnic-tree?group=...`, `blocs?bloc=...`) and stale sub-view query reset logic (`resolveQueryTabStateResets`).
   - `lazyWithRetry.tsx`: Dynamic import wrapper with automatic retry and `ViewErrorBoundary` recovery.
-  - `lazyDataLoader.ts`: `createLazyAssetStore` managing deduplicated fetches for deferred research JSON stores cached by Workbox (`deferred-atlas-data-cache`).
-  - `offlineArchivePin.ts`: CacheStorage (`afriata-pinned-archive`) manager pinning high-res SVGs, audio manifests, and hydrating deferred JSON stores with quota estimates (`navigator.storage.estimate()`).
+  - `lazyDataLoader.ts`: `createLazyAssetStore` with `isPermittedJsonContentType` MIME validation managing deduplicated fetches for deferred research JSON stores cached by Workbox (`deferred-atlas-data-cache`).
+  - `offlineArchivePin.ts`: CacheStorage (`afriata-pinned-archive`) manager pinning high-res SVGs, audio manifests, and hydrating deferred JSON stores with quota estimates (`navigator.storage.estimate()`) and multi-pattern `cachePatterns` eviction in `deferred-atlas-data-cache`.
   - `imagePrecache.ts`, `storageCache.ts`, `svgMapLoader.ts`, `assetPath.ts`.
 - **Exports, Motion, Accessibility & Security**:
-  - `academicExport.ts`, `academicPdfExport.ts`, `academicArchiveBundle.ts`, `exportUtils.ts`, `citationFormatter.ts`: Multi-page PDFs (jsPDF), SVG-to-PNG rasterization (`html-to-image`), CSV, CSL-JSON, RIS, BibTeX, and ZIP bundle synthesis (`fflate`).
+  - `academicExport.ts`, `academicPdfExport.ts`, `factsheetExportTemplates.ts`, `academicArchiveBundle.ts`, `exportUtils.ts`, `citationFormatter.ts`: Multi-page PDFs (jsPDF), standalone printable HTML/SVG dossier templates, SVG-to-PNG rasterization (`html-to-image`), CSV, CSL-JSON, RIS, BibTeX, and ZIP bundle synthesis (`fflate`).
   - `motion.tsx`: Spring curves (`SPRING_TACTILE`, `SPRING_SNAPPY`, `SPRING_GENTLE`), `SlidingPill`, `AnimatedTabPanel`, `AnimatedSection`, `StaggerGrid`, `getRegionCardTonalStyle`.
-  - `a11y.ts`, `focusTrap.ts`, `mobileHaptics.ts`, `navigationTitles.ts`, `sanitizeSvg.ts` (`DOMParser`/`XMLSerializer` SVG XSS stripper), `apiClient.ts`, `apiSchemas.ts` (Valibot validation), `fileUpload.ts`, and `emptyModuleStub.ts` (Build-time alias eliminating unused `html2canvas`/`canvg`/`dompurify` weight).
+  - `a11y.ts`, `focusTrap.ts`, `mobileHaptics.ts`, `navigationTitles.ts`, `sanitizeSvg.ts` (`DOMParser`/`XMLSerializer` SVG XSS stripper + Constructable Style extraction), `apiClient.ts`, `apiSchemas.ts` (Valibot validation), `fileUpload.ts`, and `emptyModuleStub.ts` (Build-time alias eliminating unused `html2canvas`/`canvg`/`dompurify` weight).
 
 ---
 
 ## ⚙️ SECTION 5: BUILD PIPELINE, PWA AUDIO PACK & PERFORMANCE BUDGETS (`vite.config.ts`)
 
 ### Rollup Chunking & Asset Optimizations
-- **Tailwind CSS v4 Scoped Build & Optimizer**: `src/index.css` declares `@import "tailwindcss" source(none);` with explicit `@source` globs excluding heavy geometry modules. A custom Vite plugin (`optimize-tailwind-css-output`) strips redundant `@supports (color:color-mix(in lab,red,red))` blocks and deduplicates `@layer utilities` rules targeting `chrome115 / safari16.4 / firefox115`.
-- **Dedicated Manual Rollup Chunks & Alias Stubbing**: Splits `vendor-framework` (`react`, `react-dom`), `vendor-charts` (`recharts`, `d3`), `vendor-ui` (`lucide-react`, `motion`), `vendor-pdf` (`jspdf`), `vendor-canvas` (`html-to-image`), `vendor-zip` (`fflate`), `vendor-search` (`minisearch`, `@floating-ui/dom`, `valibot`), standalone `data-*` JSON/geometry modules, and 14 `i18n-<lang>` locale dictionaries. `modulePreload` excludes `data-*` and export bundles (`vendor-pdf`, `vendor-canvas`, `vendor-zip`) from blocking initial page load. Unused transitive packages inside jsPDF (`html2canvas`, `canvg`, `dompurify`) alias cleanly to `src/utils/emptyModuleStub.ts`.
+- **Tailwind CSS v4 Scoped Build & Optimizer**: `src/index.css` declares `@import "tailwindcss" source(none);` with explicit `@source` globs and `@source not` exclusions for heavy geometry/data/config modules (`navigationDrawerConfig.ts`, `atlanticMapGeometry.*`, `atlanticNaturalEarthPaths.*`, `afriataExplorerMaps.ts`, `afriataExplorerResolver.ts`, `africaMapPresets.ts`, `africaMapExport.ts`, `searchIndexBuilder.ts`). Static UI surfaces use `.bg-region-*-calm` CSS tokens and tonal classes with zero static JSX inline style attributes. A custom Vite plugin (`optimize-tailwind-css-output`) strips redundant `@supports (color:color-mix(in lab,red,red))` blocks and deduplicates `@layer utilities` rules targeting `chrome115 / safari16.4 / firefox115`.
+- **Dedicated Manual Rollup Chunks, VitePress Search Trimming & Alias Stubbing**: Splits `vendor-framework` (`react`, `react-dom`), `vendor-charts` (`recharts`, `d3`), `vendor-ui` (`lucide-react`, `motion`), `vendor-pdf` (`jspdf`), `vendor-canvas` (`html-to-image`), `vendor-zip` (`fflate`), `vendor-search` (`minisearch`, `@floating-ui/dom`, `valibot`), standalone `data-*` JSON/geometry modules, and 14 `i18n-<lang>` locale dictionaries. `modulePreload` excludes `data-*` and export bundles (`vendor-pdf`, `vendor-canvas`, `vendor-zip`) from blocking initial page load. Unused transitive packages inside jsPDF (`html2canvas`, `canvg`, `dompurify`) alias cleanly to `src/utils/emptyModuleStub.ts`, and `docs/.vitepress/config.mts` excludes internal audit/catalog documents from the VitePress local search index via `options._render` to keep `totalJsRawMB` comfortably below budget.
 - **Self-Hosted Font Subsetting (`src/fonts.css`)**: Variable WOFF2 families load locally with Latin/Latin-Ext/`U+1EA0-1EF9` support, while `noto-sans-arabic` and `noto-sans-ethiopic` defer to runtime Workbox caching (`locale-fonts-cache`).
 
 ### Two-Tier PWA Precaching & 46-Clip Mother-Tongue Audio Pack
-- **Workbox Precaching (`vite-plugin-pwa`, `registerType: 'prompt'`)**: Precaches `index.html`, `manifest.webmanifest`, core SVGs (`africa-final.svg`, `icon.svg`, `favicon.svg`), JS/CSS app chunks, primary Latin variable fonts, and **Tier-1 Core Audio (32 MP3 files, 563,808 bytes)** (`public/audio/tongues/*.mp3`).
-- **On-Demand Extended Runtime Tier**: **Tier-2 Extended Audio (14 MP3 proverbs & click/phonology samples, 140,598 bytes)** in `public/audio/tongues/extended/` (totaling **46 clips / 704,406 bytes** indexed in `manifest.json` with 48-bin RMS `waveformProfile` envelopes) plus `afriata-ethnic-tree.svg`, museum gallery plates, and deferred research JSONs cache dynamically at runtime under **18 Workbox `runtimeCaching` strategies**.
+- **Workbox Precaching (`vite-plugin-pwa`, `registerType: 'prompt'`)**: Precaches `index.html`, `manifest.webmanifest`, core SVGs (`africa-final.svg`, `icon.svg`, `favicon.svg`), JS/CSS app chunks, primary Latin variable fonts, and **Tier-1 Core Audio (32 MP3 files, 563,808 bytes)** (`public/audio/tongues/*.mp3`), while `globIgnores` excludes 35+ deferred `.json` datasets (`expandedIndicators`, `reportDoiConcordance`, `atlasRawSupplementary`, `ethnicToCountryMap`, `records-with-descriptions`, etc.) and museum/cartographic image galleries.
+- **On-Demand Extended Runtime Tier**: **Tier-2 Extended Audio (14 MP3 proverbs & click/phonology samples, 140,598 bytes)** in `public/audio/tongues/extended/` (totaling **46 clips / 704,406 bytes** indexed in `manifest.json` with 48-bin RMS `waveformProfile` envelopes) plus `afriata-ethnic-tree.svg`, museum gallery plates, and deferred research JSONs cache dynamically at runtime under `locale-fonts-cache`, `deferred-atlas-data-cache` (`maxEntries: 80`), `local-media`, and external institutional rules.
 - **CI Performance & Offline Gates**: Enforced automatically on every build/CI run by `perf/budget.json` (`scripts/perf-budget.mjs`), `perf/offline.json` (`scripts/offline-audit.mjs --check`), and `perf/features.json` (`scripts/feature-inventory.mjs --check`).
 
 ---
@@ -142,4 +146,4 @@ The Node.js 22 / Express 4 server (`server.ts`) enforces strict defense-in-depth
 
 ---
 
-*Catalog updated for the Afriata Observatory • Permanent Engineering Reference (`2026-12-02`)*
+*Catalog updated for the Afriata Observatory • Permanent Engineering Reference (`2026-12-10`)*

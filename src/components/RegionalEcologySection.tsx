@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_ECOLOGICAL_SYSTEMS, TransboundaryEcology, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
-import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   Trees, 
   Droplets, 
@@ -25,7 +25,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
   useRegionalSpecializedAtlasLoaded();
   const ecoSystems = REGIONAL_ECOLOGICAL_SYSTEMS[region] || [];
   const tonal = getRegionTonalPalette(region);
-  const calmBg = getRegionCalmColor(region);
+  const calmClass = getRegionCalmClass(region);
   const [selectedEcoId, setSelectedEcoId] = useState<string>(ecoSystems[0]?.id || '');
 
   const activeEco: TransboundaryEcology | undefined = 
@@ -34,8 +34,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
   if (!ecoSystems || ecoSystems.length === 0) {
     return (
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm"
-        style={{ backgroundColor: calmBg }}
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm ${calmClass}`}
       >
         <Trees className="w-8 h-8 mx-auto text-emerald-500" />
         <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Ecological Systems</h4>
@@ -48,8 +47,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
     <div className="space-y-6 animate-in fade-in duration-150">
       {/* 1. Header Hero Plaque */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-        style={{ backgroundColor: calmBg }}
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
@@ -94,8 +92,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
       {/* 2. Active System Detailed Exploration Card */}
       {activeEco && (
         <div 
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-          style={{ backgroundColor: calmBg }}
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <div>

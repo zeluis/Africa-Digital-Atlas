@@ -24,7 +24,7 @@ import {
   ReferenceCard 
 } from '../components/CardTaxonomy';
 import { FirstViewportClarity } from '../components/ProgressiveDisclosure';
-import { getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   formatPopulation, 
   formatGDP, 
@@ -455,8 +455,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                   {regionalSummaries.map(reg => (
                     <div 
                       key={reg.region}
-                      className="density-card-sm rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-xs"
-                      style={{ backgroundColor: getRegionCalmColor(reg.region) }}
+                      className={`density-card-sm rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-xs ${getRegionCalmClass(reg.region)}`}
                     >
                       <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-2">
                         <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{reg.region}</h4>

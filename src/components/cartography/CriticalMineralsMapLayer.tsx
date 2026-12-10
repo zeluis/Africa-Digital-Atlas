@@ -397,12 +397,14 @@ export interface CriticalMineralsInspectorProps {
   activeNode: SpatialMineralNode | null;
   onClose: () => void;
   onSelectCountry?: (countryCode: string) => void;
+  onOpenEconomyDossier?: (countryCode: string) => void;
 }
 
 export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps> = ({
   activeNode,
   onClose,
-  onSelectCountry
+  onSelectCountry,
+  onOpenEconomyDossier
 }) => {
   useCriticalMineralsLoaded();
   if (!activeNode) return null;
@@ -504,15 +506,29 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
         )}
       </div>
 
-      {onSelectCountry && (
-        <button
-          type="button"
-          onClick={() => onSelectCountry(activeNode.countryCode)}
-          className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-medium text-xs transition-colors cursor-pointer"
-        >
-          <span>Open {activeNode.countryName} Sovereign Dossier</span>
-          <ExternalLink className="w-3.5 h-3.5" />
-        </button>
+      {(onSelectCountry || onOpenEconomyDossier) && (
+        <div className="flex flex-col gap-1.5">
+          {onOpenEconomyDossier && (
+            <button
+              type="button"
+              onClick={() => onOpenEconomyDossier(activeNode.countryCode)}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs transition-colors cursor-pointer"
+            >
+              <span>Inspect Economy &amp; Minerals Dossier</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          )}
+          {onSelectCountry && (
+            <button
+              type="button"
+              onClick={() => onSelectCountry(activeNode.countryCode)}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-medium text-xs transition-colors cursor-pointer"
+            >
+              <span>Open {activeNode.countryName} Sovereign Dossier</span>
+              <ExternalLink className="w-3.5 h-3.5" />
+            </button>
+          )}
+        </div>
       )}
     </m.aside>
   );

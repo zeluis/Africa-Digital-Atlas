@@ -29,6 +29,8 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../../data/externalLinksRegistry';
 import type { HeritageSite, SubnationalUnit, MediaLinks } from '../../data/types';
 import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/criticalMineralsData';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../../hooks/useAtlasExtendedLoaded';
+import { resolveRegionCalmSurfaceClass } from '../../data/unGeoschemeColors';
 
 export type CountrySecondaryTabType =
   | 'economy'
@@ -92,6 +94,10 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
   onSelectIndicator,
   onNavigateTab,
 }) => {
+  useAtlasExtendedLoaded();
+  useAtlasObservationRevision();
+  const countryCalmClass = resolveRegionCalmSurfaceClass(countryCalmBg);
+
   const navigateToHeritageSite = (unescoId: number) => {
     navigateToAtlasRoute(`heritage?id=${unescoId}`, onNavigateTab);
   };
@@ -118,8 +124,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
         <div className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             <div
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
               <span className="text-xs text-zinc-500 font-medium">Real GDP Growth</span>
               <div
@@ -147,8 +152,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               </div>
             </div>
             <div
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
               <span className="text-xs text-zinc-500 font-medium">Annual Inflation (CPI)</span>
               <div className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">{formatPercentage(inflation)}</div>
@@ -164,8 +168,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               </div>
             </div>
             <div
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
               <span className="text-xs text-zinc-500 font-medium">General Govt Debt / GDP</span>
               <div className="text-xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">{formatPercentage(debtGdp)}</div>
@@ -181,8 +184,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               </div>
             </div>
             <div
-              className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
               <span className="text-xs text-zinc-500 font-medium">Trade Openness (% GDP)</span>
               <div className="text-xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
@@ -203,8 +205,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 
           {/* Macroeconomic Detail Chart */}
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-cyan-500" /> Multi-Year Real GDP Growth Rate (%)
@@ -233,8 +234,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 
           {/* Critical Energy Transition Minerals Card */}
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -250,8 +250,23 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                IEA &amp; USGS Mineral Survey
+              <div className="flex flex-wrap items-center gap-2.5">
+                <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                  IEA &amp; USGS Mineral Survey
+                </span>
+                <button
+                  type="button"
+                  onClick={() =>
+                    navigateToAtlasRoute(
+                      `map?country=${encodeURIComponent(entity.id)}&minerals=1`,
+                      onNavigateTab
+                    )
+                  }
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-[11px] font-semibold transition-colors cursor-pointer"
+                >
+                  <span>View on Minerals Map</span>
+                  <ArrowUpRight className="w-3 h-3" />
+                </button>
               </div>
             </div>
 
@@ -324,8 +339,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 
           {/* Bilateral Trade Flow & Destination Distribution Card */}
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2.5">
@@ -400,8 +414,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'demographics' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Fertility Rate</span>
             <div className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
@@ -411,8 +424,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.TFRT.IN" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Urban Population Share</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
@@ -422,8 +434,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="SP.URB.TOTL.IN.ZS" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Net Migration Rate</span>
             <div className="text-2xl font-bold font-mono text-zinc-800 dark:text-zinc-200">
@@ -438,8 +449,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'health_edu' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Life Expectancy at Birth</span>
             <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
@@ -449,8 +459,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.LE00.IN" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Adult Literacy Rate</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
@@ -460,8 +469,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="SE.ADT.LITR.ZS" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Infant Mortality Rate</span>
             <div className="text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
@@ -477,8 +485,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'infrastructure' && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Electricity Access Rate</span>
             <div className="text-2xl font-bold font-mono text-yellow-600 dark:text-yellow-400">
@@ -488,8 +495,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="EG.ELC.ACCS.ZS" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Renewable Energy Share</span>
             <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
@@ -499,8 +505,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <DataSourceBadge entityId={entity.id} indicatorId="EG.FEC.RNEW.ZS" />
           </div>
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <span className="text-xs text-zinc-500 font-medium">Mobile Subscriptions</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
@@ -516,8 +521,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'governance' && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">Ibrahim Index of African Governance (IIAG)</span>
@@ -548,8 +552,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
           </div>
 
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <div className="flex items-center justify-between">
               <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">Global Peace Index (GPI)</span>
@@ -601,8 +604,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               {heritageSites.map(site => (
                 <div
                   key={site.id}
-                  className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 hover:border-amber-400/50 dark:hover:border-amber-800/40 transition-colors shadow-xs"
-                  style={{ backgroundColor: countryCalmBg }}
+                  className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 hover:border-amber-400/50 dark:hover:border-amber-800/40 transition-colors shadow-xs ${countryCalmClass}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{site.name}</h3>
@@ -634,8 +636,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             </div>
           ) : (
             <div
-              className="py-12 text-center rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-500"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`py-12 text-center rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-500 ${countryCalmClass}`}
             >
               <Landmark className="w-8 h-8 mx-auto mb-2 opacity-40 text-amber-500" />
               <p className="text-sm">No UNESCO World Heritage sites formally inscribed for this territory.</p>
@@ -671,8 +672,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 
           {subnationalUnits.length > 0 ? (
             <div
-              className="overflow-x-auto rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`overflow-x-auto rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs ${countryCalmClass}`}
             >
               <table className="w-full text-left text-xs">
                 <thead className="border-b border-zinc-200/80 dark:border-zinc-800 bg-black/5 dark:bg-zinc-950/80 font-mono text-zinc-600 dark:text-zinc-400">
@@ -714,8 +714,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             </div>
           ) : (
             <div
-              className="py-12 text-center rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-500"
-              style={{ backgroundColor: countryCalmBg }}
+              className={`py-12 text-center rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-500 ${countryCalmClass}`}
             >
               <Layers className="w-8 h-8 mx-auto mb-2 opacity-40 text-zinc-400" />
               <p className="text-sm">Administrative division tables are cataloged under national statistical office indices.</p>
@@ -728,8 +727,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'provenance' && (
         <div className="space-y-6">
           <div
-            className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-            style={{ backgroundColor: countryCalmBg }}
+            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
               <ExternalLink className="w-4 h-4 text-emerald-500" /> Official Institutional Portals

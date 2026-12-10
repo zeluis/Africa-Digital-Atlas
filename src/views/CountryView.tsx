@@ -12,12 +12,18 @@ import { MicroSparkline } from '../components/common/MicroSparkline';
 import { DataSourceBadge } from '../components/DataSourceBadge';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { getRegionCalmColor, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
+import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTranslation } from '../i18n/LanguageContext';
 import { getOfflineCountrySummary, useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
-import { normalizeSearchText } from '../utils/textNormalize';
+import {
+  getCountryKingdomMatches,
+  getCountryToponymMatches,
+  getCountryMotherTongueMatches,
+  getCountryEthnicGroupMatches,
+  matchesEntityCountryText,
+} from '../data/atlasCrossLinks';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import {
@@ -26,9 +32,8 @@ import {
   ensureUnescoHeritageSitesLoaded,
   subscribeUnescoHeritageSites
 } from '../data/unescoHeritageRegistry';
-import { PRE_COLONIAL_ENTITIES, ensureArchivalCartographyLoaded, subscribeArchivalCartography } from '../data/archivalCartographyData';
+import { ensureArchivalCartographyLoaded, subscribeArchivalCartography } from '../data/archivalCartographyData';
 import {
-  DETAILED_KINGDOMS_DATA,
   ensureDetailedKingdomsLoaded,
   subscribeDetailedKingdoms
 } from '../data/preColonialKingdomsDetailed';
@@ -38,8 +43,8 @@ import {
   subscribeSlaveVoyagesPorts
 } from '../data/slaveVoyagesPorts';
 import { REGIONAL_ROUTE_FLOWS } from '../data/slaveVoyagesData';
-import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
-import { AUTHENTIC_ETHNIC_TO_COUNTRY_MAP } from '../data/ethnicToCountryMap';
+import { useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
+import { useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
 import { 
   formatPopulation, 
   formatGDP, 
@@ -77,15 +82,10 @@ import {
   Star,
   FileText,
   FileDown,
-  ArrowUpRight,
   Volume2,
   ArrowLeft,
-  Compass,
-  Crown,
-  Anchor,
-  GitCompare,
-  Dna
 } from 'lucide-react';
+import { ConnectedObservatoryPanel } from '../components/country/ConnectedObservatoryPanel';
 const CountryFactsheetModal = lazyWithRetry(
   () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
   'CountryFactsheetModal'
@@ -138,24 +138,6 @@ const GROUP_SUBTABS: Record<PrimaryGroup, TabType[]> = {
   provenance: ['provenance'],
 };
 
-const getEntitySearchAliases = (name: string, officialName: string): string[] => {
-  const base = [normalizeSearchText(name), normalizeSearchText(officialName)].filter(Boolean);
-  const joined = base.join(' ');
-  const aliases = new Set(base);
-  if (joined.includes('cote d')) aliases.add('ivory coast');
-  if (joined.includes('cabo verde')) aliases.add('cape verde');
-  if (joined.includes('gambia')) aliases.add('gambia');
-  if (joined.includes('congo') && joined.includes('democratic')) {
-    aliases.add('dr congo');
-    aliases.add('drc');
-  } else if (joined.includes('congo')) {
-    aliases.add('congo');
-  }
-  if (joined.includes('eswatini')) aliases.add('swaziland');
-  if (joined.includes('tanzania')) aliases.add('tanzania');
-  return Array.from(aliases);
-};
-
 export const CountryView: React.FC<CountryViewProps> = ({
   entityId,
   initialTab = 'overview',
@@ -171,6 +153,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   useCountryHeaderDataLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
+  const ethnicMapLoaded = useEthnicToCountryMapLoaded();
   const prefersReducedMotion = useReducedMotion();
   const { isCountrySaved, toggleSaveCountry } = useSavedEntities();
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
@@ -303,7 +286,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
   const activeGroupSubTabs = GROUP_SUBTABS[activeGroup];
   const regionPalette = getCountryRegionTonalPalette(entity.id);
-  const countryCalmBg = getRegionCalmColor(entity.region);
+  const countryCalmClass = getRegionCalmClass(entity.region);
 
   const navigateObservatoryTab = (target: string) => {
     navigateToAtlasRoute(target, onNavigateTab);
@@ -322,12 +305,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   };
 
   const connectedObservatory = useMemo(() => {
-    const aliases = getEntitySearchAliases(entity.name, entity.officialName);
-    const matchesCountryString = (raw?: string) => {
-      if (!raw) return false;
-      const norm = normalizeSearchText(raw);
-      return aliases.some(alias => alias.length >= 4 && norm.includes(alias));
-    };
+    const matchesCountryString = (raw?: string) => matchesEntityCountryText(entity, raw);
 
     const unescoMatches = INITIAL_UNESCO_HERITAGE_SITES.filter(site => {
       const isoMatches = (site.isoCode || '')
@@ -342,25 +320,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
       danger: Boolean(site.danger),
     }));
 
-    const matchedKingdomIds = new Set<string>();
-    const kingdoms: Array<{ id: string; name: string; period: string; capital: string }> = [];
-
-    for (const k of PRE_COLONIAL_ENTITIES) {
-      const detail = DETAILED_KINGDOMS_DATA[k.id];
-      const matchesIso = detail?.modernIso3Codes?.includes(entity.id);
-      const matchesName = k.modernCountries.some(c => matchesCountryString(c));
-      if (matchesIso || matchesName) {
-        matchedKingdomIds.add(k.id);
-        kingdoms.push({ id: k.id, name: k.name, period: k.period, capital: k.capital });
-      }
-    }
-    for (const detail of Object.values(DETAILED_KINGDOMS_DATA)) {
-      if (matchedKingdomIds.has(detail.id)) continue;
-      if (detail.modernIso3Codes?.includes(entity.id) || detail.modernCountries.some(c => matchesCountryString(c))) {
-        matchedKingdomIds.add(detail.id);
-        kingdoms.push({ id: detail.id, name: detail.name, period: detail.period, capital: detail.capital });
-      }
-    }
+    const kingdoms = getCountryKingdomMatches(entity);
+    const toponyms = getCountryToponymMatches(entity);
 
     const ports = AFRICAN_EMBARKATION_PORTS.filter(port => matchesCountryString(port.countryModern));
     const portRegions: string[] = Array.from(new Set(ports.map(p => p.region)));
@@ -369,37 +330,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
       flow => portRegions.includes(flow.sourceRegion) || (portRegions.includes('Southeast Africa') && flow.sourceRegion.startsWith('Southeast Africa'))
     );
 
-    const motherTongues = Object.values(AFRICAN_MOTHER_TONGUES).filter(entry =>
-      matchesCountryString(entry.country)
-    );
-
-    const normName = normalizeSearchText(entity.name);
-    const normOfficial = normalizeSearchText(entity.officialName);
-    const ethnicGroupSet = new Set<string>();
-    const ethnicGroups: string[] = [];
-    for (const [slug, mappedCountry] of Object.entries(AUTHENTIC_ETHNIC_TO_COUNTRY_MAP)) {
-      const normMapped = normalizeSearchText(mappedCountry);
-      const isMatch =
-        normMapped === normName ||
-        normMapped === normOfficial ||
-        (entity.id === 'COD' && normMapped === 'dr congo') ||
-        (entity.id === 'COG' && normMapped === 'republic of the congo') ||
-        (entity.id === 'CIV' && normMapped === 'cote d ivoire') ||
-        (entity.id === 'CPV' && normMapped === 'cape verde') ||
-        (entity.id === 'SWZ' && (normMapped === 'eswatini' || normMapped === 'swaziland')) ||
-        (entity.id === 'GMB' && (normMapped === 'gambia' || normMapped === 'the gambia')) ||
-        (entity.id === 'STP' && normMapped === 'sao tome and principe');
-      if (!isMatch) continue;
-      const cleanLabel = slug
-        .replace(/[-_]+/g, ' ')
-        .trim()
-        .replace(/\b\w/g, (ch) => ch.toUpperCase());
-      const dedupeKey = normalizeSearchText(cleanLabel);
-      if (cleanLabel && !ethnicGroupSet.has(dedupeKey)) {
-        ethnicGroupSet.add(dedupeKey);
-        ethnicGroups.push(cleanLabel);
-      }
-    }
+    const motherTongues = getCountryMotherTongueMatches(entity);
+    const ethnicGroups = getCountryEthnicGroupMatches(entity);
 
     const peerId = entity.borders?.[0] || (entity.id === 'NGA' ? 'GHA' : 'NGA');
     const peerEntity = atlas.getEntity(peerId);
@@ -407,6 +339,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
     return {
       unescoMatches,
       kingdoms,
+      toponyms,
       ports,
       portRegions,
       totalPortEmbarkations,
@@ -416,7 +349,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       peerId,
       peerName: peerEntity?.name || peerId,
     };
-  }, [entity.id, entity.name, entity.officialName, entity.borders, observatoryVersion, motherTonguesLoaded]);
+  }, [entity.id, entity.name, entity.officialName, entity.borders, observatoryVersion, motherTonguesLoaded, ethnicMapLoaded]);
 
   const handleSpeakCountry = () => {
     if (isSpeakingName) {
@@ -437,13 +370,18 @@ export const CountryView: React.FC<CountryViewProps> = ({
   return (
     <section aria-label={`${entity.name} Sovereign Country Dossier and Demographic Observatory`} className="density-section space-y-6 animate-in fade-in duration-200">
       {/* Compact Sticky Country Bar on Deep-Dive Tabs */}
-      {activeGroup !== 'overview' ? (
+      {activeGroup !== 'overview' ? (() => {
+        const compactBorderMap: Record<string, string> = {
+          eastern: 'border-[#FFA500]/30',
+          middle: 'border-[#FF00FE]/25',
+          northern: 'border-[#1802FF]/25',
+          southern: 'border-[#FF0A0A]/25',
+          western: 'border-[#00FF00]/25',
+        };
+        return (
         <header
           id="country-compact-header-bar"
-          className="relative md:sticky md:top-16 z-20 rounded-2xl border bg-white/95 dark:bg-zinc-950/95 px-4 py-3 shadow-xs backdrop-blur-md transition-colors"
-          style={{
-            borderColor: regionPalette.atlasBorder,
-          }}
+          className={`relative md:sticky md:top-16 z-20 rounded-2xl border bg-white/95 dark:bg-zinc-950/95 px-4 py-3 shadow-xs backdrop-blur-md transition-colors ${compactBorderMap[regionPalette.cssVarKey] || 'border-zinc-200 dark:border-zinc-800'}`}
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -542,21 +480,40 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
           </div>
         </header>
-      ) : (
+        );
+      })() : (() => {
+        const REGION_HEADER_CARD_CLASSES: Record<string, { card: string; aura: string }> = {
+          eastern: {
+            card: 'border border-[#FFA500]/30 bg-gradient-to-br from-[#FFA500]/[0.18] via-[#FFA500]/[0.09] to-[#FFA500]/[0.03]',
+            aura: 'bg-[#FFA500]/30',
+          },
+          middle: {
+            card: 'border border-[#FF00FE]/25 bg-gradient-to-br from-[#FF00FE]/[0.16] via-[#FF00FE]/[0.08] to-[#FF00FE]/[0.03]',
+            aura: 'bg-[#FF00FE]/30',
+          },
+          northern: {
+            card: 'border border-[#1802FF]/25 bg-gradient-to-br from-[#1802FF]/[0.16] via-[#1802FF]/[0.08] to-[#1802FF]/[0.03]',
+            aura: 'bg-[#1802FF]/30',
+          },
+          southern: {
+            card: 'border border-[#FF0A0A]/25 bg-gradient-to-br from-[#FF0A0A]/[0.16] via-[#FF0A0A]/[0.08] to-[#FF0A0A]/[0.03]',
+            aura: 'bg-[#FF0A0A]/30',
+          },
+          western: {
+            card: 'border border-[#00FF00]/25 bg-gradient-to-br from-[#00FF00]/[0.16] via-[#00FF00]/[0.08] to-[#00FF00]/[0.03]',
+            aura: 'bg-[#00FF00]/30',
+          },
+        };
+        const headerSurface = REGION_HEADER_CARD_CLASSES[regionPalette.cssVarKey] || REGION_HEADER_CARD_CLASSES.western;
+        return (
         /* Top Country Dossier Header Card with Pure Regional Tonal Directional Gradient */
         <header 
           id="country-dossier-header-card"
-          className="density-card relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300"
-          style={{
-            background: `linear-gradient(135deg, ${regionPalette.gradientStart} 0%, ${regionPalette.gradientMid} 48%, ${regionPalette.gradientEnd} 100%)`,
-            borderColor: regionPalette.atlasBorder,
-            borderWidth: '1px'
-          }}
+          className={`density-card relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300 ${headerSurface.card}`}
         >
           {/* Subtle Ambient Regional Radial Glow in top-left */}
           <div 
-            className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30"
-            style={{ background: regionPalette.ambientAura }}
+            className={`pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30 ${headerSurface.aura}`}
           />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
@@ -849,7 +806,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
           )}
         </header>
-      )}
+        );
+      })()}
 
       {/* Primary Consolidated 5-Section WAI-ARIA Tablist */}
       <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
@@ -869,10 +827,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
             `relative flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs md:text-sm font-semibold whitespace-nowrap cursor-pointer select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-2 ${
               isActive
                 ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                : 'border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:opacity-90'
+                : `${countryCalmClass} border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:opacity-90`
             }`
           }
-          getTabStyle={(_item, isActive) => (!isActive ? { backgroundColor: countryCalmBg } : undefined)}
           renderActiveIndicator={() => (
             <m.div
               layoutId="countryDossierTabPill"
@@ -933,8 +890,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
             <div className="lg:col-span-6 density-section space-y-6">
               {/* Why This Nation Matters: Executive Strategic Insight */}
               <div 
-                className="density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
+                className={`density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}
               >
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
@@ -982,8 +938,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               </button>
 
               <div 
-                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
+                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
               >
                 <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
                   <Globe className="w-4 h-4 text-emerald-500" /> Geographic & National Profile
@@ -1049,8 +1004,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
               {/* Economic Drivers & Facts */}
               <div 
-                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
+                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
               >
                 <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
                   <Award className="w-4 h-4 text-amber-500" /> Strategic Commodities & Exports
@@ -1059,7 +1013,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   <div>
                     <span className="text-xs text-zinc-600 dark:text-zinc-400">Key Export Commodities</span>
                     <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
-                      {Array.isArray(entity.facts.majorExports)
+                      {Array.isArray(entity.facts?.majorExports)
                         ? entity.facts.majorExports.join(' · ')
                         : 'Petroleum · Mineral ores · Agricultural produce'}
                     </div>
@@ -1067,7 +1021,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
                     <span className="text-xs text-zinc-600 dark:text-zinc-400">Major Trading Partners</span>
                     <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
-                      {Array.isArray(entity.facts.majorTradingPartners)
+                      {Array.isArray(entity.facts?.majorTradingPartners)
                         ? entity.facts.majorTradingPartners.join(' · ')
                         : 'African Union · EU · Global Partners'}
                     </div>
@@ -1079,8 +1033,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
             {/* Right: GDP Trajectory Preview Chart */}
             <div className="lg:col-span-6 density-section space-y-6">
               <div 
-                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
+                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
               >
                 <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
                   <div>
@@ -1092,8 +1045,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
                 </div>
 
-                <div className="h-64 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-64 min-h-[256px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={220}>
                     <AreaChart data={gdpSeries}>
                       <defs>
                         <linearGradient id="gdpGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1122,8 +1075,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
               {/* Population Trajectory Chart */}
               <div 
-                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
+                className={`density-card cv-auto rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
               >
                 <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
                   <div>
@@ -1135,8 +1087,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
                 </div>
 
-                <div className="h-48 w-full">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-48 min-h-[192px] w-full min-w-0">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={170}>
                     <AreaChart data={popSeries}>
                       <defs>
                         <linearGradient id="popGrad" x1="0" y1="0" x2="0" y2="1">
@@ -1165,246 +1117,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
 
             {/* Full-Width Connected Observatory Records */}
-            <div className="lg:col-span-12">
-              <div
-                className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 md:p-6 space-y-4 shadow-xs transition-colors"
-                style={{ backgroundColor: countryCalmBg }}
-              >
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-                  <div>
-                    <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                      <span>Connected Observatory Records</span>
-                    </h2>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                      Cross-module historical, heritage, maritime, and linguistic records linked to {entity.name}
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() => navigateObservatoryTab(`compare?countries=${entity.id},${connectedObservatory.peerId}`)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                    >
-                      <GitCompare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>Compare with {connectedObservatory.peerName}</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={handleOpenCiteDossier}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                    >
-                      <BookOpen className="w-3.5 h-3.5" />
-                      <span>Cite / Export Dossier</span>
-                    </button>
-                  </div>
-                </div>
-
-                <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
-                  {/* 1. UNESCO Heritage */}
-                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                        <Landmark className="w-3.5 h-3.5" />
-                        <span>UNESCO Heritage</span>
-                      </div>
-                      {connectedObservatory.unescoMatches.length > 0 ? (
-                        <div className="space-y-1">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                            {connectedObservatory.unescoMatches.length} documented property{connectedObservatory.unescoMatches.length === 1 ? '' : 'ies'}
-                          </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                            {connectedObservatory.unescoMatches.slice(0, 2).map(s => s.name).join(' · ')}
-                          </div>
-                        </div>
-                      ) : heritageSites.length > 0 ? (
-                        <div className="space-y-1">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                            {heritageSites.length} curated heritage site{heritageSites.length === 1 ? '' : 's'}
-                          </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                            {heritageSites.slice(0, 2).map(s => s.name).join(' · ')}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          Explore continental UNESCO Cultural &amp; Natural inscriptions archive.
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstWhcId = connectedObservatory.unescoMatches[0]?.id;
-                        navigateObservatoryTab(firstWhcId ? `heritage?id=${firstWhcId}` : 'heritage');
-                      }}
-                      className="inline-flex items-center justify-between text-xs font-semibold text-purple-700 dark:text-purple-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                    >
-                      <span>Open Heritage Archive</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* 2. Pre-Colonial Kingdoms */}
-                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                        <Crown className="w-3.5 h-3.5" />
-                        <span>Pre-Colonial Polities</span>
-                      </div>
-                      {connectedObservatory.kingdoms.length > 0 ? (
-                        <div className="space-y-1.5">
-                          <div className="flex flex-wrap gap-1.5">
-                            {connectedObservatory.kingdoms.slice(0, 3).map((k) => (
-                              <button
-                                key={k.id}
-                                type="button"
-                                onClick={() => navigateObservatoryTab(`archival-cartography?tab=kingdoms&kingdom=${k.id}`)}
-                                className="text-left text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
-                              >
-                                {k.name}
-                              </button>
-                            ))}
-                          </div>
-                          <div className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                            {connectedObservatory.kingdoms[0].period} · Capital {connectedObservatory.kingdoms[0].capital}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          Inspect 1688–1851 copperplate cartography &amp; pre-colonial state matrices.
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstK = connectedObservatory.kingdoms[0]?.id;
-                        navigateObservatoryTab(
-                          firstK ? `archival-cartography?tab=kingdoms&kingdom=${firstK}` : 'archival-cartography'
-                        );
-                      }}
-                      className="inline-flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                    >
-                      <span>Open Archival Cartography</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* 3. SlaveVoyages Maritime Ports & Flows */}
-                  <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
-                        <Anchor className="w-3.5 h-3.5" />
-                        <span>Middle Passage Ports</span>
-                      </div>
-                      {connectedObservatory.ports.length > 0 ? (
-                        <div className="space-y-1">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                            {connectedObservatory.ports.length} coastal enclave{connectedObservatory.ports.length === 1 ? '' : 's'} · {connectedObservatory.portRegions.join(' / ')}
-                          </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                            {connectedObservatory.ports.slice(0, 3).map(p => p.name).join(' · ')}
-                            {connectedObservatory.totalPortEmbarkations > 0
-                              ? ` · ~${connectedObservatory.totalPortEmbarkations.toLocaleString()} est. embarkations`
-                              : ''}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          Explore 36,108 documented voyages &amp; 47 African coastal embarkation enclaves.
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstPort = connectedObservatory.ports[0]?.id;
-                        navigateObservatoryTab(
-                          firstPort ? `slave-trade?subtab=ports&port=${encodeURIComponent(firstPort)}` : 'slave-trade'
-                        );
-                      }}
-                      className="inline-flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                    >
-                      <span>Open Voyages Observatory</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* 4. Mother Tongues Audio Clips */}
-                  <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
-                        <Volume2 className="w-3.5 h-3.5" />
-                        <span>Mother Tongue Audio</span>
-                      </div>
-                      {connectedObservatory.motherTongues.length > 0 ? (
-                        <div className="space-y-1">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                            {connectedObservatory.motherTongues.map(m => `${m.language} (${m.autonym})`).slice(0, 2).join(' · ')}
-                          </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                            {connectedObservatory.motherTongues[0].family} · &ldquo;{connectedObservatory.motherTongues[0].greetingText}&rdquo;
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          Listen to 18 documented African mother-tongue waveforms &amp; phonetic typologies.
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstLangId = connectedObservatory.motherTongues[0]?.id;
-                        navigateObservatoryTab(firstLangId ? `languages?lang=${firstLangId}` : 'languages');
-                      }}
-                      className="inline-flex items-center justify-between text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                    >
-                      <span>Open Languages &amp; Audio</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  {/* 5. Ethnographic Groups & Ancestral Tree */}
-                  <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
-                    <div className="space-y-1.5">
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                        <Dna className="w-3.5 h-3.5" />
-                        <span>Ethnic Lineages</span>
-                      </div>
-                      {connectedObservatory.ethnicGroups.length > 0 ? (
-                        <div className="space-y-1">
-                          <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                            {connectedObservatory.ethnicGroups.length} mapped group{connectedObservatory.ethnicGroups.length === 1 ? '' : 's'}
-                          </div>
-                          <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
-                            {connectedObservatory.ethnicGroups.slice(0, 4).join(' · ')}
-                          </div>
-                        </div>
-                      ) : (
-                        <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                          Inspect 310+ documented African ethnic groups &amp; phylogenetic cladograms.
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        const firstGroup = connectedObservatory.ethnicGroups[0];
-                        navigateObservatoryTab(
-                          firstGroup ? `ethnic-tree?group=${encodeURIComponent(firstGroup)}` : 'ethnic-tree'
-                        );
-                      }}
-                      className="inline-flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                    >
-                      <span>Open Ethnic Tree</span>
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <ConnectedObservatoryPanel
+              entity={entity}
+              countryCalmClass={countryCalmClass}
+              heritageSites={heritageSites}
+              connectedObservatory={connectedObservatory}
+              onNavigateObservatory={navigateObservatoryTab}
+              onOpenCiteDossier={handleOpenCiteDossier}
+            />
           </div>
         )}
 
@@ -1425,7 +1145,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
             <CountrySecondaryTabs
               activeTab={activeTab}
               entity={entity}
-              countryCalmBg={countryCalmBg}
+              countryCalmBg={countryCalmClass}
               gdpGrowth={gdpGrowth}
               inflation={inflation}
               debtGdp={debtGdp}

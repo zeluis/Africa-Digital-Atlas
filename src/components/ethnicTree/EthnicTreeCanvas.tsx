@@ -35,6 +35,11 @@ const MolecularMigrationCanvasLayer = lazyWithRetry(
   'MolecularMigrationCanvasLayer'
 );
 import { VBW, VBH, CX, CY } from '../../data/afriataMasterTreeData';
+import {
+  useTransformPanZoom,
+  dispatchViewportKeyboardShortcut,
+  isScrollablePanelTarget,
+} from '../../hooks/usePanZoomViewport';
 
 interface EthnicTreeCanvasProps {
   onSelectReport?: (reportId: string) => void;
@@ -55,24 +60,30 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
   const RADIUS_OUTER = 880;
   const RADIUS_COUNTRY = 640;
 
-  // Camera State: scale and translation [x, y]
-  const [scale, setScale] = useState<number>(0.92);
-  const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const containerRef = useRef<HTMLDivElement>(null);
-  const scaleRef = useRef<number>(scale);
-  const positionRef = useRef<{ x: number; y: number }>(position);
-  const dragRafRef = useRef<number | null>(null);
-  const pendingPositionRef = useRef<{ x: number; y: number } | null>(null);
-
-  useEffect(() => {
-    scaleRef.current = scale;
-  }, [scale]);
-
-  useEffect(() => {
-    positionRef.current = position;
-  }, [position]);
+  const {
+    zoomLevel: scale,
+    setZoomLevel: setScale,
+    panOffset: position,
+    setPanOffset: setPosition,
+    isDragging,
+    handleMouseDown: panMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+    zoomIn,
+    zoomOut,
+    panBy,
+    reset: resetViewport,
+  } = useTransformPanZoom(containerRef, {
+    minZoom: 0.45,
+    maxZoom: 4.5,
+    initialZoom: 0.92,
+    wheelStep: 0.12,
+    zoomStep: 0.25,
+    requireZoomToPan: false,
+    zoomToCursor: true,
+    shouldIgnoreWheel: (e) => isScrollablePanelTarget(e.target),
+  });
 
   // Selection and Hover states
   const [selectedNode, setSelectedNode] = useState<EthnicNode | null>(null);
@@ -100,22 +111,16 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
   const [isMolecularOverlayOpen, setIsMolecularOverlayOpen] = useState<boolean>(false);
   const [selectedMolecularNode, setSelectedMolecularNode] = useState<MolecularDivergenceNode | null>(null);
 
-  // Touch pinch zoom tracking
-  const touchDistanceRef = useRef<number | null>(null);
-
   // Toggle Molecular Migration with camera centering and auto layer disabling on open,
   // and reset to initial Full Tree view with all layers toggled ON when exiting/closing
   const handleToggleMolecularOverlay = useCallback(() => {
     setIsMolecularOverlayOpen(prev => {
       const next = !prev;
+      resetViewport();
+      setSelectedNode(null);
+      setSelectedCluster(null);
+      setActiveCountryFilter(null);
       if (next) {
-        // 1. Center the overlay on the view
-        setScale(0.92);
-        setPosition({ x: 0, y: 0 });
-        setSelectedNode(null);
-        setSelectedCluster(null);
-        setActiveCountryFilter(null);
-        // 2. Toggle all layer filters OFF
         setLayerVisibility({
           nodes: false,
           branches: false,
@@ -123,12 +128,6 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           tastCohorts: false,
         });
       } else {
-        // Exiting / closing: reset to initial view with all layers toggled ON and Full Tree zoom
-        setScale(0.92);
-        setPosition({ x: 0, y: 0 });
-        setSelectedNode(null);
-        setSelectedCluster(null);
-        setActiveCountryFilter(null);
         setSelectedMolecularNode(null);
         setLayerVisibility({
           nodes: true,
@@ -139,134 +138,40 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
       }
       return next;
     });
-  }, []);
+  }, [resetViewport]);
 
   // Reset Camera View
   const handleResetCamera = useCallback(() => {
-    setScale(0.92);
-    setPosition({ x: 0, y: 0 });
+    resetViewport();
     setSelectedNode(null);
     setSelectedCluster(null);
     setActiveCountryFilter(null);
-  }, []);
+  }, [resetViewport]);
 
-  // Zoom In / Out
-  const handleZoom = (delta: number) => {
-    setScale(prev => Math.min(Math.max(prev + delta, 0.45), 4.5));
-  };
-
-  // Native non-passive mouse wheel zoom to cursor position
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const handleNativeWheel = (e: WheelEvent) => {
-      const target = e.target as HTMLElement | null;
-      if (target?.closest?.('.overflow-y-auto, .overflow-x-auto, .no-drag, [data-panel-scroll="true"], .stable-gutter, .sleek-scrollbar, .sleek-scrollbar-amber, aside, dialog, .modal-scroll-pane')) {
-        return;
-      }
-      e.preventDefault();
-      const curScale = scaleRef.current;
-      const curPos = positionRef.current;
-      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-      const newScale = Math.min(Math.max(curScale * zoomFactor, 0.45), 4.5);
-
-      const rect = el.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const dx = mouseX - rect.width / 2 - curPos.x;
-      const dy = mouseY - rect.height / 2 - curPos.y;
-
-      const nextPos = {
-        x: curPos.x - dx * (zoomFactor - 1),
-        y: curPos.y - dy * (zoomFactor - 1)
-      };
-      positionRef.current = nextPos;
-      scaleRef.current = newScale;
-      setPosition(nextPos);
-      setScale(newScale);
-    };
-
-    el.addEventListener('wheel', handleNativeWheel, { passive: false });
-    return () => {
-      el.removeEventListener('wheel', handleNativeWheel);
-      if (dragRafRef.current !== null) {
-        cancelAnimationFrame(dragRafRef.current);
-        dragRafRef.current = null;
-      }
-    };
-  }, []);
-
-  // Pointer drag handling with rAF throttling
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0) return; // Only primary button
-    setIsDragging(true);
-    dragStartRef.current = { x: e.clientX - positionRef.current.x, y: e.clientY - positionRef.current.y };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!isDragging) return;
-    pendingPositionRef.current = {
-      x: e.clientX - dragStartRef.current.x,
-      y: e.clientY - dragStartRef.current.y
-    };
-    if (dragRafRef.current === null) {
-      dragRafRef.current = requestAnimationFrame(() => {
-        dragRafRef.current = null;
-        if (pendingPositionRef.current) {
-          positionRef.current = pendingPositionRef.current;
-          setPosition(pendingPositionRef.current);
-        }
-      });
+  const handleCanvasMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    if (target?.closest?.('input, textarea, select, button, a, .no-drag, [data-panel-scroll="true"], aside, dialog')) {
+      return;
     }
-  };
+    panMouseDown(e);
+  }, [panMouseDown]);
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsDragging(false);
-    if (dragRafRef.current !== null) {
-      cancelAnimationFrame(dragRafRef.current);
-      dragRafRef.current = null;
-    }
-    if (pendingPositionRef.current) {
-      positionRef.current = pendingPositionRef.current;
-      setPosition(pendingPositionRef.current);
-      pendingPositionRef.current = null;
-    }
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch {
-      // Ignored if capture already lost
-    }
-  };
-
-  // Touch handlers for mobile pinch
-  const handleTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2) {
-      const dist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      touchDistanceRef.current = dist;
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    if (e.touches.length === 2 && touchDistanceRef.current !== null) {
-      const dist = Math.hypot(
-        e.touches[0].clientX - e.touches[1].clientX,
-        e.touches[0].clientY - e.touches[1].clientY
-      );
-      const factor = dist / touchDistanceRef.current;
-      setScale(prev => Math.min(Math.max(prev * factor, 0.45), 4.5));
-      touchDistanceRef.current = dist;
-    }
-  };
-
-  const handleTouchEnd = () => {
-    touchDistanceRef.current = null;
-  };
+  const handleViewportKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    dispatchViewportKeyboardShortcut(e.nativeEvent, {
+      containerRef,
+      panStep: 48,
+      onPan: panBy,
+      onZoomIn: zoomIn,
+      onZoomOut: zoomOut,
+      onReset: handleResetCamera,
+      onEscape: () => {
+        setSelectedNode(null);
+        setSelectedCluster(null);
+        setIsLayersDropdownOpen(false);
+        setIsSearchOpen(false);
+      },
+    });
+  }, [panBy, zoomIn, zoomOut, handleResetCamera]);
 
   // Focus camera on a specific node or country
   const focusOnNode = (node: EthnicNode) => {
@@ -298,15 +203,18 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
 
   return (
     <div 
-      className="relative w-full h-full min-h-[750px] lg:min-h-[850px] bg-[#0c0d0e] dark:bg-[#070809] select-none overflow-hidden rounded-3xl border border-zinc-800/80 shadow-2xl"
+      className={`relative w-full h-full min-h-[750px] lg:min-h-[850px] bg-[#0c0d0e] dark:bg-[#070809] select-none overflow-hidden rounded-3xl border border-zinc-800/80 shadow-2xl touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
+        isDragging ? 'cursor-grabbing' : 'cursor-grab'
+      }`}
       ref={containerRef}
-      onPointerDown={handlePointerDown}
-      onPointerMove={handlePointerMove}
-      onPointerUp={handlePointerUp}
-      onTouchStart={handleTouchStart}
-      onTouchMove={handleTouchMove}
-      onTouchEnd={handleTouchEnd}
-      style={{ cursor: isDragging ? 'grabbing' : 'grab' }}
+      tabIndex={0}
+      role="region"
+      aria-label="Afriata Ethnic Tree of Life interactive canvas"
+      onMouseDown={handleCanvasMouseDown}
+      onMouseMove={handleMouseMove}
+      onMouseUp={handleMouseUp}
+      onMouseLeave={handleMouseUp}
+      onKeyDown={handleViewportKeyDown}
       id="ethnic-tree-canvas-viewport"
     >
       {/* HUD Top-Bar Overlay */}
@@ -499,18 +407,20 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
       <div className="absolute bottom-6 left-6 z-20 flex flex-col gap-1.5 bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl p-1.5 rounded-2xl shadow-2xl">
         <button
           type="button"
-          onClick={() => handleZoom(0.25)}
+          onClick={zoomIn}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-          title="Zoom In"
+          title="Zoom In (+)"
+          aria-label="Zoom In"
         >
           <ZoomIn className="w-4 h-4" />
         </button>
         <div className="h-px bg-zinc-800 mx-1" />
         <button
           type="button"
-          onClick={() => handleZoom(-0.25)}
+          onClick={zoomOut}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-          title="Zoom Out"
+          title="Zoom Out (-)"
+          aria-label="Zoom Out"
         >
           <ZoomOut className="w-4 h-4" />
         </button>
@@ -519,7 +429,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           type="button"
           onClick={handleResetCamera}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer text-[11px] font-mono font-bold"
-          title="Fit Extents"
+          title="Fit Extents (0)"
+          aria-label="Fit Extents"
         >
           ⊙
         </button>
@@ -1042,3 +953,5 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
     </div>
   );
 };
+
+export default EthnicTreeCanvas;

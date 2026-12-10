@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AfricanRegion, RegionalBloc } from '../../data/types';
 import { RegionSummary, BlocSummary } from '../../data/atlas-selectors';
-import { getRegionTonalPalette } from '../../data/unGeoschemeColors';
+import { getRegionTonalPalette, resolveRegionCalmSurfaceClass } from '../../data/unGeoschemeColors';
 import { UN_M49_REGIONS } from '../../data/svgGeographySystem';
 import { formatGDP, formatPopulation, formatHDI } from '../../data/atlas-formatters';
 import { CountryFlag } from '../CountryFlag';
@@ -30,6 +30,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
 }) => {
   const [selectedBloc, setSelectedBloc] = useState<RegionalBloc>('ECOWAS');
   const [matrixSubTab, setMatrixSubTab] = useState<'regions' | 'blocs'>('regions');
+  const panAfricanCalmClass = resolveRegionCalmSurfaceClass(panAfricanCalmBg);
 
   const currentBlocSummary = blocSummaries.find(b => b.bloc === selectedBloc) || blocSummaries[0];
 
@@ -94,8 +95,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {/* GDP Distribution Pie Chart */}
         <div
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 shadow-sm transition-colors"
-          style={{ backgroundColor: panAfricanCalmBg }}
+          className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 shadow-sm transition-colors ${panAfricanCalmClass}`}
         >
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -103,8 +103,8 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
             </h2>
             <span className="text-[11px] font-mono text-zinc-500">2024 IMF WEO</span>
           </div>
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-56 min-h-[224px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={200}>
               <PieChart>
                 <Pie
                   data={gdpPieData}
@@ -130,7 +130,9 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
           <div className="flex flex-wrap justify-center gap-3 text-xs">
             {gdpPieData.map((d) => (
               <div key={d.name} className="flex items-center gap-1.5 font-mono">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 shrink-0" aria-hidden="true">
+                  <circle cx="5" cy="5" r="5" fill={d.color} />
+                </svg>
                 <span className="text-zinc-500 dark:text-zinc-400">{d.name}:</span>
                 <span className="font-bold text-zinc-800 dark:text-zinc-200">${d.value.toFixed(0)}B</span>
               </div>
@@ -145,8 +147,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
 
         {/* Population Distribution Pie Chart */}
         <div
-          className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 shadow-sm transition-colors"
-          style={{ backgroundColor: panAfricanCalmBg }}
+          className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-3 shadow-sm transition-colors ${panAfricanCalmClass}`}
         >
           <div className="flex items-center justify-between">
             <h2 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -154,8 +155,8 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
             </h2>
             <span className="text-[11px] font-mono text-zinc-500">2024 UN DESA</span>
           </div>
-          <div className="h-56 w-full">
-            <ResponsiveContainer width="100%" height="100%">
+          <div className="h-56 min-h-[224px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={200}>
               <PieChart>
                 <Pie
                   data={popPieData}
@@ -181,7 +182,9 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
           <div className="flex flex-wrap justify-center gap-3 text-xs">
             {popPieData.map((d) => (
               <div key={d.name} className="flex items-center gap-1.5 font-mono">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: d.color }} />
+                <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 shrink-0" aria-hidden="true">
+                  <circle cx="5" cy="5" r="5" fill={d.color} />
+                </svg>
                 <span className="text-zinc-500 dark:text-zinc-400">{d.name}:</span>
                 <span className="font-bold text-zinc-800 dark:text-zinc-200">{d.value.toFixed(0)}M</span>
               </div>
@@ -201,8 +204,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
           role="tabpanel"
           id="panel-regional-matrix-regions"
           aria-labelledby="tab-regional-matrix-regions"
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-          style={{ backgroundColor: panAfricanCalmBg }}
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${panAfricanCalmClass}`}
         >
           <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display">
@@ -233,7 +235,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
                   return (
                     <tr key={r.region} className="hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
                       <td className="py-3.5 px-4 font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                        <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: tonal.warmAccent }} />
+                        <span className={`w-2.5 h-2.5 rounded-full ${tonal.badge.dot}`} />
                         <span>{r.region}</span>
                       </td>
                       <td className="py-3.5 px-4 font-mono text-zinc-500">{m49}</td>
@@ -283,8 +285,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
 
           {/* Bloc Dossier */}
           <div
-            className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-            style={{ backgroundColor: panAfricanCalmBg }}
+            className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${panAfricanCalmClass}`}
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
               <div className="flex items-center gap-4">

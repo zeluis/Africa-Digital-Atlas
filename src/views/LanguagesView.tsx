@@ -12,15 +12,17 @@ import {
   ChevronRight,
   Layers,
   Radio,
-  ArrowRightLeft
+  ArrowRightLeft,
+  Volume2
 } from 'lucide-react';
 import { VoiceWelcomeFab } from '../components/VoiceWelcomeFab';
-import { STATIC_AFRICAN_AUDIO_CLIPS } from '../utils/afriataVoiceEngine';
+import { STATIC_AFRICAN_AUDIO_CLIPS, speakAcademicNarration } from '../utils/afriataVoiceEngine';
 import { LANGUAGE_FAMILY_GREETINGS } from '../utils/africanLanguageGreetings';
 import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { MotherTonguesWaveformScrubber } from '../components/MotherTonguesWaveformScrubber';
 import { AFRICAN_TYPOLOGICAL_FEATURES, useAfricanTypologyLoaded } from '../data/africanLinguisticTypology';
 import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
+import { resolveMotherTongueAudioMatch } from '../data/atlasCrossLinks';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -404,7 +406,12 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB: TYPOLOGICAL DISTANCE COMPARATOR */}
       {activeTab === 'comparator' && (
-        <LinguisticTypologyComparator />
+        <LinguisticTypologyComparator
+          onOpenWaveform={(langId) => {
+            handleSelectWaveformLang(langId);
+            selectSubTab('waveforms');
+          }}
+        />
       )}
 
       {/* TAB: WAVEFORM LABORATORY */}
@@ -733,8 +740,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                         >
                           <svg
                             viewBox={silhouette.viewBox}
-                            className="w-full h-full max-w-[38px] max-h-[38px] transition-transform duration-300 select-none hover:scale-105"
-                            style={{ color: tonal.warmAccent }}
+                            className={`w-full h-full max-w-[38px] max-h-[38px] transition-transform duration-300 select-none hover:scale-105 ${tonal.card.accentText}`}
                             xmlns="http://www.w3.org/2000/svg"
                             aria-label={`${entity.name} map silhouette`}
                           >
@@ -979,19 +985,55 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                         </div>
                         
                         <div className="grid grid-cols-1 gap-2">
-                          {item.sampleWords.map((sample, sIdx) => (
+                          {item.sampleWords.map((sample, sIdx) => {
+                            const audioMatch = resolveMotherTongueAudioMatch(sample.language);
+                            return (
                             <div 
                               key={sIdx}
                               className="p-3 rounded-xl bg-white dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800/70 shadow-2xs space-y-1.5"
                             >
                               {/* Row 1: Word and English Translation */}
-                              <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-                                <span className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100 font-serif">
-                                  {sample.word}
-                                </span>
-                                <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">
-                                  "{sample.translation}"
-                                </span>
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+                                  <span className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100 font-serif">
+                                    {sample.word}
+                                  </span>
+                                  <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">
+                                    "{sample.translation}"
+                                  </span>
+                                </div>
+                                <div className="flex items-center gap-1.5 shrink-0">
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      speakAcademicNarration({
+                                        text: sample.word,
+                                        langTag: audioMatch?.bcp47Tag || 'en',
+                                        playChime: false,
+                                      })
+                                    }
+                                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-[10px] font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                    aria-label={`Pronounce ${sample.word} in ${sample.language}`}
+                                    title={`Pronounce "${sample.word}" (${sample.language})`}
+                                  >
+                                    <Volume2 className="w-3 h-3" />
+                                    <span>Listen</span>
+                                  </button>
+                                  {audioMatch && (
+                                    <button
+                                      type="button"
+                                      onClick={() => {
+                                        handleSelectWaveformLang(audioMatch.id);
+                                        selectSubTab('waveforms');
+                                      }}
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                                      title={`Open ${audioMatch.language} waveform recording`}
+                                    >
+                                      <Radio className="w-3 h-3" />
+                                      <span>Waveform</span>
+                                    </button>
+                                  )}
+                                </div>
                               </div>
 
                               {/* Row 2: IPA transcription and Language attribution */}
@@ -1004,7 +1046,8 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                                 </span>
                               </div>
                             </div>
-                          ))}
+                            );
+                          })}
                         </div>
                       </div>
                     </div>

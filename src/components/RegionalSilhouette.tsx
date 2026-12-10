@@ -3,7 +3,7 @@ import { AfricanRegion } from '../data/types';
 import { REGIONAL_SILHOUETTES, RegionalSilhouetteData, useRegionalSilhouettesLoaded } from '../data/svgGeographySystem';
 import { AFRICA_SVG_MAP, useAfricaSvgMapLoaded } from '../data/svgMaps';
 import { CountryFlag } from './CountryFlag';
-import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { AtlasDialog } from './common/AtlasDialog';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
@@ -33,6 +33,14 @@ export interface RegionalSilhouetteProps {
   interactive?: boolean;
 }
 
+const REGION_SOLID_BADGE_CLASSES: Record<string, string> = {
+  eastern: 'bg-[#FFA500] text-zinc-950',
+  middle: 'bg-[#FF55FE] text-zinc-950',
+  northern: 'bg-[#4B5EFC] text-white',
+  southern: 'bg-[#FF4D4D] text-zinc-950',
+  western: 'bg-[#22C55E] text-zinc-950',
+};
+
 export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
   region,
   size = 'full',
@@ -52,7 +60,8 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
 
   const data: RegionalSilhouetteData | undefined = REGIONAL_SILHOUETTES[region];
   const tonal = getRegionTonalPalette(region);
-  const calmBg = getRegionCalmColor(region);
+  const calmClass = getRegionCalmClass(region);
+  const solidBadgeClass = REGION_SOLID_BADGE_CLASSES[tonal.cssVarKey] || 'bg-emerald-500 text-zinc-950';
   if (!data) return null;
 
   const handleDownloadSVG = (e?: React.MouseEvent) => {
@@ -89,14 +98,13 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
         >
           {/* Ambient Top Glow using UN Geoscheme Regional Tonal Color */}
           <div 
-            className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-25 dark:opacity-35 group-hover:opacity-55 transition-opacity"
-            style={{ background: tonal.warmAccent }}
+            className={`absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-25 dark:opacity-35 group-hover:opacity-55 transition-opacity ${tonal.badge.dot}`}
           />
 
           {/* Header Ribbon of the Regional Silhouette Card */}
           <div className="relative z-10 flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800/80 pb-2.5">
             <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
-              <Crosshair className="w-3.5 h-3.5" style={{ color: tonal.warmAccent }} />
+              <Crosshair className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
               <span>REGIONAL SVG</span>
             </div>
 
@@ -204,7 +212,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
           {/* Footer Geographical Coordinate & Facts Capsule */}
           <div className="relative z-10 pt-2 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
             <div className="flex items-center gap-1.5">
-              <MapPin className="w-3 h-3" style={{ color: tonal.warmAccent }} />
+              <MapPin className={`w-3 h-3 ${tonal.card.accentText}`} />
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">{data.keyCapitals[0]?.name || 'Regional Center'}</span>
               <span className="text-[10px] text-zinc-600 dark:text-zinc-400">({data.memberIso3.length} States)</span>
             </div>
@@ -242,7 +250,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
           >
               <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-zinc-950" style={{ background: tonal.warmAccent }}>
+                  <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold ${solidBadgeClass}`}>
                     {data.m49Code}
                   </div>
                   <h3 className="text-base font-bold text-white">
@@ -260,8 +268,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               </div>
 
               <div 
-                className="h-80 w-full flex items-center justify-center rounded-2xl border border-zinc-800/80 relative overflow-hidden transition-colors"
-                style={{ backgroundColor: calmBg }}
+                className={`h-80 w-full flex items-center justify-center rounded-2xl border border-zinc-800/80 relative overflow-hidden transition-colors ${calmClass}`}
               >
                 <svg
                   viewBox={data.viewBox}
@@ -323,8 +330,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
       <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3">
         <div className="flex items-center gap-2.5">
           <div 
-            className="w-8 h-8 rounded-xl flex items-center justify-center shadow-md text-zinc-950 font-black font-mono text-xs"
-            style={{ background: data.palette.primary }}
+            className={`w-8 h-8 rounded-xl flex items-center justify-center shadow-md font-black font-mono text-xs ${solidBadgeClass}`}
           >
             {data.m49Code}
           </div>
@@ -507,7 +513,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
         >
             <div className="flex items-center justify-between border-b border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
-                <div className="w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold text-zinc-950" style={{ background: tonal.warmAccent }}>
+                <div className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold ${solidBadgeClass}`}>
                   {data.m49Code}
                 </div>
                 <h3 className="text-base font-bold text-white">
@@ -525,8 +531,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             </div>
 
             <div 
-              className="h-80 w-full flex items-center justify-center rounded-2xl border border-zinc-200/60 dark:border-zinc-800 relative overflow-hidden transition-colors"
-              style={{ backgroundColor: calmBg }}
+              className={`h-80 w-full flex items-center justify-center rounded-2xl border border-zinc-200/60 dark:border-zinc-800 relative overflow-hidden transition-colors ${calmClass}`}
             >
               <svg
                 viewBox={data.viewBox}

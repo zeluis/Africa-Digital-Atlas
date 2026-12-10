@@ -1,5 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { TOPONYM_CONCORDANCE_INDEX, ToponymConcordanceItem, useDetailedKingdomsLoaded } from '../../data/preColonialKingdomsDetailed';
+import { resolveModernCountryIso3 } from '../../data/atlasCrossLinks';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { stopAfriataSpeech } from '../../utils/afriataVoiceEngine';
 import { speakToponymConcordance } from '../../utils/historicalVoiceNarrations';
@@ -21,12 +22,14 @@ interface ToponymConcordanceModalProps {
   initialToponym?: string;
   onClose: () => void;
   onLocateToponym: (item: ToponymConcordanceItem) => void;
+  onSelectCountry?: (iso3: string) => void;
 }
 
 export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = ({
   initialToponym = '',
   onClose,
-  onLocateToponym
+  onLocateToponym,
+  onSelectCountry,
 }) => {
   const kingdomsLoaded = useDetailedKingdomsLoaded();
   const [searchQuery, setSearchQuery] = useState<string>(initialToponym);
@@ -224,7 +227,9 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
         {/* Concordance List Body with Sleek Scrollbar & Click-Through Bottom Fade */}
         <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col">
           <div className="flex-1 overflow-y-auto stable-gutter sleek-scrollbar-amber p-3 sm:p-5 space-y-2.5 text-left pb-10">
-          {filteredItems.map((item, idx) => (
+          {filteredItems.map((item, idx) => {
+            const countryIso3 = resolveModernCountryIso3(item.modernCountry);
+            return (
             <div
               key={idx}
               className="p-3 sm:p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800 hover:border-amber-500/50 dark:hover:border-amber-500/50 transition-all flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 group"
@@ -254,7 +259,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex items-center flex-wrap gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={() => {
@@ -283,6 +288,21 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   )}
                 </button>
 
+                {countryIso3 && onSelectCountry && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      onClose();
+                      onSelectCountry(countryIso3);
+                    }}
+                    className="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-700 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1 transition-all cursor-pointer"
+                    title={`Open ${countryIso3} Sovereign Country Dossier`}
+                  >
+                    <Globe className="w-3.5 h-3.5" />
+                    <span>{countryIso3} Dossier</span>
+                  </button>
+                )}
+
                 <button
                   type="button"
                   onClick={() => onLocateToponym(item)}
@@ -293,7 +313,8 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                 </button>
               </div>
             </div>
-          ))}
+            );
+          })}
           </div>
 
           {/* Click-Through Bottom Fade Overlay */}

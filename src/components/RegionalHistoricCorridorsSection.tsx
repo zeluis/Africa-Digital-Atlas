@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AfricanRegion } from '../data/types';
 import { HISTORICAL_REGIONAL_ROUTES, HistoricalTradeRoute, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
-import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   Compass, 
   MapPin, 
@@ -24,7 +24,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   useRegionalSpecializedAtlasLoaded();
   const routes = HISTORICAL_REGIONAL_ROUTES[region] || [];
   const tonal = getRegionTonalPalette(region);
-  const calmBg = getRegionCalmColor(region);
+  const calmClass = getRegionCalmClass(region);
   const [selectedRouteId, setSelectedRouteId] = useState<string>(routes[0]?.id || '');
 
   const activeRoute: HistoricalTradeRoute | undefined = 
@@ -33,8 +33,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   if (!routes || routes.length === 0) {
     return (
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm bg-[var(--region-calm-bg)]"
-        style={{ '--region-calm-bg': calmBg } as React.CSSProperties}
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm ${calmClass}`}
       >
         <Compass className="w-8 h-8 mx-auto text-zinc-400" />
         <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Historical Corridors</h4>
@@ -44,10 +43,10 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150" style={{ '--region-calm-bg': calmBg } as React.CSSProperties}>
+    <div className="space-y-6 animate-in fade-in duration-150">
       {/* 1. Header Hero Plaque */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
@@ -56,7 +55,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             </span>
           </div>
           <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
-            <Compass className="w-5 h-5" style={{ color: tonal.warmAccent }} />
+            <Compass className={`w-5 h-5 ${tonal.card.accentText}`} />
             {region} Historical Trade Corridors
           </h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
@@ -89,7 +88,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
       {/* 2. Active Route Detailed Exploration Card */}
       {activeRoute && (
         <div 
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <div>
@@ -117,7 +116,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
           {/* Nodal Trade Hubs */}
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5" style={{ color: tonal.warmAccent }} />
+              <MapPin className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
               Nodal Caravan Oases & Metropolis Hubs
             </span>
             <div className="flex flex-wrap gap-2">
@@ -126,7 +125,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
                   key={idx}
                   className="px-3 py-1.5 rounded-xl bg-white/80 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 text-zinc-900 dark:text-zinc-100 text-xs font-semibold shadow-2xs flex items-center gap-1.5"
                 >
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: tonal.warmAccent }} />
+                  <span className={`w-1.5 h-1.5 rounded-full ${tonal.badge.dot}`} />
                   {hub}
                 </span>
               ))}

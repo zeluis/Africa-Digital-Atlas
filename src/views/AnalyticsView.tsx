@@ -809,8 +809,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </div>
             </div>
 
-            <div className="h-96 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div className="h-96 min-h-[384px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={320}>
                 <LineChart data={timeSeriesData} margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
                   <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
@@ -1065,8 +1065,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               </div>
             </div>
 
-            <div ref={chartContainerRef} className="h-96 w-full">
-              <ResponsiveContainer width="100%" height="100%">
+            <div ref={chartContainerRef} className="h-96 min-h-[384px] w-full min-w-0">
+              <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={320}>
                 <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
                   <XAxis 

@@ -386,6 +386,42 @@ export function getCountryRegionCalmColor(countryId: string): string {
   return getRegionCalmColor(entity?.region);
 }
 
+const REGION_CALM_CLASS_MAP: Record<string, string> = {
+  eastern: 'bg-region-eastern-calm',
+  middle: 'bg-region-middle-calm',
+  northern: 'bg-region-northern-calm',
+  southern: 'bg-region-southern-calm',
+  western: 'bg-region-western-calm',
+  'pan-african': 'bg-region-pan-african-calm',
+};
+
+/**
+ * Returns the static CSS utility class name for a region's calm tonal surface
+ * (avoids inline JSX style backgroundColor declarations).
+ */
+export function getRegionCalmClass(region?: string): string {
+  if (!region) return REGION_CALM_CLASS_MAP['pan-african'];
+  const resolved = resolveAfricanRegion(region);
+  const palette = UN_GEOSCHEME_TONAL_PALETTES[resolved];
+  return REGION_CALM_CLASS_MAP[palette.cssVarKey] || REGION_CALM_CLASS_MAP['pan-african'];
+}
+
+/**
+ * Resolves either a CSS variable string ('var(--region-*-calm)') or region name
+ * to its corresponding static calm surface utility class.
+ */
+export function resolveRegionCalmSurfaceClass(calmBgOrRegion?: string): string {
+  if (!calmBgOrRegion) return REGION_CALM_CLASS_MAP['pan-african'];
+  const match = calmBgOrRegion.match(/--region-(eastern|middle|northern|southern|western|pan-african)-calm/);
+  if (match && REGION_CALM_CLASS_MAP[match[1]]) {
+    return REGION_CALM_CLASS_MAP[match[1]];
+  }
+  if (calmBgOrRegion.startsWith('bg-region-')) {
+    return calmBgOrRegion;
+  }
+  return getRegionCalmClass(calmBgOrRegion);
+}
+
 /**
  * Get silhouette styling parameters for a country based on its UN Geoscheme region
  */

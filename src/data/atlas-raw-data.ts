@@ -9,6 +9,7 @@ import {
   QualityFlag, 
   AtlasManifest 
 } from './types';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 import {
   ATLAS_VERSION,
@@ -1210,6 +1211,44 @@ export const INDICATOR_CATALOG: IndicatorDefinition[] = [
   }
 ];
 
+export interface AtlasRawSupplementaryData {
+  heritageSites: HeritageSite[];
+  subnationalUnits: SubnationalUnit[];
+  qualityFlags: QualityFlag[];
+  entityDetails: Record<string, { facts?: AtlasEntity['facts']; summary?: string }>;
+}
+
+const emptySupplementaryData: AtlasRawSupplementaryData = {
+  heritageSites: [],
+  subnationalUnits: [],
+  qualityFlags: [],
+  entityDetails: {}
+};
+
+let supplementaryData: AtlasRawSupplementaryData = emptySupplementaryData;
+
+const atlasRawSupplementaryUrl = resolveLazyAssetUrl(
+  () => new URL('./atlasRawSupplementary.json', import.meta.url).href
+);
+
+const atlasRawSupplementaryStore = createLazyAssetStore<AtlasRawSupplementaryData>(
+  [atlasRawSupplementaryUrl],
+  (payloads) => {
+    const raw = (payloads[0] || {}) as Partial<AtlasRawSupplementaryData>;
+    supplementaryData = {
+      heritageSites: Array.isArray(raw.heritageSites) ? raw.heritageSites : [],
+      subnationalUnits: Array.isArray(raw.subnationalUnits) ? raw.subnationalUnits : [],
+      qualityFlags: Array.isArray(raw.qualityFlags) ? raw.qualityFlags : [],
+      entityDetails: raw.entityDetails && typeof raw.entityDetails === 'object' ? raw.entityDetails : {}
+    };
+    return supplementaryData;
+  },
+  () => supplementaryData
+);
+
+export const ensureAtlasRawSupplementaryLoaded = atlasRawSupplementaryStore.ensureLoaded;
+export const isAtlasRawSupplementaryLoaded = atlasRawSupplementaryStore.isLoaded;
+
 export const ATLAS_ENTITIES: AtlasEntity[] = [
   // Northern Africa
   {
@@ -1233,16 +1272,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'AMU', 'AfCFTA'],
-    facts: {
-      callingCode: '+213',
-      tld: '.dz',
-      largestCity: 'Algiers',
-      highestPoint: 'Mount Tahat (2,908 m)',
-      mainExports: ['Petroleum', 'Natural Gas', 'Petrochemicals', 'Fertilizers'],
-      religions: ['Islam (Sunni) 99%', 'Christianity & Others <1%'],
-      majorEthnicGroups: ['Arab-Berber 99%', 'Other 1%']
-    },
-    summary: 'The largest country in Africa by geographic landmass, Algeria commands a vital Mediterranean coastline, massive Sahara desert reserves, rich Roman and Islamic heritage, and significant energy resources.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'EGY',
@@ -1265,16 +1296,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+20',
-      tld: '.eg',
-      largestCity: 'Cairo',
-      highestPoint: 'Mount Catherine (2,629 m)',
-      mainExports: ['Crude Oil', 'Petroleum Products', 'Plastics', 'Textiles', 'Agricultural Products'],
-      religions: ['Islam (Sunni) 90%', 'Coptic Christian 10%'],
-      majorEthnicGroups: ['Egyptian 99.7%', 'Other 0.3%']
-    },
-    summary: 'Cradle of ancient civilization bridging North Africa and the Middle East, home to the strategic Suez Canal, the fertile Nile delta, and Africa’s second-largest economy by nominal GDP.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'LBY',
@@ -1297,16 +1320,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'AMU', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+218',
-      tld: '.ly',
-      largestCity: 'Tripoli',
-      highestPoint: 'Bikku Bitti (2,266 m)',
-      mainExports: ['Crude Oil', 'Refined Petroleum', 'Natural Gas', 'Gold'],
-      religions: ['Islam (Sunni) 97%', 'Other 3%'],
-      majorEthnicGroups: ['Berber and Arab 97%', 'Other 3%']
-    },
-    summary: 'Boasting the largest proven oil reserves on the African continent and extensive Mediterranean coastlines, Libya possesses profound ancient Greco-Roman archaeological sites.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'MAR',
@@ -1329,16 +1344,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'AMU', 'AfCFTA'],
-    facts: {
-      callingCode: '+212',
-      tld: '.ma',
-      largestCity: 'Casablanca',
-      highestPoint: 'Toubkal (4,167 m)',
-      mainExports: ['Automotive Parts', 'Phosphates & Fertilizers', 'Aerospace components', 'Garments', 'Agricultural Products'],
-      religions: ['Islam (Sunni) 99%', 'Other 1%'],
-      majorEthnicGroups: ['Arab-Berber 99%', 'Other 1%']
-    },
-    summary: 'A dynamic gateway between Europe and Africa with world-leading phosphate reserves, thriving automotive and aerospace manufacturing ecosystems, and vibrant UNESCO historic medinas.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'TUN',
@@ -1361,16 +1368,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'AMU', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+216',
-      tld: '.tn',
-      largestCity: 'Tunis',
-      highestPoint: 'Jebel ech Chambi (1,544 m)',
-      mainExports: ['Electrical Machinery', 'Apparel', 'Olive Oil', 'Phosphates & Chemicals'],
-      religions: ['Islam (Sunni) 98%', 'Christianity, Judaism, Other 2%'],
-      majorEthnicGroups: ['Arab-Berber 98%', 'European 1%', 'Jewish & Other 1%']
-    },
-    summary: 'Strategically nestled at the northernmost point of the African continent, Tunisia features deep historic ties spanning ancient Carthage, Roman El Jem, and high-tech manufacturing.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'SDN',
@@ -1393,16 +1392,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Low income',
     blocs: ['AU', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+249',
-      tld: '.sd',
-      largestCity: 'Omdurman',
-      highestPoint: 'Deriba Caldera (3,042 m)',
-      mainExports: ['Gold', 'Crude Petroleum', 'Gum Arabic', 'Sesame Seeds', 'Livestock'],
-      religions: ['Islam (Sunni) 91%', 'Christianity 6%', 'Traditional 3%'],
-      majorEthnicGroups: ['Sudanese Arab 70%', 'Fur, Beja, Nuba, Fallata 30%']
-    },
-    summary: 'A nation of profound antiquity situated at the confluence of the White and Blue Niles, possessing more ancient pyramids than Egypt at Meroë, and enormous agricultural and mineral wealth.'
+    facts: {},
+    summary: ''
   },
 
   // Western Africa
@@ -1427,16 +1418,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'ECOWAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+234',
-      tld: '.ng',
-      largestCity: 'Lagos',
-      highestPoint: 'Chappal Waddi (2,419 m)',
-      mainExports: ['Crude Oil', 'Natural Gas', 'Cocoa', 'Sesame Seeds', 'Fertilizers'],
-      religions: ['Islam 53.5%', 'Christianity 45.9%', 'Traditional 0.6%'],
-      majorEthnicGroups: ['Hausa-Fulani 30%', 'Yoruba 15.5%', 'Igbo 15.2%', 'Ijaw 10%', 'Kanuri 4%']
-    },
-    summary: "Africa's most populous nation and cultural powerhouse ('Nollywood' and Afrobeats), Nigeria possesses vast petroleum reserves, a burgeoning fintech hub in Lagos, and energetic youth demographics."
+    facts: {},
+    summary: ''
   },
   {
     id: 'GHA',
@@ -1459,16 +1442,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'ECOWAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+233',
-      tld: '.gh',
-      largestCity: 'Accra',
-      highestPoint: 'Mount Afadja (885 m)',
-      mainExports: ['Gold', 'Cocoa Beans & Paste', 'Crude Petroleum', 'Manganese'],
-      religions: ['Christianity 71.3%', 'Islam 19.9%', 'Traditional 3.2%', 'Other/None 5.6%'],
-      majorEthnicGroups: ['Akan 47.5%', 'Mole-Dagbon 16.6%', 'Ewe 13.9%', 'Ga-Dangme 7.4%']
-    },
-    summary: 'The first sub-Saharan nation to achieve independence in 1957, host to the AfCFTA Secretariat headquarters in Accra, Africa’s largest gold producer, and premier cocoa exporter.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'SEN',
@@ -1491,16 +1466,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'ECOWAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+221',
-      tld: '.sn',
-      largestCity: 'Dakar',
-      highestPoint: 'Népen Diakha (648 m)',
-      mainExports: ['Gold', 'Refined Petroleum', 'Phosphoric Acid', 'Fish & Seafood', 'Groundnuts'],
-      religions: ['Islam 96.1%', 'Christianity 3.8%', 'Traditional 0.1%'],
-      majorEthnicGroups: ['Wolof 39.7%', 'Pulaar 26.5%', 'Serer 14.9%', 'Jola 4.2%']
-    },
-    summary: 'Renowned for enduring democratic stability, rich cultural heritage on Gorée Island, and newly emerging offshore liquefied natural gas and petroleum production.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'CIV',
@@ -1523,16 +1490,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'ECOWAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+225',
-      tld: '.ci',
-      largestCity: 'Abidjan',
-      highestPoint: 'Mount Nimba (1,752 m)',
-      mainExports: ['Cocoa Beans & Byproducts (40% world share)', 'Gold', 'Rubber', 'Refined Petroleum', 'Cashew Nuts'],
-      religions: ['Islam 42.5%', 'Christianity 39.8%', 'Traditional & Other 17.7%'],
-      majorEthnicGroups: ['Akan 28.9%', 'Voltaic / Gur 16.1%', 'Northern Mandé 14.5%', 'Krou 8.5%']
-    },
-    summary: 'The undisputed global powerhouse of cocoa production and one of West Africa’s fastest-growing economies, centered around the bustling economic metropolis of Abidjan.'
+    facts: {},
+    summary: ''
   },
 
   // Eastern Africa
@@ -1557,16 +1516,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+254',
-      tld: '.ke',
-      largestCity: 'Nairobi',
-      highestPoint: 'Mount Kenya (5,199 m)',
-      mainExports: ['Tea', 'Cut Flowers', 'Refined Petroleum', 'Coffee', 'Titanium'],
-      religions: ['Christianity 85.5%', 'Islam 10.9%', 'Traditional & Other 3.6%'],
-      majorEthnicGroups: ['Kikuyu 17.1%', 'Luhya 14.3%', 'Kalenjin 13.4%', 'Luo 10.7%', 'Kamba 9.8%']
-    },
-    summary: "East Africa's economic, logistical, and financial hub, pioneering global mobile money (M-Pesa), generating over 90% of electricity from renewable geothermal, hydro, and wind sources."
+    facts: {},
+    summary: ''
   },
   {
     id: 'ETH',
@@ -1589,16 +1540,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Low income',
     blocs: ['AU', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+251',
-      tld: '.et',
-      largestCity: 'Addis Ababa',
-      highestPoint: 'Ras Dashen (4,550 m)',
-      mainExports: ['Coffee', 'Gold', 'Cut Flowers', 'Oilseeds', 'Chat', 'Textiles'],
-      religions: ['Ethiopian Orthodox 43.8%', 'Islam 31.3%', 'Protestant 22.8%', 'Other 2.1%'],
-      majorEthnicGroups: ['Oromo 34.5%', 'Amhara 26.9%', 'Somali 6.2%', 'Tigrayan 6.1%', 'Sidama 4.0%']
-    },
-    summary: "Diplomatic capital of the continent (seat of the African Union), Africa's second most populous country, birthplace of Arabica coffee, with magnificent rock-hewn churches in Lalibela."
+    facts: {},
+    summary: ''
   },
   {
     id: 'TZA',
@@ -1621,16 +1564,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'EAC', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+255',
-      tld: '.tz',
-      largestCity: 'Dar es Salaam',
-      highestPoint: 'Mount Kilimanjaro (5,895 m - Roof of Africa)',
-      mainExports: ['Gold', 'Cashew Nuts', 'Precious Stones (Tanzanite)', 'Coffee', 'Cotton', 'Tobacco'],
-      religions: ['Christianity 63.1%', 'Islam 34.1%', 'Traditional 2.8%'],
-      majorEthnicGroups: ['Sukuma 16%', 'Nyamwezi, Chaga, Haya, Makonde (over 120 groups)']
-    },
-    summary: "Home to Mount Kilimanjaro (Africa's highest peak), the Serengeti plains, Ngorongoro Crater, and the spice islands of Zanzibar, Tanzania is an ecological treasure and major gold exporter."
+    facts: {},
+    summary: ''
   },
   {
     id: 'RWA',
@@ -1653,16 +1588,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Low income',
     blocs: ['AU', 'EAC', 'ECCAS', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+250',
-      tld: '.rw',
-      largestCity: 'Kigali',
-      highestPoint: 'Mount Karisimbi (4,507 m)',
-      mainExports: ['Gold', 'Coffee', 'Tea', 'Tin Ores & Tantalum (Coltan)'],
-      religions: ['Christianity 92.4% (Protestant 49.5%, Catholic 40.0%)', 'Islam 2.0%', 'Other 5.6%'],
-      majorEthnicGroups: ['Hutu 84%', 'Tutsi 15%', 'Twa 1%']
-    },
-    summary: "The 'Land of a Thousand Hills', recognized worldwide for rapid modernization, pristine cleanliness in Kigali, high gender representation in parliament (over 60%), and rare mountain gorillas."
+    facts: {},
+    summary: ''
   },
   {
     id: 'UGA',
@@ -1685,16 +1612,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Low income',
     blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+256',
-      tld: '.ug',
-      largestCity: 'Kampala',
-      highestPoint: 'Mount Stanley / Margherita Peak (5,109 m)',
-      mainExports: ['Gold', 'Coffee', 'Fish Fillets', 'Tea', 'Sugar', 'Cocoa'],
-      religions: ['Christianity 84.5% (Catholic 39.3%, Anglican 32.0%)', 'Islam 13.7%', 'Other 1.8%'],
-      majorEthnicGroups: ['Baganda 16.5%', 'Banyankole 9.6%', 'Basoga 8.8%', 'Bakiga 7.1%', 'Iteso 7.0%']
-    },
-    summary: "Known as the 'Pearl of Africa', blessed with the source of the Nile, snow-capped Rwenzori Mountains, vast coffee output, and emerging Albertine oil development."
+    facts: {},
+    summary: ''
   },
 
   // Central / Middle Africa
@@ -1719,16 +1638,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Low income',
     blocs: ['AU', 'ECCAS', 'SADC', 'EAC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+243',
-      tld: '.cd',
-      largestCity: 'Kinshasa (17M pop)',
-      highestPoint: 'Mount Stanley (5,109 m)',
-      mainExports: ['Cobalt (70% global supply)', 'Refined Copper', 'Crude Petroleum', 'Diamonds', 'Tantalum (Coltan)'],
-      religions: ['Christianity 95.8% (Catholic 50%, Protestant 35%, Kimbanguist 10%)', 'Islam 1.5%', 'Traditional 2.7%'],
-      majorEthnicGroups: ['Over 200 ethnic groups: Luba, Mongo, Kongo, Mangbetu-Azande']
-    },
-    summary: 'The second largest nation in Africa by area, heart of the Congo Basin rainforest (the planet’s green lung), and indispensable supplier of strategic minerals powering the global energy transition.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'CMR',
@@ -1751,16 +1662,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'ECCAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+237',
-      tld: '.cm',
-      largestCity: 'Douala',
-      highestPoint: 'Mount Cameroon (4,040 m active volcano)',
-      mainExports: ['Crude Petroleum', 'Cocoa Beans', 'Timber & Sawn Wood', 'Aluminum', 'Bananas'],
-      religions: ['Christianity 70.7%', 'Islam 24.4%', 'Traditional 4.9%'],
-      majorEthnicGroups: ['Cameroon Highlanders 31%', 'Equatorial Bantu 19%', 'Kirdi 11%', 'Fulani 10%']
-    },
-    summary: "Known as 'Africa in miniature' for containing all major climate zones (coasts, rainforests, savannas, deserts), diverse cultures, and thriving agricultural and industrial bases."
+    facts: {},
+    summary: ''
   },
   {
     id: 'GAB',
@@ -1783,16 +1686,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'ECCAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+241',
-      tld: '.ga',
-      largestCity: 'Libreville',
-      highestPoint: 'Mont Bengoué (1,070 m)',
-      mainExports: ['Crude Petroleum', 'Manganese (world leading exporter)', 'Timber / Sawn Wood'],
-      religions: ['Christianity 82%', 'Islam 10%', 'Traditional/Other 8%'],
-      majorEthnicGroups: ['Fang 32%', 'Mpongwe 15%', 'Mbede 14%', 'Punu 12%']
-    },
-    summary: 'A pristine ecological haven with 88% forest cover, high per-capita GDP driven by oil and manganese, and extensive protected national park networks.'
+    facts: {},
+    summary: ''
   },
 
   // Southern Africa
@@ -1817,16 +1712,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+27',
-      tld: '.za',
-      largestCity: 'Johannesburg',
-      highestPoint: 'Mafadi (3,450 m)',
-      mainExports: ['Platinum Group Metals', 'Gold', 'Iron Ore', 'Coal', 'Motor Vehicles', 'Citrus Fruit', 'Wine'],
-      religions: ['Christianity 79.8%', 'Traditional 5.4%', 'Islam 1.5%', 'Hinduism 1.2%', 'No religion 12.1%'],
-      majorEthnicGroups: ['Black African 81.4%', 'Coloured 8.2%', 'White 7.3%', 'Indian/Asian 2.7%']
-    },
-    summary: "The 'Rainbow Nation', boasting the continent's most industrialized and diversified economy, sophisticated financial markets (JSE), world-class infrastructure, and breathtaking biodiversity."
+    facts: {},
+    summary: ''
   },
   {
     id: 'AGO',
@@ -1849,16 +1736,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'SADC', 'ECCAS', 'AfCFTA'],
-    facts: {
-      callingCode: '+244',
-      tld: '.ao',
-      largestCity: 'Luanda',
-      highestPoint: 'Mount Moco (2,620 m)',
-      mainExports: ['Crude Oil', 'Diamonds', 'Natural Gas', 'Refined Petroleum'],
-      religions: ['Christianity 93.5% (Catholic 56.4%, Protestant 37.1%)', 'Traditional 4.5%', 'Other 2.0%'],
-      majorEthnicGroups: ['Ovimbundu 37%', 'Kimbundu 25%', 'Bakongo 13%', 'Mestizo 2%']
-    },
-    summary: "Major petroleum and diamond producer on the Atlantic coastline with rapid infrastructure expansion, extensive agricultural plateaus, and historic Portuguese colonial architecture."
+    facts: {},
+    summary: ''
   },
   {
     id: 'BWA',
@@ -1881,16 +1760,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+267',
-      tld: '.bw',
-      largestCity: 'Gaborone',
-      highestPoint: 'Otse Hill (1,491 m)',
-      mainExports: ['Rough & Polished Diamonds (85%)', 'Copper-Nickel', 'Beef'],
-      religions: ['Christianity 79%', 'Badimo (Indigenous) 6%', 'None 15%'],
-      majorEthnicGroups: ['Tswana 79%', 'Kalanga 11%', 'Basarwa (San) 3%']
-    },
-    summary: "Celebrated as a beacon of stable democracy, prudent mineral wealth management (Jwaneng diamond mine), and pristine wilderness in the Okavango Delta and Chobe National Park."
+    facts: {},
+    summary: ''
   },
   {
     id: 'NAM',
@@ -1913,16 +1784,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Upper middle income',
     blocs: ['AU', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+264',
-      tld: '.na',
-      largestCity: 'Windhoek',
-      highestPoint: 'Königstein / Brandberg (2,606 m)',
-      mainExports: ['Diamonds', 'Uranium (top global producer)', 'Gold', 'Zinc', 'Fish'],
-      religions: ['Christianity 87.9%', 'Traditional 10.2%', 'Other 1.9%'],
-      majorEthnicGroups: ['Ovambo 50%', 'Kavango 9%', 'Herero 7%', 'Damara 7%', 'White 6%']
-    },
-    summary: 'Stunning landscapes encompassing the world’s oldest desert (Namib), giant red dunes at Sossusvlei, leading uranium and marine diamond mining, and pioneer green hydrogen projects.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'MOZ',
@@ -1945,16 +1808,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Low income',
     blocs: ['AU', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+258',
-      tld: '.mz',
-      largestCity: 'Maputo',
-      highestPoint: 'Monte Binga (2,436 m)',
-      mainExports: ['Coal', 'Aluminum', 'Liquefied Natural Gas (LNG)', 'Electricity (Cahora Bassa)', 'Titanium', 'Prawns'],
-      religions: ['Christianity 59.8%', 'Islam 18.9%', 'None/Traditional 21.3%'],
-      majorEthnicGroups: ['Makhuwa 29%', 'Sena 11%', 'Tsonga 10%', 'Lomwe 8%']
-    },
-    summary: 'Stretching along 2,500 km of Indian Ocean coral coastlines, unlocking massive offshore Rovuma Basin natural gas reserves while expanding renewable hydropower.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'ZWE',
@@ -1977,16 +1832,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+263',
-      tld: '.zw',
-      largestCity: 'Harare',
-      highestPoint: 'Mount Nyangani (2,592 m)',
-      mainExports: ['Gold', 'Flue-cured Tobacco', 'Platinum & PGMs', 'Lithium (Africa’s largest reserves)', 'Ferrochrome'],
-      religions: ['Christianity 84.1%', 'Traditional 4.5%', 'Muslim 0.7%', 'None 10.2%'],
-      majorEthnicGroups: ['Shona 82%', 'Ndebele 14%', 'Other 4%']
-    },
-    summary: 'Home to the magnificent Victoria Falls and medieval stone city of Great Zimbabwe, possessing world-class platinum and lithium reserves and agricultural potential.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'MUS',
@@ -2009,16 +1856,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Island',
     incomeLevel: 'High income',
     blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+230',
-      tld: '.mu',
-      largestCity: 'Port Louis',
-      highestPoint: 'Piton de la Petite Rivière Noire (828 m)',
-      mainExports: ['Processed Fish', 'Textiles & Apparel', 'Cane Sugar', 'Financial Services', 'Tourism'],
-      religions: ['Hinduism 48.5%', 'Christianity 32.7%', 'Islam 17.3%', 'Other 1.5%'],
-      majorEthnicGroups: ['Indo-Mauritian 68%', 'Creole 27%', 'Sino-Mauritian 3%', 'Franco-Mauritian 2%']
-    },
-    summary: "Africa's highest-ranking nation on the Human Development Index (HDI) and Mo Ibrahim Governance Index, with an advanced offshore financial services hub and upscale tourism sector."
+    facts: {},
+    summary: ''
   },
   {
     id: 'ZMB',
@@ -2041,16 +1880,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Landlocked',
     incomeLevel: 'Lower middle income',
     blocs: ['AU', 'COMESA', 'SADC', 'AfCFTA'],
-    facts: {
-      callingCode: '+260',
-      tld: '.zm',
-      largestCity: 'Lusaka',
-      highestPoint: 'Mafinga Central (2,339 m)',
-      mainExports: ['Raw & Refined Copper (75%)', 'Cobalt', 'Gold', 'Tobacco'],
-      religions: ['Christianity 95.5%', 'Islam 1.5%', 'Traditional & Other 3.0%'],
-      majorEthnicGroups: ['Bemba 21%', 'Tonga 13.6%', 'Chewa 7.4%', 'Lozi 5.7%']
-    },
-    summary: 'A global copper powerhouse sharing the majestic Victoria Falls with Zimbabwe, undergoing major debt restructuring and clean energy expansion.'
+    facts: {},
+    summary: ''
   },
   {
     id: 'MDG',
@@ -2073,16 +1904,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Island',
     incomeLevel: 'Low income',
     blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'],
-    facts: {
-      callingCode: '+261',
-      tld: '.mg',
-      largestCity: 'Antananarivo',
-      highestPoint: 'Maromokotro (2,876 m)',
-      mainExports: ['Vanilla (80% world supply)', 'Nickel & Cobalt', 'Cloves', 'Textiles', 'Titanium Ore'],
-      religions: ['Christianity 41%', 'Traditional/Indigenous 52%', 'Islam 7%'],
-      majorEthnicGroups: ['Merina 26%', 'Betsimisaraka 15%', 'Betsileo 12%', 'Tsimihety 7%']
-    },
-    summary: "The world's fourth-largest island, an ecological wonderland with over 90% of wildlife found nowhere else on Earth (lemurs, baobabs), and the world’s leading vanilla exporter."
+    facts: {},
+    summary: ''
   },
   {
     id: 'ESH',
@@ -2104,16 +1927,8 @@ export const ATLAS_ENTITIES: AtlasEntity[] = [
     geographicType: 'Coastal',
     incomeLevel: 'Lower middle income',
     blocs: ['AU'],
-    facts: {
-      callingCode: '+212',
-      tld: '.eh',
-      largestCity: 'Laayoune',
-      highestPoint: 'Unnamed elevation (605 m)',
-      mainExports: ['Phosphates (Bou Craa)', 'Fish & Marine Resources'],
-      religions: ['Islam (Sunni) 99.9%'],
-      majorEthnicGroups: ['Sahrawi (Arab-Berber)']
-    },
-    summary: 'A sparsely populated territory in the Maghreb region bordered by the Atlantic Ocean, Morocco, Algeria, and Mauritania, possessing rich phosphate deposits and Atlantic fisheries.'
+    facts: {},
+    summary: ''
   }
 ];
 
@@ -2128,38 +1943,38 @@ export const SOVEREIGN_CODES = [
 ];
 
 export const ALL_ENTITIES_DATA: Record<string, Partial<AtlasEntity>> = {
-  BEN: { iso2: 'BJ', name: 'Benin', officialName: 'Republic of Benin', region: 'Western Africa', capital: 'Porto-Novo', landAreaKm2: 114763, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French'], national: ['Fon', 'Yoruba'] }, governmentType: 'Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'Birthplace of Vodun and former Dahomey Kingdom, vital transit corridor for Sahelian trade.' },
-  BFA: { iso2: 'BF', name: 'Burkina Faso', officialName: 'Burkina Faso', region: 'Western Africa', capital: 'Ouagadougou', landAreaKm2: 274200, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French', 'Mossi'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'], summary: 'Land of Upright People in the Sahelian heartland, major artisanal and commercial gold producer.' },
-  BDI: { iso2: 'BI', name: 'Burundi', officialName: 'Republic of Burundi', region: 'Eastern Africa', capital: 'Gitega', landAreaKm2: 27834, currency: { code: 'BIF', name: 'Burundian Franc', symbol: 'FBu' }, languages: { official: ['Kirundi', 'French', 'English'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'], summary: 'Lush Great Lakes nation on Lake Tanganyika with high-altitude coffee and tea plantations.' },
-  CPV: { iso2: 'CV', name: 'Cabo Verde', officialName: 'Republic of Cabo Verde', region: 'Western Africa', capital: 'Praia', landAreaKm2: 4033, currency: { code: 'CVE', name: 'Cape Verdean Escudo', symbol: '$' }, languages: { official: ['Portuguese'], national: ['Kabuverdianu'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'Volcanic archipelago known for robust democratic institutions, Morna music, and blue economy.' },
-  CAF: { iso2: 'CF', name: 'Central African Republic', officialName: 'Central African Republic', region: 'Central Africa', capital: 'Bangui', landAreaKm2: 622984, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['Sango', 'French'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'ECCAS', 'AfCFTA'], summary: 'Richly endowed with diamonds, gold, and timber in the tropical transition zone between Sahel and Congo rainforest.' },
-  TCD: { iso2: 'TD', name: 'Chad', officialName: 'Republic of Chad', region: 'Central Africa', capital: "N'Djamena", landAreaKm2: 1284000, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['French', 'Arabic'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'ECCAS', 'AfCFTA'], summary: 'Spanning the Sahara desert and Lake Chad basin, oil exporter with rich pastoralist heritage.' },
-  COM: { iso2: 'KM', name: 'Comoros', officialName: 'Union of the Comoros', region: 'Eastern Africa', capital: 'Moroni', landAreaKm2: 2235, currency: { code: 'KMF', name: 'Comorian Franc', symbol: 'CF' }, languages: { official: ['Comorian', 'Arabic', 'French'] }, governmentType: 'Federal Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'COMESA', 'AfCFTA'], summary: 'The Perfume Islands in the Mozambique Channel, world leader in ylang-ylang perfume essence and vanilla.' },
-  COG: { iso2: 'CG', name: 'Congo (Republic)', officialName: 'Republic of the Congo', region: 'Central Africa', capital: 'Brazzaville', landAreaKm2: 342000, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['French'], national: ['Lingala', 'Kikongo'] }, governmentType: 'Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'ECCAS', 'AfCFTA'], summary: 'Atlantic coastal state on the right bank of the Congo River, significant crude oil producer and tropical timber exporter.' },
-  DJI: { iso2: 'DJ', name: 'Djibouti', officialName: 'Republic of Djibouti', region: 'Eastern Africa', capital: 'Djibouti City', landAreaKm2: 23200, currency: { code: 'DJF', name: 'Djiboutian Franc', symbol: 'Fdj' }, languages: { official: ['Arabic', 'French'], national: ['Somali', 'Afar'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'COMESA', 'AfCFTA'], summary: 'Strategic maritime chokepoint on the Bab-el-Mandeb strait connecting Red Sea and Indian Ocean, premier regional transshipment hub.' },
-  GNQ: { iso2: 'GQ', name: 'Equatorial Guinea', officialName: 'Republic of Equatorial Guinea', region: 'Central Africa', capital: 'Malabo / Ciudad de la Paz', landAreaKm2: 28051, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['Spanish', 'French', 'Portuguese'] }, governmentType: 'Presidential Republic', incomeLevel: 'Upper middle income', geographicType: 'Coastal', blocs: ['AU', 'ECCAS', 'AfCFTA'], summary: 'Oil-rich state consisting of the Bioko island and Rio Muni mainland, only Spanish-speaking nation in Africa.' },
-  ERI: { iso2: 'ER', name: 'Eritrea', officialName: 'State of Eritrea', region: 'Eastern Africa', capital: 'Asmara', landAreaKm2: 117600, currency: { code: 'ERN', name: 'Nakfa', symbol: 'Nfk' }, languages: { official: ['Tigrinya', 'Arabic', 'English'] }, governmentType: 'Unitary Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'COMESA', 'AfCFTA'], summary: 'Red Sea nation featuring modernist Italian colonial architecture in UNESCO-listed Asmara, and high mineral potential.' },
-  SWZ: { iso2: 'SZ', name: 'Eswatini', officialName: 'Kingdom of Eswatini', region: 'Southern Africa', capital: 'Mbabane (Exec), Lobamba (Leg)', landAreaKm2: 17364, currency: { code: 'SZL', name: 'Swazi Lilangeni', symbol: 'E' }, languages: { official: ['siSwati', 'English'] }, governmentType: 'Absolute Monarchy', incomeLevel: 'Lower middle income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'], summary: 'Southern Africa’s last absolute monarchy, celebrated for vibrant cultural traditions (Umhlanga) and sugar manufacturing.' },
-  GMB: { iso2: 'GM', name: 'Gambia', officialName: 'Republic of The Gambia', region: 'Western Africa', capital: 'Banjul', landAreaKm2: 10689, currency: { code: 'GMD', name: 'Gambian Dalasi', symbol: 'D' }, languages: { official: ['English'], national: ['Mandinka', 'Wolof', 'Fula'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'The smallest mainland African nation, formed along the fertile Gambia River, famed for ecotourism and birdlife.' },
-  GIN: { iso2: 'GN', name: 'Guinea', officialName: 'Republic of Guinea', region: 'Western Africa', capital: 'Conakry', landAreaKm2: 245857, currency: { code: 'GNF', name: 'Guinean Franc', symbol: 'FG' }, languages: { official: ['French'], national: ['Fula', 'Maninka', 'Susu'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: "Possesses the world's largest bauxite (aluminum ore) reserves and the massive Simandou high-grade iron ore deposits." },
-  GNB: { iso2: 'GW', name: 'Guinea-Bissau', officialName: 'Republic of Guinea-Bissau', region: 'Western Africa', capital: 'Bissau', landAreaKm2: 36125, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['Portuguese'], national: ['Crioulo'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'Coastal and archipelago state (Bijagós biosphere), leading global cashew nut exporter.' },
-  LSO: { iso2: 'LS', name: 'Lesotho', officialName: 'Kingdom of Lesotho', region: 'Southern Africa', capital: 'Maseru', landAreaKm2: 30355, currency: { code: 'LSL', name: 'Lesotho Loti', symbol: 'L' }, languages: { official: ['Sesotho', 'English'] }, governmentType: 'Constitutional Monarchy', incomeLevel: 'Lower middle income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'AfCFTA'], summary: "The 'Kingdom in the Sky', entirely encircled by South Africa, exporter of pure mountain water and high-grade diamonds." },
-  LBR: { iso2: 'LR', name: 'Liberia', officialName: 'Republic of Liberia', region: 'Western Africa', capital: 'Monrovia', landAreaKm2: 111369, currency: { code: 'LRD', name: 'Liberian Dollar', symbol: 'L$' }, languages: { official: ['English'], national: ['Kpelle', 'Bassa'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: "Africa's oldest modern republic (1847), leading global maritime ship registry, rich in iron ore, rubber, and timber." },
-  MWI: { iso2: 'MW', name: 'Malawi', officialName: 'Republic of Malawi', region: 'Eastern Africa', capital: 'Lilongwe', landAreaKm2: 118484, currency: { code: 'MWK', name: 'Malawian Kwacha', symbol: 'MK' }, languages: { official: ['English', 'Chichewa'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'], summary: "The 'Warm Heart of Africa', centered around Lake Malawi’s UNESCO aquatic biodiversity and burley tobacco exports." },
-  MLI: { iso2: 'ML', name: 'Mali', officialName: 'Republic of Mali', region: 'Western Africa', capital: 'Bamako', landAreaKm2: 1240192, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['Bambara'], national: ['French', 'Fulfulde', 'Songhai'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'], summary: 'Historic home to the ancient Mali and Songhai Empires, Timbuktu manuscripts, and major gold mining operations.' },
-  MRT: { iso2: 'MR', name: 'Mauritania', officialName: 'Islamic Republic of Mauritania', region: 'Western Africa', capital: 'Nouakchott', landAreaKm2: 1030700, currency: { code: 'MRU', name: 'Mauritanian Ouguiya', symbol: 'UM' }, languages: { official: ['Arabic'], national: ['Pulaar', 'Soninke', 'Wolof', 'French'] }, governmentType: 'Islamic Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'AMU', 'AfCFTA'], summary: 'Bridge between Arab North Africa and sub-Saharan Africa, rich in Zouérat iron ore, gold, and Atlantic fishing.' },
-  NER: { iso2: 'NE', name: 'Niger', officialName: 'Republic of the Niger', region: 'Western Africa', capital: 'Niamey', landAreaKm2: 1267000, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French', 'Hausa'], national: ['Zarma', 'Tamajaq', 'Fulfulde'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'], summary: 'Sahelian state with vast Sahara territories, global supplier of high-grade uranium and new oil pipeline connectivity.' },
-  STP: { iso2: 'ST', name: 'São Tomé and Príncipe', officialName: 'Democratic Republic of São Tomé and Príncipe', region: 'Central Africa', capital: 'São Tomé', landAreaKm2: 964, currency: { code: 'STN', name: 'São Tomé Dobra', symbol: 'Db' }, languages: { official: ['Portuguese'], national: ['Forro', 'Angolar'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'ECCAS', 'AfCFTA'], summary: 'Volcanic equatorial islands in the Gulf of Guinea, celebrated for organic high-grade cocoa and pristine marine ecosystems.' },
-  SYC: { iso2: 'SC', name: 'Seychelles', officialName: 'Republic of Seychelles', region: 'Eastern Africa', capital: 'Victoria', landAreaKm2: 459, currency: { code: 'SCR', name: 'Seychellois Rupee', symbol: 'SR' }, languages: { official: ['Seychellois Creole', 'English', 'French'] }, governmentType: 'Presidential Republic', incomeLevel: 'High income', geographicType: 'Island', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'], summary: 'Archipelago of 115 islands boasting the highest GDP per capita in Africa, pioneer of Blue Economy bonds and marine conservation.' },
-  SLE: { iso2: 'SL', name: 'Sierra Leone', officialName: 'Republic of Sierra Leone', region: 'Western Africa', capital: 'Freetown', landAreaKm2: 71740, currency: { code: 'SLE', name: 'Sierra Leonean Leone', symbol: 'Le' }, languages: { official: ['English'], national: ['Krio', 'Mende', 'Temne'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'Natural deep-water harbor capital at Freetown, world-famous diamond deposits, rutile, and rich coastal fisheries.' },
-  SOM: { iso2: 'SO', name: 'Somalia', officialName: 'Federal Republic of Somalia', region: 'Eastern Africa', capital: 'Mogadishu', landAreaKm2: 637657, currency: { code: 'SOS', name: 'Somali Shilling', symbol: 'Sh.So.' }, languages: { official: ['Somali', 'Arabic'] }, governmentType: 'Federal Parliamentary Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'], summary: "Possessing Africa's longest mainland coastline (over 3,300 km) on the Gulf of Aden and Indian Ocean, vital livestock economy." },
-  SSD: { iso2: 'SS', name: 'South Sudan', officialName: 'Republic of South Sudan', region: 'Eastern Africa', capital: 'Juba', landAreaKm2: 644329, currency: { code: 'SSP', name: 'South Sudanese Pound', symbol: '£' }, languages: { official: ['English'], national: ['Dinka', 'Nuer', 'Bari'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'EAC', 'AfCFTA'], summary: "The world's newest sovereign state (independent 2011), endowed with rich oilfields and the expansive Sudd wetlands on the White Nile." },
-  TGO: { iso2: 'TG', name: 'Togo', officialName: 'Togolese Republic', region: 'Western Africa', capital: 'Lomé', landAreaKm2: 56785, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French'], national: ['Ewe', 'Kabiye'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'], summary: 'Deepwater container port hub at Lomé, major phosphate exporter, and regional financial center.' }
+  BEN: { iso2: 'BJ', name: 'Benin', officialName: 'Republic of Benin', region: 'Western Africa', capital: 'Porto-Novo', landAreaKm2: 114763, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French'], national: ['Fon', 'Yoruba'] }, governmentType: 'Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  BFA: { iso2: 'BF', name: 'Burkina Faso', officialName: 'Burkina Faso', region: 'Western Africa', capital: 'Ouagadougou', landAreaKm2: 274200, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French', 'Mossi'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'] },
+  BDI: { iso2: 'BI', name: 'Burundi', officialName: 'Republic of Burundi', region: 'Eastern Africa', capital: 'Gitega', landAreaKm2: 27834, currency: { code: 'BIF', name: 'Burundian Franc', symbol: 'FBu' }, languages: { official: ['Kirundi', 'French', 'English'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'] },
+  CPV: { iso2: 'CV', name: 'Cabo Verde', officialName: 'Republic of Cabo Verde', region: 'Western Africa', capital: 'Praia', landAreaKm2: 4033, currency: { code: 'CVE', name: 'Cape Verdean Escudo', symbol: '$' }, languages: { official: ['Portuguese'], national: ['Kabuverdianu'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  CAF: { iso2: 'CF', name: 'Central African Republic', officialName: 'Central African Republic', region: 'Central Africa', capital: 'Bangui', landAreaKm2: 622984, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['Sango', 'French'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'ECCAS', 'AfCFTA'] },
+  TCD: { iso2: 'TD', name: 'Chad', officialName: 'Republic of Chad', region: 'Central Africa', capital: "N'Djamena", landAreaKm2: 1284000, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['French', 'Arabic'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'ECCAS', 'AfCFTA'] },
+  COM: { iso2: 'KM', name: 'Comoros', officialName: 'Union of the Comoros', region: 'Eastern Africa', capital: 'Moroni', landAreaKm2: 2235, currency: { code: 'KMF', name: 'Comorian Franc', symbol: 'CF' }, languages: { official: ['Comorian', 'Arabic', 'French'] }, governmentType: 'Federal Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'COMESA', 'AfCFTA'] },
+  COG: { iso2: 'CG', name: 'Congo (Republic)', officialName: 'Republic of the Congo', region: 'Central Africa', capital: 'Brazzaville', landAreaKm2: 342000, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['French'], national: ['Lingala', 'Kikongo'] }, governmentType: 'Presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'ECCAS', 'AfCFTA'] },
+  DJI: { iso2: 'DJ', name: 'Djibouti', officialName: 'Republic of Djibouti', region: 'Eastern Africa', capital: 'Djibouti City', landAreaKm2: 23200, currency: { code: 'DJF', name: 'Djiboutian Franc', symbol: 'Fdj' }, languages: { official: ['Arabic', 'French'], national: ['Somali', 'Afar'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'COMESA', 'AfCFTA'] },
+  GNQ: { iso2: 'GQ', name: 'Equatorial Guinea', officialName: 'Republic of Equatorial Guinea', region: 'Central Africa', capital: 'Malabo / Ciudad de la Paz', landAreaKm2: 28051, currency: { code: 'XAF', name: 'CFA Franc', symbol: 'FCFA' }, languages: { official: ['Spanish', 'French', 'Portuguese'] }, governmentType: 'Presidential Republic', incomeLevel: 'Upper middle income', geographicType: 'Coastal', blocs: ['AU', 'ECCAS', 'AfCFTA'] },
+  ERI: { iso2: 'ER', name: 'Eritrea', officialName: 'State of Eritrea', region: 'Eastern Africa', capital: 'Asmara', landAreaKm2: 117600, currency: { code: 'ERN', name: 'Nakfa', symbol: 'Nfk' }, languages: { official: ['Tigrinya', 'Arabic', 'English'] }, governmentType: 'Unitary Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'COMESA', 'AfCFTA'] },
+  SWZ: { iso2: 'SZ', name: 'Eswatini', officialName: 'Kingdom of Eswatini', region: 'Southern Africa', capital: 'Mbabane (Exec), Lobamba (Leg)', landAreaKm2: 17364, currency: { code: 'SZL', name: 'Swazi Lilangeni', symbol: 'E' }, languages: { official: ['siSwati', 'English'] }, governmentType: 'Absolute Monarchy', incomeLevel: 'Lower middle income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'] },
+  GMB: { iso2: 'GM', name: 'Gambia', officialName: 'Republic of The Gambia', region: 'Western Africa', capital: 'Banjul', landAreaKm2: 10689, currency: { code: 'GMD', name: 'Gambian Dalasi', symbol: 'D' }, languages: { official: ['English'], national: ['Mandinka', 'Wolof', 'Fula'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  GIN: { iso2: 'GN', name: 'Guinea', officialName: 'Republic of Guinea', region: 'Western Africa', capital: 'Conakry', landAreaKm2: 245857, currency: { code: 'GNF', name: 'Guinean Franc', symbol: 'FG' }, languages: { official: ['French'], national: ['Fula', 'Maninka', 'Susu'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  GNB: { iso2: 'GW', name: 'Guinea-Bissau', officialName: 'Republic of Guinea-Bissau', region: 'Western Africa', capital: 'Bissau', landAreaKm2: 36125, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['Portuguese'], national: ['Crioulo'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  LSO: { iso2: 'LS', name: 'Lesotho', officialName: 'Kingdom of Lesotho', region: 'Southern Africa', capital: 'Maseru', landAreaKm2: 30355, currency: { code: 'LSL', name: 'Lesotho Loti', symbol: 'L' }, languages: { official: ['Sesotho', 'English'] }, governmentType: 'Constitutional Monarchy', incomeLevel: 'Lower middle income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'AfCFTA'] },
+  LBR: { iso2: 'LR', name: 'Liberia', officialName: 'Republic of Liberia', region: 'Western Africa', capital: 'Monrovia', landAreaKm2: 111369, currency: { code: 'LRD', name: 'Liberian Dollar', symbol: 'L$' }, languages: { official: ['English'], national: ['Kpelle', 'Bassa'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  MWI: { iso2: 'MW', name: 'Malawi', officialName: 'Republic of Malawi', region: 'Eastern Africa', capital: 'Lilongwe', landAreaKm2: 118484, currency: { code: 'MWK', name: 'Malawian Kwacha', symbol: 'MK' }, languages: { official: ['English', 'Chichewa'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'] },
+  MLI: { iso2: 'ML', name: 'Mali', officialName: 'Republic of Mali', region: 'Western Africa', capital: 'Bamako', landAreaKm2: 1240192, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['Bambara'], national: ['French', 'Fulfulde', 'Songhai'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'] },
+  MRT: { iso2: 'MR', name: 'Mauritania', officialName: 'Islamic Republic of Mauritania', region: 'Western Africa', capital: 'Nouakchott', landAreaKm2: 1030700, currency: { code: 'MRU', name: 'Mauritanian Ouguiya', symbol: 'UM' }, languages: { official: ['Arabic'], national: ['Pulaar', 'Soninke', 'Wolof', 'French'] }, governmentType: 'Islamic Republic', incomeLevel: 'Lower middle income', geographicType: 'Coastal', blocs: ['AU', 'AMU', 'AfCFTA'] },
+  NER: { iso2: 'NE', name: 'Niger', officialName: 'Republic of the Niger', region: 'Western Africa', capital: 'Niamey', landAreaKm2: 1267000, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French', 'Hausa'], national: ['Zarma', 'Tamajaq', 'Fulfulde'] }, governmentType: 'Transitional Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'AfCFTA'] },
+  STP: { iso2: 'ST', name: 'São Tomé and Príncipe', officialName: 'Democratic Republic of São Tomé and Príncipe', region: 'Central Africa', capital: 'São Tomé', landAreaKm2: 964, currency: { code: 'STN', name: 'São Tomé Dobra', symbol: 'Db' }, languages: { official: ['Portuguese'], national: ['Forro', 'Angolar'] }, governmentType: 'Semi-presidential Republic', incomeLevel: 'Lower middle income', geographicType: 'Island', blocs: ['AU', 'ECCAS', 'AfCFTA'] },
+  SYC: { iso2: 'SC', name: 'Seychelles', officialName: 'Republic of Seychelles', region: 'Eastern Africa', capital: 'Victoria', landAreaKm2: 459, currency: { code: 'SCR', name: 'Seychellois Rupee', symbol: 'SR' }, languages: { official: ['Seychellois Creole', 'English', 'French'] }, governmentType: 'Presidential Republic', incomeLevel: 'High income', geographicType: 'Island', blocs: ['AU', 'SADC', 'COMESA', 'AfCFTA'] },
+  SLE: { iso2: 'SL', name: 'Sierra Leone', officialName: 'Republic of Sierra Leone', region: 'Western Africa', capital: 'Freetown', landAreaKm2: 71740, currency: { code: 'SLE', name: 'Sierra Leonean Leone', symbol: 'Le' }, languages: { official: ['English'], national: ['Krio', 'Mende', 'Temne'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] },
+  SOM: { iso2: 'SO', name: 'Somalia', officialName: 'Federal Republic of Somalia', region: 'Eastern Africa', capital: 'Mogadishu', landAreaKm2: 637657, currency: { code: 'SOS', name: 'Somali Shilling', symbol: 'Sh.So.' }, languages: { official: ['Somali', 'Arabic'] }, governmentType: 'Federal Parliamentary Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'EAC', 'COMESA', 'AfCFTA'] },
+  SSD: { iso2: 'SS', name: 'South Sudan', officialName: 'Republic of South Sudan', region: 'Eastern Africa', capital: 'Juba', landAreaKm2: 644329, currency: { code: 'SSP', name: 'South Sudanese Pound', symbol: '£' }, languages: { official: ['English'], national: ['Dinka', 'Nuer', 'Bari'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Landlocked', blocs: ['AU', 'EAC', 'AfCFTA'] },
+  TGO: { iso2: 'TG', name: 'Togo', officialName: 'Togolese Republic', region: 'Western Africa', capital: 'Lomé', landAreaKm2: 56785, currency: { code: 'XOF', name: 'CFA Franc', symbol: 'CFA' }, languages: { official: ['French'], national: ['Ewe', 'Kabiye'] }, governmentType: 'Presidential Republic', incomeLevel: 'Low income', geographicType: 'Coastal', blocs: ['AU', 'ECOWAS', 'AfCFTA'] }
 };
 
 // Generate full unified entity dictionary
 export function getInitialEntities(): AtlasEntity[] {
-  const baseEntities = [...ATLAS_ENTITIES];
+  const baseEntities = ATLAS_ENTITIES.map(e => ({ ...e, facts: { ...e.facts } }));
   const baseIds = new Set(baseEntities.map(e => e.id));
 
   // Add the remaining sovereign states
@@ -2195,347 +2010,3 @@ export function getInitialEntities(): AtlasEntity[] {
 
   return baseEntities;
 }
-
-export const UNESCO_HERITAGE_SITES: HeritageSite[] = [
-  {
-    id: 'DZA_TIPASA',
-    entityId: 'DZA',
-    name: 'Tipasa',
-    category: 'Cultural',
-    inscribedYear: 1982,
-    criteria: '(iii)(iv)',
-    endangered: false,
-    description: 'Ancient Punic trading post conquered by Rome and transformed into a strategic base for Mauretania.',
-    location: 'Tipaza Province, Algeria',
-    unescoId: 193,
-    imageUrl: 'https://images.unsplash.com/photo-1596484552834-6a58f850e0a1?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'DZA_DJEMILA',
-    entityId: 'DZA',
-    name: 'Djémila (Cuicul)',
-    category: 'Cultural',
-    inscribedYear: 1982,
-    criteria: '(iii)(iv)',
-    endangered: false,
-    description: 'Remarkable example of Roman town planning adapted to mountain terrain, featuring triumphal arches and basilicas.',
-    location: 'Sétif Province, Algeria',
-    unescoId: 191
-  },
-  {
-    id: 'DZA_CASBAH',
-    entityId: 'DZA',
-    name: 'Kasbah of Algiers',
-    category: 'Cultural',
-    inscribedYear: 1992,
-    criteria: '(ii)(v)',
-    endangered: false,
-    description: 'Unique Islamic medina overlooking the Mediterranean with Ottoman palaces, mosques, and community hamlets.',
-    location: 'Algiers, Algeria',
-    unescoId: 565
-  },
-  {
-    id: 'DZA_TASSILI',
-    entityId: 'DZA',
-    name: "Tassili n'Ajjer",
-    category: 'Mixed',
-    inscribedYear: 1982,
-    criteria: '(i)(iii)(vii)(viii)',
-    endangered: false,
-    description: 'Vast Saharan plateau with over 15,000 prehistoric rock paintings depicting wildlife when the Sahara was fertile.',
-    location: 'Illizi and Djanet Provinces, Algeria',
-    unescoId: 179
-  },
-  {
-    id: 'EGY_PYRAMIDS',
-    entityId: 'EGY',
-    name: 'Memphis and its Necropolis – the Pyramid Fields from Giza to Dahshur',
-    category: 'Cultural',
-    inscribedYear: 1979,
-    criteria: '(i)(iii)(vi)',
-    endangered: false,
-    description: 'The monumental rock tombs of the Old Kingdom including the Great Pyramids of Khufu, Khafre, Menkaure, and the Great Sphinx.',
-    location: 'Giza Governorate, Egypt',
-    unescoId: 86,
-    imageUrl: 'https://images.unsplash.com/photo-1503177119275-0aa32b3a9368?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'EGY_THEBES',
-    entityId: 'EGY',
-    name: 'Ancient Thebes with its Necropolis (Luxor & Karnak)',
-    category: 'Cultural',
-    inscribedYear: 1979,
-    criteria: '(i)(iii)(vi)',
-    endangered: false,
-    description: 'Capital of Egypt during the Middle and New Kingdoms, home to Karnak temple complex, Luxor Temple, and the Valley of the Kings.',
-    location: 'Luxor Governorate, Egypt',
-    unescoId: 87
-  },
-  {
-    id: 'ETH_LALIBELA',
-    entityId: 'ETH',
-    name: 'Rock-Hewn Churches, Lalibela',
-    category: 'Cultural',
-    inscribedYear: 1978,
-    criteria: '(i)(ii)(iii)',
-    endangered: false,
-    description: 'Eleven monolithic medieval cave churches carved from solid volcanic rock in the 13th century as a New Jerusalem.',
-    location: 'Amhara Region, Ethiopia',
-    unescoId: 18,
-    imageUrl: 'https://images.unsplash.com/photo-1584646098378-0874589d76b1?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'ETH_SIMIEN',
-    entityId: 'ETH',
-    name: 'Simien National Park',
-    category: 'Natural',
-    inscribedYear: 1978,
-    criteria: '(vii)(x)',
-    endangered: false,
-    description: 'Dramatic volcanic peaks and sheer precipices harboring rare endemic species like the Walia ibex and Gelada baboon.',
-    location: 'Amhara Region, Ethiopia',
-    unescoId: 9
-  },
-  {
-    id: 'KEN_TURKANA',
-    entityId: 'KEN',
-    name: 'Lake Turkana National Parks',
-    category: 'Natural',
-    inscribedYear: 1997,
-    criteria: '(viii)(x)',
-    endangered: true,
-    description: "The world's largest permanent desert lake, critical breeding ground for Nile crocodiles, and site of iconic hominid fossil discoveries at Koobi Fora.",
-    location: 'Marsabit and Turkana Counties, Kenya',
-    unescoId: 801
-  },
-  {
-    id: 'KEN_FORT_JESUS',
-    entityId: 'KEN',
-    name: 'Fort Jesus, Mombasa',
-    category: 'Cultural',
-    inscribedYear: 2011,
-    criteria: '(ii)(iv)',
-    endangered: false,
-    description: 'Portuguese fortress built in 1593–1596 commanding the entrance to Mombasa harbor, reflecting Renaissance military architecture.',
-    location: 'Mombasa County, Kenya',
-    unescoId: 1295
-  },
-  {
-    id: 'TZA_SERENGETI',
-    entityId: 'TZA',
-    name: 'Serengeti National Park',
-    category: 'Natural',
-    inscribedYear: 1981,
-    criteria: '(vii)(x)',
-    endangered: false,
-    description: 'Immense savanna ecosystem staging the annual Great Migration of over 1.5 million wildebeest and hundreds of thousands of zebras and gazelles.',
-    location: 'Mara, Simiyu and Arusha Regions, Tanzania',
-    unescoId: 156,
-    imageUrl: 'https://images.unsplash.com/photo-1516426122078-c23e76319801?auto=format&fit=crop&w=800&q=80'
-  },
-  {
-    id: 'TZA_KILIMANJARO',
-    entityId: 'TZA',
-    name: 'Kilimanjaro National Park',
-    category: 'Natural',
-    inscribedYear: 1987,
-    criteria: '(vii)',
-    endangered: false,
-    description: "Iconic solitary stratovolcano and Africa's highest mountain peak (5,895m), rising dramatically above savanna plains.",
-    location: 'Kilimanjaro Region, Tanzania',
-    unescoId: 403
-  },
-  {
-    id: 'TZA_ZANZIBAR',
-    entityId: 'TZA',
-    name: 'Stone Town of Zanzibar',
-    category: 'Cultural',
-    inscribedYear: 2000,
-    criteria: '(ii)(iii)(vi)',
-    endangered: false,
-    description: 'Fine example of Swahili coastal trading town blending African, Arab, Indian, and European architectural styles with carved wooden doors.',
-    location: 'Unguja Island, Zanzibar, Tanzania',
-    unescoId: 173
-  },
-  {
-    id: 'ZAF_ROBBEN',
-    entityId: 'ZAF',
-    name: 'Robben Island',
-    category: 'Cultural',
-    inscribedYear: 1999,
-    criteria: '(iii)(vi)',
-    endangered: false,
-    description: 'Historic prison island in Table Bay where Nelson Mandela and other anti-apartheid freedom fighters were incarcerated.',
-    location: 'Western Cape, South Africa',
-    unescoId: 916
-  },
-  {
-    id: 'ZAF_CRADLE',
-    entityId: 'ZAF',
-    name: 'Fossil Hominid Sites of South Africa (Cradle of Humankind)',
-    category: 'Cultural',
-    inscribedYear: 1999,
-    criteria: '(iii)(vi)',
-    endangered: false,
-    description: 'Limestone caves containing an extraordinarily rich archive of fossil evidence for early human evolution (Australopithecus).',
-    location: 'Gauteng and North West Provinces, South Africa',
-    unescoId: 915
-  },
-  {
-    id: 'ZAF_DRAKENSBERG',
-    entityId: 'ZAF',
-    name: 'Maloti-Drakensberg Park',
-    category: 'Mixed',
-    inscribedYear: 2000,
-    criteria: '(i)(iii)(vii)(x)',
-    endangered: false,
-    description: 'Towering basalt cliffs and rich San rock art painted over 4,000 years in mountain shelters.',
-    location: 'KwaZulu-Natal, South Africa (transboundary with Lesotho)',
-    unescoId: 985
-  },
-  {
-    id: 'COD_VIRUNGA',
-    entityId: 'COD',
-    name: 'Virunga National Park',
-    category: 'Natural',
-    inscribedYear: 1979,
-    criteria: '(vii)(viii)(x)',
-    endangered: true,
-    description: "Africa's oldest national park, encompassing glaciers on the Rwenzoris, active Nyiragongo lava lake, and endangered mountain gorillas.",
-    location: 'North Kivu and Ituri Provinces, DR Congo',
-    unescoId: 63
-  },
-  {
-    id: 'SEN_GOREE',
-    entityId: 'SEN',
-    name: 'Island of Gorée',
-    category: 'Cultural',
-    inscribedYear: 1978,
-    criteria: '(vi)',
-    endangered: false,
-    description: 'Symbolic memorial off the coast of Dakar recalling the transatlantic slave trade with its poignant House of Slaves.',
-    location: 'Dakar Region, Senegal',
-    unescoId: 26
-  },
-  {
-    id: 'GHA_FORTS',
-    entityId: 'GHA',
-    name: 'Forts and Castles, Volta, Greater Accra, Central and Western Regions',
-    category: 'Cultural',
-    inscribedYear: 1979,
-    criteria: '(vi)',
-    endangered: false,
-    description: 'Chain of fortified trading posts (including Cape Coast Castle and Elmina Castle) along the Gold Coast.',
-    location: 'Central, Western and Greater Accra Regions, Ghana',
-    unescoId: 34
-  },
-  {
-    id: 'ZWE_GREAT_ZIMBABWE',
-    entityId: 'ZWE',
-    name: 'Great Zimbabwe National Monument',
-    category: 'Cultural',
-    inscribedYear: 1986,
-    criteria: '(i)(iii)(vi)',
-    endangered: false,
-    description: 'Majestic dry-stone medieval city of the Shona civilization spanning the 11th to 15th centuries.',
-    location: 'Masvingo Province, Zimbabwe',
-    unescoId: 364
-  },
-  {
-    id: 'ZWE_VICTORIA_FALLS',
-    entityId: 'ZWE',
-    name: 'Mosi-oa-Tunya / Victoria Falls',
-    category: 'Natural',
-    inscribedYear: 1989,
-    criteria: '(vii)(viii)',
-    endangered: false,
-    description: "The world's greatest curtain of falling water on the Zambezi River ('The Smoke that Thunders').",
-    location: 'Matabeleland North, Zimbabwe / Southern Province, Zambia',
-    unescoId: 509
-  },
-  {
-    id: 'BWA_OKAVANGO',
-    entityId: 'BWA',
-    name: 'Okavango Delta',
-    category: 'Natural',
-    inscribedYear: 2014,
-    criteria: '(vii)(ix)(x)',
-    endangered: false,
-    description: "The 1,000th UNESCO World Heritage site: a permanent inland wetland system where the Okavango River drains into the Kalahari sands.",
-    location: 'North-West District, Botswana',
-    unescoId: 1432
-  },
-  {
-    id: 'NAM_NAMIB',
-    entityId: 'NAM',
-    name: 'Namib Sand Sea',
-    category: 'Natural',
-    inscribedYear: 2013,
-    criteria: '(vii)(viii)(ix)(x)',
-    endangered: false,
-    description: 'The only coastal desert in the world that includes extensive dune fields influenced by fog, supporting endemic beetle and reptile life.',
-    location: 'Hardap and Erongo Regions, Namibia',
-    unescoId: 1430
-  }
-];
-
-export const SUBNATIONAL_UNITS: SubnationalUnit[] = [
-  // Nigeria
-  { id: 'NGA-LA', entityId: 'NGA', name: 'Lagos State', type: 'State', capital: 'Ikeja', population: 16500000, areaKm2: 3577 },
-  { id: 'NGA-KN', entityId: 'NGA', name: 'Kano State', type: 'State', capital: 'Kano', population: 15400000, areaKm2: 20131 },
-  { id: 'NGA-RI', entityId: 'NGA', name: 'Rivers State', type: 'State', capital: 'Port Harcourt', population: 7800000, areaKm2: 11077 },
-  { id: 'NGA-FC', entityId: 'NGA', name: 'Federal Capital Territory', type: 'Federal Territory', capital: 'Abuja', population: 3800000, areaKm2: 7315 },
-  // South Africa
-  { id: 'ZAF-GT', entityId: 'ZAF', name: 'Gauteng', type: 'Province', capital: 'Johannesburg', population: 16100000, areaKm2: 18178 },
-  { id: 'ZAF-KZN', entityId: 'ZAF', name: 'KwaZulu-Natal', type: 'Province', capital: 'Pietermaritzburg', population: 12400000, areaKm2: 94361 },
-  { id: 'ZAF-WC', entityId: 'ZAF', name: 'Western Cape', type: 'Province', capital: 'Cape Town', population: 7400000, areaKm2: 129462 },
-  // Egypt
-  { id: 'EGY-CAI', entityId: 'EGY', name: 'Cairo Governorate', type: 'Governorate', capital: 'Cairo', population: 10200000, areaKm2: 3085 },
-  { id: 'EGY-GIZ', entityId: 'EGY', name: 'Giza Governorate', type: 'Governorate', capital: 'Giza', population: 9400000, areaKm2: 13184 },
-  { id: 'EGY-ALX', entityId: 'EGY', name: 'Alexandria Governorate', type: 'Governorate', capital: 'Alexandria', population: 5500000, areaKm2: 2300 },
-  // Kenya
-  { id: 'KEN-NBO', entityId: 'KEN', name: 'Nairobi City County', type: 'County', capital: 'Nairobi', population: 4400000, areaKm2: 696 },
-  { id: 'KEN-MBA', entityId: 'KEN', name: 'Mombasa County', type: 'County', capital: 'Mombasa', population: 1200000, areaKm2: 295 },
-  { id: 'KEN-KSU', entityId: 'KEN', name: 'Kisumu County', type: 'County', capital: 'Kisumu', population: 1150000, areaKm2: 2085 }
-];
-
-export const QUALITY_FLAGS: QualityFlag[] = [
-  {
-    id: 'QF-SDN-CONFLICT',
-    entityId: 'SDN',
-    indicatorId: 'NY.GDP.MKTP.CD',
-    severity: 'conflict',
-    category: 'Source Discrepancy & Civil Strife',
-    description: 'Post-2023 macroeconomic estimates for Sudan differ by up to 24% between IMF WEO estimates and regional projections due to active conflict disruption.',
-    sourceId: 'imf',
-    resolution: 'Using official IMF 2024 revised staff estimates with provisional flag annotation.'
-  },
-  {
-    id: 'QF-ZWE-CURRENCY',
-    entityId: 'ZWE',
-    indicatorId: 'FP.CPI.TOTL.ZG',
-    severity: 'warning',
-    category: 'Currency Redenomination',
-    description: 'Introduction of Zimbabwe Gold (ZiG) in April 2024 resets inflation baseline. Historical figures reflect legacy Zimdollar hyperinflation cycles.',
-    sourceId: 'imf',
-    resolution: 'Displayed values explicitly note the monetary transition period.'
-  },
-  {
-    id: 'QF-COD-MINING',
-    entityId: 'COD',
-    indicatorId: 'BX.KLT.DINV.CD.WD',
-    severity: 'provisional',
-    category: 'Artisanal Sector Exclusion',
-    description: 'FDI and export figures exclude undocumented artisanal cobalt and coltan mining value chains.',
-    sourceId: 'world_bank',
-    resolution: 'Annotated with formal commercial sector scope.'
-  },
-  {
-    id: 'QF-ESH-SOVEREIGNTY',
-    entityId: 'ESH',
-    severity: 'info',
-    category: 'Status & Data Disaggregation',
-    description: 'Statistical reporting for Western Sahara is frequently aggregated within Moroccan national statistics or reported independently by UN peace missions.',
-    resolution: 'Segregated as non-sovereign disputed territory to prevent double-counting in continental totals.'
-  }
-];

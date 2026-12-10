@@ -11,7 +11,8 @@ import { PreferencesDropdown } from '../components/PreferencesDropdown';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
 import { UnifiedInspectorDrawer } from '../components/UnifiedInspectorDrawer';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
-import { ActualSvgOverlayViewer } from '../components/ethnicTree/ActualSvgOverlayViewer';
+import ActualSvgOverlayViewerDefault, { ActualSvgOverlayViewer } from '../components/ethnicTree/ActualSvgOverlayViewer';
+import EthnicTreeCanvasDefault, { EthnicTreeCanvas } from '../components/ethnicTree/EthnicTreeCanvas';
 import { AfcftaTradeCorridorSimulator } from '../components/afcfta/AfcftaTradeCorridorSimulator';
 import { sanitizeSvgMarkup } from '../utils/sanitizeSvg';
 import {
@@ -147,6 +148,38 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
         expect(customSvg?.innerHTML).not.toContain('<style');
         expect(customSvg?.querySelector('circle')).toBeTruthy();
       });
+    });
+
+    it('supports usePanZoomViewport keyboard zoom/reset and exposes dual exports on EthnicTreeCanvas and ActualSvgOverlayViewer', () => {
+      mockLocalJsonFetch();
+      expect(ActualSvgOverlayViewerDefault).toBe(ActualSvgOverlayViewer);
+      expect(EthnicTreeCanvasDefault).toBe(EthnicTreeCanvas);
+
+      const overlayRender = render(<ActualSvgOverlayViewer />);
+      const overlayViewport = overlayRender.getByRole('region', { name: 'Authentic SVG overlay inspection canvas' });
+      expect(overlayViewport).toBeTruthy();
+      expect(screen.getByText('Zoom: 100%')).toBeTruthy();
+
+      fireEvent.keyDown(overlayViewport, { key: '+' });
+      expect(screen.getByText('Zoom: 120%')).toBeTruthy();
+
+      fireEvent.keyDown(overlayViewport, { key: '0' });
+      expect(screen.getByText('Zoom: 100%')).toBeTruthy();
+      overlayRender.unmount();
+
+      const treeRender = render(<EthnicTreeCanvas />);
+      const treeViewport = treeRender.container.querySelector('#ethnic-tree-canvas-viewport') as HTMLElement;
+      const treeSvg = treeViewport.querySelector('svg') as SVGSVGElement;
+      expect(treeSvg.style.transform).toContain('scale(0.92)');
+
+      fireEvent.keyDown(treeViewport, { key: '+' });
+      expect(treeSvg.style.transform).toContain('scale(1.17)');
+
+      fireEvent.keyDown(treeViewport, { key: 'ArrowRight' });
+      expect(treeSvg.style.transform).toContain('translate(-48px, 0px)');
+
+      fireEvent.keyDown(treeViewport, { key: '0' });
+      expect(treeSvg.style.transform).toContain('translate(0px, 0px) scale(0.92)');
     });
   });
 

@@ -19,6 +19,10 @@ interface MapViewProps {
   onMetricChange?: (metric: string) => void;
   initialRegionFilter?: AfricanRegion | 'All';
   onRegionFilterChange?: (region: AfricanRegion | 'All') => void;
+  initialShowCriticalMinerals?: boolean;
+  onCriticalMineralsChange?: (show: boolean) => void;
+  initialAkpCategory?: string;
+  onAkpCategoryChange?: (category: string) => void;
   onNavigateToHeritage?: (siteId: number) => void;
   onOpenCompare?: (entityId: string) => void;
   onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
@@ -36,6 +40,10 @@ export const MapView: React.FC<MapViewProps> = ({
   onMetricChange,
   initialRegionFilter = 'All',
   onRegionFilterChange,
+  initialShowCriticalMinerals = false,
+  onCriticalMineralsChange,
+  initialAkpCategory,
+  onAkpCategoryChange,
   onNavigateToHeritage,
   onOpenCompare,
   onOpenAnalyticsCorrelation,
@@ -50,9 +58,13 @@ export const MapView: React.FC<MapViewProps> = ({
   );
   const [activeMetric, setActiveMetric] = useState<string>(initialMetric);
   const [internalShowUnescoSites, setInternalShowUnescoSites] = useState<boolean>(true);
-  const [showCriticalMinerals, setShowCriticalMinerals] = useState<boolean>(false);
+  const [showCriticalMinerals, setShowCriticalMinerals] = useState<boolean>(initialShowCriticalMinerals);
   const [peekCountryId, setPeekCountryId] = useState<string | null>(null);
   const [isPeekOpen, setIsPeekOpen] = useState<boolean>(false);
+
+  React.useEffect(() => {
+    setShowCriticalMinerals(Boolean(initialShowCriticalMinerals));
+  }, [initialShowCriticalMinerals]);
 
   React.useEffect(() => {
     if (initialMetric) {
@@ -81,6 +93,14 @@ export const MapView: React.FC<MapViewProps> = ({
 
   const showUnesco = externalShowUnescoSites !== undefined ? externalShowUnescoSites : internalShowUnescoSites;
   const handleToggleUnesco = externalOnToggleUnescoSites || (() => setInternalShowUnescoSites(prev => !prev));
+
+  const handleToggleCriticalMinerals = () => {
+    setShowCriticalMinerals(prev => {
+      const next = !prev;
+      onCriticalMineralsChange?.(next);
+      return next;
+    });
+  };
 
   const handleCountrySelect = (entityId: string) => {
     if (typeof window !== 'undefined' && window.innerWidth >= 1024) {
@@ -116,7 +136,10 @@ export const MapView: React.FC<MapViewProps> = ({
           onOpenCompare={onOpenCompare}
           onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
           showCriticalMinerals={showCriticalMinerals}
-          onToggleCriticalMinerals={() => setShowCriticalMinerals(prev => !prev)}
+          onToggleCriticalMinerals={handleToggleCriticalMinerals}
+          initialAkpCategory={initialAkpCategory}
+          onAkpCategoryChange={onAkpCategoryChange}
+          onNavigateRoute={(route) => navigateToAtlasRoute(route, onNavigateTab)}
         />
 
         {/* Standardized 3-Snap Mobile Country Peek Sheet */}

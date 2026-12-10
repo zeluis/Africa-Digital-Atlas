@@ -6,14 +6,13 @@ import {
   SlidingPill, 
   StaggerGrid,
   StaggerGridItem,
-  usePrefersReducedMotion, 
-  getRegionCardTonalStyle 
+  usePrefersReducedMotion
 } from '../utils/motion';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { atlas } from '../data/atlas-store';
+import { getRegionCalmClass, resolveAfricanRegion } from '../data/unGeoschemeColors';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getContinentalSummary } from '../data/atlas-selectors';
-import { useIsDarkTheme } from '../utils/a11y';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { AtlasSelect } from '../components/common/AtlasSelect';
 import { CountryFlag } from '../components/CountryFlag';
@@ -166,7 +165,6 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const [swapTargetIndex, setSwapTargetIndex] = useState<number | null>(null);
 
   const reducedMotion = usePrefersReducedMotion();
-  const isDark = useIsDarkTheme();
 
   const handleOpenAdd = () => {
     setSwapTargetIndex(null);
@@ -710,7 +708,15 @@ export const CompareView: React.FC<CompareViewProps> = ({
       {/* Active Comparison Lineup Ribbon */}
       <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
         {countries.map((country, idx) => {
-          const tonal = getRegionCardTonalStyle(country.region);
+          const regionKey = resolveAfricanRegion(country.region);
+          const REGION_CARD_BORDER_SHADOW: Record<string, string> = {
+            'Eastern Africa': 'border-amber-300/70 dark:border-amber-700/50 shadow-[0_4px_16px_-4px_rgba(255,165,0,0.14)]',
+            'Central Africa': 'border-fuchsia-300/70 dark:border-fuchsia-700/50 shadow-[0_4px_16px_-4px_rgba(255,0,254,0.14)]',
+            'Northern Africa': 'border-blue-300/70 dark:border-blue-700/50 shadow-[0_4px_16px_-4px_rgba(24,2,255,0.14)]',
+            'Southern Africa': 'border-rose-300/70 dark:border-rose-700/50 shadow-[0_4px_16px_-4px_rgba(255,10,10,0.14)]',
+            'Western Africa': 'border-emerald-300/70 dark:border-emerald-700/50 shadow-[0_4px_16px_-4px_rgba(0,255,0,0.14)]',
+          };
+          const cardSurfaceClass = `${getRegionCalmClass(country.region)} ${REGION_CARD_BORDER_SHADOW[regionKey] || 'border-zinc-200 dark:border-zinc-800'}`;
           const pop = atlas.getIndicatorValue(country.id, 'SP.POP.TOTL');
           const gdp = atlas.getIndicatorValue(country.id, 'NY.GDP.MKTP.CD');
 
@@ -719,12 +725,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
               key={country.id}
               layout="position"
               whileHover={reducedMotion ? {} : { y: -2 }}
-              className="density-card-sm p-4 rounded-2xl border transition-all relative group flex flex-col justify-between"
-              style={{
-                backgroundColor: isDark ? tonal.darkBackground : tonal.lightBackground,
-                borderColor: isDark ? tonal.darkBorder : tonal.lightBorder,
-                boxShadow: `0 4px 16px -4px ${tonal.unBaseColor}20`
-              }}
+              className={`density-card-sm p-4 rounded-2xl border transition-all relative group flex flex-col justify-between ${cardSurfaceClass}`}
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -970,8 +971,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
           </div>
         </div>
 
-        <div className="h-64 sm:h-72 w-full pt-2">
-          <ResponsiveContainer width="100%" height="100%">
+        <div className="h-64 sm:h-72 min-h-[256px] w-full min-w-0 pt-2">
+          <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={220}>
             <LineChart data={convergenceData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
               <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
               <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
@@ -1132,12 +1133,18 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
       {/* Comparison Grid Matrix Table (Horizontal scroll-shadow-x with sticky indicator column on mobile) */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md overflow-hidden transition-colors bg-[var(--region-pan-african-calm)]"
+        className="cv-auto rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md overflow-hidden transition-colors bg-[var(--region-pan-african-calm)]"
       >
         <div className="overflow-x-auto scroll-shadow-x">
           <div className="min-w-[640px]">
             {/* Table Header with Country Dossiers */}
-            <div className="grid border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950" style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${countries.length}, minmax(135px, 1fr))` }}>
+            <div className={`grid border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 ${
+              countries.length <= 2
+                ? 'grid-cols-[minmax(150px,220px)_repeat(2,minmax(135px,1fr))]'
+                : countries.length === 3
+                  ? 'grid-cols-[minmax(150px,220px)_repeat(3,minmax(135px,1fr))]'
+                  : 'grid-cols-[minmax(150px,220px)_repeat(4,minmax(135px,1fr))]'
+            }`}>
               <div className="density-matrix-cell sticky start-0 z-10 bg-zinc-50 dark:bg-zinc-950 p-3.5 sm:p-4 md:p-6 flex items-end font-bold text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-e border-zinc-200/80 dark:border-zinc-800">
                 Indicators &amp; Metrics
               </div>
@@ -1217,8 +1224,13 @@ export const CompareView: React.FC<CompareViewProps> = ({
                       return (
                         <div
                           key={item.label}
-                          className="grid hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors"
-                          style={{ gridTemplateColumns: `minmax(150px, 220px) repeat(${countries.length}, minmax(135px, 1fr))` }}
+                          className={`grid hover:bg-zinc-50 dark:hover:bg-zinc-800/30 transition-colors ${
+                            countries.length <= 2
+                              ? 'grid-cols-[minmax(150px,220px)_repeat(2,minmax(135px,1fr))]'
+                              : countries.length === 3
+                                ? 'grid-cols-[minmax(150px,220px)_repeat(3,minmax(135px,1fr))]'
+                                : 'grid-cols-[minmax(150px,220px)_repeat(4,minmax(135px,1fr))]'
+                          }`}
                         >
                           <div className="density-matrix-cell sticky start-0 z-10 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-xs p-3 sm:p-3.5 md:px-6 md:py-4 text-xs font-medium text-zinc-700 dark:text-zinc-300 flex items-center border-e border-zinc-200/80 dark:border-zinc-800">
                             {item.label}

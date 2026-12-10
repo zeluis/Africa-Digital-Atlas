@@ -2,6 +2,7 @@
  * Heavy High-DPI PDF & Canvas Export Builders (Lazy-loaded on demand)
  */
 
+import type { jsPDF } from 'jspdf';
 import type { SlaveTradeIllustration } from '../data/slaveTradeIllustrations';
 import type { HistoricalMapPlate } from '../data/archivalCartographyData';
 import { resolveAssetPath, getAssetCandidateUrls } from './assetPath';
@@ -10,6 +11,7 @@ import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { rasterizeSvgToCanvas } from './exportUtils';
 import { fetchWithTimeout } from './apiClient';
+import { atlas } from '../data/atlas-store';
 
 export interface LoadedImageData {
   dataUrl: string;
@@ -27,8 +29,7 @@ const NON_WINANSI_REGEX = /[^\u0000-\u00FF\u20AC\u2013\u2014\u2018\u2019\u201C\u
  * so non-WinAnsi characters do not garble when generating academic PDFs in browser runtime.
  */
 function drawPdfTextLines(
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  doc: any,
+  doc: jsPDF,
   lines: string[],
   x: number,
   y: number,
@@ -259,7 +260,6 @@ export async function composeCountryHeaderCanvas(country: {
 }): Promise<LoadedImageData | null> {
   if (typeof window === 'undefined') return null;
 
-  const { atlas } = await import('../data/atlas-store');
   const { formatGDP, formatPopulation, formatCurrency } = await import('../data/atlas-formatters');
 
   const width = 1400;
@@ -1303,7 +1303,6 @@ export const exportCountryIntelligenceBriefingPDF = async (
   }
 ): Promise<void> => {
   const { jsPDF } = await import('jspdf');
-  const { atlas } = await import('../data/atlas-store');
   const { getCountryTradeFlows, getCountryMineralsProfile, ensureCriticalMineralsLoaded } = await import('../data/criticalMineralsData');
   const { ensureUnescoHeritageSitesLoaded } = await import('../data/unescoHeritageRegistry');
   const { formatGDP, formatPopulation, formatCurrency } = await import('../data/atlas-formatters');
@@ -1699,7 +1698,6 @@ export const exportCustomBriefingDossierPDF = async (
   savedPlateIds: string[]
 ): Promise<void> => {
   const { jsPDF } = await import('jspdf');
-  const { atlas } = await import('../data/atlas-store');
   const { HISTORICAL_MAP_PLATES, ensureArchivalCartographyLoaded } = await import('../data/archivalCartographyData');
   await ensureArchivalCartographyLoaded();
 

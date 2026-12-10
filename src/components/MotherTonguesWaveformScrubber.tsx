@@ -303,12 +303,18 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
     }
   };
 
+  const prevInitialLangRef = useRef<string | undefined>(initialLanguageId);
+
   useEffect(() => {
     if (initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId]) {
+      if (prevInitialLangRef.current !== initialLanguageId) {
+        stopAudio();
+        prevInitialLangRef.current = initialLanguageId;
+      }
       setSelectedLangId(initialLanguageId);
       setProgress(0);
     }
-  }, [initialLanguageId, tonguesLoaded]);
+  }, [initialLanguageId, tonguesLoaded, stopAudio]);
 
   const { isDocumentHidden } = useAnimationActive(waveformContainerRef, {
     enabled: isPlaying || isPlayingProverb,

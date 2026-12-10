@@ -173,18 +173,18 @@ A dedicated historical visual scrutiny workspace engineered for researchers, cur
 ### 4. Archival Cartography, Ocean Currents & Monsoon Wind Regimes
 An interactive cartographic lab examining the geographic and meteorological realities that governed pre-colonial African trade and navigation:
 
-- **Interactive Map Curtain Viewer**: Dynamic split-screen curtain slider allowing side-by-side comparison of historical cartographic plates (e.g., Vincenzo Coronelli 1688, Guillaume Delisle 1707, Rigobert Bonne 1780, John Tallis 1851) against the modern sovereign vector topology.
+- **Interactive Map Curtain Viewer & URL Tab Routing**: Dynamic split-screen curtain slider (`CurtainSideBySideViewport.tsx`) allowing side-by-side comparison of historical cartographic plates (Vincenzo Coronelli 1688, Guillaume Delisle 1707, Rigobert Bonne 1780, John Tallis 1851) against the modern sovereign vector topology, paired with URL-persisted `?tab=curtain|streamlines|kingdoms` and spatial `?toponym=...` deep links (`urlRouting.ts`), plus direct Country Dossier navigation from `ToponymConcordanceModal`.
 - **Animated Ocean Currents Particle Canvas**: Real-time vector field simulation of 8 major maritime currents (*Canary Current*, *Guinea Current*, *Benguela Current*, *Agulhas Current*, *Mozambique Current*, *Somali Current*, *South Equatorial Current*, *North Equatorial Current*), demonstrating how hydrographic circulations determined historical shipping corridors.
 - **Seasonal Monsoon Wind Regimes**: Spatiotemporal quarterly toggle (**Q1 NE Monsoon**, **Q2 Spring Transition**, **Q3 SW Monsoon**, **Q4 Autumn Transition**) mapping the historical Swahili Coast dhow trade and trans-Indian Ocean trade routes between East Africa, Arabia, and the Indian subcontinent.
-- **Pre-Colonial Sovereign Entities & Polities**: Curated geographical boundaries, capitols, and institutional profiles of pre-colonial states (Songhai Empire, Kingdom of Kongo, Mali Empire, Oyo Empire, Kingdom of Aksum, Dahomey, Buganda, Zulu Kingdom).
+- **Pre-Colonial Sovereign Entities & Polities (`PreColonialKingdomBeaconsLayer.tsx`)**: Curated geographical boundaries, capitols, and institutional profiles of pre-colonial states (Songhai Empire, Kingdom of Kongo, Mali Empire, Oyo Empire, Kingdom of Aksum, Dahomey, Buganda, Zulu Kingdom) linked directly with matched archival toponyms from country dossiers and thematic pillars (`atlasCrossLinks.ts`).
 
 ---
 
 ### 5. Thematic Pillars & Multidimensional Country Portals
-A multi-lens developmental diagnostic tool organizing continental indicators and encyclopedic dossiers into **8 core thematic pillars**:
+A multi-lens developmental diagnostic tool organizing continental indicators and encyclopedic dossiers into **8 core thematic pillars** (`PhysicalHumanPillars.tsx`, `CulturalEconomicPillars.tsx`, `ThematicPillarNav.tsx`, `ThematicPillarBottomSection.tsx`):
 
 - **8 Structured Thematic Pillars**:
-  1. **History & Deep Time**: Pre-colonial states, archaeological heritage, and historical trajectories.
+  1. **History & Deep Time**: Pre-colonial states, archaeological heritage, and direct deep-links (`atlasCrossLinks.ts`) to `#archival-cartography?tab=kingdoms&kingdom=...` and `#ethnic-tree?group=...`.
   2. **Demographics & Peoples**: Population structure, urbanization, and linguistic/cultural heritage.
   3. **Macroeconomy & Trade (AfCFTA)**: GDP trajectories, sovereign debt sustainability, external reserves, intra-African trade shares, and economic diversification indices.
   4. **Society, Health & Education**: Healthcare access, literacy, education equity, and basic social protections.
@@ -192,7 +192,7 @@ A multi-lens developmental diagnostic tool organizing continental indicators and
   6. **Governance & Geopolitics**: Rule of law, institutional capacity, peace & security, and regional economic blocs.
   7. **Infrastructure & Corridors**: Transport networks, maritime ports, digital connectivity, and power grids.
   8. **Tourism & Cultural Heritage**: UNESCO World Heritage sites, conservation reserves, and cultural landmarks.
-- **Deep Country Integration**: Dynamic country silhouette vectors, curated landmark photography, live Wikipedia academic narratives with automated fallbacks, and multi-country benchmarking cards.
+- **Deep Country Integration**: Dynamic country silhouette vectors, curated landmark photography, live Wikipedia academic narratives with automated fallbacks, and parameterized launchers (`buildEntityEthnicTreeRoute`, `buildEntityLanguagesRoute`, `buildEntityKingdomsRoute`).
 
 ---
 
@@ -291,6 +291,7 @@ An interactive anthropological and linguistic taxonomy explorer mapping Africa's
   - **Nilo-Saharan**: Nilotic pastoralist corridors, Central Sudanic, and Saharan traditions.
   - **Khoisan**: Juu-ǂHoan, Tuu, and Khoe-Kwadi click-consonant phonological lineages.
 - **Population-Genetic Clustering Framework**: The cartography is inspired by **Bird et al. (2023)** and **Tishkoff et al. (2009)**, used only for their clustering framework (how genetic clusters relate to ethnicity, language, and geography). It does not reproduce their samples or genetic data, and treats genetic ancestry, language, cultural identity, and political classification as related but separate categories.
+- **Unified Pan/Zoom Camera Engine (`usePanZoomViewport.ts`)**: Both `EthnicTreeCanvas` and `ActualSvgOverlayViewer` share `useTransformPanZoom` for cursor-centered wheel zooming, keyboard navigation (`+`, `-`, `0`, Arrow keys), and non-destructive coordinate inspection.
 
 ---
 
@@ -309,6 +310,7 @@ A spatial cartographic layer detailing the distribution of strategic energy tran
 - **Strategic Mineral Deposit Registry**: Maps 40+ documented deposits across Lithium, Cobalt, Graphite, Copper, Nickel, Rare Earth Elements (REEs), and Platinum Group Metals (PGMs).
 - **Extraction Hubs & Logistic Corridors**: Pinpoints strategic extraction centers (e.g. DRC Copperbelt, Manono Lithium Corridor, Bikita, Bushveld Complex, Moma Heavy Sands) and maritime export links.
 - **Sovereign Beneficiation Indices**: Compares raw unprocessed ore export dependence against domestic refining and smelting policy frameworks.
+- **Bidirectional Map & Country Deep-Linking**: Links directly between Country Economy mineral cards (`map?country=...&minerals=1`), the interactive `CriticalMineralsInspector`, thematic spatial overlays, and the EC JRC Africa Knowledge Platform catalog (`AkpCatalogueModal.tsx`) mapped onto Thematic Pillars.
 
 ---
 
@@ -332,7 +334,7 @@ An interactive spatial environmental trajectory simulator modeling ecological dy
 A comparative linguistic laboratory mapping typological parameters across more than 2,000 African languages:
 - **6 Continental Phyla**: Full classification encompassing Niger-Congo, Afroasiatic, Nilo-Saharan, Central Khoisan (Khoe-Kwadi), Northern Khoisan (Juu-ǂHoan), and Southern Khoisan (Tuu).
 - **WALS Structural Parameters**: Side-by-side benchmarking of canonical word order (SOV, SVO, VSO), noun class complexity, verbal inflection paradigms, and tone register counts.
-- **Click Inventory Cartography**: Interactive geographic and phonological distribution of labial, dental, alveolar, palatal, and lateral click consonants across Southern and Eastern Africa.
+- **Click Inventory Cartography**: Interactive geographic and phonological distribution of labial, dental, alveolar, palatal, and lateral click consonants across Southern and Eastern Africa, with inline spoken pronunciation and direct jumps into the 18-language Waveform Laboratory from both the Typology Lab and Typology Comparator.
 
 ---
 
@@ -406,7 +408,7 @@ The platform features a modular, code-split, zero-dependency multilingual intern
   - 🇳🇬 **Hausa (HA)**, **Igbo (IG)**, **Yoruba (YO)** & 🇸🇳 **Wolof (WO)** — Major West African national & vehicular languages
   - 🇿🇦 **Zulu (ZU)** & **Xhosa (XH)** — Nguni languages of Southern Africa
 
-- **Code-Split Dictionaries (`i18n-<lang>`)**: English (`en`) loads eagerly while all 14 additional UI locales load on demand in isolated Rollup chunks via `LanguageContext.tsx`.
+- **Code-Split Dictionaries & 15-Locale Offline Briefs (`i18n-<lang>`, `offlineSummaries.json`)**: English (`en`) loads eagerly while all 14 additional UI locales load on demand in isolated Rollup chunks via `LanguageContext.tsx`, backed by offline continental and regional executive summary packs covering **all 15 supported UI languages**.
 - **Two-Tier 46-Clip Offline Audio Pack & Three-Tier Voice Engine (`afriataVoiceEngine.ts`)**: Alongside UI localization, `public/audio/tongues/manifest.json` indexes **46 MP3 recordings (704,406 bytes)** with precomputed 48-bin RMS waveform profiles across **32 Tier-1 precached core clips (563,808 B)** and **14 Tier-2 extended runtime proverbs/phonology clips (140,598 B)**. `afriataVoiceEngine.ts` prioritizes bundled static MP3 clips, falls back cleanly to scored OS Web Speech synthesis (`en-NG`, `en-ZA`, `en-KE`, `sw`, `fr`, `pt`, `ar`) or a Web Audio pentatonic kalimba tone, and optionally connects to `/api/tts/synthesize`.
 - **Deferred Google Translate Bridge (`nativeTranslationBridge.ts`)**: Loads external page translation only when toggled on in Preferences, protecting `[data-notranslate="true"]`, `code`, and `pre` nodes cleanly across subpath mounts.
 - **Dynamic Number & Currency Localization**: Formatting of GDP numbers, population counts, percentages, and currencies adapts automatically via `Intl` APIs to the active locale.
@@ -438,9 +440,9 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
 ```
 
 ### Multi-Tiered Caching & Offline Pinning Strategy:
-1. **Cache-First Core Precache (`sw.js`, `registerType: 'prompt'`)**: Pre-caches `index.html`, `manifest.webmanifest`, core JS/CSS chunks, `public/africa-final.svg`, Latin/Latin-Ext/`U+1EA0-1EF9` variable WOFF2 fonts, PWA icons, and **32 Tier-1 African mother-tongue MP3 clips**—while deliberately omitting heavy exhibition galleries, extended proverbs, and large deferred JSON dumps to keep install transfer lean.
-2. **18 Workbox Runtime Caching Rules**: Handles on-demand locale WOFF2 slices (`locale-fonts-cache`), deferred JSON research stores loaded via `createLazyAssetStore` (`deferred-atlas-data-cache`, `CacheFirst`), extended audio & archival plates (`local-media`, `CacheFirst`), and external open-data APIs / media (`NetworkFirst` & `StaleWhileRevalidate`).
-3. **Interactive Offline Archive Pinning (`src/utils/offlineArchivePin.ts`)**: Inside Preferences, users can inspect live `navigator.storage.estimate()` capacity and explicitly pin `afriata-ethnic-tree.svg`, `africa-final.svg`, `audio/tongues/manifest.json`, and core deferred JSON stores into a dedicated `afriata-pinned-archive` CacheStorage store.
+1. **Cache-First Core Precache (`sw.js`, `registerType: 'prompt'`)**: Pre-caches `index.html`, `manifest.webmanifest`, core JS/CSS chunks, `public/africa-final.svg`, Latin/Latin-Ext/`U+1EA0-1EF9` variable WOFF2 fonts, PWA icons, and **32 Tier-1 African mother-tongue MP3 clips**—while deliberately omitting heavy exhibition galleries, extended proverbs, and 35+ deferred research JSON files (`expandedIndicators`, `reportDoiConcordance`, `atlasRawSupplementary`, `records-with-descriptions`, etc.) to keep install transfer lean.
+2. **Workbox Runtime Caching Rules**: Handles on-demand locale WOFF2 slices (`locale-fonts-cache`), deferred JSON research stores loaded via `createLazyAssetStore` with `isPermittedJsonContentType` MIME validation (`deferred-atlas-data-cache`, `CacheFirst`, up to 80 entries), extended audio & archival plates (`local-media`, `CacheFirst`), and external open-data APIs / media (`NetworkFirst` & `StaleWhileRevalidate`).
+3. **Interactive Offline Archive Pinning & Parity Eviction (`src/utils/offlineArchivePin.ts`)**: Inside Preferences, users can inspect live `navigator.storage.estimate()` capacity and explicitly pin/unpin archive tiers (`vectors`, `cartography`, `scholarly`) into `afriata-pinned-archive`. Unpinning executes multi-pattern `cachePatterns` eviction across `deferred-atlas-data-cache` so multi-file stores (`atlas`, `expandedIndicators`, `externalApisIngestion`, `worldBankComprehensiveData`) clear cleanly together.
 4. **Clean App Updates (`PWAInstallButton.tsx` + `src/main.tsx`)**: Unregisters service workers cleanly in Vite DEV, prompts for updates via `afriata-sw-update-available`, and executes `SKIP_WAITING` reloads on demand alongside `manifest.webmanifest` standalone metadata and shortcuts (`#map`, `#explore`, `#analytics`).
 
 ---
@@ -481,17 +483,17 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
 
 ### Core Frontend Stack:
 - **UI Framework**: [React 19](https://react.dev/) + [TypeScript 5.8](https://www.typescriptlang.org/) (Strict Mode)
-- **Build System**: [Vite 6](https://vitejs.dev/) with ESModule bundling, asset precaching, and code splitting
-- **Styling Engine**: [Tailwind CSS v4](https://tailwindcss.com/) with native CSS variables and `@import "tailwindcss";`
-- **Vector Animation**: [Motion (motion/react)](https://motion.dev/) for layout transitions, tab morphing, and drawer sheets
+- **Build System**: [Vite 6](https://vitejs.dev/) with ESModule bundling, deferred JSON lazy asset stores (`createLazyAssetStore`), asset precaching, and code splitting
+- **Styling Engine**: [Tailwind CSS v4](https://tailwindcss.com/) scoped via `@import "tailwindcss" source(none);` + `@source not` exclusions, static `.bg-region-*-calm` surface classes, and CSS custom properties
+- **Vector Animation**: [Motion (motion/react)](https://motion.dev/) for layout transitions, tab morphing, and modular navigation drawer sheets (`NavigationDrawer.tsx`, `navigationDrawerConfig.ts`, `SavedWorkspaceSection.tsx`)
 - **Chart Visualization**: [Recharts](https://recharts.org/) for multi-series area charts, composed charts, radars, and bi-variable scatter plots
 - **Archival Deep-Zoom Engine**: Custom non-passive wheel interceptor with `{ passive: false }`, Euclidean two-finger mobile pinch-to-zoom, and boundary-clamped metadata drawers (`overscroll-behavior: contain`)
 - **Icons**: [Lucide React](https://lucide.dev/) for vector iconography alongside mathematical inline institutional SVG seals
 
 ### Dynamic Chunk Resilience, Security Hardening & Bundle Optimizations:
-- **Dual Export Pattern**: Every view module in `src/views/` and all dynamically imported modals supply both a named component export (`export const ViewName = ...`) and a standard default export (`export default ViewName;`) audited by `scripts/verify-views-and-chunks.mjs`.
-- **Vite & Rollup Bundle Engineering (`vite.config.ts`)**: Separates manual chunks (`vendor-framework`, `vendor-charts`, `vendor-ui`, `vendor-geo`, `vendor-pdf`, `vendor-canvas`, `vendor-zip`, `vendor-search`, `data-*`, and `i18n-<lang>`), filters `modulePreload` so heavy `data-*` and export packages stay off initial render, aliases unused transitive jsPDF dependencies (`html2canvas`, `canvg`, `dompurify`) to `src/utils/emptyModuleStub.ts`, and runs `optimize-tailwind-css-output` to strip redundant CSS fallbacks and deduplicate utility rules.
-- **Defense-in-Depth Server & Client Security (`server.ts`, `serverValidation.ts`, `sanitizeSvg.ts`)**: Production Express mode hashes exact inline `<script>` blocks into strict SHA-256 CSP headers (`script-src 'self' 'sha256-...'`), disables `x-powered-by`, enforces `Permissions-Policy`, validates API inputs with Valibot, protects `/api/ingest/test-connector` against SSRF (HTTPS-only, pre-request `dns.lookup` private/reserved IP blocking, `redirect: 'error'`, MIME check, 1 MB byte cap), rate-limits probe & Gemini TTS routes per IP, and strips active SVG nodes/handlers in browser DOM parsing (`sanitizeSvgMarkup`).
+- **Dual Export Pattern**: Every view module in `src/views/` and modularized/lazy UI component supplies both a named component export (`export const ViewName = ...`) and a standard default export (`export default ViewName;`) audited by `scripts/verify-views-and-chunks.mjs`.
+- **Vite, Docs & Rollup Bundle Engineering (`vite.config.ts`, `docs/.vitepress/config.mts`)**: Separates manual chunks (`vendor-framework`, `vendor-charts`, `vendor-ui`, `vendor-pdf`, `vendor-canvas`, `vendor-zip`, `vendor-search`, `data-*`, and `i18n-<lang>`), filters `modulePreload` so heavy `data-*` and export packages stay off initial render, aliases unused transitive jsPDF dependencies (`html2canvas`, `canvg`, `dompurify`) to `src/utils/emptyModuleStub.ts`, excludes internal technical audit docs from the VitePress local search index via `_render`, and runs `optimize-tailwind-css-output` to strip redundant CSS fallbacks and deduplicate utility rules.
+- **Defense-in-Depth Server & Client Security (`server.ts`, `serverValidation.ts`, `sanitizeSvg.ts`)**: Production Express mode (and `VITE_STATIC_ONLY` HTML meta builds) enforces `style-src-attr 'none'` alongside exact SHA-256 CSP script hashes (`script-src 'self' 'sha256-...'`), disables `x-powered-by`, enforces `Permissions-Policy`, validates API inputs with Valibot, protects `/api/ingest/test-connector` against SSRF (HTTPS-only, pre-request `dns.lookup` private/reserved IP blocking, `redirect: 'error'`, MIME check, 1 MB byte cap), rate-limits probe & Gemini TTS routes per IP, and strips active SVG nodes/handlers in browser DOM parsing (`extractCspSafeSvg` + Constructable Stylesheets).
 - **Resilient Error Boundaries (`src/utils/lazyWithRetry.tsx`)**: `ViewErrorBoundary` detects chunk mismatches across deployments and provides instant cache reset and recovery.
 
 ---
@@ -526,9 +528,9 @@ The Africa Data Atlas is configured as a fully compliant **Progressive Web App (
    npm run lint
    ```
 
-5. **Run Automated Unit Tests (4 Vitest Suites · 86 Tests)**:
+5. **Run Automated Unit Tests (8 Vitest Suites)**:
    ```bash
-   bun run test
+   npm run test:unit
    ```
 
 6. **Audit Production Bundle Budgets & Offline Precache Rules**:
@@ -680,13 +682,13 @@ If you utilize the Africa Data Atlas or its harmonized datasets in academic publ
 
 ## 🔮 Roadmap & Enhancement Suggestions
 
-We welcome contributions and research partnerships. Future initiatives include:
+We welcome contributions and research partnerships. Upcoming initiatives include:
 
-1. **Sub-National GADM Level-1 Administrative Mapping**: Adding provincial/state-level cartographic layers for Nigeria, South Africa, Egypt, Kenya, Ethiopia, and the DRC.
-2. **High-Resolution Satellite Night-Lights Ingestion**: Incorporating NOAA VIIRS night-time light radiance datasets to model economic informalities and rural electrification real-time.
-3. **AfCFTA Tariff Scenario Simulator**: Interactive simulation model allowing users to adjust bilateral tariff schedules between RECs and forecast trade volume shifts.
+1. **Shared Deep-Zoom Pan/Zoom Controller**: Extending the unified `usePanZoomViewport` controller (now active across `EthnicTreeCanvas` and `ActualSvgOverlayViewer`) onto `ArchivalImageViewer`, `HistoricalMapCurtainViewer`, and `AfricanPortsMap`.
+2. **Per-Country Offline Brief Expansion**: Building on `offlineSummaries.json` (which now covers continental and regional executive summaries across all 15 supported UI languages) with granular per-country brief entries across all 54 sovereign profiles.
+3. **High-Resolution Satellite Night-Lights Ingestion**: Incorporating NOAA VIIRS night-time light radiance datasets to explore informal urban economies and rural electrification patterns.
 4. **Predictive Climate Vulnerability Modeling**: Integrating CMIP6 multi-model climate ensemble projections downscaled to African agricultural river basins (Niger, Nile, Congo, Zambezi).
-5. **Decentralized Offline Data Bundles**: IPFS/Content-Addressed archival snapshots allowing complete offline academic distribution on USB drives for rural schools and research stations.
+5. **Decentralized Offline Data Bundles**: Content-addressed archival snapshots allowing portable offline academic distribution for rural schools and field stations.
 
 ---
 

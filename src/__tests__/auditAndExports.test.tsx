@@ -28,6 +28,7 @@ import {
   getUnifiedWorkingPaperEntries,
 } from '../data/reportsDataLoader';
 import {
+  ensureDoiConcordanceLoaded,
   getVerifiedPublicationUrl,
   importUserConcordanceJson,
   clearUserConcordanceOverrides,
@@ -316,25 +317,31 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
   });
 
   describe('Scholarly Modals, Concordance Registry & Zero-Pill Checks', () => {
-    it('loads categorized reports, working papers, and resolves curated DOI concordance URLs', () => {
-      const allReports = getAllReports();
-      const categories = getCategorizedReports();
-      const papers = getUnifiedWorkingPaperEntries();
+    it('loads categorized reports, working papers, and resolves curated DOI concordance URLs', async () => {
+      const fetchSpy = mockLocalJsonFetch();
+      try {
+        await ensureDoiConcordanceLoaded();
+        const allReports = getAllReports();
+        const categories = getCategorizedReports();
+        const papers = getUnifiedWorkingPaperEntries();
 
-      expect(Object.keys(allReports).length).toBeGreaterThanOrEqual(10);
-      expect(categories.length).toBe(5);
-      expect(papers.length).toBeGreaterThan(0);
+        expect(Object.keys(allReports).length).toBeGreaterThanOrEqual(10);
+        expect(categories.length).toBe(5);
+        expect(papers.length).toBeGreaterThan(0);
 
-      const verified = getVerifiedPublicationUrl('report-ancestry-ideology-underdevelopment');
-      expect(verified.isVerified).toBe(true);
-      expect(verified.doi).toBe('10.1257/aer.101.7.3221');
-      expect(verified.source).toBe('Curated Concordance');
+        const verified = getVerifiedPublicationUrl('report-ancestry-ideology-underdevelopment');
+        expect(verified.isVerified).toBe(true);
+        expect(verified.doi).toBe('10.1257/aer.101.7.3221');
+        expect(verified.source).toBe('Curated Concordance');
 
-      const imported = importUserConcordanceJson(
-        JSON.stringify([{ id: 'custom-test-paper', title: 'Test Synthesis', doi: '10.1000/test-doi' }])
-      );
-      expect(imported.success).toBe(true);
-      expect(getVerifiedPublicationUrl('custom-test-paper').doi).toBe('10.1000/test-doi');
+        const imported = importUserConcordanceJson(
+          JSON.stringify([{ id: 'custom-test-paper', title: 'Test Synthesis', doi: '10.1000/test-doi' }])
+        );
+        expect(imported.success).toBe(true);
+        expect(getVerifiedPublicationUrl('custom-test-paper').doi).toBe('10.1000/test-doi');
+      } finally {
+        fetchSpy.mockRestore();
+      }
     });
 
     it('renders dual-exported WorkingPapersModal, AcademicExportModal, and AkpCatalogueModal with density classes and zero static metadata pills', () => {

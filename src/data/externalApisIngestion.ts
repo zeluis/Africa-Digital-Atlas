@@ -228,115 +228,112 @@ export function generateExternalApisObservations(entities: { id: string; name: s
       }
     };
 
-    // FH_FIW
-    addObs('FH.FIW.TOTAL', fiwTotal, 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024');
-    addObs('FH.FIW.PR', fiwPR, 'Score (0-40)', 'fh_fiw', 'FH_FIW_2024');
-    addObs('FH.FIW.CL', fiwCL, 'Score (0-60)', 'fh_fiw', 'FH_FIW_2024');
-    addObs('FH.FIW.STATUS', fiwStatus, 'Status Level (1-3)', 'fh_fiw', 'FH_FIW_2024');
+    const estimatedRows: Array<[string, number, string, string, string]> = [
+      // FH_FIW
+      ['FH.FIW.TOTAL', fiwTotal, 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024'],
+      ['FH.FIW.PR', fiwPR, 'Score (0-40)', 'fh_fiw', 'FH_FIW_2024'],
+      ['FH.FIW.CL', fiwCL, 'Score (0-60)', 'fh_fiw', 'FH_FIW_2024'],
+      ['FH.FIW.STATUS', fiwStatus, 'Status Level (1-3)', 'fh_fiw', 'FH_FIW_2024'],
+      // WGI
+      ['WGI.VA.PER', wgiVA, '%', 'wgi', 'WGI_2024'],
+      ['WGI.PS.PER', wgiPS, '%', 'wgi', 'WGI_2024'],
+      ['WGI.GE.PER', wgiGE, '%', 'wgi', 'WGI_2024'],
+      ['WGI.RQ.PER', wgiRQ, '%', 'wgi', 'WGI_2024'],
+      ['WGI.RL.PER', wgiRL, '%', 'wgi', 'WGI_2024'],
+      ['WGI.CC.PER', wgiCC, '%', 'wgi', 'WGI_2024'],
+      // AII
+      ['AII.RULE.LAW', aiiRol, 'Score (0-100)', 'aii', 'AII_2024'],
+      ['AII.PUB.INTEG', aiiPub, 'Score (0-100)', 'aii', 'AII_2024'],
+      ['AII.ANTICORR', aiiAc, 'Score (0-100)', 'aii', 'AII_2024'],
+      // Gender
+      ['WB.GEN.WBL', wblIndex, 'Score (0-100)', 'wb_gender', 'WBL_REPORT_2024'],
+      ['WB.GEN.FLFP', flfp, '%', 'wb_gender', 'WDI_GENDER_2024'],
+      ['WB.GEN.PARL', womenParl, '% of seats', 'wb_gender', 'WDI_GENDER_2024'],
+      ['WB.GEN.SECR', secRatio, '%', 'wb_gender', 'WDI_GENDER_2024'],
+      // Scorecard
+      ['WBG.CS.CLIM.RESIL', climResil, 'Million People', 'wbg_scorecard', 'WBG_CS_2024'],
+      ['WBG.CS.PRIV.CAP', privCap, 'USD Billion', 'wbg_scorecard', 'WBG_CS_2024'],
+      ['WBG.CS.CRISIS.PREP', crisisPrep, 'Score (0-100)', 'wbg_scorecard', 'WBG_CS_2024'],
+      ['WBG.CS.JOB.CREAT', jobCreat, 'Thousands', 'wbg_scorecard', 'WBG_CS_2024'],
+      // GSAP
+      ['GSAP.CIT.ENGAGE', gsapCit, 'Score (0-100)', 'gsap', 'GSAP_2024'],
+      ['GSAP.COMM.HEALTH', gsapCommH, '%', 'gsap', 'GSAP_2024'],
+      ['GSAP.GRIEV.REDRESS', gsapGrm, '%', 'gsap', 'GSAP_2024'],
+      // SPID
+      ['SPID.SSN.COV', ssnCov, '%', 'spid', 'SPID_2024'],
+      ['SPID.ALMP.PART', almpPart, '%', 'spid', 'SPID_2024'],
+      ['SPID.CASH.TRANS', cashTrans, '%', 'spid', 'SPID_2024'],
+      // WHO GHO
+      ['WHO.GHO.UHC.SCI', uhcIndex, 'Score (0-100)', 'who_gho', 'WHO_GHO_2024'],
+      ['WHO.GHO.NCD.MORT', ncdMort, '%', 'who_gho', 'WHO_GHO_2024'],
+      ['WHO.GHO.PHYS.DENS', physDens, 'per 10k people', 'who_gho', 'WHO_GHO_2024'],
+      ['WHO.GHO.NURS.DENS', nursDens, 'per 10k people', 'who_gho', 'WHO_GHO_2024'],
+      ['WHO.GHO.MAL.INC', malInc, 'per 1k at risk', 'who_gho', 'WHO_GHO_2024'],
+      // UNESCO UIS
+      ['UIS.LEARN.POV', learnPov, '%', 'unesco_uis', 'UIS_EDU_2024'],
+      ['UIS.OOS.RATE.PRIM', oosPrim, '%', 'unesco_uis', 'UIS_EDU_2024'],
+      ['UIS.STEM.GRAD', stemGrad, '% of graduates', 'unesco_uis', 'UIS_EDU_2024'],
+      ['UIS.PUPIL.TEACH', pupilTeach, 'Pupils/Teacher', 'unesco_uis', 'UIS_EDU_2024'],
+      // WB PIP
+      ['WB.PIP.POV215', pip215, '% of population', 'wb_pip', 'WB_PIP_2024'],
+      ['WB.PIP.POV365', pip365, '% of population', 'wb_pip', 'WB_PIP_2024'],
+      ['WB.PIP.POV685', pip685, '% of population', 'wb_pip', 'WB_PIP_2024'],
+      ['WB.PIP.POVGAP', pipGap, '%', 'wb_pip', 'WB_PIP_2024'],
+      ['WB.PIP.PALMA', pipPalma, 'Ratio', 'wb_pip', 'WB_PIP_2024'],
+      // ASPIRE
+      ['ASPIRE.ASST.ADEQ', aspireAdeq, '%', 'wb_aspire', 'WB_ASPIRE_2024'],
+      ['ASPIRE.BEN.Q1', aspireBenQ1, '% of transfers', 'wb_aspire', 'WB_ASPIRE_2024'],
+      ['ASPIRE.SOC.INSUR', aspireSocIn, '%', 'wb_aspire', 'WB_ASPIRE_2024'],
+      // IDS
+      ['WB.IDS.DOD.TOTL', idsDod, 'USD Billion', 'wb_ids', 'WB_IDS_2024'],
+      ['WB.IDS.SVC.XPT', idsSvcXpt, '% of exports', 'wb_ids', 'WB_IDS_2024'],
+      ['WB.IDS.CONC.SHAR', idsConc, '% of debt', 'wb_ids', 'WB_IDS_2024'],
+      ['WB.IDS.PV.GNI', idsPvGni, '% of GNI', 'wb_ids', 'WB_IDS_2024'],
+      // UN Comtrade
+      ['UNCT.TRADE.INTRA', tradeIntra, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024'],
+      ['UNCT.AGRI.BAL', agriBal, 'USD Million', 'un_comtrade', 'UN_COMTRADE_2024'],
+      ['UNCT.HITECH.EXP', hitechExp, '% of exports', 'un_comtrade', 'UN_COMTRADE_2024'],
+      ['UNCT.DIV.INDEX', divIndex, 'Index (0-1)', 'un_comtrade', 'UN_COMTRADE_2024'],
+      // IMF WEO (2024 baselines)
+      ['IMF.WEO.GGXWDG_NGDP', imfDebtGdp, '% of GDP', 'imf_weo', 'IMF_WEO_OCT_2024'],
+      ['IMF.WEO.BCA_NGDPD', imfCurrentAcc, '% of GDP', 'imf_weo', 'IMF_WEO_OCT_2024'],
+      ['IMF.WEO.PCPIPCH', imfCpiAvg, '%', 'imf_weo', 'IMF_WEO_OCT_2024'],
+      // WB CPIA
+      ['WB.CPIA.OVERALL', cpiaOverall, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024'],
+      ['WB.CPIA.ECON.MGT', cpiaEcon, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024'],
+      ['WB.CPIA.STRUCT', cpiaStruct, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024'],
+      ['WB.CPIA.SOC.INCL', cpiaSoc, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024'],
+      ['WB.CPIA.PUB.SECT', cpiaPub, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024'],
+      // WB Climate
+      ['WB.CLIM.TEMP.ANOM', tempAnom, '°C Anomaly', 'wb_climate', 'WB_CCKP_CMIP6'],
+      ['WB.CLIM.PRECIP.VAR', precipVar, '% Variability', 'wb_climate', 'WB_CCKP_HIST'],
+      ['WB.CLIM.VULN.NDGAIN', ndGainVuln, 'Score (0-100)', 'wb_climate', 'ND_GAIN_2024'],
+      ['WB.CLIM.RENEW.CAP', renewCap, '% of capacity', 'wb_climate', 'IRENA_RENEW_2024'],
+    ];
+    for (const [indId, val, unit, srcId, dsId] of estimatedRows) {
+      addObs(indId, val, unit, srcId, dsId);
+    }
 
-    // WGI
-    addObs('WGI.VA.PER', wgiVA, '%', 'wgi', 'WGI_2024');
-    addObs('WGI.PS.PER', wgiPS, '%', 'wgi', 'WGI_2024');
-    addObs('WGI.GE.PER', wgiGE, '%', 'wgi', 'WGI_2024');
-    addObs('WGI.RQ.PER', wgiRQ, '%', 'wgi', 'WGI_2024');
-    addObs('WGI.RL.PER', wgiRL, '%', 'wgi', 'WGI_2024');
-    addObs('WGI.CC.PER', wgiCC, '%', 'wgi', 'WGI_2024');
-
-    // AII
-    addObs('AII.RULE.LAW', aiiRol, 'Score (0-100)', 'aii', 'AII_2024');
-    addObs('AII.PUB.INTEG', aiiPub, 'Score (0-100)', 'aii', 'AII_2024');
-    addObs('AII.ANTICORR', aiiAc, 'Score (0-100)', 'aii', 'AII_2024');
-
-    // Gender
-    addObs('WB.GEN.WBL', wblIndex, 'Score (0-100)', 'wb_gender', 'WBL_REPORT_2024');
-    addObs('WB.GEN.FLFP', flfp, '%', 'wb_gender', 'WDI_GENDER_2024');
-    addObs('WB.GEN.PARL', womenParl, '% of seats', 'wb_gender', 'WDI_GENDER_2024');
-    addObs('WB.GEN.SECR', secRatio, '%', 'wb_gender', 'WDI_GENDER_2024');
-
-    // Scorecard
-    addObs('WBG.CS.CLIM.RESIL', climResil, 'Million People', 'wbg_scorecard', 'WBG_CS_2024');
-    addObs('WBG.CS.PRIV.CAP', privCap, 'USD Billion', 'wbg_scorecard', 'WBG_CS_2024');
-    addObs('WBG.CS.CRISIS.PREP', crisisPrep, 'Score (0-100)', 'wbg_scorecard', 'WBG_CS_2024');
-    addObs('WBG.CS.JOB.CREAT', jobCreat, 'Thousands', 'wbg_scorecard', 'WBG_CS_2024');
-
-    // GSAP
-    addObs('GSAP.CIT.ENGAGE', gsapCit, 'Score (0-100)', 'gsap', 'GSAP_2024');
-    addObs('GSAP.COMM.HEALTH', gsapCommH, '%', 'gsap', 'GSAP_2024');
-    addObs('GSAP.GRIEV.REDRESS', gsapGrm, '%', 'gsap', 'GSAP_2024');
-
-    // SPID
-    addObs('SPID.SSN.COV', ssnCov, '%', 'spid', 'SPID_2024');
-    addObs('SPID.ALMP.PART', almpPart, '%', 'spid', 'SPID_2024');
-    addObs('SPID.CASH.TRANS', cashTrans, '%', 'spid', 'SPID_2024');
-
-    // WHO GHO
-    addObs('WHO.GHO.UHC.SCI', uhcIndex, 'Score (0-100)', 'who_gho', 'WHO_GHO_2024');
-    addObs('WHO.GHO.NCD.MORT', ncdMort, '%', 'who_gho', 'WHO_GHO_2024');
-    addObs('WHO.GHO.PHYS.DENS', physDens, 'per 10k people', 'who_gho', 'WHO_GHO_2024');
-    addObs('WHO.GHO.NURS.DENS', nursDens, 'per 10k people', 'who_gho', 'WHO_GHO_2024');
-    addObs('WHO.GHO.MAL.INC', malInc, 'per 1k at risk', 'who_gho', 'WHO_GHO_2024');
-
-    // UNESCO UIS
-    addObs('UIS.LEARN.POV', learnPov, '%', 'unesco_uis', 'UIS_EDU_2024');
-    addObs('UIS.OOS.RATE.PRIM', oosPrim, '%', 'unesco_uis', 'UIS_EDU_2024');
-    addObs('UIS.STEM.GRAD', stemGrad, '% of graduates', 'unesco_uis', 'UIS_EDU_2024');
-    addObs('UIS.PUPIL.TEACH', pupilTeach, 'Pupils/Teacher', 'unesco_uis', 'UIS_EDU_2024');
-
-    // WB PIP
-    addObs('WB.PIP.POV215', pip215, '% of population', 'wb_pip', 'WB_PIP_2024');
-    addObs('WB.PIP.POV365', pip365, '% of population', 'wb_pip', 'WB_PIP_2024');
-    addObs('WB.PIP.POV685', pip685, '% of population', 'wb_pip', 'WB_PIP_2024');
-    addObs('WB.PIP.POVGAP', pipGap, '%', 'wb_pip', 'WB_PIP_2024');
-    addObs('WB.PIP.PALMA', pipPalma, 'Ratio', 'wb_pip', 'WB_PIP_2024');
-
-    // ASPIRE
-    addObs('ASPIRE.ASST.ADEQ', aspireAdeq, '%', 'wb_aspire', 'WB_ASPIRE_2024');
-    addObs('ASPIRE.BEN.Q1', aspireBenQ1, '% of transfers', 'wb_aspire', 'WB_ASPIRE_2024');
-    addObs('ASPIRE.SOC.INSUR', aspireSocIn, '%', 'wb_aspire', 'WB_ASPIRE_2024');
-
-    // IDS
-    addObs('WB.IDS.DOD.TOTL', idsDod, 'USD Billion', 'wb_ids', 'WB_IDS_2024');
-    addObs('WB.IDS.SVC.XPT', idsSvcXpt, '% of exports', 'wb_ids', 'WB_IDS_2024');
-    addObs('WB.IDS.CONC.SHAR', idsConc, '% of debt', 'wb_ids', 'WB_IDS_2024');
-    addObs('WB.IDS.PV.GNI', idsPvGni, '% of GNI', 'wb_ids', 'WB_IDS_2024');
-
-    // UN Comtrade
-    addObs('UNCT.TRADE.INTRA', tradeIntra, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024');
-    addObs('UNCT.AGRI.BAL', agriBal, 'USD Million', 'un_comtrade', 'UN_COMTRADE_2024');
-    addObs('UNCT.HITECH.EXP', hitechExp, '% of exports', 'un_comtrade', 'UN_COMTRADE_2024');
-    addObs('UNCT.DIV.INDEX', divIndex, 'Index (0-1)', 'un_comtrade', 'UN_COMTRADE_2024');
-
-    // IMF WEO
+    // IMF WEO 2025 growth forecast
     addObs('IMF.WEO.NGDP_RPCH_F25', imfGrowthF, '%', 'imf_weo', 'IMF_WEO_OCT_2024', 2025, 'forecast', '2025 real GDP growth projection derived from IMF WEO baseline tier and country profile.');
-    addObs('IMF.WEO.GGXWDG_NGDP', imfDebtGdp, '% of GDP', 'imf_weo', 'IMF_WEO_OCT_2024');
-    addObs('IMF.WEO.BCA_NGDPD', imfCurrentAcc, '% of GDP', 'imf_weo', 'IMF_WEO_OCT_2024');
-    addObs('IMF.WEO.PCPIPCH', imfCpiAvg, '%', 'imf_weo', 'IMF_WEO_OCT_2024');
-
-    // WB CPIA
-    addObs('WB.CPIA.OVERALL', cpiaOverall, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024');
-    addObs('WB.CPIA.ECON.MGT', cpiaEcon, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024');
-    addObs('WB.CPIA.STRUCT', cpiaStruct, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024');
-    addObs('WB.CPIA.SOC.INCL', cpiaSoc, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024');
-    addObs('WB.CPIA.PUB.SECT', cpiaPub, 'Score (1-6)', 'wb_cpia', 'WB_CPIA_2024');
-
-    // WB Climate
-    addObs('WB.CLIM.TEMP.ANOM', tempAnom, '°C Anomaly', 'wb_climate', 'WB_CCKP_CMIP6');
-    addObs('WB.CLIM.PRECIP.VAR', precipVar, '% Variability', 'wb_climate', 'WB_CCKP_HIST');
-    addObs('WB.CLIM.VULN.NDGAIN', ndGainVuln, 'Score (0-100)', 'wb_climate', 'ND_GAIN_2024');
-    addObs('WB.CLIM.RENEW.CAP', renewCap, '% of capacity', 'wb_climate', 'IRENA_RENEW_2024');
 
     // Add historical trajectories (2020, 2022) derived from 2024 baseline estimates
     const histNote = 'Derived historical trajectory anchored to 2024 estimated country baseline.';
-    addObs('FH.FIW.TOTAL', Math.min(98, Math.max(5, Math.round(fiwTotal + (pseudo(63) - 0.5) * 6))), 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024', 2020, 'derived', histNote);
-    addObs('FH.FIW.TOTAL', Math.min(98, Math.max(5, Math.round(fiwTotal + (pseudo(64) - 0.5) * 4))), 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024', 2022, 'derived', histNote);
-    addObs('WGI.GE.PER', Math.min(98, Math.max(3, Math.round((wgiGE - 2.5 + pseudo(65) * 4) * 10) / 10)), '%', 'wgi', 'WGI_2024', 2020, 'derived', histNote);
-    addObs('WGI.GE.PER', Math.min(98, Math.max(3, Math.round((wgiGE - 1.2 + pseudo(66) * 3) * 10) / 10)), '%', 'wgi', 'WGI_2024', 2022, 'derived', histNote);
-    addObs('WHO.GHO.UHC.SCI', Math.min(90, Math.max(20, Math.round(uhcIndex - 3.8))), 'Score (0-100)', 'who_gho', 'WHO_GHO_2024', 2020, 'derived', histNote);
-    addObs('WHO.GHO.UHC.SCI', Math.min(90, Math.max(20, Math.round(uhcIndex - 1.5))), 'Score (0-100)', 'who_gho', 'WHO_GHO_2024', 2022, 'derived', histNote);
-    addObs('WB.PIP.POV215', Math.min(90, Math.max(0.1, Math.round((pip215 + 2.8) * 10) / 10)), '% of population', 'wb_pip', 'WB_PIP_2024', 2020, 'derived', histNote);
-    addObs('WB.PIP.POV215', Math.min(90, Math.max(0.1, Math.round((pip215 + 1.2) * 10) / 10)), '% of population', 'wb_pip', 'WB_PIP_2024', 2022, 'derived', histNote);
-    addObs('UNCT.TRADE.INTRA', Math.round(Math.max(0.05, tradeIntra * 0.82) * 10) / 10, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024', 2020, 'derived', histNote);
-    addObs('UNCT.TRADE.INTRA', Math.round(Math.max(0.08, tradeIntra * 0.94) * 10) / 10, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024', 2022, 'derived', histNote);
+    const derivedTrajectories: Array<[string, number, string, string, string, number]> = [
+      ['FH.FIW.TOTAL', Math.min(98, Math.max(5, Math.round(fiwTotal + (pseudo(63) - 0.5) * 6))), 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024', 2020],
+      ['FH.FIW.TOTAL', Math.min(98, Math.max(5, Math.round(fiwTotal + (pseudo(64) - 0.5) * 4))), 'Score (0-100)', 'fh_fiw', 'FH_FIW_2024', 2022],
+      ['WGI.GE.PER', Math.min(98, Math.max(3, Math.round((wgiGE - 2.5 + pseudo(65) * 4) * 10) / 10)), '%', 'wgi', 'WGI_2024', 2020],
+      ['WGI.GE.PER', Math.min(98, Math.max(3, Math.round((wgiGE - 1.2 + pseudo(66) * 3) * 10) / 10)), '%', 'wgi', 'WGI_2024', 2022],
+      ['WHO.GHO.UHC.SCI', Math.min(90, Math.max(20, Math.round(uhcIndex - 3.8))), 'Score (0-100)', 'who_gho', 'WHO_GHO_2024', 2020],
+      ['WHO.GHO.UHC.SCI', Math.min(90, Math.max(20, Math.round(uhcIndex - 1.5))), 'Score (0-100)', 'who_gho', 'WHO_GHO_2024', 2022],
+      ['WB.PIP.POV215', Math.min(90, Math.max(0.1, Math.round((pip215 + 2.8) * 10) / 10)), '% of population', 'wb_pip', 'WB_PIP_2024', 2020],
+      ['WB.PIP.POV215', Math.min(90, Math.max(0.1, Math.round((pip215 + 1.2) * 10) / 10)), '% of population', 'wb_pip', 'WB_PIP_2024', 2022],
+      ['UNCT.TRADE.INTRA', Math.round(Math.max(0.05, tradeIntra * 0.82) * 10) / 10, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024', 2020],
+      ['UNCT.TRADE.INTRA', Math.round(Math.max(0.08, tradeIntra * 0.94) * 10) / 10, 'USD Billion', 'un_comtrade', 'UN_COMTRADE_2024', 2022],
+    ];
+    for (const [indId, val, unit, srcId, dsId, yr] of derivedTrajectories) {
+      addObs(indId, val, unit, srcId, dsId, yr, 'derived', histNote);
+    }
   }
 
   return observations;

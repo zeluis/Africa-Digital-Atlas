@@ -11,6 +11,9 @@ import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { AfricanRegion } from './data/types';
 import { lazyWithRetry, preloadSafely, ViewErrorBoundary } from './utils/lazyWithRetry';
+import { atlas } from './data/atlas-store';
+import { ensureCountryHeaderDataLoaded } from './data/countryHeaderData';
+import { ensureAfricaSvgMapLoaded } from './data/svgMaps';
 import { runViewTransition } from './utils/motion';
 import { PanelLeftOpen } from 'lucide-react';
 import { getPageInfo, isReportOrPaperTab } from './utils/navigationTitles';
@@ -78,7 +81,7 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
   switch (baseTab) {
     case 'overview':
       OverviewView.preload();
-      void preloadSafely(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
+      void preloadSafely(() => ensureAfricaSvgMapLoaded(), 'svgMaps');
       break;
     case 'explore':
       ExploreView.preload();
@@ -86,8 +89,8 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
       break;
     case 'countries':
       CountryView.preload();
-      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
-      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
+      void preloadSafely(() => ensureCountryHeaderDataLoaded(), 'countryHeaderData');
       void preloadSafely(() => import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded()), 'countryHistoricalDevelopmentData');
       void preloadSafely(() => import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded()), 'countryLandmarkImages');
       void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
@@ -96,8 +99,8 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
       break;
     case 'analytics':
       AnalyticsView.preload();
-      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
-      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
+      void preloadSafely(() => ensureCountryHeaderDataLoaded(), 'countryHeaderData');
       break;
     case 'heritage':
       HeritageView.preload();
@@ -105,19 +108,19 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
       break;
     case 'compare':
       CompareView.preload();
-      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
-      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
+      void preloadSafely(() => ensureCountryHeaderDataLoaded(), 'countryHeaderData');
       void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
       break;
     case 'provenance':
       ProvenanceQualityView.preload();
-      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
       break;
     case 'map':
       MapView.preload();
-      void preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
-      void preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
-      void preloadSafely(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
+      void preloadSafely(() => ensureCountryHeaderDataLoaded(), 'countryHeaderData');
+      void preloadSafely(() => ensureAfricaSvgMapLoaded(), 'svgMaps');
       break;
     case 'languages':
       LanguagesView.preload();
@@ -146,7 +149,12 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
       AfricanDevelopmentMasterReportView.preload();
       void preloadSafely(() => import('./data/africanDevelopmentMasterData').then(m => m.ensureAfricanDevelopmentMasterLoaded()), 'africanDevelopmentMasterData');
       break;
-    case 'pillars': ThematicPillarsView.preload(); break;
+    case 'pillars':
+      ThematicPillarsView.preload();
+      void preloadSafely(() => ensureCountryHeaderDataLoaded(), 'countryHeaderData');
+      void preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
+      void preloadSafely(() => atlas.ensureExtendedCatalogLoaded(), 'atlas-store');
+      break;
     case 'blocs':
       EntityBlocsBrowser.preload();
       void preloadSafely(() => import('./data/wikipediaBlocAtlas').then(m => m.ensureWikipediaBlocAtlasLoaded()), 'wikipediaBlocAtlas');
@@ -207,11 +215,21 @@ function AppContent() {
   const [activeMapAdmin1Name, setActiveMapAdmin1Name] = useState<string | undefined>(
     initialRoute.tab === 'map' ? initialRoute.mapAdmin1 : undefined
   );
+  const [activeMapCriticalMinerals, setActiveMapCriticalMinerals] = useState<boolean>(
+    Boolean(initialRoute.tab === 'map' && initialRoute.showCriticalMinerals)
+  );
+  const [activeMapAkpCategory, setActiveMapAkpCategory] = useState<string | undefined>(
+    initialRoute.tab === 'map' ? initialRoute.akpCategory : undefined
+  );
 
   // Universal Search & Deep link target for Iconography and Archival Cartography
   const [activeIconographyPlateId, setActiveIconographyPlateId] = useState<string | undefined>(initialRoute.plateId);
   const [activeArchivalPlateId, setActiveArchivalPlateId] = useState<string | undefined>(initialRoute.plateId);
   const [activeArchivalKingdomId, setActiveArchivalKingdomId] = useState<string | undefined>(initialRoute.kingdomId);
+  const [activeArchivalToponym, setActiveArchivalToponym] = useState<string | undefined>(
+    initialRoute.tab === 'archival-cartography' ? initialRoute.toponymQuery : undefined
+  );
+  const [activeArchivalTab, setActiveArchivalTab] = useState<'curtain' | 'streamlines' | 'kingdoms' | undefined>(initialRoute.archivalTab);
   const [activeLanguageId, setActiveLanguageId] = useState<string | undefined>(initialRoute.langId);
   const [activeIconographySearchQuery, setActiveIconographySearchQuery] = useState<string | undefined>(initialRoute.searchQuery);
   const [isIconographyIngestion, setIsIconographyIngestion] = useState(false);
@@ -257,9 +275,13 @@ function AppContent() {
     activeMapRegion?: AfricanRegion | 'All';
     activeMapFocusCountryId?: string;
     activeMapAdmin1Name?: string;
+    activeMapCriticalMinerals?: boolean;
+    activeMapAkpCategory?: string;
     compareInitialCountries?: string[];
     selectedHeritageSiteId?: number;
     activeLanguageId?: string;
+    archivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
+    activeArchivalToponym?: string;
   }
   const [navHistory, setNavHistory] = useState<NavSnapshot[]>([]);
   const shouldPushHistoryRef = useRef<boolean>(false);
@@ -314,8 +336,12 @@ function AppContent() {
       activeMapAdmin1Name,
       activeMapMetric,
       activeMapRegion,
+      activeMapCriticalMinerals,
+      activeMapAkpCategory,
       activeArchivalKingdomId,
       activeArchivalPlateId,
+      activeArchivalToponym,
+      archivalTab: activeArchivalTab,
       slaveTradeSubTab,
       activeSlaveTradePortId,
       activeEthnicGroupId,
@@ -345,7 +371,7 @@ function AppContent() {
       }
     }
     shouldPushHistoryRef.current = false;
-  }, [currentTab, selectedEntityId, countryActiveTab, activePillar, activeRegion, selectedIndicatorForAnalytics, activeAnalyticsTab, analyticsCorrX, analyticsCorrY, activeMapMetric, activeMapRegion, activeMapFocusCountryId, activeMapAdmin1Name, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId, activeBlocId]);
+  }, [currentTab, selectedEntityId, countryActiveTab, activePillar, activeRegion, selectedIndicatorForAnalytics, activeAnalyticsTab, analyticsCorrX, analyticsCorrY, activeMapMetric, activeMapRegion, activeMapFocusCountryId, activeMapAdmin1Name, activeMapCriticalMinerals, activeMapAkpCategory, selectedHeritageSiteId, compareInitialCountries, activeArchivalKingdomId, activeArchivalPlateId, activeArchivalToponym, activeArchivalTab, activeLanguageId, slaveTradeSubTab, activeSlaveTradePortId, activeEthnicGroupId, activeBlocId]);
 
   // Listen to browser hash & popstate navigation (Back/Forward buttons & external hash links)
   useEffect(() => {
@@ -379,15 +405,26 @@ function AppContent() {
           setActiveMapRegion(parsed.mapRegion || 'All');
           setActiveMapFocusCountryId(parsed.mapFocusCountry ? parsed.entityId : undefined);
           setActiveMapAdmin1Name(parsed.mapAdmin1);
+          setActiveMapCriticalMinerals(Boolean(parsed.showCriticalMinerals));
+          setActiveMapAkpCategory(parsed.akpCategory);
         } else {
           setActiveMapFocusCountryId(undefined);
           setActiveMapAdmin1Name(undefined);
+          setActiveMapCriticalMinerals(false);
+          setActiveMapAkpCategory(undefined);
         }
         if (parsed.plateId !== undefined) {
           setActiveIconographyPlateId(parsed.plateId);
           setActiveArchivalPlateId(parsed.plateId);
         }
         if (parsed.kingdomId !== undefined) setActiveArchivalKingdomId(parsed.kingdomId);
+        if (parsed.tab === 'archival-cartography') {
+          setActiveArchivalTab(parsed.archivalTab);
+          setActiveArchivalToponym(parsed.toponymQuery);
+        } else {
+          setActiveArchivalTab(undefined);
+          setActiveArchivalToponym(undefined);
+        }
         if (parsed.langId !== undefined) setActiveLanguageId(parsed.langId);
         if (parsed.searchQuery !== undefined) setActiveIconographySearchQuery(parsed.searchQuery);
         if (parsed.siteId !== undefined) setSelectedHeritageSiteId(parsed.siteId);
@@ -554,9 +591,13 @@ function AppContent() {
         activeMapRegion,
         activeMapFocusCountryId,
         activeMapAdmin1Name,
+        activeMapCriticalMinerals,
+        activeMapAkpCategory,
         compareInitialCountries,
         selectedHeritageSiteId,
         activeLanguageId,
+        archivalTab: activeArchivalTab,
+        activeArchivalToponym,
       }
     ]);
   };
@@ -626,10 +667,31 @@ function AppContent() {
         setActivePillar(pillarParam && VALID_PILLAR_IDS.has(pillarParam) ? (pillarParam as ThematicPillarId) : 'geography');
       }
       const kingdomParam = params.get('kingdom');
+      const toponymParam = params.get('toponym') || undefined;
       if (kingdomParam && targetTab === 'archival-cartography') {
         setActiveArchivalKingdomId(kingdomParam);
       } else if (targetTab === 'archival-cartography' && !kingdomParam) {
         setActiveArchivalKingdomId(undefined);
+      }
+      if (targetTab === 'archival-cartography') {
+        setActiveArchivalToponym(toponymParam);
+        const archivalTabParam = params.get('tab');
+        if (
+          archivalTabParam === 'curtain' ||
+          archivalTabParam === 'streamlines' ||
+          archivalTabParam === 'kingdoms'
+        ) {
+          setActiveArchivalTab(archivalTabParam);
+        } else if (kingdomParam) {
+          setActiveArchivalTab('kingdoms');
+        } else if (toponymParam) {
+          setActiveArchivalTab('curtain');
+        } else {
+          setActiveArchivalTab(undefined);
+        }
+      } else {
+        setActiveArchivalTab(undefined);
+        setActiveArchivalToponym(undefined);
       }
       const langParam = params.get('lang');
       if (langParam && targetTab === 'languages') {
@@ -683,6 +745,8 @@ function AppContent() {
         const metricParam = params.get('metric') || params.get('ind');
         const regionParam = params.get('region');
         const admin1Param = params.get('admin1') || undefined;
+        const mineralsParam = params.get('minerals');
+        const akpParam = params.get('akp') || undefined;
         if (countryParam) {
           const upper = countryParam.toUpperCase();
           setSelectedEntityId(upper);
@@ -691,11 +755,15 @@ function AppContent() {
           setActiveMapFocusCountryId(undefined);
         }
         setActiveMapAdmin1Name(admin1Param);
+        setActiveMapCriticalMinerals(mineralsParam === '1' || mineralsParam === 'true');
+        setActiveMapAkpCategory(akpParam);
         if (metricParam) setActiveMapMetric(metricParam);
         if (regionParam) setActiveMapRegion(regionParam as AfricanRegion | 'All');
       } else {
         setActiveMapFocusCountryId(undefined);
         setActiveMapAdmin1Name(undefined);
+        setActiveMapCriticalMinerals(false);
+        setActiveMapAkpCategory(undefined);
       }
     } else {
       if (targetTab === 'countries') {
@@ -708,6 +776,13 @@ function AppContent() {
       if (targetTab !== 'archival-cartography') {
         setActiveArchivalPlateId(undefined);
         setActiveArchivalKingdomId(undefined);
+        setActiveArchivalToponym(undefined);
+        setActiveArchivalTab(undefined);
+      } else {
+        setActiveArchivalPlateId(undefined);
+        setActiveArchivalKingdomId(undefined);
+        setActiveArchivalToponym(undefined);
+        setActiveArchivalTab('curtain');
       }
       if (targetTab !== 'languages') {
         setActiveLanguageId(undefined);
@@ -720,11 +795,14 @@ function AppContent() {
       setActiveBlocId(undefined);
       setActiveMapFocusCountryId(undefined);
       setActiveMapAdmin1Name(undefined);
+      setActiveMapCriticalMinerals(false);
+      setActiveMapAkpCategory(undefined);
     }
 
     if (
       targetTab === currentTab &&
       !queryString &&
+      !(targetTab === 'archival-cartography' && activeArchivalTab && activeArchivalTab !== 'curtain') &&
       (!routeEntityOverride || routeEntityOverride === selectedEntityId) &&
       (!routeRegionOverride || routeRegionOverride === activeRegion)
     ) {
@@ -795,9 +873,13 @@ function AppContent() {
         if (lastItem.activeMapRegion !== undefined) setActiveMapRegion(lastItem.activeMapRegion);
         setActiveMapFocusCountryId(lastItem.activeMapFocusCountryId);
         setActiveMapAdmin1Name(lastItem.activeMapAdmin1Name);
+        setActiveMapCriticalMinerals(Boolean(lastItem.activeMapCriticalMinerals));
+        setActiveMapAkpCategory(lastItem.activeMapAkpCategory);
         if (lastItem.compareInitialCountries !== undefined) setCompareInitialCountries(lastItem.compareInitialCountries);
         if (lastItem.selectedHeritageSiteId !== undefined) setSelectedHeritageSiteId(lastItem.selectedHeritageSiteId);
         if (lastItem.activeLanguageId !== undefined) setActiveLanguageId(lastItem.activeLanguageId);
+        setActiveArchivalTab(lastItem.archivalTab);
+        setActiveArchivalToponym(lastItem.activeArchivalToponym);
       });
       resetViewportScroll();
     } else if (currentTab !== 'overview') {
@@ -985,6 +1067,10 @@ function AppContent() {
                     <ArchivalCartographyView 
                       initialPlateId={activeArchivalPlateId}
                       initialKingdomId={activeArchivalKingdomId}
+                      initialToponym={activeArchivalToponym}
+                      initialTab={activeArchivalTab}
+                      onTabChange={setActiveArchivalTab}
+                      onToponymChange={setActiveArchivalToponym}
                       onNavigateTab={handleSelectTab}
                       onSelectCountry={handleSelectCountry}
                       onOpenColophon={() => atlasModalStore.openColophon()}
@@ -1063,6 +1149,10 @@ function AppContent() {
                       onMetricChange={setActiveMapMetric}
                       initialRegionFilter={activeMapRegion}
                       onRegionFilterChange={setActiveMapRegion}
+                      initialShowCriticalMinerals={activeMapCriticalMinerals}
+                      onCriticalMineralsChange={setActiveMapCriticalMinerals}
+                      initialAkpCategory={activeMapAkpCategory}
+                      onAkpCategoryChange={setActiveMapAkpCategory}
                       onOpenCompare={(entityId: string) => {
                         const upper = entityId.toUpperCase();
                         const merged = [upper, ...(compareInitialCountries || []).filter(id => id !== upper)].slice(0, 4);

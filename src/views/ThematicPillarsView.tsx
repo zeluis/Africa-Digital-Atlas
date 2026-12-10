@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence, useReducedMotion } from 'motion/react';
 import { atlas } from '../data/atlas-store';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { 
@@ -26,7 +26,7 @@ const ThematicPillarBottomSection = lazyWithRetry(
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
 import { AtlasDialog } from '../components/common/AtlasDialog';
-import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getCountryRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
@@ -70,6 +70,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   const headerLoaded = useCountryHeaderDataLoaded();
+  useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
   const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialPillar);
@@ -107,7 +108,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const countries = useMemo(() => atlas.getSovereignCountries(), []);
   const currentEntity = atlas.getEntity(selectedEntityId) || countries[0];
   const tonal = getCountryRegionTonalPalette(currentEntity.id);
-  const calmBg = getRegionCalmColor(currentEntity.region);
+  const calmClass = getRegionCalmClass(currentEntity.region);
   const currentPillarMeta = THEMATIC_PILLARS.find(p => p.id === activePillar) || THEMATIC_PILLARS[0];
   const silhouette = useMemo(() => getCountrySilhouette(currentEntity.id), [currentEntity.id, silhouettesLoaded]);
   const m49Code = UN_M49_NUMERIC_CODES[currentEntity.id.toUpperCase()] || '000';
@@ -599,7 +600,6 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
     <section
       aria-label={tOr('pillars.header_aria', 'Eight Pillars of Continental Analysis Observatory')}
       data-density={density}
-      style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}
       className="density-section animate-enter-japandi"
     >
       {/* Consolidated Header (Sticky only on desktop/tablet to preserve mobile viewport) */}
@@ -684,8 +684,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             {/* Ambient Tonal Gradient Glow */}
             <div 
               aria-hidden="true"
-              className="absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25"
-              style={{ background: tonal.warmAccent }}
+              className={`absolute -top-16 -right-16 w-56 h-56 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25 ${tonal.badge.dot}`}
             />
 
             {/* 1. Unified Masthead Header Capsule with SVG Silhouette, Flag & Classification */}
@@ -744,7 +743,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 {/* Right Side: Integrated SVG Silhouette Module */}
                 {silhouette && (
                   <div 
-                    className="w-full md:w-56 lg:w-60 h-22 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-xs shrink-0 group transition-all hover:border-zinc-300 dark:hover:border-zinc-700 self-start md:self-center bg-[var(--pillar-calm-bg)]"
+                    className={`w-full md:w-56 lg:w-60 h-22 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-xs shrink-0 group transition-all hover:border-zinc-300 dark:hover:border-zinc-700 self-start md:self-center ${calmClass}`}
                   >
                     {/* SVG Canvas */}
                     <div className="relative w-24 sm:w-28 h-full flex items-center justify-center shrink-0">
@@ -925,7 +924,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
                 {/* Lead Paragraph / Encyclopedic Abstract DIRECTLY BELOW Image */}
                 <div 
-                  className="density-card-sm p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors bg-[var(--pillar-calm-bg)]"
+                  className={`density-card-sm p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors ${calmClass}`}
                 >
                   <div className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                     <FileText className="w-3 h-3 text-amber-500" />
@@ -998,7 +997,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   {curatedNarrative.keyFacts.map((fact, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 bg-[var(--pillar-calm-bg)]"
+                      className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 ${calmClass}`}
                     >
                       <span className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                         {fact.label}
@@ -1025,7 +1024,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     {heritageSites.map(site => (
                       <div
                         key={site.id}
-                        className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex items-start justify-between gap-3 transition-colors bg-[var(--pillar-calm-bg)]"
+                        className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex items-start justify-between gap-3 transition-colors ${calmClass}`}
                       >
                         <div>
                           <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{site.name}</div>
@@ -1067,7 +1066,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
               {primaryIndicators.map(ind => (
                 <div
                   key={ind.id}
-                  className="p-4 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs space-y-2.5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 bg-[var(--pillar-calm-bg)]"
+                  className={`p-4 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs space-y-2.5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 ${calmClass}`}
                 >
                   <div className="flex items-start justify-between gap-2">
                     <span 
@@ -1196,7 +1195,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
               {/* Vector Display */}
               <div 
-                className="w-full h-80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 flex items-center justify-center relative overflow-hidden bg-[var(--pillar-calm-bg)]"
+                className={`w-full h-80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 flex items-center justify-center relative overflow-hidden ${calmClass}`}
               >
                 <svg
                   viewBox={silhouette.viewBox}

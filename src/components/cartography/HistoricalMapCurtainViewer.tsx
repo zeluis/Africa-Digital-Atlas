@@ -40,7 +40,6 @@ import {
   PanelLeftOpen,
   Image as ImageIcon,
   ChevronDown,
-  ChevronUp,
   ChevronLeft,
   Move,
   Wind,
@@ -65,6 +64,12 @@ import { KingdomRichBottomPanel } from './KingdomRichBottomPanel';
 import { TradeCorridorParticleCanvas, TradeCorridorVectorLayer } from './TradeCorridorParticleCanvas';
 import { TradeCorridorDetailPanel } from './TradeCorridorDetailPanel';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import {
+  PreColonialKingdomBeaconsLayer,
+  type ComparisonMode,
+  type BorderVibrancy,
+} from './PreColonialKingdomBeaconsLayer';
+import { CurtainSideBySideViewport } from './CurtainSideBySideViewport';
 
 const KingdomDynasticTreeModal = lazyWithRetry(() => import('./KingdomDynasticTreeModal').then(m => ({ default: m.KingdomDynasticTreeModal })), 'KingdomDynasticTreeModal');
 const KingdomArtifact3DViewerModal = lazyWithRetry(() => import('./KingdomArtifact3DViewerModal').then(m => ({ default: m.KingdomArtifact3DViewerModal })), 'KingdomArtifact3DViewerModal');
@@ -100,181 +105,11 @@ interface HistoricalMapCurtainViewerProps {
   focusedEntity?: PreColonialEntity | null;
   onClearFocusedEntity?: () => void;
   onNavigateToCountry?: (iso3: string) => void;
+  initialToponym?: string;
+  onToponymChange?: (toponym: string | undefined) => void;
 }
 
-type ComparisonMode = 'curtain' | 'opacity' | 'sideBySide';
-type BorderVibrancy = 'vibrant' | 'balanced' | 'subdued' | 'contrast';
 
-interface PreColonialKingdomBeaconsLayerProps {
-  id: string;
-  keyPrefix: string;
-  variant: 'compact' | 'detailed';
-  entities: PreColonialEntity[];
-  selectedEntityId: string | null;
-  hoveredEntityId: string | null;
-  selectedTradeCorridorKingdomId: string | null;
-  dimInactiveKingdoms: boolean;
-  isEntityActiveInChronology: (entityId: string) => boolean;
-  onSelectEntity: (entity: PreColonialEntity) => void;
-  onHoverEntity: (entity: PreColonialEntity | null) => void;
-}
-
-const PreColonialKingdomBeaconsLayer: React.FC<PreColonialKingdomBeaconsLayerProps> = ({
-  id,
-  keyPrefix,
-  variant,
-  entities,
-  selectedEntityId,
-  hoveredEntityId,
-  selectedTradeCorridorKingdomId,
-  dimInactiveKingdoms,
-  isEntityActiveInChronology,
-  onSelectEntity,
-  onHoverEntity,
-}) => (
-  <g id={id} transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
-    {entities.map(entity => {
-      const [x, y] = entity.svgCoordinates;
-      const isSelected = selectedEntityId === entity.id;
-      const isHovered = hoveredEntityId === entity.id;
-      const isChronologyActive = isEntityActiveInChronology(entity.id);
-      if (!isChronologyActive && !dimInactiveKingdoms) return null;
-
-      let beaconOpacity = 1.0;
-      if (selectedEntityId) {
-        beaconOpacity = isSelected ? 1.0 : 0.04;
-      } else if (selectedTradeCorridorKingdomId) {
-        beaconOpacity = selectedTradeCorridorKingdomId === entity.id ? 0.9 : 0.04;
-      } else if (!isChronologyActive) {
-        beaconOpacity = 0.22;
-      }
-
-      const cleanName = entity.name.split('(')[0].trim();
-      const textWidth = Math.max(460, cleanName.length * 52 + 180);
-
-      let labelOffsetX = 0;
-      let labelOffsetY = -190;
-      if (entity.id === 'dahomey-kingdom') {
-        labelOffsetX = 20;
-        labelOffsetY = -200;
-      } else if (entity.id === 'benin-kingdom') {
-        labelOffsetX = 220;
-        labelOffsetY = 190;
-      } else if (entity.id === 'ashanti-empire') {
-        labelOffsetX = -560;
-        labelOffsetY = 0;
-      } else if (entity.id === 'oyo-empire') {
-        labelOffsetX = 460;
-        labelOffsetY = 2;
-      } else if (entity.id === 'mali-empire') {
-        labelOffsetX = -120;
-        labelOffsetY = -190;
-      } else if (entity.id === 'kongo-kingdom') {
-        labelOffsetX = -100;
-        labelOffsetY = 200;
-      } else if (entity.id === 'great-zimbabwe') {
-        labelOffsetX = -240;
-        labelOffsetY = -190;
-      }
-
-      return (
-        <g
-          key={`${keyPrefix}-${entity.id}`}
-          transform={`translate(${x}, ${y})`}
-          className="cursor-pointer group transition-opacity duration-300 ease-out"
-          opacity={beaconOpacity}
-          onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectEntity(entity);
-          }}
-          onMouseEnter={() => onHoverEntity(entity)}
-          onMouseLeave={() => onHoverEntity(null)}
-        >
-          {isChronologyActive && (isSelected || isHovered) && (
-            <>
-              <circle cx="0" cy="0" r="100" fill={entity.color}>
-                <animate attributeName="r" values="90;480" dur="2.6s" repeatCount="indefinite" />
-                <animate attributeName="opacity" values="0.85;0;0" dur="2.6s" repeatCount="indefinite" />
-              </circle>
-              {variant === 'detailed' && (
-                <>
-                  <circle cx="0" cy="0" r="100" fill={entity.color}>
-                    <animate attributeName="r" values="90;480" dur="2.6s" begin="1.3s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.85;0;0" dur="2.6s" begin="1.3s" repeatCount="indefinite" />
-                  </circle>
-                  <circle
-                    cx="0"
-                    cy="0"
-                    r="170"
-                    fill="none"
-                    stroke={entity.color}
-                    strokeWidth="20"
-                    strokeDasharray="28,14"
-                    opacity="1"
-                  >
-                    <animate attributeName="r" values="120;175;120" dur="2s" repeatCount="indefinite" />
-                    <animate attributeName="opacity" values="0.9;0.5;0.9" dur="2s" repeatCount="indefinite" />
-                  </circle>
-                </>
-              )}
-            </>
-          )}
-
-          <circle cx="0" cy="0" r="75" fill={entity.color} stroke="#ffffff" strokeWidth="18" className="drop-shadow-2xl" />
-          <circle cx="0" cy="0" r="26" fill="#ffffff" />
-
-          <g
-            transform={`translate(${labelOffsetX}, ${labelOffsetY})`}
-            className="cursor-pointer pointer-events-auto"
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectEntity(entity);
-            }}
-          >
-            {variant === 'detailed' && (
-              <rect
-                x={-textWidth / 2 - 16}
-                y="-105"
-                width={textWidth + 32}
-                height="200"
-                rx="100"
-                fill={entity.color}
-                opacity={isSelected || isHovered ? '0.65' : '0.3'}
-                className="pointer-events-auto cursor-pointer"
-              />
-            )}
-            <rect
-              x={-textWidth / 2}
-              y="-90"
-              width={textWidth}
-              height="170"
-              rx="85"
-              fill={isSelected ? '#3b0764' : '#09090b'}
-              stroke={isSelected || isHovered ? '#fbbf24' : entity.color}
-              strokeWidth={isSelected || isHovered ? '16' : '10'}
-              className="drop-shadow-2xl pointer-events-auto cursor-pointer"
-            />
-            <text
-              x="0"
-              y="2"
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="#ffffff"
-              fontFamily="'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, sans-serif"
-              fontSize="72"
-              fontWeight="900"
-              letterSpacing="1"
-              className="select-none pointer-events-none"
-            >
-              {cleanName}
-            </text>
-          </g>
-        </g>
-      );
-    })}
-  </g>
-);
 
 export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProps> = ({
   selectedPlate,
@@ -284,11 +119,13 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   onSelectWorkbenchTab,
   focusedEntity,
   onClearFocusedEntity,
-  onNavigateToCountry
+  onNavigateToCountry,
+  initialToponym,
+  onToponymChange
 }) => {
   const { mapData } = useAfricaFinalMap();
   useDetailedKingdomsLoaded();
-  useHistoricalToponymsLoaded();
+  const toponymsLoaded = useHistoricalToponymsLoaded();
 
   // Mode & Controls state
   const [comparisonMode, setComparisonMode] = useState<ComparisonMode>('curtain');
@@ -427,6 +264,14 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
         setSelectedChronologyYear(Number(yearParam));
         setIsChronologyOpen(true);
       }
+      const toponymParam = params.get('toponym');
+      if (toponymParam) {
+        setShowToponymPins(true);
+        setActiveToponymFocus({
+          name: toponymParam,
+          note: `Focused historical toponym on ${selectedPlate.title}.`,
+        });
+      }
     }
   }, []);
 
@@ -446,13 +291,16 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     if (selectedChronologyYear !== null) {
       params.set('year', String(selectedChronologyYear));
     }
+    if (activeToponymFocus?.name) {
+      params.set('toponym', activeToponymFocus.name);
+    }
     const query = params.toString();
     const targetHash = query ? `archival-cartography?${query}` : 'archival-cartography';
     const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
     if (currentHash !== targetHash) {
       window.history.replaceState(null, '', `#${targetHash}`);
     }
-  }, [selectedPlate.id, comparisonMode, selectedEntity, selectedChronologyYear]);
+  }, [selectedPlate.id, comparisonMode, selectedEntity, selectedChronologyYear, activeToponymFocus?.name]);
 
   // Curtain slider drag handlers
   const handleCurtainMove = useCallback((clientX: number) => {
@@ -524,6 +372,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
       setPlatePanOffset({ x: 0, y: 0 });
       setVectorPanOffset({ x: 0, y: 0 });
       setActiveToponymFocus(null);
+      onToponymChange?.(undefined);
     } else if (target === 'plate') {
       setPlateZoom(1.0);
       setPlatePanOffset({ x: 0, y: 0 });
@@ -531,7 +380,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
       setVectorZoom(1.0);
       setVectorPanOffset({ x: 0, y: 0 });
     }
-  }, [isSyncedPanZoom]);
+  }, [isSyncedPanZoom, onToponymChange]);
 
   const nudgePan = useCallback((dx: number, dy: number, target: 'both' | 'plate' | 'vector' = 'both') => {
     if (target === 'both' || isSyncedPanZoom) {
@@ -620,7 +469,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   };
 
   // Toponym spatial focus handler
-  const handleFocusToponym = (toponymName: string) => {
+  const handleFocusToponym = useCallback((toponymName: string) => {
     const cleanName = toponymName.replace(/["'()]/g, '').trim();
     const match = TOPONYM_LOCATIONS[toponymName] || 
       Object.entries(TOPONYM_LOCATIONS).find(([k]) => cleanName.toLowerCase().includes(k.toLowerCase()) || k.toLowerCase().includes(cleanName.toLowerCase()))?.[1];
@@ -639,7 +488,21 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
       setVectorZoom(1.85);
       setActiveToponymFocus({ name: toponymName, note: `Historic territory or maritime landmark observed on ${selectedPlate.title}.` });
     }
-  };
+    onToponymChange?.(toponymName);
+  }, [onToponymChange, selectedPlate.title]);
+
+  // Focus initialToponym prop or URL hash toponym once spatial toponym coordinates hydrate
+  useEffect(() => {
+    const hashToponym =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.hash.includes('?') ? window.location.hash.split('?')[1] : '').get('toponym')
+        : null;
+    const targetToponym = initialToponym || hashToponym || activeToponymFocus?.name;
+    if (targetToponym && toponymsLoaded) {
+      setShowToponymPins(true);
+      handleFocusToponym(targetToponym);
+    }
+  }, [initialToponym, toponymsLoaded]);
 
   // Pre-colonial kingdom spatial focus and centering handler
   const focusOnEntity = useCallback((entity: PreColonialEntity) => {
@@ -793,6 +656,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     if (comparisonMode !== 'curtain') params.set('mode', comparisonMode);
     if (selectedEntity) params.set('kingdom', selectedEntity.id);
     if (selectedChronologyYear !== null) params.set('year', String(selectedChronologyYear));
+    if (activeToponymFocus?.name) params.set('toponym', activeToponymFocus.name);
     const url = `${origin}${pathname}#archival-cartography?${params.toString()}`;
     await copyToClipboard(url, 'deeplink', 'Copied deep link to clipboard');
   };
@@ -1483,272 +1347,45 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
           className={`flex-1 relative w-full ${isDossierOpen ? 'lg:w-7/12 xl:w-2/3' : ''} h-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
         >
           {comparisonMode === 'sideBySide' ? (
-            /* Side-by-Side Dual Viewport Mode with Full Synchronized Zoom & Pan */
-            <div className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-3 p-2 sm:p-3 relative overflow-hidden">
-              
-              {/* Historical Plate Pane */}
-              <div 
-                className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-[#F4EFE6] dark:bg-stone-900 flex flex-col shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
-                onPointerDown={(e) => handlePointerDownPan(e, 'plate')}
-                onPointerMove={handlePointerMovePan}
-                onPointerUp={handlePointerUpPan}
-                onPointerCancel={handlePointerUpPan}
-                onWheel={(e) => handlePaneWheel(e, 'plate')}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  zoomPane('plate', 0.25);
-                }}
-              >
-                {/* Pane Header Info */}
-                <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-                  <div className="px-2.5 py-0.5 rounded-md bg-stone-900/85 text-amber-300 font-mono text-[10px] font-bold backdrop-blur-md border border-amber-500/30 truncate shadow-xs">
-                    {selectedPlate.year} · {selectedPlate.shortTitle || selectedPlate.cartographer}
-                  </div>
-                </div>
-
-                {/* Pane Floating Zoom HUD */}
-                <div 
-                  className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    onClick={() => zoomPane('plate', -0.2)}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Zoom Out Both Viewports" : "Zoom Out Historical Plate"}
-                  >
-                    <ZoomOut className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="font-mono text-[9px] font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-amber-300">
-                    {Math.round((isSyncedPanZoom ? zoomLevel : plateZoom) * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => zoomPane('plate', 0.2)}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Zoom In Both Viewports" : "Zoom In Historical Plate"}
-                  >
-                    <ZoomIn className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => resetPane('plate')}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Reset Both to 100%" : "Reset Historical Plate to 100%"}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* Pane Canvas with Zoom & Pan Transform */}
-                <div className="w-full h-full flex items-center justify-center p-2 overflow-hidden pointer-events-none">
-                  <div 
-                    className="w-full h-full flex items-center justify-center transition-transform duration-75 origin-center pointer-events-none"
-                    style={{
-                      transform: `scale(${isSyncedPanZoom ? zoomLevel : plateZoom}) translate(${((isSyncedPanZoom ? panOffset.x : platePanOffset.x) / (isSyncedPanZoom ? zoomLevel : plateZoom))}px, ${((isSyncedPanZoom ? panOffset.y : platePanOffset.y) / (isSyncedPanZoom ? zoomLevel : plateZoom))}px)`
-                    }}
-                  >
-                    <AntiquePlateCanvas plate={selectedPlate} className="w-full h-full max-h-[78vh] rounded-xl object-contain pointer-events-none" />
-                  </div>
-                </div>
-              </div>
-
-              {/* Contemporary Sovereign Vector Pane */}
-              <div 
-                className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-[#FAF8F5] dark:bg-stone-950 flex flex-col items-center justify-center p-2 shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
-                onPointerDown={(e) => handlePointerDownPan(e, 'vector')}
-                onPointerMove={handlePointerMovePan}
-                onPointerUp={handlePointerUpPan}
-                onPointerCancel={handlePointerUpPan}
-                onWheel={(e) => handlePaneWheel(e, 'vector')}
-                onDoubleClick={(e) => {
-                  e.stopPropagation();
-                  zoomPane('vector', 0.25);
-                }}
-              >
-                {/* Pane Header Info */}
-                <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-                  <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/85 text-emerald-300 font-mono text-[10px] font-bold backdrop-blur-md border border-emerald-500/30 truncate shadow-xs">
-                    2026 Sovereign Map (54 Nations)
-                  </div>
-                </div>
-
-                {/* Pane Floating Zoom HUD */}
-                <div 
-                  className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    type="button"
-                    onClick={() => zoomPane('vector', -0.2)}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Zoom Out Both Viewports" : "Zoom Out Contemporary Map"}
-                  >
-                    <ZoomOut className="w-3.5 h-3.5" />
-                  </button>
-                  <span className="font-mono text-[9px] font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-emerald-300">
-                    {Math.round((isSyncedPanZoom ? zoomLevel : vectorZoom) * 100)}%
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => zoomPane('vector', 0.2)}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Zoom In Both Viewports" : "Zoom In Contemporary Map"}
-                  >
-                    <ZoomIn className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => resetPane('vector')}
-                    className="p-1 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title={isSyncedPanZoom ? "Reset Both to 100%" : "Reset Contemporary Map to 100%"}
-                  >
-                    <RotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                {/* Pane Canvas with Zoom & Pan Transform */}
-                <div className="w-full h-full flex items-center justify-center overflow-hidden pointer-events-none">
-                  <div 
-                    className="w-full h-full flex items-center justify-center transition-transform duration-75 origin-center pointer-events-none"
-                    style={{
-                      transform: `scale(${isSyncedPanZoom ? zoomLevel : vectorZoom}) translate(${((isSyncedPanZoom ? panOffset.x : vectorPanOffset.x) / (isSyncedPanZoom ? zoomLevel : vectorZoom))}px, ${((isSyncedPanZoom ? panOffset.y : vectorPanOffset.y) / (isSyncedPanZoom ? zoomLevel : vectorZoom))}px)`
-                    }}
-                  >
-                    <svg
-                      viewBox={AFRICA_FINAL_VIEWBOX}
-                      className="w-full h-full max-w-[92vw] max-h-[78vh] select-none"
-                      preserveAspectRatio="xMidYMid meet"
-                    >
-                      <g key={`side-by-side-vibrancy-${borderVibrancy}`} opacity={0.92}>
-                        <AfricaMapFinalLayer
-                          mapData={mapData}
-                          selectedEntityId={null}
-                          activeTooltipEntityId={null}
-                          hoveredEntityId={null}
-                          hoveredAdmin1={null}
-                          showAdmin1Borders={borderVibrancy === 'contrast' || borderVibrancy === 'vibrant'}
-                          showGraticuleAndCompass={showGraticules}
-                          showThematicOverlays={false}
-                          showPowerPlants={false}
-                          showProtectedAreas={false}
-                          visibleRegions={new Set(['Northern Africa', 'Western Africa', 'Central Africa', 'Eastern Africa', 'Southern Africa'])}
-                          activeRegionFilter="All"
-                          getCountryFill={getCountryFill}
-                          handleCountryHover={() => {}}
-                          handleCountryLeave={() => {}}
-                          handleCountryClick={() => {}}
-                          setHoveredAdmin1={() => {}}
-                        />
-                      </g>
-
-                      {/* Optional Pre-Colonial Kingdoms Beacons in Side-by-Side */}
-                      {showPreColonialKingdoms && (
-                        <PreColonialKingdomBeaconsLayer
-                          id="preColonialKingdomBeaconsSideBySide"
-                          keyPrefix="svg-beacon-sbs"
-                          variant="compact"
-                          entities={PRE_COLONIAL_ENTITIES}
-                          selectedEntityId={selectedEntity?.id || null}
-                          hoveredEntityId={hoveredEntity?.id || null}
-                          selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
-                          dimInactiveKingdoms={dimInactiveKingdoms}
-                          isEntityActiveInChronology={isEntityActiveInChronology}
-                          onSelectEntity={(entity) => {
-                            focusOnEntity(entity);
-                            if (onSelectPreColonialEntity) onSelectPreColonialEntity(entity);
-                          }}
-                          onHoverEntity={setHoveredEntity}
-                        />
-                      )}
-
-                      {/* Pre-Colonial Trade Corridors in Side-by-Side View */}
-                      {showTradeCorridors && (
-                        <g id="preColonialTradeCorridorsSideBySide" transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
-                          <TradeCorridorVectorLayer
-                            selectedCorridorId={selectedTradeCorridor?.id || null}
-                            selectedKingdomId={selectedEntity?.id || null}
-                            hoveredCorridorId={hoveredTradeCorridor?.id || null}
-                            onSelectCorridor={(corr) => focusOnTradeCorridor(corr)}
-                            onHoverCorridor={(corr) => setHoveredTradeCorridor(corr)}
-                            activeCentury={selectedChronologyYear ? Math.ceil(selectedChronologyYear / 100) : null}
-                            activeCommodityFilter={activeCommodityFilter}
-                            showLabels={(isSyncedPanZoom ? zoomLevel : vectorZoom) >= 1.25}
-                          />
-                        </g>
-                      )}
-                    </svg>
-                  </div>
-                </div>
-              </div>
-
-              {/* Floating Synchronized Navigation & Directional Pan Toolbar */}
-              <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-stone-900/90 text-white border border-white/20 backdrop-blur-md shadow-xl text-[11px] font-mono">
-                <button
-                  type="button"
-                  onClick={() => setIsSyncedPanZoom(s => !s)}
-                  className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg font-bold transition-all cursor-pointer ${
-                    isSyncedPanZoom
-                      ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
-                      : 'bg-white/10 text-stone-300 hover:text-white'
-                  }`}
-                  title={isSyncedPanZoom ? "Pan & Zoom is Synchronized between panes (Click to unlock independent pan)" : "Pan & Zoom is Independent (Click to synchronize)"}
-                >
-                  {isSyncedPanZoom ? <Link2 className="w-3.5 h-3.5" /> : <Unlink2 className="w-3.5 h-3.5 text-stone-400" />}
-                  <span>{isSyncedPanZoom ? "Pan & Zoom Synced" : "Independent"}</span>
-                </button>
-
-                <div className="w-[1px] h-4 bg-white/20 shrink-0" />
-
-                {/* Directional Nudge D-pad */}
-                <div className="flex items-center gap-0.5" title="Directional Pan Nudge">
-                  <button
-                    type="button"
-                    onClick={() => nudgePan(60, 0)}
-                    className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title="Pan Left"
-                  >
-                    <ChevronLeft className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nudgePan(0, 60)}
-                    className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title="Pan Up"
-                  >
-                    <ChevronUp className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nudgePan(0, -60)}
-                    className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title="Pan Down"
-                  >
-                    <ChevronDown className="w-3.5 h-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => nudgePan(-60, 0)}
-                    className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                    title="Pan Right"
-                  >
-                    <ChevronRight className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-
-                <div className="w-[1px] h-4 bg-white/20 shrink-0" />
-
-                <button
-                  type="button"
-                  onClick={() => resetPane('both')}
-                  className="flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-                  title="Reset Both Viewports to 100%"
-                >
-                  <RotateCcw className="w-3 h-3" />
-                  <span className="hidden sm:inline">Reset Both</span>
-                </button>
-              </div>
-            </div>
+            <CurtainSideBySideViewport
+              selectedPlate={selectedPlate}
+              mapData={mapData}
+              borderVibrancy={borderVibrancy}
+              isSyncedPanZoom={isSyncedPanZoom}
+              onToggleSyncPanZoom={() => setIsSyncedPanZoom(s => !s)}
+              zoomLevel={zoomLevel}
+              plateZoom={plateZoom}
+              vectorZoom={vectorZoom}
+              panOffset={panOffset}
+              platePanOffset={platePanOffset}
+              vectorPanOffset={vectorPanOffset}
+              onPointerDownPan={handlePointerDownPan}
+              onPointerMovePan={handlePointerMovePan}
+              onPointerUpPan={handlePointerUpPan}
+              onPaneWheel={handlePaneWheel}
+              onZoomPane={zoomPane}
+              onResetPane={resetPane}
+              onNudgePan={nudgePan}
+              showGraticules={showGraticules}
+              getCountryFill={getCountryFill}
+              showPreColonialKingdoms={showPreColonialKingdoms}
+              preColonialEntities={PRE_COLONIAL_ENTITIES}
+              selectedEntityId={selectedEntity?.id || null}
+              hoveredEntityId={hoveredEntity?.id || null}
+              selectedTradeCorridorId={selectedTradeCorridor?.id || null}
+              selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
+              hoveredTradeCorridorId={hoveredTradeCorridor?.id || null}
+              dimInactiveKingdoms={dimInactiveKingdoms}
+              isEntityActiveInChronology={isEntityActiveInChronology}
+              onFocusEntity={focusOnEntity}
+              onSelectPreColonialEntity={onSelectPreColonialEntity}
+              onHoverEntity={setHoveredEntity}
+              showTradeCorridors={showTradeCorridors}
+              onFocusTradeCorridor={focusOnTradeCorridor}
+              onHoverTradeCorridor={setHoveredTradeCorridor}
+              selectedChronologyYear={selectedChronologyYear}
+              activeCommodityFilter={activeCommodityFilter}
+            />
           ) : (
             /* Full-Bleed Split-Curtain & Alpha Opacity Layered Viewport */
             <div
@@ -2441,6 +2078,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
               <ToponymConcordanceModal
                 initialToponym={selectedToponymForModal}
                 onClose={() => setIsToponymConcordanceOpen(false)}
+                onSelectCountry={onNavigateToCountry}
                 onLocateToponym={(item: ToponymConcordanceItem) => {
                   setIsToponymConcordanceOpen(false);
                   handleFocusToponym(item.antiqueName);

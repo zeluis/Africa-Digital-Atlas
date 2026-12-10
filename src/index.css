@@ -5,16 +5,17 @@
 @source "./utils/lazyWithRetry.tsx";
 @source "./App.tsx";
 @source "../index.html";
-@source "./data/africaData.ts";
 @source "./data/unGeoschemeColors.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.json";
 @source not "./components/slaveVoyages/atlanticMapGeometry.ts";
+@source not "./components/slaveVoyages/atlanticMapGeometryData.json";
 @source not "./components/ethnicTree/afriataExplorerMaps.ts";
 @source not "./components/ethnicTree/afriataExplorerResolver.ts";
 @source not "./components/africaMap/africaMapPresets.ts";
 @source not "./components/africaMap/africaMapExport.ts";
 @source not "./components/search/searchIndexBuilder.ts";
+@source not "./components/navigation/navigationDrawerConfig.ts";
 
 @custom-variant dark (.dark &);
 
@@ -1061,5 +1062,29 @@ html[dir="rtl"] .scroll-reading-progress {
 
 .svg-paint-stroke-fill {
   paint-order: stroke fill;
+}
+
+.bg-region-eastern-calm {
+  background-color: var(--region-eastern-calm);
+}
+
+.bg-region-middle-calm {
+  background-color: var(--region-middle-calm);
+}
+
+.bg-region-northern-calm {
+  background-color: var(--region-northern-calm);
+}
+
+.bg-region-southern-calm {
+  background-color: var(--region-southern-calm);
+}
+
+.bg-region-western-calm {
+  background-color: var(--region-western-calm);
+}
+
+.bg-region-pan-african-calm {
+  background-color: var(--region-pan-african-calm);
 }
 

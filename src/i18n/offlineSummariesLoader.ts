@@ -4,7 +4,23 @@ import type { SupportedLanguage } from './types';
 import { fetchWithTimeout } from '../utils/apiClient';
 import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
-export const OFFLINE_SUMMARY_LANGUAGES = ['fr', 'ar', 'pt', 'am', 'ha', 'yo'] as const;
+export const OFFLINE_SUMMARY_LANGUAGES = [
+  'en',
+  'fr',
+  'de',
+  'pt',
+  'es',
+  'it',
+  'nl',
+  'ar',
+  'am',
+  'ha',
+  'ig',
+  'yo',
+  'wo',
+  'zu',
+  'xh',
+] as const;
 export type OfflineSummaryLanguage = (typeof OFFLINE_SUMMARY_LANGUAGES)[number];
 
 export interface OfflineLanguageSummaryPack {
@@ -22,7 +38,7 @@ export interface OfflineLanguageSummaryPack {
 }
 
 const OfflineLanguageSummaryPackSchema = v.object({
-  lang: v.picklist(['fr', 'ar', 'pt', 'am', 'ha', 'yo']),
+  lang: v.picklist(OFFLINE_SUMMARY_LANGUAGES),
   badgeLabel: v.string(),
   cachedHint: v.string(),
   continental: v.object({

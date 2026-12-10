@@ -2,7 +2,7 @@
 **The Visual Design System, Cartographic Geodesy, Information Density & Technical Constitution of the Africa Data Atlas**
 
 *Under the scientific direction and cartographic curation of **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-12-02*
+*Observatory Edition: 2026.2 • Updated 2026-12-10*
 
 ---
 
@@ -30,7 +30,7 @@ The Africa Data Atlas applies explicit dual licensing at its repository root (`L
 ## 🎨 SECTION II: VISUAL CONSTITUTION & JAPANDI-SAHEL DESIGN SYSTEM
 
 ### 2.1 Aesthetic Philosophy & Color Blending
-The visual architecture of Afriata departs from generic SaaS templates and floating glassmorphism. Instead, it adopts a **Japandi-Sahel Synthesis**—blending Japanese minimalism (*wabi-sabi*, optical breathing room, respect for negative space) with Scandinavian functionalism (*lagom*, ergonomic typography) and warm, dignified African earthen pigmentations. Dynamic card tinting and subtle hover elevations use hardware-accurate `color-mix(in oklch, ...)` custom properties (`--region-*-calm`, `--pillar-calm-bg`, `--pillar-calm-border`).
+The visual architecture of Afriata departs from generic SaaS templates and floating glassmorphism. Instead, it adopts a **Japandi-Sahel Synthesis**—blending Japanese minimalism (*wabi-sabi*, optical breathing room, respect for negative space) with Scandinavian functionalism (*lagom*, ergonomic typography) and warm, dignified African earthen pigmentations. Calm regional tinting and hover surfaces use declarative CSS custom-property tokens and static utility classes (`.bg-region-*-calm`, `getRegionCalmClass`, `tonal.badge.dot`, `REGION_SOLID_BADGE_CLASSES`, `ACCENT_SWATCH_CLASSES`) rather than static inline JSX `style` props, ensuring strict `style-src-attr 'none'` CSP compatibility.
 
 ### 2.2 Color Constellation & Curated Palettes
 
@@ -48,7 +48,7 @@ The visual architecture of Afriata departs from generic SaaS templates and float
 - **Bight Coral**: `#E11D48` / `#F43F5E` (Historical extraction, demographic stress, vulnerability)
 
 #### United Nations M49 Geoscheme Cartographic Scale (`src/data/unGeoschemeColors.ts`):
-The 5 African macro-regions anchor both schematic region layers (`unBaseColor`) and calm accessible UI hover surfaces (`warmAccent` mapped to `--region-*-calm` variables):
+The 5 African macro-regions anchor both schematic region layers (`unBaseColor`) and accessible UI hover surfaces (`warmAccent` paired with `.bg-region-*-calm` CSS classes over `--region-*-calm` tokens):
 - **Northern Africa (`M49 015`)**: Royal Blue `#1802FF` (UI Warm Accent `#4B5EFC`)
 - **Western Africa (`M49 011`)**: Emerald Green `#00FF00` (UI Warm Accent `#22C55E`)
 - **Central Africa (`M49 017`)**: Magenta `#FF00FE` (UI Warm Accent `#FF55FE`)
@@ -98,7 +98,7 @@ To prevent accidental outer window scrolling during cartographic or archival exa
 - **Boundary Clamping on Drawers**: Academic citation drawers and notarial panels enforce `overscroll-behavior: contain` (`overscroll-contain`), preventing scroll chaining to the parent document when reaching boundary edges.
 
 ### 3.3 Historical Cartography, Ocean Currents & Monsoon Winds
-- **Interactive Split-Screen Curtain Slider**: Compares historical antique maps (Vincenzo Coronelli 1688, Guillaume Delisle 1707, Rigobert Bonne 1780, John Tallis 1851) against modern sovereign borders.
+- **Interactive Split-Screen Curtain Slider & Kingdom Beacons (`HistoricalMapCurtainViewer.tsx`, `CurtainSideBySideViewport.tsx`, `PreColonialKingdomBeaconsLayer.tsx`)**: Compares historical antique maps (Vincenzo Coronelli 1688, Guillaume Delisle 1707, Rigobert Bonne 1780, John Tallis 1851) against modern sovereign borders alongside interactive pre-colonial polity layers and URL-persisted `?tab=curtain|streamlines|kingdoms` navigation.
 - **Real-Time Ocean Vector Fields**: 60 FPS HTML5 canvas particle simulation illustrating the 8 primary maritime currents (*Canary*, *Guinea*, *Benguela*, *Agulhas*, *Mozambique*, *Somali*, *South Equatorial*, *North Equatorial*).
 - **Quarterly Monsoon Regimes**: Seasonal toggles (**Q1**, **Q2**, **Q3**, **Q4**) illustrating the historical Indian Ocean dhow trade between the Swahili Coast, the Arabian Peninsula, and Gujarat.
 
@@ -195,8 +195,8 @@ The platform enforces a five-pillar engineering constitution codified in [`docs/
 2. **Spatial Math & Information Density**: Strict split ratios (`w-full lg:w-7/12 xl:w-2/3` vs. `w-full lg:w-5/12 xl:w-1/3`), dynamic collision-free minimaps (`bottom-[102px]` vs. `bottom-4`), container queries (`@container dossier`), `.hide-app-footer` on full-bleed GIS workspaces, and 3 persistent Information Density presets (`standard`, `analytical`, `editorial`).
 3. **Web Vitals & Modern CSS Baseline**: CLS < 0.02 via blocking theme hydration + self-hosted variable fonts (`src/fonts.css`) + `scrollbar-gutter: stable`; LCP < 1.2s via `.cv-auto` (`content-visibility: auto`), lazy data chunks, and `decoding="async"`; `@starting-style`, `interpolate-size: allow-keywords`, `::view-transition-*`, and `color-mix(in oklch, ...)`; INP < 100ms via `{ passive: false }` wheel isolation and `requestAnimationFrame`.
 4. **Typographic Pairings & Anti-Slop Discipline**: Self-hosted `Noto Serif Display Variable`, `Plus Jakarta Sans Variable` / `Noto Serif Variable`, and `JetBrains Mono`. Zero-Pill rule for static metadata (`·` interpuncts); human editorial numbering (`01. Overview`).
-5. **Color Fidelity & Build Guardrails**: WCAG AAA primary ink contrast, UN M49 / `africa-final.svg` hex fidelity, plus automated verification (`npm run lint`, `bun run test`, `npm run perf:budget`, `npm run perf:features`, `node scripts/offline-audit.mjs --check`).
+5. **Color Fidelity & Build Guardrails**: WCAG AAA primary ink contrast, UN M49 / `africa-final.svg` hex fidelity, zero static inline `style` surface attributes (`style-src-attr 'none'`), plus automated verification (`npm run lint`, `npm run test:unit`, `npm run perf:budget`, `npm run perf:features`, `node scripts/offline-audit.mjs --check`).
 
 ---
 
-*Authored by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-12-02*
+*Curated by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-12-10*

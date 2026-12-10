@@ -31,7 +31,8 @@ import {
   exportCurrentConcordanceJson, 
   clearUserConcordanceOverrides,
   getUserConcordanceOverrides,
-  DoiConcordanceEntry 
+  DoiConcordanceEntry,
+  useDoiConcordanceLoaded
 } from '../data/reportDoiConcordance';
 import { getAllReports } from '../data/reportsDataLoader';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
@@ -59,6 +60,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   const [searchingId, setSearchingId] = useState<string | null>(null);
   const [userOverrides, setUserOverrides] = useState<Record<string, Partial<DoiConcordanceEntry>>>({});
   const [confirmReset, setConfirmReset] = useState(false);
+  useDoiConcordanceLoaded();
 
   const allReports = React.useMemo(() => Object.values(getAllReports()), []);
 

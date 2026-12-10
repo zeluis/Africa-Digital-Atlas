@@ -23,6 +23,11 @@ import { AtlasDialog } from '../common/AtlasDialog';
 import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
 import { readUploadedTextFile } from '../../utils/fileUpload';
+import {
+  useTransformPanZoom,
+  dispatchViewportKeyboardShortcut,
+  isScrollablePanelTarget,
+} from '../../hooks/usePanZoomViewport';
 
 interface ActualSvgOverlayViewerProps {
   onSelectReport?: (reportId: string) => void;
@@ -138,12 +143,6 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   const [showCrosshairs, setShowCrosshairs] = useState<boolean>(true);
   const [enableElementInspection, setEnableElementInspection] = useState<boolean>(true);
 
-  // Camera Transformation (Hardware Accelerated scale + translate)
-  const [scale, setScale] = useState<number>(0.95);
-  const [position, setPosition] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
-
   // Inspection & Hover State
   const [inspectedElement, setInspectedElement] = useState<{
     id: string;
@@ -167,141 +166,124 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const svgWrapperRef = useRef<HTMLDivElement>(null);
-  const scaleRef = useRef<number>(scale);
-  const positionRef = useRef<{ x: number; y: number }>(position);
-  const isDraggingRef = useRef<boolean>(isDragging);
-  const moveRafRef = useRef<number | null>(null);
+  const coordRafRef = useRef<number | null>(null);
   const pendingPointerRef = useRef<{ clientX: number; clientY: number } | null>(null);
+  const pointerDownOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const didPanRef = useRef<boolean>(false);
 
-  useEffect(() => {
-    scaleRef.current = scale;
-  }, [scale]);
-
-  useEffect(() => {
-    positionRef.current = position;
-  }, [position]);
-
-  useEffect(() => {
-    isDraggingRef.current = isDragging;
-  }, [isDragging]);
+  const {
+    zoomLevel: scale,
+    panOffset: position,
+    isDragging,
+    handleMouseDown: panMouseDown,
+    handleMouseMove: panMouseMove,
+    handleMouseUp: panMouseUp,
+    zoomIn,
+    zoomOut,
+    panBy,
+    reset: resetViewport,
+  } = useTransformPanZoom(containerRef, {
+    minZoom: 0.4,
+    maxZoom: 5.0,
+    initialZoom: 0.95,
+    wheelStep: 0.12,
+    zoomStep: 0.25,
+    requireZoomToPan: false,
+    zoomToCursor: true,
+    shouldIgnoreWheel: (e) => isScrollablePanelTarget(e.target),
+  });
 
   // Reset Camera
   const handleResetCamera = useCallback(() => {
-    setScale(0.95);
-    setPosition({ x: 0, y: 0 });
+    resetViewport();
     setSelectedHotspot(null);
     setInspectedElement(null);
-  }, []);
+  }, [resetViewport]);
 
   const safeSvgMarkup = svgAsset.svgMarkup;
   const svgCssText = svgAsset.cssText;
 
   useAdoptedCssStyleSheet(showBaseSvg ? svgCssText : '');
 
-  // Zoom In / Out
-  const handleZoom = (delta: number) => {
-    setScale(prev => Math.min(Math.max(prev + delta, 0.4), 5.0));
-  };
-
-  // Native non-passive Wheel Zoom
   useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const handleNativeWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      const curScale = scaleRef.current;
-      const curPos = positionRef.current;
-      const zoomFactor = e.deltaY < 0 ? 1.12 : 0.89;
-      const newScale = Math.min(Math.max(curScale * zoomFactor, 0.4), 5.0);
-
-      const rect = el.getBoundingClientRect();
-      const mouseX = e.clientX - rect.left;
-      const mouseY = e.clientY - rect.top;
-
-      const dx = mouseX - rect.width / 2 - curPos.x;
-      const dy = mouseY - rect.height / 2 - curPos.y;
-
-      const nextPos = {
-        x: curPos.x - dx * (zoomFactor - 1),
-        y: curPos.y - dy * (zoomFactor - 1)
-      };
-      positionRef.current = nextPos;
-      scaleRef.current = newScale;
-      setPosition(nextPos);
-      setScale(newScale);
-    };
-
-    el.addEventListener('wheel', handleNativeWheel, { passive: false });
     return () => {
-      el.removeEventListener('wheel', handleNativeWheel);
-      if (moveRafRef.current !== null) {
-        cancelAnimationFrame(moveRafRef.current);
-        moveRafRef.current = null;
+      if (coordRafRef.current !== null) {
+        cancelAnimationFrame(coordRafRef.current);
+        coordRafRef.current = null;
       }
     };
   }, []);
 
-  // Drag Panning with rAF throttling & uniform viewBox projection
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+  const handleStageMouseDown = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
-    setIsDragging(true);
-    isDraggingRef.current = true;
-    dragStartRef.current = { x: e.clientX - positionRef.current.x, y: e.clientY - positionRef.current.y };
-    e.currentTarget.setPointerCapture(e.pointerId);
-  };
+    const target = e.target as HTMLElement | null;
+    if (target?.closest?.('input, textarea, select, button, a, .no-drag, [data-panel-scroll="true"]')) {
+      return;
+    }
+    pointerDownOriginRef.current = { x: e.clientX, y: e.clientY };
+    didPanRef.current = false;
+    panMouseDown(e);
+  }, [panMouseDown]);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    pendingPointerRef.current = { clientX: e.clientX, clientY: e.clientY };
-    if (moveRafRef.current !== null) return;
-
-    moveRafRef.current = requestAnimationFrame(() => {
-      moveRafRef.current = null;
-      const pt = pendingPointerRef.current;
-      if (!pt) return;
-
-      let activePos = positionRef.current;
-      if (isDraggingRef.current) {
-        activePos = {
-          x: pt.clientX - dragStartRef.current.x,
-          y: pt.clientY - dragStartRef.current.y
-        };
-        positionRef.current = activePos;
-        setPosition(activePos);
+  const handleStageMouseMove = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
+    if (pointerDownOriginRef.current && isDragging) {
+      const dist = Math.hypot(
+        e.clientX - pointerDownOriginRef.current.x,
+        e.clientY - pointerDownOriginRef.current.y
+      );
+      if (dist > 5) {
+        didPanRef.current = true;
       }
+    }
+    panMouseMove(e);
 
-      if (containerRef.current) {
-        const rect = containerRef.current.getBoundingClientRect();
-        const screenX = pt.clientX - rect.left;
-        const screenY = pt.clientY - rect.top;
-        const centerX = rect.width / 2 + activePos.x;
-        const centerY = rect.height / 2 + activePos.y;
-        const unitScale = Math.min(rect.width, rect.height) / 2000;
-        if (unitScale > 0) {
-          const svgX = Math.round(1000 + (screenX - centerX) / (scaleRef.current * unitScale));
-          const svgY = Math.round(1000 + (screenY - centerY) / (scaleRef.current * unitScale));
-          setHoverCoordinates({ screenX, screenY, svgX, svgY });
-        }
+    pendingPointerRef.current = { clientX: e.clientX, clientY: e.clientY };
+    if (coordRafRef.current !== null) return;
+    coordRafRef.current = requestAnimationFrame(() => {
+      coordRafRef.current = null;
+      const pt = pendingPointerRef.current;
+      const container = containerRef.current;
+      if (!pt || !container) return;
+      const rect = container.getBoundingClientRect();
+      const screenX = pt.clientX - rect.left;
+      const screenY = pt.clientY - rect.top;
+      const centerX = rect.width / 2 + position.x;
+      const centerY = rect.height / 2 + position.y;
+      const unitScale = Math.min(rect.width, rect.height) / 2000;
+      if (unitScale > 0) {
+        const svgX = Math.round(1000 + (screenX - centerX) / (scale * unitScale));
+        const svgY = Math.round(1000 + (screenY - centerY) / (scale * unitScale));
+        setHoverCoordinates({ screenX, screenY, svgX, svgY });
       }
     });
-  };
+  }, [isDragging, panMouseMove, position.x, position.y, scale]);
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLDivElement>) => {
-    setIsDragging(false);
-    isDraggingRef.current = false;
-    if (moveRafRef.current !== null) {
-      cancelAnimationFrame(moveRafRef.current);
-      moveRafRef.current = null;
-    }
-    try {
-      e.currentTarget.releasePointerCapture(e.pointerId);
-    } catch (err) {
-      console.debug('[ActualSvgOverlayViewer] releasePointerCapture skipped:', err);
-    }
-  };
+  const handleStageMouseUp = useCallback(() => {
+    pointerDownOriginRef.current = null;
+    panMouseUp();
+  }, [panMouseUp]);
+
+  const handleStageKeyDown = useCallback((e: React.KeyboardEvent<HTMLDivElement>) => {
+    dispatchViewportKeyboardShortcut(e.nativeEvent, {
+      containerRef,
+      panStep: 48,
+      onPan: panBy,
+      onZoomIn: zoomIn,
+      onZoomOut: zoomOut,
+      onReset: handleResetCamera,
+      onEscape: () => {
+        setSelectedHotspot(null);
+        setInspectedElement(null);
+      },
+    });
+  }, [panBy, zoomIn, zoomOut, handleResetCamera]);
 
   // Non-destructive SVG Element click inspection
   const handleSvgContainerClick = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (didPanRef.current) {
+      didPanRef.current = false;
+      return;
+    }
     if (!enableElementInspection) return;
     const target = e.target as HTMLElement | SVGElement;
     if (!target || target === containerRef.current || target === svgWrapperRef.current) return;
@@ -502,11 +484,16 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
       {/* Main Interactive Stage Container */}
       <div 
         ref={containerRef}
-        onPointerDown={handlePointerDown}
-        onPointerMove={handlePointerMove}
-        onPointerUp={handlePointerUp}
+        tabIndex={0}
+        role="region"
+        aria-label="Authentic SVG overlay inspection canvas"
+        onMouseDown={handleStageMouseDown}
+        onMouseMove={handleStageMouseMove}
+        onMouseUp={handleStageMouseUp}
+        onMouseLeave={handleStageMouseUp}
+        onKeyDown={handleStageKeyDown}
         onClick={handleSvgContainerClick}
-        className={`relative flex-1 w-full h-full overflow-hidden ${
+        className={`relative flex-1 w-full h-full overflow-hidden touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 ${
           isDragging ? 'cursor-grabbing' : 'cursor-grab'
         }`}
       >
@@ -635,16 +622,18 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         <div className="absolute bottom-4 right-4 z-30 flex items-center gap-1.5 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl p-1.5 rounded-2xl shadow-xl">
           <button
             type="button"
-            onClick={() => handleZoom(0.25)}
-            title="Zoom In"
+            onClick={zoomIn}
+            title="Zoom In (+)"
+            aria-label="Zoom In"
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <ZoomIn className="w-4 h-4" />
           </button>
           <button
             type="button"
-            onClick={() => handleZoom(-0.25)}
-            title="Zoom Out"
+            onClick={zoomOut}
+            title="Zoom Out (-)"
+            aria-label="Zoom Out"
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <ZoomOut className="w-4 h-4" />
@@ -652,7 +641,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           <button
             type="button"
             onClick={handleResetCamera}
-            title="Reset Camera"
+            title="Reset Camera (0)"
+            aria-label="Reset Camera"
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />
@@ -918,3 +908,5 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
     </div>
   );
 };
+
+export default ActualSvgOverlayViewer;

@@ -23,6 +23,7 @@ import {
   ThematicPulseNode,
   ThematicAreaAura,
 } from '../../data/akpThematicOverlays';
+import { resolveModernCountryIso3 } from '../../data/atlasCrossLinks';
 
 export const REGIONAL_BLOCS_LIST = [
   { id: 'ALL', name: 'All Africa (Continental)', shortName: 'All Africa', count: 54 },
@@ -152,7 +153,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
         ...(conf.peaceMission ? [{ label: 'Peacekeeping Mission', value: conf.peaceMission }] : [])
       ],
       source: conf.source,
-      accentColor: conf.color
+      accentColor: conf.color,
+      countryIso3: resolveModernCountryIso3(conf.countryName)
     };
   }
 
@@ -166,7 +168,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
       description: cable.description,
       stats: cable.stats,
       source: cable.source,
-      accentColor: cable.color
+      accentColor: cable.color,
+      countryIso3: undefined
     };
   }
 
@@ -185,7 +188,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
         { label: 'Key Operator', value: station.operator }
       ],
       source: 'TeleGeography Submarine Cable Map / ITU',
-      accentColor: '#00f0ff'
+      accentColor: '#00f0ff',
+      countryIso3: station.countryIso3
     };
   }
 
@@ -200,7 +204,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
       description: fac.description,
       stats: fac.stats,
       source: fac.source,
-      accentColor: fac.color
+      accentColor: fac.color,
+      countryIso3: resolveModernCountryIso3(fac.countryName)
     };
   }
 
@@ -218,7 +223,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
         ...site.stats
       ],
       source: site.source,
-      accentColor: site.color
+      accentColor: site.color,
+      countryIso3: resolveModernCountryIso3(site.countryName)
     };
   }
 
@@ -232,7 +238,8 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
       description: node.description,
       stats: node.stats,
       source: node.source,
-      accentColor: node.color
+      accentColor: node.color,
+      countryIso3: resolveModernCountryIso3(node.subtitle)
     };
   }
 
@@ -245,6 +252,7 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
     description: path.description,
     stats: path.stats,
     source: path.source,
-    accentColor: 'color' in path ? path.color : path.strokeColor
+    accentColor: 'color' in path ? path.color : path.strokeColor,
+    countryIso3: undefined
   };
 }

@@ -1,25 +1,52 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent, within, act } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as v from 'valibot';
 
 import { atlas } from '../data/atlas-store';
-import { resolveQueryTabStateResets } from '../utils/urlRouting';
+import {
+  resolveQueryTabStateResets,
+  parseAtlasHash,
+  serializeAtlasRoute,
+} from '../utils/urlRouting';
 import {
   isPermittedJsonContentType,
   fetchWithTransientRetry,
   createCachedApiFetcher,
   resetApiAvailabilityCache,
 } from '../utils/apiClient';
+import { createLazyAssetStore } from '../utils/lazyDataLoader';
+import { OFFLINE_ARCHIVE_TIERS } from '../utils/offlineArchivePin';
+import {
+  CountrySecondaryTabs,
+  type CountrySecondaryTabsProps,
+} from '../components/country/CountrySecondaryTabs';
 import { probeStaticCorsEndpoint } from '../data/externalApisIngestion';
-import { ensureCriticalMineralsLoaded } from '../data/criticalMineralsData';
+import {
+  ensureCriticalMineralsLoaded,
+  getCountryMineralsProfile,
+  getCountryTradeFlows,
+} from '../data/criticalMineralsData';
 import { ensureAkpRegistry241Loaded } from '../data/akpRegistry241';
 import { ensureSlaveVoyagesPortsLoaded } from '../data/slaveVoyagesPorts';
 import { ensureWikipediaRegionalAtlasLoaded } from '../data/wikipediaRegionalAtlas';
+import { ensureEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
+import { ensureArchivalCartographyLoaded } from '../data/archivalCartographyData';
+import { ensureDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
+import { ensureMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
+import {
+  buildEntityEthnicTreeRoute,
+  buildEntityLanguagesRoute,
+  buildEntityKingdomsRoute,
+  buildEntityToponymsRoute,
+  getCountryToponymMatches,
+  resolveModernCountryIso3,
+  resolveMotherTongueAudioMatch,
+} from '../data/atlasCrossLinks';
 import {
   ensureM49EntitiesLoaded,
   getEntityGeographyMetadata,
@@ -324,6 +351,7 @@ describe('Wave D Refinements & Hardening', () => {
     await Promise.all([
       ensureSlaveVoyagesPortsLoaded(),
       ensureWikipediaRegionalAtlasLoaded(),
+      ensureEthnicToCountryMapLoaded(),
     ]);
 
     const onNavigateTab = vi.fn();
@@ -425,5 +453,280 @@ describe('Wave D Refinements & Hardening', () => {
     expect(CHRONOLOGY_MILESTONES.length).toBeGreaterThan(0);
     expect(EMBARKATION_ZONES.length).toBe(7);
     expect(HISTORIC_RIVERS.length).toBeGreaterThan(10);
+  });
+
+  it('includes complete cartography and typology deferred patterns in OFFLINE_ARCHIVE_TIERS', () => {
+    const cartography = OFFLINE_ARCHIVE_TIERS.find((t) => t.id === 'cartography');
+    const scholarly = OFFLINE_ARCHIVE_TIERS.find((t) => t.id === 'scholarly');
+    expect(cartography).toBeDefined();
+    expect(scholarly).toBeDefined();
+
+    const cartoPatterns = cartography!.chunkLoaders.map((c) => c.cachePattern);
+    expect(cartoPatterns).toContain('atlanticMapGeometryData');
+    expect(cartoPatterns).toContain('historicalToponymsData');
+    expect(cartoPatterns).toContain('m49Entities');
+    expect(cartoPatterns).toContain('africaCanonicalColors');
+
+    const cartoAllPatterns = cartography!.chunkLoaders.flatMap((c) => [
+      ...(c.cachePattern ? [c.cachePattern] : []),
+      ...(c.cachePatterns ?? []),
+    ]);
+    expect(cartoAllPatterns).toEqual(
+      expect.arrayContaining(['africaSvgMap', 'unRegionalSilhouettes', 'africaCanonicalColors'])
+    );
+
+    const scholarlyPatterns = scholarly!.chunkLoaders.map((c) => c.cachePattern);
+    expect(scholarlyPatterns).toContain('africanLinguisticTypology');
+
+    const scholarlyAllPatterns = scholarly!.chunkLoaders.flatMap((c) => [
+      ...(c.cachePattern ? [c.cachePattern] : []),
+      ...(c.cachePatterns ?? []),
+    ]);
+    expect(scholarlyAllPatterns).toEqual(
+      expect.arrayContaining([
+        'records-with-descriptions',
+        'unescoHeritageSites',
+        'wikipediaPreCache',
+        'afcftaSimulatorData',
+        'akp',
+      ])
+    );
+
+    const macroEntry = scholarly!.chunkLoaders.find((c) => c.label === 'Extended macroeconomic catalog');
+    expect(macroEntry?.cachePatterns).toEqual(
+      expect.arrayContaining([
+        'atlas',
+        'expandedIndicators',
+        'externalApisIngestion',
+        'worldBankComprehensiveData',
+      ])
+    );
+  });
+
+  it('round-trips archival cartography ?tab= and ?kingdom= routes via parseAtlasHash and serializeAtlasRoute', () => {
+    const parsedKingdoms = parseAtlasHash({ hash: '#archival-cartography?tab=kingdoms' });
+    expect(parsedKingdoms).toEqual({
+      tab: 'archival-cartography',
+      plateId: undefined,
+      kingdomId: undefined,
+      archivalTab: 'kingdoms',
+    });
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'archival-cartography',
+        archivalTab: 'kingdoms',
+      })
+    ).toBe('archival-cartography?tab=kingdoms');
+
+    const parsedStreamlines = parseAtlasHash({ hash: '#archival-cartography?tab=streamlines' });
+    expect(parsedStreamlines).toEqual({
+      tab: 'archival-cartography',
+      plateId: undefined,
+      kingdomId: undefined,
+      archivalTab: 'streamlines',
+    });
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'archival-cartography',
+        archivalTab: 'streamlines',
+      })
+    ).toBe('archival-cartography?tab=streamlines');
+
+    const parsedKingdomDetail = parseAtlasHash({
+      hash: '#archival-cartography?tab=kingdoms&kingdom=mali-empire',
+    });
+    expect(parsedKingdomDetail).toEqual({
+      tab: 'archival-cartography',
+      plateId: undefined,
+      kingdomId: 'mali-empire',
+      archivalTab: 'kingdoms',
+    });
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'archival-cartography',
+        archivalTab: 'kingdoms',
+        activeArchivalKingdomId: 'mali-empire',
+      })
+    ).toBe('archival-cartography?tab=kingdoms&kingdom=mali-empire');
+
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'archival-cartography',
+        archivalTab: 'curtain',
+        activeArchivalPlateId: 'coronelli-1688',
+      })
+    ).toBe('archival-cartography?plate=coronelli-1688');
+  });
+
+  it('builds parameterized entity cross-links for ethnic lineages, languages, and kingdoms after store hydration', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    await Promise.all([
+      ensureArchivalCartographyLoaded(),
+      ensureDetailedKingdomsLoaded(),
+      ensureMotherTonguesAudioLoaded(),
+      ensureEthnicToCountryMapLoaded(),
+    ]);
+
+    const nigeria = { id: 'NGA', name: 'Nigeria', officialName: 'Federal Republic of Nigeria' };
+    expect(buildEntityEthnicTreeRoute(nigeria)).toMatch(/^ethnic-tree\?group=/);
+    expect(buildEntityLanguagesRoute(nigeria)).toMatch(/^languages\?lang=/);
+    expect(buildEntityKingdomsRoute(nigeria)).toMatch(/^archival-cartography\?tab=kingdoms&kingdom=/);
+  });
+
+  it('rejects disallowed Content-Type responses in createLazyAssetStore without invoking json()', async () => {
+    const jsonSpy = vi.fn(async () => ({ ok: true }));
+    vi.spyOn(globalThis, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      statusText: 'OK',
+      headers: new Headers({ 'content-type': 'text/html; charset=utf-8' }),
+      json: jsonSpy,
+    } as unknown as Response);
+
+    let state = { items: [] as string[] };
+    const store = createLazyAssetStore(
+      ['https://example.test/data.json'],
+      (payloads) => {
+        state = { items: payloads as string[] };
+        return state;
+      },
+      () => state
+    );
+
+    const res = await store.ensureLoaded();
+    expect(res.items).toEqual([]);
+    expect(jsonSpy).not.toHaveBeenCalled();
+    expect(store.isLoaded()).toBe(false);
+    expect(store.getError()?.message).toContain('Content-Type');
+  });
+
+  it('reactively updates CountrySecondaryTabs Trade Openness when atlas observations update', () => {
+    vi.spyOn(atlas, 'ensureExtendedCatalogLoaded').mockResolvedValue(undefined);
+    const props: CountrySecondaryTabsProps = {
+      activeTab: 'economy',
+      entity: { id: 'NGA', name: 'Nigeria' },
+      countryCalmBg: '#ffffff',
+      gdpGrowth: 3.1,
+      inflation: 12.1,
+      debtGdp: 42.0,
+      life: 55.2,
+      literacy: 62.0,
+      electricity: 60.5,
+      ibrahimScore: 48.1,
+      peaceIndex: 2.7,
+      gdpSeries: [],
+      prefersReducedMotion: true,
+      mineralsProfile: getCountryMineralsProfile('NGA', 'Nigeria'),
+      tradeProfile: getCountryTradeFlows('NGA', 'Nigeria'),
+      heritageSites: [],
+      subnationalUnits: [],
+      media: undefined,
+    };
+
+    render(<CountrySecondaryTabs {...props} />);
+    const tradeCard = screen.getByText('Trade Openness (% GDP)').parentElement!;
+    expect(within(tradeCard).queryByText('38.4%')).toBeNull();
+
+    act(() => {
+      atlas.upsertLiveObservation({
+        entityId: 'NGA',
+        indicatorId: 'NE.TRD.GNFS.ZS',
+        period: 2025,
+        value: 38.4,
+        sourceId: 'world_bank',
+        status: 'observed',
+      });
+    });
+
+    expect(within(tradeCard).getByText('38.4%')).toBeTruthy();
+
+    act(() => {
+      atlas.clearLiveObservationOverrides();
+    });
+
+    expect(within(tradeCard).queryByText('38.4%')).toBeNull();
+  });
+
+  it('round-trips critical minerals, AKP overlay, and archival toponym deep-link routes and cross-link resolvers', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    const parsedMineralsMap = parseAtlasHash({
+      hash: '#map?country=COD&minerals=1&akp=energy_infra',
+    });
+    expect(parsedMineralsMap).toEqual({
+      tab: 'map',
+      entityId: 'COD',
+      indicator: undefined,
+      mapRegion: undefined,
+      mapAdmin1: undefined,
+      mapFocusCountry: true,
+      showCriticalMinerals: true,
+      akpCategory: 'energy_infra',
+    });
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'map',
+        activeMapFocusCountryId: 'COD',
+        activeMapCriticalMinerals: true,
+        activeMapAkpCategory: 'energy_infra',
+      })
+    ).toBe('map?country=COD&minerals=1&akp=energy_infra');
+
+    const parsedToponym = parseAtlasHash({
+      hash: '#archival-cartography?tab=curtain&toponym=Kingdom%20of%20Kongo',
+    });
+    expect(parsedToponym).toEqual({
+      tab: 'archival-cartography',
+      plateId: undefined,
+      kingdomId: undefined,
+      archivalTab: 'curtain',
+      toponymQuery: 'Kingdom of Kongo',
+    });
+    expect(
+      serializeAtlasRoute({
+        currentTab: 'archival-cartography',
+        archivalTab: 'curtain',
+        activeArchivalToponym: 'Kingdom of Kongo',
+      })
+    ).toBe('archival-cartography?tab=curtain&toponym=Kingdom+of+Kongo');
+
+    await Promise.all([
+      ensureDetailedKingdomsLoaded(),
+      ensureMotherTonguesAudioLoaded(),
+    ]);
+
+    expect(resolveModernCountryIso3('DR Congo / Angola')).toBe('COD');
+    expect(resolveModernCountryIso3('Mali / Niger')).toBe('MLI');
+
+    const drc = { id: 'COD', name: 'DR Congo', officialName: 'Democratic Republic of the Congo' };
+    const toponymMatches = getCountryToponymMatches(drc);
+    expect(toponymMatches.length).toBeGreaterThan(0);
+    expect(buildEntityToponymsRoute(drc)).toMatch(/^archival-cartography\?tab=curtain&toponym=/);
+
+    const matchedYoruba = resolveMotherTongueAudioMatch('Yoruba (Standard)');
+    expect(matchedYoruba?.id).toBe('yoruba');
+    const matchedClickLang = resolveMotherTongueAudioMatch('isiZulu / Nguni');
+    expect(matchedClickLang?.id).toBe('zulu');
   });
 });

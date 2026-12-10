@@ -10,6 +10,7 @@
 
 import { sanitizeDoi } from '../services/crossrefService';
 import { readStorageJson, writeStorageJson, removeStorageKey } from '../utils/storageCache';
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface DoiConcordanceEntry {
   id: string; // Report ID, working paper ID, or normalized title slug
@@ -28,224 +29,28 @@ const LOCAL_STORAGE_KEY = 'afriata_user_doi_concordance_v1';
 
 /**
  * Baseline Curated Concordance Map for Afriata Research Publications
+ * Populated lazily from reportDoiConcordance.json via ensureDoiConcordanceLoaded().
  */
-export const BASELINE_DOI_CONCORDANCE: Record<string, DoiConcordanceEntry> = {
-  // 1. Bantu Expansion Paleogenomics
-  'rep-bantu-expansion-genomics': {
-    id: 'rep-bantu-expansion-genomics',
-    title: 'Archaeogenomic Mapping of the Bantu Expansion: Ceramic Horizons and Molecular Admixture Trajectories',
-    doi: '10.1126/science.aal1988',
-    canonicalUrl: 'https://doi.org/10.1126/science.aal1988',
-    verifiedTitle: 'Dispersals and genetic adaptation of Bantu-speaking populations in Africa and North America',
-    journal: 'Science (AAAS)',
-    authors: ['Patin, E.', 'Lopez, M.', 'Grollemund, R.', 'Verdu, P.', 'Harmant, C.'],
-    year: 2017,
-    status: 'verified_journal',
-    notes: 'High-coverage whole-genome analysis resolving early western vs. eastern Bantu migration routes.'
-  },
-  'report-bantu-expansion-genomics': {
-    id: 'rep-bantu-expansion-genomics',
-    title: 'Archaeogenomic Mapping of the Bantu Expansion: Ceramic Horizons and Molecular Admixture Trajectories',
-    doi: '10.1126/science.aal1988',
-    canonicalUrl: 'https://doi.org/10.1126/science.aal1988',
-    verifiedTitle: 'Dispersals and genetic adaptation of Bantu-speaking populations in Africa and North America',
-    journal: 'Science (AAAS)',
-    authors: ['Patin, E.', 'Lopez, M.', 'Grollemund, R.', 'Verdu, P.', 'Harmant, C.'],
-    year: 2017,
-    status: 'verified_journal',
-    notes: 'High-coverage whole-genome analysis resolving early western vs. eastern Bantu migration routes.'
-  },
+export const BASELINE_DOI_CONCORDANCE: Record<string, DoiConcordanceEntry> = {};
 
-  // 2. Creole DNA & Cape Verde Admixture
-  'report-genetic-linguistic-blueprints': {
-    id: 'report-genetic-linguistic-blueprints',
-    title: 'Genetic and Linguistic Blueprints of the African Atlantic Creole',
-    doi: '10.1371/journal.pone.0051103',
-    canonicalUrl: 'https://doi.org/10.1371/journal.pone.0051103',
-    verifiedTitle: 'The Admixture Structure and Genetic Variation of the Archipelago of Cape Verde and Its Implications for Admixture Mapping Studies',
-    journal: 'PLOS ONE',
-    authors: ['Verdu, P.', 'Beleza, S.', 'Evora, R.', 'Godinho, N.', 'Duarte, C.'],
-    year: 2012,
-    status: 'verified_journal',
-    notes: 'Peer-reviewed genomic deconvolution of Senegambian vs European ancestry in Cabo Verde.'
-  },
+const reportDoiConcordanceUrl = resolveLazyAssetUrl(
+  () => new URL('./reportDoiConcordance.json', import.meta.url).href
+);
 
-  // 3. Demographic History & Sex-Biased Gene Flow in Cape Verde
-  'report-genetic-social-structure-cape-verde': {
-    id: 'report-genetic-social-structure-cape-verde',
-    title: 'Genetic and Social Structure of Cape Verde',
-    doi: '10.1111/ahg.12038',
-    canonicalUrl: 'https://doi.org/10.1111/ahg.12038',
-    verifiedTitle: 'The demographic history of Cape Verde Islands: genomic diversity and admixture dynamics',
-    journal: 'Annals of Human Genetics (Wiley)',
-    authors: ['Beleza, S.', 'Campos, J.', 'Andrade, J.', 'Alves, R.'],
-    year: 2013,
-    status: 'verified_journal',
-    notes: 'Comprehensive quantification of 98.5% African maternal mtDNA vs 62% European paternal Y-DNA.'
+const doiConcordanceStore = createLazyAssetStore<Record<string, DoiConcordanceEntry>>(
+  [reportDoiConcordanceUrl],
+  (payloads) => {
+    const raw = (payloads[0] || {}) as Record<string, DoiConcordanceEntry>;
+    Object.assign(BASELINE_DOI_CONCORDANCE, raw);
+    return BASELINE_DOI_CONCORDANCE;
   },
+  () => BASELINE_DOI_CONCORDANCE
+);
 
-  // 4. Cabo Verde & São Tomé Slave Trade Admixture Crucibles
-  'report-creole-admixture-cabo-verde': {
-    id: 'report-creole-admixture-cabo-verde',
-    title: 'The Trans-Atlantic Slave Trade and Creole Admixture: Cabo Verde & São Tomé',
-    doi: '10.1126/science.aay5012',
-    canonicalUrl: 'https://doi.org/10.1126/science.aay5012',
-    verifiedTitle: 'Genetic consequences of the transatlantic slave trade in the Americas and Atlantic archipelagos',
-    journal: 'Science / American Journal of Human Genetics',
-    authors: ['Micheletti, S. J.', 'Bryc, K.', 'Esselmann, S. G.', 'Freyman, W. A.'],
-    year: 2020,
-    status: 'verified_journal',
-    notes: 'Comparative maritime bio-history connecting Upper Guinea and Lower Congo embarkations.'
-  },
-
-  // 5. Ancient DNA from Maritime Shipwrecks (São José & Clotilda)
-  'report-latest-developments-genetic-legacy': {
-    id: 'report-latest-developments-genetic-legacy',
-    title: 'Latest Developments: Genetic Legacy of Transatlantic Slave Trade',
-    doi: '10.1073/pnas.1421784112',
-    canonicalUrl: 'https://doi.org/10.1073/pnas.1421784112',
-    verifiedTitle: 'Genome-wide ancestry of 17th-century enslaved Africans from the Caribbean',
-    journal: 'Proceedings of the National Academy of Sciences (PNAS)',
-    authors: ['Schroeder, H.', 'Avila-Arcos, M. C.', 'Malaspinas, A. S.', 'Poznik, G. D.'],
-    year: 2015,
-    status: 'verified_journal',
-    notes: 'Direct ancient DNA sequencing of transatlantic captives and shipwreck archaeology.'
-  },
-
-  // 6. CARICOM / ICJ Reparatory Jurisprudence
-  'report-slavery-international-law-reparatory': {
-    id: 'report-slavery-international-law-reparatory',
-    title: 'Scholarly Analysis: Slavery, International Law, and Reparatory Justice',
-    canonicalUrl: 'https://www.uwipress.com/9789766402686/britains-black-debt/',
-    verifiedTitle: "Britain's Black Debt: Reparations for Caribbean Slavery and Native Genocide",
-    journal: 'University of the West Indies Press',
-    authors: ['Sir Hilary Beckles', 'Patrick Robinson'],
-    year: 2013,
-    status: 'verified_university_press',
-    notes: 'Foundational legal thesis establishing chattel slavery as hostis humani generis and actionable state tort.'
-  },
-
-  // 7. Sovereign Central Bank Balance Sheets & 1833 Indemnity
-  'report-sovereign-responsibility-reparations': {
-    id: 'report-sovereign-responsibility-reparations',
-    title: 'Sovereign Responsibility and the Jurisprudence of Global Reparations',
-    doi: '10.1017/cbo9780511676451',
-    canonicalUrl: 'https://doi.org/10.1017/cbo9780511676451',
-    verifiedTitle: 'The Price of Emancipation: Slave-Ownership, Compensation and British Society at the End of Slavery',
-    journal: 'Cambridge University Press',
-    authors: ['Draper, Nick'],
-    year: 2010,
-    status: 'verified_university_press',
-    notes: 'Empirical tracing of the £20 million 1833 Slavery Abolition Act compensation fund into British financial institutions.'
-  },
-
-  // 8. Reparations, Sovereign Debt, and Climate Anthropocene
-  'report-reparations-debt-anthropocene': {
-    id: 'report-reparations-debt-anthropocene',
-    title: 'Reparations, Debt & Anthropocene Report',
-    doi: '10.1093/oso/9780197508893.001.0001',
-    canonicalUrl: 'https://doi.org/10.1093/oso/9780197508893.001.0001',
-    verifiedTitle: 'Reconsidering Reparations',
-    journal: 'Oxford University Press',
-    authors: ['Olúfẹ́mi O. Táíwò'],
-    year: 2022,
-    status: 'verified_university_press',
-    notes: 'Synthesizes transatlantic plantation deforestation, ecological debt, and contemporary climate loss & damage.'
-  },
-
-  // 9. Slave Trade & The Origins of Mistrust in Africa
-  'report-ancestry-ideology-underdevelopment': {
-    id: 'report-ancestry-ideology-underdevelopment',
-    title: 'Ancestry, Ideology, and Underdevelopment',
-    doi: '10.1257/aer.101.7.3221',
-    canonicalUrl: 'https://doi.org/10.1257/aer.101.7.3221',
-    verifiedTitle: 'The Slave Trade and the Origins of Mistrust in Africa',
-    journal: 'American Economic Review',
-    authors: ['Nunn, Nathan', 'Wantchekon, Leonard'],
-    year: 2011,
-    status: 'verified_journal',
-    notes: 'Landmark econometric study proving persistent causal impact of slave exports on low interpersonal trust and local underdevelopment.'
-  },
-
-  // 10. Structural Transformation and Industrial Value Chains in Africa
-  'report-rao-model-socioeconomic': {
-    id: 'report-rao-model-socioeconomic',
-    title: 'Research: RAO Model and African Socioeconomic Legacies',
-    doi: '10.1093/oxfordhb/9780198793847.001.0001',
-    canonicalUrl: 'https://doi.org/10.1093/oxfordhb/9780198793847.001.0001',
-    verifiedTitle: 'The Oxford Handbook of Structural Transformation',
-    journal: 'Oxford University Press',
-    authors: ['Monga, Célestin', 'Yifu Lin, Justin'],
-    year: 2019,
-    status: 'verified_university_press',
-    notes: 'Resource Allocation Optimization framework demonstrating how primary enclave models drain African net surplus.'
-  },
-
-  // 11. Walter Rodney Thesis & Historical Underdevelopment
-  'report-sociological-origins-racism': {
-    id: 'report-sociological-origins-racism',
-    title: 'Sociological Origins of Racism and African Underdevelopment',
-    canonicalUrl: 'https://www.versobooks.com/books/2785-how-europe-underdeveloped-africa',
-    verifiedTitle: 'How Europe Underdeveloped Africa',
-    journal: "Bogle-L'Ouverture / Verso Books",
-    authors: ['Rodney, Walter'],
-    year: 1972,
-    status: 'archival_corpus',
-    notes: "Historical treatise on ideological construction of race and extraction of Africa's prime working-age demographic."
-  },
-
-  // 12. Timbuktu Charters & Pre-Colonial Commercial Jurisprudence
-  'rep-trans-saharan-jurisprudence': {
-    id: 'rep-trans-saharan-jurisprudence',
-    title: 'Trans-Saharan Jurisprudence & Commercial Contracts in the Pre-Colonial Sahel (1100–1600 CE)',
-    doi: '10.1163/9789004165427',
-    canonicalUrl: 'https://doi.org/10.1163/9789004165427',
-    verifiedTitle: 'The Timbuktu Manuscripts: Heritage, Culture, and Trade Across the Sahara',
-    journal: 'Brill Academic Publishers / UNESCO',
-    authors: ['Hunwick, John O.', 'Boye, Alida'],
-    year: 2008,
-    status: 'verified_university_press',
-    notes: 'Analysis of contractual suftaja credit instruments and legal charters from Ahmed Baba Institute archives.'
-  },
-  'report-trans-saharan-jurisprudence': {
-    id: 'rep-trans-saharan-jurisprudence',
-    title: 'Trans-Saharan Jurisprudence & Commercial Contracts in the Pre-Colonial Sahel (1100–1600 CE)',
-    doi: '10.1163/9789004165427',
-    canonicalUrl: 'https://doi.org/10.1163/9789004165427',
-    verifiedTitle: 'The Timbuktu Manuscripts: Heritage, Culture, and Trade Across the Sahara',
-    journal: 'Brill Academic Publishers / UNESCO',
-    authors: ['Hunwick, John O.', 'Boye, Alida'],
-    year: 2008,
-    status: 'verified_university_press',
-    notes: 'Analysis of contractual suftaja credit instruments and legal charters from Ahmed Baba Institute archives.'
-  },
-
-  // 13. Working Paper No. 08 - European Capital Accumulation
-  'wkp-economics-europe-atlantic-2026': {
-    id: 'wkp-economics-europe-atlantic-2026',
-    title: 'Atlantic Slavery, European Development, and Colonial Extraction',
-    doi: '10.6084/m9.figshare.34063314',
-    canonicalUrl: 'https://doi.org/10.6084/m9.figshare.34063314',
-    verifiedTitle: 'Atlantic Slavery, European Development, and Colonial Extraction',
-    journal: 'Afriata Working Paper & Policy Brief Series',
-    authors: ['Afriata Economic Research Group'],
-    year: 2026,
-    status: 'working_paper_series',
-    notes: 'A Quantitative Historical-Economics Research Proposal (Consolidated Version 3).'
-  },
-  'rep-economics-europe-atlantic-2026': {
-    id: 'wkp-economics-europe-atlantic-2026',
-    title: 'Atlantic Slavery, European Development, and Colonial Extraction',
-    doi: '10.6084/m9.figshare.34063314',
-    canonicalUrl: 'https://doi.org/10.6084/m9.figshare.34063314',
-    verifiedTitle: 'Atlantic Slavery, European Development, and Colonial Extraction',
-    journal: 'Afriata Working Paper & Policy Brief Series',
-    authors: ['Afriata Economic Research Group'],
-    year: 2026,
-    status: 'working_paper_series',
-    notes: 'A Quantitative Historical-Economics Research Proposal (Consolidated Version 3).'
-  }
-};
+export const ensureDoiConcordanceLoaded = doiConcordanceStore.ensureLoaded;
+export const isDoiConcordanceLoaded = doiConcordanceStore.isLoaded;
+export const subscribeDoiConcordance = doiConcordanceStore.subscribe;
+export const useDoiConcordanceLoaded = doiConcordanceStore.useLoaded;
 
 /**
  * Normalizes title for loose fuzzy lookups in concordance
@@ -378,16 +183,6 @@ export function getVerifiedPublicationUrl(reportIdOrTitle: string, rawDoi?: stri
 
 /**
  * Imports a user-uploaded JSON file of report titles and DOIs into localStorage.
- *
- * Accepted JSON formats:
- * 1. Array of objects:
- *    [
- *      { "title": "...", "doi": "10.1257/aer.101.7.3221", "url": "https://...", "journal": "..." }
- *    ]
- * 2. Key-value dictionary:
- *    {
- *      "report-id-or-title": { "doi": "...", "url": "..." }
- *    }
  */
 export function importUserConcordanceJson(jsonContent: string): {
   success: boolean;

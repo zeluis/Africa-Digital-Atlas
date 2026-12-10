@@ -75,10 +75,15 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
           <div className="px-5 py-3.5 border-b border-stone-200/80 dark:border-stone-800/80 flex items-center justify-between gap-3 bg-[#FAF8F5]/95 dark:bg-stone-900/95 backdrop-blur-xs shrink-0">
             <div className="flex items-center gap-2.5 min-w-0">
               <div
-                className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0"
-                style={{ backgroundColor: `${palette.base}18`, border: `1px solid ${palette.base}40` }}
+                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 border ${
+                  site.category === 'Natural'
+                    ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-700 dark:text-emerald-300'
+                    : site.category === 'Mixed'
+                      ? 'bg-indigo-500/10 border-indigo-500/30 text-indigo-700 dark:text-indigo-300'
+                      : 'bg-amber-500/10 border-amber-500/30 text-amber-700 dark:text-amber-300'
+                }`}
               >
-                <Landmark className="w-4 h-4" style={{ color: palette.base }} />
+                <Landmark className="w-4 h-4" />
               </div>
               <div className="min-w-0">
                 <div className="flex items-center gap-2 flex-wrap">

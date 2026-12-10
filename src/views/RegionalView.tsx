@@ -13,7 +13,7 @@ import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanva
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
-import { getRegionTonalPalette } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
@@ -73,7 +73,6 @@ const RegionalMatrixSection = lazyWithRetry(
   () => import('../components/regional/RegionalMatrixSection').then(m => ({ default: m.RegionalMatrixSection })),
   'RegionalMatrixSection'
 );
-import { getRegionCalmColor } from '../data/unGeoschemeColors';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 interface RegionalViewProps {
@@ -197,7 +196,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   const m49RegionMeta = UN_M49_REGIONS[selectedRegion];
   const selectedRegionTonal = getRegionTonalPalette(selectedRegion);
   const wikiDossier: RegionalWikiDossier = WIKIPEDIA_REGIONAL_ATLAS[selectedRegion];
-  const selectedRegionCalmBg = getRegionCalmColor(selectedRegion);
+  const selectedRegionCalmClass = getRegionCalmClass(selectedRegion);
   const panAfricanCalmBg = getRegionCalmColor();
 
   // Member nations sorted by GDP for regional charts
@@ -361,11 +360,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   label: (
                     <>
                       <span
-                        className="relative z-10 w-2.5 h-2.5 rounded-full shrink-0 shadow-xs"
-                        style={{
-                          backgroundColor: tonal.warmAccent,
-                          boxShadow: `0 0 6px ${tonal.glowRgba}`
-                        }}
+                        className={`relative z-10 w-2.5 h-2.5 rounded-full shrink-0 shadow-xs ${tonal.badge.dot}`}
                       />
                       <span className="relative z-10">{tOr(REGION_KEY_MAP[reg], reg)}</span>
                       <span className="relative z-10 text-[10px] font-mono tabular-nums opacity-70 font-normal">
@@ -451,8 +446,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             >
               <div 
                 aria-hidden="true"
-                className="absolute -top-24 -left-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25"
-                style={{ background: selectedRegionTonal.warmAccent }}
+                className={`absolute -top-24 -left-24 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 dark:opacity-25 ${selectedRegionTonal.badge.dot}`}
               />
 
               <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-8 relative z-10">
@@ -478,8 +472,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   </div>
 
                   <div 
-                    className="density-card-sm p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors"
-                    style={{ backgroundColor: selectedRegionCalmBg }}
+                    className={`density-card-sm p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors ${selectedRegionCalmClass}`}
                   >
                     <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
                       <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]">
@@ -585,7 +578,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           ) : (
             <div className="relative md:sticky md:top-16 z-20 p-3 sm:p-4 rounded-2xl bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border border-zinc-200 dark:border-zinc-800 shadow-sm flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <span className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: selectedRegionTonal.warmAccent }} />
+                <span className={`w-3 h-3 rounded-full shrink-0 ${selectedRegionTonal.badge.dot}`} />
                 <div className="min-w-0">
                   <h1 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100 font-display truncate">
                     {selectedRegion}
@@ -696,8 +689,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 {wikiDossier.summaryNarrative.map((para, idx) => (
                   <div 
                     key={idx} 
-                    className="density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors"
-                    style={{ backgroundColor: selectedRegionCalmBg }}
+                    className={`density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors ${selectedRegionCalmClass}`}
                   >
                     <div className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
                       Pillar 0{idx + 1}
@@ -717,8 +709,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
               {/* Member Nations Grid */}
               <div 
-                className="density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <div>
@@ -779,8 +770,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             <div className="space-y-6 animate-in fade-in duration-150">
               {/* GDP Bar Chart */}
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <div>
@@ -795,8 +785,8 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   <span className="text-xs font-mono text-zinc-500">Source: IMF WEO / World Bank</span>
                 </div>
 
-                <div className="h-72 w-full pt-2">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-72 min-h-[288px] w-full min-w-0 pt-2">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={240}>
                     <BarChart data={topEconomiesChartData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                       <XAxis 
@@ -826,8 +816,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
               {/* Economic Highlights & Commodities */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
                     <TrendingUp className="w-4 h-4" />
@@ -839,8 +828,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 </div>
 
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
                     <Building2 className="w-4 h-4" />
@@ -857,8 +845,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 </div>
 
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                     <Sparkles className="w-4 h-4" />
@@ -930,8 +917,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             <div className="space-y-6 animate-in fade-in duration-150">
               {/* Population Bar Chart */}
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <div>
@@ -946,8 +932,8 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   <span className="text-xs font-mono text-zinc-500">Source: UN DESA 2024</span>
                 </div>
 
-                <div className="h-72 w-full pt-2">
-                  <ResponsiveContainer width="100%" height="100%">
+                <div className="h-72 min-h-[288px] w-full min-w-0 pt-2">
+                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={240}>
                     <BarChart data={topEconomiesChartData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
                       <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
                       <XAxis 
@@ -977,8 +963,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
               {/* Demographic Metrics Cards */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Urbanization Rate</span>
                   <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
@@ -990,8 +975,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 </div>
 
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Median Age</span>
                   <div className="text-3xl font-black text-amber-600 dark:text-amber-400">
@@ -1003,8 +987,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 </div>
 
                 <div 
-                  className="p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors"
-                  style={{ backgroundColor: selectedRegionCalmBg }}
+                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
                 >
                   <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Life Expectancy</span>
                   <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
@@ -1028,8 +1011,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'politics' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-5 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-5 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display">
@@ -1089,8 +1071,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'languages' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -1157,8 +1138,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'tast' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
@@ -1223,8 +1203,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'climate' && (
             <div className="space-y-6 animate-in fade-in duration-150">
               <div 
-                className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-                style={{ backgroundColor: selectedRegionCalmBg }}
+                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
               >
                 <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
                   <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">

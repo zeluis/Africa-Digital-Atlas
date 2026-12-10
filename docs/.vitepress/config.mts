@@ -27,6 +27,10 @@ export default defineConfig({
   title: 'Afriata: Africa Data Atlas',
   description: 'A pan-African data and cartography platform — 54 countries, 90+ indicators, 17 institutional data sources, 15 UI languages.',
   base: docsBase,
+  srcExclude: [
+    'FULL_TECHNICAL_AUDIT_AND_ROADMAP.md',
+    'FULL_APP_ARCHITECTURE_AND_COMPONENT_CATALOG.md',
+  ],
   
   head: [
     ['link', { rel: 'icon', type: 'image/webp', href: `${docsBase}hero-preview.webp` }],
@@ -122,7 +126,15 @@ export default defineConfig({
     },
 
     search: {
-      provider: 'local'
+      provider: 'local',
+      options: {
+        _render(src, env, md) {
+          if (/(?:FULL_TECHNICAL_AUDIT_AND_ROADMAP|FULL_APP_ARCHITECTURE_AND_COMPONENT_CATALOG|UNIVERSAL_AUDIT_SPECIFICATION)\.md$/.test(env.relativePath)) {
+            return '';
+          }
+          return md.render(src, env);
+        }
+      }
     }
   }
 });

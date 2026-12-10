@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_TRADE_PROFILES, RegionalTradeCorridor, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
-import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   TrendingUp, 
   ArrowRight, 
@@ -30,7 +30,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
   useRegionalSpecializedAtlasLoaded();
   const profile = REGIONAL_TRADE_PROFILES[region];
   const tonal = getRegionTonalPalette(region);
-  const calmBg = getRegionCalmColor(region);
+  const calmClass = getRegionCalmClass(region);
   const [selectedCorridorId, setSelectedCorridorId] = useState<string>(
     profile?.corridors[0]?.id || ''
   );
@@ -92,8 +92,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
         <>
           {/* 1. AfCFTA Macro Regional Trade Overview Hero Card */}
           <div 
-            className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-            style={{ backgroundColor: calmBg }}
+            className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
               <div>
@@ -103,7 +102,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                   </span>
                 </div>
                 <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
-                  <TrendingUp className="w-5 h-5" style={{ color: tonal.warmAccent }} />
+                  <TrendingUp className={`w-5 h-5 ${tonal.card.accentText}`} />
                   {region} Commercial Integration & Corridors
                 </h3>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
@@ -137,7 +136,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
           {/* Leading Trade Partners */}
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-3">
             <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" style={{ color: tonal.warmAccent }} />
+              <Layers className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
               Leading Bilateral Flow Corridors
             </span>
             <div className="space-y-2.5 pt-1">
@@ -149,8 +148,8 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                   </div>
                   <div className="h-1.5 w-full bg-zinc-200/60 dark:bg-zinc-800/60 rounded-full overflow-hidden">
                     <div 
-                      className="h-full rounded-full transition-all duration-500" 
-                      style={{ width: `${item.sharePct}%`, backgroundColor: tonal.warmAccent }}
+                      className={`h-full rounded-full transition-all duration-500 ${tonal.badge.dot}`}
+                      style={{ width: `${item.sharePct}%` }}
                     />
                   </div>
                 </div>
@@ -204,7 +203,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
       <div className="space-y-4">
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-2 flex items-center gap-1">
-            <Truck className="w-3.5 h-3.5" style={{ color: tonal.warmAccent }} />
+            <Truck className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
             Select Trade Corridor:
           </span>
           {profile.corridors.map(c => {
@@ -231,8 +230,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
         {/* Selected Corridor Deep-Dive Card */}
         {activeCorridor && (
           <div 
-            className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors"
-            style={{ backgroundColor: calmBg }}
+            className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
           >
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
               <div>
@@ -282,7 +280,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 
               <div className="p-4 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-1.5 text-xs">
                 <strong className="text-zinc-900 dark:text-zinc-100 font-bold flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" style={{ color: tonal.warmAccent }} />
+                  <Sparkles className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
                   Strategic Logistics Impact:
                 </strong>
                 <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">

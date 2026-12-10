@@ -25,7 +25,7 @@ export interface PillarSectionCommonProps {
   headerData?: CountryHeaderMetadata;
   silhouette?: CountrySilhouetteData;
   tonalBadgeText: string;
-  calmBg: string;
+  calmClass: string;
   onSelectCountry: (countryId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
@@ -43,7 +43,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
   headerData,
   silhouette,
   tonalBadgeText,
-  calmBg,
+  calmClass,
   onSelectCountry,
 }) => {
   const forestCoverDisplay = formatPctMetric(
@@ -63,10 +63,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
     : '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
+    <div className="space-y-8 animate-in fade-in duration-200">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
@@ -199,7 +199,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 bg-[var(--pillar-calm-bg)]">
+              <div className={`p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 ${calmClass}`}>
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Primary Watershed &amp; Drainage Basin</span>
                   <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Transboundary</span>
@@ -210,21 +210,21 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
+                <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Forest Canopy</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {forestCoverDisplay}
                   </span>
                   <span className="text-[10px] text-zinc-500 mt-1">WDI AG.LND.FRST.ZS</span>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
+                <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Agricultural Land</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {arableLandDisplay}
                   </span>
                   <span className="text-[10px] text-zinc-500 mt-1">WDI AG.LND.AGRI.ZS</span>
                 </div>
-                <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between bg-[var(--pillar-calm-bg)]">
+                <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-[10px] uppercase font-mono text-zinc-500">Coastline Status</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {silhouette?.shapeType === 'landlocked' ? 'Landlocked' : (currentEntity.facts?.coastline || 'Littoral Reach')}
@@ -265,21 +265,24 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
   );
 };
 
-export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
+export const HistoryPillarSection: React.FC<
+  PillarSectionCommonProps & { kingdomsRoute?: string }
+> = ({
   currentEntity,
   headerData,
   tonalBadgeText,
-  calmBg,
+  calmClass,
+  kingdomsRoute = 'archival-cartography?tab=kingdoms',
   onNavigateTab,
 }) => {
   const independenceDisplay = headerData?.independenceDate || currentEntity.independenceYear || '—';
   const unMemberDisplay = headerData?.unMemberDate || '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
+    <div className="space-y-8 animate-in fade-in duration-200">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
@@ -342,8 +345,9 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
             </p>
           </div>
 
-          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-800/40">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-800/40">
             <button
+              type="button"
               onClick={() => onNavigateTab?.('slave-trade')}
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
@@ -354,6 +358,18 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
             </button>
 
             <button
+              type="button"
+              onClick={() => onNavigateTab?.(kingdomsRoute)}
+              className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
+            >
+              <div className="text-[11px] font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
+                Kingdoms Map
+              </div>
+              <div className="text-[10px] text-zinc-500 truncate">1688–1851 Polities</div>
+            </button>
+
+            <button
+              type="button"
               onClick={() => onNavigateTab?.('african-development-foundations')}
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
@@ -364,6 +380,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => onNavigateTab?.('research-directory')}
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
@@ -390,7 +407,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <div className="space-y-3 text-xs">
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
+              <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">National Independence Proclamation</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {independenceDisplay}
@@ -400,7 +417,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
+              <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">United Nations General Assembly</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {unMemberDisplay}
@@ -410,7 +427,7 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
                 </div>
               </div>
 
-              <div className="p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-[var(--pillar-calm-bg)]">
+              <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-[10px] font-mono text-zinc-500 uppercase">Form of Government</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {headerData?.governmentType || currentEntity.governmentType || '—'}
@@ -431,11 +448,15 @@ export const HistoryPillarSection: React.FC<PillarSectionCommonProps> = ({
   );
 };
 
-export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
+export const PeoplePillarSection: React.FC<
+  PillarSectionCommonProps & { ethnicTreeRoute?: string }
+> = ({
   currentEntity,
   headerData,
   tonalBadgeText,
-  calmBg,
+  calmClass,
+  ethnicTreeRoute = 'ethnic-tree',
+  onNavigateTab,
 }) => {
   const rawPop = atlas.getIndicatorValue(currentEntity.id, 'SP.POP.TOTL');
   const factPop = currentEntity.facts?.population ? parseFloat(currentEntity.facts.population) : NaN;
@@ -475,10 +496,10 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
     medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}y` : '—';
 
   return (
-    <div className="space-y-8 animate-in fade-in duration-200" style={{ '--pillar-calm-bg': calmBg } as React.CSSProperties}>
+    <div className="space-y-8 animate-in fade-in duration-200">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
         <div
-          className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between bg-[var(--pillar-calm-bg)]"
+          className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
@@ -506,6 +527,17 @@ export const PeoplePillarSection: React.FC<PillarSectionCommonProps> = ({
             <span className="text-indigo-800 dark:text-indigo-300">
               HDI {hdiDisplay}
             </span>
+            {onNavigateTab && (
+              <button
+                type="button"
+                onClick={() => onNavigateTab(ethnicTreeRoute)}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-sans transition-all shadow-xs cursor-pointer ml-auto"
+              >
+                <Users className="w-3.5 h-3.5" />
+                <span>Ethnic Tree</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </button>
+            )}
           </div>
         </div>
 

@@ -538,6 +538,14 @@ export const ProvenanceQualityView: React.FC = () => {
           <div className="flex flex-wrap items-center gap-3 shrink-0">
             <button
               type="button"
+              onClick={() => atlasModalStore.openApiHub()}
+              className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <Globe2 className="w-3.5 h-3.5" />
+              <span>Live Multi-Source Hub</span>
+            </button>
+            <button
+              type="button"
               onClick={handleSyncAllCorsFeeds}
               disabled={isSyncingBatchCors}
               className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"

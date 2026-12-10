@@ -22,8 +22,9 @@ Refer to `package.json` for the complete script list:
 
 - `npm run dev` — start the local Express + Vite development server on port 3000
 - `npm run build` — build the production Vite SPA, VitePress docs (`dist/docs`), and bundled Express server (`dist/server.cjs`)
+- `npm run docs:build` — build only the standalone VitePress documentation bundle (`dist/docs`)
 - `npm run lint` — run `tsc --noEmit`, dual-export/chunk guardrails (`scripts/verify-views-and-chunks.mjs`), `research:check`, and `research:integrity`
-- `bun run test` (or `npm run test`) — execute all 4 Vitest unit suites (86 tests)
+- `npm run test:unit` (or `npm run test` / `bun run test`) — execute all 8 Vitest (`jsdom`) unit suites
 - `npm run perf:budget` — verify built bundles against `perf/budget.json`
 - `npm run perf:features` — verify tracked views, lazy imports, exports, and languages against `perf/features.json`
 - `node scripts/offline-audit.mjs --check` — validate Workbox precache and runtime rules against `perf/offline.json`

@@ -31,7 +31,7 @@ import { findWikipediaEntry, WIKIPEDIA_TABLE_ENTRIES, useWikipediaAtlasLoaded } 
 import { ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { RadialTreeSkeleton } from './RadialTreeSkeleton';
 import { useCanvasViewport } from '../../hooks/useCanvasViewport';
-import { getCanonicalCountryForEthnic } from '../../data/ethnicToCountryMap';
+import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
 import { readUploadedTextFile } from '../../utils/fileUpload';
 import type { WorkerSearchRequest, WorkerSearchResponse } from '../../workers/ethnicAtlasWorker';
 import {
@@ -71,6 +71,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 }) => {
   const wikiAtlasLoaded = useWikipediaAtlasLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
+  useEthnicToCountryMapLoaded();
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 

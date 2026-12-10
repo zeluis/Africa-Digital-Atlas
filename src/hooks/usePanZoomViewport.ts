@@ -20,10 +20,13 @@ export interface SvgViewBox {
 export interface UseTransformPanZoomOptions {
   minZoom?: number;
   maxZoom?: number;
+  initialZoom?: number;
   wheelStep?: number;
   zoomStep?: number;
   resetKey?: string | number;
   requireZoomToPan?: boolean;
+  zoomToCursor?: boolean;
+  shouldIgnoreWheel?: (e: WheelEvent) => boolean;
 }
 
 /**
@@ -37,13 +40,16 @@ export function useTransformPanZoom(
   const {
     minZoom = 1,
     maxZoom = 5,
+    initialZoom = minZoom,
     wheelStep = 0.25,
     zoomStep = 0.5,
     resetKey,
     requireZoomToPan = true,
+    zoomToCursor = false,
+    shouldIgnoreWheel,
   } = options;
 
-  const [zoomLevel, setZoomLevel] = useState<number>(minZoom);
+  const [zoomLevel, setZoomLevel] = useState<number>(initialZoom);
   const [panOffset, setPanOffset] = useState<PanOffset>({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState<boolean>(false);
 
@@ -51,10 +57,12 @@ export function useTransformPanZoom(
   zoomLevelRef.current = zoomLevel;
   const panOffsetRef = useRef<PanOffset>(panOffset);
   panOffsetRef.current = panOffset;
+  const shouldIgnoreWheelRef = useRef(shouldIgnoreWheel);
+  shouldIgnoreWheelRef.current = shouldIgnoreWheel;
 
   const dragStartRef = useRef<{ x: number; y: number }>({ x: 0, y: 0 });
   const touchStartDistRef = useRef<number | null>(null);
-  const touchStartZoomRef = useRef<number>(minZoom);
+  const touchStartZoomRef = useRef<number>(initialZoom);
   const touchStartPointRef = useRef<PanOffset | null>(null);
   const touchStartPanRef = useRef<PanOffset | null>(null);
 
@@ -63,9 +71,9 @@ export function useTransformPanZoom(
 
   useEffect(() => {
     if (resetKey === undefined) return;
-    setZoomLevel(minZoom);
+    setZoomLevel(initialZoom);
     setPanOffset({ x: 0, y: 0 });
-  }, [resetKey, minZoom]);
+  }, [resetKey, initialZoom]);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -94,13 +102,40 @@ export function useTransformPanZoom(
     };
 
     const handleNativeWheel = (e: WheelEvent) => {
+      if (shouldIgnoreWheelRef.current?.(e)) {
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
+
+      if (zoomToCursor) {
+        const curScale = zoomLevelRef.current;
+        const curPos = panOffsetRef.current;
+        const zoomFactor = e.deltaY < 0 ? 1 + wheelStep : Math.max(0.5, 1 - wheelStep);
+        const newScale = Number(Math.min(Math.max(curScale * zoomFactor, minZoom), maxZoom).toFixed(3));
+        const appliedFactor = curScale > 0 ? newScale / curScale : 1;
+
+        const rect = container.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+        const dx = mouseX - rect.width / 2 - curPos.x;
+        const dy = mouseY - rect.height / 2 - curPos.y;
+
+        const nextPos = {
+          x: curPos.x - dx * (appliedFactor - 1),
+          y: curPos.y - dy * (appliedFactor - 1),
+        };
+        panOffsetRef.current = nextPos;
+        zoomLevelRef.current = newScale;
+        setPanOffset(nextPos);
+        setZoomLevel(newScale);
+        return;
+      }
 
       const delta = e.deltaY < 0 ? wheelStep : -wheelStep;
       setZoomLevel((prev) => {
         const next = Math.max(minZoom, Math.min(maxZoom, prev + delta));
-        if (next <= minZoom) {
+        if (next <= minZoom && requireZoomToPan) {
           setPanOffset({ x: 0, y: 0 });
         }
         return Number(next.toFixed(2));
@@ -169,12 +204,14 @@ export function useTransformPanZoom(
         flushTouch();
         touchStartPointRef.current = null;
         touchStartPanRef.current = null;
-        setZoomLevel((z) => {
-          if (z <= minZoom) {
-            setPanOffset({ x: 0, y: 0 });
-          }
-          return z;
-        });
+        if (requireZoomToPan) {
+          setZoomLevel((z) => {
+            if (z <= minZoom) {
+              setPanOffset({ x: 0, y: 0 });
+            }
+            return z;
+          });
+        }
       }
     };
 
@@ -194,7 +231,7 @@ export function useTransformPanZoom(
       container.removeEventListener('touchend', handleTouchEnd);
       container.removeEventListener('touchcancel', handleTouchEnd);
     };
-  }, [containerRef, minZoom, maxZoom, wheelStep, requireZoomToPan]);
+  }, [containerRef, minZoom, maxZoom, wheelStep, requireZoomToPan, zoomToCursor]);
 
   useEffect(() => {
     return () => {
@@ -258,21 +295,21 @@ export function useTransformPanZoom(
   const zoomOut = useCallback(() => {
     setZoomLevel((z) => {
       const next = Math.max(Number((z - zoomStep).toFixed(2)), minZoom);
-      if (next <= minZoom) {
+      if (requireZoomToPan && next <= minZoom) {
         setPanOffset({ x: 0, y: 0 });
       }
       return next;
     });
-  }, [minZoom, zoomStep]);
+  }, [minZoom, requireZoomToPan, zoomStep]);
 
   const panBy = useCallback((dx: number, dy: number) => {
     setPanOffset((p) => ({ x: p.x + dx, y: p.y + dy }));
   }, []);
 
   const reset = useCallback(() => {
-    setZoomLevel(minZoom);
+    setZoomLevel(initialZoom);
     setPanOffset({ x: 0, y: 0 });
-  }, [minZoom]);
+  }, [initialZoom]);
 
   return {
     zoomLevel,

@@ -3,96 +3,55 @@ import { useTranslation } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { resolveDocsPath } from '../utils/assetPath';
 import { readStorageString, writeStorageString, removeStorageKey } from '../utils/storageCache';
-import { 
-  Compass, 
-  Map as MapIcon, 
-  BarChart3, 
-  Layers, 
-  BookOpen, 
-  Anchor, 
-  GitCompare, 
-  Database, 
-  Globe2, 
-  Languages as LanguagesIcon, 
-  Landmark, 
-  Grid3X3, 
-  Boxes,
-  Dna,
-  Scale,
-  TrendingDown,
+import {
+  Compass,
+  BarChart3,
+  BookOpen,
+  Anchor,
+  Landmark,
   ChevronDown,
   ChevronRight,
   Sparkles,
   FileText,
   ExternalLink,
   X,
-  TrendingUp,
-  Cpu,
-  PanelLeftClose,
   Palette,
   Award,
   Quote,
   Truck,
-  Star,
-  Trash2
+  Database,
 } from 'lucide-react';
 import { UN_REGIONAL_SILHOUETTES, useRegionalSilhouettesLoaded } from '../data/svgGeographySystem';
 import { AfricanRegion } from '../data/types';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
-import { getCategorizedReports, getAllReports, isReportOrPaperTab, NavReportGroup } from '../data/reportsDataLoader';
+import { getCategorizedReports, getAllReports, isReportOrPaperTab } from '../data/reportsDataLoader';
 import { DynamicIcon } from './DynamicIcon';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { getFocusableElements, handleFocusTrapTabKey } from '../utils/focusTrap';
 import { PWAInstallButton } from './PWAInstallButton';
-import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
-import { atlas } from '../data/atlas-store';
+import {
+  ACTIVE_SUBMENU_STORAGE_KEY,
+  CULTURE_SUB_ITEMS,
+  EXPLORE_SUB_ITEMS,
+  HISTORICAL_LEGACIES_SUB_ITEMS,
+  MD3_STANDARD_EASE,
+  REGION_ICON_COLORS,
+  REGION_ID_TO_NAME,
+  buildAnalyticsSubItems,
+  getActiveSubmenuFromTab,
+  submenuContainerVariants,
+  submenuItemVariants,
+  type CanonicalNavTab,
+  type MainNavId,
+  type RegionNavId,
+  type SecondaryNavId,
+  type SubmenuKey,
+} from './navigation/navigationDrawerConfig';
+import { SavedWorkspaceSection } from './navigation/SavedWorkspaceSection';
 
-export type MainNavId = 
-  | 'overview'
-  | 'explore'
-  | 'slave-trade'
-  | 'molecular-legacies'
-  | 'african-development-foundations'
-  | 'iconography'
-  | 'archival-cartography'
-  | 'pillars'
-  | 'blocs'
-  | 'regions'
-  | 'analytics'
-  | 'map'
-  | 'languages'
-  | 'heritage'
-  | 'ethnic-tree'
-  | 'research-directory'
-  | 'report-genetic-linguistic-blueprints'
-  | 'report-genetic-social-structure-cape-verde'
-  | 'report-creole-admixture-cabo-verde'
-  | 'report-latest-developments-genetic-legacy'
-  | 'report-slavery-international-law-reparatory'
-  | 'report-sovereign-responsibility-reparations'
-  | 'report-reparations-debt-anthropocene'
-  | 'report-ancestry-ideology-underdevelopment'
-  | 'report-rao-model-socioeconomic'
-  | 'report-sociological-origins-racism'
-  | 'privacy'
-  | 'style-guide'
-  | (string & {});
-
-export type RegionNavId = 
-  | 'region-northern'
-  | 'region-western'
-  | 'region-central'
-  | 'region-eastern'
-  | 'region-southern';
-
-export type SecondaryNavId = 
-  | 'countries'
-  | 'compare'
-  | 'provenance';
-
-export type CanonicalNavTab = MainNavId | RegionNavId | SecondaryNavId;
+export type { MainNavId, RegionNavId, SecondaryNavId, CanonicalNavTab, SubmenuKey };
 
 interface NavigationDrawerProps {
   currentTab: CanonicalNavTab;
@@ -119,139 +78,6 @@ interface NavItemDef {
   renderIcon: (isActive: boolean) => React.ReactNode;
 }
 
-export type SubmenuKey = 'explore' | 'history' | 'reports' | 'culture' | 'regions' | 'analytics';
-
-const ACTIVE_SUBMENU_STORAGE_KEY = 'african_geography_active_submenu_key';
-
-const MD3_STANDARD_EASE: [number, number, number, number] = [0.2, 0, 0, 1];
-
-const submenuContainerVariants = {
-  hidden: { 
-    opacity: 0, 
-    height: 0,
-    transition: {
-      duration: 0.2,
-      ease: MD3_STANDARD_EASE
-    }
-  },
-  visible: { 
-    opacity: 1, 
-    height: 'auto',
-    transition: {
-      duration: 0.25,
-      ease: MD3_STANDARD_EASE,
-      staggerChildren: 0.04,
-      delayChildren: 0.02
-    }
-  }
-};
-
-const submenuItemVariants = {
-  hidden: { 
-    opacity: 0, 
-    y: -5 
-  },
-  visible: { 
-    opacity: 1, 
-    y: 0,
-    transition: {
-      duration: 0.2,
-      ease: MD3_STANDARD_EASE
-    }
-  }
-};
-
-const REGION_ID_TO_NAME: Record<RegionNavId, AfricanRegion> = {
-  'region-northern': 'Northern Africa',
-  'region-western': 'Western Africa',
-  'region-central': 'Central Africa',
-  'region-eastern': 'Eastern Africa',
-  'region-southern': 'Southern Africa'
-};
-
-const getActiveSubmenuFromTab = (tab: CanonicalNavTab): SubmenuKey | null => {
-  if (tab === 'explore' || tab === 'pillars' || tab === 'blocs') return 'explore';
-  if (
-    tab === 'slave-trade' || 
-    tab === 'molecular-legacies' || 
-    tab === 'african-development-foundations' || 
-    tab === 'ethnic-tree' || 
-    tab === 'iconography' ||
-    tab === 'archival-cartography'
-  ) return 'history';
-  if (tab === 'research-directory' || (typeof tab === 'string' && isReportOrPaperTab(tab))) return 'reports';
-  if (tab === 'heritage' || tab === 'languages') return 'culture';
-  if (tab === 'analytics' || tab === 'regions' || tab === 'compare' || tab === 'map') return 'analytics';
-  return null;
-};
-
-const getSelectedLinkColor = (tab: CanonicalNavTab, activeRegion?: AfricanRegion): { thumb: string; hover: string } => {
-  // 1. UN Geoscheme Regional Links (Exact regional palette active color)
-  if (tab === 'region-northern' || (tab === 'regions' && activeRegion === 'Northern Africa')) {
-    return { thumb: '#2563EB', hover: '#1D4ED8' }; // Northern Africa Blue
-  }
-  if (tab === 'region-western' || (tab === 'regions' && activeRegion === 'Western Africa')) {
-    return { thumb: '#16A34A', hover: '#15803D' }; // Western Africa Green
-  }
-  if (tab === 'region-central' || (tab === 'regions' && activeRegion === 'Central Africa')) {
-    return { thumb: '#C026D3', hover: '#A21CAF' }; // Central Africa Magenta
-  }
-  if (tab === 'region-eastern' || (tab === 'regions' && activeRegion === 'Eastern Africa')) {
-    return { thumb: '#EAB308', hover: '#CA8A04' }; // Eastern Africa Gold
-  }
-  if (tab === 'region-southern' || (tab === 'regions' && activeRegion === 'Southern Africa')) {
-    return { thumb: '#DC2626', hover: '#B91C1C' }; // Southern Africa Red
-  }
-
-  // 2. Overview (Emerald active indicator)
-  if (tab === 'overview') {
-    return { thumb: '#10B981', hover: '#059669' }; // Emerald
-  }
-
-  // 3. Explore Group (Nations, Pillars, Blocs - Blue active indicator)
-  if (tab === 'explore' || tab === 'pillars' || tab === 'blocs') {
-    return { thumb: '#3B82F6', hover: '#2563EB' }; // Blue
-  }
-
-  // 4. History Group (Voyages, Genetics, Foundations, Ethnic Tree, Iconography, Cartography - Amber active indicator)
-  if (
-    tab === 'slave-trade' || 
-    tab === 'molecular-legacies' || 
-    tab === 'african-development-foundations' || 
-    tab === 'ethnic-tree' || 
-    tab === 'iconography' ||
-    tab === 'archival-cartography'
-  ) {
-    return { thumb: '#F59E0B', hover: '#D97706' }; // Amber
-  }
-
-  // 5. Reports Group
-  if (tab === 'research-directory') {
-    return { thumb: '#6366F1', hover: '#4F46E5' }; // Indigo
-  }
-  if (typeof tab === 'string' && isReportOrPaperTab(tab)) {
-    return { thumb: '#F59E0B', hover: '#D97706' }; // Amber
-  }
-
-  // 6. Culture Group (Heritage, Languages - Purple active indicator)
-  if (tab === 'heritage' || tab === 'languages') {
-    return { thumb: '#A855F7', hover: '#9333EA' }; // Purple
-  }
-
-  // 7. Analytics Group (Benchmarks, Matrix, Compare, Map - Emerald active indicator)
-  if (tab === 'analytics' || tab === 'regions' || tab === 'compare' || tab === 'map') {
-    return { thumb: '#10B981', hover: '#059669' }; // Emerald
-  }
-
-  // 8. Auxiliary Links (Pipeline - Emerald active indicator)
-  if (tab === 'provenance') {
-    return { thumb: '#10B981', hover: '#059669' }; // Emerald
-  }
-
-  // Default fallback
-  return { thumb: '#F59E0B', hover: '#D97706' };
-};
-
 export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   currentTab,
   activeRegion,
@@ -272,12 +98,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   const { t, isRTL } = useTranslation();
   const prefersReducedMotion = usePrefersReducedMotion();
   useRegionalSilhouettesLoaded();
-  const savedCtx = useOptionalSavedEntities();
-  const savedCountries = savedCtx?.savedCountries ?? [];
-  const savedRegions = savedCtx?.savedRegions ?? [];
-  const savedPlates = savedCtx?.savedPlates ?? [];
-  const savedTotalCount = savedCountries.length + savedRegions.length + savedPlates.length;
-  const [isSavedWorkspaceOpen, setIsSavedWorkspaceOpen] = useState<boolean>(false);
 
   // Determine if current page triggers auto-collapse rail mode on desktop
   const isAutoCollapsePage = 
@@ -360,31 +180,26 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     const tonal = getRegionTonalPalette(regionName);
     if (!sil) return null;
 
-    // UN Geoscheme official base/brand colors (in vein of AfricaUnLogo)
-    const regionColors: Record<AfricanRegion, { fill: string; stroke: string }> = {
-      'Northern Africa': { fill: '#2563EB', stroke: '#1D4ED8' },
-      'Western Africa': { fill: '#16A34A', stroke: '#15803D' },
-      'Central Africa': { fill: '#C026D3', stroke: '#A21CAF' },
-      'Eastern Africa': { fill: '#EAB308', stroke: '#CA8A04' },
-      'Southern Africa': { fill: '#DC2626', stroke: '#B91C1C' },
-    };
+    const colorConfig = REGION_ICON_COLORS[regionName] || { fill: tonal.warmAccent, stroke: tonal.warmAccent };
 
-    const colorConfig = regionColors[regionName] || { fill: tonal.warmAccent, stroke: tonal.warmAccent };
+    const REGION_ACTIVE_BOX_CLASSES: Record<string, string> = {
+      'Eastern Africa': 'bg-[#FFA500]/15 border-[1.5px] border-[#FFA500]/45 shadow-[0_2px_8px_rgba(255,165,0,0.2)]',
+      'Central Africa': 'bg-[#FF00FE]/15 border-[1.5px] border-[#FF00FE]/45 shadow-[0_2px_8px_rgba(255,0,254,0.2)]',
+      'Northern Africa': 'bg-[#1802FF]/15 border-[1.5px] border-[#1802FF]/45 shadow-[0_2px_8px_rgba(24,2,255,0.2)]',
+      'Southern Africa': 'bg-[#FF0A0A]/15 border-[1.5px] border-[#FF0A0A]/45 shadow-[0_2px_8px_rgba(255,10,10,0.2)]',
+      'Western Africa': 'bg-[#00FF00]/15 border-[1.5px] border-[#00FF00]/45 shadow-[0_2px_8px_rgba(0,255,0,0.2)]',
+    };
 
     if (isActive) {
       return (
         <div
-          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm"
-          style={{
-            backgroundColor: `${colorConfig.fill}24`,
-            border: `1.5px solid ${colorConfig.fill}70`,
-            boxShadow: `0 2px 8px ${colorConfig.fill}33`
-          }}
+          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm ${
+            REGION_ACTIVE_BOX_CLASSES[regionName] || 'bg-emerald-500/15 border border-emerald-500/40'
+          }`}
         >
           <svg
             viewBox={sil.viewBox}
             className="w-5 h-5 shrink-0 transition-transform duration-300 ease-out select-none scale-105 drop-shadow-xs"
-            style={{ color: colorConfig.fill }}
             fill={colorConfig.fill}
             stroke={colorConfig.stroke}
             strokeWidth={1.8}
@@ -405,7 +220,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         <svg
           viewBox={sil.viewBox}
           className="w-5.5 h-5.5 shrink-0 transition-transform duration-200 ease-out select-none group-hover:scale-115"
-          style={{ color: colorConfig.fill }}
           fill={colorConfig.fill}
           fillOpacity={0.85}
           stroke={colorConfig.stroke}
@@ -421,51 +235,15 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     );
   };
 
-  // Submenu items for Explore (Concise style with African Nations)
-  const exploreSubItems = [
-    { id: 'explore', label: 'African Nations', icon: 'game-icons:africa', badge: '54 Nations' },
-    { id: 'pillars', label: 'Thematic Pillars', icon: Grid3X3, badge: 'Framework' },
-    { id: 'blocs', label: 'Regional Blocs', icon: Boxes, badge: 'AU, ECOWAS, EAC' }
-  ];
-
-  // Submenu items for History (Ultra-Minimal style)
-  const historicalLegaciesSubItems = [
-    { id: 'slave-trade', label: 'Voyages', icon: Anchor, badge: 'Voyages Flow' },
-    { id: 'molecular-legacies', label: 'Genetics', icon: Dna, badge: 'Monograph' },
-    { id: 'african-development-foundations', label: 'Foundations', icon: 'fluent-mdl2:knowledge-article', badge: 'Treatise' },
-    { id: 'ethnic-tree', label: 'Ethnic Tree', icon: 'mdi:family-tree', badge: 'Transatlantic' },
-    { id: 'iconography', label: 'Iconography', icon: 'lucide:book-image', badge: 'Visual Archive' },
-    { id: 'archival-cartography', label: 'Cartography', icon: MapIcon, badge: '16th–19th C. GIS' }
-  ];
-
-  // Submenu items for Culture (Heritage Sites, Languages)
-  const cultureSubItems = [
-    { id: 'heritage', label: 'Heritage Sites', icon: Landmark, badge: 'UNESCO' },
-    { id: 'languages', label: 'Languages', icon: LanguagesIcon, badge: '2,000+ Phyla' }
-  ];
-
-  // Submenu items for Analytics (Benchmarks, Matrix, Compare, AfCFTA Simulator, Map)
-  const analyticsSubItems: Array<{
-    id: string;
-    label: string;
-    icon: string | React.ComponentType<{ className?: string }>;
-    badge: string;
-    isAction?: boolean;
-    onClick?: () => void;
-  }> = [
-    { id: 'analytics', label: 'Benchmarks', icon: BarChart3, badge: 'Time-series' },
-    { id: 'regions', label: 'Matrix', icon: Globe2, badge: 'Comparative' },
-    { id: 'compare', label: t('nav.compare', 'Compare'), icon: GitCompare, badge: 'Cross-Country' },
-    ...(onOpenAfcftaSimulator ? [{
-      id: 'afcfta-simulator',
-      label: 'AfCFTA Simulator',
-      icon: Truck,
-      badge: 'Trade Corridors',
-      isAction: true,
-      onClick: onOpenAfcftaSimulator
-    }] : []),
-    { id: 'map', label: 'Map', icon: 'gis:search-globe', badge: 'Spatial GIS' }
-  ];
+  const exploreSubItems = EXPLORE_SUB_ITEMS;
+  const historicalLegaciesSubItems = HISTORICAL_LEGACIES_SUB_ITEMS;
+  const cultureSubItems = CULTURE_SUB_ITEMS;
+  const analyticsSubItems = buildAnalyticsSubItems(
+    t('nav.compare', 'Compare'),
+    BarChart3,
+    Truck,
+    onOpenAfcftaSimulator
+  );
 
   // Dynamic submenu categorized items for Reports & Working Papers (from static + drop-in markdown + custom)
   const [publicationsVersion, setPublicationsVersion] = useState(0);
@@ -1156,23 +934,17 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       isDesktopCollapsed ? 'justify-center p-1.5' : 'justify-between py-2 px-3 text-sm'
                     } text-start rounded-2xl transition-all cursor-pointer group ${
                       isActive
-                        ? `font-bold shadow-xs ${regionTonal?.badge.text || 'text-zinc-900 dark:text-zinc-100'}`
+                        ? `font-bold shadow-xs border ${regionTonal?.badge.bg || 'bg-zinc-100 dark:bg-zinc-800'} ${regionTonal?.badge.border || 'border-zinc-300 dark:border-zinc-700'} ${regionTonal?.badge.text || 'text-zinc-900 dark:text-zinc-100'}`
                         : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
                     }`}
-                    style={{
-                      backgroundColor: isActive ? `${regionTonal?.warmAccent}18` : undefined,
-                      borderColor: isActive ? `${regionTonal?.warmAccent}30` : undefined,
-                      borderWidth: isActive ? 1 : 0
-                    }}
                   >
                     <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-3'}`}>
                       {item.renderIcon(isActive)}
                       {!isDesktopCollapsed && <span className="truncate">{item.defaultLabel}</span>}
                     </div>
                     {!isDesktopCollapsed && isActive && (
-                      <span 
-                        className="w-1.5 h-1.5 rounded-full" 
-                        style={{ backgroundColor: regionTonal?.warmAccent }} 
+                      <span
+                        className={`w-1.5 h-1.5 rounded-full ${regionTonal?.badge.dot || 'bg-emerald-500'}`}
                       />
                     )}
                   </button>
@@ -1182,147 +954,12 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           </div>
 
           {/* Section 3: Saved Workspace */}
-          {savedCtx && !isDesktopCollapsed && (
-            <div>
-              <button
-                type="button"
-                onClick={() => setIsSavedWorkspaceOpen(prev => !prev)}
-                aria-expanded={isSavedWorkspaceOpen}
-                className="w-full px-4 mb-2 flex items-center justify-between text-start cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
-              >
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200 flex items-center gap-1.5">
-                  <Star className={`w-3.5 h-3.5 ${savedTotalCount > 0 ? 'text-amber-500 fill-amber-500' : 'text-zinc-400'}`} />
-                  <span>{t('nav.saved_workspace', 'Saved Workspace')} · {savedTotalCount}</span>
-                </span>
-                {isSavedWorkspaceOpen ? (
-                  <ChevronDown className="w-3.5 h-3.5 text-zinc-400" />
-                ) : (
-                  <ChevronRight className="w-3.5 h-3.5 text-zinc-400 rtl:rotate-180" />
-                )}
-              </button>
-
-              {isSavedWorkspaceOpen && (
-                <div className="px-2 space-y-2">
-                  {savedTotalCount === 0 ? (
-                    <p className="px-2 py-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
-                      Star countries, regions, or archival plates to pin them here.
-                    </p>
-                  ) : (
-                    <>
-                      {savedCountries.length >= 2 && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            onSelectTab(`compare?countries=${savedCountries.slice(0, 4).join(',')}` as CanonicalNavTab);
-                            if (isMobile) onCloseMobile();
-                          }}
-                          className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
-                        >
-                          <GitCompare className="w-3.5 h-3.5" />
-                          <span>Compare Saved ({Math.min(savedCountries.length, 4)})</span>
-                        </button>
-                      )}
-
-                      {savedCountries.length > 0 && (
-                        <div className="space-y-1">
-                          <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            Nations · {savedCountries.length}
-                          </p>
-                          {savedCountries.map((id) => {
-                            const ent = atlas.getEntity(id);
-                            return (
-                              <div key={id} className="flex items-center gap-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] px-2 py-1">
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    onSelectTab(`countries/${id}` as CanonicalNavTab);
-                                    if (isMobile) onCloseMobile();
-                                  }}
-                                  className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
-                                >
-                                  {ent ? `${ent.name} · ${id}` : id}
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => savedCtx.toggleSaveCountry(id)}
-                                  aria-label={`Remove ${ent?.name || id} from Saved Workspace`}
-                                  title="Remove from Saved Workspace"
-                                  className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
-                                >
-                                  <Trash2 className="w-3 h-3" />
-                                </button>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      {savedRegions.length > 0 && (
-                        <div className="space-y-1">
-                          <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            Regions · {savedRegions.length}
-                          </p>
-                          {savedRegions.map((reg) => (
-                            <div key={reg} className="flex items-center gap-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] px-2 py-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onSelectTab(`regions/${encodeURIComponent(reg)}` as CanonicalNavTab);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
-                              >
-                                {reg}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => savedCtx.toggleSaveRegion(reg)}
-                                aria-label={`Remove ${reg} from Saved Workspace`}
-                                title="Remove from Saved Workspace"
-                                className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {savedPlates.length > 0 && (
-                        <div className="space-y-1">
-                          <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                            Archival Plates · {savedPlates.length}
-                          </p>
-                          {savedPlates.map((plate) => (
-                            <div key={plate} className="flex items-center gap-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] px-2 py-1">
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  onSelectTab(`archival-cartography?plate=${encodeURIComponent(plate)}` as CanonicalNavTab);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"
-                              >
-                                {plate}
-                              </button>
-                              <button
-                                type="button"
-                                onClick={() => savedCtx.toggleSavePlate(plate)}
-                                aria-label={`Remove plate ${plate} from Saved Workspace`}
-                                title="Remove from Saved Workspace"
-                                className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
-                              >
-                                <Trash2 className="w-3 h-3" />
-                              </button>
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </>
-                  )}
-                </div>
-              )}
-            </div>
+          {!isDesktopCollapsed && (
+            <SavedWorkspaceSection
+              onSelectTab={onSelectTab}
+              isMobile={isMobile}
+              onCloseMobile={onCloseMobile}
+            />
           )}
         </div>
 
@@ -1520,10 +1157,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     );
   };
 
-  const selectedScrollbarColor = React.useMemo(() => {
-    return getSelectedLinkColor(currentTab, activeRegion);
-  }, [currentTab, activeRegion]);
-
   return (
     <>
       {/* 1. DESKTOP DRAWER */}
@@ -1531,10 +1164,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
         id="desktop-navigation-drawer"
         onMouseEnter={() => setIsDrawerHovered(true)}
         onMouseLeave={() => setIsDrawerHovered(false)}
-        style={{
-          '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
-          '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
-        } as React.CSSProperties}
         className={`hidden lg:flex flex-col shrink-0 sticky top-14 sm:top-16 h-[calc(100dvh-3.5rem)] sm:h-[calc(100dvh-4rem)] border-e border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md z-30 transition-[width,padding,box-shadow] duration-300 ease-out relative overflow-hidden ${
           !isDesktopOpen
             ? 'w-0 p-0 border-e-0 overflow-hidden'
@@ -1586,10 +1215,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               animate={{ opacity: 1, x: 0 }}
               exit={prefersReducedMotion ? { opacity: 0 } : { x: isRTL ? '100%' : '-100%' }}
               transition={{ duration: prefersReducedMotion ? 0.01 : 0.25, ease: MD3_STANDARD_EASE }}
-              style={{
-                '--drawer-scrollbar-thumb': selectedScrollbarColor.thumb,
-                '--drawer-scrollbar-thumb-hover': selectedScrollbarColor.hover,
-              } as React.CSSProperties}
               className="fixed inset-y-0 start-0 w-80 max-w-[85vw] h-dvh max-h-dvh bg-white dark:bg-zinc-950 border-e border-zinc-200 dark:border-zinc-800 z-50 overflow-hidden lg:hidden flex flex-col justify-between shadow-2xl touch-sheet safe-pb focus:outline-none"
             >
               <div className="p-5 pb-0 flex flex-col flex-1 min-h-0 relative overflow-hidden">

@@ -37,10 +37,38 @@ interface MultiCountryRadarMatrixProps {
 
 // Distinct high-contrast palette for compared nations
 export const COUNTRY_RADAR_COLORS = [
-  { stroke: '#10B981', fill: '#10B981', name: 'Emerald', hex: '#10B981' },
-  { stroke: '#F59E0B', fill: '#F59E0B', name: 'Amber', hex: '#F59E0B' },
-  { stroke: '#6366F1', fill: '#6366F1', name: 'Indigo', hex: '#6366F1' },
-  { stroke: '#EC4899', fill: '#EC4899', name: 'Rose', hex: '#EC4899' },
+  {
+    stroke: '#10B981',
+    fill: '#10B981',
+    name: 'Emerald',
+    hex: '#10B981',
+    dotClass: 'bg-emerald-500',
+    textClass: 'text-emerald-600 dark:text-emerald-400',
+  },
+  {
+    stroke: '#F59E0B',
+    fill: '#F59E0B',
+    name: 'Amber',
+    hex: '#F59E0B',
+    dotClass: 'bg-amber-500',
+    textClass: 'text-amber-600 dark:text-amber-400',
+  },
+  {
+    stroke: '#6366F1',
+    fill: '#6366F1',
+    name: 'Indigo',
+    hex: '#6366F1',
+    dotClass: 'bg-indigo-500',
+    textClass: 'text-indigo-600 dark:text-indigo-400',
+  },
+  {
+    stroke: '#EC4899',
+    fill: '#EC4899',
+    name: 'Rose',
+    hex: '#EC4899',
+    dotClass: 'bg-pink-500',
+    textClass: 'text-pink-600 dark:text-pink-400',
+  },
 ];
 
 interface PillarScoreData {
@@ -268,8 +296,8 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
               </div>
 
               {/* Responsive Radar Chart */}
-              <div className="h-[340px] md:h-[400px] w-full">
-                <ResponsiveContainer width="100%" height="100%">
+              <div className="h-[340px] md:h-[400px] min-h-[340px] w-full min-w-0">
+                <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={280}>
                   <RadarChart cx="50%" cy="50%" outerRadius="75%" data={radarChartData}>
                     <PolarGrid stroke="#e4e4e7" strokeDasharray="3 3" className="dark:stroke-zinc-800" />
                     <PolarAngleAxis 
@@ -299,10 +327,10 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                                 return (
                                   <div key={idx} className="flex items-center justify-between text-[11px]">
                                     <div className="flex items-center gap-1.5">
-                                      <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }} />
+                                      <span className={`w-2.5 h-2.5 rounded-full ${cd.color.dotClass}`} />
                                       <span className="font-medium text-zinc-700 dark:text-zinc-300">{cd.country.name}</span>
                                     </div>
-                                    <span className="font-mono font-bold" style={{ color: item.color }}>
+                                    <span className={`font-mono font-bold ${cd.color.textClass}`}>
                                       {item.value}/100
                                     </span>
                                   </div>
@@ -346,7 +374,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                   onClick={() => onSelectCountry?.(cd.country.id)}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all cursor-pointer"
                 >
-                  <span className="w-3 h-3 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: cd.color.hex }} />
+                  <span className={`w-3 h-3 rounded-full shrink-0 shadow-xs ${cd.color.dotClass}`} />
                   <CountryFlag entityId={cd.country.id} size="sm" />
                   <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{cd.country.name}</span>
                   <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
@@ -409,7 +437,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                           <div key={cd.country.id} className="space-y-0.5">
                             <div className="flex items-center justify-between text-[10px]">
                               <span className="font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1 truncate">
-                                <span className="w-1.5 h-1.5 rounded-full shrink-0" style={{ backgroundColor: cd.color.hex }} />
+                                <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cd.color.dotClass}`} />
                                 {cd.country.id}
                               </span>
                               <div className="flex items-center gap-1.5">
@@ -418,13 +446,21 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                               </div>
                             </div>
                             <div className="h-1.5 w-full bg-zinc-100 dark:bg-zinc-800/80 rounded-full overflow-hidden">
-                              <div
-                                className="h-full rounded-full transition-all duration-500"
-                                style={{
-                                  width: `${score}%`,
-                                  backgroundColor: cd.color.hex
-                                }}
-                              />
+                              <svg
+                                viewBox="0 0 100 6"
+                                preserveAspectRatio="none"
+                                className="block w-full h-full"
+                                aria-hidden="true"
+                              >
+                                <rect
+                                  x="0"
+                                  y="0"
+                                  width={Math.max(0, Math.min(100, score))}
+                                  height="6"
+                                  rx="3"
+                                  fill={cd.color.hex}
+                                />
+                              </svg>
                             </div>
                           </div>
                         );

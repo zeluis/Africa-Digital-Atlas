@@ -410,20 +410,22 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         onMouseEnter={() => onHoverCell({ x, y })}
                         onMouseLeave={() => onHoverCell(null)}
                         title={`${yLabel} ${resolvedY.label} & ${xLabel} ${resolvedX.label} (${count} nations) — ${isLocked ? 'Click to clear filter' : 'Click to lock & filter map'}`}
-                        className={`w-6 h-6 rounded-md transition-all cursor-pointer relative flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                        className={`w-6 h-6 rounded-md transition-all cursor-pointer relative overflow-hidden flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                           isLocked
                             ? 'ring-2 ring-amber-500 scale-115 z-20 shadow-lg'
                             : isHovered
                             ? 'ring-2 ring-purple-600 scale-110 z-10 shadow-md'
                             : 'hover:scale-105'
                         }`}
-                        style={{ backgroundColor: color }}
                       >
-                        <span className={`text-[9px] font-mono font-bold tabular-nums ${y >= 1 && x >= 1 ? 'text-white' : 'text-zinc-900'}`}>
+                        <svg viewBox="0 0 24 24" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                          <rect x="0" y="0" width="24" height="24" rx="6" fill={color} />
+                        </svg>
+                        <span className={`relative z-10 text-[9px] font-mono font-bold tabular-nums ${y >= 1 && x >= 1 ? 'text-white' : 'text-zinc-900'}`}>
                           {count}
                         </span>
                         {isLocked && (
-                          <span className="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 border border-white" />
+                          <span className="relative z-10 absolute -top-1 -right-1 w-2 h-2 rounded-full bg-amber-500 border border-white" />
                         )}
                       </button>
                     );
@@ -529,24 +531,16 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
 
                   {/* Continuous Visual Range Track Bar with Color Zones */}
                   <div className="space-y-1">
-                    <div className="relative h-4 w-full rounded-md overflow-hidden flex border border-purple-200/80 dark:border-purple-800/80 shadow-2xs">
-                      <div
-                        style={{ width: `${thresholds.pX1}%` }}
-                        className="h-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-[9px] text-zinc-800 dark:text-zinc-200 font-bold overflow-hidden"
-                      >
-                        Low ({thresholds.pX1}%)
-                      </div>
-                      <div
-                        style={{ width: `${thresholds.pX2 - thresholds.pX1}%` }}
-                        className="h-full bg-purple-200 dark:bg-purple-800/60 flex items-center justify-center text-[9px] text-purple-950 dark:text-purple-100 font-bold overflow-hidden border-x border-purple-400/50"
-                      >
-                        Mid
-                      </div>
-                      <div
-                        style={{ width: `${100 - thresholds.pX2}%` }}
-                        className="h-full bg-purple-500 dark:bg-purple-600 flex items-center justify-center text-[9px] text-white font-bold overflow-hidden"
-                      >
-                        High ({100 - thresholds.pX2}%)
+                    <div className="relative h-4 w-full rounded-md overflow-hidden border border-purple-200/80 dark:border-purple-800/80 shadow-2xs">
+                      <svg viewBox="0 0 100 16" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                        <rect x="0" y="0" width={thresholds.pX1} height="16" className="fill-slate-200 dark:fill-zinc-700" />
+                        <rect x={thresholds.pX1} y="0" width={Math.max(0, thresholds.pX2 - thresholds.pX1)} height="16" className="fill-purple-200 dark:fill-purple-800/60" />
+                        <rect x={thresholds.pX2} y="0" width={Math.max(0, 100 - thresholds.pX2)} height="16" className="fill-purple-500 dark:fill-purple-600" />
+                      </svg>
+                      <div className="relative z-10 h-full grid grid-cols-3 text-[9px] font-bold px-1.5 items-center">
+                        <span className="text-zinc-800 dark:text-zinc-200 truncate">Low ({thresholds.pX1}%)</span>
+                        <span className="text-purple-950 dark:text-purple-100 text-center truncate">Mid</span>
+                        <span className="text-white text-right truncate">High ({100 - thresholds.pX2}%)</span>
                       </div>
                     </div>
                   </div>
@@ -606,24 +600,16 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
 
                   {/* Continuous Visual Range Track Bar with Color Zones */}
                   <div className="space-y-1">
-                    <div className="relative h-4 w-full rounded-md overflow-hidden flex border border-purple-200/80 dark:border-purple-800/80 shadow-2xs">
-                      <div
-                        style={{ width: `${thresholds.pY1}%` }}
-                        className="h-full bg-slate-200 dark:bg-zinc-700 flex items-center justify-center text-[9px] text-zinc-800 dark:text-zinc-200 font-bold overflow-hidden"
-                      >
-                        Low ({thresholds.pY1}%)
-                      </div>
-                      <div
-                        style={{ width: `${thresholds.pY2 - thresholds.pY1}%` }}
-                        className="h-full bg-teal-200 dark:bg-teal-800/60 flex items-center justify-center text-[9px] text-teal-950 dark:text-teal-100 font-bold overflow-hidden border-x border-teal-400/50"
-                      >
-                        Mid
-                      </div>
-                      <div
-                        style={{ width: `${100 - thresholds.pY2}%` }}
-                        className="h-full bg-teal-600 dark:bg-teal-500 flex items-center justify-center text-[9px] text-white font-bold overflow-hidden"
-                      >
-                        High ({100 - thresholds.pY2}%)
+                    <div className="relative h-4 w-full rounded-md overflow-hidden border border-purple-200/80 dark:border-purple-800/80 shadow-2xs">
+                      <svg viewBox="0 0 100 16" preserveAspectRatio="none" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
+                        <rect x="0" y="0" width={thresholds.pY1} height="16" className="fill-slate-200 dark:fill-zinc-700" />
+                        <rect x={thresholds.pY1} y="0" width={Math.max(0, thresholds.pY2 - thresholds.pY1)} height="16" className="fill-teal-200 dark:fill-teal-800/60" />
+                        <rect x={thresholds.pY2} y="0" width={Math.max(0, 100 - thresholds.pY2)} height="16" className="fill-teal-600 dark:fill-teal-500" />
+                      </svg>
+                      <div className="relative z-10 h-full grid grid-cols-3 text-[9px] font-bold px-1.5 items-center">
+                        <span className="text-zinc-800 dark:text-zinc-200 truncate">Low ({thresholds.pY1}%)</span>
+                        <span className="text-teal-950 dark:text-teal-100 text-center truncate">Mid</span>
+                        <span className="text-white text-right truncate">High ({100 - thresholds.pY2}%)</span>
                       </div>
                     </div>
                   </div>

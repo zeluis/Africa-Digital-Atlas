@@ -75,6 +75,10 @@ type CartographyWorkbenchTab = 'curtain' | 'streamlines' | 'kingdoms';
 interface ArchivalCartographyViewProps {
   initialPlateId?: string;
   initialKingdomId?: string;
+  initialToponym?: string;
+  initialTab?: CartographyWorkbenchTab;
+  onTabChange?: (tab: CartographyWorkbenchTab) => void;
+  onToponymChange?: (toponym: string | undefined) => void;
   onNavigateTab?: (tab: CanonicalNavTab) => void;
   onSelectCountry?: (countryCode: string) => void;
   onOpenColophon?: () => void;
@@ -86,6 +90,10 @@ interface ArchivalCartographyViewProps {
 export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = ({ 
   initialPlateId,
   initialKingdomId,
+  initialToponym,
+  initialTab,
+  onTabChange,
+  onToponymChange,
   onNavigateTab,
   onSelectCountry,
   onOpenColophon,
@@ -97,35 +105,53 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   const prefersReducedMotion = usePrefersReducedMotion();
 
   const initialData = React.useMemo(() => {
-    if (typeof window === 'undefined') return { plateId: initialPlateId, tab: 'curtain' as CartographyWorkbenchTab, kingdomId: initialKingdomId };
+    if (typeof window === 'undefined') {
+      return {
+        plateId: initialPlateId,
+        tab: (initialToponym ? 'curtain' : initialKingdomId ? 'kingdoms' : initialTab || 'curtain') as CartographyWorkbenchTab,
+        kingdomId: initialKingdomId,
+      };
+    }
     const hash = window.location.hash.replace(/^#\/?/, '').trim();
     const params = new URLSearchParams(hash.includes('?') ? hash.split('?')[1] : '');
     const pId = params.get('plate') || initialPlateId;
     const kId = params.get('kingdom') || initialKingdomId;
+    const toponymParam = params.get('toponym') || initialToponym;
     const tabParam = params.get('tab');
     const validTab: CartographyWorkbenchTab =
       (tabParam === 'streamlines' || tabParam === 'kingdoms' || tabParam === 'curtain')
         ? (tabParam as CartographyWorkbenchTab)
-        : kId
-          ? 'kingdoms'
-          : 'curtain';
+        : toponymParam
+          ? 'curtain'
+          : kId
+            ? 'kingdoms'
+            : (initialTab || 'curtain');
     return {
       plateId: pId,
       tab: validTab,
       kingdomId: kId
     };
-  }, [initialPlateId, initialKingdomId]);
+  }, [initialPlateId, initialKingdomId, initialToponym, initialTab]);
 
   useDetailedKingdomsLoaded();
   const [activeTab, setActiveTab] = useState<CartographyWorkbenchTab>(initialData.tab);
   const [highlightedKingdomId, setHighlightedKingdomId] = useState<string | undefined>(initialData.kingdomId);
 
+  const handleSelectWorkbenchTab = useCallback((tab: CartographyWorkbenchTab) => {
+    setActiveTab(tab);
+    onTabChange?.(tab);
+  }, [onTabChange]);
+
   React.useEffect(() => {
     if (initialKingdomId) {
       setActiveTab('kingdoms');
       setHighlightedKingdomId(initialKingdomId);
+    } else if (initialToponym) {
+      setActiveTab('curtain');
+    } else if (initialTab) {
+      setActiveTab(initialTab);
     }
-  }, [initialKingdomId]);
+  }, [initialKingdomId, initialToponym, initialTab]);
 
   const reducedMotion = usePrefersReducedMotion();
   const [selectedPlate, setSelectedPlate] = useState<HistoricalMapPlate | null>(() => {
@@ -247,10 +273,12 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             selectedPlate={selectedPlate}
             onSelectPlate={setSelectedPlate}
             activeWorkbenchTab={activeTab}
-            onSelectWorkbenchTab={setActiveTab}
+            onSelectWorkbenchTab={handleSelectWorkbenchTab}
             focusedEntity={focusedEntity}
             onClearFocusedEntity={() => setFocusedEntity(null)}
             onNavigateToCountry={onSelectCountry}
+            initialToponym={initialToponym}
+            onToponymChange={onToponymChange}
           />
         </Suspense>
       )}
@@ -281,7 +309,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B]">
                 <button
                   type="button"
-                  onClick={() => setActiveTab('curtain')}
+                  onClick={() => handleSelectWorkbenchTab('curtain')}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
                   title="Georeferenced Map Curtain Workbench"
                 >
@@ -291,7 +319,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('streamlines')}
+                  onClick={() => handleSelectWorkbenchTab('streamlines')}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer bg-cyan-700 text-white shadow-xs"
                   title="Seasonal Oceanic Streamlines Workbench"
                 >
@@ -301,7 +329,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
                 <button
                   type="button"
-                  onClick={() => setActiveTab('kingdoms')}
+                  onClick={() => handleSelectWorkbenchTab('kingdoms')}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
                   title="Pre-Colonial Kingdoms Matrix Workbench"
                 >
@@ -1021,7 +1049,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B]">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('curtain')}
+                    onClick={() => handleSelectWorkbenchTab('curtain')}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
                     title="Georeferenced Map Curtain Workbench"
                   >
@@ -1031,7 +1059,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab('streamlines')}
+                    onClick={() => handleSelectWorkbenchTab('streamlines')}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
                     title="Seasonal Oceanic Streamlines Workbench"
                   >
@@ -1041,7 +1069,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
                   <button
                     type="button"
-                    onClick={() => setActiveTab('kingdoms')}
+                    onClick={() => handleSelectWorkbenchTab('kingdoms')}
                     className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer bg-purple-700 text-white shadow-xs"
                     title="Pre-Colonial Kingdoms Matrix Workbench"
                   >
@@ -1112,11 +1140,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 >
                   <div className="space-y-3.5">
                     <div className="flex items-center justify-between gap-2 text-[11px]">
-                      <span
-                        className="inline-flex items-center gap-1.5 font-sans font-bold"
-                        style={{ color: entity.color }}
-                      >
-                        <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: entity.color }} />
+                      <span className="inline-flex items-center gap-1.5 font-sans font-bold text-stone-800 dark:text-stone-200">
+                        <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
+                          <circle cx="4" cy="4" r="4" fill={entity.color} />
+                        </svg>
                         <span className="truncate max-w-[140px]">{entity.regionBadge}</span>
                       </span>
 
@@ -1195,7 +1222,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                         type="button"
                         onClick={() => {
                           setFocusedEntity(entity);
-                          setActiveTab('curtain');
+                          handleSelectWorkbenchTab('curtain');
                         }}
                         className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-[10.5px] font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
                         title={`View ${entity.name} on Map Curtain`}
@@ -1238,7 +1265,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   onClose={() => setIsToponymConcordanceOpen(false)}
                   onLocateToponym={(item: ToponymConcordanceItem) => {
                     setIsToponymConcordanceOpen(false);
-                    setActiveTab('curtain');
+                    handleSelectWorkbenchTab('curtain');
                   }}
                 />
               )}

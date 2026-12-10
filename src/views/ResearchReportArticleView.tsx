@@ -33,7 +33,7 @@ import { ReportVoiceReader } from '../components/ReportVoiceReader';
 import { resolveDoi, SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { SemanticReportRenderer } from '../components/SemanticReportRenderer';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
-import { getConcordanceEntry, getVerifiedPublicationUrl } from '../data/reportDoiConcordance';
+import { getConcordanceEntry, getVerifiedPublicationUrl, useDoiConcordanceLoaded } from '../data/reportDoiConcordance';
 import { verifyDoiWithCrossref, DoiVerificationResult } from '../services/crossrefService';
 import { exportPublicationPDF } from '../utils/academicExport';
 import { AfriataReport } from '../types/afriataReport';
@@ -86,8 +86,15 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   };
 
   // Curated verified publication concordancer
-  const verifiedPub = getVerifiedPublicationUrl(report.id, report.doi);
-  const concordance = getConcordanceEntry(report.id);
+  const doiLoaded = useDoiConcordanceLoaded();
+  const verifiedPub = useMemo(
+    () => getVerifiedPublicationUrl(report.id, report.doi),
+    [report.id, report.doi, doiLoaded]
+  );
+  const concordance = useMemo(
+    () => getConcordanceEntry(report.id),
+    [report.id, doiLoaded]
+  );
 
   useEffect(() => {
     let isMounted = true;

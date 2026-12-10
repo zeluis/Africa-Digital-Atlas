@@ -1,5 +1,8 @@
 import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
 import { fetchWithTimeout } from './apiClient';
+import { ensureAfricaSvgMapLoaded } from '../data/svgMaps';
+import { atlas } from '../data/atlas-store';
+import { ensureCountryHeaderDataLoaded } from '../data/countryHeaderData';
 
 export const OFFLINE_ARCHIVE_CACHE_NAME = 'afriata-pinned-archive';
 export const DEFERRED_ATLAS_DATA_CACHE_NAME = 'deferred-atlas-data-cache';
@@ -14,7 +17,7 @@ export interface OfflineArchiveTierDescriptor {
   description: string;
   estimatedSizeLabel: string;
   assetPaths: string[];
-  chunkLoaders: Array<{ label: string; cachePattern?: string; load: () => Promise<unknown> }>;
+  chunkLoaders: Array<{ label: string; cachePattern?: string; cachePatterns?: string[]; load: () => Promise<unknown> }>;
 }
 
 export interface OfflineArchiveTierStatus {
@@ -71,13 +74,20 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
     id: 'cartography',
     label: 'Extended Cartography & Port Geometry',
     description: 'Natural Earth coastline paths, country silhouettes, archival plates, schematic SVGs, and embarkation ports.',
-    estimatedSizeLabel: '~1.4 MB',
+    estimatedSizeLabel: '~1.6 MB',
     assetPaths: [],
     chunkLoaders: [
       {
         label: 'Continental vector geometry',
         cachePattern: 'svgMaps',
-        load: () => import('../data/svgMaps').then((m) => m.ensureAfricaSvgMapLoaded()),
+        cachePatterns: ['svgMaps', 'africaSvgMap'],
+        load: () => ensureAfricaSvgMapLoaded(),
+      },
+      {
+        label: 'Canonical country color & choropleth registry',
+        cachePattern: 'africaCanonicalColors',
+        cachePatterns: ['africaCanonicalColors'],
+        load: () => import('../data/africaCanonicalColorPalette').then((m) => m.ensureCanonicalPaletteLoaded()),
       },
       {
         label: 'Sovereign nation silhouettes',
@@ -85,7 +95,12 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/countrySilhouettes').then((m) => m.ensureCountrySilhouettesLoaded()),
       },
       {
-        label: 'Atlantic Natural Earth coastline paths',
+        label: 'Atlantic Natural Earth coastline & zone geometry',
+        cachePattern: 'atlanticMapGeometryData',
+        load: () => import('../components/slaveVoyages/atlanticMapGeometry').then((m) => m.ensureAtlanticPathsLoaded()),
+      },
+      {
+        label: 'Atlantic Natural Earth path segments',
         cachePattern: 'atlanticNaturalEarthPaths',
         load: () => import('../components/slaveVoyages/atlanticNaturalEarthPaths').then((m) => m.ensureAtlanticPathsLoaded()),
       },
@@ -100,6 +115,20 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/archivalCartographyData').then((m) => m.ensureArchivalCartographyLoaded()),
       },
       {
+        label: 'Historical toponyms & kingdom chronologies',
+        cachePattern: 'historicalToponymsData',
+        load: () => import('../data/historicalToponymsData').then((m) => m.ensureHistoricalToponymsLoaded()),
+      },
+      {
+        label: 'UN M49 sovereign & regional silhouettes',
+        cachePattern: 'm49Entities',
+        cachePatterns: ['m49Entities', 'unRegionalSilhouettes'],
+        load: () =>
+          import('../data/svgGeographySystem').then((m) =>
+            Promise.all([m.ensureM49EntitiesLoaded(), m.ensureRegionalSilhouettesLoaded()])
+          ),
+      },
+      {
         label: 'Admin-1 vector geometry index',
         cachePattern: 'africaFinal',
         load: () => import('./svgMapLoader').then((m) => m.loadAfricaFinalCountryMap()),
@@ -109,19 +138,32 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
   {
     id: 'scholarly',
     label: 'Scholarly, Heritage & Ethnic Corpora',
-    description: 'Extended macro indicators, country dossiers, regional & bloc atlases, essays, climate, minerals, UNESCO, and ethnic corpora.',
-    estimatedSizeLabel: '~4.4 MB',
+    description: 'Extended macro indicators, country dossiers, regional & bloc atlases, essays, climate, minerals, UNESCO, linguistic typology, AKP overlays, and ethnic corpora.',
+    estimatedSizeLabel: '~5.3 MB',
     assetPaths: [],
     chunkLoaders: [
       {
         label: 'Extended macroeconomic catalog',
         cachePattern: 'atlas',
-        load: () => import('../data/atlas-store').then((m) => m.atlas.ensureExtendedCatalogLoaded()),
+        cachePatterns: [
+          'atlas',
+          'expandedIndicators',
+          'externalApisIngestion',
+          'worldBankComprehensiveData',
+          'atlasRawSupplementary',
+          'onboardingTranslations',
+        ],
+        load: () =>
+          Promise.all([
+            atlas.ensureExtendedCatalogLoaded(),
+            import('../data/atlas-raw-data').then((m) => m.ensureAtlasRawSupplementaryLoaded()),
+            import('../data/onboardingTranslations').then((m) => m.ensureOnboardingTranslationsLoaded()),
+          ]),
       },
       {
         label: 'Country header & institutional metadata',
         cachePattern: 'countryHeaderData',
-        load: () => import('../data/countryHeaderData').then((m) => m.ensureCountryHeaderDataLoaded()),
+        load: () => ensureCountryHeaderDataLoaded(),
       },
       {
         label: 'Country historical trajectories',
@@ -129,23 +171,55 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/countryHistoricalDevelopmentData').then((m) => m.ensureCountryHistoricalLoaded()),
       },
       {
-        label: 'Country landmark image manifests',
+        label: 'Country landmark & pillar image manifests',
         cachePattern: 'countryLandmarkImages',
-        load: () => import('../data/countryLandmarkImages').then((m) => m.ensureCountryLandmarkImagesLoaded()),
+        cachePatterns: ['countryLandmarkImages', 'countryPillarImages'],
+        load: () =>
+          Promise.all([
+            import('../data/countryLandmarkImages').then((m) => m.ensureCountryLandmarkImagesLoaded()),
+            import('../data/countryPillarImages').then((m) => m.ensureCountryPillarImagesLoaded()),
+          ]),
       },
       {
-        label: 'UN M49 regional geo-dossiers',
+        label: 'UN M49 & specialized regional geo-dossiers',
         cachePattern: 'wikipediaRegionalAtlas',
-        load: () => import('../data/wikipediaRegionalAtlas').then((m) => m.ensureWikipediaRegionalAtlasLoaded()),
+        cachePatterns: ['wikipediaRegionalAtlas', 'regionalSpecializedAtlas', 'afriataGeographyData'],
+        load: () =>
+          Promise.all([
+            import('../data/wikipediaRegionalAtlas').then((m) => m.ensureWikipediaRegionalAtlasLoaded()),
+            import('../data/regionalSpecializedAtlas').then((m) => m.ensureRegionalSpecializedAtlasLoaded()),
+            import('../data/afriataGeographyData').then((m) => m.ensureAfriataGeographyLoaded()),
+          ]),
       },
       {
-        label: 'Economic bloc & REC dossiers',
+        label: 'Economic bloc & AfCFTA trade dossiers',
         cachePattern: 'wikipediaBlocAtlas',
-        load: () => import('../data/wikipediaBlocAtlas').then((m) => m.ensureWikipediaBlocAtlasLoaded()),
+        cachePatterns: ['wikipediaBlocAtlas', 'afcftaSimulatorData'],
+        load: () =>
+          Promise.all([
+            import('../data/wikipediaBlocAtlas').then((m) => m.ensureWikipediaBlocAtlasLoaded()),
+            import('../data/afcftaSimulatorData').then((m) => m.ensureAfcftaSimulatorDataLoaded()),
+          ]),
       },
       {
-        label: 'Slave Trade digital iconography',
+        label: 'African linguistic typology & audio packs',
+        cachePattern: 'africanLinguisticTypology',
+        cachePatterns: ['africanLinguisticTypology', 'motherTonguesAudioData'],
+        load: () =>
+          Promise.all([
+            import('../data/africanLinguisticTypology').then((m) => m.ensureAfricanTypologyLoaded()),
+            import('../data/motherTonguesAudioData').then((m) => m.ensureMotherTonguesAudioLoaded()),
+          ]),
+      },
+      {
+        label: 'Slave Trade digital iconography & descriptions',
         cachePattern: 'slaveTradeIllustrations',
+        cachePatterns: [
+          'slaveTradeIllustrations',
+          'slaveTradeIllustrationsBase',
+          'slaveTradeIllustrationsExtended',
+          'records-with-descriptions',
+        ],
         load: () => import('../data/slaveTradeIllustrations').then((m) => m.ensureSlaveTradeIllustrationsHydrated()),
       },
       {
@@ -164,14 +238,20 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/climateData').then((m) => m.ensureClimateDataLoaded()),
       },
       {
-        label: 'Critical minerals & AfCFTA flows',
+        label: 'Critical minerals & resource flows',
         cachePattern: 'criticalMineralsData',
         load: () => import('../data/criticalMineralsData').then((m) => m.ensureCriticalMineralsLoaded()),
       },
       {
-        label: 'African Development Foundations monograph data',
+        label: 'African Development & Molecular monographs',
         cachePattern: 'africanDevelopmentMasterData',
-        load: () => import('../data/africanDevelopmentMasterData').then((m) => m.ensureAfricanDevelopmentMasterLoaded()),
+        cachePatterns: ['africanDevelopmentMasterData', 'molecularLegaciesData', 'reportsDataBodies'],
+        load: () =>
+          Promise.all([
+            import('../data/africanDevelopmentMasterData').then((m) => m.ensureAfricanDevelopmentMasterLoaded()),
+            import('../data/molecularLegaciesData').then((m) => m.ensureMolecularLegaciesLoaded()),
+            import('../data/reportsData').then((m) => m.ensureReportsBodiesLoaded()),
+          ]),
       },
       {
         label: 'Pre-colonial kingdoms dossiers',
@@ -179,13 +259,15 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
       },
       {
-        label: 'UNESCO World Heritage registry',
+        label: 'UNESCO World Heritage registry & photos',
         cachePattern: 'unescoHeritageRegistry',
+        cachePatterns: ['unescoHeritageSites', 'unescoPhotoRegistry'],
         load: () => import('../data/unescoHeritageRegistry').then((m) => m.ensureUnescoHeritageSitesLoaded()),
       },
       {
         label: 'Ethnographic & Wikipedia summaries',
         cachePattern: 'wikipediaEthnicAtlas',
+        cachePatterns: ['wikipediaEthnicAtlas', 'wikipediaPreCache', 'wikipediaTableEntries'],
         load: () => import('../data/wikipediaEthnicAtlas').then((m) => m.ensureWikipediaAtlasLoaded()),
       },
       {
@@ -194,9 +276,34 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/ethnicTreeData').then((m) => m.ensureEthnicTreeDataLoaded()),
       },
       {
+        label: 'AKP thematic registry & infrastructure layers',
+        cachePattern: 'akpDatasetsData',
+        cachePatterns: ['akp'],
+        load: () =>
+          Promise.all([
+            import('../data/akpDatasets').then((m) => m.ensureAkpDatasetsLoaded()),
+            import('../data/akpRegistry241').then((m) => m.ensureAkpRegistry241Loaded()),
+            import('../data/akpThematicOverlays').then((m) => m.ensureAkpThematicOverlaysLoaded()),
+            import('../data/akpTelecomCables').then((m) => m.ensureAkpTelecomCablesLoaded()),
+            import('../data/akpConflictSecurity').then((m) => m.ensureAkpConflictSecurityLoaded()),
+            import('../data/akpSocialInfrastructure').then((m) => m.ensureAkpSocialInfrastructureLoaded()),
+            import('../data/akpCulturalReserves').then((m) => m.ensureAkpCulturalReservesLoaded()),
+          ]),
+      },
+      {
         label: 'Multilingual offline executive summaries',
         cachePattern: 'offlineSummaries',
         load: () => import('../i18n/offlineSummariesLoader').then((m) => m.ensureOfflineSummariesLoaded()),
+      },
+      {
+        label: 'Verified DOI academic concordance',
+        cachePattern: 'reportDoiConcordance',
+        load: () => import('../data/reportDoiConcordance').then((m) => m.ensureDoiConcordanceLoaded()),
+      },
+      {
+        label: 'Ethnic-to-country taxonomy index',
+        cachePattern: 'ethnicToCountryMap',
+        load: () => import('../data/ethnicToCountryMap').then((m) => m.ensureEthnicToCountryMapLoaded()),
       },
     ],
   },
@@ -387,6 +494,10 @@ export async function pinExtendedOfflineArchive(
     return { pinnedCount: 0, totalCount: isFullArchiveCall ? staticUrls.length : totalSteps };
   }
 
+  if (typeof navigator !== 'undefined' && navigator.storage && typeof navigator.storage.persist === 'function') {
+    void navigator.storage.persist().catch(() => false);
+  }
+
   const cache = await window.caches.open(OFFLINE_ARCHIVE_CACHE_NAME);
   let completed = 0;
   let staticPinnedCount = 0;
@@ -479,7 +590,8 @@ export async function unpinOfflineArchiveTier(tierId: OfflineArchiveTierId): Pro
     // Also evict matching runtime entries in Workbox's deferred-atlas-data-cache
     try {
       const patterns = tier.chunkLoaders
-        .map((c) => c.cachePattern?.toLowerCase())
+        .flatMap((c) => [c.cachePattern, ...(c.cachePatterns || [])])
+        .map((p) => p?.toLowerCase())
         .filter((p): p is string => Boolean(p));
       if (patterns.length > 0) {
         const deferredCache = await window.caches.open(DEFERRED_ATLAS_DATA_CACHE_NAME);

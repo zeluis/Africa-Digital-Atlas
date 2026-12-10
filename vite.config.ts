@@ -51,6 +51,24 @@ export default defineConfig(({ command }) => {
           }
         },
       },
+      {
+        name: 'preload-primary-woff2',
+        transformIndexHtml: {
+          order: 'post' as const,
+          handler(html: string, ctx) {
+            const bundle = ctx?.bundle;
+            if (!bundle) return html;
+            const primaryFontFile = Object.keys(bundle).find((fileName) =>
+              /^assets\/plus-jakarta-sans-latin-wght-normal-[^/]+\.woff2$/i.test(fileName)
+            );
+            if (!primaryFontFile) return html;
+            const href = `${resolvedBase}${primaryFontFile}`;
+            const preloadTag = `    <link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin="anonymous" />`;
+            if (html.includes(href)) return html;
+            return html.replace(/(<meta\s+name="viewport"[^>]*>)/i, `$1\n${preloadTag}`);
+          },
+        },
+      },
       ...(process.env.VITE_STATIC_ONLY === 'true'
         ? [
             {
@@ -380,6 +398,15 @@ export default defineConfig(({ command }) => {
             '**/slaveTradeIllustrationsBase-*.json',
             '**/slaveTradeIllustrationsExtended-*.json',
             '**/afriataGeographyData-*.json',
+            '**/expandedIndicators-*.json',
+            '**/reportDoiConcordance-*.json',
+            '**/atlasRawSupplementary-*.json',
+            '**/ethnicToCountryMap-*.json',
+            '**/africaCanonicalColors-*.json',
+            '**/countryHeaderData-*.json',
+            '**/externalApisIngestion-*.json',
+            '**/motherTonguesAudioData-*.json',
+            '**/onboardingTranslations-*.json',
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
@@ -408,7 +435,7 @@ export default defineConfig(({ command }) => {
               options: {
                 cacheName: 'deferred-atlas-data-cache',
                 expiration: {
-                  maxEntries: 80,
+                  maxEntries: 120,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {

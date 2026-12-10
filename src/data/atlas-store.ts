@@ -15,13 +15,16 @@ import {
   ATLAS_MANIFEST,
   DATA_SOURCES,
   INDICATOR_CATALOG,
-  UNESCO_HERITAGE_SITES,
-  SUBNATIONAL_UNITS,
-  QUALITY_FLAGS,
-  getInitialEntities
+  getInitialEntities,
+  ensureAtlasRawSupplementaryLoaded
 } from './atlas-raw-data';
 import { generateFullObservations, MEDIA_REGISTRY } from './atlas-observations-seed';
-import { EXPANDED_INDICATORS, EXPANDED_PRESET_COUNTRIES, generateExpandedObservations } from './expandedIndicators';
+import {
+  EXPANDED_INDICATORS,
+  EXPANDED_PRESET_COUNTRIES,
+  generateExpandedObservations,
+  ensureExpandedIndicatorsLoaded
+} from './expandedIndicators';
 import { ENTITY_BLOCS, ENTITY_BLOC_MEMBERSHIP, EntityBlocId } from './entityBlocs';
 import {
   COUNTRY_HEADER_DATA,
@@ -134,36 +137,12 @@ class AtlasDataStore {
     for (const ind of INDICATOR_CATALOG) {
       this.indicators.set(ind.id, ind);
     }
-    for (const ind of EXPANDED_INDICATORS) {
-      this.indicators.set(ind.id, ind);
-    }
 
     // Load entities
     const rawEntities = getInitialEntities();
     this.rawEntitiesCache = rawEntities;
     for (const ent of rawEntities) {
       this.entities.set(ent.id, ent);
-    }
-
-    // Load heritage sites
-    for (const site of UNESCO_HERITAGE_SITES) {
-      const list = this.heritageSites.get(site.entityId) || [];
-      list.push(site);
-      this.heritageSites.set(site.entityId, list);
-    }
-
-    // Load subnational units
-    for (const sub of SUBNATIONAL_UNITS) {
-      const list = this.subnationalUnits.get(sub.entityId) || [];
-      list.push(sub);
-      this.subnationalUnits.set(sub.entityId, list);
-    }
-
-    // Load quality flags
-    for (const qf of QUALITY_FLAGS) {
-      const list = this.qualityFlags.get(qf.entityId) || [];
-      list.push(qf);
-      this.qualityFlags.set(qf.entityId, list);
     }
 
     // Load media links
@@ -174,37 +153,6 @@ class AtlasDataStore {
     // Load and index core observations synchronously
     const allObservations = generateFullObservations();
     const existingObsKeys = new Set(allObservations.map(o => `${o.entityId}_${o.indicatorId}_${o.period}`));
-
-    // Also inject observations for all expanded indicators across all entities
-    for (const ent of rawEntities) {
-      const expandedVals = generateExpandedObservations(ent.id);
-      const isCuratedPreset = EXPANDED_PRESET_COUNTRIES.has(ent.id.toUpperCase());
-      for (const [indId, val] of Object.entries(expandedVals)) {
-        const indDef = this.indicators.get(indId);
-        const key = `${ent.id}_${indId}_2024`;
-        if (!existingObsKeys.has(key)) {
-          const isDerived = !isCuratedPreset || Boolean(indDef?.isDerived);
-          allObservations.push({
-            entityId: ent.id,
-            indicatorId: indId,
-            period: 2024,
-            value: val,
-            unit: indDef?.unit || '',
-            sourceId: indDef?.preferredSource || 'Harmonized',
-            datasetId: indDef?.sourceDataset || 'HARMONIZED_2024',
-            status: isDerived ? 'derived' : 'observed',
-            ...(isDerived
-              ? {
-                  notes: !isCuratedPreset
-                    ? 'Derived from regional baseline scaling in generateExpandedObservations for non-preset sovereign profiles.'
-                    : indDef?.derivedFormula || 'Derived per indicator catalog formula from component series.'
-                }
-              : {})
-          });
-          existingObsKeys.add(key);
-        }
-      }
-    }
 
     this.existingObsKeys = existingObsKeys;
     this.baselineObsKeys = new Set(existingObsKeys);
@@ -472,13 +420,55 @@ class AtlasDataStore {
 
     this.extendedCatalogPromise = Promise.all([
       import('./worldBankComprehensiveData'),
-      import('./externalApisIngestion')
+      import('./externalApisIngestion'),
+      ensureAtlasRawSupplementaryLoaded(),
+      ensureExpandedIndicatorsLoaded()
     ])
-      .then(async ([wbMod, extMod]) => {
+      .then(async ([wbMod, extMod, supplementary]) => {
         await Promise.all([
           wbMod.ensureWorldBankComprehensiveLoaded(),
           extMod.ensureExternalApisLoaded()
         ]);
+
+        // Hydrate heritage sites, subnational units, quality flags, and entity facts/summaries
+        if (supplementary) {
+          this.heritageSites.clear();
+          for (const site of supplementary.heritageSites) {
+            const list = this.heritageSites.get(site.entityId) || [];
+            list.push(site);
+            this.heritageSites.set(site.entityId, list);
+          }
+
+          this.subnationalUnits.clear();
+          for (const sub of supplementary.subnationalUnits) {
+            const list = this.subnationalUnits.get(sub.entityId) || [];
+            list.push(sub);
+            this.subnationalUnits.set(sub.entityId, list);
+          }
+
+          this.qualityFlags.clear();
+          for (const qf of supplementary.qualityFlags) {
+            const list = this.qualityFlags.get(qf.entityId) || [];
+            list.push(qf);
+            this.qualityFlags.set(qf.entityId, list);
+          }
+
+          for (const [entId, details] of Object.entries(supplementary.entityDetails)) {
+            const ent = this.entities.get(entId);
+            if (ent && details) {
+              if (details.facts) {
+                ent.facts = { ...ent.facts, ...details.facts };
+              }
+              if (details.summary) {
+                ent.summary = details.summary;
+              }
+            }
+          }
+        }
+
+        for (const ind of EXPANDED_INDICATORS) {
+          this.indicators.set(ind.id, ind);
+        }
         for (const src of extMod.EXTERNAL_DATA_SOURCES) {
           this.sources.set(src.id, src);
         }
@@ -486,14 +476,49 @@ class AtlasDataStore {
           this.indicators.set(ind.id, ind);
         }
         this.apiConnectors = extMod.EXTERNAL_API_CONNECTORS;
+
+        const expandedObservations: Observation[] = [];
+        for (const ent of this.rawEntitiesCache) {
+          const expandedVals = generateExpandedObservations(ent.id);
+          const isCuratedPreset = EXPANDED_PRESET_COUNTRIES.has(ent.id.toUpperCase());
+          for (const [indId, val] of Object.entries(expandedVals)) {
+            const indDef = this.indicators.get(indId);
+            const key = `${ent.id}_${indId}_2024`;
+            if (!this.existingObsKeys.has(key)) {
+              const isDerived = !isCuratedPreset || Boolean(indDef?.isDerived);
+              expandedObservations.push({
+                entityId: ent.id,
+                indicatorId: indId,
+                period: 2024,
+                value: val,
+                unit: indDef?.unit || '',
+                sourceId: indDef?.preferredSource || 'Harmonized',
+                datasetId: indDef?.sourceDataset || 'HARMONIZED_2024',
+                status: isDerived ? 'derived' : 'observed',
+                ...(isDerived
+                  ? {
+                      notes: !isCuratedPreset
+                        ? 'Derived from regional baseline scaling in generateExpandedObservations for non-preset sovereign profiles.'
+                        : indDef?.derivedFormula || 'Derived per indicator catalog formula from component series.'
+                    }
+                  : {})
+              });
+              this.existingObsKeys.add(key);
+            }
+          }
+        }
+
         const wbObs = wbMod.generateAllWorldBankObservations(this.rawEntitiesCache, this.existingObsKeys);
         const extObs = extMod.generateExternalApisObservations(this.rawEntitiesCache, this.existingObsKeys);
-        for (const obs of [...wbObs, ...extObs]) {
+        const combined = [...expandedObservations, ...wbObs, ...extObs];
+        for (const obs of combined) {
           this.baselineObsKeys.add(`${obs.entityId}_${obs.indicatorId}_${obs.period}`);
         }
-        this.indexObservations([...wbObs, ...extObs]);
+        this.indexObservations(combined);
+        this.observationRevision += 1;
         this.extendedCatalogLoaded = true;
         this.extendedCatalogListeners.forEach((fn) => fn());
+        this.observationListeners.forEach((fn) => fn());
       })
       .catch(() => {
         this.extendedCatalogPromise = null;
@@ -672,7 +697,17 @@ class AtlasDataStore {
           name: 'Tourism & Cultural Mobility (Proxy)',
           label: 'Cultural Mobility Proxy',
           definition: `${base.definition} [Proxy Series: Uses ${base.id} as cultural exchange mobility proxy.]`
-        } : undefined;
+        } : this.createVirtualIndicator({
+          id: 'CREATIVE_EXPORTS',
+          name: 'Tourism & Cultural Mobility (Proxy)',
+          label: 'Cultural Mobility Proxy',
+          domain: 'Culture',
+          definition: 'Intra-African merchandise and tourism exchange mobility share. [Proxy Series: Uses COMTRADE.INTRA.AFRICA.SHARE as cultural exchange mobility proxy.]',
+          unit: '%',
+          unitType: 'percentage',
+          preferredSource: 'UN COMTRADE',
+          higherIsBetter: true
+        });
       }
       case 'RENEWABLE_ENERGY_SHARE':
         return this.indicators.get('EG.FEC.RNEW.ZS');

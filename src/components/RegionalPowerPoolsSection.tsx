@@ -1,7 +1,7 @@
 import React from 'react';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_POWER_POOLS, RegionalPowerPool, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
-import { getRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   Zap, 
   Activity, 
@@ -26,7 +26,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
   useRegionalSpecializedAtlasLoaded();
   const pool: RegionalPowerPool | undefined = REGIONAL_POWER_POOLS[region];
   const tonal = getRegionTonalPalette(region);
-  const calmBg = getRegionCalmColor(region);
+  const calmClass = getRegionCalmClass(region);
 
   if (!pool) return null;
 
@@ -35,10 +35,10 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
   const reserveMargin = Math.round(((totalCap - peakDem) / peakDem) * 100);
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150" style={{ '--region-calm-bg': calmBg } as React.CSSProperties}>
+    <div className="space-y-6 animate-in fade-in duration-150">
       {/* 1. Header Hero Plaque */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
           <div>
@@ -161,7 +161,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
 
       {/* 3. Flagship Cross-Border Transmission Projects */}
       <div 
-        className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors bg-[var(--region-calm-bg)]"
+        className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${calmClass}`}
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <h4 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">

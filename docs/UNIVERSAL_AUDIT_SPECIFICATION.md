@@ -2,7 +2,7 @@
 **A Rigorous Standard for Semantic HTML, Responsive CSS Baseline, Web Vitals, Information Density & WCAG 2.2 Accessibility**
 
 *Author & Scientific Curator: **ZéLuis F. Correia***  
-*Standard Version: 2026.2 • Updated 2026-12-02*
+*Standard Version: 2026.2 • Updated 2026-12-10*
 
 ---
 
@@ -152,8 +152,9 @@ All main views, mosaic matrices (`FiftyFourNationMosaic`), inspector drawers, an
 - **Primary Ink (Dark)**: `--text-primary: #F8FAFC` on `#0F1218` exceeds **17.4:1** (WCAG AAA), with `#181D26` surface cards (+5.5% elevation step).
 - **UN Geoscheme & Corridor Preservation**: Regional highlights derive from curated UN M49 hex tokens (`#1802FF`, `#00FF00`, `#FF00FE`, `#FFA500`, `#FF0A0A`) and 8 embarkation corridor hexes via controlled alpha modulation.
 
-### 5.2 Sanitization & Runtime Security Invariants
-- **SVG DOM Sanitization (`sanitizeSvg.ts`)**: Dynamic or externally loaded SVG markup passes through `DOMParser('image/svg+xml')` + `XMLSerializer` TreeWalker filtering (`<script>`, `<foreignObject>`, `<iframe/object/embed>`, dangerous SMIL tags, `on*` handlers, unsafe `style` URLs, and `javascript:` URIs).
+### 5.2 Sanitization, Zero Static Inline Surfaces & Runtime Security Invariants
+- **Zero Static Inline `style` Surface Props (`style-src-attr 'none'`)**: Static regional colors, card backgrounds, inactive tab tints, badges, and swatches MUST use declarative CSS classes (`.bg-region-*-calm`, `REGION_SOLID_BADGE_CLASSES`, `ACCENT_SWATCH_CLASSES`, `tonal.badge.dot`, `tonal.card.accentText`) rather than static JSX `style` background properties or custom `--*-calm-bg` inline variables. Reserve runtime CSSOM `style` props exclusively for genuinely continuous calculated coordinates, bar widths, or dynamic choropleth hex fills.
+- **SVG DOM Sanitization (`sanitizeSvg.ts`)**: Dynamic or externally loaded SVG markup passes through `DOMParser('image/svg+xml')` + `XMLSerializer` TreeWalker filtering (`<script>`, `<foreignObject>`, `<iframe/object/embed>`, dangerous SMIL tags, `on*` handlers, unsafe `style` URLs, and `javascript:` URIs) alongside Constructable Stylesheets (`useAdoptedCssStyleSheet.ts`).
 - **CSP & Server Validation (`server.ts` + `serverValidation.ts`)**: Production Express middleware computes exact SHA-256 inline `<script>` hashes for Content-Security-Policy (eliminating `'unsafe-inline'` in `script-src`), validates all external connector probes against SSRF (DNS/private-IP/HTTPS/redirect/MIME/1MB caps), rate-limits APIs, and validates TTS/export payloads with Valibot schemas.
 
 ---
@@ -164,10 +165,10 @@ Before any view, modal, or report PR is finalized, verify every invariant:
 - [ ] **Semantic HTML & Primitives**: Top-level `<section>`/`<article>`, `AtlasDialog` for modals, `AtlasTabList` for tabs, `AtlasSelect` for custom dropdowns.
 - [ ] **Density Binding**: Root view and dense sub-panels bind `data-density={density}` and apply `.density-*` classes.
 - [ ] **Keyboard & Focus**: Full cartographic arrow/`+`/`-`/`0`/`F` controls and 2px `:focus-visible` amber rings.
-- [ ] **Proportions & Modern CSS**: Split viewers strictly enforce `7/12` vs `5/12` (`2/3` vs `1/3`), `touch-none`, and `overscroll-contain` on drawers.
+- [ ] **Proportions & Modern CSS**: Split viewers strictly enforce `7/12` vs `5/12` (`2/3` vs `1/3`), `touch-none`, zero static inline surface `style` props, and `overscroll-contain` on drawers.
 - [ ] **Zero-Pill & Research Lexicon**: Static metadata unboxed; `npm run research:check` and `npm run research:integrity` return 0 errors/warnings.
-- [ ] **Automated CI Gates**: `npm run lint`, `bun run test`, `npm run build`, `npm run perf:budget`, `npm run perf:features`, and `node scripts/offline-audit.mjs --check` all pass cleanly.
+- [ ] **Automated CI Gates**: `npm run lint`, `npm run test:unit`, `npm run build`, `npm run perf:budget`, `npm run perf:features`, and `node scripts/offline-audit.mjs --check` all pass cleanly.
 
 ---
 
-*Curated by ZéLuis F. Correia • Afriata Observatory • Updated 2026-12-02*
+*Curated by ZéLuis F. Correia • Afriata Observatory • Updated 2026-12-10*

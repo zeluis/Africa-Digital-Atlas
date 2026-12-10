@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
-import { fetchWithTimeout } from './apiClient';
+import { fetchWithTimeout, isPermittedJsonContentType } from './apiClient';
 
 export interface LazyAssetStatus<T> {
   loaded: boolean;
@@ -79,6 +79,10 @@ export function createLazyAssetStore<T>(
           throw new Error(
             `Failed to load lazy asset (${response.status}${response.statusText ? ` ${response.statusText}` : ''})`
           );
+        }
+        const contentType = response.headers?.get?.('content-type');
+        if (contentType && !isPermittedJsonContentType(contentType)) {
+          throw new Error(`Unexpected lazy asset Content-Type (${contentType})`);
         }
         const payload = await response.json();
         if (payload === null || payload === undefined) {

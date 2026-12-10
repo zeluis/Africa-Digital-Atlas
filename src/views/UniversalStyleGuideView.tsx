@@ -44,6 +44,15 @@ const GUIDE_TAB_TO_SECTION: Record<GuideTab, PrimarySection> = {
   'ethics-governance': 'ethics-governance',
 };
 
+const ACCENT_SWATCH_CLASSES: Record<string, string> = {
+  eastern: 'bg-[#FFA500] text-zinc-950',
+  middle: 'bg-[#FF55FE] text-zinc-950',
+  northern: 'bg-[#4B5EFC] text-white',
+  southern: 'bg-[#FF4D4D] text-zinc-950',
+  western: 'bg-[#22C55E] text-zinc-950',
+  'pan-african': 'bg-[#00C853] text-zinc-950',
+};
+
 export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = ({ onNavigateTab, onOpenMonographModal }) => {
   const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
@@ -260,8 +269,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {Object.entries(UN_M49_REGIONAL_PALETTES).map(([region, palette]) => (
                   <div key={region} className="p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-2.5 bg-stone-50/50 dark:bg-stone-950/50">
-                    <div className="w-full h-12 rounded-xl shadow-inner flex items-center justify-center" style={{ backgroundColor: palette.warmAccent }}>
-                      <span className="text-[11px] font-mono font-bold text-white drop-shadow-sm">Accent {palette.warmAccent}</span>
+                    <div className={`w-full h-12 rounded-xl shadow-inner flex items-center justify-center ${ACCENT_SWATCH_CLASSES[palette.cssVarKey] || 'bg-emerald-600 text-white'}`}>
+                      <span className="text-[11px] font-mono font-bold">Accent {palette.warmAccent}</span>
                     </div>
                     <div>
                       <h3 className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">{region}</h3>

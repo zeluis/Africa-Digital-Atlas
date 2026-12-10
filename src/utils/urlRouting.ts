@@ -76,11 +76,15 @@ export interface ParsedAtlasRoute {
   mapRegion?: AfricanRegion | 'All';
   mapAdmin1?: string;
   mapFocusCountry?: boolean;
+  showCriticalMinerals?: boolean;
+  akpCategory?: string;
   plateId?: string;
   searchQuery?: string;
   siteId?: number;
   compareCountries?: string[];
   kingdomId?: string;
+  toponymQuery?: string;
+  archivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
   langId?: string;
   slaveTradeSubTab?: SlaveTradeSubTab;
   portId?: string;
@@ -103,8 +107,12 @@ export interface SerializableAtlasRouteState {
   activeMapAdmin1Name?: string;
   activeMapMetric?: string;
   activeMapRegion?: AfricanRegion | 'All';
+  activeMapCriticalMinerals?: boolean;
+  activeMapAkpCategory?: string;
   activeArchivalKingdomId?: string;
   activeArchivalPlateId?: string;
+  activeArchivalToponym?: string;
+  archivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
   slaveTradeSubTab?: SlaveTradeSubTab;
   activeSlaveTradePortId?: string;
   activeEthnicGroupId?: string;
@@ -248,7 +256,23 @@ export function parseAtlasHash(input?: {
     const params = getCombinedParams();
     const plate = params.get('plate') || undefined;
     const kingdom = params.get('kingdom') || undefined;
-    return { tab: 'archival-cartography', plateId: plate, kingdomId: kingdom };
+    const toponym = params.get('toponym') || undefined;
+    const rawTab = params.get('tab');
+    const archivalTab: 'curtain' | 'streamlines' | 'kingdoms' | undefined =
+      rawTab === 'curtain' || rawTab === 'streamlines' || rawTab === 'kingdoms'
+        ? rawTab
+        : kingdom
+          ? 'kingdoms'
+          : toponym
+            ? 'curtain'
+            : undefined;
+    return {
+      tab: 'archival-cartography',
+      plateId: plate,
+      kingdomId: kingdom,
+      archivalTab,
+      ...(toponym ? { toponymQuery: toponym } : {}),
+    };
   }
 
   if (hashRoute.startsWith('languages')) {
@@ -306,6 +330,9 @@ export function parseAtlasHash(input?: {
     const country = params.get('country') || params.get('c');
     const metric = params.get('metric') || params.get('ind');
     const admin1 = params.get('admin1') || undefined;
+    const rawMinerals = params.get('minerals');
+    const showCriticalMinerals = rawMinerals === '1' || rawMinerals === 'true';
+    const akpCategory = params.get('akp') || undefined;
     const rawRegion = params.get('region');
     const mapRegion =
       rawRegion && (rawRegion === 'All' || isValidAfricanRegion(rawRegion))
@@ -318,6 +345,8 @@ export function parseAtlasHash(input?: {
       mapAdmin1: admin1,
       indicator: metric || undefined,
       mapRegion,
+      ...(showCriticalMinerals ? { showCriticalMinerals: true } : {}),
+      ...(akpCategory ? { akpCategory } : {}),
     };
   }
 
@@ -378,6 +407,12 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
     if (state.activeMapRegion && state.activeMapRegion !== 'All') {
       mapParams.set('region', state.activeMapRegion);
     }
+    if (state.activeMapCriticalMinerals) {
+      mapParams.set('minerals', '1');
+    }
+    if (state.activeMapAkpCategory && state.activeMapAkpCategory !== 'all') {
+      mapParams.set('akp', state.activeMapAkpCategory);
+    }
     const mapQs = mapParams.toString();
     targetHash = mapQs ? `map?${mapQs}` : 'map';
   } else if (currentTab === 'explore') {
@@ -387,9 +422,22 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
   } else if (currentTab === 'archival-cartography') {
     if (state.activeArchivalKingdomId) {
       targetHash = `archival-cartography?tab=kingdoms&kingdom=${state.activeArchivalKingdomId}`;
+    } else if (state.archivalTab === 'kingdoms' || state.archivalTab === 'streamlines') {
+      targetHash = `archival-cartography?tab=${state.archivalTab}`;
+    } else if (state.activeArchivalToponym) {
+      const archParams = new URLSearchParams();
+      archParams.set('tab', 'curtain');
+      if (state.activeArchivalPlateId) archParams.set('plate', state.activeArchivalPlateId);
+      archParams.set('toponym', state.activeArchivalToponym);
+      targetHash = `archival-cartography?${archParams.toString()}`;
     } else if (state.activeArchivalPlateId) {
       targetHash = `archival-cartography?plate=${state.activeArchivalPlateId}`;
-    } else if (currentHash.startsWith('cartography') || currentHash.startsWith('archival-cartography')) {
+    } else if (
+      (currentHash.startsWith('cartography') || currentHash.startsWith('archival-cartography')) &&
+      !currentHash.includes('tab=kingdoms') &&
+      !currentHash.includes('tab=streamlines') &&
+      !currentHash.includes('toponym=')
+    ) {
       return null;
     }
   } else if (currentTab === 'slave-trade') {

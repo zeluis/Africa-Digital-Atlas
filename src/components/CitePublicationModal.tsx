@@ -4,7 +4,7 @@ import { AfriataReport } from '../types/afriataReport';
 import { Copy, Check, Download, BookOpen, X, Code2, Share2 } from 'lucide-react';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
-import { getConcordanceEntry } from '../data/reportDoiConcordance';
+import { getConcordanceEntry, useDoiConcordanceLoaded } from '../data/reportDoiConcordance';
 import { downloadFile } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import {
@@ -26,6 +26,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
   onClose
 }) => {
   const [style, setStyle] = useState<ReportCitationFormat>('chicago');
+  useDoiConcordanceLoaded();
   const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
 
   if (!isOpen) return null;

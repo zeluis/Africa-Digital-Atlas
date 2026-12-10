@@ -44,6 +44,7 @@ import {
   CriticalMineralsMapLayer,
   CriticalMineralsInspector,
   SpatialMineralNode,
+  SPATIAL_MINERAL_NODES,
 } from './cartography/CriticalMineralsMapLayer';
 import {
   AKP_CHOROPLETH_METRICS,
@@ -91,6 +92,9 @@ export interface AfricaMapProps {
   initialAdmin1Name?: string;
   showCriticalMinerals?: boolean;
   onToggleCriticalMinerals?: () => void;
+  initialAkpCategory?: string;
+  onAkpCategoryChange?: (category: string) => void;
+  onNavigateRoute?: (route: string) => void;
 }
 
 export type MapDisplayMode = 'authentic_palette' | 'un_geoscheme' | 'choropleth' | 'bivariate' | 'antique_parchment';
@@ -119,7 +123,10 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   focusCountryId,
   initialAdmin1Name,
   showCriticalMinerals: externalShowCriticalMinerals,
-  onToggleCriticalMinerals
+  onToggleCriticalMinerals,
+  initialAkpCategory,
+  onAkpCategoryChange,
+  onNavigateRoute
 }) => {
   const handleSelectCountry = onSelectCountry || onSelectEntity || (() => {});
   const activeRegionFilter = selectedRegionFilter || regionFilter || 'All';
@@ -351,7 +358,25 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const [showItcz, setShowItcz] = useState<boolean>(false);
   const [showSolarTerminator, setShowSolarTerminator] = useState<boolean>(false);
   const [geoCoordinatesHud, setGeoCoordinatesHud] = useState<{ lat: string; lon: string } | null>(null);
-  const [activeAkpCategory, setActiveAkpCategory] = useState<AkpCategory>('all');
+  const VALID_AKP_CATS: ReadonlySet<string> = new Set(['all', 'energy_infra', 'environment', 'agriculture', 'demographics', 'economic']);
+  const [activeAkpCategory, setActiveAkpCategoryState] = useState<AkpCategory>(
+    initialAkpCategory && VALID_AKP_CATS.has(initialAkpCategory)
+      ? (initialAkpCategory as AkpCategory)
+      : 'all'
+  );
+  const setActiveAkpCategory: React.Dispatch<React.SetStateAction<AkpCategory>> = useCallback((updater) => {
+    setActiveAkpCategoryState(prev => {
+      const next = typeof updater === 'function' ? updater(prev) : updater;
+      onAkpCategoryChange?.(next);
+      return next;
+    });
+  }, [onAkpCategoryChange]);
+
+  useEffect(() => {
+    if (initialAkpCategory && VALID_AKP_CATS.has(initialAkpCategory)) {
+      setActiveAkpCategoryState(initialAkpCategory as AkpCategory);
+    }
+  }, [initialAkpCategory]);
   const [layerVisibility, setLayerVisibility] = useState<LayerVisibilityState>(DEFAULT_LAYER_VISIBILITY);
   const [isCatalogueModalOpen, setIsCatalogueModalOpen] = useState<boolean>(false);
   const [hoveredThematicItem, setHoveredThematicItem] = useState<AnyThematicItem | null>(null);
@@ -966,6 +991,12 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       setActiveTooltipEntityId(targetIso);
       setHoveredEntityId(targetIso);
     }
+    if (showCriticalMinerals && targetIso) {
+      const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
+      if (mineralMatch) {
+        setSelectedMineralNode(mineralMatch);
+      }
+    }
     if (initialAdmin1Name) {
       setShowAdmin1Borders(true);
       const qLower = initialAdmin1Name.trim().toLowerCase();
@@ -977,7 +1008,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         setHoveredAdmin1({ id: match.id, name: match.name, countryId: match.iso3 || targetIso || '' });
       }
     }
-  }, [focusCountryId, initialAdmin1Name, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
+  }, [focusCountryId, initialAdmin1Name, showCriticalMinerals, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
 
   useEffect(() => {
     if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {
@@ -1722,6 +1753,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
               activeNode={selectedMineralNode}
               onClose={() => setSelectedMineralNode(null)}
               onSelectCountry={handleSelectCountry}
+              onOpenEconomyDossier={(iso3) => onNavigateRoute?.(`countries/${iso3}?tab=economy`)}
             />
           )}
         </AnimatePresence>
@@ -1759,6 +1791,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           setShowAdmin1Borders={setShowAdmin1Borders}
           handleSelectCountry={handleSelectCountry}
           onOpenCompare={onOpenCompare}
+          onNavigateRoute={onNavigateRoute}
+          onOpenAkpCatalogue={() => setIsCatalogueModalOpen(true)}
         />
       </div>
 
@@ -1776,6 +1810,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
               }
               handleSelectMode('choropleth');
             }}
+            onNavigateRoute={onNavigateRoute}
             currentChoroplethMetricId={activeMetric}
           />
         )}

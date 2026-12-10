@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React from 'react';
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { render, cleanup, screen, fireEvent, waitFor } from '@testing-library/react';
+import { render, cleanup, screen, fireEvent, waitFor, within } from '@testing-library/react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,8 @@ import { getMultiCountryTimeSeries } from '../data/atlas-selectors';
 import { SavedEntitiesProvider } from '../contexts/SavedEntitiesContext';
 import { ExploreView } from '../views/ExploreView';
 import { CompareView } from '../views/CompareView';
+import { LANGUAGE_OPTIONS } from '../i18n/languages';
+import type { SupportedLanguage } from '../i18n/types';
 import {
   OFFLINE_SUMMARY_LANGUAGES,
   ensureOfflineSummariesLoaded,
@@ -65,7 +67,7 @@ import { CountryFactsheetModal } from '../components/CountryFactsheetModal';
 import { AfricaMapFinalLayer } from '../components/AfricaMapFinalLayer';
 import { AnalyticsView } from '../views/AnalyticsView';
 import { clearAllAtlasClientStorage, ATLAS_STORAGE_KEYS } from '../utils/storageCache';
-import { CountrySecondaryTabs } from '../components/country/CountrySecondaryTabs';
+import { CountrySecondaryTabs, type CountrySecondaryTabsProps } from '../components/country/CountrySecondaryTabs';
 import { getCountryMineralsProfile, getCountryTradeFlows } from '../data/criticalMineralsData';
 import type { AfricaFinalCountryPath } from '../data/africaFinalGeometry';
 import { UnifiedInspectorDrawer } from '../components/UnifiedInspectorDrawer';
@@ -186,7 +188,7 @@ describe('High-Impact Refinements Verification', () => {
     expect(crossrefResult.transport).toBe('direct-cors');
   });
 
-  it('hydrates offline multilingual summary packs across fr, ar, pt, am, ha, yo with regional fallback', async () => {
+  it('hydrates offline multilingual summary packs across all 15 UI languages with regional fallback', async () => {
     vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
       const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
       const diskPath = resolveLocalAssetPath(url);
@@ -198,6 +200,10 @@ describe('High-Impact Refinements Verification', () => {
       }
       return new Response('not found', { status: 404 });
     });
+
+    const uiLangCodes = LANGUAGE_OPTIONS.map((o) => o.code).sort();
+    expect([...OFFLINE_SUMMARY_LANGUAGES].sort()).toEqual(uiLangCodes);
+    expect(OFFLINE_SUMMARY_LANGUAGES).toHaveLength(15);
 
     for (const lang of OFFLINE_SUMMARY_LANGUAGES) {
       const pack = await loadOfflineLanguageSummaries(lang);
@@ -215,7 +221,7 @@ describe('High-Impact Refinements Verification', () => {
       expect(fallbackBrief?.narrative).toBe(pack?.regions['Eastern Africa']);
     }
 
-    const unsupported = await loadOfflineLanguageSummaries('de');
+    const unsupported = await loadOfflineLanguageSummaries('zz' as SupportedLanguage);
     expect(unsupported).toBeNull();
   });
 
@@ -873,7 +879,7 @@ describe('High-Impact Refinements Verification', () => {
     expect(window.localStorage.getItem('afriata_crossref_v1_test_entry')).toBeNull();
     expect(window.sessionStorage.getItem('afriata_live_observations_v1')).toBeNull();
 
-    const baseProps = {
+    const baseProps: Omit<CountrySecondaryTabsProps, 'gdpGrowth'> = {
       activeTab: 'economy' as const,
       entity: { id: 'NGA', name: 'Nigeria' },
       countryCalmBg: '#ffffff',
@@ -893,11 +899,12 @@ describe('High-Impact Refinements Verification', () => {
       media: undefined,
     };
 
-    const { rerender } = render(<CountrySecondaryTabs {...(baseProps as any)} gdpGrowth={null} />);
-    expect(screen.getByText('—')).toBeTruthy();
+    const { rerender } = render(<CountrySecondaryTabs {...baseProps} gdpGrowth={null} />);
+    const gdpGrowthCard = screen.getByText('Real GDP Growth').parentElement!;
+    expect(within(gdpGrowthCard).getByText('—')).toBeTruthy();
 
-    rerender(<CountrySecondaryTabs {...(baseProps as any)} gdpGrowth={-2.44} />);
-    expect(screen.getByText('-2.4%')).toBeTruthy();
+    rerender(<CountrySecondaryTabs {...baseProps} gdpGrowth={-2.44} />);
+    expect(within(gdpGrowthCard).getByText('-2.4%')).toBeTruthy();
     cleanup();
   });
 
