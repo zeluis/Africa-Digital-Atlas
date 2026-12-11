@@ -991,12 +991,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       setActiveTooltipEntityId(targetIso);
       setHoveredEntityId(targetIso);
     }
-    if (showCriticalMinerals && targetIso) {
-      const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
-      if (mineralMatch) {
-        setSelectedMineralNode(mineralMatch);
-      }
-    }
     if (initialAdmin1Name) {
       setShowAdmin1Borders(true);
       const qLower = initialAdmin1Name.trim().toLowerCase();
@@ -1008,7 +1002,16 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         setHoveredAdmin1({ id: match.id, name: match.name, countryId: match.iso3 || targetIso || '' });
       }
     }
-  }, [focusCountryId, initialAdmin1Name, showCriticalMinerals, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
+  }, [focusCountryId, initialAdmin1Name, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
+
+  useEffect(() => {
+    if (!showCriticalMinerals || !focusCountryId) return;
+    const targetIso = focusCountryId.toUpperCase();
+    const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
+    if (mineralMatch) {
+      setSelectedMineralNode(mineralMatch);
+    }
+  }, [focusCountryId, showCriticalMinerals]);
 
   useEffect(() => {
     if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {
@@ -1748,7 +1751,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
         {/* Critical Energy Transition Minerals Inspector Panel */}
         <AnimatePresence>
-          {selectedMineralNode && (
+          {showCriticalMinerals && selectedMineralNode && (
             <CriticalMineralsInspector
               activeNode={selectedMineralNode}
               onClose={() => setSelectedMineralNode(null)}

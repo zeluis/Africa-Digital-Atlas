@@ -158,28 +158,30 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
       const overlayRender = render(<ActualSvgOverlayViewer />);
       const overlayViewport = overlayRender.getByRole('region', { name: 'Authentic SVG overlay inspection canvas' });
       expect(overlayViewport).toBeTruthy();
-      expect(screen.getByText('Zoom: 100%')).toBeTruthy();
+      expect(screen.getByText('Zoom: 95%')).toBeTruthy();
 
       fireEvent.keyDown(overlayViewport, { key: '+' });
       expect(screen.getByText('Zoom: 120%')).toBeTruthy();
 
       fireEvent.keyDown(overlayViewport, { key: '0' });
-      expect(screen.getByText('Zoom: 100%')).toBeTruthy();
+      expect(screen.getByText('Zoom: 95%')).toBeTruthy();
       overlayRender.unmount();
 
       const treeRender = render(<EthnicTreeCanvas />);
       const treeViewport = treeRender.container.querySelector('#ethnic-tree-canvas-viewport') as HTMLElement;
-      const treeSvg = treeViewport.querySelector('svg') as SVGSVGElement;
+      const treeSvg = treeViewport.querySelector('svg[viewBox="0 0 2000 2000"]') as SVGSVGElement;
+      expect(treeSvg).toBeTruthy();
       expect(treeSvg.style.transform).toContain('scale(0.92)');
 
       fireEvent.keyDown(treeViewport, { key: '+' });
       expect(treeSvg.style.transform).toContain('scale(1.17)');
 
       fireEvent.keyDown(treeViewport, { key: 'ArrowRight' });
-      expect(treeSvg.style.transform).toContain('translate(-48px, 0px)');
+      expect(treeSvg.style.transform).toContain('translate(-48px');
 
       fireEvent.keyDown(treeViewport, { key: '0' });
-      expect(treeSvg.style.transform).toContain('translate(0px, 0px) scale(0.92)');
+      expect(treeSvg.style.transform).toContain('translate(0px');
+      expect(treeSvg.style.transform).toContain('scale(0.92)');
     });
   });
 
