@@ -193,7 +193,8 @@ export default defineConfig(({ command }) => {
             const dedupBlock = (inner: string): string => {
               let p = 0;
               const byBody = new Map<string, string[]>();
-              const atBlocks: string[] = [];
+              const atMediaMap = new Map<string, string[]>();
+              const miscBlocks: string[] = [];
               const addRule = (sel: string, body: string) => {
                 let list = byBody.get(body);
                 if (!list) {
@@ -205,21 +206,30 @@ export default defineConfig(({ command }) => {
               while (p < inner.length) {
                 const bStart = findCharOutsideStringsAndComments(inner, p, '{');
                 if (bStart === -1) {
-                  atBlocks.push(inner.slice(p));
+                  const tail = inner.slice(p);
+                  if (tail.trim()) miscBlocks.push(tail);
                   break;
                 }
                 const sel = inner.slice(p, bStart).trim();
                 const bEnd = scanBalancedBlock(inner, bStart);
                 const body = inner.slice(bStart + 1, bEnd - 1);
-                if (sel.startsWith('@media')) {
-                  atBlocks.push(`${sel}{${dedupBlock(body)}}`);
+                if (sel.startsWith('@media') || sel.startsWith('@supports')) {
+                  let bodies = atMediaMap.get(sel);
+                  if (!bodies) {
+                    bodies = [];
+                    atMediaMap.set(sel, bodies);
+                  }
+                  bodies.push(body);
                 } else if (!sel.startsWith('@') && findCharOutsideStringsAndComments(body, 0, '{') === -1 && !sel.includes('::')) {
                   const shouldSplit =
                     body.includes(';') &&
                     (body.includes('--tw-gradient-') ||
                       body.includes('box-shadow:var(--tw-inset-shadow)') ||
                       body.includes('filter:var(--tw-blur,)') ||
-                      body.includes('backdrop-filter:var(--tw-backdrop-blur,)'));
+                      body.includes('backdrop-filter:var(--tw-backdrop-blur,)') ||
+                      body.includes('transition-timing-function:var(--tw-ease,') ||
+                      body.includes('translate:var(--tw-translate-x)') ||
+                      body.includes('scale:var(--tw-scale-x)'));
                   if (shouldSplit) {
                     for (const part of body.split(';')) {
                       if (part.trim()) addRule(sel, part.trim());
@@ -228,7 +238,7 @@ export default defineConfig(({ command }) => {
                     addRule(sel, body);
                   }
                 } else {
-                  atBlocks.push(inner.slice(p, bEnd));
+                  miscBlocks.push(inner.slice(p, bEnd));
                 }
                 p = bEnd;
               }
@@ -236,7 +246,10 @@ export default defineConfig(({ command }) => {
               for (const [body, sels] of byBody.entries()) {
                 out += `${sels.join(',')}{${body}}`;
               }
-              return out + atBlocks.join('');
+              for (const [mq, bodies] of atMediaMap.entries()) {
+                out += `${mq}{${dedupBlock(bodies.join(''))}}`;
+              }
+              return out + miscBlocks.join('');
             };
 
             const uStart = stripped.indexOf('@layer utilities{');
@@ -346,7 +359,7 @@ export default defineConfig(({ command }) => {
             'africa-final.svg',
             'audio/tongues/*.mp3',
             'audio/tongues/manifest.json',
-            'assets/**/*.{js,css,woff2,json}',
+            'assets/**/*.{js,css,woff2}',
           ],
           globIgnores: [
             '**/afriata-ethnic-tree.svg',
@@ -360,53 +373,7 @@ export default defineConfig(({ command }) => {
             '**/noto-sans-ethiopic-*.woff2',
             '**/noto-serif-*-latin-ext-*.woff2',
             '**/noto-serif-latin-ext-*.woff2',
-            '**/records-with-descriptions-*.json',
-            '**/unescoPhotoRegistry-*.json',
-            '**/unescoHeritageSites-*.json',
-            '**/africaSvgMap-*.json',
-            '**/countrySilhouettes-*.json',
-            '**/unRegionalSilhouettes-*.json',
-            '**/m49Entities-*.json',
-            '**/africanLinguisticTypology-*.json',
-            '**/historicalToponymsData-*.json',
-            '**/atlanticMapGeometryData-*.json',
-            '**/preColonialKingdomsDetailed-*.json',
-            '**/atlanticNaturalEarthPaths-*.json',
-            '**/wikipediaPreCache-*.json',
-            '**/africaFinalAdmin1Paths-*.json',
-            '**/offlineSummaries-*.json',
-            '**/africanDevelopmentMasterData-*.json',
-            '**/climateData-*.json',
-            '**/criticalMineralsData-*.json',
-            '**/castasArchive-*.json',
-            '**/archivalCartographyData-*.json',
-            '**/slaveVoyagesPorts-*.json',
-            '**/slaveVoyagesEssays-*.json',
-            '**/wikipediaBlocAtlas-*.json',
-            '**/ethnicTreeData-*.json',
-            '**/akp*-*.json',
-            '**/reportsDataBodies-*.json',
-            '**/worldBankComprehensiveData-*.json',
-            '**/regionalSpecializedAtlas-*.json',
-            '**/countryLandmarkImages-*.json',
-            '**/countryHistoricalDevelopmentData-*.json',
-            '**/wikipediaRegionalAtlas-*.json',
-            '**/countryPillarImages-*.json',
-            '**/afcftaSimulatorData-*.json',
-            '**/molecularLegaciesData-*.json',
-            '**/wikipediaTableEntries-*.json',
-            '**/slaveTradeIllustrationsBase-*.json',
-            '**/slaveTradeIllustrationsExtended-*.json',
-            '**/afriataGeographyData-*.json',
-            '**/expandedIndicators-*.json',
-            '**/reportDoiConcordance-*.json',
-            '**/atlasRawSupplementary-*.json',
-            '**/ethnicToCountryMap-*.json',
-            '**/africaCanonicalColors-*.json',
-            '**/countryHeaderData-*.json',
-            '**/externalApisIngestion-*.json',
-            '**/motherTonguesAudioData-*.json',
-            '**/onboardingTranslations-*.json',
+            '**/assets/**/*.json',
           ],
           maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
           navigateFallback: 'index.html',
@@ -515,6 +482,16 @@ export default defineConfig(({ command }) => {
       rollupOptions: {
         output: {
           manualChunks(id) {
+            if (
+              id.includes('preload-helper') ||
+              id.includes('src/utils/lazyDataLoader') ||
+              id.includes('src/utils/apiClient') ||
+              id.includes('src/utils/assetPath') ||
+              id.includes('src/utils/storageCache') ||
+              id.includes('src/data/platformMetadata')
+            ) {
+              return 'vendor-ui';
+            }
             if (id.includes('node_modules')) {
               if (id.includes('recharts') || id.includes('/d3-') || id.includes('/d3/')) {
                 return 'vendor-charts';
@@ -539,6 +516,7 @@ export default defineConfig(({ command }) => {
               }
             }
             if (
+              id.includes('src/data/atlas-store') ||
               id.includes('src/data/atlas-raw-data') ||
               id.includes('src/data/atlas-observations-seed') ||
               id.includes('src/data/expandedIndicators')

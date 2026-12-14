@@ -287,7 +287,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                       <span className="block text-xs font-mono font-bold tracking-tight">
                         {tab.label}
                       </span>
-                      <span className="block text-[11px] text-zinc-600 dark:text-zinc-400 font-sans truncate">
+                      <span className="block text-2xs text-zinc-600 dark:text-zinc-400 font-sans truncate">
                         {tab.subtitle}
                       </span>
                     </div>
@@ -421,7 +421,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <p className="text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300">
                       Zero Client State Detected
                     </p>
-                    <p className="text-[11px] text-zinc-500">
+                    <p className="text-2xs text-zinc-500">
                       Your local storage is completely clean and empty.
                     </p>
                   </div>
@@ -444,7 +444,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                               {item.key}
                             </td>
                             <td className="p-3">
-                              <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-zinc-600 dark:text-zinc-400">
+                              <span className="text-3xs font-mono uppercase tracking-wider font-bold text-zinc-600 dark:text-zinc-400">
                                 {item.category}
                               </span>
                             </td>
@@ -606,7 +606,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
                       Standardized Academic Citation Generator
                     </h3>
-                    <span className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400">
+                    <span className="text-2xs font-mono text-emerald-600 dark:text-emerald-400">
                       Persistent DOI Ready
                     </span>
                   </div>
@@ -642,7 +642,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                         <span>{copiedCitation === 'bibtex' ? 'Copied BibTeX' : 'Copy BibTeX'}</span>
                       </button>
                     </div>
-                    <pre className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400 overflow-x-auto p-2 rounded bg-zinc-200/50 dark:bg-zinc-900/50">
+                    <pre className="text-2xs font-mono text-zinc-600 dark:text-zinc-400 overflow-x-auto p-2 rounded bg-zinc-200/50 dark:bg-zinc-900/50">
                       {bibtexText}
                     </pre>
                   </div>
@@ -691,7 +691,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                             {conn.coverage}
                           </td>
                           <td className="p-3 text-right">
-                            <span className="inline-flex items-center gap-1 text-[11px] text-emerald-600 dark:text-emerald-400 font-bold">
+                            <span className="inline-flex items-center gap-1 text-2xs text-emerald-600 dark:text-emerald-400 font-bold">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Verified</span>
                             </span>

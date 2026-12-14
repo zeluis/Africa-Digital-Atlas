@@ -26,6 +26,7 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
+import '../components/reports/editorialReport.css';
 
 interface UniversalStyleGuideViewProps {
   onNavigateTab: (tab: CanonicalNavTab) => void;
@@ -90,7 +91,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   return (
     <section aria-label="Universal Style Guide and Living Systems Matrix" className="density-section w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-density={density}>
       {/* Editorial Header Masthead */}
-      <header className="density-card rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-stone-800/90 bg-gradient-to-br from-[#FAF8F5] via-white to-[#F5EFE6] dark:from-stone-950 dark:via-stone-900 dark:to-[#1A1816] shadow-sm relative overflow-hidden">
+      <header className="density-card rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-stone-800/90 bg-gradient-to-br from-parchment via-white to-ink-warm-light dark:from-stone-950 dark:via-stone-900 dark:to-[#1A1816] shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
@@ -213,7 +214,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
                   The Africa Data Atlas exists to dismantle pan-African data asymmetries. By harmonizing 17 multilateral reporting bodies into an open, offline-resilient Progressive Web Application, Afriata provides planning ministries, university lecture halls, and global scholars with an unassailable evidentiary baseline.
                 </p>
-                <div className="p-3 rounded-2xl bg-[#FBFBF9] dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400">
+                <div className="p-3 rounded-2xl bg-[#FBFBF9] dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-2xs text-stone-600 dark:text-stone-400">
                   <strong className="text-stone-900 dark:text-stone-200">Editorial Voice:</strong> Rigorous, measured, and dignified. We reject techno-solutionist buzzwords in favor of empirical historiography and econometric precision.
                 </div>
               </div>
@@ -235,7 +236,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <p className="font-bold text-emerald-800 dark:text-emerald-300">
                     ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.
                   </p>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-relaxed font-sans">
+                  <p className="text-2xs text-stone-500 dark:text-stone-400 leading-relaxed font-sans">
                     Creative assets (SVG maps, Admin-1 boundary topologies, Ethnic Tree Visualization &amp; SVG, and visualizations) are licensed under <strong>CC BY 4.0</strong> (<code>LICENSE-ASSETS</code>). Source code is licensed under the <strong>MIT License</strong> (<code>LICENSE-CODE</code>).
                   </p>
                 </div>
@@ -243,7 +244,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <span className="text-stone-600 dark:text-stone-400">Required Attribution Form:</span>
                   <button
                     onClick={() => handleCopy('Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, https://doi.org/10.6084/m9.figshare.34065711).', 'legal-cite')}
-                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-700 dark:text-stone-300 text-[11px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-700 dark:text-stone-300 text-2xs font-medium transition-colors cursor-pointer"
                   >
                     {copiedKey === 'legal-cite' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedKey === 'legal-cite' ? 'Copied' : 'Copy Attribution'}</span>
@@ -270,11 +271,11 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 {Object.entries(UN_M49_REGIONAL_PALETTES).map(([region, palette]) => (
                   <div key={region} className="p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-2.5 bg-stone-50/50 dark:bg-stone-950/50">
                     <div className={`w-full h-12 rounded-xl shadow-inner flex items-center justify-center ${ACCENT_SWATCH_CLASSES[palette.cssVarKey] || 'bg-emerald-600 text-white'}`}>
-                      <span className="text-[11px] font-mono font-bold">Accent {palette.warmAccent}</span>
+                      <span className="text-2xs font-mono font-bold">Accent {palette.warmAccent}</span>
                     </div>
                     <div>
                       <h3 className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">{region}</h3>
-                      <p className="text-[10px] text-stone-500 font-mono truncate">M49 {palette.m49Code} · UN Base {palette.unBaseColor}</p>
+                      <p className="text-3xs text-stone-500 font-mono truncate">M49 {palette.m49Code} · UN Base {palette.unBaseColor}</p>
                     </div>
                   </div>
                 ))}
@@ -287,19 +288,19 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">Typographic Polyphony (Self-Hosted Variable WOFF2)</h2>
                 <div className="space-y-3 text-xs">
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Display &amp; Headings</span>
+                    <span className="text-3xs font-mono uppercase text-stone-400 block mb-1">Display &amp; Headings</span>
                     <p className="text-base font-extrabold tracking-tight text-stone-900 dark:text-stone-100 font-serif">
                       Noto Serif Display Variable &amp; Plus Jakarta Sans Variable
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Body, Latin-Ext (Yorùbá/Igbo) &amp; Deferred Script Faces</span>
+                    <span className="text-3xs font-mono uppercase text-stone-400 block mb-1">Body, Latin-Ext (Yorùbá/Igbo) &amp; Deferred Script Faces</span>
                     <p className="text-xs font-normal text-stone-700 dark:text-stone-300 leading-relaxed">
                       Plus Jakarta Sans Variable &amp; Noto Serif Variable (U+1EA0–1EF9 underdots built in) · Noto Sans Arabic &amp; Noto Sans Ethiopic cached on demand.
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono uppercase text-stone-400 block mb-1">Econometric Series &amp; Coordinates</span>
+                    <span className="text-3xs font-mono uppercase text-stone-400 block mb-1">Econometric Series &amp; Coordinates</span>
                     <p className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                       JetBrains Mono • 5796 x 5867 px • $6,842 GDP
                     </p>
@@ -313,23 +314,23 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Analytical (Compact Density)</strong>
-                      <span className="text-[11px] text-stone-500">0.76rem cells · 0.4×0.7rem rows · 72ch / 1.58 lane for multi-column workstation audits.</span>
+                      <span className="text-2xs text-stone-500">0.76rem cells · 0.4×0.7rem rows · 72ch / 1.58 lane for multi-column workstation audits.</span>
                     </div>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 shrink-0">Workstation</span>
+                    <span className="font-mono text-2xs text-stone-500 dark:text-stone-400 shrink-0">Workstation</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Standard Density (Default)</strong>
-                      <span className="text-[11px] text-stone-500">1.5rem section gaps · 0.75×1rem rows · 0.9375rem / 1.7 balanced reading flow.</span>
+                      <span className="text-2xs text-stone-500">1.5rem section gaps · 0.75×1rem rows · 0.9375rem / 1.7 balanced reading flow.</span>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">Default</span>
+                    <span className="font-mono text-2xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">Default</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">Editorial (Spacious Density)</strong>
-                      <span className="text-[11px] text-stone-500">2.25rem section gaps · 0.9×1.25rem rows · 1.0625rem Noto Serif in 62ch / 1.92 lane.</span>
+                      <span className="text-2xs text-stone-500">2.25rem section gaps · 0.9×1.25rem rows · 1.0625rem Noto Serif in 62ch / 1.92 lane.</span>
                     </div>
-                    <span className="font-mono text-[11px] text-stone-500 dark:text-stone-400 shrink-0">Scholarly</span>
+                    <span className="font-mono text-2xs text-stone-500 dark:text-stone-400 shrink-0">Scholarly</span>
                   </div>
                 </div>
               </div>
@@ -380,7 +381,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <MapIcon className="w-5 h-5 text-amber-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">Continental Vector Map</strong>
-                  <span className="text-[11px] text-stone-500">Authentic SVG with 1,017 Admin-1 boundaries</span>
+                  <span className="text-2xs text-stone-500">Authentic SVG with 1,017 Admin-1 boundaries</span>
                 </button>
 
                 <button
@@ -389,7 +390,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <Compass className="w-5 h-5 text-cyan-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">Curtain & Ocean Winds</strong>
-                  <span className="text-[11px] text-stone-500">Antique plate slider & 8 ocean currents</span>
+                  <span className="text-2xs text-stone-500">Antique plate slider & 8 ocean currents</span>
                 </button>
 
                 <button
@@ -398,7 +399,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <Sparkles className="w-5 h-5 text-emerald-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">Ethnic Tree of Life</strong>
-                  <span className="text-[11px] text-stone-500">Phylogenetic deep-time lineages vector canvas</span>
+                  <span className="text-2xs text-stone-500">Phylogenetic deep-time lineages vector canvas</span>
                 </button>
               </div>
             </div>
@@ -434,7 +435,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <div key={item.code} className="p-4 rounded-2xl border border-stone-200 dark:border-stone-800 bg-stone-50/50 dark:bg-stone-950/50 flex flex-col items-center text-center space-y-2">
                     <OrganizationLogo org={item.code} size={36} />
                     <span className="text-xs font-bold text-stone-800 dark:text-stone-200">{item.code}</span>
-                    <span className="text-[10px] text-stone-500 truncate w-full">{item.name}</span>
+                    <span className="text-3xs text-stone-500 truncate w-full">{item.name}</span>
                   </div>
                 ))}
               </div>
@@ -486,7 +487,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 ].map((item, idx) => (
                   <div key={idx} className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-1">
                     <strong className="block text-stone-900 dark:text-stone-100 text-xs">{item.name}</strong>
-                    <div className="flex justify-between text-[11px] text-stone-500">
+                    <div className="flex justify-between text-2xs text-stone-500">
                       <span>{item.category}</span>
                       <span className="font-mono text-emerald-600 dark:text-emerald-400 font-semibold">{item.records}</span>
                     </div>
@@ -514,7 +515,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <span className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300">APA 7th Edition Citation</span>
                   <button
                     onClick={() => handleCopy('Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711', 'apa-cite')}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-[10px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-3xs font-medium transition-colors cursor-pointer"
                   >
                     {copiedKey === 'apa-cite' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedKey === 'apa-cite' ? 'Copied' : 'Copy APA'}</span>
@@ -538,13 +539,13 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   url = {https://doi.org/10.6084/m9.figshare.34065711},
   note = {ORCID: 0000-0001-9421-6555}
 }`, 'bibtex-cite')}
-                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-[10px] font-medium transition-colors cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-3xs font-medium transition-colors cursor-pointer"
                   >
                     {copiedKey === 'bibtex-cite' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
                     <span>{copiedKey === 'bibtex-cite' ? 'Copied' : 'Copy BibTeX'}</span>
                   </button>
                 </div>
-                <pre className="text-[11px] font-mono text-stone-600 dark:text-stone-400 overflow-x-auto p-2 bg-stone-100 dark:bg-stone-900 rounded-xl">
+                <pre className="text-2xs font-mono text-stone-600 dark:text-stone-400 overflow-x-auto p-2 bg-stone-100 dark:bg-stone-900 rounded-xl">
 {`@software{correia_africa_atlas_2026,
   author = {Correia, Z{\\'e}Luis F.},
   title = {Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows},

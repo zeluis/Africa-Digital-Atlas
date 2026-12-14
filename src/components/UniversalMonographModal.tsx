@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { CanonicalNavTab } from './NavigationDrawer';
 import { UN_GEOSCHEME_TONAL_PALETTES as UN_M49_REGIONAL_PALETTES } from '../data/unGeoschemeColors';
+import './reports/editorialReport.css';
 
 interface UniversalMonographModalProps {
   isOpen: boolean;
@@ -69,7 +70,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
         transition: reducedMotion ? { duration: 0.01 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
       }}
-      className="relative w-full max-w-6xl max-h-[92dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
+      className="relative w-full max-w-6xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
     >
           {/* Modal Header Bar */}
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">
@@ -81,7 +82,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                 <h2 id="universal-monograph-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif truncate">
                   Afriata Universal Monograph &amp; Architectural Constitution
                 </h2>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">
+                <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
                   Complete Reference Text · ZéLuis F. Correia · CC-BY 4.0 Observatory Edition
                 </p>
               </div>
@@ -221,9 +222,11 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                       <div key={palette.id} className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-1">
                         <div className="flex items-center justify-between">
                           <span className="text-xs font-bold text-stone-900 dark:text-stone-100">{palette.shortName}</span>
-                          <span className="w-3.5 h-3.5 rounded-full border border-stone-300 shadow-xs" style={{ backgroundColor: palette.unBaseColor }} />
+                          <svg className="w-3.5 h-3.5 shrink-0" viewBox="0 0 14 14" aria-hidden="true">
+                            <circle cx="7" cy="7" r="6" fill={palette.unBaseColor} stroke="#d6d3d1" strokeWidth="1" />
+                          </svg>
                         </div>
-                        <div className="text-[10px] font-mono text-stone-500">
+                        <div className="text-3xs font-mono text-stone-500">
                           <div>M49: {palette.m49Code}</div>
                           <div>{palette.unBaseColor}</div>
                         </div>
@@ -360,7 +363,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                       <span className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300">APA 7th Edition Citation</span>
                       <button
                         onClick={() => handleCopy('Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711', 'apa-cite')}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-[11px] font-medium transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-2xs font-medium transition-colors cursor-pointer"
                       >
                         {copiedKey === 'apa-cite' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedKey === 'apa-cite' ? 'Copied' : 'Copy APA'}</span>
@@ -377,7 +380,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
           {/* Modal Footer */}
           <div className="flex flex-wrap items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 safe-pb bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 shrink-0">
-            <span className="text-[11px] sm:text-xs text-stone-500 font-mono">
+            <span className="text-2xs sm:text-xs text-stone-500 font-mono">
               Africa Data Atlas · Portable Monograph Specification v2.4
             </span>
             <button

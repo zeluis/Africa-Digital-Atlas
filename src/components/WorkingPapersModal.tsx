@@ -120,7 +120,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
           animate: { opacity: 1, scale: 1, y: 0 },
           transition: { duration: prefersReducedMotion ? 0.01 : 0.25, ease: [0.16, 1, 0.3, 1] }
         }}
-        className="relative w-full max-w-5xl max-h-[92dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
+        className="relative w-full max-w-5xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
       >
           {/* Header */}
           <div className="flex flex-wrap items-center justify-between gap-2.5 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">
@@ -132,7 +132,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                 <h2 id="working-paper-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
                   Afriata Working Paper &amp; Policy Brief Series
                 </h2>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">
+                <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
                   Working Papers &amp; Exploratory Synthesis Notes ({allPapers.length} Papers)
                 </p>
               </div>
@@ -218,7 +218,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                     <span className="font-mono text-xs uppercase tracking-widest font-extrabold text-amber-800 dark:text-amber-400 block truncate">
                       Afriata Open Science Repository
                     </span>
-                    <span className="font-mono text-[10px] text-stone-500 block truncate">
+                    <span className="font-mono text-3xs text-stone-500 block truncate">
                       DOI: 10.6084/m9.figshare.34065711 · Lisbon / Praia / Pan-African Network
                     </span>
                   </div>
@@ -232,7 +232,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
 
               <div className="pt-4 space-y-2">
                 <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                  <div className="font-mono text-2xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                     {selectedPaper.type}
                   </div>
                   {selectedPaper.isIngestedMarkdown && selectedPaper.reportId && onSelectReport && (
@@ -259,7 +259,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                   <span className="font-bold text-stone-900 dark:text-stone-100">{selectedPaper.author}</span>
                   <span className="text-stone-500 dark:text-stone-400"> — {selectedPaper.affiliation}</span>
                 </div>
-                <div className="flex items-center gap-1 text-[11px] font-mono text-stone-500">
+                <div className="flex items-center gap-1 text-2xs font-mono text-stone-500">
                   <span>JEL Codes:</span>
                   <span className="font-bold text-stone-800 dark:text-stone-200">{selectedPaper.jelCodes.join(', ')}</span>
                 </div>

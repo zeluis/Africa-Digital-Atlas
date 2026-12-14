@@ -338,12 +338,11 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
               </span>
             </div>
             <div className="w-full bg-zinc-200 dark:bg-zinc-700 h-2 rounded-full mt-2 overflow-hidden">
-              <div 
-                className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                style={{ width: `${similarityScore}%` }}
-              />
+              <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+                <rect x="0" y="0" width={Math.max(0, Math.min(100, similarityScore))} height="8" rx="4" className="fill-emerald-500 transition-all duration-300" />
+              </svg>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-2">
+            <p className="text-2xs text-zinc-500 mt-2">
               {similarityScore >= 80 
                 ? 'High structural affinity: Closely related within the identical linguistic branch sharing deep morphological and syntactic concord.' 
                 : similarityScore >= 50 
@@ -353,7 +352,7 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
           </div>
 
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80 flex flex-col justify-between gap-2">
-            <div className="text-[11px] font-mono uppercase text-zinc-500">Acoustic Audio Playback</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">Acoustic Audio Playback</div>
             <div className="flex items-center gap-2">
               <button
                 type="button"
@@ -379,7 +378,7 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
                 <button
                   type="button"
                   onClick={() => onOpenWaveform(langA.id)}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   title={`Open ${langA.name} waveform lab`}
                 >
                   <Radio className="w-3 h-3" />
@@ -388,7 +387,7 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
                 <button
                   type="button"
                   onClick={() => onOpenWaveform(langB.id)}
-                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-[10px] font-mono font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="flex-1 flex items-center justify-center gap-1 py-1 px-2 rounded-lg text-3xs font-mono font-semibold text-purple-700 dark:text-purple-300 hover:bg-purple-500/10 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                   title={`Open ${langB.name} waveform lab`}
                 >
                   <Radio className="w-3 h-3" />
@@ -493,13 +492,13 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
             <div className="font-semibold text-zinc-700 dark:text-zinc-300">Phonetic Sample (Greeting)</div>
             <div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100">{langA.greetingWord}</div>
-              <div className="font-mono text-[11px] text-zinc-500">{langA.greetingIpa}</div>
-              <div className="text-[10px] text-zinc-400 italic mt-0.5">"{langA.greetingMeaning}"</div>
+              <div className="font-mono text-2xs text-zinc-500">{langA.greetingIpa}</div>
+              <div className="text-3xs text-zinc-400 italic mt-0.5">"{langA.greetingMeaning}"</div>
             </div>
             <div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100">{langB.greetingWord}</div>
-              <div className="font-mono text-[11px] text-zinc-500">{langB.greetingIpa}</div>
-              <div className="text-[10px] text-zinc-400 italic mt-0.5">"{langB.greetingMeaning}"</div>
+              <div className="font-mono text-2xs text-zinc-500">{langB.greetingIpa}</div>
+              <div className="text-3xs text-zinc-400 italic mt-0.5">"{langB.greetingMeaning}"</div>
             </div>
           </div>
         </div>

@@ -8,6 +8,7 @@ import { CountryFlag } from '../CountryFlag';
 import { OrganizationLogo } from '../OrganizationLogo';
 import { AtlasTabList } from '../common/AtlasTabList';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
+import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from 'recharts';
 import { Globe2, DollarSign, Users } from 'lucide-react';
 
@@ -101,7 +102,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
             <h2 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <DollarSign className="w-4 h-4 text-emerald-500" /> Continental GDP Distribution ($B)
             </h2>
-            <span className="text-[11px] font-mono text-zinc-500">2024 IMF WEO</span>
+            <span className="text-2xs font-mono text-zinc-500">2024 IMF WEO</span>
           </div>
           <div className="h-56 min-h-[224px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={200}>
@@ -121,8 +122,11 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                  formatter={(val: any) => [`$${Number(val).toFixed(1)} Billion`, 'GDP']}
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val) => [`$${Number(val).toFixed(1)} Billion`, 'GDP']}
+                    />
+                  }
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -153,7 +157,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
             <h2 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Users className="w-4 h-4 text-emerald-500" /> Continental Population Share (Millions)
             </h2>
-            <span className="text-[11px] font-mono text-zinc-500">2024 UN DESA</span>
+            <span className="text-2xs font-mono text-zinc-500">2024 UN DESA</span>
           </div>
           <div className="h-56 min-h-[224px] w-full min-w-0">
             <ResponsiveContainer width="100%" height="100%" minWidth={180} minHeight={200}>
@@ -173,8 +177,11 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
                   ))}
                 </Pie>
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                  formatter={(val: any) => [`${Number(val).toFixed(1)} Million`, 'Population']}
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val) => [`${Number(val).toFixed(1)} Million`, 'Population']}
+                    />
+                  }
                 />
               </PieChart>
             </ResponsiveContainer>
@@ -217,7 +224,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-zinc-200/60 dark:border-zinc-800/60 text-[11px] font-mono text-zinc-500 dark:text-zinc-400 uppercase">
+              <thead className="border-b border-zinc-200/60 dark:border-zinc-800/60 text-2xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">
                 <tr>
                   <th className="py-3 px-4">Region</th>
                   <th className="py-3 px-4">UN M49</th>
@@ -329,7 +336,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
                         {country.name}
                       </div>
                     </div>
-                    <span className="font-mono text-[10px] text-zinc-500 shrink-0">{country.id}</span>
+                    <span className="font-mono text-3xs text-zinc-500 shrink-0">{country.id}</span>
                   </button>
                 ))}
               </div>

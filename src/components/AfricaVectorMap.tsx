@@ -310,15 +310,14 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                   {/* Header with region color dot */}
                   <div className="flex items-center justify-between border-b border-zinc-800 pb-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <span
-                        className="h-2.5 w-2.5 rounded-full shrink-0 shadow-xs"
-                        style={{ backgroundColor: REGION_META[hoveredRegion].color }}
-                      />
+                      <svg className="h-2.5 w-2.5 shrink-0" viewBox="0 0 10 10" aria-hidden="true">
+                        <circle cx="5" cy="5" r="5" fill={REGION_META[hoveredRegion].color} />
+                      </svg>
                       <span className="font-sans font-bold text-sm text-zinc-100 truncate">
                         {hoveredRegion}
                       </span>
                     </div>
-                    <span className="text-[10px] font-mono font-bold text-emerald-400 whitespace-nowrap">
+                    <span className="text-3xs font-mono font-bold text-emerald-400 whitespace-nowrap">
                       {REGIONS_DATA[hoveredRegion].countries} Nations
                     </span>
                   </div>
@@ -326,14 +325,14 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                   {/* Metrics grid */}
                   <div className="grid grid-cols-2 gap-2 text-xs py-1">
                     <div className="bg-zinc-800/60 p-2 rounded-xl border border-zinc-700/50">
-                      <div className="text-[10px] text-zinc-400 font-mono">Total Population</div>
+                      <div className="text-3xs text-zinc-400 font-mono">Total Population</div>
                       <div className="font-mono font-bold text-zinc-100 text-sm mt-0.5">
                         {formatCompactNumber(stats.pop)}
                       </div>
                     </div>
 
                     <div className="bg-zinc-800/60 p-2 rounded-xl border border-zinc-700/50">
-                      <div className="text-[10px] text-zinc-400 font-mono">Combined GDP</div>
+                      <div className="text-3xs text-zinc-400 font-mono">Combined GDP</div>
                       <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
                         {formatCurrency(stats.gdp)}
                       </div>
@@ -341,7 +340,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                   </div>
 
                   {/* Detail footer */}
-                  <div className="text-[11px] text-zinc-400 space-y-1 border-t border-zinc-800 pt-2 font-mono">
+                  <div className="text-2xs text-zinc-400 space-y-1 border-t border-zinc-800 pt-2 font-mono">
                     <div className="flex justify-between">
                       <span className="text-zinc-500">Anchor Economy:</span>
                       <span className="font-bold text-zinc-200">{stats.largest}</span>
@@ -354,7 +353,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
 
                   {/* Tap CTA */}
                   <div className="pt-1 text-center">
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-400 uppercase tracking-wider">
+                    <span className="inline-flex items-center gap-1 text-3xs font-bold text-emerald-400 uppercase tracking-wider">
                       Explore Region Dossier →
                     </span>
                   </div>

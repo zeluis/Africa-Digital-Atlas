@@ -146,9 +146,9 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
   };
 
   return (
-    <div className="bg-[#FAF8F5] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm overflow-hidden text-left">
+    <div className="bg-parchment dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-sm overflow-hidden text-left">
       {/* Editorial Header */}
-      <div className="p-6 md:p-8 border-b border-stone-200 dark:border-stone-800 bg-[#F4EFE6]/50 dark:bg-stone-900/40">
+      <div className="p-6 md:p-8 border-b border-stone-200 dark:border-stone-800 bg-parchment-muted/50 dark:bg-stone-900/40">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-stone-500 dark:text-stone-400">
@@ -221,7 +221,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
             <span className="text-xs font-mono font-bold uppercase text-amber-400 bg-black/40 px-3 py-1 rounded-md backdrop-blur-xs">
               {activeStory.era}
             </span>
-            <span className="text-[10px] font-sans font-medium text-stone-300 bg-black/40 px-2.5 py-1 rounded-md backdrop-blur-xs">
+            <span className="text-3xs font-sans font-medium text-stone-300 bg-black/40 px-2.5 py-1 rounded-md backdrop-blur-xs">
               Archive Ref: {activeStory.id.toUpperCase()}
             </span>
           </div>
@@ -232,7 +232,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
               <button
                 key={slide.id}
                 onClick={() => setActiveIndex(idx)}
-                className={`px-3 py-1 text-[11px] font-sans transition-all rounded-md cursor-pointer ${
+                className={`px-3 py-1 text-2xs font-sans transition-all rounded-md cursor-pointer ${
                   idx === activeIndex 
                     ? 'bg-amber-700 hover:bg-amber-800 text-white font-semibold' 
                     : 'bg-black/60 hover:bg-black/80 text-stone-300 font-medium'
@@ -313,7 +313,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
               </button>
             </div>
             
-            <p className="text-[10px] text-stone-400 dark:text-stone-500 text-center font-mono mt-2">
+            <p className="text-3xs text-stone-400 dark:text-stone-500 text-center font-mono mt-2">
               Connected to SlaveVoyages database record {activeStory.linkedVoyageId.toUpperCase()} & Chapter {activeStory.linkedEssayId.replace('essay-', '').toUpperCase()}
             </p>
           </div>

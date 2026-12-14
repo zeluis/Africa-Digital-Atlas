@@ -70,7 +70,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
           >
             <Sliders className="w-3.5 h-3.5 text-amber-500" />
             <span>Trade Corridor Simulator</span>
-            <span className="text-[10px] font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold ml-1">
+            <span className="text-3xs font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold ml-1">
               NEW
             </span>
           </button>
@@ -97,7 +97,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
+                  <span className={`text-3xs font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
                     AfCFTA & INTRA-REGIONAL TRADE FLOW VECTORS
                   </span>
                 </div>
@@ -121,7 +121,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                 </button>
 
                 <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
-                  <span className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
+                  <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
                     Intra-Regional Trade Share
                   </span>
                   <span className={`text-xl font-black font-mono ${tonal.card.accentText}`}>
@@ -135,7 +135,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           {/* Leading Trade Partners */}
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-3">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
               <Layers className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
               Leading Bilateral Flow Corridors
             </span>
@@ -147,10 +147,9 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                     <span className="font-mono font-bold text-zinc-600 dark:text-zinc-400">{item.sharePct}%</span>
                   </div>
                   <div className="h-1.5 w-full bg-zinc-200/60 dark:bg-zinc-800/60 rounded-full overflow-hidden">
-                    <div 
-                      className={`h-full rounded-full transition-all duration-500 ${tonal.badge.dot}`}
-                      style={{ width: `${item.sharePct}%` }}
-                    />
+                    <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+                      <rect x="0" y="0" width={Math.max(0, Math.min(100, item.sharePct))} height="6" rx="3" fill={tonal.svgStroke} />
+                    </svg>
                   </div>
                 </div>
               ))}
@@ -159,7 +158,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 
           {/* AfCFTA Guided Trade Initiative Status */}
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2.5">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               AfCFTA Guided Trade Status
             </span>
@@ -167,12 +166,12 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
               {profile.gtiStatus}
             </p>
             <div className="pt-1">
-              <span className="text-[10px] font-mono text-zinc-500 uppercase block mb-1">Priority Value Chains:</span>
+              <span className="text-3xs font-mono text-zinc-500 uppercase block mb-1">Priority Value Chains:</span>
               <div className="flex flex-wrap gap-1.5">
                 {profile.keyManufacturedGoods.map((good, idx) => (
                   <span 
                     key={idx}
-                    className="px-2 py-0.5 rounded-lg text-[11px] font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-800 dark:text-zinc-200 border border-zinc-200/60 dark:border-zinc-700/60"
+                    className="px-2 py-0.5 rounded-lg text-2xs font-medium bg-zinc-100 dark:bg-zinc-800/80 text-zinc-800 dark:text-zinc-200 border border-zinc-200/60 dark:border-zinc-700/60"
                   >
                     {good}
                   </span>
@@ -183,7 +182,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 
           {/* Cross-Border Trade Challenges */}
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2.5">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5" />
               Logistics Bottlenecks & NTBs
             </span>
@@ -219,7 +218,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                 }`}
               >
                 <span>{c.name}</span>
-                <span className="text-[10px] font-mono opacity-70 font-normal">
+                <span className="text-3xs font-mono opacity-70 font-normal">
                   ({c.distanceKm} km)
                 </span>
               </button>
@@ -252,13 +251,13 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 
               <div className="flex items-center gap-4 text-xs font-mono">
                 <div className="text-right">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Annual Flow Value</span>
+                  <span className="text-zinc-500 block text-3xs uppercase">Annual Flow Value</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
                     {activeCorridor.tradeVolumeAnnualUSD}
                   </span>
                 </div>
                 <div className="text-right border-l border-zinc-200 dark:border-zinc-800 pl-4">
-                  <span className="text-zinc-500 block text-[10px] uppercase">Route Length</span>
+                  <span className="text-zinc-500 block text-3xs uppercase">Route Length</span>
                   <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
                     {activeCorridor.distanceKm} km
                   </span>
@@ -305,14 +304,14 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                       <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">
                         {post.name}
                       </span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                      <span className="text-3xs font-mono px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                         {post.type}
                       </span>
                     </div>
-                    <div className="text-[11px] text-zinc-500 font-mono">
+                    <div className="text-2xs text-zinc-500 font-mono">
                       {post.countries[0]} ↔ {post.countries[1]}
                     </div>
-                    <div className="flex items-center justify-between pt-1 border-t border-zinc-100 dark:border-zinc-800 text-[11px]">
+                    <div className="flex items-center justify-between pt-1 border-t border-zinc-100 dark:border-zinc-800 text-2xs">
                       <span className="text-zinc-500">Avg Clearance:</span>
                       <span className="font-mono font-bold text-zinc-800 dark:text-zinc-200">
                         {post.avgCrossingHours} hrs

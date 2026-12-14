@@ -229,7 +229,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               <h2 className="font-serif font-bold text-stone-900 dark:text-stone-100 text-sm tracking-tight leading-none">
                 Visual Registry Catalog
               </h2>
-              <p role="status" aria-live="polite" className="text-[10px] font-mono text-stone-500 dark:text-stone-400 mt-1">
+              <p role="status" aria-live="polite" className="text-3xs font-mono text-stone-500 dark:text-stone-400 mt-1">
                 Showing {filteredIllustrations.length} of {SLAVE_TRADE_ILLUSTRATIONS.length} cataloged plates
               </p>
             </div>
@@ -251,8 +251,8 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             </div>
 
             {/* Page Size Selector */}
-            <div className="hidden sm:flex items-center gap-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-1 text-[11px] font-mono">
-              <span className="text-stone-600 dark:text-stone-400 px-1.5 text-[10px]">Per page:</span>
+            <div className="hidden sm:flex items-center gap-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-1 text-2xs font-mono">
+              <span className="text-stone-600 dark:text-stone-400 px-1.5 text-3xs">Per page:</span>
               {[24, 48, 96].map(size => (
                 <button
                   key={size}
@@ -273,7 +273,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             </div>
 
             {/* Pagination Mode Toggle (Windowed 60fps vs Continuous Stream) */}
-            <div className="flex items-center border border-stone-200 dark:border-stone-800 rounded-xl p-0.5 bg-white dark:bg-stone-900 overflow-hidden text-[11px] font-mono">
+            <div className="flex items-center border border-stone-200 dark:border-stone-800 rounded-xl p-0.5 bg-white dark:bg-stone-900 overflow-hidden text-2xs font-mono">
               <button
                 type="button"
                 onClick={() => setPaginationMode('windowed')}
@@ -377,7 +377,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 }`} 
               />
               <span>All Historical Categories</span>
-              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-mono font-black ${
+              <span className={`px-1.5 py-0.5 rounded-md text-4xs font-mono font-black ${
                 selectedCollection === 'all'
                   ? 'bg-amber-900 text-amber-100'
                   : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 group-hover:bg-stone-200/85 dark:group-hover:bg-stone-700/85'
@@ -405,13 +405,13 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   <span>Browse Historical Themes</span>
                 ) : (
                   <span className="font-bold flex items-center gap-1">
-                    <span className="text-[10px] uppercase font-mono tracking-wider opacity-75">Theme:</span>
+                    <span className="text-3xs uppercase font-mono tracking-wider opacity-75">Theme:</span>
                     <span className="max-w-[180px] sm:max-w-[240px] truncate">{selectedCollection}</span>
                   </span>
                 )}
               </span>
 
-              <span className={`px-1.5 py-0.5 rounded-md text-[9px] font-mono font-black ${
+              <span className={`px-1.5 py-0.5 rounded-md text-4xs font-mono font-black ${
                 selectedCollection !== 'all'
                   ? 'bg-amber-950/80 text-amber-200 dark:bg-stone-900 dark:text-amber-300'
                   : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 group-hover:bg-stone-200/85 dark:group-hover:bg-stone-700/85'
@@ -429,7 +429,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   e.stopPropagation();
                   setSelectedCollection('all');
                 }}
-                className="px-2.5 py-2 rounded-xl bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800/70 dark:hover:bg-stone-700 text-[11px] font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-300/70 dark:border-stone-700/70"
+                className="px-2.5 py-2 rounded-xl bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800/70 dark:hover:bg-stone-700 text-2xs font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-300/70 dark:border-stone-700/70"
                 title="Reset to all historical categories"
               >
                 <X className="w-3 h-3 text-stone-500" />
@@ -488,7 +488,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 />
                 <span className="relative z-10">{item.label}</span>
                 <span
-                  className={`relative z-10 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold ${
+                  className={`relative z-10 px-1.5 py-0.5 rounded-md text-4xs font-mono font-bold ${
                     isActive
                       ? 'bg-stone-800 text-amber-300 dark:bg-stone-200 dark:text-stone-900'
                       : 'bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
@@ -508,7 +508,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: -8, scale: 0.985 }}
                 transition={{ duration: 0.22, ease: [0.23, 1, 0.32, 1] }}
-                className="absolute left-0 right-0 sm:right-auto sm:w-[580px] lg:w-[680px] mt-2.5 z-50 p-4 sm:p-5 rounded-2xl bg-[#FAF8F5]/98 dark:bg-stone-950/98 backdrop-blur-md border border-stone-300/90 dark:border-stone-700/90 shadow-2xl space-y-3.5"
+                className="absolute left-0 right-0 sm:right-auto sm:w-[580px] lg:w-[680px] mt-2.5 z-50 p-4 sm:p-5 rounded-2xl bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md border border-stone-300/90 dark:border-stone-700/90 shadow-2xl space-y-3.5"
               >
                 {/* Panel Top Header */}
                 <div className="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800/80">
@@ -572,7 +572,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                       >
                         <span className="truncate pr-2">{name}</span>
                         <div className="flex items-center gap-1.5 shrink-0">
-                          <span className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                          <span className={`px-1.5 py-0.5 rounded-md text-3xs font-mono font-bold ${
                             isSelected
                               ? 'bg-amber-950 text-amber-200 dark:bg-stone-900 dark:text-amber-300'
                               : 'bg-stone-100 dark:bg-stone-800 text-stone-500 dark:text-stone-400'
@@ -587,7 +587,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 </div>
 
                 {/* Panel Footer */}
-                <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800/80 text-[11px] font-mono text-stone-500">
+                <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800/80 text-2xs font-mono text-stone-500">
                   <span>Click any theme to filter the gallery</span>
                   <button
                     onClick={() => {
@@ -698,7 +698,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     </div>
                   )}
                   {/* ID badge overlay */}
-                  <div className="absolute top-3 left-3 z-20 bg-black/70 text-white font-mono text-[9px] font-bold px-2 py-0.5 rounded-md backdrop-blur-xs">
+                  <div className="absolute top-3 left-3 z-20 bg-black/70 text-white font-mono text-4xs font-bold px-2 py-0.5 rounded-md backdrop-blur-xs">
                     {item.regId}
                   </div>
                   {/* View Action overlay on hover */}
@@ -716,13 +716,13 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                       {item.collectionNames.slice(0, 1).map((name) => (
                         <span
                           key={name}
-                          className="text-[9px] font-sans font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-0.5 rounded-md border border-amber-200/40 dark:border-amber-900/40"
+                          className="text-4xs font-sans font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-0.5 rounded-md border border-amber-200/40 dark:border-amber-900/40"
                         >
                           {name}
                         </span>
                       ))}
                       {item.date && (
-                        <span className="text-[10px] font-mono font-bold text-stone-600 dark:text-stone-400 flex items-center gap-1">
+                        <span className="text-3xs font-mono font-bold text-stone-600 dark:text-stone-400 flex items-center gap-1">
                           <Calendar className="w-3 h-3 shrink-0" />
                           <span>{item.date}</span>
                         </span>
@@ -733,13 +733,13 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                       {item.title}
                     </h3>
 
-                    <p className="text-[11px] font-sans text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
+                    <p className="text-2xs font-sans text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
                       Source: {item.source}
                     </p>
                   </div>
 
                   {/* Bottom Footer Controls */}
-                  <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-[11px] font-mono text-stone-600 dark:text-stone-400">
+                  <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-2xs font-mono text-stone-600 dark:text-stone-400">
                     <span>Ref: {item.identifier || 'N/A'}</span>
                     <span className="text-amber-800 dark:text-amber-500 font-sans font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
                       <span>Inspect Details</span>
@@ -779,18 +779,18 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
 
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-[10px] font-bold text-stone-500 dark:text-stone-400">
+                      <span className="font-mono text-3xs font-bold text-stone-500 dark:text-stone-400">
                         {item.regId}
                       </span>
                       <span className="text-stone-300 dark:text-stone-700">·</span>
-                      <span className="text-[10px] text-amber-800 dark:text-amber-400 font-bold">
+                      <span className="text-3xs text-amber-800 dark:text-amber-400 font-bold">
                         {item.collectionNames[0]}
                       </span>
                     </div>
                     <h3 className="font-serif font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 line-clamp-1">
                       {item.title}
                     </h3>
-                    <p className="text-[10px] text-stone-600 dark:text-stone-400 line-clamp-1">
+                    <p className="text-3xs text-stone-600 dark:text-stone-400 line-clamp-1">
                       {item.source}
                     </p>
                   </div>
@@ -932,7 +932,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
           </button>
           <button
             onClick={() => setPaginationMode('windowed')}
-            className="text-[11px] font-mono text-amber-800 dark:text-amber-400 hover:underline cursor-pointer"
+            className="text-2xs font-mono text-amber-800 dark:text-amber-400 hover:underline cursor-pointer"
           >
             Switch to Windowed Pages (60fps browsing)
           </button>

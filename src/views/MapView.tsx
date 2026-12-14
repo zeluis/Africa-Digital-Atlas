@@ -17,6 +17,17 @@ interface MapViewProps {
   initialAdmin1Name?: string;
   initialMetric?: string;
   onMetricChange?: (metric: string) => void;
+  initialMapMode?: MapDisplayMode;
+  onMapModeChange?: (mode: MapDisplayMode) => void;
+  initialCartographySource?: 'authentic_final' | 'schematic';
+  onCartographySourceChange?: (source: 'authentic_final' | 'schematic') => void;
+  initialBlocId?: string;
+  onBlocChange?: (blocId: string | undefined) => void;
+  initialYear?: number;
+  onYearChange?: (year: number | undefined) => void;
+  initialCorrX?: string;
+  initialCorrY?: string;
+  onBivariateVarsChange?: (varX: string, varY: string) => void;
   initialRegionFilter?: AfricanRegion | 'All';
   onRegionFilterChange?: (region: AfricanRegion | 'All') => void;
   initialShowCriticalMinerals?: boolean;
@@ -38,6 +49,17 @@ export const MapView: React.FC<MapViewProps> = ({
   initialAdmin1Name,
   initialMetric = 'NY.GDP.MKTP.CD',
   onMetricChange,
+  initialMapMode,
+  onMapModeChange,
+  initialCartographySource = 'authentic_final',
+  onCartographySourceChange,
+  initialBlocId,
+  onBlocChange,
+  initialYear,
+  onYearChange,
+  initialCorrX,
+  initialCorrY,
+  onBivariateVarsChange,
   initialRegionFilter = 'All',
   onRegionFilterChange,
   initialShowCriticalMinerals = false,
@@ -54,7 +76,7 @@ export const MapView: React.FC<MapViewProps> = ({
   useAtlasExtendedLoaded();
   const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>(initialRegionFilter);
   const [mapMode, setMapMode] = useState<MapDisplayMode>(
-    initialMetric && initialMetric !== 'NY.GDP.MKTP.CD' ? 'choropleth' : 'authentic_palette'
+    initialMapMode || (initialMetric && initialMetric !== 'NY.GDP.MKTP.CD' ? 'choropleth' : 'authentic_palette')
   );
   const [activeMetric, setActiveMetric] = useState<string>(initialMetric);
   const [internalShowUnescoSites, setInternalShowUnescoSites] = useState<boolean>(true);
@@ -67,13 +89,19 @@ export const MapView: React.FC<MapViewProps> = ({
   }, [initialShowCriticalMinerals]);
 
   React.useEffect(() => {
+    if (initialMapMode) {
+      setMapMode(initialMapMode);
+    }
+  }, [initialMapMode]);
+
+  React.useEffect(() => {
     if (initialMetric) {
       setActiveMetric(initialMetric);
-      if (initialMetric !== 'NY.GDP.MKTP.CD') {
+      if (initialMetric !== 'NY.GDP.MKTP.CD' && initialMapMode !== 'bivariate') {
         setMapMode(prev => (prev === 'authentic_palette' || prev === 'un_geoscheme' ? 'choropleth' : prev));
       }
     }
-  }, [initialMetric]);
+  }, [initialMetric, initialMapMode]);
 
   React.useEffect(() => {
     if (initialRegionFilter) {
@@ -89,6 +117,11 @@ export const MapView: React.FC<MapViewProps> = ({
   const handleMetricSelect = (nextMetric: string) => {
     setActiveMetric(nextMetric);
     onMetricChange?.(nextMetric);
+  };
+
+  const handleMapModeSelect = (nextMode: MapDisplayMode) => {
+    setMapMode(nextMode);
+    onMapModeChange?.(nextMode);
   };
 
   const showUnesco = externalShowUnescoSites !== undefined ? externalShowUnescoSites : internalShowUnescoSites;
@@ -118,7 +151,12 @@ export const MapView: React.FC<MapViewProps> = ({
       <div id="map-viewport-container" className="relative w-full flex-1 flex flex-col">
         <AfricaMap
           isFullBleed={true}
-          initialCartographySource="authentic_final"
+          initialCartographySource={initialCartographySource}
+          onCartographySourceChange={onCartographySourceChange}
+          initialBlocId={initialBlocId}
+          onBlocChange={(bloc) => onBlocChange?.(!bloc || bloc === 'ALL' ? undefined : bloc)}
+          initialYear={initialYear}
+          onYearChange={(year) => onYearChange?.(year === 2024 ? undefined : year)}
           selectedEntityId={selectedEntityId}
           focusCountryId={focusCountryId}
           initialAdmin1Name={initialAdmin1Name}
@@ -127,9 +165,11 @@ export const MapView: React.FC<MapViewProps> = ({
           regionFilter={regionFilter}
           onSelectRegionFilter={handleRegionFilterSelect}
           mapMode={mapMode}
-          onMapModeChange={setMapMode}
+          onMapModeChange={handleMapModeSelect}
           activeMetric={activeMetric}
           onActiveMetricChange={handleMetricSelect}
+          initialBivariateVars={initialCorrX && initialCorrY ? { varX: initialCorrX, varY: initialCorrY } : undefined}
+          onBivariateVarsChange={onBivariateVarsChange}
           showUnescoSites={showUnesco}
           onToggleUnescoSites={handleToggleUnesco}
           onNavigateToHeritage={onNavigateToHeritage}
@@ -149,6 +189,7 @@ export const MapView: React.FC<MapViewProps> = ({
               countryId={peekCountryId}
               isOpen={isPeekOpen}
               onClose={() => setIsPeekOpen(false)}
+              onNavigateTab={onNavigateTab}
               onOpenDossier={(cid) => {
                 setIsPeekOpen(false);
                 onSelectCountry(cid);

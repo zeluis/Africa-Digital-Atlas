@@ -15,51 +15,24 @@
 import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasSelect } from '../common/AtlasSelect';
-import { AtlasTabList } from '../common/AtlasTabList';
 import { SplitViewerShell } from '../common/SplitViewerShell';
+import {
+  AfricanPortInspectorDrawer,
+  AfricanPortTabType,
+  AfricanPortCitationStyle,
+} from './AfricanPortInspectorDrawer';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import { useSvgViewBoxPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
-import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import {
   Castle,
-  Shield,
-  Anchor,
-  Compass,
-  Filter,
-  Info,
-  ExternalLink,
   ChevronRight,
-  ChevronLeft,
   ChevronDown,
   ChevronUp,
-  Maximize2,
-  Minimize2,
-  RotateCw,
-  ZoomIn,
-  ZoomOut,
-  Users,
   Layers,
-  MapPin,
-  Sparkles,
-  Contrast,
-  Grid,
-  Copy,
-  Check,
-  BookOpen,
-  Calendar,
   Search,
-  X,
-  PanelRightClose,
   PanelRightOpen,
-  PanelLeftClose,
-  PanelLeftOpen,
-  SlidersHorizontal,
-  Wind,
-  Waves,
-  Play,
-  Pause
 } from 'lucide-react';
 import {
   AFRICAN_EMBARKATION_PORTS,
@@ -68,7 +41,15 @@ import {
   useSlaveVoyagesPortsLoaded
 } from '../../data/slaveVoyagesPorts';
 import { AfricaVectorContinent, COUNTRY_TO_EMBARKATION_ZONE } from '../common/AfricaVectorContinent';
-import { DynamicIcon } from '../DynamicIcon';
+import { resolveModernCountryIso3 } from '../../data/atlasCrossLinks';
+import {
+  BEACON_MICRO_OFFSETS,
+  ZERO_COLLISION_LABEL_OFFSETS,
+  COASTAL_REGIONS_META,
+  getRegionColor,
+} from './africanPortsConfig';
+import { PortsMapToolbar } from './PortsMapToolbar';
+import { PortsTimelineFilmstrip } from './PortsTimelineFilmstrip';
 
 interface AfricanPortsMapProps {
   onSelectPort?: (port: AfricanEmbarkationPort) => void;
@@ -80,48 +61,8 @@ interface AfricanPortsMapProps {
   mode?: 'embedded' | 'fullscreen' | 'modal';
 }
 
-const resolvePortCountryIso3 = (countryModern: string): string | null => {
-  const c = countryModern.toLowerCase();
-  if (c.includes('senegal')) return 'SEN';
-  if (c.includes('gambia')) return 'GMB';
-  if (c.includes('guinea-bissau')) return 'GNB';
-  if (c.includes('sierra leone')) return 'SLE';
-  if (c.includes('equatorial guinea')) return 'GNQ';
-  if (c === 'guinea' || c.startsWith('guinea ')) return 'GIN';
-  if (c.includes('liberia')) return 'LBR';
-  if (c.includes('ivory coast') || c.includes('côte d')) return 'CIV';
-  if (c.includes('ghana')) return 'GHA';
-  if (c.includes('togo')) return 'TGO';
-  if (c.includes('benin')) return 'BEN';
-  if (c.includes('nigeria')) return 'NGA';
-  if (c.includes('cameroon')) return 'CMR';
-  if (c.includes('gabon')) return 'GAB';
-  if (c.includes('congo') && c.includes('democratic')) return 'COD';
-  if (c.includes('congo')) return 'COG';
-  if (c.includes('angola')) return 'AGO';
-  if (c.includes('mozambique')) return 'MOZ';
-  if (c.includes('tanzania')) return 'TZA';
-  if (c.includes('kenya')) return 'KEN';
-  if (c.includes('madagascar')) return 'MDG';
-  if (c.includes('são tomé') || c.includes('sao tome')) return 'STP';
-  if (c.includes('south africa')) return 'ZAF';
-  return null;
-};
-
-const PORT_UNESCO_ID_MAP: Record<string, number> = {
-  'port-goree-island': 26,
-  'port-james-island': 761,
-  'port-elmina': 34,
-  'port-cape-coast': 34,
-  'port-accra': 34,
-  'port-anashan': 34,
-  'port-komenda': 34,
-  'port-shama': 34,
-  'port-mozambique-island': 599,
-};
-
-type TabType = 'dossier' | 'citation' | 'network';
-type CitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
+type TabType = AfricanPortTabType;
+type CitationStyle = AfricanPortCitationStyle;
 
 /**
  * 111% Zoom Framing of the Full African Continent:
@@ -134,121 +75,6 @@ export const CONTINENTAL_100_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-comp
 export const ATLANTIC_CORRIDOR_250_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-compatibility alias
 export const ATLANTIC_CORRIDOR_200_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-compatibility alias
 export const BASE_CONTINENTAL_WIDTH = 5796;
-const ZOOMED_PORT_SPAN = { w: 1350, h: 1200 };
-
-/**
- * Micro-staggering offsets for dense coastal fort chains
- * to guarantee that even when adjacent forts sit within 5-10px in longitude,
- * their beacon glyphs maintain clear visual breathing room and never collide.
- */
-const BEACON_MICRO_OFFSETS: Record<string, { x: number; y: number }> = {
-  // Albreda & James Island (opposite banks of the Gambia River)
-  'port-albreda': { x: 0, y: -4 },
-  'port-james-island': { x: 0, y: 4 },
-  // Gold Coast fort chain: micro-stagger Y so beacons never collide
-  'port-fort-san-antonio': { x: -3, y: -4 },
-  'port-gross-friedrichsburg': { x: 0, y: 4 },
-  'port-metal-cross': { x: 2, y: -3 },
-  'port-elmina': { x: -2, y: -5 },
-  'port-cape-coast': { x: 2, y: 6 },
-  'port-anomabu': { x: -1, y: -4 },
-  'port-fort-amsterdam': { x: 3, y: 6 },
-  // Lagos & Badagry along lagoon
-  'port-badagry': { x: -3, y: -4 },
-  'port-lagos': { x: 3, y: 4 },
-  // Bonny & New Calabar
-  'port-new-calabar': { x: -4, y: -4 },
-  'port-bonny': { x: 4, y: 4 }
-};
-
-/**
- * Curated Seaward Zero-Collision Label Offsets:
- * Mathematically calculated to angle leader lines seaward into open ocean
- * with staggered radial and distance tiers, eliminating any overlap across all 47 ports.
- */
-const ZERO_COLLISION_LABEL_OFFSETS: Record<string, { offsetX: number; offsetY: number }> = {
-  // 1. Senegambia (Coast runs N-S, Ocean is WEST)
-  'port-saint-louis': { offsetX: -140, offsetY: -20 },
-  'port-goree': { offsetX: -150, offsetY: 0 },
-  'port-james-island': { offsetX: -145, offsetY: -45 },
-  'port-albreda': { offsetX: -145, offsetY: 20 },
-  'port-cacheu': { offsetX: -145, offsetY: 65 },
-  'port-bissau': { offsetX: -145, offsetY: 110 },
-
-  // 2. Sierra Leone (Coast runs NW-SE, Ocean is SW)
-  'port-rio-pongo': { offsetX: -140, offsetY: -20 },
-  'port-bunce-island': { offsetX: -145, offsetY: 0 },
-  'port-sherbro': { offsetX: -140, offsetY: 45 },
-  'port-gallinas': { offsetX: -130, offsetY: 80 },
-
-  // 3. Windward Coast (Ocean is SW / S)
-  'port-cape-mount': { offsetX: -125, offsetY: 65 },
-  'port-grand-bassa': { offsetX: -115, offsetY: 80 },
-  'port-cape-palmas': { offsetX: -50, offsetY: 95 },
-  'port-grand-bassam': { offsetX: -40, offsetY: 90 },
-
-  // 4. Gold Coast (Coast runs W-E, Ocean is SOUTH)
-  'port-fort-san-antonio': { offsetX: -60, offsetY: 70 },
-  'port-gross-friedrichsburg': { offsetX: -90, offsetY: 135 },
-  'port-metal-cross': { offsetX: -40, offsetY: 200 },
-  'port-elmina': { offsetX: -80, offsetY: 265 },
-  'port-cape-coast': { offsetX: 25, offsetY: 75 },
-  'port-anomabu': { offsetX: 65, offsetY: 140 },
-  'port-fort-amsterdam': { offsetX: 95, offsetY: 205 },
-  'port-christiansborg': { offsetX: 60, offsetY: 65 },
-  'port-fort-prinzenstein': { offsetX: -30, offsetY: 145 },
-
-  // 5. Bight of Benin (Coast runs W-E, Ocean is SOUTH)
-  'port-little-popo': { offsetX: -45, offsetY: 80 },
-  'port-grand-popo': { offsetX: -20, offsetY: 245 },
-  'port-ouidah': { offsetX: 0, offsetY: 310 },
-  'port-porto-novo': { offsetX: 40, offsetY: 80 },
-  'port-badagry': { offsetX: -25, offsetY: 140 },
-  'port-lagos': { offsetX: 35, offsetY: 210 },
-  'port-gwato': { offsetX: 60, offsetY: 80 },
-
-  // 6. Bight of Biafra (Ocean is SW / S)
-  'port-brass': { offsetX: -45, offsetY: 70 },
-  'port-new-calabar': { offsetX: -45, offsetY: 155 },
-  'port-bonny': { offsetX: 35, offsetY: 230 },
-  'port-old-calabar': { offsetX: 85, offsetY: 75 },
-  'port-bimbia': { offsetX: 50, offsetY: 140 },
-  'port-sao-tome': { offsetX: 0, offsetY: 70 },
-
-  // 7. West Central Africa (Coast runs N-S, Ocean is WEST)
-  'port-loango': { offsetX: -145, offsetY: -30 },
-  'port-cabinda': { offsetX: -145, offsetY: 20 },
-  'port-mpinda': { offsetX: -145, offsetY: 65 },
-  'port-ambriz': { offsetX: -145, offsetY: -10 },
-  'port-luanda': { offsetX: -145, offsetY: -25 },
-  'port-benguela': { offsetX: -145, offsetY: 20 },
-
-  // 8. Southeast Africa (Coast runs N-S, Ocean is EAST / Mozambique Channel)
-  'port-lamu': { offsetX: 160, offsetY: -25 },
-  'port-mombasa': { offsetX: 160, offsetY: 0 },
-  'port-zanzibar': { offsetX: 160, offsetY: -20 },
-  'port-kilwa': { offsetX: 160, offsetY: 10 },
-  'port-ibo-island': { offsetX: 160, offsetY: -25 },
-  'port-mozambique-island': { offsetX: 160, offsetY: 15 },
-  'port-angoche': { offsetX: 160, offsetY: -15 },
-  'port-quelimane': { offsetX: 160, offsetY: 25 },
-  'port-sofala': { offsetX: 160, offsetY: -15 },
-  'port-inhambane': { offsetX: 160, offsetY: 20 },
-  'port-delagoa-bay': { offsetX: 160, offsetY: 15 },
-  'port-majunga': { offsetX: -160, offsetY: 0 }, // Northwest Madagascar coast facing west (Mozambique Channel)
-  'port-sainte-marie': { offsetX: 160, offsetY: 0 } // East Madagascar coast facing east (Indian Ocean)
-};
-
-const COASTAL_REGIONS_META = [
-  { name: 'Senegambia', color: '#0284c7', count: '6 ports' },
-  { name: 'Sierra Leone', color: '#059669', count: '4 ports' },
-  { name: 'Windward Coast', color: '#10b981', count: '4 ports' },
-  { name: 'Gold Coast', color: '#d97706', count: '9 forts' },
-  { name: 'Bight of Benin', color: '#ea580c', count: '7 ports' },
-  { name: 'Bight of Biafra', color: '#dc2626', count: '6 ports' },
-  { name: 'West Central Africa', color: '#7c3aed', count: '6 ports' },
-  { name: 'Southeast Africa', color: '#4338ca', count: '13 ports' }
-];
 
 export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   onSelectPort,
@@ -311,8 +137,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
 
   const {
     viewBox: currentViewBox,
-    viewBoxRef: currentViewBoxRef,
-    isZoomedIn,
     setIsZoomedIn,
     isDragging,
     animateViewBoxTo,
@@ -419,21 +243,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
     return filteredPorts.findIndex(p => p.id === activePort?.id);
   }, [filteredPorts, activePort]);
 
-  // Regional thematic colors
-  const getRegionColor = (region: string) => {
-    switch (region) {
-      case 'Senegambia': return '#0284c7'; // sky-600
-      case 'Sierra Leone': return '#059669'; // emerald-600
-      case 'Windward Coast': return '#10b981'; // emerald-500
-      case 'Gold Coast': return '#d97706'; // amber-600
-      case 'Bight of Benin': return '#ea580c'; // orange-600
-      case 'Bight of Biafra': return '#dc2626'; // red-600
-      case 'West Central Africa': return '#7c3aed'; // violet-600
-      case 'Southeast Africa': return '#4338ca'; // indigo-700
-      default: return '#78716c';
-    }
-  };
-
   // Determine active highlighted corridor (from hovered port, hovered region badge, or hovered country)
   const activeHoverRegion = useMemo(() => {
     if (hoveredRegion) return hoveredRegion;
@@ -447,29 +256,10 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   // Dynamic Country Palette mapper: applies vibrant hover and active glowing color effects to regions
   const getCustomCountryColor = useCallback((iso3: string): string => {
     const zone = COUNTRY_TO_EMBARKATION_ZONE[iso3];
-    const isSelectedPortCountry = activePort?.countryModern && (
-      (iso3 === 'SEN' && activePort.countryModern.includes('Senegal')) ||
-      (iso3 === 'GMB' && activePort.countryModern.includes('Gambia')) ||
-      (iso3 === 'GNB' && activePort.countryModern.includes('Guinea-Bissau')) ||
-      (iso3 === 'GIN' && activePort.countryModern === 'Guinea') ||
-      (iso3 === 'SLE' && activePort.countryModern.includes('Sierra Leone')) ||
-      (iso3 === 'LBR' && activePort.countryModern.includes('Liberia')) ||
-      (iso3 === 'CIV' && (activePort.countryModern.includes('Ivory Coast') || activePort.countryModern.includes('Côte d\'Ivoire'))) ||
-      (iso3 === 'GHA' && activePort.countryModern.includes('Ghana')) ||
-      (iso3 === 'TGO' && activePort.countryModern.includes('Togo')) ||
-      (iso3 === 'BEN' && activePort.countryModern.includes('Benin')) ||
-      (iso3 === 'NGA' && activePort.countryModern.includes('Nigeria')) ||
-      (iso3 === 'CMR' && activePort.countryModern.includes('Cameroon')) ||
-      (iso3 === 'GNQ' && activePort.countryModern.includes('Equatorial Guinea')) ||
-      (iso3 === 'GAB' && activePort.countryModern.includes('Gabon')) ||
-      (iso3 === 'COG' && activePort.countryModern.includes('Congo')) ||
-      (iso3 === 'AGO' && activePort.countryModern.includes('Angola')) ||
-      (iso3 === 'MOZ' && activePort.countryModern.includes('Mozambique')) ||
-      (iso3 === 'TZA' && activePort.countryModern.includes('Tanzania')) ||
-      (iso3 === 'KEN' && activePort.countryModern.includes('Kenya')) ||
-      (iso3 === 'MDG' && activePort.countryModern.includes('Madagascar')) ||
-      (iso3 === 'STP' && activePort.countryModern.includes('São Tomé'))
-    );
+    const selectedPortIso3 = activePort?.countryModern
+      ? resolveModernCountryIso3(activePort.countryModern)
+      : undefined;
+    const isSelectedPortCountry = Boolean(selectedPortIso3 && selectedPortIso3 === iso3);
 
     if (!zone) {
       return isHighContrast ? '#e0d7c7' : '#ece4d5';
@@ -582,23 +372,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
       .sort((a, b) => a.dist - b.dist);
   }, [activePort, filteredPorts]);
 
-  // Compute collision-free seaward label positions for all ports
-  const visiblePortPositions = useMemo(() => {
-    const posMap = new Map<string, { offsetX: number; offsetY: number }>();
-    for (const port of AFRICAN_EMBARKATION_PORTS) {
-      if (ZERO_COLLISION_LABEL_OFFSETS[port.id]) {
-        posMap.set(port.id, ZERO_COLLISION_LABEL_OFFSETS[port.id]);
-      } else {
-        const rawCoords = projectPortToSvg(port.coordinates.lat, port.coordinates.lng, port.id);
-        posMap.set(port.id, {
-          offsetX: rawCoords.x > 3500 ? 140 : -140,
-          offsetY: 0
-        });
-      }
-    }
-    return posMap;
-  }, [portsLoaded]);
-
   // Auto-scroll active card in filmstrip tray into view
   useEffect(() => {
     if (!activePort || !filmstripRef.current || !isFilmstripOpen) return;
@@ -677,495 +450,76 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   // Zoom percentage relative to 200% base corridor framing
   const zoomPercent = Math.round((BASE_CONTINENTAL_WIDTH / currentViewBox.w) * 100);
 
-  // Radar Mini-Map Viewport Box calculation (mapping 5796x5867 to 160x162)
-  const miniMapRect = useMemo(() => {
-    const scaleX = 160 / 5796;
-    const scaleY = 162 / 5867;
-    return {
-      x: Math.max(0, Math.min(160, currentViewBox.x * scaleX)),
-      y: Math.max(0, Math.min(162, currentViewBox.y * scaleY)),
-      w: Math.max(8, Math.min(160, currentViewBox.w * scaleX)),
-      h: Math.max(8, Math.min(162, currentViewBox.h * scaleY))
-    };
-  }, [currentViewBox]);
-
   return (
     <section
       ref={rootRef}
       aria-label="African Embarkation Ports & Coastal Enclaves Atlas"
-      className={`archival-viewer-root bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-3xl w-full shadow-2xl relative text-left overflow-hidden flex flex-col transition-all duration-300 select-none ${
+      className={`archival-viewer-root bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-3xl w-full shadow-2xl relative text-left overflow-hidden flex flex-col transition-all duration-300 select-none ${
         mode === 'fullscreen' || isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none h-[100dvh]' : 'h-[calc(100dvh-68px)] max-h-[calc(100dvh-68px)] min-h-[600px] flex-1'
       }`}
     >
-      {/* 1. TOP DOCKED MAP CANVAS TOOLBAR (Integrated Radar & Timeline) */}
-      <header className="w-full shrink-0 z-30 flex flex-col rounded-t-3xl border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/98 dark:bg-stone-900/98 backdrop-blur-md shadow-sm">
-        {/* Tier 1: Port Context, Quick Stepper, Zoom Pill & Primary Actions */}
-        <div className="flex flex-wrap items-center justify-between px-3.5 sm:px-5 py-2.5 gap-2 sm:gap-3">
-          {/* Left: Back Button, Port Identifier, Title & Stepper Index */}
-          <div className="flex items-center gap-2 min-w-0 pr-1">
-            {onClose && (
-              <button
-                type="button"
-                onClick={onClose}
-                className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-all border border-stone-300 dark:border-stone-700 bg-white/90 dark:bg-stone-800/90 text-stone-700 dark:text-stone-300 hover:text-stone-950 dark:hover:text-white hover:border-amber-600/50 flex items-center gap-1 shadow-2xs cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title="Return to Transatlantic Slave Trade Overview"
-              >
-                <span>← Back</span>
-                <span className="hidden sm:inline text-stone-600 dark:text-stone-300 font-medium">to Overview</span>
-              </button>
-            )}
-            {onSwitchToFlowMap && (
-              <button
-                type="button"
-                onClick={onSwitchToFlowMap}
-                className="px-2.5 py-1 rounded-xl text-xs font-mono font-bold transition-all border border-amber-300/80 dark:border-amber-700/70 bg-amber-50/90 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 flex items-center gap-1 shadow-2xs cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title="Switch directly to Atlantic Geodesic Flow Map"
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span className="hidden sm:inline">Flow Map</span>
-              </button>
-            )}
-            {activePort && (
-              <div className="px-2 py-0.5 rounded-md bg-amber-900/10 dark:bg-amber-400/10 border border-amber-900/15 dark:border-amber-400/20 text-amber-900 dark:text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 flex items-center gap-1.5">
-                <Castle className="w-3 h-3 text-amber-700 dark:text-amber-400" />
-                <span>{activePort.id.replace('port-', '').toUpperCase()}</span>
-              </div>
-            )}
-            <h2 className="text-xs sm:text-sm md:text-base font-serif font-bold text-stone-900 dark:text-stone-100 truncate">
-              {activePort ? activePort.name : 'African Embarkation Ports & Coastal Enclaves'}
-            </h2>
-            {activePort && (
-              <span className="hidden md:inline-flex text-[11px] font-mono text-stone-500 dark:text-stone-400 shrink-0">
-                ({currentIndex + 1} of {filteredPorts.length})
-              </span>
-            )}
-            {/* Previous / Next Port Quick Stepper */}
-            {filteredPorts.length > 1 && (
-              <div className="flex items-center gap-0.5 bg-stone-200/70 dark:bg-stone-800 border border-stone-300/80 dark:border-stone-700/80 rounded-xl p-0.5 ml-1 shrink-0">
-                <button
-                  onClick={handlePrevPort}
-                  className="p-1 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                  title="Previous Port (Alt + ←)"
-                  aria-label="Previous Port"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  onClick={handleNextPort}
-                  className="p-1 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                  title="Next Port (Alt + →)"
-                  aria-label="Next Port"
-                >
-                  <ChevronRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            )}
-          </div>
+      {/* 1. Top Docked Map Canvas Toolbar (Integrated Radar & Timeline) */}
+      <PortsMapToolbar
+        activePort={activePort}
+        currentIndex={currentIndex}
+        filteredCount={filteredPorts.length}
+        onClose={onClose}
+        onSwitchToFlowMap={onSwitchToFlowMap}
+        onPrevPort={handlePrevPort}
+        onNextPort={handleNextPort}
+        zoomPercent={zoomPercent}
+        onZoomIn={() => handleStepZoom(0.8)}
+        onZoomOut={() => handleStepZoom(1.25)}
+        onResetZoom={handleResetZoom}
+        isHighContrast={isHighContrast}
+        onToggleHighContrast={() => setIsHighContrast((v) => !v)}
+        isFullscreen={isFullscreen}
+        onToggleFullscreen={toggleFullscreen}
+        isFilmstripOpen={isFilmstripOpen}
+        onToggleFilmstrip={() => setIsFilmstripOpen((v) => !v)}
+        isMetadataOpen={isMetadataOpen}
+        onCloseDossier={handleCloseDossier}
+        onOpenDossier={() => {
+          if (activePort) {
+            handlePortClick(activePort);
+          } else {
+            setIsMetadataOpen(true);
+          }
+        }}
+        currentViewBox={currentViewBox}
+        isTimelinePlaying={isTimelinePlaying}
+        onToggleTimelinePlaying={() => setIsTimelinePlaying((v) => !v)}
+        yearRange={yearRange}
+        onChangeYearRange={(nextRange) => {
+          setIsTimelinePlaying(false);
+          setYearRange(nextRange);
+        }}
+        showOceanVectors={showOceanVectors}
+        onToggleOceanVectors={() => setShowOceanVectors((v) => !v)}
+        isLegendOpen={isLegendOpen}
+        onToggleLegend={() => setIsLegendOpen((v) => !v)}
+      />
 
-          {/* Right Toolbar Controls: Stepper, Zoom Pill, Filmstrip, Details Toggle */}
-          <div role="toolbar" aria-label="Cartographic viewer controls" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
-            {/* Integrated Zoom, Reset, Contrast, Fullscreen Pill */}
-            <div className="flex items-center bg-stone-200/70 dark:bg-stone-800 border border-stone-300/80 dark:border-stone-700/80 rounded-xl p-0.5 gap-0.5">
-              <button
-                onClick={() => handleStepZoom(0.8)}
-                className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Zoom In (+)"
-                aria-label="Zoom In"
-              >
-                <ZoomIn className="w-3.5 h-3.5" />
-              </button>
-              <span className="text-[11px] font-mono px-1.5 text-stone-700 dark:text-stone-300 select-none font-semibold tabular-nums min-w-[38px] text-center">
-                {zoomPercent}%
-              </span>
-              <button
-                onClick={() => handleStepZoom(1.25)}
-                className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Zoom Out (-)"
-                aria-label="Zoom Out"
-              >
-                <ZoomOut className="w-3.5 h-3.5" />
-              </button>
-
-              <div className="w-px h-3.5 bg-stone-300 dark:bg-stone-700 mx-0.5" />
-
-              <button
-                onClick={handleResetZoom}
-                className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Reset View to 111% Full Continent (0)"
-                aria-label="Reset View"
-              >
-                <RotateCw className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={() => setIsHighContrast(!isHighContrast)}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  isHighContrast
-                    ? 'bg-amber-900 text-amber-50 font-bold dark:bg-amber-500 dark:text-stone-950'
-                    : 'hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300'
-                }`}
-                title="High Contrast Cartography Filter"
-                aria-label="High Contrast Filter"
-              >
-                <Contrast className="w-3.5 h-3.5" />
-              </button>
-
-              <button
-                onClick={toggleFullscreen}
-                className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
-                  isFullscreen
-                    ? 'bg-amber-900 text-amber-50 font-bold dark:bg-amber-500 dark:text-stone-950'
-                    : 'hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300'
-                }`}
-                title={isFullscreen ? "Exit Fullscreen (F)" : "Enter Fullscreen (F)"}
-                aria-label="Toggle Fullscreen"
-              >
-                {isFullscreen ? <Minimize2 className="w-3.5 h-3.5" /> : <Maximize2 className="w-3.5 h-3.5" />}
-              </button>
-            </div>
-
-            {/* Toggle Ports Tray Button */}
-            <button
-              onClick={() => setIsFilmstripOpen(!isFilmstripOpen)}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                isFilmstripOpen
-                  ? 'bg-amber-900 text-amber-50 dark:bg-amber-500/20 dark:text-amber-300 shadow-2xs'
-                  : 'bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-300/80 border border-stone-300/70 dark:border-stone-700'
-              }`}
-              title={isFilmstripOpen ? "Collapse Ports Tray" : "Open Ports Tray"}
-            >
-              <Castle className="w-3.5 h-3.5" />
-              <span className="hidden sm:inline">Ports ({filteredPorts.length})</span>
-            </button>
-
-            {/* Collapsible Details Drawer Toggle */}
-            <AnimatePresence mode="wait">
-              {isMetadataOpen ? (
-                <m.button
-                  key="hide-details-btn"
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                  onClick={handleCloseDossier}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer bg-stone-200/70 hover:bg-stone-300 text-stone-800 dark:bg-stone-800 dark:hover:bg-stone-700 dark:text-stone-200 border border-stone-300/70 dark:border-stone-700 shadow-2xs"
-                  title="Hide Dossier & Reset View"
-                >
-                  <PanelRightClose className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                  <span className="hidden sm:inline">Hide Dossier</span>
-                </m.button>
-              ) : (
-                <m.button
-                  key="show-details-btn"
-                  initial={{ scale: 0, opacity: 0 }}
-                  animate={{ scale: 1, opacity: 1 }}
-                  exit={{ scale: 0, opacity: 0 }}
-                  transition={{ type: 'spring', stiffness: 450, damping: 25 }}
-                  onClick={() => {
-                    if (activePort) {
-                      handlePortClick(activePort);
-                    } else {
-                      setIsMetadataOpen(true);
-                    }
-                  }}
-                  className="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer bg-amber-900/10 hover:bg-amber-900/20 text-amber-900 border border-amber-900/25 dark:bg-amber-500/20 dark:text-amber-300 shadow-2xs"
-                  title="Show Port Dossier"
-                >
-                  <PanelRightOpen className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                  <span className="hidden sm:inline">Show Dossier</span>
-                </m.button>
-              )}
-            </AnimatePresence>
-
-            {onClose && (
-              <button
-                onClick={onClose}
-                className="p-1.5 rounded-xl bg-stone-200/70 hover:bg-red-100 hover:text-red-900 dark:bg-stone-800 dark:hover:bg-red-950/60 dark:hover:text-red-300 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer border border-stone-300/70 dark:border-stone-700"
-                title="Close Viewer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* Tier 2: INTEGRATED RADAR MINI-MAP + TIMELINE ANIMATION ENGINE & CURRENTS HUD */}
-        <div className="flex flex-wrap items-center justify-between gap-2.5 px-3.5 sm:px-5 py-2 border-t border-stone-200/80 dark:border-stone-800/80 bg-[#EFE8DC]/60 dark:bg-stone-950/60 text-xs">
-          {/* Integrated Radar Mini-Map Monitor (Click to reset view) */}
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleResetZoom}
-              className="group relative flex items-center justify-center w-28 sm:w-32 h-10 sm:h-11 rounded-xl bg-white/90 dark:bg-stone-900/90 border border-stone-300 dark:border-stone-700 hover:border-amber-600 dark:hover:border-amber-500 transition-all overflow-hidden shadow-2xs cursor-pointer p-0.5"
-              title="Radar Mini-Map: Click to reset to 111% full continental view (0)"
-            >
-              <div className="w-full h-full relative overflow-hidden rounded-lg bg-stone-100/90 dark:bg-stone-950/90 flex items-center justify-center">
-                {/* SVG Silhouette of Africa inside Mini-Map */}
-                <svg viewBox="0 0 5796 5867" className="w-full h-full object-contain opacity-40 group-hover:opacity-60 transition-opacity">
-                  <AfricaVectorContinent mode="silhouette" theme="monochrome" strokeWidth={2} />
-                </svg>
-
-                {/* Live Viewport Indicator Rectangle */}
-                <div
-                  className="absolute border-2 border-amber-600 bg-amber-500/25 rounded-xs transition-all duration-150 pointer-events-none"
-                  style={{
-                    left: `${(currentViewBox.x / 5796) * 100}%`,
-                    top: `${(currentViewBox.y / 5867) * 100}%`,
-                    width: `${Math.min(100, (currentViewBox.w / 5796) * 100)}%`,
-                    height: `${Math.min(100, (currentViewBox.h / 5867) * 100)}%`
-                  }}
-                />
-              </div>
-              <div className="absolute bottom-0.5 right-1 flex items-center gap-1 text-[8px] font-mono font-bold uppercase tracking-widest text-stone-500 group-hover:text-amber-800 dark:group-hover:text-amber-400 bg-white/80 dark:bg-stone-900/80 px-1 rounded">
-                <span>RADAR</span>
-                <span>·</span>
-                <span>{zoomPercent}%</span>
-              </div>
-            </button>
-          </div>
-
-          {/* Integrated Timeline Animation Engine & Scrubber (1514–1866) */}
-          <div className="flex flex-1 items-center gap-2 sm:gap-3 min-w-[280px] max-w-3xl px-3 py-1.5 rounded-xl bg-white/90 dark:bg-stone-900/90 border border-stone-300/80 dark:border-stone-700/80 shadow-2xs">
-            {/* Play/Pause Button */}
-            <button
-              type="button"
-              onClick={() => setIsTimelinePlaying(!isTimelinePlaying)}
-              className="w-7 h-7 rounded-lg bg-amber-900 hover:bg-amber-800 text-amber-50 dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 flex items-center justify-center transition-colors cursor-pointer shadow-xs shrink-0"
-              title={isTimelinePlaying ? 'Pause Historical Horizon Playback' : 'Play Historical Horizon Animation (1514–1866)'}
-              aria-label={isTimelinePlaying ? 'Pause Timeline' : 'Play Timeline'}
-            >
-              {isTimelinePlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5 ml-0.5" />}
-            </button>
-
-            {/* Era Badge */}
-            <div className="flex items-center gap-1.5 shrink-0">
-              <span className="font-serif font-bold text-stone-900 dark:text-stone-100 text-xs tabular-nums">
-                {yearRange[0]}–{yearRange[1]}
-              </span>
-              <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-400 hidden sm:inline">
-                ({filteredPorts.length} Ports)
-              </span>
-            </div>
-
-            {/* Range Scrubber Slider */}
-            <input
-              type="range"
-              min="1514"
-              max="1866"
-              value={yearRange[1]}
-              onChange={(e) => {
-                const end = Number(e.target.value);
-                setYearRange([yearRange[0], end]);
-              }}
-              className="flex-1 min-w-[70px] accent-amber-700 dark:accent-amber-400 cursor-pointer h-1.5 bg-stone-200 dark:bg-stone-700 rounded-lg"
-              title={`Chronological horizon: 1514 to ${yearRange[1]}`}
-              aria-label="Historical horizon year slider"
-            />
-
-            {/* Century Fast Jump Buttons */}
-            <div className="hidden md:flex items-center gap-1 shrink-0">
-              {[
-                { label: 'All', range: [1514, 1866] as [number, number] },
-                { label: '16th', range: [1514, 1600] as [number, number] },
-                { label: '17th', range: [1601, 1700] as [number, number] },
-                { label: '18th', range: [1701, 1800] as [number, number] },
-                { label: '19th', range: [1801, 1866] as [number, number] },
-              ].map(b => (
-                <button
-                  key={b.label}
-                  type="button"
-                  onClick={() => {
-                    setIsTimelinePlaying(false);
-                    setYearRange(b.range);
-                  }}
-                  className={`px-2 py-0.5 rounded text-[10px] font-mono transition-all cursor-pointer ${
-                    yearRange[0] === b.range[0] && yearRange[1] === b.range[1]
-                      ? 'bg-amber-900 text-white font-bold dark:bg-amber-500 dark:text-stone-950'
-                      : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
-                  }`}
-                >
-                  {b.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Right: Marine Currents & Corridors Toggles */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            {/* Marine Currents & Trade Winds Toggle Button */}
-            <button
-              type="button"
-              onClick={() => setShowOceanVectors(v => !v)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all border cursor-pointer ${
-                showOceanVectors
-                  ? 'bg-sky-50 dark:bg-sky-950/60 border-sky-400 dark:border-sky-600 text-sky-800 dark:text-sky-300 shadow-2xs'
-                  : 'bg-white/90 dark:bg-stone-900/90 border-stone-300/80 dark:border-stone-700/80 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
-              }`}
-              title="Toggle Marine Current & Trade Wind Flow Vectors (Canary, Guinea, Benguela, Agulhas)"
-            >
-              <Wind className={`w-3.5 h-3.5 ${showOceanVectors ? 'text-sky-600 dark:text-sky-400 animate-spin-slow' : 'text-stone-400'}`} />
-              <span>Currents {showOceanVectors ? 'ON' : 'OFF'}</span>
-            </button>
-
-            {/* 8-Corridors Legend Toggle */}
-            <button
-              type="button"
-              onClick={() => setIsLegendOpen(!isLegendOpen)}
-              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all border cursor-pointer ${
-                isLegendOpen
-                  ? 'bg-amber-900 text-white dark:bg-amber-500 dark:text-stone-950 border-amber-900 dark:border-amber-500 shadow-2xs'
-                  : 'bg-white/90 dark:bg-stone-900/90 border-stone-300/80 dark:border-stone-700/80 text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-800'
-              }`}
-              title={isLegendOpen ? "Close 8 Corridors Legend" : "Open 8 Corridors Legend"}
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>Corridors</span>
-              {isLegendOpen ? <ChevronUp className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* 2. MAIN SPLIT BODY: Left Port Tray (Collapsible) + Canvas Viewport + Right Metadata Drawer */}
+      {/* 2. Main Split Body: Left Port Tray + Canvas Viewport + Right Metadata Drawer */}
       <SplitViewerShell
         isInspectorOpen={isMetadataOpen}
         hasOpenLeftRail={isFilmstripOpen}
         inspectorAriaLabel="Port Dossier and Archival Metadata"
         className="lg:flex-row w-full rounded-b-3xl"
         leftRail={
-          <AnimatePresence>
-            {isFilmstripOpen && (
-            <m.aside
-              initial={{ width: 0, opacity: 0 }}
-              animate={{ width: 320, opacity: 1 }}
-              exit={{ width: 0, opacity: 0 }}
-              transition={{ duration: 0.22, ease: 'easeInOut' }}
-              aria-label="African Embarkation Ports Tray"
-              className="h-full min-h-0 max-h-full w-80 max-w-[85vw] bg-[#F4EFE6]/98 dark:bg-stone-900/98 backdrop-blur-md border-r border-stone-200/90 dark:border-stone-800 flex flex-col shrink-0 z-30 overflow-hidden shadow-xl"
-            >
-              {/* Tray Header */}
-              <div className="flex items-center justify-between px-3.5 py-2.5 border-b border-stone-200/90 dark:border-stone-800 bg-[#EFE8DC]/80 dark:bg-stone-950/70 shrink-0">
-                <div className="flex items-center gap-2 min-w-0">
-                  <div className="w-6 h-6 rounded-lg bg-amber-900/10 dark:bg-amber-400/10 flex items-center justify-center text-amber-800 dark:text-amber-400">
-                    <Castle className="w-3.5 h-3.5" />
-                  </div>
-                  <div className="min-w-0">
-                    <h3 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 truncate">
-                      Port Enclaves
-                    </h3>
-                    <p className="text-[10px] font-mono text-stone-500">
-                      {filteredPorts.length} of {AFRICAN_EMBARKATION_PORTS.length} listed
-                    </p>
-                  </div>
-                </div>
-                <button
-                  onClick={() => setIsFilmstripOpen(false)}
-                  className="p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors cursor-pointer"
-                  title="Collapse Ports Tray"
-                  aria-label="Collapse Ports Tray"
-                >
-                  <PanelLeftClose className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                </button>
-              </div>
-
-              {/* Quick Search & Filter Controls */}
-              <div className="p-2.5 border-b border-stone-200/80 dark:border-stone-800 space-y-2 shrink-0 bg-stone-50/50 dark:bg-stone-950/50">
-                <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-stone-400 absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchQuery}
-                    onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder="Search port, ethnic group..."
-                    className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 rounded-xl border border-stone-200 dark:border-stone-700 outline-none focus:ring-1 focus:ring-amber-600"
-                  />
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <AtlasSelect
-                    aria-label="Filter ports by coastal embarkation corridor"
-                    value={selectedRegion}
-                    onChange={(e) => setSelectedRegion(e.target.value)}
-                    accent="amber"
-                    size="xs"
-                    className="flex-1 font-medium"
-                  >
-                    <option value="All">All 8 Corridors</option>
-                    {COASTAL_REGIONS_META.map(reg => (
-                      <option key={reg.name} value={reg.name}>{reg.name}</option>
-                    ))}
-                  </AtlasSelect>
-                  {selectedRegion !== 'All' && (
-                    <button
-                      onClick={() => setSelectedRegion('All')}
-                      className="text-[10px] font-mono px-1.5 py-1 text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
-                    >
-                      Clear
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {/* Vertical Scrollable Port Cards List */}
-              <div
-                ref={filmstripRef}
-                tabIndex={0}
-                role="region"
-                aria-label="Scrollable list of African embarkation ports"
-                className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 sleek-scrollbar scrollbar-thin scrollbar-thumb-stone-400 dark:scrollbar-thumb-stone-600 scrollbar-track-stone-200/40 dark:scrollbar-track-stone-950/40 overscroll-contain focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500"
-              >
-                {filteredPorts.map((port) => {
-                  const isSelected = activePort?.id === port.id;
-                  const regionColor = getRegionColor(port.region);
-                  return (
-                    <button
-                      key={port.id}
-                      data-port-id={port.id}
-                      onClick={() => handlePortClick(port)}
-                      onMouseEnter={() => setHoveredRegion(port.region)}
-                      onMouseLeave={() => setHoveredRegion(null)}
-                      className={`w-full group flex items-start gap-2.5 p-2 rounded-xl text-left border transition-all cursor-pointer ${
-                        isSelected
-                          ? 'bg-white dark:bg-stone-800 border-amber-600 shadow-sm ring-1 ring-amber-500/30'
-                          : 'bg-white/70 dark:bg-stone-900/60 border-stone-200/80 dark:border-stone-800/80 hover:border-amber-400 hover:bg-white dark:hover:bg-stone-800'
-                      }`}
-                    >
-                      <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 text-white font-bold text-xs shadow-xs mt-0.5"
-                        style={{ backgroundColor: regionColor }}
-                      >
-                        <Castle className="w-3.5 h-3.5" />
-                      </div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center justify-between gap-1">
-                          <span className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 truncate">
-                            {port.name.split(' (')[0]}
-                          </span>
-                          <span className="text-[10px] font-mono font-bold text-amber-700 dark:text-amber-400 shrink-0">
-                            {(port.estimatedEmbarkations / 1_000_000).toFixed(2)}M
-                          </span>
-                        </div>
-                        <div className="flex items-center gap-1.5 text-[10px] text-stone-500 dark:text-stone-400 font-mono mt-0.5">
-                          <span className="truncate">{port.countryModern}</span>
-                          <span>·</span>
-                          <span className="truncate">{port.fortOrType}</span>
-                        </div>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Filmstrip Footer with Count & Scroll Hint */}
-              <div className="px-3 py-1.5 border-t border-stone-200/80 dark:border-stone-800/80 bg-[#EFE8DC]/60 dark:bg-stone-950/60 flex items-center justify-between text-[10px] font-mono text-stone-500 shrink-0">
-                <span>{filteredPorts.length} Ports listed</span>
-                <span className="flex items-center gap-1 text-amber-800 dark:text-amber-400">
-                  <span>Scroll for more</span>
-                  <ChevronDown className="w-3 h-3" />
-                </span>
-              </div>
-            </m.aside>
-          )}
-        </AnimatePresence>
+          <PortsTimelineFilmstrip
+            isOpen={isFilmstripOpen}
+            onClose={() => setIsFilmstripOpen(false)}
+            filteredPorts={filteredPorts}
+            activePort={activePort}
+            searchQuery={searchQuery}
+            onChangeSearchQuery={setSearchQuery}
+            selectedRegion={selectedRegion}
+            onChangeSelectedRegion={setSelectedRegion}
+            onSelectPort={handlePortClick}
+            onHoverRegion={setHoveredRegion}
+            filmstripRef={filmstripRef}
+          />
         }
         canvas={
           <>
@@ -1200,7 +554,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                     <span className="font-serif font-bold text-stone-900 dark:text-stone-100">8 Corridors</span>
                   </div>
                   <span className="text-stone-300 dark:text-stone-700">·</span>
-                  <span className="text-emerald-800 dark:text-emerald-300 font-mono font-bold text-[11px]">
+                  <span className="text-emerald-800 dark:text-emerald-300 font-mono font-bold text-2xs">
                     +12M Captives
                   </span>
                   <button
@@ -1222,7 +576,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       transition={{ duration: 0.18 }}
                       className="p-3 rounded-2xl bg-white/98 dark:bg-stone-900/98 backdrop-blur-md border border-stone-300/90 dark:border-stone-700 shadow-xl pointer-events-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin text-xs space-y-2"
                     >
-                      <div className="flex items-center justify-between text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500">
+                      <div className="flex items-center justify-between text-3xs font-mono font-bold uppercase tracking-wider text-stone-500">
                         <span>8 Coastal Embarkation Corridors</span>
                         <span className="text-amber-700 dark:text-amber-400">Hover to highlight</span>
                       </div>
@@ -1242,10 +596,12 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             }`}
                           >
                             <div className="flex items-center gap-2 min-w-0">
-                              <span className="w-2.5 h-2.5 rounded-full shrink-0 shadow-xs" style={{ backgroundColor: reg.color }} />
-                              <span className="truncate text-[11px] font-medium text-stone-800 dark:text-stone-200">{reg.name}</span>
+                              <svg viewBox="0 0 10 10" className="w-2.5 h-2.5 shrink-0" aria-hidden="true">
+                                <circle cx="5" cy="5" r="5" fill={reg.color} />
+                              </svg>
+                              <span className="truncate text-2xs font-medium text-stone-800 dark:text-stone-200">{reg.name}</span>
                             </div>
-                            <span className="text-[10px] font-mono text-stone-400 ml-1 shrink-0">{reg.count}</span>
+                            <span className="text-3xs font-mono text-stone-400 ml-1 shrink-0">{reg.count}</span>
                           </button>
                         ))}
                       </div>
@@ -1291,7 +647,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder="Search port..."
-                            className="pl-6 pr-2 py-1 text-[11px] bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg outline-none w-28 focus:w-36 transition-all"
+                            className="pl-6 pr-2 py-1 text-2xs bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg outline-none w-28 focus:w-36 transition-all"
                           />
                         </div>
                       </div>
@@ -1781,340 +1137,23 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
           </>
         }
         inspector={
-          <>
-            {/* Drawer Tab Headers with Dedicated Collapse Toggle */}
-            <div
-              className="flex items-center justify-between border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/90 dark:bg-stone-950/80 px-3 pt-2 gap-1 shrink-0"
-            >
-                <AtlasTabList<TabType>
-                  ariaLabel="Port dossier sections"
-                  className="flex items-center gap-1 flex-1"
-                  value={activeTab}
-                  onChange={setActiveTab}
-                  items={[
-                    { id: 'dossier', label: 'Dossier', tabId: 'tab-port-dossier', controlsId: 'panel-port-dossier', icon: <Castle className="w-3.5 h-3.5" /> },
-                    { id: 'citation', label: 'Cite', tabId: 'tab-port-citation', controlsId: 'panel-port-citation', icon: <BookOpen className="w-3.5 h-3.5" /> },
-                    { id: 'network', label: 'Nearby', tabId: 'tab-port-network', controlsId: 'panel-port-network', icon: <Compass className="w-3.5 h-3.5" /> },
-                  ]}
-                  getTabClassName={(_item, isSelected) =>
-                    `flex-1 py-2 text-xs font-mono font-bold border-b-2 transition-all flex items-center justify-center gap-1.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                      isSelected
-                        ? 'border-amber-700 text-amber-900 dark:text-amber-300 dark:border-amber-400 bg-white dark:bg-stone-900 rounded-t-xl'
-                        : 'border-transparent text-stone-500 hover:text-stone-800 dark:hover:text-stone-300'
-                    }`
-                  }
-                  renderItem={({ item }) => (
-                    <>
-                      {item.icon}
-                      <span>{item.label}</span>
-                    </>
-                  )}
-                />
-
-                {/* Dedicated Close/Collapse Toggle on Dossier Drawer */}
-                <button
-                  onClick={handleCloseDossier}
-                  className="p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors ml-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  title="Close Dossier & Reset View"
-                  aria-label="Close Dossier & Reset View"
-                >
-                  <PanelRightClose className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                </button>
-              </div>
-
-              {/* Drawer Scrollable Content */}
-              <div 
-                role="tabpanel" 
-                id={`panel-port-${activeTab}`} 
-                aria-labelledby={`tab-port-${activeTab}`} 
-                className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-4 scrollbar-thin scrollbar-thumb-stone-300 dark:scrollbar-thumb-stone-700"
-              >
-                {activePort ? (
-                  <>
-                    {/* TAB 1: PORT DOSSIER & HISTORICAL CONTEXT */}
-                    {activeTab === 'dossier' && (
-                      <div className="space-y-4">
-                        <div>
-                          <div className="flex items-center justify-between text-xs text-stone-500 dark:text-stone-400 mb-1">
-                            <span className="font-semibold text-amber-800 dark:text-amber-400 uppercase tracking-widest text-[10px]">
-                              {activePort.region}
-                            </span>
-                            {(() => {
-                              const iso3 = resolvePortCountryIso3(activePort.countryModern);
-                              if (!iso3) return <span>{activePort.countryModern}</span>;
-                              return (
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    if (onSelectCountry) {
-                                      onSelectCountry(iso3);
-                                    } else {
-                                      navigateToAtlasRoute(`countries/${iso3}`, onNavigateTab);
-                                    }
-                                  }}
-                                  className="inline-flex items-center gap-1 font-medium text-stone-700 dark:text-stone-300 hover:text-amber-800 dark:hover:text-amber-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                                  title={`Open ${activePort.countryModern} (${iso3}) Country Dossier`}
-                                >
-                                  <span>{activePort.countryModern}</span>
-                                  <ExternalLink className="w-3 h-3" />
-                                </button>
-                              );
-                            })()}
-                          </div>
-                          <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100 leading-snug">
-                            {activePort.name}
-                          </h3>
-                          {activePort.historicalAliases.length > 0 && (
-                            <p className="text-xs font-serif italic text-stone-500 mt-0.5">
-                              Aliases: {activePort.historicalAliases.join(', ')}
-                            </p>
-                          )}
-                        </div>
-
-                        {/* UNESCO World Heritage Tag (Deep-Links to Heritage Archive) */}
-                        {activePort.unescoWorldHeritage && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              const whcId = PORT_UNESCO_ID_MAP[activePort.id];
-                              const target = whcId ? `heritage?id=${whcId}` : 'heritage';
-                              navigateToAtlasRoute(target, onNavigateTab);
-                            }}
-                            className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 text-xs font-medium border border-amber-300 dark:border-amber-800/60 shadow-xs transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                            title="Inspect property in UNESCO Heritage Archive"
-                          >
-                            <Shield className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                            <span>UNESCO World Heritage Site</span>
-                            <ExternalLink className="w-3 h-3 opacity-75" />
-                          </button>
-                        )}
-
-                        {/* Metric Highlights Grid */}
-                        <div className="grid grid-cols-2 gap-2.5 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                          <div>
-                            <div className="text-[10px] uppercase tracking-wider font-sans text-stone-500">Documented Captives</div>
-                            <div className="text-base font-mono font-bold text-stone-900 dark:text-stone-100 tabular-nums">
-                              {activePort.estimatedEmbarkations.toLocaleString()}
-                            </div>
-                          </div>
-                          <div>
-                            <div className="text-[10px] uppercase tracking-wider font-sans text-stone-500">Typology</div>
-                            <div className="text-xs font-serif font-semibold text-stone-800 dark:text-stone-200 mt-0.5">
-                              {activePort.fortOrType}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Historical Narrative */}
-                        <div className="space-y-1.5">
-                          <h4 className="text-xs font-sans font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1">
-                            <Info className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                            Historical Record & Architecture
-                          </h4>
-                          <p className="text-xs font-serif text-stone-600 dark:text-stone-300 leading-relaxed bg-[#FAF8F5] dark:bg-stone-950 p-3 rounded-xl border border-stone-200/80 dark:border-stone-800">
-                            {activePort.historicalDescription}
-                          </p>
-                        </div>
-
-                        {/* Indigenous Polity & Active Centuries */}
-                        <div className="space-y-2 text-xs">
-                          <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                            <span className="text-[10px] font-sans uppercase tracking-wider text-stone-500 block">Sovereign Indigenous Polity</span>
-                            <span className="font-semibold text-stone-900 dark:text-stone-100">{activePort.indigenousPolity}</span>
-                          </div>
-
-                          <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                            <span className="text-[10px] font-sans uppercase tracking-wider text-stone-500 block">European Powers / Flags</span>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {activePort.europeanPowers.map((pow) => (
-                                <span key={pow} className="px-2 py-0.5 rounded-md bg-stone-200/70 dark:bg-stone-800 text-[10px] font-medium text-stone-700 dark:text-stone-300">
-                                  {pow}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                            <span className="text-[10px] font-sans uppercase tracking-wider text-stone-500 block">Primary Ethnic Groups Embarked</span>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {activePort.primaryEthnicGroups.map((eth) => (
-                                <button
-                                  key={eth}
-                                  type="button"
-                                  onClick={() => {
-                                    navigateToAtlasRoute(`ethnic-tree?group=${encodeURIComponent(eth)}`, onNavigateTab);
-                                  }}
-                                  className="px-2 py-0.5 rounded-md bg-amber-500/10 hover:bg-amber-500/20 text-amber-900 dark:text-amber-300 text-[10px] font-medium border border-amber-500/20 hover:border-amber-500/40 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                                  title={`Inspect ${eth} in Ancestral Tree of Life`}
-                                >
-                                  {eth}
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                            <span className="text-[10px] font-sans uppercase tracking-wider text-stone-500 block">Transatlantic Destinations</span>
-                            <div className="flex flex-wrap gap-1 mt-1">
-                              {activePort.primaryDestinations.map((dest) => (
-                                <span key={dest} className="px-2 py-0.5 rounded-md bg-blue-500/10 text-blue-900 dark:text-blue-300 text-[10px] font-medium border border-blue-500/20">
-                                  {dest}
-                                </span>
-                              ))}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* TAB 2: SCHOLARLY CITATION & PROVENANCE */}
-                    {activeTab === 'citation' && (
-                      <div className="space-y-4">
-                        <div className="flex items-center justify-between pb-2 border-b border-stone-200 dark:border-stone-800">
-                          <span className="text-xs font-mono font-bold uppercase text-stone-700 dark:text-stone-300">
-                            Academic Citation
-                          </span>
-                          <div className="flex items-center gap-1">
-                            {(['chicago', 'apa', 'harvard', 'bibtex'] as CitationStyle[]).map((style) => (
-                              <button
-                                key={style}
-                                onClick={() => setActiveCitationStyle(style)}
-                                className={`px-2 py-0.5 rounded-md text-[10px] font-mono uppercase font-bold cursor-pointer transition-colors ${
-                                  activeCitationStyle === style
-                                    ? 'bg-amber-900 text-amber-50 dark:bg-amber-500 dark:text-stone-950'
-                                    : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
-                                }`}
-                              >
-                                {style}
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        {/* Formatted Citation Block */}
-                        <div className="relative p-3.5 rounded-2xl bg-[#FAF8F5] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs font-serif leading-relaxed text-stone-800 dark:text-stone-200">
-                          <p className="select-all whitespace-pre-wrap">{generateCitation(activeCitationStyle)}</p>
-                        </div>
-
-                        <button
-                          onClick={copyCitation}
-                          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl bg-amber-900 hover:bg-amber-800 text-amber-50 dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 text-xs font-mono font-bold transition-all shadow-sm cursor-pointer"
-                        >
-                          {hasCopiedCitation ? (
-                            <>
-                              <Check className="w-4 h-4 text-emerald-400 dark:text-emerald-950" />
-                              <span>Citation Copied to Clipboard</span>
-                            </>
-                          ) : (
-                            <>
-                              <Copy className="w-4 h-4" />
-                              <span>Copy {activeCitationStyle.toUpperCase()} Citation</span>
-                            </>
-                          )}
-                        </button>
-
-                        <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs space-y-2">
-                          <span className="font-mono text-[10px] uppercase tracking-wider text-stone-500 block font-bold">
-                            Data Provenance & Consortium Standards
-                          </span>
-                          <p className="text-stone-600 dark:text-stone-400 text-[11px] leading-relaxed">
-                            Harmonized against SlaveVoyages API specifications (Eltis et al.), cross-referenced with UNESCO World Heritage inscription dossiers, and corroborated by regional shipping ledgers.
-                          </p>
-                          <a
-                            href="https://www.slavevoyages.org/voyage/database"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-400 text-xs font-bold hover:underline"
-                          >
-                            <span>Open SlaveVoyages Consortium Database</span>
-                            <ExternalLink className="w-3 h-3" />
-                          </a>
-                        </div>
-                      </div>
-                    )}
-
-                    {/* TAB 3: COASTAL LITTORAL NETWORK (NEARBY PORTS) */}
-                    {activeTab === 'network' && (
-                      <div className="space-y-3">
-                        <div className="pb-2 border-b border-stone-200 dark:border-stone-800">
-                          <h4 className="text-xs font-mono font-bold uppercase text-stone-700 dark:text-stone-300">
-                            Nearby Littoral Enclaves ({nearbyPorts.length})
-                          </h4>
-                          <p className="text-[11px] text-stone-500 mt-0.5">
-                            Coastal anchorages and forts within {activePort.region} maritime corridor.
-                          </p>
-                        </div>
-
-                        {nearbyPorts.length === 0 ? (
-                          <div className="p-6 text-center text-xs text-stone-400">
-                            No adjacent ports documented within this immediate coastal quadrant.
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            {nearbyPorts.map(({ port: np, dist }) => {
-                              const regionColor = getRegionColor(np.region);
-                              return (
-                                <div
-                                  key={`net-${np.id}`}
-                                  onClick={() => handlePortClick(np)}
-                                  onMouseEnter={() => setHoveredRegion(np.region)}
-                                  onMouseLeave={() => setHoveredRegion(null)}
-                                  className="p-3 rounded-2xl bg-stone-50 hover:bg-amber-50 dark:bg-stone-950 dark:hover:bg-amber-950/30 border border-stone-200 dark:border-stone-800 hover:border-amber-400 transition-all cursor-pointer flex items-center justify-between gap-3 group"
-                                >
-                                  <div className="flex items-center gap-2.5 min-w-0">
-                                    <div
-                                      className="w-2.5 h-2.5 rounded-full shrink-0"
-                                      style={{ backgroundColor: regionColor }}
-                                    />
-                                    <div className="min-w-0">
-                                      <div className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 group-hover:text-amber-800 dark:group-hover:text-amber-300 truncate">
-                                        {np.name.split(' (')[0]}
-                                      </div>
-                                      <div className="text-[10px] text-stone-500 font-mono">
-                                        {np.countryModern} · {np.fortOrType}
-                                      </div>
-                                    </div>
-                                  </div>
-
-                                  <div className="text-right shrink-0">
-                                    <div className="text-xs font-mono font-bold text-amber-800 dark:text-amber-400">
-                                      {(np.estimatedEmbarkations / 1_000_000).toFixed(2)}M
-                                    </div>
-                                    <div className="text-[9px] text-stone-400 font-mono">
-                                      ~{Math.round(dist * 0.8)} km
-                                    </div>
-                                  </div>
-                                </div>
-                              );
-                            })}
-                          </div>
-                        )}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <div className="p-8 text-center text-stone-400 text-xs">
-                    Select a port beacon on the map or in the tray below to inspect its historical dossier.
-                  </div>
-                )}
-              </div>
-
-              {/* Drawer Footer CTA */}
-              <div className="p-3.5 border-t border-stone-200 dark:border-stone-800 bg-stone-50 dark:bg-stone-950 flex items-center justify-between shrink-0">
-                <span className="text-[10px] font-mono text-stone-500">
-                  Coordinates: {activePort ? `${activePort.coordinates.lat.toFixed(2)}°, ${activePort.coordinates.lng.toFixed(2)}°` : 'N/A'}
-                </span>
-                <a
-                  href="https://www.slavevoyages.org/voyage/database"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-stone-200 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-xs font-semibold transition-colors cursor-pointer"
-                >
-                  <span>Voyages Registry</span>
-                  <ExternalLink className="w-3 h-3" />
-                </a>
-              </div>
-          </>
+          <AfricanPortInspectorDrawer
+            activePort={activePort}
+            activeTab={activeTab}
+            onTabChange={setActiveTab}
+            onCloseDossier={handleCloseDossier}
+            onSelectCountry={onSelectCountry}
+            onNavigateTab={onNavigateTab}
+            activeCitationStyle={activeCitationStyle}
+            onCitationStyleChange={setActiveCitationStyle}
+            generateCitation={generateCitation}
+            hasCopiedCitation={hasCopiedCitation}
+            onCopyCitation={copyCitation}
+            nearbyPorts={nearbyPorts}
+            onSelectPort={handlePortClick}
+            onHoverRegion={setHoveredRegion}
+            getRegionColor={getRegionColor}
+          />
         }
       />
     </section>

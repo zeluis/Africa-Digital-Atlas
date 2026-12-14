@@ -222,7 +222,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
         {/* Preset & Custom Pair Selection */}
         <div className="space-y-2 min-w-0 flex-1">
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 shrink-0 mr-1 flex items-center gap-1">
+            <span className="text-3xs font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 shrink-0 mr-1 flex items-center gap-1">
               <Grid className="w-3 h-3 text-purple-600 dark:text-purple-400" aria-hidden="true" />
               Bivariate Pair:
             </span>
@@ -253,7 +253,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
           {onCustomAxesChange && (
             <div className="flex flex-wrap items-center gap-2">
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 shrink-0">
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300 shrink-0">
                   X:
                 </span>
                 <AtlasSelect
@@ -281,7 +281,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
               </button>
 
               <div className="flex items-center gap-1.5 min-w-0">
-                <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 shrink-0">
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider text-teal-800 dark:text-teal-300 shrink-0">
                   Y:
                 </span>
                 <AtlasSelect
@@ -302,7 +302,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
 
           {/* Description, Live Pearson r, Brackets & CSV Export */}
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-            <p className="text-[11px] text-purple-950/80 dark:text-purple-200/85 flex items-center gap-1.5 font-medium">
+            <p className="text-2xs text-purple-950/80 dark:text-purple-200/85 flex items-center gap-1.5 font-medium">
               <Sparkles className="w-3 h-3 text-purple-600 dark:text-purple-400 shrink-0" aria-hidden="true" />
               <span>
                 {isCustomPair
@@ -312,7 +312,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
             </p>
 
             {pearsonR !== null && !isNaN(pearsonR) && (
-              <span className="text-[11px] font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
+              <span className="text-2xs font-mono tabular-nums text-zinc-700 dark:text-zinc-300">
                 r = {pearsonR >= 0 ? '+' : ''}{pearsonR.toFixed(2)} · n = {sampleSize} · {correlationSummary}
               </span>
             )}
@@ -322,7 +322,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                 type="button"
                 aria-expanded={showBracketControls}
                 onClick={() => setShowBracketControls(!showBracketControls)}
-                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-3xs font-mono font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                   showBracketControls || thresholds.pX1 !== 33 || thresholds.pX2 !== 66 || thresholds.pY1 !== 33 || thresholds.pY2 !== 66
                     ? 'bg-purple-600 text-white shadow-xs'
                     : 'bg-purple-100 dark:bg-purple-900/40 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800 hover:bg-purple-200'
@@ -338,7 +338,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadCsv}
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-purple-400 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-3xs font-mono font-semibold bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 hover:border-purple-400 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
               >
                 <Download className="w-2.5 h-2.5" aria-hidden="true" />
                 <span>Export CSV</span>
@@ -356,7 +356,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                   );
                 }
               }}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-3xs font-mono font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Open this bivariate pair in the Analytics OLS Regression workbench"
             >
               <span>Correlate in Analytics ↗</span>
@@ -367,7 +367,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
         {/* 2D 3x3 Bivariate Matrix Visual Legend */}
         <div className="flex items-center gap-3 shrink-0 self-end md:self-auto bg-white/95 dark:bg-zinc-900/95 p-2 rounded-2xl border border-purple-200 dark:border-purple-900/60 shadow-xs">
           {/* Y Axis Label */}
-          <div className="flex flex-col items-center justify-between h-16 text-[9px] font-bold text-zinc-500 font-mono">
+          <div className="flex flex-col items-center justify-between h-16 text-4xs font-bold text-zinc-500 font-mono">
             <span className="flex items-center text-purple-700 dark:text-purple-300">
               <ArrowUp className="w-2.5 h-2.5" aria-hidden="true" /> High
             </span>
@@ -421,7 +421,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         <svg viewBox="0 0 24 24" className="absolute inset-0 w-full h-full pointer-events-none" aria-hidden="true">
                           <rect x="0" y="0" width="24" height="24" rx="6" fill={color} />
                         </svg>
-                        <span className={`relative z-10 text-[9px] font-mono font-bold tabular-nums ${y >= 1 && x >= 1 ? 'text-white' : 'text-zinc-900'}`}>
+                        <span className={`relative z-10 text-4xs font-mono font-bold tabular-nums ${y >= 1 && x >= 1 ? 'text-white' : 'text-zinc-900'}`}>
                           {count}
                         </span>
                         {isLocked && (
@@ -435,7 +435,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
             </div>
 
             {/* X Axis Label */}
-            <div className="flex items-center justify-between text-[9px] font-bold text-zinc-500 font-mono pt-1">
+            <div className="flex items-center justify-between text-4xs font-bold text-zinc-500 font-mono pt-1">
               <span className="text-zinc-500 dark:text-zinc-400">Low</span>
               <span className="text-[8px] uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-0.5 max-w-[72px] truncate">
                 {resolvedX.shortLabel} <ArrowRight className="w-2.5 h-2.5 text-purple-700 dark:text-purple-300 shrink-0" aria-hidden="true" />
@@ -445,9 +445,9 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
           </div>
 
           {/* Quick info note */}
-          <div className="hidden lg:flex flex-col text-[10px] text-zinc-600 dark:text-zinc-400 pl-2 border-l border-zinc-200 dark:border-zinc-800 max-w-[140px] leading-tight">
+          <div className="hidden lg:flex flex-col text-3xs text-zinc-600 dark:text-zinc-400 pl-2 border-l border-zinc-200 dark:border-zinc-800 max-w-[140px] leading-tight">
             <span className="font-bold text-zinc-800 dark:text-zinc-200">Interactive 3×3</span>
-            <span className="text-[9px]">Hover or click tiles to spotlight nations in that quadrant</span>
+            <span className="text-4xs">Hover or click tiles to spotlight nations in that quadrant</span>
           </div>
         </div>
       </div>
@@ -473,14 +473,14 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                     <Sliders className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" aria-hidden="true" />
                     Custom Legend Range Brackets
                   </span>
-                  <span className="text-[10px] text-zinc-500 font-sans hidden sm:inline">
+                  <span className="text-3xs text-zinc-500 font-sans hidden sm:inline">
                     Tune percentile thresholds to highlight subtle variations or extreme leaders
                   </span>
                 </div>
 
                 {/* Preset Bracket Selectors */}
                 <div className="flex flex-wrap items-center gap-1.5">
-                  <span className="text-[10px] font-mono text-zinc-500 mr-1">Presets:</span>
+                  <span className="text-3xs font-mono text-zinc-500 mr-1">Presets:</span>
                   {[
                     { p1: 33, p2: 66, label: 'Terciles (33/66)' },
                     { p1: 25, p2: 75, label: 'Quartiles (25/75)' },
@@ -494,7 +494,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         type="button"
                         aria-pressed={active}
                         onClick={() => applyPresetBracket(item.p1, item.p2)}
-                        className={`px-2 py-0.5 rounded text-[10px] font-mono font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
+                        className={`px-2 py-0.5 rounded text-3xs font-mono font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500 ${
                           active
                             ? 'bg-purple-600 text-white font-bold'
                             : 'bg-zinc-100 dark:bg-zinc-800 hover:bg-purple-100 text-zinc-700 dark:text-zinc-300'
@@ -520,11 +520,11 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs font-mono">
                 {/* X-Axis Threshold Sliders & Visual Dual-Bracket Track */}
                 <div className="space-y-2.5 p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-purple-950 dark:text-purple-200 gap-2">
+                  <div className="flex items-center justify-between text-2xs font-bold text-purple-950 dark:text-purple-200 gap-2">
                     <span className="truncate">
-                      X-Axis: {resolvedX.label} <span className="text-[10px] text-zinc-500 font-normal">({resolvedX.unit})</span>
+                      X-Axis: {resolvedX.label} <span className="text-3xs text-zinc-500 font-normal">({resolvedX.unit})</span>
                     </span>
-                    <span className="text-[10px] font-bold font-mono tabular-nums text-purple-800 dark:text-purple-300 shrink-0">
+                    <span className="text-3xs font-bold font-mono tabular-nums text-purple-800 dark:text-purple-300 shrink-0">
                       T1 {thresholds.pX1}% · T2 {thresholds.pX2}%
                     </span>
                   </div>
@@ -537,7 +537,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         <rect x={thresholds.pX1} y="0" width={Math.max(0, thresholds.pX2 - thresholds.pX1)} height="16" className="fill-purple-200 dark:fill-purple-800/60" />
                         <rect x={thresholds.pX2} y="0" width={Math.max(0, 100 - thresholds.pX2)} height="16" className="fill-purple-500 dark:fill-purple-600" />
                       </svg>
-                      <div className="relative z-10 h-full grid grid-cols-3 text-[9px] font-bold px-1.5 items-center">
+                      <div className="relative z-10 h-full grid grid-cols-3 text-4xs font-bold px-1.5 items-center">
                         <span className="text-zinc-800 dark:text-zinc-200 truncate">Low ({thresholds.pX1}%)</span>
                         <span className="text-purple-950 dark:text-purple-100 text-center truncate">Mid</span>
                         <span className="text-white text-right truncate">High ({100 - thresholds.pX2}%)</span>
@@ -548,7 +548,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                   {/* Dual Precision Range Inputs */}
                   <div className="space-y-1.5 pt-1">
                     <label className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 1 (Low/Mid):</span>
+                      <span className="text-3xs text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 1 (Low/Mid):</span>
                       <input
                         type="range"
                         min="5"
@@ -559,11 +559,11 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         onChange={(e) => handleUpdateThreshold('pX1', Number(e.target.value))}
                         className="w-full accent-purple-600 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
                       />
-                      <span className="text-[10px] font-bold w-12 text-right tabular-nums">{thresholds.pX1}%</span>
+                      <span className="text-3xs font-bold w-12 text-right tabular-nums">{thresholds.pX1}%</span>
                     </label>
 
                     <label className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 2 (Mid/High):</span>
+                      <span className="text-3xs text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 2 (Mid/High):</span>
                       <input
                         type="range"
                         min="40"
@@ -574,12 +574,12 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         onChange={(e) => handleUpdateThreshold('pX2', Number(e.target.value))}
                         className="w-full accent-purple-600 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
                       />
-                      <span className="text-[10px] font-bold w-12 text-right tabular-nums">{thresholds.pX2}%</span>
+                      <span className="text-3xs font-bold w-12 text-right tabular-nums">{thresholds.pX2}%</span>
                     </label>
                   </div>
 
                   {cutoffs && (
-                    <div className="pt-2 border-t border-purple-200/50 dark:border-purple-900/30 flex items-center justify-between text-[10px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+                    <div className="pt-2 border-t border-purple-200/50 dark:border-purple-900/30 flex items-center justify-between text-3xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                       <span>Low: &lt; {formatBivariateValue(cutoffs.x1, resolvedX.unit)}</span>
                       <span>Mid: {formatBivariateValue(cutoffs.x1, resolvedX.unit)}–{formatBivariateValue(cutoffs.x2, resolvedX.unit)}</span>
                       <span>High: &gt; {formatBivariateValue(cutoffs.x2, resolvedX.unit)}</span>
@@ -589,11 +589,11 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
 
                 {/* Y-Axis Threshold Sliders & Visual Dual-Bracket Track */}
                 <div className="space-y-2.5 p-3 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/30">
-                  <div className="flex items-center justify-between text-[11px] font-bold text-purple-950 dark:text-purple-200 gap-2">
+                  <div className="flex items-center justify-between text-2xs font-bold text-purple-950 dark:text-purple-200 gap-2">
                     <span className="truncate">
-                      Y-Axis: {resolvedY.label} <span className="text-[10px] text-zinc-500 font-normal">({resolvedY.unit})</span>
+                      Y-Axis: {resolvedY.label} <span className="text-3xs text-zinc-500 font-normal">({resolvedY.unit})</span>
                     </span>
-                    <span className="text-[10px] font-bold font-mono tabular-nums text-teal-800 dark:text-teal-300 shrink-0">
+                    <span className="text-3xs font-bold font-mono tabular-nums text-teal-800 dark:text-teal-300 shrink-0">
                       T1 {thresholds.pY1}% · T2 {thresholds.pY2}%
                     </span>
                   </div>
@@ -606,7 +606,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         <rect x={thresholds.pY1} y="0" width={Math.max(0, thresholds.pY2 - thresholds.pY1)} height="16" className="fill-teal-200 dark:fill-teal-800/60" />
                         <rect x={thresholds.pY2} y="0" width={Math.max(0, 100 - thresholds.pY2)} height="16" className="fill-teal-600 dark:fill-teal-500" />
                       </svg>
-                      <div className="relative z-10 h-full grid grid-cols-3 text-[9px] font-bold px-1.5 items-center">
+                      <div className="relative z-10 h-full grid grid-cols-3 text-4xs font-bold px-1.5 items-center">
                         <span className="text-zinc-800 dark:text-zinc-200 truncate">Low ({thresholds.pY1}%)</span>
                         <span className="text-teal-950 dark:text-teal-100 text-center truncate">Mid</span>
                         <span className="text-white text-right truncate">High ({100 - thresholds.pY2}%)</span>
@@ -617,7 +617,7 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                   {/* Dual Precision Range Inputs */}
                   <div className="space-y-1.5 pt-1">
                     <label className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 1 (Low/Mid):</span>
+                      <span className="text-3xs text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 1 (Low/Mid):</span>
                       <input
                         type="range"
                         min="5"
@@ -628,11 +628,11 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         onChange={(e) => handleUpdateThreshold('pY1', Number(e.target.value))}
                         className="w-full accent-teal-600 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
                       />
-                      <span className="text-[10px] font-bold w-12 text-right tabular-nums">{thresholds.pY1}%</span>
+                      <span className="text-3xs font-bold w-12 text-right tabular-nums">{thresholds.pY1}%</span>
                     </label>
 
                     <label className="flex items-center gap-2">
-                      <span className="text-[10px] text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 2 (Mid/High):</span>
+                      <span className="text-3xs text-zinc-600 dark:text-zinc-400 w-28 shrink-0 font-medium">Bracket 2 (Mid/High):</span>
                       <input
                         type="range"
                         min="40"
@@ -643,12 +643,12 @@ export const BivariateMapTray: React.FC<BivariateMapTrayProps> = ({
                         onChange={(e) => handleUpdateThreshold('pY2', Number(e.target.value))}
                         className="w-full accent-teal-600 cursor-pointer h-1.5 bg-zinc-200 dark:bg-zinc-800 rounded-lg"
                       />
-                      <span className="text-[10px] font-bold w-12 text-right tabular-nums">{thresholds.pY2}%</span>
+                      <span className="text-3xs font-bold w-12 text-right tabular-nums">{thresholds.pY2}%</span>
                     </label>
                   </div>
 
                   {cutoffs && (
-                    <div className="pt-2 border-t border-purple-200/50 dark:border-purple-900/30 flex items-center justify-between text-[10px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+                    <div className="pt-2 border-t border-purple-200/50 dark:border-purple-900/30 flex items-center justify-between text-3xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                       <span>Low: &lt; {formatBivariateValue(cutoffs.y1, resolvedY.unit)}</span>
                       <span>Mid: {formatBivariateValue(cutoffs.y1, resolvedY.unit)}–{formatBivariateValue(cutoffs.y2, resolvedY.unit)}</span>
                       <span>High: &gt; {formatBivariateValue(cutoffs.y2, resolvedY.unit)}</span>

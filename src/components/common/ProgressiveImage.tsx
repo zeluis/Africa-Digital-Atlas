@@ -117,10 +117,10 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
 
       {/* 3. Fallback state if all candidate URLs fail */}
       {hasFailedAll && (
-        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-3 text-center text-xs font-mono text-stone-500 dark:text-stone-400 bg-[#F4EFE6] dark:bg-stone-900/90 border border-stone-300 dark:border-stone-800">
+        <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-3 text-center text-xs font-mono text-stone-500 dark:text-stone-400 bg-parchment-muted dark:bg-stone-900/90 border border-stone-300 dark:border-stone-800">
           <BookOpen className="w-5 h-5 text-amber-800/40 dark:text-amber-400/40 mb-1" />
-          <span className="text-[10px] uppercase font-bold tracking-wider">Archival Plate Preserved</span>
-          <span className="text-[9px] text-stone-400 dark:text-stone-500 truncate max-w-[90%] mt-0.5">{alt}</span>
+          <span className="text-3xs uppercase font-bold tracking-wider">Archival Plate Preserved</span>
+          <span className="text-4xs text-stone-400 dark:text-stone-500 truncate max-w-[90%] mt-0.5">{alt}</span>
         </div>
       )}
     </div>

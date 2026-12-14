@@ -167,7 +167,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.985, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
       transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-      className={`fixed inset-x-2 bottom-20 z-40 max-h-[66dvh] md:inset-x-auto md:bottom-auto md:absolute md:top-3 md:right-3 sm:md:right-4 md:max-h-[82vh] w-auto ${
+      className={`fixed inset-x-2 bottom-20 z-40 max-h-[60vh] md:inset-x-auto md:bottom-auto md:absolute md:top-3 md:right-3 sm:md:right-4 md:max-h-[85vh] w-auto ${
         unifiedDeckTab === 'both'
           ? 'md:w-[760px] lg:w-[960px]'
           : 'md:w-[560px] lg:w-[680px]'
@@ -183,7 +183,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
             <h3 className="font-extrabold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 font-serif tracking-tight truncate">
               Cartographic Intelligence Deck
             </h3>
-            <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono truncate">
+            <p className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono truncate">
               Regions, Overlays, Admin-1 Topology &amp; Citations
             </p>
           </div>
@@ -266,7 +266,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                         : item.id === 'deck'
                           ? 'text-cyan-700 dark:text-cyan-300'
                           : 'text-zinc-900 dark:text-zinc-100';
-              return `${item.id === 'both' ? 'hidden md:flex' : 'flex'} items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+              return `${item.id === 'both' ? 'hidden md:flex' : 'flex'} items-center gap-1 px-2 py-1 rounded-lg text-2xs font-bold transition-all cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                 isActive
                   ? `bg-white dark:bg-zinc-900 ${activeText} shadow-xs`
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -312,7 +312,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                     UN M49 Macro-Regions
                   </h4>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <p className="text-2xs text-zinc-500 dark:text-zinc-400">
                     Click a region to focus &amp; zoom, or toggle its eye icon to layer visibility.
                   </p>
                 </div>
@@ -322,7 +322,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     handleShowAllRegions();
                     handleResetZoom();
                   }}
-                  className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                  className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                 >
                   Show All 54
                 </button>
@@ -369,13 +369,18 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                         }}
                         className="flex items-center gap-2.5 flex-1 text-left cursor-pointer"
                       >
-                        <span
-                          className="w-2.5 h-2.5 rounded-full shrink-0 ring-1 ring-white/40"
-                          style={{ backgroundColor: pill.color }}
-                        />
+                        <svg
+                          className={`w-2.5 h-2.5 shrink-0 transition-opacity ${
+                            isAll || visibleRegions.has(regionId) ? 'opacity-100' : 'opacity-45'
+                          }`}
+                          viewBox="0 0 10 10"
+                          aria-hidden="true"
+                        >
+                          <circle cx="5" cy="5" r="5" fill={pill.color} />
+                        </svg>
                         <div className="min-w-0">
                           <div className="text-xs font-bold truncate">{pill.fullName || pill.label}</div>
-                          <div className={`text-[10px] font-mono ${
+                          <div className={`text-3xs font-mono ${
                             (isAll && visibleRegions.size === 5) || isIsolated
                               ? 'text-zinc-300 dark:text-zinc-600'
                               : 'text-zinc-500 dark:text-zinc-400'
@@ -416,7 +421,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                     Regional Economic Communities (RECs)
                   </h4>
-                  <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                  <p className="text-2xs text-zinc-500 dark:text-zinc-400">
                     Highlight member states across African Union trade blocs.
                   </p>
                 </div>
@@ -424,7 +429,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <button
                     type="button"
                     onClick={() => setSelectedBlocId('ALL')}
-                    className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
+                    className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
                   >
                     Clear Bloc
                   </button>
@@ -450,11 +455,11 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     >
                       <div className="min-w-0 pr-2">
                         <div className="text-xs font-bold truncate">{bloc.shortName}</div>
-                        <div className={`text-[10px] truncate ${isSelected ? 'text-emerald-100' : 'text-zinc-500 dark:text-zinc-400'}`}>
+                        <div className={`text-3xs truncate ${isSelected ? 'text-emerald-100' : 'text-zinc-500 dark:text-zinc-400'}`}>
                           {bloc.name}
                         </div>
                       </div>
-                      <span className={`text-[11px] font-mono font-bold shrink-0 ${
+                      <span className={`text-2xs font-mono font-bold shrink-0 ${
                         isSelected ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'
                       }`}>
                         {bloc.count}
@@ -500,12 +505,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold truncate">UNESCO Heritage Sites</div>
-                        <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                        <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
                           {unescoSitesCount} inscribed properties
                         </div>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-mono font-bold ${showUnescoSites ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-400'}`}>
+                    <span className={`text-3xs font-mono font-bold ${showUnescoSites ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-400'}`}>
                       {showUnescoSites ? 'ON' : 'OFF'}
                     </span>
                   </button>
@@ -530,12 +535,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold truncate">Admin-1 Subdivisions</div>
-                        <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                        <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
                           1,017 internal boundaries
                         </div>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-mono font-bold ${showAdmin1Borders ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
+                    <span className={`text-3xs font-mono font-bold ${showAdmin1Borders ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
                       {showAdmin1Borders ? 'ON' : 'OFF'}
                     </span>
                   </button>
@@ -560,12 +565,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold truncate">Critical Minerals Layer</div>
-                        <div className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+                        <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
                           Strategic beneficiation nodes
                         </div>
                       </div>
                     </div>
-                    <span className={`text-[10px] font-mono font-bold ${showCriticalMinerals ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
+                    <span className={`text-3xs font-mono font-bold ${showCriticalMinerals ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
                       {showCriticalMinerals ? 'ON' : 'OFF'}
                     </span>
                   </button>
@@ -592,7 +597,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     <Grid className="w-3.5 h-3.5 text-sky-500" />
                     Graticule
                   </span>
-                  <span className="text-[10px] font-mono font-bold">{showGraticuleAndCompass ? 'ON' : 'OFF'}</span>
+                  <span className="text-3xs font-mono font-bold">{showGraticuleAndCompass ? 'ON' : 'OFF'}</span>
                 </button>
 
                 {isFinalMode && (
@@ -609,7 +614,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       <Compass className="w-3.5 h-3.5 text-emerald-500" />
                       Cartouche Overlay
                     </span>
-                    <span className="text-[10px] font-mono font-bold">{showCartouche ? 'ON' : 'OFF'}</span>
+                    <span className="text-3xs font-mono font-bold">{showCartouche ? 'ON' : 'OFF'}</span>
                   </button>
                 )}
 
@@ -627,7 +632,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       <Droplet className="w-3.5 h-3.5 text-cyan-500" />
                       ITCZ Monsoon
                     </span>
-                    <span className="text-[10px] font-mono font-bold">{showItcz ? 'ON' : 'OFF'}</span>
+                    <span className="text-3xs font-mono font-bold">{showItcz ? 'ON' : 'OFF'}</span>
                   </button>
                 )}
 
@@ -645,7 +650,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       <SunMedium className="w-3.5 h-3.5 text-amber-500" />
                       Solar Terminator
                     </span>
-                    <span className="text-[10px] font-mono font-bold">{showSolarTerminator ? 'ON' : 'OFF'}</span>
+                    <span className="text-3xs font-mono font-bold">{showSolarTerminator ? 'ON' : 'OFF'}</span>
                   </button>
                 )}
               </div>
@@ -665,7 +670,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-xs font-bold truncate">AKP Registry</div>
-                    <div className="text-[10px] opacity-75 truncate">241-Dataset Index</div>
+                    <div className="text-3xs opacity-75 truncate">241-Dataset Index</div>
                   </div>
                 </button>
 
@@ -677,7 +682,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-xs font-bold truncate">Colophon</div>
-                    <div className="text-[10px] opacity-75 truncate">Geodesy &amp; Specs</div>
+                    <div className="text-3xs opacity-75 truncate">Geodesy &amp; Specs</div>
                   </div>
                 </button>
 
@@ -694,7 +699,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   <Quote className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-xs font-bold truncate">Cite (DOI)</div>
-                    <div className="text-[10px] opacity-75 truncate">BibTeX · CFF · RIS</div>
+                    <div className="text-3xs opacity-75 truncate">BibTeX · CFF · RIS</div>
                   </div>
                 </button>
               </div>
@@ -726,14 +731,14 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
                   Clean Power, Reserves &amp; Continental Flows
                 </h4>
-                <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                <p className="text-2xs text-zinc-500 dark:text-zinc-400">
                   Toggle EC AKP energy infrastructure, biosphere sanctuaries, and animated trade arteries.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setUnifiedDeckTab('deck')}
-                className="text-[11px] font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer shrink-0"
+                className="text-2xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer shrink-0"
               >
                 9-Layer Deck →
               </button>
@@ -758,12 +763,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold">Clean Power &amp; Hydroelectric Dams</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
                       European Commission AKP renewable stations, solar complexes &amp; major dams
                     </div>
                   </div>
                 </div>
-                <span className={`text-[11px] font-mono font-bold ml-3 shrink-0 ${
+                <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showPowerPlants ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-400'
                 }`}>
                   {showPowerPlants ? 'ON' : 'OFF'}
@@ -788,12 +793,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold">Protected Biosphere Reserves</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
                       BIOPAMA ecological sanctuaries, national parks &amp; conservation corridors
                     </div>
                   </div>
                 </div>
-                <span className={`text-[11px] font-mono font-bold ml-3 shrink-0 ${
+                <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showProtectedAreas ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'
                 }`}>
                   {showProtectedAreas ? 'ON' : 'OFF'}
@@ -818,12 +823,12 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   </div>
                   <div className="min-w-0">
                     <div className="text-xs font-bold">Animated Continental Flows &amp; Corridors</div>
-                    <div className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate">
+                    <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
                       Subsea fiber optics, power pool interconnects &amp; metropolitan pulse nodes
                     </div>
                   </div>
                 </div>
-                <span className={`text-[11px] font-mono font-bold ml-3 shrink-0 ${
+                <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showThematicOverlays ? 'text-cyan-700 dark:text-cyan-400' : 'text-zinc-400'
                 }`}>
                   {showThematicOverlays ? 'ON' : 'OFF'}
@@ -861,7 +866,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   </button>
                 )}
               </div>
-              <div className="flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 px-1">
+              <div className="flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400 px-1">
                 <span className="truncate mr-2">
                   {selectedEntityId ? (AFRICA_FINAL_MAP[selectedEntityId]?.name || selectedEntityId) : 'All African Territories'}
                 </span>
@@ -903,13 +908,13 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                         <CountryFlag entityId={adm.iso3 || ''} size="xs" />
                         <div className="min-w-0">
                           <p className="text-xs font-bold truncate leading-tight">{adm.name}</p>
-                          <p className="text-[10px] text-zinc-400 dark:text-zinc-500 truncate">
+                          <p className="text-3xs text-zinc-400 dark:text-zinc-500 truncate">
                             {adm.countryName} ({adm.iso3})
                           </p>
                         </div>
                       </div>
                       <div className="flex items-center gap-1.5 shrink-0">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-bold">
+                        <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-bold">
                           {adm.admin1Code || adm.id}
                         </span>
                         <div className={`p-1 rounded-lg ${isAdmSelected ? 'bg-emerald-600 text-white' : 'text-zinc-400'}`}>
@@ -947,7 +952,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     setShowPowerPlants(true);
                     setShowProtectedAreas(true);
                   }}
-                  className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
+                  className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
                 >
                   All On
                 </button>
@@ -959,7 +964,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     setShowPowerPlants(false);
                     setShowProtectedAreas(false);
                   }}
-                  className="text-[10px] font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
+                  className="text-3xs font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
                 >
                   All Off
                 </button>
@@ -982,19 +987,28 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ backgroundColor: `${item.color}15`, border: `1px solid ${item.color}40` }}
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                          ({
+                            '#0284c7': 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-sky-400',
+                            '#ef4444': 'bg-red-500/10 border-red-500/25 text-red-500 dark:text-red-400',
+                            '#0891b2': 'bg-cyan-600/10 border-cyan-600/25 text-cyan-600 dark:text-cyan-400',
+                            '#d97706': 'bg-amber-600/10 border-amber-600/25 text-amber-600 dark:text-amber-400',
+                            '#ca8a04': 'bg-yellow-600/10 border-yellow-600/25 text-yellow-600 dark:text-yellow-400',
+                            '#059669': 'bg-emerald-600/10 border-emerald-600/25 text-emerald-600 dark:text-emerald-400',
+                            '#7c3aed': 'bg-violet-600/10 border-violet-600/25 text-violet-600 dark:text-violet-400',
+                          } as Record<string, string>)[item.color] || 'bg-zinc-500/10 border-zinc-500/25 text-zinc-600 dark:text-zinc-400'
+                        }`}
                       >
-                        <Icon className="w-3.5 h-3.5" style={{ color: item.color }} />
+                        <Icon className="w-3.5 h-3.5" />
                       </div>
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate flex items-center gap-1.5">
                           {item.label}
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                          <span className="text-3xs font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                             {item.count}
                           </span>
                         </div>
-                        <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{item.badge}</div>
+                        <div className="text-3xs text-zinc-500 dark:text-zinc-400 truncate">{item.badge}</div>
                       </div>
                     </div>
                     <div className="flex items-center gap-1.5 shrink-0 ml-2">
@@ -1013,11 +1027,11 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
               })}
             </div>
 
-            <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400">
               <button
                 type="button"
                 onClick={() => setIsCatalogueModalOpen(true)}
-                className="text-[10px] font-bold text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-3xs font-bold text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 <Database className="w-3 h-3" />
                 <span>AKP Registry Modal</span>
@@ -1028,7 +1042,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                   setIsUnifiedDeckOpen(false);
                   setIsAdmin1InspectorOpen(false);
                 }}
-                className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer"
+                className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-3xs font-bold cursor-pointer"
               >
                 Done
               </button>

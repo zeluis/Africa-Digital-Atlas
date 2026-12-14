@@ -80,9 +80,11 @@ export const PreColonialKingdomBeaconsLayer: React.FC<PreColonialKingdomBeaconsL
       return (
         <g
           key={`${keyPrefix}-${entity.id}`}
+          data-pan-ignore="true"
           transform={`translate(${x}, ${y})`}
           className="cursor-pointer group transition-opacity duration-300 ease-out"
           opacity={beaconOpacity}
+          onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
           onClick={(e) => {
             e.stopPropagation();
@@ -125,8 +127,10 @@ export const PreColonialKingdomBeaconsLayer: React.FC<PreColonialKingdomBeaconsL
           <circle cx="0" cy="0" r="26" fill="#ffffff" />
 
           <g
+            data-pan-ignore="true"
             transform={`translate(${labelOffsetX}, ${labelOffsetY})`}
             className="cursor-pointer pointer-events-auto"
+            onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();
               onSelectEntity(entity);

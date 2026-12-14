@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import { ThematicPillarId } from '../services/wikipediaService';
 import { AtlasEntity } from '../data/types';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { getCountryRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -41,6 +42,8 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
   onSelectCountry,
   onNavigateTab
 }) => {
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   useCountrySilhouettesLoaded();
   useCountryHeaderDataLoaded();
   const archivalLoaded = useArchivalCartographyLoaded();
@@ -64,7 +67,14 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
   const calmClass = getRegionCalmClass(currentEntity.region);
   const headerData = COUNTRY_HEADER_DATA[currentEntity.id];
   const silhouette = getCountrySilhouette(currentEntity.id);
-  const heritageSites = useMemo(() => atlas.getHeritageSites(currentEntity.id), [currentEntity.id]);
+  const heritageSites = useMemo(
+    () => atlas.getHeritageSites(currentEntity.id),
+    [currentEntity.id, extendedLoaded, obsRevision]
+  );
+  const continentalHeritageCount = useMemo(
+    () => atlas.getHeritageSites().length,
+    [extendedLoaded, obsRevision]
+  );
 
   const kingdomsRoute = useMemo(
     () => buildEntityKingdomsRoute(currentEntity),
@@ -103,6 +113,7 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
     silhouette,
     tonalBadgeText: tonal.badge.text,
     calmClass,
+    continentalHeritageCount,
     onSelectCountry,
     onNavigateTab,
   };

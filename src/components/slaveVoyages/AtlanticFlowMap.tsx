@@ -1,35 +1,30 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
+import { useSvgViewBoxPanZoom } from '../../hooks/usePanZoomViewport';
+import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { m, AnimatePresence } from 'motion/react';
 import { REGIONAL_ROUTE_FLOWS } from '../../data/slaveVoyagesData';
 import { RegionalRouteFlow, EpistemicMode } from '../../data/slaveVoyagesTypes';
 import { AfricaVectorContinent } from '../common/AfricaVectorContinent';
 import { AtlasSelect } from '../common/AtlasSelect';
-import { 
-  Play, 
-  Pause, 
-  RotateCcw, 
-  Layers, 
-  Compass, 
-  Wind, 
-  Eye, 
-  EyeOff, 
-  MapPin, 
-  Sparkles, 
-  Navigation, 
-  Waves, 
-  Activity,
-  Sliders,
-  Maximize2,
+import {
+  Play,
+  Pause,
+  RotateCcw,
+  Layers,
+  Compass,
+  Wind,
+  Sun,
+  Snowflake,
+  Sprout,
+  MapPin,
+  Sparkles,
+  Navigation,
+  Waves,
   X,
-  Info,
-  ChevronRight,
-  ChevronLeft,
-  ChevronDown,
-  ChevronUp,
-  Anchor,
-  Calendar,
-  Filter
+  Filter,
+  ZoomIn,
+  ZoomOut,
 } from 'lucide-react';
 import {
   mapCalendarSeasonToHydro,
@@ -139,13 +134,13 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   const [internalIsSeasonalityOpen, setInternalIsSeasonalityOpen] = useState(false);
 
   const isSeasonalityActive = isSeasonalityOpen !== undefined ? isSeasonalityOpen : internalIsSeasonalityOpen;
-  const handleToggleSeasonality = () => {
+  const handleToggleSeasonality = useCallback(() => {
     if (onToggleSeasonality) {
       onToggleSeasonality();
     } else {
       setInternalIsSeasonalityOpen(prev => !prev);
     }
-  };
+  }, [onToggleSeasonality]);
 
   // Hide global app footer while AtlanticFlowMap is mounted
   useEffect(() => {
@@ -155,22 +150,40 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
     };
   }, []);
 
-  // Keyboard accessibility: dismiss panel or return to overview with Escape
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      if (document.querySelector('[data-dialog-open="true"]')) return;
-      if (e.key === 'Escape') {
-        if (isSeasonalityActive) {
-          handleToggleSeasonality();
-        } else if (onBackToOverview) {
-          onBackToOverview();
-        }
+  // Viewport SVG pan/zoom + keyboard accessibility
+  const viewportContainerRef = useRef<HTMLDivElement>(null);
+  const {
+    viewBox: currentViewBox,
+    viewBoxRef: currentViewBoxRef,
+    isDragging,
+    stepZoom,
+    resetViewBox,
+    handleMouseDown,
+    handleMouseMove,
+    handleMouseUp,
+  } = useSvgViewBoxPanZoom(viewportContainerRef, {
+    initialViewBox: { x: 0, y: 0, w: 1000, h: 580 },
+    minWidth: 320,
+    maxWidth: 1000,
+    minHeight: 185,
+    maxHeight: 580,
+    wheelMinWidth: 320,
+    wheelMaxWidth: 1000,
+    wheelMinHeight: 185,
+    wheelMaxHeight: 580,
+    enableKeyboardShortcuts: true,
+    clampX: [0, 680],
+    clampY: [0, 395],
+    onEscape: () => {
+      if (isSeasonalityActive) {
+        handleToggleSeasonality();
+      } else if (onBackToOverview) {
+        onBackToOverview();
       }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isSeasonalityActive, onBackToOverview]);
+    },
+  });
+
+  const zoomPercent = Math.round((1000 / currentViewBox.w) * 100);
 
   // Hydrodynamic Ocean Currents Particle Streamlines Engine
   const oceanCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -239,6 +252,21 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+    const applyCanvasViewBoxTransform = () => {
+      const displayWidth = canvas.parentElement?.clientWidth || 0;
+      const displayHeight = canvas.parentElement?.clientHeight || 0;
+      if (displayWidth === 0 || displayHeight === 0) return;
+
+      const vb = currentViewBoxRef.current;
+      const scale = Math.min(displayWidth / vb.w, displayHeight / vb.h);
+      const offsetX = (displayWidth - vb.w * scale) / 2 - vb.x * scale;
+      const offsetY = (displayHeight - vb.h * scale) / 2 - vb.y * scale;
+
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.translate(offsetX * dpr, offsetY * dpr);
+      ctx.scale(scale * dpr, scale * dpr);
+    };
+
     const handleResize = () => {
       if (!canvas.parentElement) return;
       const displayWidth = canvas.parentElement.clientWidth;
@@ -248,13 +276,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       canvas.width = displayWidth * dpr;
       canvas.height = displayHeight * dpr;
 
-      const scale = Math.min(displayWidth / VIRTUAL_WIDTH, displayHeight / VIRTUAL_HEIGHT);
-      const offsetX = (displayWidth - VIRTUAL_WIDTH * scale) / 2;
-      const offsetY = (displayHeight - VIRTUAL_HEIGHT * scale) / 2;
-
-      ctx.setTransform(1, 0, 0, 1, 0, 0);
-      ctx.translate(offsetX * dpr, offsetY * dpr);
-      ctx.scale(scale * dpr, scale * dpr);
+      applyCanvasViewBoxTransform();
       wakeFlowLoopRef.current?.();
     };
 
@@ -313,7 +335,9 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       const curRatio = prevM.activeRatio * (1 - t) + targetM.activeRatio * t;
       const activeLimit = Math.floor(num * curRatio);
 
-      ctx.clearRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      applyCanvasViewBoxTransform();
 
       const activePalette = cachedIsDark ? paletteCache.dark : paletteCache.light;
 
@@ -433,6 +457,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
     };
   }, []);
 
+  useEffect(() => {
+    wakeFlowLoopRef.current?.();
+  }, [currentViewBox]);
+
   const playbackYearRef = useRef<number>(playbackYear);
   useEffect(() => {
     playbackYearRef.current = playbackYear;
@@ -464,33 +492,33 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   };
 
   // Filter routes based on selected corridor preset
-  const filteredRoutes = REGIONAL_ROUTE_FLOWS.filter(r => {
+  const filteredRoutes = useMemo(() => REGIONAL_ROUTE_FLOWS.filter(r => {
     if (destinationFilter === 'all') return true;
     return r.targetRegion.toLowerCase().includes(destinationFilter.toLowerCase());
-  });
+  }), [destinationFilter]);
 
   const selectedRoute = REGIONAL_ROUTE_FLOWS.find(r => r.id === selectedRouteId) || hoveredRoute;
 
   return (
-    <div className="relative w-full rounded-3xl border border-[#DCD3C1] dark:border-zinc-800 bg-[#FDFBF7] dark:bg-zinc-950 text-[#1C1917] dark:text-white overflow-hidden shadow-lg select-none">
+    <div className="relative w-full rounded-3xl border border-parchment-sand dark:border-zinc-800 bg-[#FDFBF7] dark:bg-zinc-950 text-stone-900 dark:text-white overflow-hidden shadow-lg select-none">
       {/* 1. Map Header & Controls */}
-      <div className="flex flex-wrap items-center justify-between p-4 bg-[#FAF6EE] dark:bg-zinc-900/95 border-b border-[#DCD3C1] dark:border-zinc-800 gap-3">
+      <div className="flex flex-wrap items-center justify-between p-4 bg-parchment-warm dark:bg-zinc-900/95 border-b border-parchment-sand dark:border-zinc-800 gap-3">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 rounded-xl bg-[#C2410C]/10 text-[#C2410C] border border-[#C2410C]/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 shadow-xs">
+          <div className="p-2.5 rounded-xl bg-orange-700/10 text-orange-700 border border-orange-700/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 shadow-xs">
             <Compass className="w-5 h-5 animate-spin-slow" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <h3 className="font-extrabold text-sm text-[#1C1917] dark:text-zinc-100 tracking-tight flex items-center gap-2">
+              <h3 className="font-extrabold text-sm text-stone-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
                 <span>Interactive Atlantic Geodesic Flow Network</span>
-                <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#9A3412] dark:text-emerald-400 font-bold">
+                <span className="inline-flex items-center gap-1 text-2xs font-mono text-orange-800 dark:text-emerald-400 font-bold">
                   <span className="text-stone-400" aria-hidden="true">·</span>
-                  <Sparkles className="w-3 h-3 text-[#C2410C] dark:text-emerald-400" />
+                  <Sparkles className="w-3 h-3 text-orange-700 dark:text-emerald-400" />
                   1514–1866 Canonical System
                 </span>
               </h3>
             </div>
-            <p className="text-xs text-[#78716C] dark:text-zinc-400">
+            <p className="text-xs text-stone-500 dark:text-zinc-400">
               Middle Passage Geodesic Arcs • Volume-scaled bandwidth • Middle Passage mortality heatmap
             </p>
           </div>
@@ -499,8 +527,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
         {/* Interactive Layer Toggles */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Destination Corridor Filter */}
-          <div className="flex items-center gap-1 ps-2.5 pe-1 py-0.5 rounded-lg bg-white dark:bg-zinc-800/80 border border-[#DCD3C1] dark:border-zinc-700 text-xs font-mono">
-            <Filter className="w-3.5 h-3.5 text-[#78716C] dark:text-zinc-400 shrink-0" />
+          <div className="flex items-center gap-1 ps-2.5 pe-1 py-0.5 rounded-lg bg-white dark:bg-zinc-800/80 border border-parchment-sand dark:border-zinc-700 text-xs font-mono">
+            <Filter className="w-3.5 h-3.5 text-stone-500 dark:text-zinc-400 shrink-0" />
             <AtlasSelect
               aria-label="Filter trans-Atlantic destination corridor"
               value={destinationFilter}
@@ -508,7 +536,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               accent="amber"
               size="xs"
               variant="ghost"
-              className="text-[#1C1917] dark:text-zinc-200 font-bold text-xs py-1"
+              className="text-stone-900 dark:text-zinc-200 font-bold text-xs py-1"
             >
               <option value="all">All Destinations</option>
               <option value="Brazil">Brazil Corridors</option>
@@ -523,8 +551,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             onClick={() => setShowContinents(!showContinents)}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showContinents
-                ? 'bg-[#EFE7D5] dark:bg-emerald-500/20 border-[#C2410C]/50 dark:border-emerald-500/40 text-[#9A3412] dark:text-emerald-300'
-                : 'bg-white dark:bg-zinc-800/80 border-[#DCD3C1] dark:border-zinc-700 text-[#78716C] dark:text-zinc-400'
+                ? 'bg-[#EFE7D5] dark:bg-emerald-500/20 border-orange-700/50 dark:border-emerald-500/40 text-orange-800 dark:text-emerald-300'
+                : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
             title="Toggle Continental Silhouettes"
           >
@@ -537,7 +565,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showMortalityColors
                 ? 'bg-[#FEF3C7] dark:bg-amber-500/20 border-[#F59E0B] dark:border-amber-500/40 text-[#92400E] dark:text-amber-300'
-                : 'bg-white dark:bg-zinc-800/80 border-[#DCD3C1] dark:border-zinc-700 text-[#78716C] dark:text-zinc-400'
+                : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
           >
             <span>Mortality Colors: {showMortalityColors ? 'ON' : 'OFF'}</span>
@@ -548,7 +576,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showPorts
                 ? 'bg-[#DCFCE7] dark:bg-emerald-500/20 border-[#10B981] dark:border-emerald-500/40 text-[#166534] dark:text-emerald-300'
-                : 'bg-white dark:bg-zinc-800/80 border-[#DCD3C1] dark:border-zinc-700 text-[#78716C] dark:text-zinc-400'
+                : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
@@ -560,7 +588,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showOceanCurrents
                 ? 'bg-[#E0F2FE] dark:bg-sky-500/20 border-[#0284C7] dark:border-sky-500/40 text-[#0369A1] dark:text-sky-300'
-                : 'bg-white dark:bg-zinc-800/80 border-[#DCD3C1] dark:border-zinc-700 text-[#78716C] dark:text-zinc-400'
+                : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
             title="Toggle Dynamic Ocean Hydrodynamic Particle Streamlines"
           >
@@ -574,19 +602,19 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             onClick={handleToggleSeasonality}
             aria-expanded={isSeasonalityActive}
             aria-controls="route-seasonality-simulator-panel"
-            className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C] ${
+            className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700 ${
               isSeasonalityActive
-                ? 'bg-[#C2410C] text-white border-[#C2410C] shadow-sm scale-102'
-                : 'bg-white dark:bg-zinc-800/80 border-[#DCD3C1] dark:border-zinc-700 text-[#57534E] dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-[#C2410C]/40'
+                ? 'bg-orange-700 text-white border-orange-700 shadow-sm scale-102'
+                : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-orange-700/40'
             }`}
             title="Toggle Route Seasonality Simulator Sliding Panel"
           >
-            <Wind className={`w-3.5 h-3.5 ${isSeasonalityActive ? 'text-white animate-spin-slow' : 'text-[#C2410C]'}`} />
+            <Wind className={`w-3.5 h-3.5 ${isSeasonalityActive ? 'text-white animate-spin-slow' : 'text-orange-700'}`} />
             <span>Seasonality Simulator</span>
-            <span className={`px-1.5 py-0.2 rounded-md text-[9px] font-bold ${
+            <span className={`px-1.5 py-0.2 rounded-md text-4xs font-bold ${
               isSeasonalityActive
                 ? 'bg-white/20 text-white'
-                : 'bg-[#C2410C]/10 text-[#C2410C] dark:bg-amber-400/15 dark:text-amber-300'
+                : 'bg-orange-700/10 text-orange-700 dark:bg-amber-400/15 dark:text-amber-300'
             }`}>
               {selectedSeason.toUpperCase()}
             </span>
@@ -597,7 +625,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             <button
               type="button"
               onClick={onSwitchToPorts}
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-[#DCD3C1] dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500/60 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-parchment-sand dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500/60 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               title="Switch directly to African Embarkation Ports & Forts GIS"
             >
               <MapPin className="w-3.5 h-3.5" />
@@ -610,7 +638,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             <button
               type="button"
               onClick={onBackToOverview}
-              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-[#DCD3C1] dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-[#57534E] dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-[#C2410C]/50 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#C2410C]"
+              className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-parchment-sand dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-stone-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-orange-700/50 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
               title="Return to Transatlantic Slave Trade Overview"
             >
               <span>← Back to Overview</span>
@@ -620,8 +648,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       </div>
 
       {/* Major Corridors Segmented Filter Strip */}
-      <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-[#FAF6EE] dark:bg-zinc-900 border-b border-[#DCD3C1] dark:border-zinc-800 text-xs">
-        <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-[#78716C] dark:text-zinc-400 mr-2">
+      <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-parchment-warm dark:bg-zinc-900 border-b border-parchment-sand dark:border-zinc-800 text-xs">
+        <span className="text-3xs font-mono uppercase font-bold tracking-wider text-stone-500 dark:text-zinc-400 mr-2">
           MAJOR CORRIDORS:
         </span>
         {([
@@ -638,8 +666,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             onClick={() => setDestinationFilter(corr.id)}
             className={`px-3 py-1 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer shadow-xs ${
               destinationFilter === corr.id
-                ? 'bg-[#C2410C] text-white shadow-xs'
-                : 'bg-white dark:bg-zinc-800 text-[#57534E] dark:text-zinc-300 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 border border-[#DCD3C1] dark:border-zinc-700'
+                ? 'bg-orange-700 text-white shadow-xs'
+                : 'bg-white dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 border border-parchment-sand dark:border-zinc-700'
             }`}
           >
             {corr.label}
@@ -648,9 +676,21 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       </div>
 
       {/* 2. Main Map Viewport & Sliding Seasonality Simulator Panel */}
-      <div className="relative w-full overflow-hidden bg-[#FAF6EE] dark:bg-zinc-950 flex items-center justify-center min-h-[540px] select-none">
+      <div
+        ref={viewportContainerRef}
+        tabIndex={0}
+        role="region"
+        aria-label="Atlantic Geodesic Flow Map viewport. Use arrow keys to pan, plus or minus to zoom, 0 to reset view, and Tab to step across corridors and ports."
+        onMouseDown={handleMouseDown}
+        onMouseMove={handleMouseMove}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={handleMouseUp}
+        className={`relative w-full overflow-hidden bg-parchment-warm dark:bg-zinc-950 flex items-center justify-center min-h-[540px] select-none touch-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700 ${
+          isDragging ? 'cursor-grabbing' : 'cursor-grab'
+        }`}
+      >
           <svg
-            viewBox="0 0 1000 580"
+            viewBox={`${currentViewBox.x} ${currentViewBox.y} ${currentViewBox.w} ${currentViewBox.h}`}
             className="w-full h-full block svg-crisp-geometry"
           >
             <defs>
@@ -791,12 +831,31 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   const [x2, y2] = projectCoord(wind.endLat, wind.endLng);
 
                   return (
-                    <g 
+                    <g
                       key={wind.id}
-                      className="cursor-pointer group"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`Trade wind: ${wind.name}. ${wind.description}`}
+                      className="cursor-pointer group focus:outline-none"
+                      onMouseDown={(e) => e.stopPropagation()}
                       onMouseEnter={() => setHoveredWind(wind)}
                       onMouseLeave={() => setHoveredWind(null)}
+                      onFocus={() => setHoveredWind(wind)}
+                      onBlur={() => setHoveredWind((prev) => (prev?.id === wind.id ? null : prev))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setHoveredWind((prev) => (prev?.id === wind.id ? null : wind));
+                        }
+                      }}
                     >
+                      <path
+                        d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
+                        fill="none"
+                        stroke="transparent"
+                        strokeWidth="10"
+                      />
                       <path
                         d={`M ${x1} ${y1} Q ${cx} ${cy} ${x2} ${y2}`}
                         fill="none"
@@ -804,7 +863,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                         strokeWidth="2.5"
                         strokeDasharray="6 4"
                         strokeOpacity="0.75"
-                        className="transition-all group-hover:[stroke-width:4]"
+                        className="transition-all group-hover:[stroke-width:4] group-focus-visible:[stroke-width:4]"
                       />
                     </g>
                   );
@@ -845,12 +904,27 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 const animatedDur = baseDur * seasonMult;
 
                 return (
-                  <g 
+                  <g
                     key={route.id}
-                    className="cursor-pointer transition-all duration-300 group"
+                    tabIndex={0}
+                    role="button"
+                    aria-pressed={isSelected}
+                    aria-label={`${route.sourceRegion} to ${route.targetRegion}: ${(route.embarkedCount / 1000).toFixed(0)}k embarked, ${route.avgMortalityRate.toFixed(1)}% mortality`}
+                    className="cursor-pointer transition-all duration-300 group focus:outline-none"
+                    onMouseDown={(e) => e.stopPropagation()}
                     onClick={() => onSelectRoute && onSelectRoute(route)}
                     onMouseEnter={() => setHoveredRoute(route)}
                     onMouseLeave={() => setHoveredRoute(null)}
+                    onFocus={() => setHoveredRoute(route)}
+                    onBlur={() => setHoveredRoute((prev) => (prev?.id === route.id ? null : prev))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        setHoveredRoute(route);
+                        onSelectRoute?.(route);
+                      }
+                    }}
                   >
                     {(isHovered || isSelected) && (
                       <path
@@ -929,11 +1003,28 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   const pillY = y - 9;
 
                   return (
-                    <g 
+                    <g
                       key={`port-${idx}`}
-                      className="cursor-pointer transition-transform hover:scale-110"
+                      tabIndex={0}
+                      role="button"
+                      aria-label={`${port.name}, ${port.region}, ${port.volume}`}
+                      className="cursor-pointer transition-transform hover:scale-110 focus:outline-none"
+                      onMouseDown={(e) => e.stopPropagation()}
                       onMouseEnter={() => setHoveredNode(port)}
                       onMouseLeave={() => setHoveredNode(null)}
+                      onFocus={() => setHoveredNode(port)}
+                      onBlur={() => setHoveredNode((prev: any) => (prev?.name === port.name ? null : prev))}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setHoveredNode(port);
+                      }}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          e.stopPropagation();
+                          setHoveredNode((prev: any) => (prev?.name === port.name ? null : port));
+                        }
+                      }}
                     >
                       <circle
                         cx={x}
@@ -982,21 +1073,71 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           {/* Real-Time HTML5 Ocean Currents & Particle Streamlines */}
           <canvas ref={oceanCanvasRef} className="absolute inset-0 w-full h-full block cursor-crosshair z-10 pointer-events-none" />
 
+          {/* Floating Pan/Zoom Controls Overlay */}
+          <div
+            role="toolbar"
+            aria-label="Flow map zoom controls"
+            onMouseDown={(e) => e.stopPropagation()}
+            className={`absolute bottom-4 z-20 flex items-center gap-0.5 p-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 shadow-lg backdrop-blur-md transition-[right] duration-200 ${
+              isSeasonalityActive ? 'right-4 sm:right-[406px] md:right-[436px]' : 'right-4'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => stepZoom(0.75)}
+              aria-label="Zoom In"
+              title="Zoom In (+)"
+              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
+            >
+              <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <span className="text-2xs font-mono font-bold px-1.5 text-stone-600 dark:text-zinc-300 tabular-nums min-w-[40px] text-center">
+              {zoomPercent}%
+            </span>
+            <button
+              type="button"
+              onClick={() => stepZoom(1.33)}
+              aria-label="Zoom Out"
+              title="Zoom Out (-)"
+              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
+            >
+              <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+            <div className="w-px h-3.5 bg-parchment-sand dark:bg-zinc-700 mx-0.5" />
+            <button
+              type="button"
+              onClick={() => resetViewBox()}
+              aria-label="Reset Flow Map View"
+              title="Reset View (0)"
+              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
+            >
+              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
+            </button>
+          </div>
+
+          <div className="sr-only" aria-live="polite">
+            {`Atlantic Flow Map viewport at ${zoomPercent}% zoom.${
+              selectedRoute
+                ? ` Active route: ${selectedRoute.sourceRegion} to ${selectedRoute.targetRegion}, ${selectedRoute.avgMortalityRate.toFixed(1)}% average mortality.`
+                : ''
+            }`}
+          </div>
+
           {/* Floating Route Inspection Tooltip */}
           {hoveredRoute && (
-            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-[#DCD3C1] dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1.5 pointer-events-none text-left z-20">
-              <div className="flex items-center justify-between text-xs font-mono font-bold text-[#C2410C] dark:text-emerald-400">
+            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1.5 pointer-events-none text-left z-20">
+              <div className="flex items-center justify-between text-xs font-mono font-bold text-orange-700 dark:text-emerald-400">
                 <span>{hoveredRoute.sourceRegion}</span>
                 <span>➔ {hoveredRoute.targetRegion}</span>
               </div>
-              <div className="text-xs space-y-1 text-[#57534E] dark:text-zinc-300 font-mono">
+              <div className="text-xs space-y-1 text-stone-600 dark:text-zinc-300 font-mono">
                 <div className="flex justify-between">
                   <span>Embarked:</span>
-                  <strong className="text-[#1C1917] dark:text-zinc-100">{(hoveredRoute.embarkedCount / 1000).toFixed(0)}k</strong>
+                  <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.embarkedCount / 1000).toFixed(0)}k</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Disembarked:</span>
-                  <strong className="text-[#1C1917] dark:text-zinc-100">{(hoveredRoute.disembarkedCount / 1000).toFixed(0)}k</strong>
+                  <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.disembarkedCount / 1000).toFixed(0)}k</strong>
                 </div>
                 <div className="flex justify-between">
                   <span>Mortality:</span>
@@ -1010,13 +1151,13 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
 
           {/* Floating Port Inspection Tooltip */}
           {hoveredNode && !hoveredRoute && (
-            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-[#DCD3C1] dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1 pointer-events-none text-left z-20">
+            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1 pointer-events-none text-left z-20">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-400 font-mono">
                 <MapPin className="w-3.5 h-3.5" />
                 <span>{hoveredNode.name}</span>
               </div>
-              <p className="text-[11px] text-[#57534E] dark:text-zinc-300 font-mono">Region: {hoveredNode.region}</p>
-              <p className="text-[11px] text-[#C2410C] dark:text-amber-400 font-mono font-bold">Historical Volume: {hoveredNode.volume}</p>
+              <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">Region: {hoveredNode.region}</p>
+              <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">Historical Volume: {hoveredNode.volume}</p>
             </div>
           )}
 
@@ -1027,7 +1168,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 <Wind className="w-4 h-4" />
                 <span>{hoveredWind.name}</span>
               </div>
-              <p className="text-xs text-[#57534E] dark:text-zinc-300 leading-relaxed">{hoveredWind.description}</p>
+              <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">{hoveredWind.description}</p>
             </div>
           )}
         {/* Route Seasonality Simulator Sliding Drawer */}
@@ -1054,26 +1195,26 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 animate={{ x: 0, opacity: 1 }}
                 exit={{ x: '100%', opacity: 0 }}
                 transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-                className="absolute top-0 right-0 bottom-0 w-full sm:w-[390px] md:w-[420px] bg-[#FAF6EE]/98 dark:bg-zinc-900/98 backdrop-blur-md border-l border-[#DCD3C1] dark:border-zinc-800 shadow-2xl z-30 flex flex-col text-left overflow-hidden"
+                className="absolute top-0 right-0 bottom-0 w-full sm:w-[390px] md:w-[420px] bg-parchment-warm/98 dark:bg-zinc-900/98 backdrop-blur-md border-l border-parchment-sand dark:border-zinc-800 shadow-2xl z-30 flex flex-col text-left overflow-hidden"
               >
                 {/* Header */}
-                <div className="p-4 border-b border-[#DCD3C1] dark:border-zinc-800 flex items-center justify-between gap-3 bg-white/60 dark:bg-zinc-950/60 shrink-0">
+                <div className="p-4 border-b border-parchment-sand dark:border-zinc-800 flex items-center justify-between gap-3 bg-white/60 dark:bg-zinc-950/60 shrink-0">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-2 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-[#C2410C] dark:text-orange-400 shrink-0 border border-orange-200 dark:border-orange-900/50">
+                    <div className="p-2 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400 shrink-0 border border-orange-200 dark:border-orange-900/50">
                       <Wind className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <h4 className="font-extrabold text-xs text-[#1C1917] dark:text-zinc-100 uppercase tracking-wider truncate">
+                      <h4 className="font-extrabold text-xs text-stone-900 dark:text-zinc-100 uppercase tracking-wider truncate">
                         Route Seasonality Simulator
                       </h4>
-                      <p className="text-[10px] text-[#78716C] dark:text-zinc-400 truncate">
+                      <p className="text-3xs text-stone-500 dark:text-zinc-400 truncate">
                         Middle Passage meteorological dynamics
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="hidden sm:inline-block text-[9px] font-mono px-1.5 py-0.5 rounded-md bg-stone-200/70 dark:bg-zinc-800 text-stone-600 dark:text-zinc-400 border border-stone-300 dark:border-zinc-700">
+                    <span className="hidden sm:inline-block text-4xs font-mono px-1.5 py-0.5 rounded-md bg-stone-200/70 dark:bg-zinc-800 text-stone-600 dark:text-zinc-400 border border-stone-300 dark:border-zinc-700">
                       Esc
                     </span>
                     <button
@@ -1091,42 +1232,48 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 <div className="p-4 space-y-4 text-left overflow-y-auto max-h-full scrollbar-thin flex-1">
                   {/* Interactive Season Picker */}
                   <div className="space-y-1.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#78716C] dark:text-zinc-400">
+                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
                       Select Departure Season:
                     </span>
                     <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
                       {([
-                        { id: 'summer', label: 'Summer ☀️', desc: 'Jun–Aug' },
-                        { id: 'autumn', label: 'Autumn 🍂', desc: 'Sept–Nov' },
-                        { id: 'winter', label: 'Winter ❄️', desc: 'Dec–Feb' },
-                        { id: 'spring', label: 'Spring 🌱', desc: 'Mar–May' }
-                      ] as const).map(season => (
-                        <button
-                          key={season.id}
-                          type="button"
-                          onClick={() => setSelectedSeason(season.id)}
-                          className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
-                            selectedSeason === season.id
-                              ? 'bg-amber-100 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200'
-                              : 'bg-white dark:bg-zinc-800 border-[#DCD3C1] dark:border-zinc-700 hover:bg-[#FAF6EE] dark:hover:bg-zinc-750 text-[#1C1917] dark:text-white'
-                          }`}
-                        >
-                          <p className="font-bold text-[11px]">{season.label}</p>
-                          <p className="text-[9px] text-[#78716C] dark:text-zinc-400 font-mono">{season.desc}</p>
-                        </button>
-                      ))}
+                        { id: 'summer', label: 'Summer', desc: 'Jun–Aug', icon: Sun },
+                        { id: 'autumn', label: 'Autumn', desc: 'Sept–Nov', icon: Wind },
+                        { id: 'winter', label: 'Winter', desc: 'Dec–Feb', icon: Snowflake },
+                        { id: 'spring', label: 'Spring', desc: 'Mar–May', icon: Sprout }
+                      ] as const).map((season) => {
+                        const SeasonIcon = season.icon;
+                        return (
+                          <button
+                            key={season.id}
+                            type="button"
+                            onClick={() => setSelectedSeason(season.id)}
+                            className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
+                              selectedSeason === season.id
+                                ? 'bg-amber-100 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200'
+                                : 'bg-white dark:bg-zinc-800 border-parchment-sand dark:border-zinc-700 hover:bg-parchment-warm dark:hover:bg-zinc-750 text-stone-900 dark:text-white'
+                            }`}
+                          >
+                            <p className="font-bold text-2xs flex items-center gap-1.5">
+                              <SeasonIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
+                              <span>{season.label}</span>
+                            </p>
+                            <p className="text-4xs text-stone-500 dark:text-zinc-400 font-mono">{season.desc}</p>
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
 
                   {/* Wind Layer Toggle */}
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-zinc-950 border border-[#DCD3C1] dark:border-zinc-800">
-                    <span className="text-xs font-mono font-semibold text-[#57534E] dark:text-zinc-300">
+                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800">
+                    <span className="text-xs font-mono font-semibold text-stone-600 dark:text-zinc-300">
                       Overlay Trade Winds
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowTradeWinds(!showTradeWinds)}
-                      className={`px-2 py-1 rounded-md text-[10px] font-mono font-bold border transition-all cursor-pointer ${
+                      className={`px-2 py-1 rounded-md text-3xs font-mono font-bold border transition-all cursor-pointer ${
                         showTradeWinds
                           ? 'bg-[#DCFCE7] dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300'
                           : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-500'
@@ -1137,19 +1284,19 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   </div>
 
                   {/* Seasonal Simulation Feedback */}
-                  <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-[#DCD3C1] dark:border-zinc-800 space-y-2.5">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#78716C] dark:text-zinc-400">
+                  <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-2.5">
+                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
                       Active Meteorological State:
                     </span>
                     
                     <div className="space-y-1">
-                      <p className="text-xs font-extrabold text-[#1C1917] dark:text-zinc-200">
+                      <p className="text-xs font-extrabold text-stone-900 dark:text-zinc-200">
                         {selectedSeason === 'summer' && "Steady Northeast Trade Winds"}
                         {selectedSeason === 'autumn' && "Doldrums & Hurricane Season"}
                         {selectedSeason === 'winter' && "Accelerated Winter Northeast Trades"}
                         {selectedSeason === 'spring' && "Moderate Equinoctial Winds"}
                       </p>
-                      <p className="text-[10.5px] text-[#57534E] dark:text-zinc-400 leading-relaxed">
+                      <p className="text-3xs text-stone-600 dark:text-zinc-400 leading-relaxed">
                         {selectedSeason === 'summer' && "High-humidity trade winds power stable westward drifts, with warm temperature profiles elevating disease risk in holding spaces."}
                         {selectedSeason === 'autumn' && "Frequent windless calms (doldrums) stall ships in the horse latitudes for weeks, while severe tropical hurricanes threaten catastrophic loss."}
                         {selectedSeason === 'winter' && "Powerful, cold, persistent trade winds accelerate transit speeds significantly, drastically lowering days spent at sea."}
@@ -1157,9 +1304,9 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-[#DCD3C1] dark:border-zinc-800 grid grid-cols-2 gap-2 text-xs">
+                    <div className="pt-2 border-t border-parchment-sand dark:border-zinc-800 grid grid-cols-2 gap-2 text-xs">
                       <div>
-                        <p className="text-[9px] text-[#78716C] dark:text-zinc-500 font-mono uppercase">Wind Speed</p>
+                        <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Wind Speed</p>
                         <p className="font-extrabold text-amber-600">
                           {selectedSeason === 'summer' && "1.0x (Standard)"}
                           {selectedSeason === 'autumn' && "0.55x (Calms)"}
@@ -1168,7 +1315,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                         </p>
                       </div>
                       <div>
-                        <p className="text-[9px] text-[#78716C] dark:text-zinc-500 font-mono uppercase">Holding Temp</p>
+                        <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Holding Temp</p>
                         <p className="font-extrabold text-rose-600">
                           {selectedSeason === 'summer' && "Very Hot (31°C)"}
                           {selectedSeason === 'autumn' && "Extreme Heat (34°C)"}
@@ -1180,23 +1327,23 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   </div>
 
                   {/* Voyage Path Simulation Matrix */}
-                  <div className="p-3 rounded-2xl bg-[#FAF6EE] dark:bg-zinc-950 border border-[#DCD3C1] dark:border-zinc-800 space-y-3">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-[#78716C] dark:text-zinc-400 flex items-center gap-1">
+                  <div className="p-3 rounded-2xl bg-parchment-warm dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-3">
+                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400 flex items-center gap-1">
                       <Navigation className="w-3.5 h-3.5" />
                       <span>Simulated Voyage Dossier</span>
                     </span>
 
                     {selectedRoute ? (
                       <div className="space-y-3">
-                        <div className="text-xs font-bold text-[#1C1917] dark:text-zinc-200">
+                        <div className="text-xs font-bold text-stone-900 dark:text-zinc-200">
                           {selectedRoute.sourceRegion} ➔ {selectedRoute.targetRegion}
                         </div>
 
                         {/* Duration comparison */}
                         <div className="space-y-1">
-                          <div className="flex justify-between text-[11px] font-medium text-[#78716C] dark:text-zinc-400">
+                          <div className="flex justify-between text-2xs font-medium text-stone-500 dark:text-zinc-400">
                             <span>Simulated Transit:</span>
-                            <span className="font-bold text-[#1C1917] dark:text-zinc-200">
+                            <span className="font-bold text-stone-900 dark:text-zinc-200">
                               {Math.round(62 * (
                                 selectedSeason === 'summer' ? 1.0 :
                                 selectedSeason === 'autumn' ? 1.3 :
@@ -1212,7 +1359,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                               }`}
                             />
                           </div>
-                          <p className="text-[9px] text-right text-[#78716C] dark:text-zinc-500 italic">
+                          <p className="text-4xs text-right text-stone-500 dark:text-zinc-500 italic">
                             {selectedSeason === 'winter' && "Fast winter transit reduces risk"}
                             {selectedSeason === 'autumn' && "Trapped in calms; severe rations crisis"}
                             {selectedSeason === 'summer' && "Standard summer middle passage duration"}
@@ -1221,8 +1368,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                         </div>
 
                         {/* Mortality Rate Gradient */}
-                        <div className="p-2 rounded-xl bg-[#FDFBF7] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800 text-xs">
-                          <p className="text-[9px] text-[#78716C] dark:text-zinc-500 font-mono uppercase">Expected Mortality Gradient</p>
+                        <div className="p-2 rounded-xl bg-[#FDFBF7] dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-xs">
+                          <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Expected Mortality Gradient</p>
                           <div className="flex items-baseline gap-1.5 mt-1">
                             <span className={`text-lg font-black ${
                               selectedSeason === 'winter' ? 'text-emerald-600' :
@@ -1234,14 +1381,14 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                                 selectedSeason === 'winter' ? -1.8 : 1.0
                               )).toFixed(1)}%
                             </span>
-                            <span className="text-[10px] text-[#78716C] dark:text-zinc-500">
+                            <span className="text-3xs text-stone-500 dark:text-zinc-500">
                               (Baseline: {selectedRoute.avgMortalityRate}%)
                             </span>
                           </div>
                         </div>
                       </div>
                     ) : (
-                      <p className="text-[11px] text-[#78716C] dark:text-zinc-500 italic">
+                      <p className="text-2xs text-stone-500 dark:text-zinc-500 italic">
                         Hover or click any transatlantic flow arc to inspect simulated crossing durations and mortality gradients under the active meteorological forces.
                       </p>
                     )}
@@ -1250,31 +1397,31 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   {/* Real-Time Hydrodynamic Vector Stream Diagnostic Card */}
                   <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-cyan-500/30 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
+                      <span className="text-3xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
                         <Waves className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 animate-pulse" />
                         <span>Hydrodynamic Stream Engine</span>
                       </span>
-                      <span className="text-[10px] font-mono text-cyan-800 dark:text-cyan-300 font-bold">
+                      <span className="text-3xs font-mono text-cyan-800 dark:text-cyan-300 font-bold">
                         {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].quarterLabel.split(' ')[0]}
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-1.5 text-[10px] font-mono pt-1">
-                      <div className="p-1.5 rounded-lg bg-[#FAF6EE] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800">
-                        <span className="text-stone-500 dark:text-stone-400 block text-[9px]">Wind Speed</span>
-                        <strong className="text-cyan-800 dark:text-cyan-300 text-[10.5px] leading-tight block">
+                    <div className="grid grid-cols-2 gap-1.5 text-3xs font-mono pt-1">
+                      <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
+                        <span className="text-stone-500 dark:text-stone-400 block text-4xs">Wind Speed</span>
+                        <strong className="text-cyan-800 dark:text-cyan-300 text-3xs leading-tight block">
                           {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.windSpeedDisplay}
                         </strong>
                       </div>
-                      <div className="p-1.5 rounded-lg bg-[#FAF6EE] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800">
-                        <span className="text-stone-500 dark:text-stone-400 block text-[9px]">Hold Temp &amp; Sickness</span>
-                        <strong className="text-rose-700 dark:text-rose-300 text-[10.5px] leading-tight block">
+                      <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
+                        <span className="text-stone-500 dark:text-stone-400 block text-4xs">Hold Temp &amp; Sickness</span>
+                        <strong className="text-rose-700 dark:text-rose-300 text-3xs leading-tight block">
                           {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.holdTemperature}
                         </strong>
                       </div>
                     </div>
 
-                    <div className="p-2 rounded-xl bg-[#FAF6EE] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800 text-[10.5px] font-mono space-y-1">
+                    <div className="p-2 rounded-xl bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-3xs font-mono space-y-1">
                       <div className="flex justify-between">
                         <span className="text-stone-500 dark:text-stone-400">Mortality Rate:</span>
                         <strong className="text-rose-600 dark:text-rose-400 font-bold">
@@ -1289,7 +1436,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                       </div>
                     </div>
 
-                    <p className="text-[10px] text-stone-600 dark:text-stone-400 leading-tight">
+                    <p className="text-3xs text-stone-600 dark:text-stone-400 leading-tight">
                       {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.climateImpactNote}
                     </p>
 
@@ -1297,7 +1444,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                       <button
                         type="button"
                         onClick={onNavigateToCartography}
-                        className="w-full mt-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-[11px] font-mono font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
+                        className="w-full mt-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-2xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                       >
                         <Compass className="w-3.5 h-3.5" />
                         <span>Open Cartography GIS Lab ➔</span>
@@ -1312,11 +1459,11 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       </div>
 
       {/* 3. Temporal Timeline Controller / Scrubber */}
-      <div className="p-4 bg-[#FAF6EE] dark:bg-zinc-900 border-t border-[#DCD3C1] dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div className="p-4 bg-parchment-warm dark:bg-zinc-900 border-t border-parchment-sand dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
             onClick={() => setIsPlaying(!isPlaying)}
-            className="p-2.5 rounded-xl bg-[#C2410C] hover:bg-[#9A3412] text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 text-xs shrink-0"
+            className="p-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 text-xs shrink-0"
             title={isPlaying ? 'Pause timeline animation' : 'Play timeline animation'}
           >
             {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
@@ -1328,20 +1475,20 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               setPlaybackYear(1520);
               if (onYearChange) onYearChange(1520);
             }}
-            className="p-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 text-[#57534E] dark:text-zinc-300 border border-[#DCD3C1] dark:border-zinc-700 transition-all cursor-pointer text-xs shrink-0 shadow-xs"
+            className="p-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 text-stone-600 dark:text-zinc-300 border border-parchment-sand dark:border-zinc-700 transition-all cursor-pointer text-xs shrink-0 shadow-xs"
             title="Reset to 1520"
           >
             <RotateCcw className="w-4 h-4" />
           </button>
 
-          <div className="font-mono text-sm font-black text-[#9A3412] dark:text-emerald-400 bg-white dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-[#DCD3C1] dark:border-zinc-800 shrink-0 shadow-xs">
+          <div className="font-mono text-sm font-black text-orange-800 dark:text-emerald-400 bg-white dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-parchment-sand dark:border-zinc-800 shrink-0 shadow-xs">
             Year: {playbackYear}
           </div>
         </div>
 
         {/* Interactive Scrub Slider */}
         <div className="flex-1 w-full flex items-center gap-3">
-          <span className="text-xs font-mono text-[#78716C] dark:text-zinc-500 font-bold">1514</span>
+          <span className="text-xs font-mono text-stone-500 dark:text-zinc-500 font-bold">1514</span>
           <input
             type="range"
             min={1514}
@@ -1355,24 +1502,40 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             }}
             className="w-full accent-[#C2410C] h-2 bg-[#E8DFCE] dark:bg-zinc-800 rounded-lg cursor-pointer"
           />
-          <span className="text-xs font-mono text-[#78716C] dark:text-zinc-500 font-bold">1866</span>
+          <span className="text-xs font-mono text-stone-500 dark:text-zinc-500 font-bold">1866</span>
         </div>
 
         {/* Mortality Rate Visual Legend */}
-        <div className="flex items-center gap-4 text-[11px] font-mono text-[#78716C] dark:text-zinc-400 shrink-0">
+        <div className="flex items-center gap-4 text-2xs font-mono text-stone-500 dark:text-zinc-400 shrink-0">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            <span className="text-[#57534E] dark:text-zinc-400 font-semibold">&lt;12% Mortality</span>
+            <span className="text-stone-600 dark:text-zinc-400 font-semibold">&lt;12% Mortality</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
-            <span className="text-[#57534E] dark:text-zinc-400 font-semibold">12–15%</span>
+            <span className="text-stone-600 dark:text-zinc-400 font-semibold">12–15%</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
-            <span className="text-[#57534E] dark:text-zinc-400 font-semibold">&gt;15% Severe</span>
+            <span className="text-stone-600 dark:text-zinc-400 font-semibold">&gt;15% Severe</span>
           </div>
         </div>
+      </div>
+
+      {/* 4. Accessible Collapsible Tabular Route Summary */}
+      <div className="px-4 pb-3 bg-parchment-warm dark:bg-zinc-900 border-t border-parchment-sand/60 dark:border-zinc-800/60">
+        <ChartAccessibleTable
+          caption={`Transatlantic Geodesic Route Flows (${destinationFilter === 'all' ? 'All Corridors' : destinationFilter})`}
+          summaryLabel="Inspect tabular route flow data"
+          headers={['Embarkation Region', 'Destination', 'Embarked', 'Disembarked', 'Avg. Mortality']}
+          rows={filteredRoutes.map((route) => [
+            route.sourceRegion,
+            route.targetRegion,
+            route.embarkedCount.toLocaleString(),
+            route.disembarkedCount.toLocaleString(),
+            `${route.avgMortalityRate.toFixed(1)}%`,
+          ])}
+        />
       </div>
     </div>
   );

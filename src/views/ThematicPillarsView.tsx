@@ -70,7 +70,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   const headerLoaded = useCountryHeaderDataLoaded();
-  useAtlasExtendedLoaded();
+  const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const [selectedEntityId, setSelectedEntityId] = useState<string>(initialEntityId);
   const [activePillar, setActivePillar] = useState<ThematicPillarId>(initialPillar);
@@ -94,18 +94,9 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
   const [showFullImgCaption, setShowFullImgCaption] = useState<boolean>(false);
 
-  useEffect(() => {
-    if (!isSilhouetteModalOpen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setIsSilhouetteModalOpen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isSilhouetteModalOpen]);
-
   const silhouettesLoaded = useCountrySilhouettesLoaded();
   const pillarImagesLoaded = useCountryPillarImagesLoaded();
-  const countries = useMemo(() => atlas.getSovereignCountries(), []);
+  const countries = useMemo(() => atlas.getSovereignCountries(), [extendedLoaded]);
   const currentEntity = atlas.getEntity(selectedEntityId) || countries[0];
   const tonal = getCountryRegionTonalPalette(currentEntity.id);
   const calmClass = getRegionCalmClass(currentEntity.region);
@@ -185,7 +176,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   // Curated narrative fallback / enhancement
   const curatedNarrative = useMemo(() => {
     return getCuratedPillarNarrative(currentEntity.name, currentEntity.id, activePillar, currentEntity);
-  }, [currentEntity, activePillar]);
+  }, [currentEntity, activePillar, extendedLoaded, obsRevision]);
 
   // Curated Topic Photography across all 8 Pillars (People, Climate, Future, History, Culture, Economy, Languages, Geography)
   const curatedPillarImage = useMemo(() => {
@@ -223,7 +214,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   // Country heritage sites if culture pillar
   const heritageSites = useMemo(() => {
     return atlas.getHeritageSites(currentEntity.id);
-  }, [currentEntity.id]);
+  }, [currentEntity.id, extendedLoaded, obsRevision]);
 
   // Note: primaryIndicators depends on currentEntity, activePillar, currentPillarMeta, headerData, heritageSites, and obsRevision
   const primaryIndicators = useMemo(() => {
@@ -589,7 +580,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
         }
       }
     });
-  }, [currentEntity, currentPillarMeta, headerData, heritageSites, obsRevision]);
+  }, [currentEntity, currentPillarMeta, headerData, heritageSites, extendedLoaded, obsRevision]);
 
   const handleCountrySwitch = (id: string) => {
     setSelectedEntityId(id);
@@ -693,7 +684,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 {/* Left Side: Editorial Kicker, Flag, Sovereign Title & Classification Pills */}
                 <div className="space-y-2.5 flex-1 min-w-0">
                   {/* Kicker Label */}
-                  <div className="flex items-center gap-2 text-[10px] font-mono uppercase tracking-widest font-bold text-zinc-600 dark:text-zinc-400">
+                  <div className="flex items-center gap-2 text-3xs font-mono uppercase tracking-widest font-bold text-zinc-600 dark:text-zinc-400">
                     <Feather className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                     <span>CONTINENTAL ENCYCLOPEDIC DOSSIER</span>
                     <span aria-hidden="true" className="text-zinc-500 dark:text-zinc-400">•</span>
@@ -722,7 +713,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   </div>
 
                   {/* Classification Metadata Row (Zero-Pill) */}
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 font-mono text-[11px] text-zinc-600 dark:text-zinc-400 tabular-nums">
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 font-mono text-2xs text-zinc-600 dark:text-zinc-400 tabular-nums">
                     <span className="font-semibold text-zinc-800 dark:text-zinc-200">ISO {currentEntity.id}</span>
                     <span aria-hidden="true">·</span>
                     <span>UN M49 {m49Code}</span>
@@ -800,10 +791,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     </div>
 
                     {/* Vector Controls & Geo Coordinates */}
-                    <div className="flex flex-col justify-between items-end h-full text-[9px] font-mono text-zinc-500 dark:text-zinc-400 pl-2.5 border-l border-zinc-200/70 dark:border-zinc-800/70 flex-1 min-w-0">
+                    <div className="flex flex-col justify-between items-end h-full text-4xs font-mono text-zinc-500 dark:text-zinc-400 pl-2.5 border-l border-zinc-200/70 dark:border-zinc-800/70 flex-1 min-w-0">
                       <div className="flex flex-col items-end leading-tight w-full truncate">
                         <span className="text-[8px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 font-semibold">GEO CENTER</span>
-                        <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-[9px] truncate tabular-nums">
+                        <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-4xs truncate tabular-nums">
                           {silhouette.geoCenter.lat >= 0 ? `${silhouette.geoCenter.lat.toFixed(1)}°N` : `${Math.abs(silhouette.geoCenter.lat).toFixed(1)}°S`}, {' '}
                           {silhouette.geoCenter.lng >= 0 ? `${silhouette.geoCenter.lng.toFixed(1)}°E` : `${Math.abs(silhouette.geoCenter.lng).toFixed(1)}°W`}
                         </span>
@@ -845,10 +836,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
               {/* Pillar Ribbon & Issue Tag */}
               <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className={`text-[11px] font-mono font-bold uppercase tracking-wider tabular-nums ${tonal.badge.text}`}>
+                <span className={`text-2xs font-mono font-bold uppercase tracking-wider tabular-nums ${tonal.badge.text}`}>
                   Thematic Pillar {currentPillarMeta.number} of 8 · {currentPillarMeta.label}
                 </span>
-                <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>Curated Research &amp; Essay Archive</span>
                 </span>
@@ -881,7 +872,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     >
                       <div className="min-w-0 flex-1 space-y-1.5">
                         {/* Unboxed Editorial Overlay Metadata */}
-                        <div className="flex items-center gap-2 flex-wrap text-[10px] font-mono">
+                        <div className="flex items-center gap-2 flex-wrap text-3xs font-mono">
                           <span className="font-bold uppercase tracking-wider text-amber-300">
                             {editorialImage.category}
                           </span>
@@ -904,7 +895,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                                   e.stopPropagation();
                                   setShowFullImgCaption(!showFullImgCaption);
                                 }}
-                                className="ml-1.5 text-[11px] font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 inline-flex items-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
+                                className="ml-1.5 text-2xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 inline-flex items-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
                               >
                                 <span>{showFullImgCaption ? 'Show less' : 'Read more'}</span>
                                 {showFullImgCaption ? <ChevronUp className="w-2.5 h-2.5 inline" /> : <ChevronDown className="w-2.5 h-2.5 inline" />}
@@ -915,7 +906,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                       </div>
 
                       {/* Credit Span: Unboxed Attribution */}
-                      <span className="text-[10px] font-mono font-medium tracking-wide text-emerald-300 shrink-0 self-start sm:self-center">
+                      <span className="text-3xs font-mono font-medium tracking-wide text-emerald-300 shrink-0 self-start sm:self-center">
                         {editorialImage.credit}
                       </span>
                     </div>
@@ -926,7 +917,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 <div 
                   className={`density-card-sm p-4 sm:p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors ${calmClass}`}
                 >
-                  <div className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
+                  <div className="text-3xs font-mono font-bold text-zinc-500 dark:text-zinc-400 uppercase tracking-widest flex items-center gap-1.5">
                     <FileText className="w-3 h-3 text-amber-500" />
                     <span>ENCYCLOPEDIC ABSTRACT & STRATEGIC CONTEXT</span>
                   </div>
@@ -990,7 +981,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                     <span>STRATEGIC BASELINE SPECIFICATIONS</span>
                   </div>
-                  <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">UN / AU Harmonized</span>
+                  <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">UN / AU Harmonized</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -999,7 +990,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                       key={idx}
                       className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs flex flex-col justify-between transition-all hover:border-zinc-300 dark:hover:border-zinc-700 ${calmClass}`}
                     >
-                      <span className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
+                      <span className="text-3xs uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 font-medium">
                         {fact.label}
                       </span>
                       <span className="text-xs sm:text-sm font-bold font-mono text-zinc-950 dark:text-zinc-50 mt-1">
@@ -1018,7 +1009,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                       <Sparkles className="w-3.5 h-3.5" />
                       <span>UNESCO Inscribed Properties ({heritageSites.length})</span>
                     </h3>
-                    <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">World Heritage List</span>
+                    <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">World Heritage List</span>
                   </div>
                   <div className="space-y-2">
                     {heritageSites.map(site => (
@@ -1028,9 +1019,9 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                       >
                         <div>
                           <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{site.name}</div>
-                          <div className="text-[11px] text-zinc-600 dark:text-zinc-300 line-clamp-1">{site.description}</div>
+                          <div className="text-2xs text-zinc-600 dark:text-zinc-300 line-clamp-1">{site.description}</div>
                         </div>
-                        <span className="text-[11px] font-mono text-amber-700 dark:text-amber-400 shrink-0 font-semibold tabular-nums">
+                        <span className="text-2xs font-mono text-amber-700 dark:text-amber-400 shrink-0 font-semibold tabular-nums">
                           {site.inscribedYear}
                         </span>
                       </div>
@@ -1052,11 +1043,11 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 >
                   Empirical Indicator Deck
                 </h3>
-                <p className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                <p className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
                   Official &amp; Harmonized Sovereign Datasets
                 </p>
               </div>
-              <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
+              <span className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
                 2015–2024 Snapshot
               </span>
             </div>
@@ -1074,7 +1065,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                     >
                       {ind.name}
                     </span>
-                    <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 shrink-0 font-medium text-right">
+                    <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0 font-medium text-right">
                       {ind.source}
                     </span>
                   </div>
@@ -1089,7 +1080,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   </div>
 
                   {(ind.subtext || ind.status) && (
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200/40 dark:border-zinc-700/60 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200/40 dark:border-zinc-700/60 text-2xs">
                       {ind.subtext && (
                         <span 
                           className="font-sans text-zinc-600 dark:text-zinc-300 font-medium truncate"
@@ -1098,7 +1089,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                         </span>
                       )}
                       {ind.status && (
-                        <span className={`text-[10px] font-mono font-semibold shrink-0 ${
+                        <span className={`text-3xs font-mono font-semibold shrink-0 ${
                           ind.status === 'Unavailable'
                             ? 'text-zinc-500 dark:text-zinc-400'
                             : ind.status === 'Proxy Series'
@@ -1116,7 +1107,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
             {/* Regional Bloc Affiliation Quick Strip */}
             <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1 shrink-0">
-              <div className="text-[10px] font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">
+              <div className="text-3xs font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">
                 Sovereign Blocs &amp; Communities
               </div>
               <p className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300">

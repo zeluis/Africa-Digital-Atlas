@@ -264,41 +264,41 @@ export const SahelCorridorSimulator: React.FC = () => {
       {/* 2. Top Continental Corridor Progress Statistics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-          <div className="text-[11px] font-mono uppercase text-zinc-500">Total Belt Restored</div>
+          <div className="text-2xs font-mono uppercase text-zinc-500">Total Belt Restored</div>
           <div className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono mt-1">
             {(totalRestored / 1e6).toFixed(2)}M ha
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-2xs text-zinc-500 mt-1">
             of {(totalTarget / 1e6).toFixed(1)}M ha regional target
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-          <div className="text-[11px] font-mono uppercase text-zinc-500">Carbon Drawdown</div>
+          <div className="text-2xs font-mono uppercase text-zinc-500">Carbon Drawdown</div>
           <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono mt-1">
             ~{totalCarbonSequestrationMt} Mt CO₂e/yr
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-2xs text-zinc-500 mt-1">
             Sequestration via tree biomass &amp; soil
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-          <div className="text-[11px] font-mono uppercase text-zinc-500">Trans-Continental Span</div>
+          <div className="text-2xs font-mono uppercase text-zinc-500">Trans-Continental Span</div>
           <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono mt-1">
             8,000 km
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-2xs text-zinc-500 mt-1">
             Atlantic Ocean to Red Sea
           </div>
         </div>
 
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-          <div className="text-[11px] font-mono uppercase text-zinc-500">ITCZ Seasonal Shift</div>
+          <div className="text-2xs font-mono uppercase text-zinc-500">ITCZ Seasonal Shift</div>
           <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-1">
             {activeSeason === 'monsoon' ? '15° N – 20° N (Humid)' : '5° N – 10° N (Harmattan)'}
           </div>
-          <div className="text-[11px] text-zinc-500 mt-1">
+          <div className="text-2xs text-zinc-500 mt-1">
             {activeSeason === 'monsoon' ? 'Seasonal precipitation active' : 'Northeast trade winds dominant'}
           </div>
         </div>
@@ -329,8 +329,8 @@ export const SahelCorridorSimulator: React.FC = () => {
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
                 }`}
               >
-                <div className="font-mono text-[10px] text-zinc-400 font-bold">{station.iso3}</div>
-                <div className="truncate text-[11px] mt-0.5">{station.country}</div>
+                <div className="font-mono text-3xs text-zinc-400 font-bold">{station.iso3}</div>
+                <div className="truncate text-2xs mt-0.5">{station.country}</div>
               </button>
             );
           })}
@@ -341,7 +341,7 @@ export const SahelCorridorSimulator: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-6 rounded-3xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/80 dark:border-zinc-700/80">
         <div className="space-y-4">
           <div>
-            <div className="text-[11px] font-mono text-zinc-500 uppercase tracking-wider">
+            <div className="text-2xs font-mono text-zinc-500 uppercase tracking-wider">
               Corridor Ecological Station #{activeStationIndex + 1}
             </div>
             <h4 className="text-xl font-bold text-zinc-900 dark:text-zinc-100 font-display mt-0.5">
@@ -358,28 +358,28 @@ export const SahelCorridorSimulator: React.FC = () => {
 
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80">
-              <span className="text-zinc-500 text-[11px]">Mean Annual Isohyet:</span>
+              <span className="text-zinc-500 text-2xs">Mean Annual Isohyet:</span>
               <div className="font-mono font-bold text-base text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {currentStation.annualRainfallMm} mm/yr
               </div>
-              <div className="text-[10px] text-zinc-400 mt-0.5">{currentStation.rainySeasonMonths}</div>
+              <div className="text-3xs text-zinc-400 mt-0.5">{currentStation.rainySeasonMonths}</div>
             </div>
 
             <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80">
-              <span className="text-zinc-500 text-[11px]">Vegetation Index (NDVI):</span>
+              <span className="text-zinc-500 text-2xs">Vegetation Index (NDVI):</span>
               <div className="font-mono font-bold text-base text-emerald-600 dark:text-emerald-400 mt-0.5">
                 {activeSeason === 'monsoon' 
                   ? (currentStation.ndviBaseline * 1.35).toFixed(2) 
                   : (currentStation.ndviBaseline * 0.85).toFixed(2)}
               </div>
-              <div className="text-[10px] text-zinc-400 mt-0.5">
+              <div className="text-3xs text-zinc-400 mt-0.5">
                 {activeSeason === 'monsoon' ? 'Post-rain flush' : 'Dry season dormancy'}
               </div>
             </div>
           </div>
 
           <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80 text-xs">
-            <span className="text-[11px] text-zinc-500 font-mono uppercase">Primary Ground Aquifer</span>
+            <span className="text-2xs text-zinc-500 font-mono uppercase">Primary Ground Aquifer</span>
             <div className="font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
               {currentStation.aquiferSystem}
             </div>
@@ -396,12 +396,18 @@ export const SahelCorridorSimulator: React.FC = () => {
               </span>
             </div>
             <div className="w-full bg-zinc-200 dark:bg-zinc-700 h-2 rounded-full overflow-hidden">
-              <div 
-                className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                style={{ width: `${Math.round((currentStation.restoredHaProgress / currentStation.restorationTargetHa) * 100)}%` }}
-              />
+              <svg viewBox="0 0 100 8" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+                <rect
+                  x="0"
+                  y="0"
+                  width={Math.max(0, Math.min(100, Math.round((currentStation.restoredHaProgress / currentStation.restorationTargetHa) * 100)))}
+                  height="8"
+                  rx="4"
+                  className="fill-emerald-500 transition-all duration-300"
+                />
+              </svg>
             </div>
-            <div className="flex justify-between text-[11px] text-zinc-500 font-mono">
+            <div className="flex justify-between text-2xs text-zinc-500 font-mono">
               <span>{currentStation.restoredHaProgress.toLocaleString()} ha restored</span>
               <span>Target: {currentStation.restorationTargetHa.toLocaleString()} ha</span>
             </div>
@@ -425,7 +431,7 @@ export const SahelCorridorSimulator: React.FC = () => {
 
           {/* Vulnerability Factor */}
           <div className="p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/20 text-xs">
-            <div className="font-mono text-[10px] uppercase text-amber-700 dark:text-amber-400 font-bold">
+            <div className="font-mono text-3xs uppercase text-amber-700 dark:text-amber-400 font-bold">
               Critical Ecological Stress Factor
             </div>
             <div className="font-semibold text-amber-900 dark:text-amber-200 mt-0.5">

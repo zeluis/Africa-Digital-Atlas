@@ -133,14 +133,14 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <Landmark className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
                 Capital City
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.capital}>
                 {metadata.capital}
               </span>
               {metadata.capitalType && (
-                <span className="text-[10px] text-amber-700 dark:text-amber-300 block truncate font-medium">
+                <span className="text-3xs text-amber-700 dark:text-amber-300 block truncate font-medium">
                   {metadata.capitalType}
                 </span>
               )}
@@ -155,13 +155,13 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <Scale className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
                 Type of Government
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.governmentType}>
                 {metadata.governmentType}
               </span>
-              <span className="text-[10px] text-emerald-700 dark:text-emerald-300 block truncate font-medium">
+              <span className="text-3xs text-emerald-700 dark:text-emerald-300 block truncate font-medium">
                 Constitutional System
               </span>
             </div>
@@ -175,14 +175,14 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <Calendar className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
                 Independence Date
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.independenceDate}>
                 {metadata.independenceDate}
               </span>
               {metadata.independenceFrom && (
-                <span className="text-[10px] text-zinc-600 dark:text-zinc-300 block truncate font-mono" title={`From ${metadata.independenceFrom}`}>
+                <span className="text-3xs text-zinc-600 dark:text-zinc-300 block truncate font-mono" title={`From ${metadata.independenceFrom}`}>
                   From {metadata.independenceFrom}
                 </span>
               )}
@@ -197,13 +197,13 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <Globe2 className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
                 UN Member Date
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.unMemberDate}>
                 {metadata.unMemberDate}
               </span>
-              <span className="text-[10px] text-cyan-700 dark:text-cyan-300 block truncate font-mono font-medium">
+              <span className="text-3xs text-cyan-700 dark:text-cyan-300 block truncate font-mono font-medium">
                 {metadata.unStatus}
               </span>
             </div>
@@ -225,13 +225,13 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
           <div className="space-y-1.5">
             {/* Official Languages */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 min-w-[76px] font-mono">
+              <span className="text-2xs font-semibold text-purple-700 dark:text-purple-300 min-w-[76px] font-mono">
                 Official:
               </span>
               {metadata.languages.official.map((lang, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/60 text-purple-900 dark:text-purple-200 font-medium text-[11px]"
+                  className="px-2 py-0.5 rounded-lg bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/60 text-purple-900 dark:text-purple-200 font-medium text-2xs"
                 >
                   {lang}
                 </span>
@@ -240,13 +240,13 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
 
             {/* Most Spoken Vernaculars / National */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-300 min-w-[76px] font-mono">
+              <span className="text-2xs font-semibold text-zinc-600 dark:text-zinc-300 min-w-[76px] font-mono">
                 Most Spoken:
               </span>
               {metadata.languages.mostSpoken.map((lang, idx) => (
                 <span
                   key={idx}
-                  className="px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-[11px]"
+                  className="px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 text-2xs"
                 >
                   {lang}
                 </span>
@@ -264,7 +264,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                 Religion
               </span>
             </div>
-            <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 font-semibold font-mono">
+            <span className="text-3xs px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 font-semibold font-mono">
               {metadata.religion.primary}
             </span>
           </div>
@@ -287,10 +287,10 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-mono">
+                <span className="text-3xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-mono">
                   Live Capital Time
                 </span>
-                <span translate="no" className="notranslate font-mono text-[10px] text-emerald-800 dark:text-emerald-200 font-semibold">
+                <span translate="no" className="notranslate font-mono text-3xs text-emerald-800 dark:text-emerald-200 font-semibold">
                   · {metadata.timeZoneAbbr} ({metadata.utcOffset})
                 </span>
               </div>
@@ -313,7 +313,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               </div>
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono">
                     Capital Climatology · Modeled Diurnal
                   </span>
                   {/* C / F Unit Toggle */}
@@ -321,7 +321,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                     <button
                       type="button"
                       onClick={() => setTempUnit('C')}
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                      className={`text-3xs font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
                         tempUnit === 'C'
                           ? 'bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 shadow-xs border border-zinc-200 dark:border-zinc-700'
                           : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -332,7 +332,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                     <button
                       type="button"
                       onClick={() => setTempUnit('F')}
-                      className={`text-[10px] font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
+                      className={`text-3xs font-bold px-1.5 py-0.5 rounded transition-colors cursor-pointer ${
                         tempUnit === 'F'
                           ? 'bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-50 shadow-xs border border-zinc-200 dark:border-zinc-700'
                           : 'text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100'
@@ -351,17 +351,17 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                     ({tempUnit === 'C' ? `${currentTempF}°F` : `${currentTempC}°C`})
                   </span>
                 </div>
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block">
+                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block">
                   Estimated from base climate regime · not a live sensor
                 </span>
               </div>
             </div>
 
             <div className="hidden lg:block text-right pl-3 border-l border-zinc-200/80 dark:border-zinc-800">
-              <span className="text-[11px] font-semibold text-zinc-800 dark:text-zinc-100 block">
+              <span className="text-2xs font-semibold text-zinc-800 dark:text-zinc-100 block">
                 {metadata.climate.condition}
               </span>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block truncate max-w-[200px]" title={metadata.climate.description}>
+              <span className="text-3xs text-zinc-500 dark:text-zinc-400 block truncate max-w-[200px]" title={metadata.climate.description}>
                 {metadata.climate.description}
               </span>
             </div>

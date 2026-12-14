@@ -145,7 +145,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
       onClose={onClose}
       labelledBy="academic-export-modal-title"
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-stone-950/75 backdrop-blur-md atlas-modal-backdrop"
-      className="relative w-full max-w-3xl max-h-[92dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col atlas-modal-panel"
+      className="relative w-full max-w-3xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col atlas-modal-panel"
     >
         <div className="sr-only" aria-live="polite" aria-atomic="true">
           {exportError
@@ -168,7 +168,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               <h2 id="academic-export-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif truncate">
                 Cite this Research Platform &amp; Cartography
               </h2>
-              <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">
+              <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
                 Standardized Academic Citations &amp; Bibliographic Exports
               </p>
             </div>
@@ -192,7 +192,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             <span className="text-xs font-mono font-bold text-amber-900 dark:text-amber-200">
               DOI: {doi}
             </span>
-            <span className="text-[11px] font-mono text-amber-800 dark:text-amber-300">
+            <span className="text-2xs font-mono text-amber-800 dark:text-amber-300">
               · Figshare / Open Science
             </span>
           </div>
@@ -201,7 +201,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             href={`https://doi.org/${doi}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1 text-[11px] font-mono font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0"
+            className="inline-flex items-center gap-1 text-2xs font-mono font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0"
           >
             <span>Verify on Figshare</span>
             <ExternalLink className="w-3 h-3" />
@@ -284,8 +284,8 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               />
 
           {/* Quick Copy Pills */}
-          <div className="flex items-center gap-1.5 text-[11px] font-mono shrink-0 overflow-x-auto no-scrollbar">
-            <span className="text-stone-400 text-[10px]">1-click:</span>
+          <div className="flex items-center gap-1.5 text-2xs font-mono shrink-0 overflow-x-auto no-scrollbar">
+            <span className="text-stone-400 text-3xs">1-click:</span>
             <button
               type="button"
               onClick={() => handleCopySpecific('bibtex')}
@@ -330,7 +330,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             </pre>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] font-mono text-stone-500 px-1">
+          <div className="flex items-center justify-between text-2xs font-mono text-stone-500 px-1">
             <span>Afriata Open Science Repository • Author: ZéLuis F. Correia</span>
             <span>CC BY 4.0 (Assets) • MIT (Code)</span>
           </div>

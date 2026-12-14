@@ -93,18 +93,21 @@ export const JapandiTooltip: React.FC<JapandiTooltipProps> = ({
           }}
         >
           <div
-            className="rounded-2xl p-3 text-xs bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 text-zinc-800 dark:text-zinc-200"
-            style={{
-              borderTopColor: regionalAccent,
-              borderTopWidth: '2.5px'
-            }}
+            className="relative overflow-hidden rounded-2xl p-3 text-xs bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border border-zinc-200/80 dark:border-zinc-800/80 shadow-2xl ring-1 ring-black/5 dark:ring-white/10 text-zinc-800 dark:text-zinc-200"
           >
+            <svg
+              className="pointer-events-none absolute top-0 left-0 right-0 w-full h-[2.5px]"
+              viewBox="0 0 100 3"
+              preserveAspectRatio="none"
+              aria-hidden="true"
+            >
+              <rect x="0" y="0" width="100" height="3" fill={regionalAccent} />
+            </svg>
             {title && (
               <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1 flex items-center gap-1.5 font-sans">
-                <span
-                  className="w-2 h-2 rounded-full shrink-0"
-                  style={{ backgroundColor: regionalAccent }}
-                />
+                <svg className="w-2 h-2 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
+                  <circle cx="4" cy="4" r="4" fill={regionalAccent} />
+                </svg>
                 <span>{title}</span>
               </div>
             )}

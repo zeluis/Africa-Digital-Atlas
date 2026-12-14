@@ -69,7 +69,7 @@ export const HistoricalTimeSlider: React.FC<HistoricalTimeSliderProps> = ({
                   className={`flex-1 py-1 px-1 rounded-lg text-center transition-all cursor-pointer ${
                     active
                       ? 'bg-amber-900 text-amber-100 font-bold shadow-xs'
-                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 text-[11px]'
+                      : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-700 text-2xs'
                   }`}
                 >
                   <div className="font-mono text-xs">{epoch.year}</div>
@@ -77,7 +77,7 @@ export const HistoricalTimeSlider: React.FC<HistoricalTimeSliderProps> = ({
               );
             })}
           </div>
-          <p className="text-[11px] text-stone-600 dark:text-stone-400 font-sans leading-relaxed px-1">
+          <p className="text-2xs text-stone-600 dark:text-stone-400 font-sans leading-relaxed px-1">
             {currentEpoch.description}
           </p>
         </div>

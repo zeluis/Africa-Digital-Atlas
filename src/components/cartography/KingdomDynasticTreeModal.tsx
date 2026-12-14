@@ -103,7 +103,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
       onClose={onClose}
       label={`${kingdom.name} Dynastic Succession and Constitutional Lineage`}
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-black/70 backdrop-blur-md select-none"
-      className="relative w-full max-w-4xl max-h-[90vh] flex flex-col rounded-3xl bg-[#FAF7F2] dark:bg-[#181614] border border-[#E5DDD0] dark:border-[#38322B] shadow-2xl overflow-hidden"
+      className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-3xl bg-parchment-cream dark:bg-[#181614] border border-parchment-border dark:border-parchment-border-dark shadow-2xl overflow-hidden"
       motionProps={{
         initial: { opacity: 0, scale: 0.95, y: 16 },
         animate: { opacity: 1, scale: 1, y: 0 },
@@ -112,19 +112,13 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
       }}
     >
         {/* Modal Header */}
-        <div 
-          className="p-4 sm:p-5 border-b border-[#E5DDD0] dark:border-[#38322B] flex items-center justify-between gap-4 shrink-0"
-          style={{
-            background: `linear-gradient(135deg, ${kingdom.color}20 0%, transparent 60%)`
-          }}
-        >
+        <div className="p-4 sm:p-5 border-b border-parchment-border dark:border-parchment-border-dark bg-gradient-to-br from-amber-500/10 via-transparent to-transparent flex items-center justify-between gap-4 shrink-0">
           <div className="space-y-1 min-w-0 text-left">
-            <div className="flex items-center gap-2 flex-wrap text-[11px] font-mono">
-              <span
-                className="font-sans font-bold flex items-center gap-1.5"
-                style={{ color: kingdom.color }}
-              >
-                <span className="w-2 h-2 rounded-full" style={{ backgroundColor: kingdom.color }} />
+            <div className="flex items-center gap-2 flex-wrap text-2xs font-mono">
+              <span className="font-sans font-bold flex items-center gap-1.5 text-stone-800 dark:text-stone-200">
+                <svg width="8" height="8" viewBox="0 0 8 8" className="shrink-0" aria-hidden="true">
+                  <circle cx="4" cy="4" r="4" fill={kingdom.color} />
+                </svg>
                 <span>{kingdom.regionBadge}</span>
               </span>
               <span className="text-stone-400" aria-hidden="true">·</span>
@@ -163,9 +157,9 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
         </div>
 
         {/* Filter Toolbar */}
-        <div className="px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border-b border-[#E5DDD0] dark:border-[#38322B] flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0 text-xs font-mono font-bold">
+        <div className="px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border-b border-parchment-border dark:border-parchment-border-dark flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0 text-xs font-mono font-bold">
           <div className="flex items-center gap-1.5">
-            <span className="text-stone-400 text-[11px] uppercase mr-1">Filter Lineage:</span>
+            <span className="text-stone-400 text-2xs uppercase mr-1">Filter Lineage:</span>
             <button
               type="button"
               onClick={() => setFilterType('all')}
@@ -216,8 +210,8 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
         {/* Modal Body: Two-Column Tree & Detailed Inspector */}
         <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-0 overflow-hidden">
           {/* Left Column: Interactive Visual Tree Timeline */}
-          <div className="md:col-span-7 p-4 sm:p-5 overflow-y-auto custom-scrollbar border-r border-[#E5DDD0] dark:border-[#38322B] space-y-3 text-left">
-            <span className="text-[10px] font-mono uppercase font-bold text-stone-400 block tracking-wider">
+          <div className="md:col-span-7 p-4 sm:p-5 overflow-y-auto custom-scrollbar border-r border-parchment-border dark:border-parchment-border-dark space-y-3 text-left">
+            <span className="text-3xs font-mono uppercase font-bold text-stone-400 block tracking-wider">
               Chronological Dynastic Sequence
             </span>
 
@@ -252,11 +246,11 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                     <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
-                          <span className={`px-2 py-0.5 rounded-md text-[9px] font-mono font-bold border flex items-center gap-1 ${badge.bg}`}>
+                          <span className={`px-2 py-0.5 rounded-md text-4xs font-mono font-bold border flex items-center gap-1 ${badge.bg}`}>
                             {badge.icon}
                             <span>{badge.label}</span>
                           </span>
-                          <span className="text-[10px] font-mono font-bold text-stone-500 dark:text-stone-400">
+                          <span className="text-3xs font-mono font-bold text-stone-500 dark:text-stone-400">
                             {node.reign}
                           </span>
                         </div>
@@ -282,9 +276,9 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
           <div className="md:col-span-5 p-4 sm:p-5 overflow-y-auto custom-scrollbar bg-black/[0.01] dark:bg-white/[0.01] space-y-4 text-left">
             {selectedNode ? (
               <div className="space-y-3.5">
-                <div className="space-y-1 border-b border-[#E5DDD0] dark:border-[#38322B] pb-3">
+                <div className="space-y-1 border-b border-parchment-border dark:border-parchment-border-dark pb-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase font-bold text-stone-400">
+                    <span className="text-3xs font-mono uppercase font-bold text-stone-400">
                       Historical Profile
                     </span>
                     <button
@@ -299,7 +293,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                   <h3 className="text-base font-serif font-bold text-stone-900 dark:text-stone-100 flex items-center gap-2 flex-wrap">
                     <span>{selectedNode.name}</span>
                     {phoneticGuide && (
-                      <span className="text-[11px] font-mono font-normal text-purple-700 dark:text-purple-300">
+                      <span className="text-2xs font-mono font-normal text-purple-700 dark:text-purple-300">
                         {phoneticGuide}
                       </span>
                     )}
@@ -310,7 +304,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                 </div>
 
                 <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1">
-                  <span className="text-[9.5px] font-mono uppercase font-bold text-amber-800 dark:text-amber-300 block">
+                  <span className="text-4xs font-mono uppercase font-bold text-amber-800 dark:text-amber-300 block">
                     Historical Feat &amp; State Impact
                   </span>
                   <p className="text-xs font-serif leading-relaxed text-stone-800 dark:text-stone-200">
@@ -320,26 +314,26 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
 
                 {/* Indigenous Script & Phonetics Card */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5 text-xs">
-                  <span className="text-[9.5px] font-mono uppercase font-bold text-stone-400 block">
+                  <span className="text-4xs font-mono uppercase font-bold text-stone-400 block">
                     Indigenous Script &amp; Phonetics
                   </span>
                   <div className="text-base font-serif font-bold text-purple-700 dark:text-purple-300">
                     {kingdom.indigenousScript.nativeCharacters}
                   </div>
-                  <div className="text-[11px] font-mono text-stone-600 dark:text-stone-400">
+                  <div className="text-2xs font-mono text-stone-600 dark:text-stone-400">
                     Phonetics: <strong>{kingdom.indigenousScript.phoneticSpelling}</strong>
                   </div>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400 leading-tight">
+                  <p className="text-2xs text-stone-500 dark:text-stone-400 leading-tight">
                     {kingdom.indigenousScript.historicalUsage}
                   </p>
                 </div>
 
                 {/* Governance Context */}
                 <div className="p-3 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 space-y-1 text-xs">
-                  <span className="text-[9.5px] font-mono uppercase font-bold text-stone-400 block">
+                  <span className="text-4xs font-mono uppercase font-bold text-stone-400 block">
                     Institutional Framework
                   </span>
-                  <p className="text-stone-700 dark:text-stone-300 text-[11.5px] leading-relaxed">
+                  <p className="text-stone-700 dark:text-stone-300 text-2xs leading-relaxed">
                     {kingdom.stateCouncil}
                   </p>
                 </div>

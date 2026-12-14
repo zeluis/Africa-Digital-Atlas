@@ -6,6 +6,8 @@
 @source "./App.tsx";
 @source "../index.html";
 @source "./data/unGeoschemeColors.ts";
+@source "./data/africaData.ts";
+@source "./utils/categoryTheme.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.ts";
 @source not "./components/slaveVoyages/atlanticNaturalEarthPaths.json";
 @source not "./components/slaveVoyages/atlanticMapGeometry.ts";
@@ -16,8 +18,54 @@
 @source not "./components/africaMap/africaMapExport.ts";
 @source not "./components/search/searchIndexBuilder.ts";
 @source not "./components/navigation/navigationDrawerConfig.ts";
+@source not "./components/slaveVoyages/africanPortsConfig.ts";
+@source not "./components/africaMap/useAfricaMapAnalytics.ts";
 
 @custom-variant dark (.dark &);
+
+@theme {
+  --text-2xs: 0.6875rem;
+  --text-2xs--line-height: 1.4;
+  --text-3xs: 0.625rem;
+  --text-3xs--line-height: 1.4;
+  --text-4xs: 0.5625rem;
+  --text-4xs--line-height: 1.35;
+
+  --color-parchment: #FAF8F5;
+  --color-parchment-cream: #FAF7F2;
+  --color-parchment-warm: #FAF6EE;
+  --color-parchment-muted: #F4EFE6;
+  --color-parchment-sepia: #F4EDE2;
+  --color-parchment-sand: #DCD3C1;
+  --color-parchment-tan: #DFCBB0;
+  --color-parchment-border: #E5DDD0;
+  --color-parchment-dark: #1E1B18;
+  --color-parchment-border-dark: #38322B;
+  --color-ochre: #E67E48;
+  --color-ochre-ink: #9A4312;
+  --color-ochre-rust: #B8571A;
+  --color-ochre-deep: #B85220;
+  --color-amber-soft: #FFA573;
+  --color-bronze-light: #B5A492;
+  --color-bronze-mid: #A79888;
+  --color-bronze-dark: #5E4F41;
+  --color-bronze-deep: #52463B;
+  --color-sepia-muted: #7D6B5A;
+  --color-sepia-light: #C4B7A6;
+  --color-plum-archive: #724E5B;
+  --color-plum-ink: #5F3B4A;
+  --color-plum-light: #E2B2C6;
+  --color-ink-warm: #2B241E;
+  --color-ink-warm-light: #F5EFE6;
+  --color-report-paper: #F6F4ED;
+  --color-report-border: #DCD9CE;
+  --color-report-border-dark: #2C2E2A;
+  --color-report-dark: #1B1D19;
+  --color-report-ink: #181816;
+  --color-report-muted: #55554E;
+  --color-report-ink-dark: #E6E3DB;
+  --color-report-muted-dark: #A8A499;
+}
 
 @layer base {
   :root {
@@ -108,7 +156,8 @@
     -webkit-tap-highlight-color: transparent;
   }
 
-  html:has([data-dialog-open="true"]) {
+  html:has([data-dialog-open="true"]),
+  html[data-scroll-lock="true"] {
     overflow: hidden;
     scrollbar-gutter: stable;
   }
@@ -215,6 +264,10 @@
   animation: atlasSpinSlow 14s linear infinite;
 }
 
+.animate-spin-3s {
+  animation: atlasSpinSlow 3s linear infinite;
+}
+
 /* Hide scrollbar for tabs navigation */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -248,13 +301,6 @@
   font-optical-sizing: auto;
 }
 
-.type-body-editorial {
-  font-size: clamp(1.00rem, 0.94rem + 0.3vw, 1.1875rem);
-  line-height: 1.80;
-  letter-spacing: -0.005em;
-  text-wrap: pretty;
-}
-
 /* ==========================================================================
    THE 3 DISTINCT CORES: ECONOMICS, ARCHIVAL, ACADEMIC
    ========================================================================== */
@@ -281,24 +327,6 @@
 [data-core="academic"] h2 {
   font-family: "Noto Serif Display Variable", "Noto Serif Display", Georgia, serif;
   letter-spacing: -0.02em;
-}
-
-/* Gutenberg-Inspired Editorial Reading Lane (Optimal 62-66ch measure) */
-.editorial-reading-lane {
-  max-width: 65ch;
-  margin-left: auto;
-  margin-right: auto;
-  font-family: "Noto Serif Variable", "Noto Serif", Georgia, serif;
-  font-size: clamp(1.00rem, 0.94rem + 0.3vw, 1.1875rem);
-  line-height: 1.80;
-  hyphens: auto;
-  word-break: break-word;
-  hanging-punctuation: first last;
-}
-
-.editorial-reading-lane p {
-  margin-top: 1.4em;
-  margin-bottom: 1.4em;
 }
 
 /* Information Density Token System (wired to DensityContext) */
@@ -356,20 +384,10 @@ html.density-analytical .density-line-clamp {
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-html.density-analytical .editorial-reading-lane {
-  max-width: 72ch;
-  font-size: clamp(0.9rem, 0.87rem + 0.18vw, 1rem);
-  line-height: 1.58;
-}
 html.density-analytical :is(main, [role="dialog"]) table :is(th, td) {
   padding-block: 0.4rem;
   padding-inline: 0.7rem;
   font-size: 0.76rem;
-}
-html.density-editorial .editorial-reading-lane {
-  max-width: 62ch;
-  font-size: clamp(1.06rem, 0.98rem + 0.35vw, 1.25rem);
-  line-height: 1.92;
 }
 html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
   padding-block: 0.9rem;
@@ -497,21 +515,6 @@ html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
   }
 }
 
-/* 2. Container Query Rules for Adaptive Dossier Layout (@container) */
-@container dossier (min-width: 380px) {
-  #wikipedia-summary-paragraph {
-    font-size: 13.5px;
-    line-height: 1.65;
-  }
-}
-
-@container dossier (max-width: 320px) {
-  #wikipedia-summary-paragraph {
-    font-size: 12px;
-    line-height: 1.5;
-  }
-}
-
 /* =========================================================================
    Integrated First-Party Multilingual Layout & Provenance Shielding Rules
    ========================================================================= */
@@ -565,9 +568,8 @@ html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
     display: none !important;
   }
 
-  /* Ensure clean multi-page printing of dossiers, working papers, and reports */
+  /* Ensure clean multi-page printing of dossiers and reports */
   #printable-country-factsheet,
-  .printable-article,
   main {
     display: block !important;
     width: 100% !important;
@@ -576,37 +578,6 @@ html.density-editorial :is(main, [role="dialog"]) table :is(th, td) {
     margin: 0 !important;
     box-shadow: none !important;
     border: none !important;
-    page-break-inside: auto !important;
-    break-inside: auto !important;
-  }
-
-  /* Expand article container and body to full width during print */
-  .printable-article .grid {
-    display: block !important;
-  }
-
-  /* Ensure article headers and sections print cleanly */
-  .printable-article header,
-  header.article-header,
-  .printable-article article,
-  .printable-article section {
-    display: block !important;
-    background: #ffffff !important;
-    color: #111827 !important;
-    border: 1px solid #e5e7eb !important;
-    box-shadow: none !important;
-  }
-
-  .printable-article header,
-  header.article-header {
-    margin-bottom: 2rem !important;
-    page-break-after: avoid !important;
-    break-after: avoid !important;
-  }
-
-  .printable-article article,
-  .printable-article section {
-    margin-bottom: 1.5rem !important;
     page-break-inside: auto !important;
     break-inside: auto !important;
   }
@@ -706,38 +677,6 @@ h3[id],
   }
 }
 
-/* Smooth Details Disclosure (Baseline interpolate-size + ::details-content) */
-@supports (interpolate-size: allow-keywords) {
-  :root {
-    interpolate-size: allow-keywords;
-  }
-
-  .atlas-details::details-content {
-    block-size: 0;
-    opacity: 0;
-    overflow: hidden;
-    transition:
-      block-size 260ms var(--ease-japandi),
-      opacity 200ms var(--ease-japandi),
-      content-visibility 260ms allow-discrete;
-  }
-
-  .atlas-details[open]::details-content {
-    block-size: auto;
-    opacity: 1;
-  }
-}
-
-.atlas-details-chevron {
-  transition: transform 220ms var(--ease-spring-snappy);
-}
-
-.atlas-details[open] .atlas-details-chevron {
-  transform: rotate(180deg);
-}
-
-
-
 /* Horizontal Touch Scroll Ribbon */
 .scroll-shadow-x {
   overscroll-behavior-x: contain;
@@ -777,277 +716,8 @@ h3[id],
     transform: translate3d(0, 20px, 0) scale(0.985);
   }
 }
-
-
-
-/* =========================================================================
-   Atlas Sliding Select System (Baseline 2024 Top-Layer Popover + @starting-style)
-   ========================================================================= */
-
-@keyframes atlas-select-value-slide {
-  from {
-    opacity: 0.35;
-    transform: translateY(5px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.atlas-select-value-animated {
-  animation: atlas-select-value-slide 190ms var(--ease-spring-snappy) both;
-}
-
-.atlas-select-trigger {
-  --atlas-select-accent: #d97706;
-  --atlas-select-accent-soft: color-mix(in oklch, #d97706 12%, transparent);
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  text-align: start;
-  transition:
-    background-color 150ms var(--ease-japandi),
-    border-color 160ms var(--ease-japandi),
-    box-shadow 180ms var(--ease-japandi),
-    transform 180ms var(--ease-spring-snappy);
-}
-
-:is(.atlas-select-trigger, .atlas-select-popover)[data-accent="emerald"] {
-  --atlas-select-accent: #059669;
-  --atlas-select-accent-soft: color-mix(in oklch, #059669 12%, transparent);
-}
-
-:is(.atlas-select-trigger, .atlas-select-popover)[data-accent="indigo"] {
-  --atlas-select-accent: #4f46e5;
-  --atlas-select-accent-soft: color-mix(in oklch, #4f46e5 12%, transparent);
-}
-
-:is(.atlas-select-trigger, .atlas-select-popover)[data-accent="stone"] {
-  --atlas-select-accent: #57534e;
-  --atlas-select-accent-soft: color-mix(in oklch, #57534e 12%, transparent);
-}
-
-.dark :is(.atlas-select-trigger, .atlas-select-popover)[data-accent="amber"] {
-  --atlas-select-accent: #fbbf24;
-  --atlas-select-accent-soft: color-mix(in oklch, #fbbf24 16%, transparent);
-}
-
-.dark :is(.atlas-select-trigger, .atlas-select-popover)[data-accent="emerald"] {
-  --atlas-select-accent: #34d399;
-  --atlas-select-accent-soft: color-mix(in oklch, #34d399 16%, transparent);
-}
-
-.dark :is(.atlas-select-trigger, .atlas-select-popover)[data-accent="indigo"] {
-  --atlas-select-accent: #818cf8;
-  --atlas-select-accent-soft: color-mix(in oklch, #818cf8 16%, transparent);
-}
-
-.dark :is(.atlas-select-trigger, .atlas-select-popover)[data-accent="stone"] {
-  --atlas-select-accent: #a8a29e;
-  --atlas-select-accent-soft: color-mix(in oklch, #a8a29e 16%, transparent);
-}
-
-.atlas-select-trigger:active:not(:disabled) {
-  transform: scale(0.985);
-}
-
-.atlas-select-trigger::after {
-  content: "";
-  position: absolute;
-  inset-inline: 0.75rem;
-  inset-block-end: 0;
-  height: 2px;
-  border-radius: 9999px;
-  background-color: var(--atlas-select-accent);
-  transform: scaleX(0);
-  transform-origin: center;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    transform 210ms var(--ease-spring-snappy),
-    opacity 140ms var(--ease-japandi);
-}
-
-.atlas-select-trigger[aria-expanded="true"]::after,
-.atlas-select-trigger:focus-visible::after {
-  transform: scaleX(1);
-  opacity: 1;
-}
-
-.atlas-select-trigger[data-variant="ghost"]::after {
-  inset-inline: 0.25rem;
-}
-
-.atlas-select-chevron {
-  flex-shrink: 0;
-  transition: transform 220ms var(--ease-spring-snappy), color 150ms var(--ease-japandi);
-}
-
-.atlas-select-trigger[aria-expanded="true"] .atlas-select-chevron {
-  transform: rotate(180deg);
-  color: var(--atlas-select-accent);
-}
-
-/* Cross-Browser Top-Layer Sliding Popover Listbox */
-.atlas-select-popover {
-  --atlas-select-accent: #d97706;
-  --atlas-select-accent-soft: color-mix(in oklch, #d97706 12%, transparent);
-  --atlas-slide-y: -8px;
-  display: none;
-  position: fixed;
-  inset: auto;
-  margin: 0;
-  padding: 0.3125rem;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  background-color: var(--surface-card, #ffffff);
-  color: var(--text-primary, #191816);
-  border: 1px solid var(--border-strong, #c8c2b3);
-  border-radius: 0.875rem;
-  box-shadow: var(--tooltip-shadow);
-  opacity: 0;
-  transform: translate3d(0, var(--atlas-slide-y), 0) scale(0.98);
-  transform-origin: top center;
-  transition:
-    opacity 150ms var(--ease-japandi),
-    transform 220ms var(--ease-spring-snappy),
-    display 160ms allow-discrete,
-    overlay 160ms allow-discrete;
-}
-
-.atlas-select-popover[data-placement="top"] {
-  --atlas-slide-y: 8px;
-  transform-origin: bottom center;
-}
-
-/* Accent variables shared above via :is(.atlas-select-trigger, .atlas-select-popover) */
-
-.atlas-select-popover:popover-open,
-.atlas-select-popover[data-fallback-open="true"] {
-  display: block;
-  opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
-}
-
-@starting-style {
-  .atlas-select-popover:popover-open,
-  .atlas-select-popover[data-fallback-open="true"] {
-    opacity: 0;
-    transform: translate3d(0, var(--atlas-slide-y), 0) scale(0.98);
-  }
-}
-
-.atlas-select-popover::backdrop {
-  background: transparent;
-  pointer-events: none;
-}
-
-/* Sliding Active Highlight Track inside Listbox */
-.atlas-select-list {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 0.125rem;
-}
-
-.atlas-select-highlight-track {
-  position: absolute;
-  inset-inline: 0;
-  top: 0;
-  border-radius: 0.625rem;
-  background-color: var(--atlas-select-accent-soft);
-  pointer-events: none;
-  z-index: 0;
-  transition:
-    transform 170ms var(--ease-spring-snappy),
-    height 150ms var(--ease-japandi),
-    opacity 120ms var(--ease-japandi);
-}
-
-.atlas-select-option {
-  position: relative;
-  z-index: 1;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  width: 100%;
-  padding-block: 0.4375rem;
-  padding-inline-start: 0.6875rem;
-  padding-inline-end: 0.625rem;
-  border-radius: 0.625rem;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  text-align: start;
-  color: var(--text-primary, #191816);
-  background: transparent;
-  cursor: pointer;
-  transition: color 120ms var(--ease-japandi);
-}
-
-.atlas-select-option[aria-selected="true"] {
-  font-weight: 700;
-  color: var(--atlas-select-accent);
-}
-
-.atlas-select-option:disabled {
-  opacity: 0.42;
-  cursor: not-allowed;
-}
-
-.atlas-select-check {
-  flex-shrink: 0;
-  color: var(--atlas-select-accent);
-  transition:
-    transform 180ms var(--ease-spring-snappy),
-    opacity 130ms var(--ease-japandi);
-}
-
-@keyframes afriataScrollProgress {
-  from {
-    transform: scaleX(0);
-  }
-  to {
-    transform: scaleX(1);
-  }
-}
-
-html[dir="rtl"] .scroll-reading-progress {
-  transform-origin: 100% 50%;
-}
-
-@supports (animation-timeline: scroll()) {
-  .scroll-reading-progress {
-    width: 100% !important;
-    transform: scaleX(0);
-    transform-origin: 0% 50%;
-    animation: afriataScrollProgress linear both;
-    animation-timeline: scroll(root block);
-  }
-
-  html[dir="rtl"] .scroll-reading-progress {
-    transform-origin: 100% 50%;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .scroll-reading-progress {
-    animation: none !important;
-    transform: none !important;
-  }
-}
-
 .svg-crisp-geometry {
   shape-rendering: geometricPrecision;
-}
-
-.dossier-container {
-  container-type: inline-size;
-  container-name: dossier;
 }
 
 .archival-dot-matting {
@@ -1086,5 +756,35 @@ html[dir="rtl"] .scroll-reading-progress {
 
 .bg-region-pan-african-calm {
   background-color: var(--region-pan-african-calm);
+}
+
+.region-active-box[data-region="Eastern Africa"] {
+  background-color: rgb(255 165 0 / 0.15);
+  border: 1.5px solid rgb(255 165 0 / 0.45);
+  box-shadow: 0 2px 8px rgb(255 165 0 / 0.2);
+}
+
+.region-active-box[data-region="Central Africa"] {
+  background-color: rgb(255 0 254 / 0.15);
+  border: 1.5px solid rgb(255 0 254 / 0.45);
+  box-shadow: 0 2px 8px rgb(255 0 254 / 0.2);
+}
+
+.region-active-box[data-region="Northern Africa"] {
+  background-color: rgb(24 2 255 / 0.15);
+  border: 1.5px solid rgb(24 2 255 / 0.45);
+  box-shadow: 0 2px 8px rgb(24 2 255 / 0.2);
+}
+
+.region-active-box[data-region="Southern Africa"] {
+  background-color: rgb(255 10 10 / 0.15);
+  border: 1.5px solid rgb(255 10 10 / 0.45);
+  box-shadow: 0 2px 8px rgb(255 10 10 / 0.2);
+}
+
+.region-active-box[data-region="Western Africa"] {
+  background-color: rgb(0 255 0 / 0.15);
+  border: 1.5px solid rgb(0 255 0 / 0.45);
+  box-shadow: 0 2px 8px rgb(0 255 0 / 0.2);
 }
 

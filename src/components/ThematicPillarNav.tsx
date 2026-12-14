@@ -103,7 +103,7 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
             {item.icon}
           </span>
           <span className="relative z-10">{item.label}</span>
-          <span className={`relative z-10 text-[10px] font-mono tabular-nums ${
+          <span className={`relative z-10 text-3xs font-mono tabular-nums ${
             isActive
               ? 'text-zinc-300 dark:text-zinc-700'
               : 'text-zinc-600 dark:text-zinc-400'

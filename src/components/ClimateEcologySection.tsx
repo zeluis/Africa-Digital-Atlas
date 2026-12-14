@@ -6,6 +6,8 @@ import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeos
 import { useTranslation } from '../i18n/LanguageContext';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { ChartAccessibleTable } from './common/ChartAccessibleTable';
+import { AtlasChartTooltip, ATLAS_CHART_GRID_PROPS, ATLAS_CHART_AXIS_PROPS } from './common/AtlasChartTooltip';
+import './country/countryHeader.css';
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -153,18 +155,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
   return (
     <div id={`climate-ecology-section-${entityId}`} className={`space-y-6 ${className}`}>
       {/* Header Banner & Live Weather Card with Pure Regional Tonal Directional Gradient */}
-      <div 
-        className="relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden space-y-6 transition-all duration-300"
-        style={{
-          background: `linear-gradient(135deg, ${regionPalette.gradientStart} 0%, ${regionPalette.gradientMid} 48%, ${regionPalette.gradientEnd} 100%)`,
-          borderColor: regionPalette.atlasBorder,
-          borderWidth: '1px'
-        }}
+      <div
+        data-region={regionPalette.cssVarKey}
+        className="relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden space-y-6 transition-all duration-300 region-header-card"
       >
         {/* Subtle Ambient Regional Radial Glow in top-left */}
-        <div 
-          className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30"
-          style={{ background: regionPalette.ambientAura }}
+        <div
+          data-region={regionPalette.cssVarKey}
+          className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30 region-header-aura"
         />
 
         <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -237,7 +235,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 font-mono">
                     {t('weather.live_title', 'Live Capital Weather')} ({climateData.capitalCity})
                   </span>
-                  <span className={`text-[10px] font-mono font-semibold ${
+                  <span className={`text-3xs font-mono font-semibold ${
                     weatherData?.isLive
                       ? 'text-emerald-700 dark:text-emerald-400'
                       : 'text-amber-700 dark:text-amber-400'
@@ -272,7 +270,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.humidity ?? climateData.offlineBaseline.humidity}%
                 </div>
-                <span className="text-[10px] text-zinc-500 font-mono">Relative</span>
+                <span className="text-3xs text-zinc-500 font-mono">Relative</span>
               </div>
 
               {/* Wind Speed & Direction */}
@@ -284,7 +282,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.windSpeedKmh ?? climateData.offlineBaseline.windSpeedKmh} <span className="text-xs text-zinc-500 font-normal">km/h</span>
                 </div>
-                <span className="text-[10px] text-teal-700 font-mono font-medium">
+                <span className="text-3xs text-teal-700 font-mono font-medium">
                   {weatherData?.windCardinal ?? 'N'} ({weatherData?.windDirectionDeg ?? 0}°)
                 </span>
               </div>
@@ -298,7 +296,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.precipitationMm ?? 0} <span className="text-xs text-zinc-500 font-normal">mm</span>
                 </div>
-                <span className="text-[10px] text-zinc-500 font-mono">Hourly Rate</span>
+                <span className="text-3xs text-zinc-500 font-mono">Hourly Rate</span>
               </div>
             </div>
           </div>
@@ -340,16 +338,19 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                     <stop offset="95%" stopColor="#f59e0b" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
-                <XAxis dataKey="month" stroke="#71717a" fontSize={11} />
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis dataKey="month" {...ATLAS_CHART_AXIS_PROPS} />
                 <YAxis yAxisId="temp" stroke="#d97706" fontSize={11} tickFormatter={v => `${v}°`} />
                 <YAxis yAxisId="precip" orientation="right" stroke="#0891b2" fontSize={11} tickFormatter={v => `${v}mm`} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e4e4e7', borderRadius: '0.75rem', color: '#18181b', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
-                  formatter={(val: any, name: any) => [
-                    name === 'temp' ? `${val}°${tempUnit}` : `${val} mm`,
-                    name === 'temp' ? 'Mean Temperature' : 'Precipitation'
-                  ]}
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val, name) => [
+                        name === 'temp' ? `${val}°${tempUnit}` : `${val} mm`,
+                        name === 'temp' ? 'Mean Temperature' : 'Precipitation'
+                      ]}
+                    />
+                  }
                 />
                 <Bar yAxisId="precip" dataKey="precip" fill="#06b6d4" opacity={0.65} radius={[4, 4, 0, 0]} maxBarSize={30} isAnimationActive={!prefersReducedMotion} />
                 <Area yAxisId="temp" type="monotone" dataKey="temp" stroke="#f59e0b" strokeWidth={2.5} fill="url(#tempGradCycle)" isAnimationActive={!prefersReducedMotion} />
@@ -365,7 +366,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           {/* Climatology Callout Badges - Elevated Crisp White Tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-200/60 text-xs">
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 shadow-xs">
-              <span className="text-zinc-500 block text-[10px] uppercase font-bold font-mono">Annual Mean Temp</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Annual Mean Temp</span>
               <span className="font-mono font-bold text-amber-700 text-sm">
                 {tempUnit === 'C'
                   ? `${climateData.annualMeanTempC}°C`
@@ -373,13 +374,13 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 shadow-xs">
-              <span className="text-zinc-500 block text-[10px] uppercase font-bold font-mono">Annual Rainfall</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Annual Rainfall</span>
               <span className="font-mono font-bold text-cyan-700 text-sm">
                 {climateData.annualPrecipitationMm} mm/yr
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 col-span-2 sm:col-span-1 shadow-xs">
-              <span className="text-zinc-500 block text-[10px] uppercase font-bold font-mono">Warming Trajectory</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Warming Trajectory</span>
               <span className="font-mono font-bold text-rose-700 text-sm">
                 +{climateData.warmingRatePerDecadeC}°C / decade
               </span>
@@ -413,12 +414,15 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                     <stop offset="95%" stopColor="#f43f5e" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" />
-                <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
-                <YAxis stroke="#71717a" fontSize={11} domain={['auto', 'auto']} tickFormatter={v => `${v}°`} />
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis dataKey="year" {...ATLAS_CHART_AXIS_PROPS} />
+                <YAxis {...ATLAS_CHART_AXIS_PROPS} domain={['auto', 'auto']} tickFormatter={v => `${v}°`} />
                 <Tooltip
-                  contentStyle={{ backgroundColor: '#ffffff', borderColor: '#e4e4e7', borderRadius: '0.75rem', color: '#18181b', boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)' }}
-                  formatter={(val: any) => [`${val}°${tempUnit}`, 'Annual Mean Temp']}
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val) => [`${val}°${tempUnit}`, 'Annual Mean Temp']}
+                    />
+                  }
                 />
                 <Area type="monotone" dataKey="temp" stroke="#f43f5e" strokeWidth={2.5} fill="url(#warmGrad)" isAnimationActive={!prefersReducedMotion} />
               </AreaChart>
@@ -436,12 +440,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               <span className="text-xs font-bold text-zinc-800">
                 {t('climate.anomaly_title', 'Baseline Anomaly Trajectory')}
               </span>
-              <span className="text-[10px] text-zinc-500 font-mono">Relative to 1961–1990 Baseline</span>
+              <span className="text-3xs text-zinc-500 font-mono">Relative to 1961–1990 Baseline</span>
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 text-center">
               {climateData.anomalies.map((anom, idx) => (
                 <div key={idx} className="p-1.5 rounded-lg bg-white/95 border border-zinc-200/90 shadow-xs">
-                  <span className="text-[10px] text-zinc-500 block font-mono">{anom.year}</span>
+                  <span className="text-3xs text-zinc-500 block font-mono">{anom.year}</span>
                   <span className={`text-xs font-mono font-bold ${
                     anom.anomalyC > 1.2 ? 'text-rose-700' : anom.anomalyC > 0.6 ? 'text-amber-700' : 'text-emerald-700'
                   }`}>
@@ -477,33 +481,33 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* 1. ND-GAIN Index */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.ndgain_index', 'ND-GAIN Index')}
             </span>
             <div className="font-mono font-extrabold text-xl text-amber-700">
               {climateData.vulnerability.ndGainIndex}
             </div>
-            <span className="text-[10px] text-zinc-600 block font-mono">
+            <span className="text-3xs text-zinc-600 block font-mono">
               Rank #{climateData.vulnerability.ndGainRank} / 185
             </span>
           </div>
 
           {/* 2. ND-GAIN Readiness */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.readiness', 'Readiness Score')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700">
               {climateData.vulnerability.readinessScore}
             </div>
-            <span className="text-[10px] text-zinc-600 block font-mono">
+            <span className="text-3xs text-zinc-600 block font-mono">
               Investment Capacity
             </span>
           </div>
 
           {/* 3. Drought & Extreme Heat Risk */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.drought_risk', 'Drought & Heat')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -511,14 +515,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             }`}>
               {climateData.vulnerability.droughtRisk}
             </div>
-            <span className="text-[10px] text-zinc-600 block font-mono">
+            <span className="text-3xs text-zinc-600 block font-mono">
               {climateData.vulnerability.extremeHeatDaysPerYear} Days &gt;35°C/yr
             </span>
           </div>
 
           {/* 4. Flood & Coastal Surge Risk */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.flood_risk', 'Flood & Surge')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -526,14 +530,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             }`}>
               {climateData.vulnerability.floodRisk}
             </div>
-            <span className="text-[10px] text-zinc-600 block font-mono">
+            <span className="text-3xs text-zinc-600 block font-mono">
               Basin Inundation
             </span>
           </div>
 
           {/* 5. Freshwater Stress */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.water_stress', 'Water Stress')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -541,20 +545,20 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             }`}>
               {climateData.vulnerability.waterStress}
             </div>
-            <span className="text-[10px] text-zinc-600 block font-mono">
+            <span className="text-3xs text-zinc-600 block font-mono">
               Aquifer Extraction
             </span>
           </div>
 
           {/* 6. Renewable Share & NDC Target */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
-            <span className="text-[10px] uppercase font-bold text-zinc-500 block font-mono tracking-wider">
+            <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
               {t('vuln.renewable_share', 'Renewable Grid')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700">
               {climateData.vulnerability.renewableElectricitySharePct}%
             </div>
-            <span className="text-[10px] text-emerald-700 block font-mono font-medium">
+            <span className="text-3xs text-emerald-700 block font-mono font-medium">
               Target: {climateData.vulnerability.renewableTarget2030Pct}% by 2030
             </span>
           </div>

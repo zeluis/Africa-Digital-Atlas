@@ -51,7 +51,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
 
       {isEnabled && (
         <div className="space-y-2 mt-2 pt-2 border-t border-stone-100 dark:border-stone-800">
-          <div className="text-[11px] font-mono font-bold text-stone-500 uppercase tracking-wider">
+          <div className="text-2xs font-mono font-bold text-stone-500 uppercase tracking-wider">
             Major River Basins & Elevation
           </div>
           <div className="grid grid-cols-2 gap-1.5">
@@ -69,7 +69,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
                   }`}
                 >
                   <div className="text-xs font-serif font-bold">{basin.name.split(' ')[0]} Basin</div>
-                  <div className="text-[10px] font-mono text-stone-500">{basin.lengthKm.toLocaleString()} km</div>
+                  <div className="text-3xs font-mono text-stone-500">{basin.lengthKm.toLocaleString()} km</div>
                 </button>
               );
             })}
@@ -80,10 +80,10 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
               <Mountain className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
               <span>{activeBasin.name}</span>
             </div>
-            <p className="text-stone-600 dark:text-stone-300 text-[11px] leading-snug">
+            <p className="text-stone-600 dark:text-stone-300 text-2xs leading-snug">
               {activeBasin.description}
             </p>
-            <div className="flex justify-between font-mono text-[10px] text-blue-700 dark:text-blue-300 pt-1 border-t border-blue-200/60 dark:border-blue-800/60">
+            <div className="flex justify-between font-mono text-3xs text-blue-700 dark:text-blue-300 pt-1 border-t border-blue-200/60 dark:border-blue-800/60">
               <span>Discharge: {activeBasin.discharge}</span>
               <span>Riparian States: {activeBasin.countries.length}</span>
             </div>

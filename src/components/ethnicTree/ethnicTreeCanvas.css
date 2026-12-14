@@ -170,3 +170,44 @@
   filter: drop-shadow(0 0 14px #E67E48) !important;
   transition: all 0.3s ease-in-out;
 }
+
+#afriata-master-sovereign-svg [id^="geo--country--"] {
+  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease;
+}
+
+#afriata-master-sovereign-svg [data-displaced-territory="true"] {
+  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease;
+  filter: drop-shadow(0 0 16px rgba(230, 126, 72, 0.65));
+}
+
+.afriata-explorer-canvas-bg[data-canvas-bg="parchment"] {
+  background-color: #FAF7F2;
+}
+
+.afriata-explorer-canvas-bg[data-canvas-bg="white"] {
+  background-color: #FFFFFF;
+}
+
+.afriata-explorer-canvas-bg[data-canvas-bg="sepia"] {
+  background-color: #F4EDE2;
+}
+
+.dossier-container {
+  container-type: inline-size;
+  container-name: dossier;
+}
+
+@container dossier (min-width: 380px) {
+  #wikipedia-summary-paragraph {
+    font-size: 13.5px;
+    line-height: 1.65;
+  }
+}
+
+@container dossier (max-width: 320px) {
+  #wikipedia-summary-paragraph {
+    font-size: 12px;
+    line-height: 1.5;
+  }
+}
+

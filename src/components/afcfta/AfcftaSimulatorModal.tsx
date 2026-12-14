@@ -32,7 +32,7 @@ export const AfcftaSimulatorModal: React.FC<AfcftaSimulatorModalProps> = ({
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
         transition: reducedMotion ? { duration: 0.01 } : SPRING_SNAPPY
       }}
-      className="w-full max-w-6xl max-h-[94dvh] sm:max-h-[92dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/90 dark:border-stone-800 bg-[#FAF8F5] dark:bg-stone-950 safe-pb"
+      className="w-full max-w-6xl max-h-[92dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200/90 dark:border-stone-800 bg-parchment dark:bg-stone-950 safe-pb"
     >
       <AfcftaTradeCorridorSimulator
         initialRegion={initialRegion}

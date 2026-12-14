@@ -1,5 +1,6 @@
 import React from 'react';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from './CountryFlag';
 import { ExternalLink, ShieldCheck, AlertCircle, Info, Database, Calendar, Layers, X } from 'lucide-react';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
@@ -21,6 +22,8 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
   entityId,
   indicatorId
 }) => {
+  useAtlasExtendedLoaded();
+  useAtlasObservationRevision();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
   if (!isOpen) return null;
@@ -92,7 +95,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                         onClick={() => {
                           atlas.revertLiveObservation(entityId, indicatorId, latestObs.period);
                         }}
-                        className="ms-1.5 px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-mono text-[10px] font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        className="ms-1.5 px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-mono text-3xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         title="Discard the live-synced override for this session and restore the curated baseline observation"
                       >
                         {tOr('provenance.revert_baseline', 'Revert to Baseline')}
@@ -166,7 +169,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                         <td className="py-2 px-3 text-emerald-700 dark:text-emerald-300 font-semibold">{obs.value?.toLocaleString()}</td>
                         <td className="py-2 px-3 text-zinc-600 dark:text-zinc-400">{obs.unit}</td>
                         <td className="py-2 px-3">
-                          <span className={`px-1.5 py-0.5 rounded text-[10px] font-sans ${
+                          <span className={`px-1.5 py-0.5 rounded text-3xs font-sans ${
                             obs.status === 'observed' ? 'bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800/40' :
                             obs.status === 'estimated' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40' :
                             'bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800/40'
@@ -232,6 +235,8 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
   className = '',
   showDetails = false
 }) => {
+  useAtlasExtendedLoaded();
+  useAtlasObservationRevision();
   const [modalOpen, setModalOpen] = React.useState(false);
   const obs = atlas.getLatestObservation(entityId, indicatorId);
   const source = obs ? atlas.getSource(obs.sourceId) : undefined;
@@ -246,7 +251,7 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
       <button
         type="button"
         onClick={() => setModalOpen(true)}
-        className={`inline-flex items-center gap-1.5 text-[11px] font-sans font-medium px-2 py-0.5 rounded-full border transition-all hover:scale-105 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+        className={`inline-flex items-center gap-1.5 text-2xs font-sans font-medium px-2 py-0.5 rounded-full border transition-all hover:scale-105 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
           hasConflict 
             ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700/60 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60' 
             : isSessionOverride
@@ -258,7 +263,7 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
         <span className={`w-1.5 h-1.5 rounded-full ${isSessionOverride ? 'bg-amber-500 dark:bg-amber-400' : 'bg-emerald-500 dark:bg-emerald-400'}`} />
         <span className="font-semibold">{formatCompactOrgName(source?.organization || source?.name)}</span>
         <span className="text-zinc-700 dark:text-zinc-400">({obs.period})</span>
-        {isSessionOverride && <span className="font-mono text-[10px] font-bold text-amber-800 dark:text-amber-300">· Live</span>}
+        {isSessionOverride && <span className="font-mono text-3xs font-bold text-amber-800 dark:text-amber-300">· Live</span>}
         {hasConflict && <AlertCircle className="w-3 h-3 text-amber-700 dark:text-amber-400" />}
         {showDetails && <Info className="w-3 h-3 text-zinc-600 dark:text-zinc-400" />}
       </button>

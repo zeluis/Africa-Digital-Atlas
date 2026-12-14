@@ -3,56 +3,44 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getRegionalSummaries, getBlocSummaries } from '../data/atlas-selectors';
 import { AfricanRegion, UNRegionName } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
-import { AfricaVectorMap } from '../components/AfricaVectorMap';
 import { RegionalSilhouette } from '../components/RegionalSilhouette';
 import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
+import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
+import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
-import { 
-  ResponsiveContainer, 
-  Tooltip, 
-  BarChart, 
-  Bar, 
-  XAxis, 
-  YAxis, 
-  CartesianGrid 
-} from 'recharts';
-import { 
-  Globe2, 
-  Layers, 
-  DollarSign, 
-  Users, 
-  TrendingUp, 
-  Award, 
-  Building2, 
-  ChevronRight,
+import {
+  Globe2,
+  Layers,
+  DollarSign,
+  Users,
+  TrendingUp,
+  Building2,
   Compass,
-  Crosshair,
-  MapPin,
   BookOpen,
   ExternalLink,
   Trees,
   CloudSun,
   Anchor,
   Languages,
-  ShieldCheck,
-  Sparkles,
-  Maximize2,
-  Activity,
-  FileText,
-  CheckCircle2,
   TableProperties,
-  Zap
+  Zap,
+  RefreshCw,
 } from 'lucide-react';
+import type { RegionalCoreSectionId } from '../components/regional/RegionalCoreSections';
+
+const RegionalCoreSections = lazyWithRetry(
+  () => import('../components/regional/RegionalCoreSections').then(m => ({ default: m.RegionalCoreSections })),
+  'RegionalCoreSections'
+);
 const RegionalAfcftaTradeSection = lazyWithRetry(
   () => import('../components/RegionalAfcftaTradeSection').then(m => ({ default: m.RegionalAfcftaTradeSection })),
   'RegionalAfcftaTradeSection'
@@ -78,12 +66,16 @@ import { navigateToAtlasRoute } from '../utils/urlRouting';
 interface RegionalViewProps {
   onSelectCountry: (entityId: string) => void;
   initialRegion?: AfricanRegion;
+  initialSection?: RegionSectionId | string;
+  initialViewMode?: RegionalTabMode;
   onSelectRegion?: (region: AfricanRegion) => void;
+  onSectionChange?: (section: RegionSectionId) => void;
+  onViewModeChange?: (mode: RegionalTabMode) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
-type RegionalTabMode = 'region-dossier' | 'matrix';
-type RegionSectionId = 
+export type RegionalTabMode = 'region-dossier' | 'matrix';
+export type RegionSectionId = 
   | 'overview' 
   | 'economy' 
   | 'afcfta'
@@ -131,10 +123,17 @@ const PRIMARY_REGION_GROUPS: Array<{
   { id: 'historical', label: '05. Trade & History', shortLabel: 'History', defaultSection: 'historic-routes', icon: Compass }
 ];
 
+const resolveValidSection = (section?: string): RegionSectionId =>
+  section && section in GROUP_FOR_SECTION ? (section as RegionSectionId) : 'overview';
+
 export const RegionalView: React.FC<RegionalViewProps> = ({
   onSelectCountry,
   initialRegion = 'Western Africa',
+  initialSection,
+  initialViewMode,
   onSelectRegion,
+  onSectionChange,
+  onViewModeChange,
   onNavigateTab
 }) => {
   const prefersReducedMotion = useReducedMotion();
@@ -148,17 +147,23 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     'Eastern Africa': 'nav.eastern_africa',
     'Southern Africa': 'nav.southern_africa',
   };
+  const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();
-  const [viewMode, setViewMode] = useState<RegionalTabMode>('region-dossier');
+  const resolvedInitialSection = resolveValidSection(initialSection);
+  const [viewMode, setViewMode] = useState<RegionalTabMode>(initialViewMode || 'region-dossier');
   const [selectedRegion, setSelectedRegion] = useState<AfricanRegion>(initialRegion);
-  const [activeSection, setActiveSection] = useState<RegionSectionId>('overview');
-  const [lastSectionByGroup, setLastSectionByGroup] = useState<Record<RegionalPrimaryGroup, RegionSectionId>>({
-    overview: 'overview',
-    'economy-infra': 'economy',
-    'people-politics': 'demographics',
-    'ecology-climate': 'ecology',
-    historical: 'historic-routes'
+  const [activeSection, setActiveSection] = useState<RegionSectionId>(resolvedInitialSection);
+  const [lastSectionByGroup, setLastSectionByGroup] = useState<Record<RegionalPrimaryGroup, RegionSectionId>>(() => {
+    const base: Record<RegionalPrimaryGroup, RegionSectionId> = {
+      overview: 'overview',
+      'economy-infra': 'economy',
+      'people-politics': 'demographics',
+      'ecology-climate': 'ecology',
+      historical: 'historic-routes'
+    };
+    base[GROUP_FOR_SECTION[resolvedInitialSection]] = resolvedInitialSection;
+    return base;
   });
   const [hoveredMapRegion, setHoveredMapRegion] = useState<UNRegionName | null>(null);
 
@@ -168,29 +173,49 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     const grp = GROUP_FOR_SECTION[sectionId];
     setLastSectionByGroup(prev => ({ ...prev, [grp]: sectionId }));
     setActiveSection(sectionId);
+    onSectionChange?.(sectionId);
   };
 
   const selectPrimaryGroup = (groupId: RegionalPrimaryGroup) => {
     const def = PRIMARY_REGION_GROUPS.find(g => g.id === groupId);
     const target = lastSectionByGroup[groupId] || def?.defaultSection || 'overview';
     setActiveSection(target);
+    onSectionChange?.(target);
   };
 
   const handleRegionChange = (reg: AfricanRegion) => {
     setSelectedRegion(reg);
     setViewMode('region-dossier');
     onSelectRegion?.(reg);
+    onViewModeChange?.('region-dossier');
   };
 
   useEffect(() => {
     if (initialRegion) {
       setSelectedRegion(initialRegion);
-      setViewMode('region-dossier');
+      if (initialViewMode !== 'matrix') {
+        setViewMode('region-dossier');
+      }
     }
-  }, [initialRegion]);
+  }, [initialRegion, initialViewMode]);
 
-  const regionalSummaries = useMemo(() => getRegionalSummaries(), [obsRevision]);
-  const blocSummaries = useMemo(() => getBlocSummaries(), [obsRevision]);
+  useEffect(() => {
+    if (initialViewMode === 'matrix' || initialViewMode === 'region-dossier') {
+      setViewMode(initialViewMode);
+    }
+  }, [initialViewMode]);
+
+  useEffect(() => {
+    if (initialSection) {
+      const resolved = resolveValidSection(initialSection);
+      const grp = GROUP_FOR_SECTION[resolved];
+      setActiveSection(resolved);
+      setLastSectionByGroup(prev => ({ ...prev, [grp]: resolved }));
+    }
+  }, [initialSection]);
+
+  const regionalSummaries = useMemo(() => getRegionalSummaries(), [extendedLoaded, obsRevision]);
+  const blocSummaries = useMemo(() => getBlocSummaries(), [extendedLoaded, obsRevision]);
 
   const currentRegionSummary = regionalSummaries.find(r => r.region === selectedRegion) || regionalSummaries[0];
   const m49RegionMeta = UN_M49_REGIONS[selectedRegion];
@@ -214,6 +239,12 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       gdpPerCapita: pop !== null && pop > 0 && gdp !== null ? (gdp * 1000) / pop : null
     };
   }).sort((a, b) => (b.gdp ?? -1) - (a.gdp ?? -1)), [currentRegionSummary, obsRevision]);
+
+  const liveSync = useLiveObservationSync(selectedRegion);
+  const regionDiffs = useMemo(() => {
+    const memberIds = new Set(currentRegionSummary.countries.map((c) => c.id));
+    return atlas.getLiveObservationDiffs().filter((d) => memberIds.has(d.override.entityId));
+  }, [currentRegionSummary.countries, obsRevision]);
 
   const topEconomiesChartData = useMemo(() => sortedMemberCountries
     .filter(c => c.gdp !== null && c.pop !== null)
@@ -332,7 +363,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
       >
         <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
           <div className="space-y-1">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-emerald-500" />
               {tOr('nav.regions', 'African Regional Portal')} · UN Geoscheme M49
             </span>
@@ -345,8 +376,12 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             ariaLabel="Select regional dossier"
             value={viewMode === 'matrix' ? '__matrix__' : selectedRegion}
             onChange={(val) => {
-              if (val === '__matrix__') setViewMode('matrix');
-              else handleRegionChange(val as AfricanRegion);
+              if (val === '__matrix__') {
+                setViewMode('matrix');
+                onViewModeChange?.('matrix');
+              } else {
+                handleRegionChange(val as AfricanRegion);
+              }
             }}
             className="flex flex-wrap items-center gap-2 w-full lg:w-auto"
             items={[
@@ -363,7 +398,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                         className={`relative z-10 w-2.5 h-2.5 rounded-full shrink-0 shadow-xs ${tonal.badge.dot}`}
                       />
                       <span className="relative z-10">{tOr(REGION_KEY_MAP[reg], reg)}</span>
-                      <span className="relative z-10 text-[10px] font-mono tabular-nums opacity-70 font-normal">
+                      <span className="relative z-10 text-3xs font-mono tabular-nums opacity-70 font-normal">
                         ({summary?.countryCount || 0})
                       </span>
                     </>
@@ -475,7 +510,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     className={`density-card-sm p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2.5 transition-colors ${selectedRegionCalmClass}`}
                   >
                     <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
-                      <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-[10px]">
+                      <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-3xs">
                         <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                         Wikipedia Encyclopedic Overview
                       </span>
@@ -483,7 +518,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                         href={wikiDossier.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
+                        className="inline-flex items-center gap-1 text-2xs font-mono text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                       >
                         <span>Article: {wikiDossier.canonicalTitle}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -498,37 +533,37 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   {/* Quick Indicators Capsule */}
                   <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 font-mono text-xs tabular-nums">
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Total GDP</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Total GDP</span>
                       <span className="font-bold text-cyan-700 dark:text-cyan-400 text-sm">
                         {formatGDP(currentRegionSummary.totalGdp)}
                       </span>
                     </div>
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Population</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Population</span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
                         {formatPopulation(currentRegionSummary.totalPopulation)}
                       </span>
                     </div>
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">GDP Per Capita</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">GDP Per Capita</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
                         ${wikiDossier.economy.gdpPerCapitaAvg.toLocaleString()}
                       </span>
                     </div>
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Avg HDI</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Avg HDI</span>
                       <span className="font-bold text-amber-700 dark:text-amber-400 text-sm">
                         {formatHDI(currentRegionSummary.averageHdi)}
                       </span>
                     </div>
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Land Area</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Land Area</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200 text-xs">
                         {wikiDossier.geography.landAreaFormatted}
                       </span>
                     </div>
                     <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px] uppercase font-bold">Urbanization</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Urbanization</span>
                       <span className="font-bold text-indigo-600 dark:text-indigo-400 text-xs">
                         {wikiDossier.demographics.urbanizationRate}
                       </span>
@@ -562,7 +597,29 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                       <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>GDP vs HDI Correlation</span>
                     </button>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void liveSync.syncCountries(sortedMemberCountries.slice(0, 4), selectedRegion, 2)
+                      }
+                      disabled={liveSync.status.state === 'syncing'}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer disabled:opacity-60"
+                      title={`Sync live direct CORS indicators across leading economies in ${selectedRegion}`}
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'animate-spin' : ''}`} />
+                      <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live Data'}</span>
+                    </button>
                   </div>
+
+                  <LiveOverridesBanner
+                    diffs={regionDiffs}
+                    syncStatus={liveSync.status}
+                    onDismissStatus={liveSync.dismissMessage}
+                    onRevertDiffs={liveSync.revertDiffs}
+                    onNavigateTab={onNavigateTab}
+                    includeEntityInSummary
+                    className="pt-1"
+                  />
                 </div>
 
                 <div className="flex-shrink-0 flex items-center justify-center lg:justify-end">
@@ -583,7 +640,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   <h1 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100 font-display truncate">
                     {selectedRegion}
                   </h1>
-                  <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 truncate tabular-nums">
+                  <p className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 truncate tabular-nums">
                     UN M49 {wikiDossier.m49Code} · {currentRegionSummary.countryCount} States · {formatGDP(currentRegionSummary.totalGdp)} · {formatPopulation(currentRegionSummary.totalPopulation)}
                   </p>
                 </div>
@@ -691,7 +748,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     key={idx} 
                     className={`density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors ${selectedRegionCalmClass}`}
                   >
-                    <div className="text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
+                    <div className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
                       Pillar 0{idx + 1}
                     </div>
                     <p className="density-prose text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
@@ -753,107 +810,13 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">
                             {country.gdp !== null ? `$${country.gdp.toFixed(1)}B` : '—'}
                           </div>
-                          <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+                          <div className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
                             {country.pop !== null ? `${country.pop.toFixed(1)}M pop` : '—'}
                           </div>
                         </div>
                       </button>
                     );
                   })}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section: Economy & GDP */}
-          {activeSection === 'economy' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              {/* GDP Bar Chart */}
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <div>
-                    <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <DollarSign className="w-4 h-4 text-emerald-500" />
-                      Top Regional Economies by Nominal GDP ($ Billions)
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Comparative economic scale across leading member states in {selectedRegion}
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono text-zinc-500">Source: IMF WEO / World Bank</span>
-                </div>
-
-                <div className="h-72 min-h-[288px] w-full min-w-0 pt-2">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={240}>
-                    <BarChart data={topEconomiesChartData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                      <XAxis 
-                        dataKey="name" 
-                        tick={{ fill: '#a1a1aa', fontSize: 11 }} 
-                        interval={0}
-                        angle={-20}
-                        textAnchor="end"
-                      />
-                      <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                        formatter={(val: any) => [`$${val} Billion`, 'GDP']}
-                      />
-                      <Bar dataKey="gdp" fill={selectedRegionTonal.warmAccent} radius={[6, 6, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <ChartAccessibleTable
-                  caption={`${selectedRegion} top regional economies by nominal GDP in USD billions`}
-                  headers={['Country', 'Nominal GDP ($B)']}
-                  rows={topEconomiesChartData.map((d: any) => [d.name, d.gdp])}
-                />
-              </div>
-
-              {/* Economic Highlights & Commodities */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
-                    <TrendingUp className="w-4 h-4" />
-                    Key Commodities & Exports
-                  </div>
-                  <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                    {wikiDossier.economy.topCommodities.join(' · ')}
-                  </p>
-                </div>
-
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
-                    <Building2 className="w-4 h-4" />
-                    Primary Economic Sectors
-                  </div>
-                  <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                    {wikiDossier.economy.keyEconomicSectors.map((sector, idx) => (
-                      <li key={idx} className="flex items-center gap-2">
-                        <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                        <span>{sector}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
-                    <Sparkles className="w-4 h-4" />
-                    Growth Outlook
-                  </div>
-                  <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                    {wikiDossier.economy.growthOutlook}
-                  </p>
                 </div>
               </div>
             </div>
@@ -912,362 +875,29 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             </Suspense>
           )}
 
-          {/* Section: Demographics */}
-          {activeSection === 'demographics' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              {/* Population Bar Chart */}
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <div>
-                    <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <Users className="w-4 h-4 text-emerald-500" />
-                      Population Distribution Across Leading Member States (Millions)
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Demographic weighting across {selectedRegion}
-                    </p>
-                  </div>
-                  <span className="text-xs font-mono text-zinc-500">Source: UN DESA 2024</span>
-                </div>
-
-                <div className="h-72 min-h-[288px] w-full min-w-0 pt-2">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={240}>
-                    <BarChart data={topEconomiesChartData} margin={{ top: 10, right: 10, left: -10, bottom: 25 }}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                      <XAxis 
-                        dataKey="name" 
-                        tick={{ fill: '#a1a1aa', fontSize: 11 }} 
-                        interval={0}
-                        angle={-20}
-                        textAnchor="end"
-                      />
-                      <YAxis tick={{ fill: '#a1a1aa', fontSize: 11 }} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                        formatter={(val: any) => [`${val} Million`, 'Population']}
-                      />
-                      <Bar dataKey="pop" fill="#10b981" radius={[6, 6, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <ChartAccessibleTable
-                  caption={`${selectedRegion} population distribution across leading member states`}
-                  headers={['Country', 'Population (Millions)']}
-                  rows={topEconomiesChartData.map((d: any) => [d.name, d.pop])}
-                />
-              </div>
-
-              {/* Demographic Metrics Cards */}
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Urbanization Rate</span>
-                  <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
-                    {wikiDossier.demographics.urbanizationRate}
-                  </div>
-                  <p className="text-xs text-zinc-500 mt-1">
-                    Proportion of population residing in municipal agglomerations.
-                  </p>
-                </div>
-
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Median Age</span>
-                  <div className="text-3xl font-black text-amber-600 dark:text-amber-400">
-                    {wikiDossier.demographics.medianAgeYears} Years
-                  </div>
-                  <p className="text-xs text-zinc-500 mt-1">
-                    Continental youth demographic dividend indicator.
-                  </p>
-                </div>
-
-                <div 
-                  className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-                >
-                  <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Life Expectancy</span>
-                  <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
-                    {wikiDossier.demographics.lifeExpectancyAvg} Years
-                  </div>
-                  <p className="text-xs text-zinc-500 mt-1">
-                    Average life expectancy at birth across member states.
-                  </p>
-                </div>
-              </div>
-
-              {/* Trajectory Note */}
-              <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                <strong className="text-zinc-900 dark:text-zinc-100 font-bold block mb-1">Demographic Trajectory:</strong>
-                {wikiDossier.demographics.demographicTrajectory}
-              </div>
-            </div>
-          )}
-
-          {/* Section: Politics & RECs */}
-          {activeSection === 'politics' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-5 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display">
-                    Regional Economic Communities (RECs) & Treaty Frameworks
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Official integration bodies and regional security architectures recognized by the African Union
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                  {wikiDossier.politics.primaryRecs.map(rec => (
-                    <div 
-                      key={rec.acronym}
-                      className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-extrabold text-base font-mono text-emerald-600 dark:text-emerald-400">
-                          {rec.acronym}
-                        </span>
-                        <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                          Est. {rec.treatyYear}
-                        </span>
-                      </div>
-                      <div className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-                        {rec.fullName}
-                      </div>
-                      <div className="text-[11px] text-zinc-500 font-mono flex items-center gap-1.5">
-                        <MapPin className="w-3 h-3 text-zinc-400" />
-                        <span>HQ: {rec.headquarters}</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                {/* Institutional Hubs & Governance */}
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
-                  <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase text-zinc-500">Major Institutional Hubs</span>
-                    <p className="text-xs font-medium text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                      {wikiDossier.politics.institutionalHubs.join(' · ')}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2">
-                    <span className="text-xs font-mono font-bold uppercase text-zinc-500">Governance Profile</span>
-                    <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                      {wikiDossier.politics.governanceProfile}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section: Languages & Scripts */}
-          {activeSection === 'languages' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
-                    <Languages className="w-5 h-5 text-emerald-500" />
-                    Linguistic Geography, Major Phyla & Indigenous Scripts
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Polyglot traditions, continental language families, and ancestral orthographies
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Language Phyla */}
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400">
-                      Primary Language Phyla
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                      {wikiDossier.languages.majorPhyla.map((phylum, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
-                          <span>{phylum}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Vehicular Languages */}
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
-                      Major Vehicular & Trade Languages
-                    </div>
-                    <p className="text-xs text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                      {wikiDossier.languages.vehicularLanguages.join(' · ')}
-                    </p>
-                  </div>
-
-                  {/* Indigenous Scripts */}
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
-                      Indigenous Scripts & Orthographies
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                      {wikiDossier.languages.indigenousScripts.map((script, idx) => (
-                        <li key={idx} className="flex items-start gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-                          <span>{script}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                {/* Polyglot Description */}
-                <div className="p-4 rounded-2xl bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                  <strong className="text-emerald-700 dark:text-emerald-300 font-bold block mb-1">Polyglot Culture:</strong>
-                  {wikiDossier.languages.polyglotDescription}
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section: TAST & Historical Association */}
-          {activeSection === 'tast' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
-                    Historical Legacies &amp; Voyages Archive
-                  </span>
-                  <h2 className="font-extrabold text-xl text-zinc-900 dark:text-zinc-100 font-display mt-1 flex items-center gap-2">
-                    <Anchor className="w-5 h-5 text-rose-500" />
-                    Transatlantic Slave Trade (TAST) Regional Association
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Historical embarkation zones, documented voyages records, departure ports, and diasporic connections
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-                    <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Historical Embarkation Zones</span>
-                    <div className="space-y-1">
-                      {wikiDossier.tastAssociation.embarkationZones.map((zone, idx) => (
-                        <div key={idx} className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-rose-500" />
-                          <span>{zone}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-                    <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Documented Captives Embarked</span>
-                    <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
-                      {wikiDossier.tastAssociation.estimatedCaptivesEmbarked}
-                    </div>
-                    <p className="text-[11px] text-zinc-500">
-                      From the Transatlantic Slave Trade Database (Voyages 1514–1866).
-                    </p>
-                  </div>
-
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-                    <span className="text-zinc-500 block text-[11px] font-mono uppercase font-bold">Primary Historic Ports</span>
-                    <p className="text-xs font-mono text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                      {wikiDossier.tastAssociation.primaryHistoricPorts.join(' · ')}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                  <strong className="text-zinc-900 dark:text-zinc-100 font-bold block">Historical Analysis &amp; Archival Context:</strong>
-                  <p>{wikiDossier.tastAssociation.voyagesHistoricalNotes}</p>
-                </div>
-
-                <div>
-                  <span className="text-xs font-mono font-bold uppercase text-zinc-500 block mb-1.5">Major Diasporic Destinations</span>
-                  <p className="text-xs font-semibold text-rose-700 dark:text-rose-300">
-                    {wikiDossier.tastAssociation.diasporicDestinations.join(' · ')}
-                  </p>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Section: Climate & Biomes */}
-          {activeSection === 'climate' && (
-            <div className="space-y-6 animate-in fade-in duration-150">
-              <div 
-                className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
-                    <Trees className="w-5 h-5 text-emerald-500" />
-                    Ecological Biomes, River Basins & Climate Systems
-                  </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Physical geography, major water courses, and biodiversity corridors
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                  {/* Major Rivers */}
-                  <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-cyan-600 dark:text-cyan-400">
-                      Major River Basins & Waterways
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                      {wikiDossier.geography.majorRivers.map((riv, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                          <span>{riv}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Major Biomes */}
-                  <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
-                      Ecological Biomes
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                      {wikiDossier.geography.majorBiomes.map((bio, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                          <span>{bio}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  {/* Climate Types */}
-                  <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
-                    <div className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
-                      Climate Classifications
-                    </div>
-                    <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                      {wikiDossier.geography.climateTypes.map((clim, idx) => (
-                        <li key={idx} className="flex items-center gap-2">
-                          <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                          <span>{clim}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                  <strong className="text-zinc-900 dark:text-zinc-100 font-bold block mb-1">Ecological Highlights:</strong>
-                  {wikiDossier.geography.ecologicalHighlights}
-                </div>
-              </div>
-            </div>
+          {/* Core Deep-Dive Sections (Economy, Demographics, Politics/RECs, Languages, TAST, Climate) */}
+          {(activeSection === 'economy' ||
+            activeSection === 'demographics' ||
+            activeSection === 'politics' ||
+            activeSection === 'languages' ||
+            activeSection === 'tast' ||
+            activeSection === 'climate') && (
+            <Suspense
+              fallback={
+                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+              }
+            >
+              <RegionalCoreSections
+                activeSection={activeSection as RegionalCoreSectionId}
+                selectedRegion={selectedRegion}
+                selectedRegionCalmClass={selectedRegionCalmClass}
+                warmAccentColor={selectedRegionTonal.warmAccent}
+                wikiDossier={wikiDossier}
+                topEconomiesChartData={topEconomiesChartData}
+                prefersReducedMotion={prefersReducedMotion}
+                onNavigateTab={onNavigateTab}
+              />
+            </Suspense>
           )}
           </div>
         </div>

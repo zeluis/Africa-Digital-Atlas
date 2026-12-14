@@ -11,8 +11,7 @@ import { PreferencesDropdown } from './PreferencesDropdown';
 import { PWAInstallButton } from './PWAInstallButton';
 import { getPageInfo } from '../utils/navigationTitles';
 import { AfricanRegion } from '../data/types';
-import { ATLAS_VERSION } from '../data/platformMetadata';
-import { atlas } from '../data/atlas-store';
+import { ATLAS_VERSION, ATLAS_CONNECTORS_COUNT } from '../data/platformMetadata';
 import { 
   Search, 
   WifiOff,
@@ -133,7 +132,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   <button
                     type="button"
                     onClick={() => onSelectTab('overview')}
-                    className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950 hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/60 dark:border-amber-700/50 px-1.5 py-[1px] font-mono text-[9px] leading-[1.2] text-amber-800 dark:text-amber-200 transition-transform cursor-pointer shadow-2xs hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                    className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950 hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/60 dark:border-amber-700/50 px-1.5 py-[1px] font-mono text-4xs leading-[1.2] text-amber-800 dark:text-amber-200 transition-transform cursor-pointer shadow-2xs hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                     title={`Afriata Atlas v${manifest.atlasVersion} - Return to Primary Overview`}
                     aria-label={`Atlas v${manifest.atlasVersion} - Return to Overview`}
                   >
@@ -145,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
 
             {/* Breadcrumb Separator Divider */}
-            <div className="hidden sm:block h-5 w-[1px] bg-zinc-200 dark:bg-zinc-800 shrink-0 mx-0.5" />
+            <div className="hidden sm:block h-5 w-px bg-zinc-200 dark:bg-zinc-800 shrink-0 mx-0.5" />
 
             {/* Active Page Title & Icon Indicator */}
             <div className="hidden sm:flex items-center gap-2 min-w-0 sm:max-w-[210px] md:max-w-[250px] lg:max-w-[310px]">
@@ -161,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {activePageInfo.title}
                 </span>
                 {activePageInfo.category && (
-                  <span className="font-mono text-[9.5px] text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">
+                  <span className="font-mono text-4xs text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">
                     {activePageInfo.category}
                   </span>
                 )}
@@ -185,7 +184,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 pl-2">
-                <kbd className="inline-flex items-center gap-0.5 bg-white dark:bg-zinc-950 border border-zinc-300/80 dark:border-zinc-700/80 px-1.5 py-0.5 rounded text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-semibold shadow-2xs">
+                <kbd className="inline-flex items-center gap-0.5 bg-white dark:bg-zinc-950 border border-zinc-300/80 dark:border-zinc-700/80 px-1.5 py-0.5 rounded text-3xs font-mono text-zinc-500 dark:text-zinc-400 font-semibold shadow-2xs">
                   ⌘K
                 </kbd>
               </div>
@@ -205,37 +204,34 @@ export const Navbar: React.FC<NavbarProps> = ({
                 regionalAccent="#f59e0b"
               >
                 <div 
-                  className="flex items-center gap-1 px-2 py-1.5 rounded-xl border border-amber-300/80 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-[11px] font-mono font-bold select-none"
+                  className="flex items-center gap-1 px-2 py-1.5 rounded-xl border border-amber-300/80 dark:border-amber-700/80 bg-amber-50 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 text-2xs font-mono font-bold select-none"
                   role="status"
                   aria-live="polite"
                 >
                   <WifiOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span className="hidden md:inline tracking-wider uppercase text-[10px]">Offline</span>
+                  <span className="hidden md:inline tracking-wider uppercase text-3xs">Offline</span>
                 </div>
               </JapandiTooltip>
             )}
 
             {/* Live Data Hub Indicator Pill */}
-            {onOpenApiHub && (() => {
-              const apiConnectorCount = atlas.getTotalApiConnectorCount();
-              return (
-                <JapandiTooltip
-                  title={`Multilateral Data APIs (${apiConnectorCount} Active)`}
-                  content={`Explore ${apiConnectorCount} institutional API connectors: World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, and historical archives.`}
-                  regionalAccent="#10b981"
+            {onOpenApiHub && (
+              <JapandiTooltip
+                title={`Multilateral Data APIs (${ATLAS_CONNECTORS_COUNT} Active)`}
+                content={`Explore ${ATLAS_CONNECTORS_COUNT} institutional API connectors: World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, and historical archives.`}
+                regionalAccent="#10b981"
+              >
+                <button 
+                  onClick={onOpenApiHub}
+                  className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
+                  title="Open Multilateral Data APIs & Ingestion Hub"
+                  aria-label={`Open ${ATLAS_CONNECTORS_COUNT} Multilateral Data APIs hub`}
                 >
-                  <button 
-                    onClick={onOpenApiHub}
-                    className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-[11px] font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
-                    title="Open Multilateral Data APIs & Ingestion Hub"
-                    aria-label={`Open ${apiConnectorCount} Multilateral Data APIs hub`}
-                  >
-                    <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span className="tracking-tight hidden md:inline">{apiConnectorCount} APIs</span>
-                  </button>
-                </JapandiTooltip>
-              );
-            })()}
+                  <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span className="tracking-tight hidden md:inline">{ATLAS_CONNECTORS_COUNT} APIs</span>
+                </button>
+              </JapandiTooltip>
+            )}
 
             {/* PWA In-App Install Button */}
             <PWAInstallButton className="hidden sm:flex" />
@@ -250,12 +246,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={onOpenShortcuts}
-                  className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 shadow-xs cursor-pointer select-none transition-colors"
+                  className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-2xs font-mono font-bold text-zinc-700 dark:text-zinc-300 shadow-xs cursor-pointer select-none transition-colors"
                   title="Keyboard Shortcuts Cheat Sheet (Press ?)"
                   aria-label="Open keyboard shortcuts cheat sheet"
                 >
                   <Keyboard className="w-3.5 h-3.5 text-zinc-500" />
-                  <kbd className="text-[10px] font-mono bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 px-1 rounded shadow-2xs">?</kbd>
+                  <kbd className="text-3xs font-mono bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 px-1 rounded shadow-2xs">?</kbd>
                 </button>
               </JapandiTooltip>
             )}
@@ -263,7 +259,7 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Semantic Language Group: Language Selector Pill + Voice Welcome Button */}
             <div className="flex items-center rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 p-0.5">
               <LanguageSelector />
-              <div className="w-[1px] h-4 bg-zinc-300 dark:bg-zinc-700/80 mx-0.5" />
+              <div className="w-px h-4 bg-zinc-300 dark:bg-zinc-700/80 mx-0.5" />
               <VoiceWelcomeFab
                 variant="navbar"
                 text={currentGreeting.phrase}

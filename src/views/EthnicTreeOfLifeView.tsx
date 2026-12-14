@@ -6,7 +6,7 @@ interface EthnicTreeOfLifeViewProps {
   onNavigateToSlaveTrade?: () => void;
   onNavigateToMolecular?: () => void;
   onNavigateToFoundations?: () => void;
-  onNavigateToLanguages?: () => void;
+  onNavigateToLanguages?: (langId?: string) => void;
   initialEthnicGroupId?: string;
 }
 

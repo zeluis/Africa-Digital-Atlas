@@ -423,14 +423,14 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
     >
       <div className="flex items-start justify-between gap-3 border-b border-stone-200/80 dark:border-stone-800/80 pb-3">
         <div className="flex items-center gap-3">
-          <div 
-            className="w-11 h-11 rounded-xl flex items-center justify-center font-bold text-white text-base shadow-sm"
-            style={{ backgroundColor: colors.fill }}
-          >
-            {activeNode.symbol}
+          <div className="relative w-11 h-11 rounded-xl overflow-hidden flex items-center justify-center font-bold text-white text-base shadow-sm shrink-0">
+            <svg width="44" height="44" viewBox="0 0 44 44" className="absolute inset-0 w-full h-full" aria-hidden="true">
+              <rect width="44" height="44" fill={colors.fill} />
+            </svg>
+            <span className="relative z-10">{activeNode.symbol}</span>
           </div>
           <div>
-            <div className="text-[11px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">
+            <div className="text-2xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">
               {activeNode.category}
             </div>
             <h4 className="text-lg font-bold text-stone-900 dark:text-stone-100 font-display leading-tight">
@@ -451,11 +451,11 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
 
       <div className="space-y-3 text-xs">
         <div>
-          <div className="text-[11px] text-stone-500 dark:text-stone-400">Deposit & Mining District</div>
+          <div className="text-2xs text-stone-500 dark:text-stone-400">Deposit & Mining District</div>
           <div className="font-semibold text-stone-800 dark:text-stone-200 mt-0.5">
             {activeNode.depositName}
           </div>
-          <div className="text-[11px] text-stone-500 mt-0.5">
+          <div className="text-2xs text-stone-500 mt-0.5">
             {activeNode.countryName} ({activeNode.countryCode})
           </div>
         </div>
@@ -463,13 +463,13 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
         {/* Global / African Share */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <div className="p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/80">
-            <div className="text-[10px] text-stone-500">Global Supply Share</div>
+            <div className="text-3xs text-stone-500">Global Supply Share</div>
             <div className="text-sm font-bold text-stone-900 dark:text-stone-100 mt-0.5 font-mono">
               {activeNode.globalSharePct ? `${activeNode.globalSharePct}%` : 'Strategic Reserve'}
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/80">
-            <div className="text-[10px] text-stone-500">Continental Rank</div>
+            <div className="text-3xs text-stone-500">Continental Rank</div>
             <div className="text-xs font-bold text-stone-900 dark:text-stone-100 mt-0.5">
               {activeNode.africanRank || 'Top Continental Producer'}
             </div>
@@ -478,17 +478,17 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
 
         {/* Value Addition & Beneficiation Status */}
         <div className="pt-1">
-          <div className="text-[11px] text-stone-500 dark:text-stone-400 mb-1">
+          <div className="text-2xs text-stone-500 dark:text-stone-400 mb-1">
             Downstream Beneficiation Status
           </div>
-          <div className={`inline-block px-2.5 py-1 rounded-lg font-medium text-[11px] ${statusDef.bg} ${statusDef.text}`}>
+          <div className={`inline-block px-2.5 py-1 rounded-lg font-medium text-2xs ${statusDef.bg} ${statusDef.text}`}>
             {statusDef.label}
           </div>
         </div>
 
         {/* Strategic Application */}
         <div>
-          <div className="text-[11px] text-stone-500 dark:text-stone-400 mb-0.5">
+          <div className="text-2xs text-stone-500 dark:text-stone-400 mb-0.5">
             Clean Tech & Energy Transition Application
           </div>
           <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
@@ -498,8 +498,8 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
 
         {fullProfile?.refiningAmbition && (
           <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200/70 dark:border-stone-700/70">
-            <div className="text-[10px] font-mono text-stone-500 uppercase">National Value Addition Policy</div>
-            <p className="text-[11px] text-stone-700 dark:text-stone-300 mt-0.5 leading-snug">
+            <div className="text-3xs font-mono text-stone-500 uppercase">National Value Addition Policy</div>
+            <p className="text-2xs text-stone-700 dark:text-stone-300 mt-0.5 leading-snug">
               {fullProfile.refiningAmbition}
             </p>
           </div>

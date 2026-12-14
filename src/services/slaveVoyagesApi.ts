@@ -22,23 +22,11 @@ import {
   QueryCitationMeta, 
   AfricanEmbarkationRegion, 
   AmericanDisembarkationRegion, 
-  CarrierNationality 
+  CarrierNationality,
+  DEFAULT_FILTERS
 } from '../data/slaveVoyagesTypes';
 
-export const DEFAULT_FILTERS: VoyageFilterState = {
-  database: 'consolidated',
-  epistemicMode: 'imputed',
-  yearRange: [1514, 1866],
-  embarkationRegions: [],
-  disembarkationRegions: [],
-  carriers: [],
-  vesselSearch: '',
-  minMortalityRate: 0,
-  onlyResistanceRebellions: false,
-  post1808IllicitOnly: false,
-  sortBy: 'year',
-  sortOrder: 'asc'
-};
+export { DEFAULT_FILTERS };
 
 export interface FilterResult {
   voyages: CanonicalVoyage[];

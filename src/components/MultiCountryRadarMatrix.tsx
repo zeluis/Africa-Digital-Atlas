@@ -10,6 +10,7 @@ import {
   Legend
 } from 'recharts';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AtlasEntity } from '../data/types';
 import { CountryFlag } from './CountryFlag';
 import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
@@ -66,8 +67,8 @@ export const COUNTRY_RADAR_COLORS = [
     fill: '#EC4899',
     name: 'Rose',
     hex: '#EC4899',
-    dotClass: 'bg-pink-500',
-    textClass: 'text-pink-600 dark:text-pink-400',
+    dotClass: 'bg-rose-500',
+    textClass: 'text-rose-600 dark:text-rose-400',
   },
 ];
 
@@ -173,6 +174,8 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
   countries,
   onSelectCountry
 }) => {
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const prefersReducedMotion = usePrefersReducedMotion();
   const [activeView, setActiveView] = useState<'radar' | 'cards' | 'both'>('both');
   const [hoveredPillar, setHoveredPillar] = useState<ThematicPillarId | null>(null);
@@ -192,7 +195,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
         )
       };
     });
-  }, [countries]);
+  }, [countries, extendedLoaded, obsRevision]);
 
   // Transform into Recharts Radar dataset
   const radarChartData = useMemo(() => {
@@ -231,7 +234,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
           <div>
             <h3 className="font-extrabold text-sm md:text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <span>8-Pillar Comparative Spider Matrix</span>
-              <span className="text-[11px] font-mono font-semibold text-emerald-700 dark:text-emerald-400">
+              <span className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                 · 0–100 Scale
               </span>
             </h3>
@@ -325,7 +328,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                                 const cd = countryDossiers.find(c => c.country.id === item.dataKey);
                                 if (!cd) return null;
                                 return (
-                                  <div key={idx} className="flex items-center justify-between text-[11px]">
+                                  <div key={idx} className="flex items-center justify-between text-2xs">
                                     <div className="flex items-center gap-1.5">
                                       <span className={`w-2.5 h-2.5 rounded-full ${cd.color.dotClass}`} />
                                       <span className="font-medium text-zinc-700 dark:text-zinc-300">{cd.country.name}</span>
@@ -377,7 +380,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                   <span className={`w-3 h-3 rounded-full shrink-0 shadow-xs ${cd.color.dotClass}`} />
                   <CountryFlag entityId={cd.country.id} size="sm" />
                   <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{cd.country.name}</span>
-                  <span className="font-mono font-bold text-[10px] px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
+                  <span className="font-mono font-bold text-3xs px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                     {cd.overallAvg} avg
                   </span>
                 </div>
@@ -423,7 +426,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                         </span>
                       </div>
                       {leader && (
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold shrink-0">
+                        <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold shrink-0">
                           Leader: <strong className="text-emerald-700 dark:text-emerald-400">{leader.country.id}</strong>
                         </span>
                       )}
@@ -435,13 +438,13 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                         const score = cd.scores[p.id];
                         return (
                           <div key={cd.country.id} className="space-y-0.5">
-                            <div className="flex items-center justify-between text-[10px]">
+                            <div className="flex items-center justify-between text-3xs">
                               <span className="font-semibold text-zinc-600 dark:text-zinc-400 flex items-center gap-1 truncate">
                                 <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${cd.color.dotClass}`} />
                                 {cd.country.id}
                               </span>
                               <div className="flex items-center gap-1.5">
-                                <span className="text-[9px] text-zinc-600 dark:text-zinc-400 font-mono truncate max-w-[120px]">{cd.raw[p.id]}</span>
+                                <span className="text-4xs text-zinc-600 dark:text-zinc-400 font-mono truncate max-w-[120px]">{cd.raw[p.id]}</span>
                                 <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{score}</span>
                               </div>
                             </div>

@@ -207,18 +207,18 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
               <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:-0.15s] h-2/3" />
               <span className="w-0.5 bg-white rounded-full animate-bounce h-full" />
             </div>
-            <span className="text-[11px] font-mono tracking-tight">Narrating</span>
+            <span className="text-2xs font-mono tracking-tight">Narrating</span>
           </>
         ) : (
           <>
             <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-[11px]">Listen</span>
+            <span className="text-2xs">Listen</span>
           </>
         )}
       </button>
 
       {/* Scope Selector: Summary vs Full */}
-      <div className="hidden sm:flex items-center bg-stone-200/70 dark:bg-stone-800 rounded-lg p-0.5 text-[10px] font-mono">
+      <div className="hidden sm:flex items-center bg-stone-200/70 dark:bg-stone-800 rounded-lg p-0.5 text-3xs font-mono">
         <button
           type="button"
           onClick={() => {

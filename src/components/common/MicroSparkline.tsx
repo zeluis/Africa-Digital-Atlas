@@ -20,7 +20,7 @@ export const MicroSparkline: React.FC<MicroSparklineProps> = ({
   if (!data || data.length < 2) {
     return (
       <div 
-        className={`inline-flex items-center justify-center text-[9px] font-mono text-zinc-400 ${className}`}
+        className={`inline-flex items-center justify-center text-4xs font-mono text-zinc-400 ${className}`}
         style={{ width, height }}
       >
         —

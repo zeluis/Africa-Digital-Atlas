@@ -156,53 +156,52 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
           {/* Complementarity Score */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-[11px] font-mono uppercase text-zinc-500">Trade Complementarity Index</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">Trade Complementarity Index</div>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                 {complementarityScore}%
               </span>
-              <span className="text-[11px] text-zinc-500">structural fit</span>
+              <span className="text-2xs text-zinc-500">structural fit</span>
             </div>
             <div className="w-full bg-zinc-200 dark:bg-zinc-700 h-1.5 rounded-full mt-2 overflow-hidden">
-              <div 
-                className="bg-emerald-500 h-full rounded-full transition-all duration-300"
-                style={{ width: `${complementarityScore}%` }}
-              />
+              <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
+                <rect x="0" y="0" width={Math.max(0, Math.min(100, complementarityScore))} height="6" rx="3" className="fill-emerald-500 transition-all duration-300" />
+              </svg>
             </div>
           </div>
 
           {/* AfCFTA Phase-1 Liberalization Target */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-[11px] font-mono uppercase text-zinc-500">Phase 1 Duty-Free Lines</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">Phase 1 Duty-Free Lines</div>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono">
                 90.0%
               </span>
-              <span className="text-[11px] text-zinc-500">within 5–10 yrs</span>
+              <span className="text-2xs text-zinc-500">within 5–10 yrs</span>
             </div>
-            <div className="text-[11px] text-zinc-500 mt-2">
+            <div className="text-2xs text-zinc-500 mt-2">
               7% sensitive goods, 3% excluded lines
             </div>
           </div>
 
           {/* Shared RECs */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-[11px] font-mono uppercase text-zinc-500">Shared Regional Blocs</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">Shared Regional Blocs</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-1">
               {sharedBlocs.length > 0 ? sharedBlocs.join(', ') : 'Cross-Regional (Tripartite)'}
             </div>
-            <div className="text-[11px] text-zinc-500 mt-1">
+            <div className="text-2xs text-zinc-500 mt-1">
               {sharedBlocs.length > 0 ? 'Harmonized customs union' : 'AfCFTA bridges separate regional regimes'}
             </div>
           </div>
 
           {/* Joint Market Size */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-[11px] font-mono uppercase text-zinc-500">Combined Bilateral GDP</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">Combined Bilateral GDP</div>
             <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono mt-1">
               {formatGDP(gdpA + gdpB)}
             </div>
-            <div className="text-[11px] text-zinc-500 mt-1">
+            <div className="text-2xs text-zinc-500 mt-1">
               Nominal economic output
             </div>
           </div>
@@ -245,7 +244,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 <div key={flow.destination} className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">{flow.destination}</span>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
+                    <div className="text-2xs text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
                   </div>
                   <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">{flow.sharePct}%</span>
                 </div>
@@ -255,7 +254,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
 
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
             <div className="font-semibold text-emerald-900 dark:text-emerald-200">AfCFTA Corridor Integration</div>
-            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-[11px] mt-0.5">
+            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
               {tradeProfileA.afcftaCorridorNote}
             </p>
           </div>
@@ -295,7 +294,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 <div key={flow.destination} className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-between text-xs">
                   <div>
                     <span className="font-semibold text-zinc-900 dark:text-zinc-100">{flow.destination}</span>
-                    <div className="text-[11px] text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
+                    <div className="text-2xs text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
                   </div>
                   <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">{flow.sharePct}%</span>
                 </div>
@@ -305,7 +304,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
 
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
             <div className="font-semibold text-emerald-900 dark:text-emerald-200">AfCFTA Corridor Integration</div>
-            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-[11px] mt-0.5">
+            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
               {tradeProfileB.afcftaCorridorNote}
             </p>
           </div>
@@ -329,16 +328,16 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 <h5 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
                   {corridor.name}
                 </h5>
-                <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-300 font-bold shrink-0">
+                <span className="text-2xs font-mono text-zinc-600 dark:text-zinc-300 font-bold shrink-0">
                   {corridor.distanceKm.toLocaleString()} km
                 </span>
               </div>
 
-              <div className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-snug">
+              <div className="text-2xs text-zinc-600 dark:text-zinc-400 leading-snug">
                 Route: {corridor.originPort} → {corridor.destinationHub}
               </div>
 
-              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-700/60 text-[11px]">
+              <div className="grid grid-cols-2 gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-700/60 text-2xs">
                 <div>
                   <span className="text-zinc-500">Baseline Transit:</span>
                   <div className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
@@ -353,7 +352,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 </div>
               </div>
 
-              <div className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium truncate">
+              <div className="text-3xs text-emerald-700 dark:text-emerald-400 font-medium truncate">
                 Volume: {corridor.annualTradeVolumeUSD} · REC: {corridor.rec}
               </div>
             </div>

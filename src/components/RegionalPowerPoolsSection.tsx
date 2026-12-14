@@ -43,7 +43,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+              <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
                 POWER POOL &amp; REGIONAL ENERGY GRID
               </span>
               <span className="text-zinc-400" aria-hidden="true">·</span>
@@ -64,7 +64,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           {/* Quick Metrics */}
           <div className="flex flex-wrap items-center gap-3">
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
-              <span className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
+              <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
                 Installed Capacity
               </span>
               <span className="text-lg font-black font-mono text-amber-600 dark:text-amber-400">
@@ -73,7 +73,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
             </div>
 
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
-              <span className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
+              <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
                 Peak Demand
               </span>
               <span className="text-lg font-black font-mono text-zinc-800 dark:text-zinc-200">
@@ -82,7 +82,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
             </div>
 
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
-              <span className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
+              <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
                 Reserve Margin
               </span>
               <span className={`text-lg font-black font-mono ${reserveMargin >= 15 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
@@ -99,34 +99,47 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
               <Activity className="w-3.5 h-3.5 text-cyan-500" />
               Regional Generation Mix Architecture
             </span>
-            <span className="text-zinc-500 font-mono text-[11px]">Primary Fuel Source Proportions</span>
+            <span className="text-zinc-500 font-mono text-2xs">Primary Fuel Source Proportions</span>
           </div>
 
           {/* Unified Energy Mix Progress Bar */}
-          <div className="h-3.5 w-full bg-zinc-200/60 dark:bg-zinc-800/60 rounded-full overflow-hidden flex shadow-inner">
-            <div 
-              className="h-full bg-cyan-500 transition-all" 
-              style={{ width: `${pool.energyMix.hydroPct}%` }}
-              title={`Hydro: ${pool.energyMix.hydroPct}%`}
-            />
-            <div 
-              className="h-full bg-emerald-500 transition-all" 
-              style={{ width: `${pool.energyMix.solarWindPct}%` }}
-              title={`Solar & Wind: ${pool.energyMix.solarWindPct}%`}
-            />
-            {pool.energyMix.geothermalPct > 0 && (
-              <div 
-                className="h-full bg-amber-500 transition-all" 
-                style={{ width: `${pool.energyMix.geothermalPct}%` }}
-                title={`Geothermal: ${pool.energyMix.geothermalPct}%`}
-              />
-            )}
-            <div 
-              className="h-full bg-rose-500 transition-all" 
-              style={{ width: `${pool.energyMix.thermalGasCoalPct}%` }}
-              title={`Thermal / Gas / Coal: ${pool.energyMix.thermalGasCoalPct}%`}
-            />
-          </div>
+          {(() => {
+            const hydro = Math.max(0, pool.energyMix.hydroPct);
+            const solar = Math.max(0, pool.energyMix.solarWindPct);
+            const geo = Math.max(0, pool.energyMix.geothermalPct);
+            const thermal = Math.max(0, pool.energyMix.thermalGasCoalPct);
+            const total = Math.max(100, hydro + solar + geo + thermal);
+            const wHydro = (hydro / total) * 100;
+            const wSolar = (solar / total) * 100;
+            const wGeo = (geo / total) * 100;
+            const wThermal = (thermal / total) * 100;
+            return (
+              <div className="h-3.5 w-full bg-zinc-200/60 dark:bg-zinc-800/60 rounded-full overflow-hidden shadow-inner">
+                <svg
+                  viewBox="0 0 100 10"
+                  preserveAspectRatio="none"
+                  className="w-full h-full block"
+                  role="img"
+                  aria-label={`Generation mix: Hydro ${hydro}%, Solar and Wind ${solar}%${geo > 0 ? `, Geothermal ${geo}%` : ''}, Thermal ${thermal}%`}
+                >
+                  <rect x="0" y="0" width={wHydro} height="10" fill="#06b6d4">
+                    <title>Hydro: {hydro}%</title>
+                  </rect>
+                  <rect x={wHydro} y="0" width={wSolar} height="10" fill="#10b981">
+                    <title>Solar &amp; Wind: {solar}%</title>
+                  </rect>
+                  {geo > 0 && (
+                    <rect x={wHydro + wSolar} y="0" width={wGeo} height="10" fill="#f59e0b">
+                      <title>Geothermal: {geo}%</title>
+                    </rect>
+                  )}
+                  <rect x={wHydro + wSolar + wGeo} y="0" width={wThermal} height="10" fill="#f43f5e">
+                    <title>Thermal / Gas / Coal: {thermal}%</title>
+                  </rect>
+                </svg>
+              </div>
+            );
+          })()}
 
           {/* Generation Mix Legend MD3 Badges */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
@@ -184,10 +197,10 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
               >
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+                    <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                       ⚡ {proj.voltageKV}
                     </span>
-                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border ${
+                    <span className={`text-3xs font-mono font-bold px-2 py-0.5 rounded-md border ${
                       isOp 
                         ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
                         : isUc
@@ -202,7 +215,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
                     {proj.name}
                   </div>
 
-                  <div className="flex flex-wrap gap-1 text-[11px] text-zinc-500 font-mono">
+                  <div className="flex flex-wrap gap-1 text-2xs text-zinc-500 font-mono">
                     {proj.countries.map((c, i) => (
                       <span key={i} className="px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800/60">
                         {c}

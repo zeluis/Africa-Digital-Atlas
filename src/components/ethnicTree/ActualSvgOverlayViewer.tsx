@@ -377,11 +377,11 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               <span className="text-xs font-bold text-zinc-100">
                 {isCustomSvgLoaded ? 'Custom SVG Loaded' : 'Actual Vector SVG Asset'}
               </span>
-              <span className="text-[10px] font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">
+              <span className="text-3xs font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">
                 Unmodified Geometry
               </span>
             </div>
-            <span className="text-[10px] font-mono text-zinc-400 truncate max-w-[200px]">
+            <span className="text-3xs font-mono text-zinc-400 truncate max-w-[200px]">
               {svgFileName}
             </span>
           </div>
@@ -424,7 +424,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                     className="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-zinc-800 flex items-center justify-between text-zinc-200 hover:text-amber-400"
                   >
                     <span>{result.name}</span>
-                    <span className="text-[10px] text-zinc-500">{result.country}</span>
+                    <span className="text-3xs text-zinc-500">{result.country}</span>
                   </button>
                 ))}
               </div>
@@ -441,7 +441,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               type="button"
               onClick={() => setShowBaseSvg(prev => !prev)}
               title="Toggle Untouched Base SVG Layer"
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-xl transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showBaseSvg ? 'bg-zinc-800 text-zinc-100 font-bold' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
@@ -451,7 +451,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               type="button"
               onClick={() => setShowInteractiveOverlay(prev => !prev)}
               title="Toggle Non-Destructive Interactive Layer"
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-xl transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showInteractiveOverlay ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
@@ -461,7 +461,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               type="button"
               onClick={() => setShowHotspots(prev => !prev)}
               title="Toggle Hotspots & Lineage Pins"
-              className={`px-2.5 py-1 text-[11px] font-medium rounded-xl transition-colors cursor-pointer ${
+              className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showHotspots ? 'bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
@@ -607,7 +607,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         </div>
 
         {/* Bottom Left: Camera & Coordinate Inspector Floating Pill */}
-        <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3 py-2 rounded-2xl shadow-xl text-[11px] font-mono text-zinc-400">
+        <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3 py-2 rounded-2xl shadow-xl text-2xs font-mono text-zinc-400">
           <Crosshair className="w-3.5 h-3.5 text-amber-500" />
           <span>Zoom: {Math.round(scale * 100)}%</span>
           {hoverCoordinates && (
@@ -687,17 +687,17 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
 
               <div className="grid grid-cols-2 gap-2 text-xs">
                 <div className="p-2.5 rounded-xl bg-zinc-800/50 border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Demographic Share</span>
+                  <span className="text-3xs text-zinc-500 block">Demographic Share</span>
                   <span className="font-mono font-bold text-amber-400">{selectedHotspot.percentage}% Volume</span>
                 </div>
                 <div className="p-2.5 rounded-xl bg-zinc-800/50 border border-zinc-800">
-                  <span className="text-[10px] text-zinc-500 block">Linguistic Family</span>
+                  <span className="text-3xs text-zinc-500 block">Linguistic Family</span>
                   <span className="font-medium text-zinc-300 truncate block">{selectedHotspot.linguisticFamily}</span>
                 </div>
               </div>
 
               <div className="p-3 rounded-2xl bg-zinc-800/40 border border-zinc-800/80 text-xs text-zinc-300 leading-relaxed">
-                <span className="text-[10px] font-mono uppercase text-zinc-500 block mb-1">Historical Context</span>
+                <span className="text-3xs font-mono uppercase text-zinc-500 block mb-1">Historical Context</span>
                 {selectedHotspot.tastContext}
               </div>
 
@@ -731,7 +731,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           {inspectedElement && !selectedHotspot && (
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">Element Tag</span>
+                <span className="text-3xs font-mono text-zinc-500 uppercase block">Element Tag</span>
                 <code className="text-xs text-amber-400 font-mono font-bold">&lt;{inspectedElement.tagName}&gt; #{inspectedElement.id}</code>
               </div>
 
@@ -739,7 +739,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                 <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
                   <span className="text-emerald-400 font-bold block mb-1">Matched Demographic Lineage</span>
                   <div className="font-bold text-zinc-100">{inspectedElement.matchedNode.name}</div>
-                  <div className="text-zinc-400 text-[11px]">{inspectedElement.matchedNode.tastContext}</div>
+                  <div className="text-zinc-400 text-2xs">{inspectedElement.matchedNode.tastContext}</div>
                 </div>
               ) : (
                 <div className="p-3 rounded-2xl bg-zinc-800/50 border border-zinc-800 text-xs text-zinc-400">
@@ -748,8 +748,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
               )}
 
               <div className="space-y-1">
-                <span className="text-[10px] font-mono text-zinc-500 uppercase block">SVG Attributes</span>
-                <div className="max-h-32 overflow-y-auto space-y-1 font-mono text-[10px] text-zinc-400 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800">
+                <span className="text-3xs font-mono text-zinc-500 uppercase block">SVG Attributes</span>
+                <div className="max-h-32 overflow-y-auto space-y-1 font-mono text-3xs text-zinc-400 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800">
                   {Object.entries(inspectedElement.attributes).map(([key, val]) => (
                     <div key={key} className="truncate">
                       <span className="text-zinc-500">{key}:</span> <span className="text-zinc-200">{val}</span>
@@ -824,7 +824,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                   <div className="text-xs font-bold text-zinc-200">
                     Click to browse or drag &amp; drop your .svg file here
                   </div>
-                  <div className="text-[10px] text-zinc-500 font-mono">
+                  <div className="text-3xs text-zinc-500 font-mono">
                     Any vector graphic (.svg) with viewBox support
                   </div>
                 </label>

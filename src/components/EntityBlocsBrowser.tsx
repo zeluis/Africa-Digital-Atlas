@@ -266,19 +266,19 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
 
                 <div className="grid grid-cols-2 gap-3.5 pt-2">
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Total Population</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Total Population</div>
                     <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">{formatPopulation(currentAgg.pop)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Combined GDP</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Combined GDP</div>
                     <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5 font-mono">{formatGDP(currentAgg.gdp)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">GDP per Capita</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">GDP per Capita</div>
                     <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-0.5 font-mono">{formatCurrency(currentAgg.gdpPerCapita)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Average HDI</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Average HDI</div>
                     <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-0.5 font-mono">{currentAgg.avgHdi > 0 ? currentAgg.avgHdi.toFixed(3) : '—'}</div>
                   </div>
                 </div>
@@ -304,19 +304,19 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
 
                 <div className="grid grid-cols-2 gap-3.5 pt-2">
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Total Population</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Total Population</div>
                     <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">{formatPopulation(compareAgg.pop)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Combined GDP</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Combined GDP</div>
                     <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5 font-mono">{formatGDP(compareAgg.gdp)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">GDP per Capita</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">GDP per Capita</div>
                     <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-0.5 font-mono">{formatCurrency(compareAgg.gdpPerCapita)}</div>
                   </div>
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-[10px] uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Average HDI</div>
+                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">Average HDI</div>
                     <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-0.5 font-mono">{compareAgg.avgHdi > 0 ? compareAgg.avgHdi.toFixed(3) : '—'}</div>
                   </div>
                 </div>
@@ -336,7 +336,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>21 Groupings</span>
               </h2>
-              <span className="text-[10px] font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+              <span className="text-3xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
                 5 Accordions
               </span>
             </div>
@@ -374,7 +374,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                           {blocsInCat.length}
                         </span>
                         <m.div
@@ -412,13 +412,12 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                                   }`}
                                 >
                                   <div className="flex items-center gap-2 min-w-0 pr-1">
-                                    <span
-                                      className="w-2.5 h-2.5 rounded-full shrink-0 ring-2 ring-black/10 dark:ring-white/10"
-                                      style={{ backgroundColor: bloc.color }}
-                                    />
+                                    <svg className="w-2.5 h-2.5 shrink-0" viewBox="0 0 10 10" aria-hidden="true">
+                                      <circle cx="5" cy="5" r="5" fill={bloc.color} />
+                                    </svg>
                                     <span className="truncate">{bloc.shortName}</span>
                                   </div>
-                                  <span className={`font-mono text-[10px] px-1.5 py-0.5 rounded-md shrink-0 ${
+                                  <span className={`font-mono text-3xs px-1.5 py-0.5 rounded-md shrink-0 ${
                                     isSelected
                                       ? 'bg-zinc-800 text-zinc-200 dark:bg-emerald-950/80 dark:text-emerald-300 font-bold'
                                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -460,10 +459,9 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                     <div className="space-y-1.5">
                       <div className="inline-flex items-center gap-2">
-                        <span 
-                          className="w-3 h-3 rounded-full ring-4 ring-emerald-500/20"
-                          style={{ backgroundColor: currentBloc.color }} 
-                        />
+                        <svg className="w-3 h-3 shrink-0" viewBox="0 0 12 12" aria-hidden="true">
+                          <circle cx="6" cy="6" r="6" fill={currentBloc.color} />
+                        </svg>
                         <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-400">
                           {currentBloc.category}
                         </span>
@@ -476,7 +474,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
 
                     <div className="flex items-center gap-2 self-start flex-wrap">
                       {currentBloc.establishedYear && (
-                        <span className="px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-800 text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300 border border-zinc-200/80 dark:border-zinc-700 shadow-xs">
+                        <span className="text-xs font-mono font-bold text-zinc-600 dark:text-zinc-400">
                           Est. {currentBloc.establishedYear}
                         </span>
                       )}
@@ -492,6 +490,16 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           <span>Compare Top {topCompareIso3s.length}</span>
                         </button>
                       )}
+                      <button
+                        type="button"
+                        onClick={() =>
+                          navigateToAtlasRoute(`map?bloc=${encodeURIComponent(currentBloc.id)}`, onNavigateTab)
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-50 dark:bg-amber-950/70 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/60 transition-colors cursor-pointer"
+                      >
+                        <Globe className="w-3.5 h-3.5" />
+                        <span>Map Overlay</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() =>
@@ -548,44 +556,44 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 >
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/90 dark:border-zinc-800 transition-all hover:shadow-sm flex flex-col justify-between">
                     <div>
-                      <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-zinc-800 dark:text-zinc-200">Member States</div>
+                      <div className="text-2xs uppercase font-mono font-bold tracking-wider text-zinc-800 dark:text-zinc-200">Member States</div>
                       <div className="text-xl font-black text-zinc-950 dark:text-white mt-1 font-mono">{currentBloc.memberCount}</div>
                     </div>
-                    <div className="text-[10px] font-semibold text-zinc-600 dark:text-zinc-400 mt-1.5">Sovereign Nations</div>
+                    <div className="text-3xs font-semibold text-zinc-600 dark:text-zinc-400 mt-1.5">Sovereign Nations</div>
                   </div>
 
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200/90 dark:border-emerald-800/70 transition-all hover:shadow-sm flex flex-col justify-between">
                     <div>
-                      <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-emerald-900 dark:text-emerald-300">Combined Pop.</div>
+                      <div className="text-2xs uppercase font-mono font-bold tracking-wider text-emerald-900 dark:text-emerald-300">Combined Pop.</div>
                       <div className="text-xl font-black text-emerald-800 dark:text-emerald-400 mt-1 font-mono">{formatPopulation(currentAgg.pop)}</div>
                     </div>
-                    <div className="text-[10px] font-semibold text-emerald-700 dark:text-emerald-400 mt-1.5">2024 Demographic</div>
+                    <div className="text-3xs font-semibold text-emerald-700 dark:text-emerald-400 mt-1.5">2024 Demographic</div>
                   </div>
 
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200/90 dark:border-amber-800/70 transition-all hover:shadow-sm flex flex-col justify-between">
                     <div>
-                      <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-amber-900 dark:text-amber-300">Combined GDP</div>
+                      <div className="text-2xs uppercase font-mono font-bold tracking-wider text-amber-900 dark:text-amber-300">Combined GDP</div>
                       <div className="text-xl font-black text-amber-800 dark:text-amber-400 mt-1 font-mono">{formatGDP(currentAgg.gdp)}</div>
                     </div>
-                    <div className="text-[10px] font-semibold text-amber-700 dark:text-amber-400 mt-1.5">Nominal USD (2024)</div>
+                    <div className="text-3xs font-semibold text-amber-700 dark:text-amber-400 mt-1.5">Nominal USD (2024)</div>
                   </div>
 
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-indigo-50/70 dark:bg-indigo-950/40 border border-indigo-200/90 dark:border-indigo-800/70 transition-all hover:shadow-sm flex flex-col justify-between">
                     <div>
-                      <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-indigo-900 dark:text-indigo-300">Avg GDP / Cap</div>
+                      <div className="text-2xs uppercase font-mono font-bold tracking-wider text-indigo-900 dark:text-indigo-300">Avg GDP / Cap</div>
                       <div className="text-xl font-black text-indigo-800 dark:text-indigo-400 mt-1 font-mono">{formatCurrency(currentAgg.gdpPerCapita)}</div>
                     </div>
-                    <div className="text-[10px] font-semibold text-indigo-700 dark:text-indigo-400 mt-1.5">Per Capita Average</div>
+                    <div className="text-3xs font-semibold text-indigo-700 dark:text-indigo-400 mt-1.5">Per Capita Average</div>
                   </div>
 
                   <div className="p-3.5 sm:p-4 rounded-2xl bg-teal-50/70 dark:bg-teal-950/40 border border-teal-200/90 dark:border-teal-800/70 transition-all hover:shadow-sm flex flex-col justify-between col-span-2 sm:col-span-1 xl:col-span-1">
                     <div>
-                      <div className="text-[11px] uppercase font-mono font-bold tracking-wider text-teal-900 dark:text-teal-300">Average HDI</div>
+                      <div className="text-2xs uppercase font-mono font-bold tracking-wider text-teal-900 dark:text-teal-300">Average HDI</div>
                       <div className="text-xl font-black text-teal-800 dark:text-teal-400 mt-1 font-mono">
                         {currentAgg.avgHdi > 0 ? currentAgg.avgHdi.toFixed(3) : '—'}
                       </div>
                     </div>
-                    <div className="text-[10px] font-semibold text-teal-700 dark:text-teal-400 mt-1.5">Weighted Human Dev.</div>
+                    <div className="text-3xs font-semibold text-teal-700 dark:text-teal-400 mt-1.5">Weighted Human Dev.</div>
                   </div>
                 </div>
 
@@ -654,23 +662,23 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     {wikiDossier && activeWikiTab === 'indicators' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                         <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-[10px] uppercase font-bold text-zinc-500">Customs Union Status</div>
+                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Customs Union Status</div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.customsUnionStatus}</div>
                         </div>
                         <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-[10px] uppercase font-bold text-zinc-500">Trade Integration Score</div>
+                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Trade Integration Score</div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.tradeIntegrationScore}</div>
                         </div>
                         <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-[10px] uppercase font-bold text-zinc-500">Intra-Bloc Trade Share</div>
+                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Intra-Bloc Trade Share</div>
                           <div className="font-bold text-emerald-700 dark:text-emerald-400 font-mono">{wikiDossier.indicators.intraBlocTradeShare}</div>
                         </div>
                         <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-[10px] uppercase font-bold text-zinc-500">Monetary Framework</div>
+                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Monetary Framework</div>
                           <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.monetaryFramework}</div>
                         </div>
                         <div className="sm:col-span-2 space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-[10px] uppercase font-bold text-zinc-500">Key Economic Pillars</div>
+                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Key Economic Pillars</div>
                           <div className="flex flex-wrap gap-1.5 pt-1">
                             {wikiDossier.indicators.keyEconomicPillars.map((pillar, i) => (
                               <span key={i} className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold text-xs border border-emerald-200/60 dark:border-emerald-800/50">
@@ -685,22 +693,22 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     {wikiDossier && activeWikiTab === 'demographics' && (
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Total Population</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Total Population</div>
                           <div className="text-lg font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.demographics.estimatedPopulation}</div>
-                          <div className="text-[10px] text-zinc-500 mt-1">Regional estimate</div>
+                          <div className="text-3xs text-zinc-500 mt-1">Regional estimate</div>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Urbanization Rate</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Urbanization Rate</div>
                           <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-1 font-mono">{wikiDossier.demographics.urbanizationRate}</div>
-                          <div className="text-[10px] text-zinc-500 mt-1">Living in urban hubs</div>
+                          <div className="text-3xs text-zinc-500 mt-1">Living in urban hubs</div>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Median Age</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Median Age</div>
                           <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-1 font-mono">{wikiDossier.demographics.medianAge}</div>
-                          <div className="text-[10px] text-zinc-500 mt-1">Demographic profile</div>
+                          <div className="text-3xs text-zinc-500 mt-1">Demographic profile</div>
                         </div>
                         <div className="sm:col-span-3 p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Major Ethnolinguistic Phyla & Tongues</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Major Ethnolinguistic Phyla & Tongues</div>
                           <div className="flex flex-wrap gap-2">
                             {wikiDossier.demographics.majorEthnolinguisticPhyla.map((phylum, i) => (
                               <span key={i} className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium">
@@ -715,15 +723,15 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     {wikiDossier && activeWikiTab === 'geography' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Total Land Territory</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Total Land Territory</div>
                           <div className="text-base font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.geography.landAreaKm2Formatted}</div>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Dominant Climate Zones</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Dominant Climate Zones</div>
                           <div className="font-semibold text-zinc-800 dark:text-zinc-200 mt-1">{wikiDossier.geography.climateZones.join(', ')}</div>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Major Waterways & Basins</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Major Waterways & Basins</div>
                           <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.geography.majorWaterways.map((w, i) => (
                               <li key={i}>{w}</li>
@@ -731,7 +739,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Dominant Biomes & Ecosystems</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Dominant Biomes & Ecosystems</div>
                           <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.geography.dominantBiomes.map((b, i) => (
                               <li key={i}>{b}</li>
@@ -744,7 +752,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     {wikiDossier && activeWikiTab === 'landmarks' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                          <div className="text-3xs uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                             <Trees className="w-3.5 h-3.5" />
                             <span>Transboundary Reserves & Corridors</span>
                           </div>
@@ -755,7 +763,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
+                          <div className="text-3xs uppercase font-mono font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
                             <Globe className="w-3.5 h-3.5" />
                             <span>UNESCO Biospheres & World Heritage</span>
                           </div>
@@ -766,7 +774,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
+                          <div className="text-3xs uppercase font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
                             <Landmark className="w-3.5 h-3.5" />
                             <span>Notable Geographic Landmarks</span>
                           </div>
@@ -777,7 +785,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
+                          <div className="text-3xs uppercase font-mono font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
                             <ShieldCheck className="w-3.5 h-3.5" />
                             <span>Ecological Vulnerabilities & Pressures</span>
                           </div>
@@ -793,7 +801,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     {wikiDossier && activeWikiTab === 'institutions' && (
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Executive Organs & Councils</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Executive Organs & Councils</div>
                           <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.institutionsTreaties.executiveOrgans.map((o, i) => (
                               <li key={i}>{o}</li>
@@ -801,7 +809,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Parliamentary & Judicial Bodies</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Parliamentary & Judicial Bodies</div>
                           <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.institutionsTreaties.parliamentaryOrJudicialBodies.map((p, i) => (
                               <li key={i}>{p}</li>
@@ -809,7 +817,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Development & Financial Banks</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Development & Financial Banks</div>
                           <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.institutionsTreaties.financialInstitutions.map((f, i) => (
                               <li key={i}>{f}</li>
@@ -817,7 +825,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                           </ul>
                         </div>
                         <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-[10px] uppercase font-mono font-bold text-zinc-500">Key Protocols & Treaties</div>
+                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Key Protocols & Treaties</div>
                           <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
                             {wikiDossier.institutionsTreaties.landmarkAgreements.map((a, i) => (
                               <li key={i}>{a}</li>
@@ -900,7 +908,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
+                    <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
                       {entity.id}
                     </span>
                   </div>
@@ -908,7 +916,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                   {/* Micro Metrics Grid: POP & GDP */}
                   <div className="grid grid-cols-2 gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/80">
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800/80">
-                      <div className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-zinc-500">
+                      <div className="flex items-center gap-1 text-3xs font-mono uppercase font-bold text-zinc-500">
                         <Users className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                         <span>Total POP</span>
                       </div>
@@ -918,7 +926,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800/80">
-                      <div className="flex items-center gap-1 text-[10px] font-mono uppercase font-bold text-zinc-500">
+                      <div className="flex items-center gap-1 text-3xs font-mono uppercase font-bold text-zinc-500">
                         <Coins className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                         <span>Total GDP</span>
                       </div>
@@ -929,7 +937,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                   </div>
 
                   {/* Governance & Language Profile Details */}
-                  <div className="space-y-1.5 pt-1 text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <div className="space-y-1.5 pt-1 text-2xs text-zinc-600 dark:text-zinc-400">
                     <div className="flex items-start gap-1.5">
                       <Languages className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
                       <div className="min-w-0 line-clamp-1">

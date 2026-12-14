@@ -122,13 +122,13 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             className="absolute z-40 pointer-events-none w-84 p-4 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between gap-2 mb-2">
-              <span className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
+              <span className="inline-flex items-center gap-1.5 text-3xs font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
                 <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
                   <circle cx="4" cy="4" r="4" fill={info.accentColor} />
                 </svg>
                 <span>{info.badge}</span>
               </span>
-              <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold uppercase truncate max-w-[120px]">
+              <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 font-bold uppercase truncate max-w-[120px]">
                 {info.category}
               </span>
             </div>
@@ -138,25 +138,25 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             </h4>
 
             {info.subtitle && (
-              <p className="text-[11px] font-semibold mb-2 text-zinc-700 dark:text-zinc-300">
+              <p className="text-2xs font-semibold mb-2 text-zinc-700 dark:text-zinc-300">
                 {info.subtitle}
               </p>
             )}
 
             <div className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300 my-2">
               {info.stats.slice(0, 4).map((st, idx) => (
-                <div key={idx} className="flex justify-between items-center text-[11px]">
+                <div key={idx} className="flex justify-between items-center text-2xs">
                   <span className="text-zinc-500 dark:text-zinc-400">{st.label}:</span>
                   <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
                 </div>
               ))}
             </div>
 
-            <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-2 my-2 leading-relaxed">
+            <p className="text-2xs text-zinc-600 dark:text-zinc-400 line-clamp-2 my-2 leading-relaxed">
               {info.description}
             </p>
 
-            <div className="mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+            <div className="mt-2.5 pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-3xs text-zinc-500 dark:text-zinc-400 font-medium">
               <span className="truncate mr-2">{info.source}</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold shrink-0">Click to Inspect</span>
             </div>
@@ -177,7 +177,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               className="absolute top-4 left-4 right-4 sm:left-auto sm:right-4 sm:w-[420px] max-w-[calc(100vw-32px)] z-50 p-5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl"
             >
               <div className="flex items-center justify-between gap-2 mb-2.5">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
+                <span className="inline-flex items-center gap-1.5 text-2xs font-mono uppercase tracking-wider font-bold px-2.5 py-0.5 rounded-md border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200">
                   <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
                     <circle cx="4" cy="4" r="4" fill={info.accentColor} />
                   </svg>
@@ -211,13 +211,13 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               <div className="grid grid-cols-2 gap-2 bg-zinc-50 dark:bg-zinc-900/80 p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 mb-3.5">
                 {info.stats.map((st, idx) => (
                   <div key={idx} className="flex flex-col">
-                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">{st.label}</span>
+                    <span className="text-3xs text-zinc-500 dark:text-zinc-400 font-medium">{st.label}</span>
                     <span className="text-xs font-mono font-bold text-zinc-900 dark:text-zinc-100">{st.value}</span>
                   </div>
                 ))}
               </div>
 
-              <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+              <div className="pt-2.5 border-t border-zinc-200 dark:border-zinc-800 space-y-2.5 text-2xs text-zinc-500 dark:text-zinc-400">
                 {(info.countryIso3 || onOpenAkpCatalogue) && (
                   <div className="flex flex-wrap items-center gap-2">
                     {info.countryIso3 && (
@@ -232,7 +232,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                             handleSelectCountry(targetIso);
                           }
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-300/70 dark:border-emerald-700/60 text-[11px] font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-600 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-300/70 dark:border-emerald-700/60 text-2xs font-semibold transition-colors cursor-pointer"
                       >
                         <span>Host Country ({info.countryIso3})</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -245,7 +245,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                           setSelectedThematicItem(null);
                           onOpenAkpCatalogue();
                         }}
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-700 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-300/70 dark:border-amber-700/60 text-[11px] font-semibold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 dark:bg-amber-950/60 hover:bg-amber-700 text-amber-800 dark:text-amber-300 hover:text-white border border-amber-300/70 dark:border-amber-700/60 text-2xs font-semibold transition-colors cursor-pointer"
                       >
                         <span>AKP Data Registry</span>
                         <ArrowUpRight className="w-3 h-3" />
@@ -256,8 +256,8 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
 
                 <div className="flex items-center justify-between">
                   <div className="flex flex-col min-w-0 pr-2">
-                    <span className="text-[9px] text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
-                    <span className="text-[10px] font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
+                    <span className="text-4xs text-zinc-400 dark:text-zinc-500 uppercase tracking-wider font-semibold">Curated Source</span>
+                    <span className="text-3xs font-medium text-zinc-700 dark:text-zinc-300 truncate">{info.source}</span>
                   </div>
                   <button
                     type="button"
@@ -283,10 +283,10 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
           className="absolute z-40 pointer-events-none w-72 p-3.5 rounded-2xl bg-white/98 dark:bg-zinc-950/98 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
         >
           <div className="flex items-center justify-between gap-2 mb-1.5">
-            <span className="text-[10px] font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
+            <span className="text-3xs font-mono uppercase tracking-wider font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700/60">
               {'capacity' in hoveredAkpNode ? '⚡ Clean Energy Asset' : '🌿 Protected Biosphere'}
             </span>
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 font-bold">
+            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 font-bold">
               {hoveredAkpNode.countryIso3}
             </span>
           </div>
@@ -297,36 +297,36 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             {'capacity' in hoveredAkpNode ? (
               <>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Type / Tech:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Type / Tech:</span>
                   <span className="font-semibold capitalize text-amber-700 dark:text-amber-300">{(hoveredAkpNode as AkpInfrastructurePoint).type}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Total Capacity:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Total Capacity:</span>
                   <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpInfrastructurePoint).capacity}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Commissioned:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Commissioned:</span>
                   <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpInfrastructurePoint).commissioned}</span>
                 </div>
               </>
             ) : (
               <>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Designation:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Designation:</span>
                   <span className="font-semibold text-emerald-700 dark:text-emerald-300">{(hoveredAkpNode as AkpProtectedArea).designation}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Protected Area:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Protected Area:</span>
                   <span className="font-mono font-bold text-zinc-900 dark:text-zinc-100">{(hoveredAkpNode as AkpProtectedArea).areaKm2}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-zinc-500 dark:text-zinc-400 text-[11px]">Classification:</span>
+                  <span className="text-zinc-500 dark:text-zinc-400 text-2xs">Classification:</span>
                   <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpProtectedArea).category}</span>
                 </div>
               </>
             )}
           </div>
-          <div className="mt-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[10px] text-zinc-500 dark:text-zinc-400 font-medium">
+          <div className="mt-2 pt-1.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-3xs text-zinc-500 dark:text-zinc-400 font-medium">
             <span>European Commission JRC / BIOPAMA</span>
             <span className="text-emerald-600 dark:text-emerald-400 font-semibold">AKP Source</span>
           </div>
@@ -346,11 +346,11 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             className="absolute z-40 pointer-events-none w-80 p-3.5 rounded-2xl bg-white/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800/90 shadow-2xl animate-in fade-in zoom-in-95 duration-150"
           >
             <div className="flex items-center justify-between gap-1.5 mb-1.5">
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
+              <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
                 WHC #{hoveredUnescoSite.idNumber} · {hoveredUnescoSite.category} Heritage
               </span>
               {hoveredUnescoSite.danger && (
-                <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
+                <span className="text-4xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
                   <AlertTriangle className="w-2.5 h-2.5" />
                   <span>In Danger</span>
                 </span>
@@ -363,10 +363,10 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               <span>{hoveredUnescoSite.states}</span>
               <span>• Inscribed {hoveredUnescoSite.dateInscribed}</span>
             </div>
-            <p className="text-[11px] font-serif text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
+            <p className="text-2xs font-serif text-stone-600 dark:text-stone-300 line-clamp-2 leading-relaxed">
               {hoveredUnescoSite.shortDescription}
             </p>
-            <div className="mt-2 pt-1.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[10px] font-mono text-amber-800 dark:text-amber-400 font-semibold">
+            <div className="mt-2 pt-1.5 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-3xs font-mono text-amber-800 dark:text-amber-400 font-semibold">
               <span>Click pin to inspect</span>
               <span>UNESCO Archive</span>
             </div>
@@ -415,7 +415,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                   {hoveredAdmin1?.name || selectedAdmin1?.name}
                 </span>
               </div>
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
+              <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-900/80 text-emerald-700 dark:text-emerald-300 font-bold shrink-0">
                 {selectedAdmin1?.admin1Code || 'ADMIN-1'}
               </span>
             </div>
@@ -432,11 +432,11 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                   {hoveredEntity.name}
                 </h4>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="text-[10px] font-mono font-bold text-zinc-500 dark:text-zinc-400">
+                  <span className="text-3xs font-mono font-bold text-zinc-500 dark:text-zinc-400">
                     {hoveredEntity.id}
                   </span>
-                  <span className="text-[10px] text-zinc-400">•</span>
-                  <span className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <span className="text-3xs text-zinc-400">•</span>
+                  <span className="text-3xs font-medium text-emerald-600 dark:text-emerald-400">
                     {hoveredEntity.region}
                   </span>
                 </div>
@@ -447,7 +447,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
           <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 mb-3 text-xs">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Population</span>
+                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">Population</span>
                 {atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').length > 1 && (
                   <MicroSparkline
                     data={atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)}
@@ -463,7 +463,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Nominal GDP</span>
+                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">Nominal GDP</span>
                 {atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').length > 1 && (
                   <MicroSparkline
                     data={atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)}
@@ -478,7 +478,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">Life Expectancy</span>
+              <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">Life Expectancy</span>
               <span className="font-bold text-zinc-900 dark:text-zinc-100">
                 {(() => {
                   const le = atlas.getIndicatorValue(hoveredEntity.id, 'SP.DYN.LE00.IN');
@@ -487,7 +487,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               </span>
             </div>
             <div>
-              <span className="text-[10px] text-zinc-500 dark:text-zinc-400 block font-medium">HDI Score</span>
+              <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">HDI Score</span>
               <span className="font-bold text-zinc-900 dark:text-zinc-100">
                 {formatHDI(atlas.getIndicatorValue(hoveredEntity.id, 'UNDP.HDI.INDEX'))}
               </span>
@@ -496,13 +496,13 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
 
           {mapMode === 'choropleth' && metricValues[hoveredEntity.id] !== undefined && (
             <div className="flex items-center justify-between text-xs px-2.5 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300 dark:border-emerald-800/80 mb-2.5">
-              <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-[11px] truncate max-w-[165px]">
+              <span className="font-semibold text-emerald-900 dark:text-emerald-200 text-2xs truncate max-w-[165px]">
                 {currentMetricDef.label} ({choroplethYear})
                 {modeledEntityIds.has(hoveredEntity.id) && (
-                  <span className="text-[9px] font-mono text-amber-700 dark:text-amber-300 ml-1">· Modeled</span>
+                  <span className="text-4xs font-mono text-amber-700 dark:text-amber-300 ml-1">· Modeled</span>
                 )}:
               </span>
-              <span className="font-mono font-bold font-tabular text-emerald-700 dark:text-emerald-300 text-[11px]">
+              <span className="font-mono font-bold font-tabular text-emerald-700 dark:text-emerald-300 text-2xs">
                 {metricValues[hoveredEntity.id].toLocaleString(undefined, { maximumFractionDigits: 1 })} {currentMetricDef.unit}
               </span>
             </div>
@@ -517,13 +517,13 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                 <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-1.5">
                     <Grid className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                    <span className="font-semibold text-purple-900 dark:text-purple-200 text-[11px]">Bivariate Tier:</span>
+                    <span className="font-semibold text-purple-900 dark:text-purple-200 text-2xs">Bivariate Tier:</span>
                   </div>
-                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-[11px]">
+                  <span className="font-mono font-bold text-purple-700 dark:text-purple-300 text-2xs">
                     {xTier} X × {yTier} Y
                   </span>
                 </div>
-                <div className="flex items-center justify-between gap-2 text-[10px] font-mono text-zinc-600 dark:text-zinc-300 tabular-nums">
+                <div className="flex items-center justify-between gap-2 text-3xs font-mono text-zinc-600 dark:text-zinc-300 tabular-nums">
                   <span className="truncate">{activeBivariateMeta.labelX}: {formatBivariateValue(coord.valX, activeBivariateMeta.unitX)}</span>
                   <span className="truncate">{activeBivariateMeta.labelY}: {formatBivariateValue(coord.valY, activeBivariateMeta.unitY)}</span>
                 </div>
@@ -542,7 +542,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                   setShowAdmin1Borders(true);
                 }
               }}
-              className={`w-full py-1.5 px-3 rounded-xl font-bold text-[11px] border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
+              className={`w-full py-1.5 px-3 rounded-xl font-bold text-2xs border transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
                 isolatedCountryId === hoveredEntity.id
                   ? 'bg-amber-100 dark:bg-amber-950/80 border-amber-400 text-amber-900 dark:text-amber-200'
                   : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200'

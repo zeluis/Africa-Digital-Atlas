@@ -30,6 +30,17 @@ interface EditorialCardProps {
   id?: string;
 }
 
+const ACCENT_TEXT_CLASS_MAP: Record<string, string> = {
+  '#10b981': 'text-emerald-600 dark:text-emerald-400',
+  '#f59e0b': 'text-amber-600 dark:text-amber-400',
+  '#d97706': 'text-amber-700 dark:text-amber-400',
+  '#6366f1': 'text-indigo-600 dark:text-indigo-400',
+  '#06b6d4': 'text-cyan-600 dark:text-cyan-400',
+  '#ec4899': 'text-rose-600 dark:text-rose-400',
+  '#2563eb': 'text-blue-600 dark:text-blue-400',
+  '#f43f5e': 'text-rose-600 dark:text-rose-400',
+};
+
 export const EditorialCard: React.FC<EditorialCardProps> = ({
   category = 'REGIONAL ESSAY',
   title,
@@ -49,11 +60,16 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
     <article
       id={id}
       className={`density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-gradient-to-br from-white via-slate-50/50 to-zinc-50 dark:from-zinc-950 dark:via-zinc-900/60 dark:to-zinc-950 p-6 md:p-8 shadow-xl transition-all duration-300 relative overflow-hidden ${className}`}
-      style={{
-        borderLeft: `4px solid ${regionalAccent}`
-      }}
     >
-      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-[11px] font-mono">
+      <svg
+        className="pointer-events-none absolute inset-y-0 left-0 w-1 h-full"
+        viewBox="0 0 4 100"
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        <rect x="0" y="0" width="4" height="100" fill={regionalAccent} />
+      </svg>
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-2xs font-mono">
         <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
           <BookOpen className="w-3 h-3 text-emerald-500" />
           {category}
@@ -145,6 +161,8 @@ export const DataCard: React.FC<DataCardProps> = ({
   className = '',
   id
 }) => {
+  const accentTextClass = ACCENT_TEXT_CLASS_MAP[regionalAccent.toLowerCase()] || 'text-emerald-600 dark:text-emerald-400';
+
   return (
     <div
       id={id}
@@ -157,8 +175,7 @@ export const DataCard: React.FC<DataCardProps> = ({
           </span>
           {icon && (
             <div 
-              className="p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 border border-zinc-200/50 dark:border-zinc-800/80"
-              style={{ color: regionalAccent }}
+              className={`p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/80 ${accentTextClass}`}
             >
               {icon}
             </div>
@@ -177,7 +194,7 @@ export const DataCard: React.FC<DataCardProps> = ({
         </div>
       </div>
 
-      <div className="pt-3 mt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-[11px]">
+      <div className="pt-3 mt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-2xs">
         {delta && (
           <div className="flex items-center gap-1 font-mono font-semibold">
             {delta.isPositive ? (
@@ -200,7 +217,7 @@ export const DataCard: React.FC<DataCardProps> = ({
         )}
 
         {source && !benchmark && !delta && (
-          <span className="text-zinc-400 dark:text-zinc-500 font-mono text-[10px]">
+          <span className="text-zinc-400 dark:text-zinc-500 font-mono text-3xs">
             {source}
           </span>
         )}
@@ -242,15 +259,18 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
       className={`density-card group w-full text-left rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
     >
       {/* Subtle background glow on hover */}
-      <div 
-        className="absolute -right-12 -top-12 w-32 h-32 rounded-full opacity-0 group-hover:opacity-20 transition-opacity blur-2xl pointer-events-none"
-        style={{ backgroundColor: regionalAccent }}
-      />
+      <svg
+        className="absolute -right-12 -top-12 w-32 h-32 opacity-0 group-hover:opacity-20 transition-opacity blur-2xl pointer-events-none"
+        viewBox="0 0 100 100"
+        aria-hidden="true"
+      >
+        <circle cx="50" cy="50" r="50" fill={regionalAccent} />
+      </svg>
 
       <div>
         <div className="flex items-center justify-between gap-3 mb-3">
           <span 
-            className="inline-flex items-center gap-1.5 text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
+            className="inline-flex items-center gap-1.5 text-3xs font-mono font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
           >
             <Compass className="w-3 h-3 text-emerald-500" />
             {badge}
@@ -318,7 +338,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
           </span>
         </div>
         {indicatorCode && (
-          <span className="font-mono text-[10px] bg-zinc-200 dark:bg-zinc-800/90 px-2 py-0.5 rounded text-zinc-800 dark:text-zinc-200 border border-zinc-300/50 dark:border-zinc-700/60">
+          <span className="font-mono text-3xs bg-zinc-200 dark:bg-zinc-800/90 px-2 py-0.5 rounded text-zinc-800 dark:text-zinc-200 border border-zinc-300/50 dark:border-zinc-700/60">
             {indicatorCode}
           </span>
         )}
@@ -328,7 +348,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
         {methodologyNote}
       </p>
 
-      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+      <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-2xs text-zinc-500 dark:text-zinc-400 font-mono">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-300">
             <CheckCircle2 className="w-3 h-3" /> Verified {verifiedYear}

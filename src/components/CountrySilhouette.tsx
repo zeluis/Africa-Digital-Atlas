@@ -7,6 +7,7 @@ import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { AtlasDialog } from './common/AtlasDialog';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import './country/countryHeader.css';
 import { 
   MapPin, 
   Maximize2, 
@@ -151,23 +152,23 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
         className={`relative group rounded-3xl border border-zinc-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/90 p-4 lg:p-5 shadow-xs overflow-hidden transition-all duration-300 hover:border-zinc-300 dark:hover:border-zinc-700 flex flex-col justify-between min-w-[260px] max-w-[340px] ${className}`}
       >
         {/* Ambient Top Glow */}
-        <div 
-          className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-25 group-hover:opacity-40 transition-opacity"
-          style={{ background: themeStyles.stroke }}
+        <div
+          data-region={regionalTonal.cssVarKey}
+          className="absolute -top-12 -right-12 w-36 h-36 rounded-full blur-3xl pointer-events-none opacity-80 group-hover:opacity-100 transition-opacity region-header-aura"
         />
 
         {/* Header Ribbon of the Silhouette Card */}
         <div className="relative z-10 flex items-center justify-between gap-2 border-b border-zinc-200/80 dark:border-zinc-800 pb-2.5">
-          <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-600 dark:text-zinc-300">
+          <div className="flex items-center gap-1.5 font-mono text-2xs font-semibold text-zinc-600 dark:text-zinc-300">
             <Crosshair className={`w-3.5 h-3.5 ${themeStyles.accentText}`} />
             <span>AUTHENTIC SVG</span>
           </div>
 
           <div className="flex items-center gap-1">
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
+            <span className="text-3xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700">
               M49: {m49Code}
             </span>
-            <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border ${themeStyles.badgeBg} ${themeStyles.badgeBorder} ${themeStyles.accentText}`}>
+            <span className={`text-3xs font-mono font-bold px-2 py-0.5 rounded-md border ${themeStyles.badgeBg} ${themeStyles.badgeBorder} ${themeStyles.accentText}`}>
               {hasAdmin1 ? `${admin1Paths.length} ADMIN-1` : silhouette.shapeType.toUpperCase()}
             </span>
             {interactive && (
@@ -190,8 +191,8 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
           {showGrid && (
             <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
               <div className="w-full h-full border border-dashed border-zinc-400 dark:border-zinc-700 rounded-2xl" />
-              <div className="absolute w-full h-[1px] bg-zinc-400/60 dark:bg-zinc-700/60" />
-              <div className="absolute h-full w-[1px] bg-zinc-400/60 dark:bg-zinc-700/60" />
+              <div className="absolute w-full h-px bg-zinc-400/60 dark:bg-zinc-700/60" />
+              <div className="absolute h-full w-px bg-zinc-400/60 dark:bg-zinc-700/60" />
               <div className="absolute w-24 h-24 border border-zinc-400/40 dark:border-zinc-600/40 rounded-full" />
             </div>
           )}
@@ -261,21 +262,21 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
           </div>
 
           {/* Compass Rose Marker */}
-          <div aria-hidden="true" className="absolute top-1 left-2 flex items-center gap-1 font-mono text-[9px] text-zinc-400 dark:text-zinc-500 pointer-events-none">
+          <div aria-hidden="true" className="absolute top-1 left-2 flex items-center gap-1 font-mono text-4xs text-zinc-400 dark:text-zinc-500 pointer-events-none">
             <Navigation className="w-2.5 h-2.5 text-zinc-400 rotate-45" />
             <span>N</span>
           </div>
         </div>
 
         {/* Footer Geographical Coordinate & Facts Capsule */}
-        <div className="relative z-10 pt-2 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+        <div className="relative z-10 pt-2 border-t border-zinc-200/80 dark:border-zinc-800 flex items-center justify-between text-2xs font-mono text-zinc-500 dark:text-zinc-400">
           <div className="flex items-center gap-1">
             <MapPin className={`w-3 h-3 ${themeStyles.accentText}`} />
             <span className="font-semibold text-zinc-800 dark:text-zinc-100">{silhouette.capital?.name || entity?.capital}</span>
-            <span className="text-[10px] text-zinc-500 dark:text-zinc-400">({entity?.capital || 'Capital'})</span>
+            <span className="text-3xs text-zinc-500 dark:text-zinc-400">({entity?.capital || 'Capital'})</span>
           </div>
 
-          <div className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">
+          <div className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
             {silhouette.geoCenter.lat >= 0 ? `${silhouette.geoCenter.lat.toFixed(1)}°N` : `${Math.abs(silhouette.geoCenter.lat).toFixed(1)}°S`}, {' '}
             {silhouette.geoCenter.lng >= 0 ? `${silhouette.geoCenter.lng.toFixed(1)}°E` : `${Math.abs(silhouette.geoCenter.lng).toFixed(1)}°W`}
           </div>

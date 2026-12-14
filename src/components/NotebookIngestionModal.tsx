@@ -7,6 +7,7 @@ import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { readUploadedTextFile } from '../utils/fileUpload';
 import { readStorageJson, writeStorageJson } from '../utils/storageCache';
+import { getCategoryTextClass } from '../utils/categoryTheme';
 import { 
   X, 
   Upload, 
@@ -309,7 +310,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
               <div className="min-w-0">
                 <h2 id="notebook-ingestion-modal-title" className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
                   <span>Universal Markdown Ingestion Pipeline</span>
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400">
+                  <span className="text-3xs font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400">
                     · {targetPipeline === 'working-papers' ? 'content/working-papers' : 'content/reports'}
                   </span>
                 </h2>
@@ -436,7 +437,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                     {targetPipeline === 'working-papers' ? '/src/content/working-papers/*.md' : '/src/content/reports/*.md'}
                   </code>
                 </span>
-                <span className="font-mono text-[11px] text-amber-600 dark:text-amber-400">
+                <span className="font-mono text-2xs text-amber-600 dark:text-amber-400">
                   Supports # or ## Sections, Tables, Code Blocks & (Author, Year)
                 </span>
               </div>
@@ -465,7 +466,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                     <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-1">
                       1. Research Report / Notebook (/content/reports/)
                     </div>
-                    <pre className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
+                    <pre className="font-mono text-2xs text-zinc-700 dark:text-zinc-300">
 {`section: "reports"
 publication:
   series: "Afriata Scholarly Research Reports"
@@ -476,7 +477,7 @@ publication:
                     <div className="font-mono font-bold text-amber-600 dark:text-amber-400 mb-1">
                       2. Afriata Working Paper (/content/working-papers/)
                     </div>
-                    <pre className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
+                    <pre className="font-mono text-2xs text-zinc-700 dark:text-zinc-300">
 {`section: "working-papers"
 publication:
   series: "Afriata Working Paper & Policy Brief Series"
@@ -500,7 +501,7 @@ publication:
                       'Copied notebook markdown template to clipboard'
                     );
                   }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-[11px] cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-2xs cursor-pointer"
                 >
                   {copiedTemplate ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedTemplate ? 'Copied Template' : 'Copy Full Template'}</span>
@@ -510,19 +511,19 @@ publication:
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                   <div className="font-bold text-indigo-600 dark:text-indigo-400">Genetics & Admixture</div>
-                  <div className="font-mono text-[11px] text-zinc-500 mt-1">
+                  <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "genetics" | "heritage" | "culture"
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                   <div className="font-bold text-amber-600 dark:text-amber-400">Law & Sovereignty</div>
-                  <div className="font-mono text-[11px] text-zinc-500 mt-1">
+                  <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "law"
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
                   <div className="font-bold text-emerald-600 dark:text-emerald-400">Development & Economics</div>
-                  <div className="font-mono text-[11px] text-zinc-500 mt-1">
+                  <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "development" | "macroeconomics" | "history" | "climate" | "demography"
                   </div>
                 </div>
@@ -535,7 +536,7 @@ publication:
               {/* Ingestion Diagnostics Pill Banner */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/20">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
                     Pillar & Category
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
@@ -543,7 +544,7 @@ publication:
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-mono">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-mono">
                     Extracted Sections
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
@@ -551,7 +552,7 @@ publication:
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-mono">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-mono">
                     Publication Class
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
@@ -559,7 +560,7 @@ publication:
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-cyan-500/5 dark:bg-cyan-500/10 border border-cyan-500/20">
-                  <div className="text-[10px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-mono">
+                  <div className="text-3xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-mono">
                     Bibliography Items
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
@@ -570,8 +571,8 @@ publication:
 
               {/* Title & Metadata Card */}
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-2">
-                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono font-bold uppercase tracking-wider">
-                  <span style={{ color: ingestionResult.report.categoryColor }}>
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3xs font-mono font-bold uppercase tracking-wider">
+                  <span className={getCategoryTextClass(ingestionResult.report.categoryColor)}>
                     {ingestionResult.report.categoryLabel}
                   </span>
                   {ingestionResult.report.isWorkingPaper && (
@@ -586,7 +587,7 @@ publication:
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
                   {ingestionResult.report.subtitle}
                 </p>
-                <div className="text-[11px] font-mono text-zinc-500 pt-1 flex flex-wrap gap-x-4">
+                <div className="text-2xs font-mono text-zinc-500 pt-1 flex flex-wrap gap-x-4">
                   <span>ID: {ingestionResult.report.id}</span>
                   <span>Authors: {ingestionResult.report.authors.join(', ')}</span>
                   <span>DOI: {ingestionResult.report.doi}</span>
@@ -607,7 +608,7 @@ publication:
                       {sec.content}
                     </div>
                     {sec.keyTakeaway && (
-                      <div className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl">
+                      <div className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl">
                         Key Takeaway: {sec.keyTakeaway}
                       </div>
                     )}
@@ -632,7 +633,7 @@ publication:
                           <a 
                             href={c.doiOrUrl} 
                             {...SAFE_EXTERNAL_LINK_PROPS}
-                            className="font-mono text-[10px] text-amber-500 hover:underline shrink-0 flex items-center gap-1"
+                            className="font-mono text-3xs text-amber-500 hover:underline shrink-0 flex items-center gap-1"
                           >
                             <span>DOI Link</span>
                             <ExternalLink className="w-2.5 h-2.5" />
@@ -659,7 +660,7 @@ publication:
                   <span>{copiedJson ? 'Copied' : 'Copy JSON'}</span>
                 </button>
               </div>
-              <pre className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 font-mono text-[11px] text-zinc-300 overflow-x-auto max-h-96 leading-relaxed">
+              <pre className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 font-mono text-2xs text-zinc-300 overflow-x-auto max-h-96 leading-relaxed">
                 {ingestionResult.summaryJson}
               </pre>
             </div>

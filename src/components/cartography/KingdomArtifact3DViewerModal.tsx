@@ -937,15 +937,14 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
         {/* 1. Header Toolbar */}
         <div className="shrink-0 flex items-center justify-between px-6 py-4 border-b border-zinc-800/90 bg-zinc-900/60 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <span
-              className="w-4 h-4 rounded-full shadow-[0_0_12px_rgba(234,179,8,0.6)]"
-              style={{ backgroundColor: kingdom.color }}
-            />
+            <svg width="16" height="16" viewBox="0 0 16 16" className="shrink-0 drop-shadow-sm" aria-hidden="true">
+              <circle cx="8" cy="8" r="7" fill={kingdom.color} />
+            </svg>
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
                   <span>360° Material Culture &amp; Artifact Inspector</span>
-                  <span className="text-[11px] font-mono font-bold text-amber-400">
+                  <span className="text-2xs font-mono font-bold text-amber-400">
                     · {kingdom.name}
                   </span>
                 </h2>
@@ -993,12 +992,12 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
             {/* Top Left Viewport HUD: Camera Presets */}
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-900/90 backdrop-blur-md border border-zinc-800 shadow-xl z-10">
-              <span className="text-[10px] font-mono text-zinc-400 font-bold px-2">VIEW:</span>
+              <span className="text-3xs font-mono text-zinc-400 font-bold px-2">VIEW:</span>
               {(['front', 'isometric', 'profile', 'top'] as CameraAnglePreset[]).map(preset => (
                 <button
                   key={preset}
                   onClick={() => applyCameraPreset(preset)}
-                  className="px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold uppercase transition-all bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white cursor-pointer"
+                  className="px-2.5 py-1 rounded-xl text-2xs font-mono font-bold uppercase transition-all bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white cursor-pointer"
                 >
                   {preset}
                 </button>
@@ -1012,7 +1011,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                 <button
                   key={l}
                   onClick={() => setLightingPreset(l)}
-                  className={`px-2 py-1 rounded-xl text-[10px] font-mono font-bold uppercase transition-all cursor-pointer ${
+                  className={`px-2 py-1 rounded-xl text-3xs font-mono font-bold uppercase transition-all cursor-pointer ${
                     lightingPreset === l
                       ? 'bg-amber-500 text-zinc-950 shadow-md'
                       : 'bg-zinc-800 text-zinc-400 hover:text-white'
@@ -1087,7 +1086,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             {/* Artifact Filmstrip Selector */}
             {hasArtifacts && (
               <div className="p-3 border-b border-zinc-800 bg-zinc-950/60">
-                <span className="text-[10px] font-mono uppercase font-bold text-zinc-400 tracking-wider block mb-2">
+                <span className="text-3xs font-mono uppercase font-bold text-zinc-400 tracking-wider block mb-2">
                   Select Kingdom Artifact:
                 </span>
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
@@ -1104,7 +1103,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                         }`}
                       >
                         <p className="text-xs font-bold whitespace-nowrap">{art.nativeTitle || art.title}</p>
-                        <p className="text-[10px] font-mono text-zinc-500">{art.material.replace('_', ' ')}</p>
+                        <p className="text-3xs font-mono text-zinc-500">{art.material.replace('_', ' ')}</p>
                       </button>
                     );
                   })}
@@ -1147,7 +1146,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                   {activeTab === 'overview' && (
                     <div className="space-y-4 animate-in fade-in duration-150">
                       <div className="space-y-1">
-                        <span className="text-[10px] font-mono uppercase font-bold text-amber-500">
+                        <span className="text-3xs font-mono uppercase font-bold text-amber-500">
                           {selectedArtifact.period}
                         </span>
                         <h3 className="text-lg font-black text-white">
@@ -1164,14 +1163,14 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
-                          <span className="text-[10px] font-mono uppercase text-zinc-500 block">Material Medium</span>
+                          <span className="text-3xs font-mono uppercase text-zinc-500 block">Material Medium</span>
                           <strong className="text-amber-400 font-bold capitalize">
                             {selectedArtifact.material.replace('_', ' ')}
                           </strong>
                         </div>
                         <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
-                          <span className="text-[10px] font-mono uppercase text-zinc-500 block">Dimensions</span>
-                          <strong className="text-zinc-200 font-bold text-[11px]">
+                          <span className="text-3xs font-mono uppercase text-zinc-500 block">Dimensions</span>
+                          <strong className="text-zinc-200 font-bold text-2xs">
                             {selectedArtifact.dimensions}
                           </strong>
                         </div>
@@ -1192,7 +1191,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       </div>
 
                       <div className="space-y-2">
-                        <span className="text-[10px] font-mono uppercase text-zinc-500">Curatorial Shader Parameter</span>
+                        <span className="text-3xs font-mono uppercase text-zinc-500">Curatorial Shader Parameter</span>
                         <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-900 border border-zinc-800 font-mono text-xs">
                           <span className="text-zinc-400">Surface Shader:</span>
                           <span className="text-amber-400 font-bold uppercase">{selectedArtifact.shaderType}</span>
@@ -1243,18 +1242,18 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                   {/* Scholarly Citation Box */}
                   <div className="pt-3 border-t border-zinc-800">
                     <div className="flex items-center justify-between mb-2">
-                      <span className="text-[10px] font-mono uppercase font-bold text-zinc-400">
+                      <span className="text-3xs font-mono uppercase font-bold text-zinc-400">
                         Scholarly Citation (Chicago Style):
                       </span>
                       <button
                         onClick={handleCopyCitation}
-                        className="flex items-center gap-1 text-[11px] font-mono text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                        className="flex items-center gap-1 text-2xs font-mono text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
                       >
                         {copiedCitation ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
                         <span>{copiedCitation ? 'Copied Citation!' : 'Copy'}</span>
                       </button>
                     </div>
-                    <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800/80 font-serif text-[11.5px] text-zinc-400 leading-relaxed italic">
+                    <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800/80 font-serif text-2xs text-zinc-400 leading-relaxed italic">
                       "{selectedArtifact.title} ({selectedArtifact.nativeTitle})." {selectedArtifact.period}, {selectedArtifact.provenance}. Curated at {selectedArtifact.currentLocation}. Afriata Archival Repository.
                     </div>
                   </div>

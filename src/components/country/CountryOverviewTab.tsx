@@ -1,0 +1,362 @@
+import React from 'react';
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+} from 'recharts';
+import {
+  Sparkles,
+  Trees,
+  Globe,
+  Award,
+  TrendingUp,
+  Users,
+} from 'lucide-react';
+import { atlas } from '../../data/atlas-store';
+import type { AtlasEntity, HeritageSite } from '../../data/types';
+import {
+  formatPopulation,
+  formatGDP,
+  formatCurrency,
+  formatPercentage,
+  formatHDI,
+  formatArea,
+} from '../../data/atlas-formatters';
+import { CountryFlag } from '../CountryFlag';
+import { DataSourceBadge } from '../DataSourceBadge';
+import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
+import {
+  AtlasChartTooltip,
+  ATLAS_CHART_GRID_PROPS,
+  ATLAS_CHART_AXIS_PROPS,
+} from '../common/AtlasChartTooltip';
+import {
+  ConnectedObservatoryPanel,
+  type ConnectedObservatorySummary,
+} from './ConnectedObservatoryPanel';
+
+export interface CountryOverviewTabProps {
+  entity: AtlasEntity;
+  pop: number | null;
+  gdp: number | null;
+  gdpPerCapita: number | null;
+  hdi: number | null;
+  hdiCatLabel: string;
+  electricity: number | null;
+  countryCalmClass: string;
+  gdpSeries: Array<{ year: string; gdp: number | null; growth: number | null }>;
+  popSeries: Array<{ year: string; population: number | null }>;
+  prefersReducedMotion: boolean | null;
+  heritageSites: HeritageSite[];
+  connectedObservatory: ConnectedObservatorySummary;
+  climateTeaserLabel: string;
+  onSelectTab: (tab: 'climate') => void;
+  onSelectCountry: (entityId: string) => void;
+  onNavigateObservatory: (target: string) => void;
+  onOpenCiteDossier: () => void;
+}
+
+export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
+  entity,
+  pop,
+  gdp,
+  gdpPerCapita,
+  hdi,
+  hdiCatLabel,
+  electricity,
+  countryCalmClass,
+  gdpSeries,
+  popSeries,
+  prefersReducedMotion,
+  heritageSites,
+  connectedObservatory,
+  climateTeaserLabel,
+  onSelectTab,
+  onSelectCountry,
+  onNavigateObservatory,
+  onOpenCiteDossier,
+}) => {
+  return (
+    <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
+      {/* Left: General Facts Card */}
+      <div className="lg:col-span-6 density-section space-y-6">
+        {/* Why This Nation Matters: Executive Strategic Insight */}
+        <div
+          className={`density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}
+        >
+          <div className="flex items-center justify-between">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5" /> Macroeconomic &amp; Regional Role
+            </span>
+            <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">Harmonized 2024</span>
+          </div>
+          <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-display">
+            Why {entity.name} Matters in Pan-African Growth
+          </h2>
+          <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            As a leading constituent of {entity.region}, {entity.name} accounts for an estimated {formatPopulation(pop)} population and {formatGDP(gdp)} in economic output. With membership in {entity.blocs.join(', ')}, the nation plays a central role in regional trade corridors, infrastructure harmonization, and continental workforce dynamics.
+          </p>
+          <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
+            <span>Capita: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
+            <span aria-hidden="true" className="text-zinc-400">·</span>
+            <span>HDI: <strong className="text-zinc-900 dark:text-zinc-100">{formatHDI(hdi)} ({hdiCatLabel.split(' ')[0]})</strong></span>
+            <span aria-hidden="true" className="text-zinc-400">·</span>
+            <span>Grid: <strong className="text-zinc-900 dark:text-zinc-100">{formatPercentage(electricity)}</strong></span>
+          </div>
+        </div>
+
+        {/* Climate Teaser Banner in Overview */}
+        <button
+          type="button"
+          onClick={() => onSelectTab('climate')}
+          className="w-full text-left rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-white/95 dark:bg-zinc-900/90 p-4 flex items-center justify-between gap-4 cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-700 shadow-xs transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+        >
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">
+              <Trees className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider font-mono">
+                {climateTeaserLabel}
+              </h3>
+              <p className="text-xs text-zinc-600 dark:text-zinc-300">
+                12-Month Cycles, Live Weather, Vulnerability Matrix &amp; Resilience
+              </p>
+            </div>
+          </div>
+          <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-mono shrink-0">
+            Explore →
+          </span>
+        </button>
+
+        <div
+          className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
+        >
+          <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
+            <Globe className="w-4 h-4 text-emerald-500" /> Geographic &amp; National Profile
+          </h2>
+
+          <div className="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Capital City</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.capital}</div>
+            </div>
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Land Area</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{formatArea(entity.landAreaKm2)}</div>
+            </div>
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Currency</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
+                {entity.currency.name} ({entity.currency.code}, {entity.currency.symbol})
+              </div>
+            </div>
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Income Classification</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
+                {entity.incomeLevel} • {entity.geographicType}
+              </div>
+            </div>
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Official Languages</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
+                {entity.languages.official.join(', ')}
+              </div>
+            </div>
+            <div>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Government Form</span>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.governmentType}</div>
+            </div>
+          </div>
+
+          {/* Bordering Nations */}
+          <div className="pt-3 border-t border-zinc-200/60 dark:border-zinc-800">
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Land Borders ({(entity.borders || []).length}):</span>
+            <div className="flex flex-wrap gap-1.5 mt-2">
+              {entity.borders && entity.borders.length > 0 ? (
+                entity.borders.map((borderId) => {
+                  const borderEntity = atlas.getEntity(borderId);
+                  return (
+                    <button
+                      key={borderId}
+                      onClick={() => onSelectCountry(borderId)}
+                      className="flex items-center gap-1.5 bg-white/80 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs px-2.5 py-1 rounded-lg border border-zinc-200/80 dark:border-zinc-700 transition-colors cursor-pointer shadow-xs"
+                    >
+                      <CountryFlag entityId={borderId} size="xs" />
+                      <span>{borderEntity?.name || borderId}</span>
+                    </button>
+                  );
+                })
+              ) : (
+                <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">No land borders or regional insular state</span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Economic Drivers & Facts */}
+        <div
+          className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
+        >
+          <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
+            <Award className="w-4 h-4 text-amber-500" /> Strategic Commodities &amp; Exports
+          </h2>
+          <div className="space-y-3">
+            <div>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">Key Export Commodities</span>
+              <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
+                {Array.isArray(entity.facts?.majorExports)
+                  ? entity.facts.majorExports.join(' · ')
+                  : 'Petroleum · Mineral ores · Agricultural produce'}
+              </div>
+            </div>
+            <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">Major Trading Partners</span>
+              <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
+                {Array.isArray(entity.facts?.majorTradingPartners)
+                  ? entity.facts.majorTradingPartners.join(' · ')
+                  : 'African Union · EU · Global Partners'}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Right: GDP Trajectory Preview Chart */}
+      <div className="lg:col-span-6 density-section space-y-6">
+        <div
+          className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
+        >
+          <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
+            <div>
+              <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-cyan-500" /> Gross Domestic Product Trajectory
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Nominal GDP in USD Billions (2015-2024)</p>
+            </div>
+            <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
+          </div>
+
+          <div className="h-64 min-h-[256px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={220}>
+              <AreaChart data={gdpSeries}>
+                <defs>
+                  <linearGradient id="gdpGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis dataKey="year" {...ATLAS_CHART_AXIS_PROPS} textAnchor="middle" />
+                <YAxis {...ATLAS_CHART_AXIS_PROPS} tickFormatter={(v) => `$${v}B`} />
+                <Tooltip
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val) => [
+                        val !== null && val !== undefined && Number.isFinite(Number(val))
+                          ? `$${Number(val).toFixed(2)} Billion`
+                          : '—',
+                        'Nominal GDP',
+                      ]}
+                    />
+                  }
+                />
+                <Area
+                  type="monotone"
+                  dataKey="gdp"
+                  stroke="#06b6d4"
+                  strokeWidth={2.5}
+                  fill="url(#gdpGrad)"
+                  isAnimationActive={!prefersReducedMotion}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          <ChartAccessibleTable
+            caption={`${entity.name} nominal GDP trajectory in USD billions`}
+            headers={['Year', 'Nominal GDP (USD Billions)', 'Real Growth (%)']}
+            rows={gdpSeries.map((d) => [
+              d.year,
+              d.gdp !== null ? d.gdp.toFixed(2) : '—',
+              d.growth !== null ? d.growth.toFixed(2) : '—',
+            ])}
+          />
+        </div>
+
+        {/* Population Trajectory Chart */}
+        <div
+          className={`density-card cv-auto rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
+        >
+          <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
+            <div>
+              <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+                <Users className="w-4 h-4 text-emerald-500" /> Population Expansion
+              </h2>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">Total Population in Millions (2015-2024)</p>
+            </div>
+            <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
+          </div>
+
+          <div className="h-48 min-h-[192px] w-full min-w-0">
+            <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={170}>
+              <AreaChart data={popSeries}>
+                <defs>
+                  <linearGradient id="popGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                    <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis dataKey="year" {...ATLAS_CHART_AXIS_PROPS} />
+                <YAxis {...ATLAS_CHART_AXIS_PROPS} tickFormatter={(v) => `${v}M`} />
+                <Tooltip
+                  content={
+                    <AtlasChartTooltip
+                      valueFormatter={(val) => [
+                        val !== null && val !== undefined && Number.isFinite(Number(val))
+                          ? `${Number(val).toFixed(2)} Million`
+                          : '—',
+                        'Population',
+                      ]}
+                    />
+                  }
+                />
+                <Area
+                  type="monotone"
+                  dataKey="population"
+                  stroke="#10b981"
+                  strokeWidth={2.5}
+                  fill="url(#popGrad)"
+                  isAnimationActive={!prefersReducedMotion}
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          </div>
+
+          <ChartAccessibleTable
+            caption={`${entity.name} population expansion in millions`}
+            headers={['Year', 'Population (Millions)']}
+            rows={popSeries.map((d) => [d.year, d.population])}
+          />
+        </div>
+      </div>
+
+      {/* Full-Width Connected Observatory Records */}
+      <ConnectedObservatoryPanel
+        entity={entity}
+        countryCalmClass={countryCalmClass}
+        heritageSites={heritageSites}
+        connectedObservatory={connectedObservatory}
+        onNavigateObservatory={onNavigateObservatory}
+        onOpenCiteDossier={onOpenCiteDossier}
+      />
+    </div>
+  );
+};
+
+export default CountryOverviewTab;

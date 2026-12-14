@@ -66,41 +66,41 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
           {/* Key Stat Badges */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <p className="text-[10px] text-zinc-400 uppercase font-mono">Embarked</p>
+              <p className="text-3xs text-zinc-400 uppercase font-mono">Embarked</p>
               <p className="text-lg font-black text-zinc-900 dark:text-zinc-100">
                 {voyage.enslaved.embarkedImputed.toLocaleString()}
               </p>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-3xs text-zinc-500">
                 {voyage.enslaved.embarkedObserved ? `Observed: ${voyage.enslaved.embarkedObserved}` : 'Statistical Imputation'}
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <p className="text-[10px] text-zinc-400 uppercase font-mono">Disembarked</p>
+              <p className="text-3xs text-zinc-400 uppercase font-mono">Disembarked</p>
               <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
                 {voyage.enslaved.disembarkedImputed.toLocaleString()}
               </p>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-3xs text-zinc-500">
                 {voyage.enslaved.disembarkedObserved ? `Observed: ${voyage.enslaved.disembarkedObserved}` : 'Statistical Imputation'}
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <p className="text-[10px] text-zinc-400 uppercase font-mono">Shipboard Mortality</p>
+              <p className="text-3xs text-zinc-400 uppercase font-mono">Shipboard Mortality</p>
               <p className={`text-lg font-black ${voyage.enslaved.mortalityRateImputed > 15 ? 'text-rose-500' : 'text-amber-500'}`}>
                 {voyage.enslaved.mortalityRateImputed}%
               </p>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-3xs text-zinc-500">
                 {voyage.enslaved.embarkedImputed - voyage.enslaved.disembarkedImputed} souls lost at sea
               </span>
             </div>
 
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-              <p className="text-[10px] text-zinc-400 uppercase font-mono">Middle Passage</p>
+              <p className="text-3xs text-zinc-400 uppercase font-mono">Middle Passage</p>
               <p className="text-lg font-black text-zinc-900 dark:text-zinc-100">
                 {voyage.dates.middlePassageDays ? `${voyage.dates.middlePassageDays} Days` : 'Undocumented'}
               </p>
-              <span className="text-[10px] text-zinc-500">
+              <span className="text-3xs text-zinc-500">
                 Atlantic crossing duration
               </span>
             </div>
@@ -117,7 +117,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
               {voyage.itinerary.portOfDeparture && (
                 <div className="relative">
                   <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-zinc-400 border-2 border-white dark:border-zinc-950" />
-                  <p className="text-[10px] font-mono uppercase text-zinc-400 font-bold">1. Port of Departure</p>
+                  <p className="text-3xs font-mono uppercase text-zinc-400 font-bold">1. Port of Departure</p>
                   <p className="font-bold text-zinc-800 dark:text-zinc-200">
                     {voyage.itinerary.portOfDeparture.name}, {voyage.itinerary.portOfDeparture.country}
                   </p>
@@ -126,26 +126,26 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
 
               <div className="relative">
                 <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-emerald-500 border-2 border-white dark:border-zinc-950" />
-                <p className="text-[10px] font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold">
+                <p className="text-3xs font-mono uppercase text-emerald-600 dark:text-emerald-400 font-bold">
                   2. Principal Place of Slave Purchase (Embarkation)
                 </p>
                 <p className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
                   {voyage.itinerary.principalPlaceOfSlavePurchase.name} ({voyage.itinerary.principalPlaceOfSlavePurchase.region})
                 </p>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-2xs text-zinc-500">
                   {voyage.dates.embarkationDate ? `Date: ${voyage.dates.embarkationDate}` : `Year: ${voyage.dates.departureYear}`}
                 </p>
               </div>
 
               <div className="relative">
                 <div className="absolute -left-6 top-1 w-2.5 h-2.5 rounded-full bg-indigo-500 border-2 border-white dark:border-zinc-950" />
-                <p className="text-[10px] font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold">
+                <p className="text-3xs font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold">
                   3. Principal Place of Slave Landing (Disembarkation)
                 </p>
                 <p className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
                   {voyage.itinerary.principalPlaceOfSlaveLanding.name} ({voyage.itinerary.principalPlaceOfSlaveLanding.region})
                 </p>
-                <p className="text-[11px] text-zinc-500">
+                <p className="text-2xs text-zinc-500">
                   {voyage.dates.disembarkationDate ? `Date: ${voyage.dates.disembarkationDate}` : 'Disembarked in colony'}
                 </p>
               </div>
@@ -192,7 +192,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
               <p className="text-xs text-rose-900/90 dark:text-rose-200/90 leading-relaxed">
                 {voyage.resistance.description || 'Shipboard insurrection recorded in captain logs or admiralty inquiry proceedings.'}
               </p>
-              <span className="inline-block text-[10px] font-mono px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-300">
+              <span className="inline-block text-3xs font-mono px-2 py-0.5 rounded-md bg-rose-100 dark:bg-rose-900/60 text-rose-800 dark:text-rose-300">
                 Stage: {voyage.resistance.rebellionStage || 'Middle Passage'}
               </span>
             </div>
@@ -209,7 +209,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
                 <p key={idx}>• {cite}</p>
               ))}
             </div>
-            <div className="flex flex-wrap items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-700 text-[11px] font-mono text-zinc-500">
+            <div className="flex flex-wrap items-center justify-between pt-2 border-t border-zinc-200 dark:border-zinc-700 text-2xs font-mono text-zinc-500">
               <span>Archive Ref: {voyage.provenance.archiveReference || 'SlaveVoyages Consortia'}</span>
               <span>Epistemic Category: <strong>{voyage.provenance.epistemicStatus}</strong></span>
             </div>

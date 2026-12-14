@@ -97,18 +97,18 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="absolute bottom-4 left-4 z-45 w-[360px] sm:w-[420px] max-w-[calc(100vw-32px)] max-h-[72vh] overflow-y-auto drawer-cozy-scrollbar bg-[#FAF6EE] dark:bg-[#1E1916] border border-[#E5DDD0] dark:border-[#38322B] rounded-3xl shadow-2xl p-4 flex flex-col gap-3.5 backdrop-blur-md"
+          className="absolute bottom-4 left-4 z-45 w-[360px] sm:w-[420px] max-w-[calc(100vw-32px)] max-h-[72vh] overflow-y-auto drawer-cozy-scrollbar bg-parchment-warm dark:bg-[#1E1916] border border-parchment-border dark:border-parchment-border-dark rounded-3xl shadow-2xl p-4 flex flex-col gap-3.5 backdrop-blur-md"
         >
-          <div className="flex items-center justify-between pb-3 border-b border-[#E5DDD0] dark:border-[#38322B]">
+          <div className="flex items-center justify-between pb-3 border-b border-parchment-border dark:border-parchment-border-dark">
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-xl bg-[#E67E48]/15 text-[#B8571A] dark:text-[#FFA573]">
+              <div className="p-2 rounded-xl bg-ochre/15 text-ochre-rust dark:text-amber-soft">
                 <Dna className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[#2B241E] dark:text-[#F5EFE6]">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-ink-warm dark:text-ink-warm-light">
                   Molecular Anthropology & Migration
                 </h3>
-                <p className="text-[10px] text-[#7D6B5A] dark:text-[#B5A492]">
+                <p className="text-3xs text-sepia-muted dark:text-bronze-light">
                   Haplogroup divergence & ancestral vector paths
                 </p>
               </div>
@@ -116,14 +116,14 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
             <button
               type="button"
               onClick={onToggle}
-              className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 text-[#7D6B5A] dark:text-[#B5A492] transition-colors cursor-pointer"
+              className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 text-sepia-muted dark:text-bronze-light transition-colors cursor-pointer"
               title="Close overlay"
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
-          <p className="text-[11px] text-[#52463B] dark:text-[#C4B7A6] leading-relaxed">
+          <p className="text-2xs text-bronze-deep dark:text-sepia-light leading-relaxed">
             This overlay maps ancient human migration corridors and genetic divergence nodes derived from mitochondrial DNA (mtDNA), Y-chromosome haplogroups, and archaeogenomic studies across the African continent.
           </p>
 
@@ -140,22 +140,22 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
                   }}
                   className={`w-full text-left p-3 rounded-2xl border transition-all cursor-pointer flex flex-col gap-1.5 ${
                     isSelected
-                      ? 'bg-[#E67E48]/15 border-[#E67E48] shadow-sm'
-                      : 'bg-white/60 dark:bg-black/20 border-[#E5DDD0] dark:border-[#38322B] hover:border-[#E67E48]/50'
+                      ? 'bg-ochre/15 border-ochre shadow-sm'
+                      : 'bg-white/60 dark:bg-black/20 border-parchment-border dark:border-parchment-border-dark hover:border-ochre/50'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573]">
+                    <span className="text-3xs font-bold uppercase tracking-wider text-ochre-rust dark:text-amber-soft">
                       {node.haplogroup}
                     </span>
-                    <span className="text-[10px] font-mono text-[#7D6B5A] dark:text-[#B5A492]">
+                    <span className="text-3xs font-mono text-sepia-muted dark:text-bronze-light">
                       {node.timeframe}
                     </span>
                   </div>
-                  <h4 className="text-xs font-semibold text-[#2B241E] dark:text-[#F5EFE6]">
+                  <h4 className="text-xs font-semibold text-ink-warm dark:text-ink-warm-light">
                     {node.name}
                   </h4>
-                  <p className="text-[10px] text-[#7D6B5A] dark:text-[#B5A492] line-clamp-1">
+                  <p className="text-3xs text-sepia-muted dark:text-bronze-light line-clamp-1">
                     {node.region}
                   </p>
                 </button>
@@ -164,28 +164,28 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
           </div>
 
           {selectedNode && (
-            <div className="p-3 rounded-2xl bg-[#2B241E]/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B] space-y-2">
+            <div className="p-3 rounded-2xl bg-ink-warm/5 dark:bg-white/5 border border-parchment-border dark:border-parchment-border-dark space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase text-[#B8571A] dark:text-[#FFA573]">
+                <span className="text-3xs font-bold uppercase text-ochre-rust dark:text-amber-soft">
                   Selected Divergence Node
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelectNode(null)}
-                  className="text-[10px] text-[#7D6B5A] hover:text-[#2B241E] underline cursor-pointer"
+                  className="text-3xs text-sepia-muted hover:text-ink-warm underline cursor-pointer"
                 >
                   Clear selection
                 </button>
               </div>
-              <h5 className="text-xs font-bold text-[#2B241E] dark:text-[#F5EFE6]">
+              <h5 className="text-xs font-bold text-ink-warm dark:text-ink-warm-light">
                 {selectedNode.name}
               </h5>
-              <p className="text-[11px] text-[#52463B] dark:text-[#C4B7A6] leading-relaxed">
+              <p className="text-2xs text-bronze-deep dark:text-sepia-light leading-relaxed">
                 {selectedNode.description}
               </p>
-              <div className="pt-1 border-t border-[#E5DDD0] dark:border-[#38322B] space-y-1">
-                <p className="text-[10px] font-bold text-[#7D6B5A]">Downstream Lineages:</p>
-                <ul className="list-disc list-inside text-[10px] text-[#52463B] dark:text-[#C4B7A6] space-y-0.5">
+              <div className="pt-1 border-t border-parchment-border dark:border-parchment-border-dark space-y-1">
+                <p className="text-3xs font-bold text-sepia-muted">Downstream Lineages:</p>
+                <ul className="list-disc list-inside text-3xs text-bronze-deep dark:text-sepia-light space-y-0.5">
                   {selectedNode.downstreamBranches.map((branch, i) => (
                     <li key={i}>{branch}</li>
                   ))}
@@ -454,18 +454,18 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                 className="overflow-visible pointer-events-none"
               >
                 <div 
-                  className="w-full h-full p-3.5 rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1916] border-4 border-[#E67E48] shadow-2xl drop-shadow-[0_16px_24px_rgba(43,36,30,0.35)] flex flex-col justify-center items-center text-center select-none overflow-hidden box-border"
+                  className="w-full h-full p-3.5 rounded-3xl bg-parchment-cream dark:bg-[#1E1916] border-4 border-ochre shadow-2xl drop-shadow-[0_16px_24px_rgba(43,36,30,0.35)] flex flex-col justify-center items-center text-center select-none overflow-hidden box-border"
                 >
-                  <div className="w-full text-[13px] font-extrabold uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573] truncate">
+                  <div className="w-full text-[13px] font-extrabold uppercase tracking-wider text-ochre-rust dark:text-amber-soft truncate">
                     {node.haplogroup}
                   </div>
-                  <div className="w-full text-[16px] font-extrabold text-[#2B241E] dark:text-[#F5EFE6] leading-tight mt-0.5 truncate">
+                  <div className="w-full text-[16px] font-extrabold text-ink-warm dark:text-ink-warm-light leading-tight mt-0.5 truncate">
                     {node.name}
                   </div>
-                  <div className="w-full text-[11px] font-mono font-semibold text-[#7D6B5A] dark:text-[#B5A492] mt-1 px-2 whitespace-normal break-words line-clamp-2 leading-tight">
+                  <div className="w-full text-2xs font-mono font-semibold text-sepia-muted dark:text-bronze-light mt-1 px-2 whitespace-normal break-words line-clamp-2 leading-tight">
                     {node.timeframe} · {node.region}
                   </div>
-                  <div className="w-full text-[11px] font-bold text-[#E67E48] mt-1.5 truncate">
+                  <div className="w-full text-2xs font-bold text-ochre mt-1.5 truncate">
                     Click to inspect molecular lineages &amp; downstream branches →
                   </div>
                 </div>
@@ -486,15 +486,15 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                   animate={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -24, scale: 0.95 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full h-full p-4.5 rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1916] border-2 border-[#E67E48] shadow-2xl flex flex-col justify-between select-none box-border backdrop-blur-md"
+                  className="w-full h-full p-4.5 rounded-3xl bg-parchment-cream dark:bg-[#1E1916] border-2 border-ochre shadow-2xl flex flex-col justify-between select-none box-border backdrop-blur-md"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  <div className="flex items-center justify-between pb-2.5 border-b border-[#E5DDD0] dark:border-[#38322B]">
+                  <div className="flex items-center justify-between pb-2.5 border-b border-parchment-border dark:border-parchment-border-dark">
                     <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-xl bg-[#E67E48]/20 text-[#B8571A] dark:text-[#FFA573]">
+                      <div className="p-1.5 rounded-xl bg-ochre/20 text-ochre-rust dark:text-amber-soft">
                         <Dna className="w-4 h-4" />
                       </div>
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573]">
+                      <span className="text-2xs font-extrabold uppercase tracking-wider text-ochre-rust dark:text-amber-soft">
                         Selected Divergence Node
                       </span>
                     </div>
@@ -504,7 +504,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                         e.stopPropagation();
                         onSelectNode(null);
                       }}
-                      className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-[#7D6B5A] dark:text-[#B5A492] transition-colors cursor-pointer"
+                      className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-sepia-muted dark:text-bronze-light transition-colors cursor-pointer"
                       title="Clear selection"
                     >
                       <X className="w-4 h-4" />
@@ -513,25 +513,25 @@ export const MolecularMigrationCanvasLayer: React.FC<{
 
                   <div className="flex flex-col gap-2 my-1 overflow-y-auto drawer-cozy-scrollbar pr-1">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase tracking-wider text-[#B8571A] dark:text-[#FFA573] font-bold">
+                      <span className="text-3xs font-mono uppercase tracking-wider text-ochre-rust dark:text-amber-soft font-bold">
                         {node.haplogroup}
                       </span>
-                      <span className="text-[10px] font-mono text-[#7D6B5A] dark:text-[#B5A492]">
+                      <span className="text-3xs font-mono text-sepia-muted dark:text-bronze-light">
                         {node.timeframe}
                       </span>
                     </div>
 
-                    <h4 className="text-sm font-extrabold text-[#2B241E] dark:text-[#F5EFE6] leading-tight">
+                    <h4 className="text-sm font-extrabold text-ink-warm dark:text-ink-warm-light leading-tight">
                       {node.name}
                     </h4>
 
-                    <p className="text-[11px] text-[#52463B] dark:text-[#C4B7A6] leading-relaxed line-clamp-3">
+                    <p className="text-2xs text-bronze-deep dark:text-sepia-light leading-relaxed line-clamp-3">
                       {node.description}
                     </p>
 
-                    <div className="pt-2 border-t border-[#E5DDD0] dark:border-[#38322B] space-y-1">
-                      <p className="text-[10px] font-bold uppercase tracking-wider text-[#7D6B5A]">Downstream Lineages:</p>
-                      <ul className="list-disc list-inside text-[10px] text-[#52463B] dark:text-[#C4B7A6] space-y-0.5">
+                    <div className="pt-2 border-t border-parchment-border dark:border-parchment-border-dark space-y-1">
+                      <p className="text-3xs font-bold uppercase tracking-wider text-sepia-muted">Downstream Lineages:</p>
+                      <ul className="list-disc list-inside text-3xs text-bronze-deep dark:text-sepia-light space-y-0.5">
                         {node.downstreamBranches.slice(0, 3).map((branch, i) => (
                           <li key={i} className="truncate">{branch}</li>
                         ))}
@@ -539,9 +539,9 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-[#E5DDD0] dark:border-[#38322B] flex items-center justify-between text-[10px] font-mono text-[#7D6B5A] dark:text-[#B5A492]">
+                  <div className="pt-2 border-t border-parchment-border dark:border-parchment-border-dark flex items-center justify-between text-3xs font-mono text-sepia-muted dark:text-bronze-light">
                     <span className="truncate max-w-[280px]">Region: {node.region}</span>
-                    <span className="text-[#E67E48] font-bold shrink-0">Selected &amp; Centered</span>
+                    <span className="text-ochre font-bold shrink-0">Selected &amp; Centered</span>
                   </div>
                 </m.div>
               </foreignObject>

@@ -13,7 +13,10 @@ import {
   Compass, 
   Layers,
   ExternalLink,
-  Share2
+  Share2,
+  Languages,
+  GitBranch,
+  Landmark
 } from 'lucide-react';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { AFRICA_FINAL_MAP } from '../data/africaFinalGeometry';
@@ -21,8 +24,14 @@ import { triggerHaptic } from '../utils/mobileHaptics';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
-import { handleFocusTrapTabKey } from '../utils/focusTrap';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useDialogIsolation } from './common/AtlasDialog';
+import {
+  buildEntityEthnicTreeRoute,
+  buildEntityLanguagesRoute,
+  buildEntityKingdomsRoute,
+} from '../data/atlasCrossLinks';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
@@ -33,6 +42,7 @@ export interface MobileCountryPeekSheetProps {
   onClose: () => void;
   onOpenDossier: (countryId: string) => void;
   onOpenCompare?: (countryId: string) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
@@ -40,13 +50,13 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
   isOpen,
   onClose,
   onOpenDossier,
-  onOpenCompare
+  onOpenCompare,
+  onNavigateTab
 }) => {
   const sheetRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const wasOpenRef = useRef(false);
   const reducedMotion = usePrefersReducedMotion();
+  useAtlasExtendedLoaded();
   useAtlasObservationRevision();
   useCountryHeaderDataLoaded();
   const dragStartY = useRef<number | null>(null);
@@ -64,52 +74,19 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
     }
   }, [countryId, isOpen]);
 
-  // Focus management & restoration across open/close transitions
-  useEffect(() => {
-    if (activeOpen && !wasOpenRef.current) {
-      wasOpenRef.current = true;
-      const activeEl = typeof document !== 'undefined' ? (document.activeElement as HTMLElement | null) : null;
-      if (activeEl && !sheetRef.current?.contains(activeEl)) {
-        previousFocusRef.current = activeEl;
-      }
-      const raf = typeof requestAnimationFrame === 'function'
-        ? requestAnimationFrame(() => {
-            if (closeButtonRef.current) closeButtonRef.current.focus();
-            else sheetRef.current?.focus();
-          })
-        : 0;
-      return () => {
-        if (raf && typeof cancelAnimationFrame === 'function') cancelAnimationFrame(raf);
-      };
-    } else if (!activeOpen && wasOpenRef.current) {
-      wasOpenRef.current = false;
-      const prev = previousFocusRef.current;
-      previousFocusRef.current = null;
-      if (prev && prev.isConnected) {
-        prev.focus();
-      }
-    }
-  }, [activeOpen]);
+  useDialogIsolation({
+    isOpen: activeOpen,
+    onClose,
+    panelRef: sheetRef,
+    initialFocusRef: closeButtonRef,
+  });
 
   useDismissibleLayer({
     isOpen: activeOpen,
     onDismiss: onClose,
     refs: [sheetRef],
-    restoreFocusRef: previousFocusRef,
     pointerEvent: 'pointerdown',
   });
-
-  useEffect(() => {
-    if (!activeOpen || typeof document === 'undefined') return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || event.keyCode === 229) return;
-      if (event.key === 'Tab') {
-        handleFocusTrapTabKey(event, sheetRef.current);
-      }
-    };
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => document.removeEventListener('keydown', handleKeyDown, true);
-  }, [activeOpen]);
 
   const country = countryId ? AFRICA_FINAL_MAP[countryId] : null;
   const entityData = countryId ? atlas.getEntity(countryId) : null;
@@ -194,6 +171,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
   return (
     <AnimatePresence>
       <div 
+        data-dialog-open={activeOpen ? 'true' : undefined}
         className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-auto touch-sheet"
         role="dialog"
         aria-modal="true"
@@ -234,7 +212,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
               aria-label={`Cycle sheet height (currently ${snapTier})`}
             >
               <span className="w-12 h-1.5 bg-zinc-300 dark:bg-zinc-700 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-600 transition-colors" aria-hidden="true" />
-              <span className="flex items-center gap-1 text-[10px] font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
+              <span className="flex items-center gap-1 text-3xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
                 <span>{snapTier === 'peek' ? 'Peek 25%' : snapTier === 'half' ? 'Indicators 55%' : 'Full Dossier 92%'}</span>
                 <ChevronUp className={`w-3 h-3 transition-transform ${snapTier === 'full' ? 'rotate-180' : ''}`} />
               </span>
@@ -256,7 +234,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                       triggerHaptic('selection');
                       setSnapTier(tier.id);
                     }}
-                    className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                    className={`px-2 py-0.5 rounded-md text-3xs font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                       isSelected
                         ? 'bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 shadow-2xs'
                         : 'text-zinc-500 dark:text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200'
@@ -326,7 +304,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 <span aria-hidden="true">·</span>
                 <span>GDP: <strong className="text-zinc-900 dark:text-zinc-100">{gdp ? formatGDP(gdp) : '—'}</strong></span>
               </div>
-              <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+              <span className="text-2xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                 <span>Expand</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
@@ -339,7 +317,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
               {/* Macro Indicators Row */}
               <div className="grid grid-cols-3 gap-2">
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
-                  <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
                     <span>Pop.</span>
                   </div>
@@ -349,7 +327,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
-                  <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <DollarSign className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <span>GDP</span>
                   </div>
@@ -359,7 +337,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 </div>
 
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
-                  <div className="flex items-center gap-1 text-[10px] font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
+                  <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <Award className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />
                     <span>HDI</span>
                   </div>
@@ -407,7 +385,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {/* Regional Economic Blocs membership */}
                   {blocs.length > 0 && (
                     <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                      <span className="font-medium text-zinc-500 uppercase tracking-wider text-[10px] block mb-1">
+                      <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block mb-1">
                         Regional Economic Blocs
                       </span>
                       <p className="font-mono text-zinc-800 dark:text-zinc-200">
@@ -419,10 +397,63 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {/* Curated Editorial Summary */}
                   {entityData?.summary && (
                     <div className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed pt-1">
-                      <span className="font-medium text-zinc-500 uppercase tracking-wider text-[10px] block mb-1">
+                      <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block mb-1">
                         Context &amp; Geography
                       </span>
                       <p className="line-clamp-4">{entityData.summary}</p>
+                    </div>
+                  )}
+
+                  {/* Cross-Archive Jump Links */}
+                  {entityData && (
+                    <div className="pt-1 space-y-1.5">
+                      <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block">
+                        Explore Connected Archives
+                      </span>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            navigateToAtlasRoute(buildEntityLanguagesRoute(entityData), onNavigateTab);
+                            onClose();
+                          }}
+                          className="min-h-[40px] px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:border-emerald-500/50 text-2xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          <Languages className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                          <span className="truncate">Languages</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            navigateToAtlasRoute(buildEntityEthnicTreeRoute(entityData), onNavigateTab);
+                            onClose();
+                          }}
+                          className="min-h-[40px] px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:border-amber-500/50 text-2xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          <GitBranch className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                          <span className="truncate">Lineages</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            triggerHaptic('light');
+                            const site = atlas.getHeritageSites(entityData.id)[0];
+                            const targetRoute = site
+                              ? `heritage?id=${site.unescoId}`
+                              : buildEntityKingdomsRoute(entityData);
+                            navigateToAtlasRoute(targetRoute, onNavigateTab);
+                            onClose();
+                          }}
+                          className="min-h-[40px] px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:border-indigo-500/50 text-2xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          <Landmark className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                          <span className="truncate">
+                            {atlas.getHeritageSites(entityData.id)[0] ? 'Heritage' : 'Kingdoms'}
+                          </span>
+                        </button>
+                      </div>
                     </div>
                   )}
                 </div>

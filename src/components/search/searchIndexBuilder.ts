@@ -7,7 +7,14 @@ import { ResearchReport } from '../../data/reportsData';
 import { getAllReports } from '../../data/reportsDataLoader';
 import { normalizeSearchText, tokenizeSearchText } from '../../utils/textNormalize';
 import { PRE_COLONIAL_ENTITIES, PreColonialEntity } from '../../data/archivalCartographyData';
-import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord } from '../../data/preColonialKingdomsDetailed';
+import {
+  DETAILED_KINGDOMS_DATA,
+  KingdomDetailedRecord,
+  TOPONYM_CONCORDANCE_INDEX,
+  ToponymConcordanceItem,
+  ALL_TRADE_CORRIDORS,
+  TradeCorridorPath,
+} from '../../data/preColonialKingdomsDetailed';
 import { INITIAL_UNESCO_HERITAGE_SITES, ISO2_TO_ISO3_MAP } from '../../data/unescoHeritageRegistry';
 import { AFRICAN_MOTHER_TONGUES, MotherTongueEntry } from '../../data/motherTonguesAudioData';
 import { WORKING_PAPERS_SERIES, WorkingPaperEntry } from '../../data/methodologyDossierData';
@@ -16,6 +23,8 @@ import { AFRICAN_EMBARKATION_PORTS, AfricanEmbarkationPort } from '../../data/sl
 import { getAllBlocs, EntityBlocDefinition } from '../../data/entityBlocs';
 import { WIKIPEDIA_BLOC_DOSSIERS, BlocWikiDossier } from '../../data/wikipediaBlocAtlas';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
+import { REGIONAL_POWER_POOLS, RegionalPowerPool } from '../../data/regionalSpecializedAtlas';
+import { AFCFTA_CORRIDOR_PRESETS, TradeCorridorPreset } from '../../data/afcftaSimulatorData';
 import { ALL_ADMIN1_SUBDIVISIONS, isAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { CRITICAL_MINERALS_REGISTRY, CriticalMineralDeposit } from '../../data/criticalMineralsData';
 import { AKP_REGISTRY_241_DATASETS, AkpDatasetRecord } from '../../data/akpRegistry241';
@@ -111,6 +120,15 @@ export function resolveDatasetRoute(dataset: AkpDatasetRecord): string {
   return `pillars?pillar=${encodeURIComponent(pillar)}`;
 }
 
+export type SearchCorridorRecord =
+  | { source: 'precolonial'; corridor: TradeCorridorPath }
+  | { source: 'afcfta'; corridor: TradeCorridorPreset };
+
+export interface SearchPowerPoolRecord {
+  region: AfricanRegion;
+  pool: RegionalPowerPool;
+}
+
 export type SearchItemType =
   | { type: 'command'; data: SearchCommandSpec }
   | { type: 'entity'; data: AtlasEntity }
@@ -120,6 +138,9 @@ export type SearchItemType =
   | { type: 'mineral'; data: SearchMineralRecord }
   | { type: 'dataset'; data: AkpDatasetRecord }
   | { type: 'kingdom'; data: PreColonialEntity & { detail?: KingdomDetailedRecord } }
+  | { type: 'toponym'; data: ToponymConcordanceItem }
+  | { type: 'corridor'; data: SearchCorridorRecord }
+  | { type: 'powerPool'; data: SearchPowerPoolRecord }
   | { type: 'ethnic'; data: EthnicNode }
   | { type: 'port'; data: AfricanEmbarkationPort }
   | { type: 'language'; data: MotherTongueEntry }
@@ -149,6 +170,9 @@ export interface SearchDatasetSnapshots {
   regions?: SearchRegionRecord[];
   minerals?: SearchMineralRecord[];
   datasets?: AkpDatasetRecord[];
+  toponyms?: ToponymConcordanceItem[];
+  corridors?: SearchCorridorRecord[];
+  powerPools?: SearchPowerPoolRecord[];
 }
 
 export interface UnifiedSearchBundle {
@@ -239,6 +263,18 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
     }
   }
 
+  const corridors: SearchCorridorRecord[] = [
+    ...ALL_TRADE_CORRIDORS.map((corridor): SearchCorridorRecord => ({ source: 'precolonial', corridor })),
+    ...AFCFTA_CORRIDOR_PRESETS.map((corridor): SearchCorridorRecord => ({ source: 'afcfta', corridor })),
+  ];
+
+  const powerPools: SearchPowerPoolRecord[] = Object.entries(REGIONAL_POWER_POOLS)
+    .filter(([, pool]) => Boolean(pool && pool.acronym))
+    .map(([region, pool]) => ({
+      region: region as AfricanRegion,
+      pool,
+    }));
+
   return {
     kingdoms: Array.from(kingdomMap.values()),
     heritage: mergedHeritage,
@@ -248,6 +284,9 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
     regions,
     minerals,
     datasets: [...AKP_REGISTRY_241_DATASETS],
+    toponyms: [...TOPONYM_CONCORDANCE_INDEX],
+    corridors,
+    powerPools,
   };
 }
 
@@ -255,12 +294,24 @@ export function buildUnifiedSearchIndex(
   commands: SearchCommandSpec[],
   snapshots: SearchDatasetSnapshots
 ): UnifiedSearchBundle {
-  const { kingdoms, heritage, languages, reports, blocs = [], regions = [], minerals = [], datasets = [] } = snapshots;
+  const {
+    kingdoms,
+    heritage,
+    languages,
+    reports,
+    blocs = [],
+    regions = [],
+    minerals = [],
+    datasets = [],
+    toponyms = [],
+    corridors = [],
+    powerPools = [],
+  } = snapshots;
   const indicatorCount = atlas.getAllIndicators().length;
   const blocWikiCount = Object.keys(WIKIPEDIA_BLOC_DOSSIERS).length;
   const regionWikiCount = Object.keys(WIKIPEDIA_REGIONAL_ATLAS).length;
   const admin1Count = isAfriataGeographyLoaded() ? ALL_ADMIN1_SUBDIVISIONS.length : 0;
-  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}:${admin1Count}:${minerals.length}:${datasets.length}`;
+  const cacheKey = `${kingdoms.length}:${heritage.length}:${languages.length}:${reports.length}:${SLAVE_TRADE_ILLUSTRATIONS.length}:${ETHNIC_NODES.length}:${AFRICAN_EMBARKATION_PORTS.length}:${indicatorCount}:${blocs.length}:${blocWikiCount}:${regionWikiCount}:${admin1Count}:${minerals.length}:${datasets.length}:${toponyms.length}:${corridors.length}:${powerPools.length}`;
   if (cachedSearchIndex && cachedSearchIndex.key === cacheKey) {
     return { mini: cachedSearchIndex.mini, docsById: cachedSearchIndex.docsById };
   }
@@ -467,6 +518,55 @@ export function buildUnifiedSearchIndex(
       payload: { type: 'dataset', data: ds },
     });
   }
+  for (let tIdx = 0; tIdx < toponyms.length; tIdx++) {
+    const tp = toponyms[tIdx];
+    docs.push({
+      id: `top:${tIdx}:${normalizeSearchText(tp.antiqueName)}`,
+      kind: 'toponym',
+      primary: `${tp.antiqueName} ${tp.indigenousName} ${tp.modernName}`,
+      code: `${tp.category} ${tp.plateSource}`,
+      secondary: `${tp.modernCountry} ${tp.modernName}`,
+      meta: `${tp.note} historical toponym concordance antique map`,
+      payload: { type: 'toponym', data: tp },
+    });
+  }
+  for (let cIdx = 0; cIdx < corridors.length; cIdx++) {
+    const cor = corridors[cIdx];
+    if (cor.source === 'precolonial') {
+      const c = cor.corridor;
+      docs.push({
+        id: `cor:pre:${c.id}:${cIdx}`,
+        kind: 'corridor',
+        primary: c.name,
+        code: `${c.commodity} ${c.startName} ${c.endName}`,
+        secondary: `${c.kingdomName || 'Trans-Regional'} · ${c.historicalPeriod || ''}`,
+        meta: `${c.volumeDescription} ${c.economicSignificance || ''} ${(c.cargoTypes || []).join(' ')} trade corridor caravan route`,
+        payload: { type: 'corridor', data: cor },
+      });
+    } else {
+      const c = cor.corridor;
+      docs.push({
+        id: `cor:afcfta:${c.id}:${cIdx}`,
+        kind: 'corridor',
+        primary: c.name,
+        code: `${c.rec} ${c.originCountry} ${c.destinationCountry}`,
+        secondary: `${c.region} · ${c.originPort} → ${c.destinationHub}`,
+        meta: `${c.transitCountries.join(' ')} ${c.strategicLogisticsNote} afcfta trade corridor customs border`,
+        payload: { type: 'corridor', data: cor },
+      });
+    }
+  }
+  for (const pp of powerPools) {
+    docs.push({
+      id: `pwr:${pp.pool.id}`,
+      kind: 'powerPool',
+      primary: `${pp.pool.acronym} ${pp.pool.name}`,
+      code: `${pp.region} ${pp.pool.headquarters}`,
+      secondary: `${pp.pool.participatingNations} nations · ${pp.pool.totalInstalledCapacityMW.toLocaleString()} MW`,
+      meta: `${pp.pool.strategicVision} ${pp.pool.flagshipTransmissionProjects.map((p) => p.name).join(' ')} power pool electricity grid transmission`,
+      payload: { type: 'powerPool', data: pp },
+    });
+  }
 
   const docsById = new Map<string, UnifiedSearchDoc>(docs.map((d) => [d.id, d]));
   const mini = new MiniSearch<UnifiedSearchDoc>({
@@ -494,6 +594,9 @@ export function getUnfilteredSearchGroups(
     minerals: selectedCategory === 'minerals' ? (snapshots.minerals || []).slice(0, 8) : [],
     datasets: selectedCategory === 'datasets' ? (snapshots.datasets || []).slice(0, 8) : [],
     kingdoms: (selectedCategory === 'all' || selectedCategory === 'kingdoms') ? snapshots.kingdoms.slice(0, selectedCategory === 'kingdoms' ? 8 : 2) : [],
+    toponyms: (selectedCategory === 'all' || selectedCategory === 'toponyms') ? (snapshots.toponyms || []).slice(0, selectedCategory === 'toponyms' ? 10 : 2) : [],
+    corridors: selectedCategory === 'corridors' ? (snapshots.corridors || []).slice(0, 10) : [],
+    powerPools: selectedCategory === 'regions' ? (snapshots.powerPools || []).slice(0, 5) : [],
     ethnicities: (selectedCategory === 'all' || selectedCategory === 'ethnicities') ? ETHNIC_NODES.slice(0, selectedCategory === 'ethnicities' ? 8 : 2) : [],
     ports: (selectedCategory === 'all' || selectedCategory === 'ports') ? AFRICAN_EMBARKATION_PORTS.slice(0, selectedCategory === 'ports' ? 8 : 2) : [],
     languages: (selectedCategory === 'all' || selectedCategory === 'languages') ? snapshots.languages.slice(0, selectedCategory === 'languages' ? 8 : 2) : [],

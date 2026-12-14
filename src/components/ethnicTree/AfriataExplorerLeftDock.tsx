@@ -126,7 +126,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: -8 }}
           transition={{ type: 'spring', damping: 27, stiffness: 330 }}
-          className={`fixed top-[132px] sm:top-[136px] left-1/2 -translate-x-1/2 z-40 rounded-3xl bg-[#FAF7F2] dark:bg-[#1E1B18] border border-[#E5DDD0] dark:border-[#38322B] shadow-[0_16px_50px_rgba(75,55,35,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-200 ${
+          className={`fixed top-[132px] sm:top-[136px] left-1/2 -translate-x-1/2 z-40 rounded-3xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_16px_50px_rgba(75,55,35,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] overflow-hidden transition-all duration-200 ${
             isUnifiedPanelMinimized
               ? 'w-auto max-w-xs p-3 flex items-center gap-3'
               : 'w-80 sm:w-88 max-h-[calc(100vh-140px)] flex flex-col'
@@ -136,27 +136,27 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
           {isUnifiedPanelMinimized ? (
             <div className="flex items-center justify-between w-full gap-3 select-none">
               <div className="flex items-center gap-2">
-                <div className="w-2 h-2 rounded-full bg-[#B85220] motion-safe:animate-pulse shrink-0" />
-                <div className="text-xs font-serif font-bold text-[#2B241E] dark:text-[#F5EFE6]">
+                <div className="w-2 h-2 rounded-full bg-ochre-deep motion-safe:animate-pulse shrink-0" />
+                <div className="text-xs font-serif font-bold text-ink-warm dark:text-ink-warm-light">
                   Afriata
                 </div>
-                <span className="text-[10px] text-[#5E4F41] dark:text-[#B5A492]">· SVG Info</span>
+                <span className="text-3xs text-bronze-dark dark:text-bronze-light">· SVG Info</span>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setIsUnifiedPanelMinimized(false)}
                   aria-label="Maximize search and focus panel"
-                  className="p-1.5 rounded-lg text-[#5E4F41] dark:text-[#B5A492] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-bronze-dark dark:text-bronze-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   title="Maximize panel"
                 >
-                  <Maximize2 className="w-3.5 h-3.5 text-[#9A4312] dark:text-[#FFA573]" aria-hidden="true" />
+                  <Maximize2 className="w-3.5 h-3.5 text-ochre-ink dark:text-amber-soft" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsUnifiedPanelOpen(false)}
                   aria-label="Close search and focus panel"
-                  className="p-1.5 rounded-lg text-[#5E4F41] dark:text-[#B5A492] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                  className="p-1.5 rounded-lg text-bronze-dark dark:text-bronze-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                   title="Close panel"
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -165,15 +165,15 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
             </div>
           ) : (
             <>
-              <div className="flex items-center justify-between px-4 py-3 border-b border-[#E5DDD0] dark:border-[#38322B] cursor-grab active:cursor-grabbing select-none">
+              <div className="flex items-center justify-between px-4 py-3 border-b border-parchment-border dark:border-parchment-border-dark cursor-grab active:cursor-grabbing select-none">
                 <div className="flex items-center gap-2">
                   <GripHorizontal className="w-4 h-4 text-[#8C7C70] opacity-70" aria-hidden="true" />
-                  <div className="w-7 h-7 rounded-xl bg-[#E67E48]/15 border border-[#E67E48]/40 text-[#9A4312] dark:text-[#FFA573] grid place-items-center shrink-0">
+                  <div className="w-7 h-7 rounded-xl bg-ochre/15 border border-ochre/40 text-ochre-ink dark:text-amber-soft grid place-items-center shrink-0">
                     <Compass className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-xs font-bold text-[#2B241E] dark:text-[#F5EFE6] leading-tight">Focus &amp; Tree Search</h2>
-                    <p className="text-[10px] text-[#5E4F41] dark:text-[#B5A492]">Sovereign Genealogical Navigator</p>
+                    <h2 className="text-xs font-bold text-ink-warm dark:text-ink-warm-light leading-tight">Focus &amp; Tree Search</h2>
+                    <p className="text-3xs text-bronze-dark dark:text-bronze-light">Sovereign Genealogical Navigator</p>
                   </div>
                 </div>
 
@@ -190,7 +190,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
                     aria-label="Upload custom SVG or HTML file"
-                    className="p-1.5 rounded-lg text-[#5E4F41] dark:text-[#B5A492] hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-bronze-dark dark:text-bronze-light hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer"
                     title="Upload custom SVG or HTML file"
                   >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
@@ -200,7 +200,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     type="button"
                     onClick={() => setIsUnifiedPanelMinimized(true)}
                     aria-label="Minimize search panel to pill"
-                    className="p-1.5 rounded-lg text-[#5E4F41] dark:text-[#B5A492] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-bronze-dark dark:text-bronze-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                     title="Minimize panel to pill"
                   >
                     <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
@@ -210,7 +210,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     type="button"
                     onClick={() => setIsUnifiedPanelOpen(false)}
                     aria-label="Close search panel"
-                    className="p-1.5 rounded-lg text-[#5E4F41] dark:text-[#B5A492] hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
+                    className="p-1.5 rounded-lg text-bronze-dark dark:text-bronze-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
                     title="Close panel"
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -218,8 +218,8 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                 </div>
               </div>
 
-              <div className="px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border-b border-[#E5DDD0]/70 dark:border-[#38322B]/70 flex items-center justify-between gap-2 text-[10px]">
-                <p className="text-[#5E4F41] dark:text-[#B5A492] font-medium truncate">
+              <div className="px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border-b border-parchment-border/70 dark:border-parchment-border-dark/70 flex items-center justify-between gap-2 text-3xs">
+                <p className="text-bronze-dark dark:text-bronze-light font-medium truncate">
                   Afriata Vector Tree · Raw SVG (100% fidelity)
                 </p>
                 <button
@@ -230,12 +230,12 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   }}
                   className={`flex items-center gap-1 px-2 py-0.5 rounded-full font-semibold transition-all cursor-pointer shrink-0 ${
                     showUnGeoScheme
-                      ? 'bg-[#E67E48]/15 text-[#9A4312] dark:text-[#FFA573] border border-[#E67E48]/35 hover:bg-[#E67E48]/25'
-                      : 'bg-black/5 dark:bg-white/5 text-[#5E4F41] dark:text-[#B5A492] border border-[#E5DDD0] dark:border-[#38322B]'
+                      ? 'bg-ochre/15 text-ochre-ink dark:text-amber-soft border border-ochre/35 hover:bg-ochre/25'
+                      : 'bg-black/5 dark:bg-white/5 text-bronze-dark dark:text-bronze-light border border-parchment-border dark:border-parchment-border-dark'
                   }`}
                   title={showUnGeoScheme ? 'Hide Africa UN Geo Scheme continent layer' : 'Show Africa UN Geo Scheme continent layer'}
                 >
-                  <Globe className="w-3 h-3 text-[#E67E48]" />
+                  <Globe className="w-3 h-3 text-ochre" />
                   <span>UN Geo: {showUnGeoScheme ? 'On' : 'Off'}</span>
                 </button>
               </div>
@@ -243,7 +243,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
               <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col no-drag">
                 <div className="p-3.5 space-y-3 overflow-y-auto stable-gutter sleek-scrollbar-amber flex-1 pb-10">
                   <div className="relative">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B] text-xs">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-black/5 dark:bg-white/5 border border-parchment-border dark:border-parchment-border-dark text-xs">
                       <Search className="w-3.5 h-3.5 text-[#8C7C70] shrink-0" />
                       <input
                         type="text"
@@ -255,7 +255,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         }}
                         placeholder="Search nation, ethnic node, region..."
                         aria-label="Search nations, ethnic lineages, or regions"
-                        className="w-full bg-transparent outline-none text-[#2B241E] dark:text-[#F5EFE6] placeholder-[#8C7C70] text-xs"
+                        className="w-full bg-transparent outline-none text-ink-warm dark:text-ink-warm-light placeholder-[#8C7C70] text-xs"
                       />
                       {searchQuery && (
                         <button
@@ -265,7 +265,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             setIsSearchDropdownOpen(false);
                           }}
                           aria-label="Clear search query"
-                          className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-[#5E4F41] dark:text-[#B5A492] cursor-pointer"
+                          className="p-0.5 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-bronze-dark dark:text-bronze-light cursor-pointer"
                           title="Clear search"
                         >
                           <X className="w-3 h-3" />
@@ -274,8 +274,8 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     </div>
 
                     {isSearchDropdownOpen && searchResults.length > 0 && (
-                      <div className="relative mt-1.5 rounded-xl bg-[#FAF7F2] dark:bg-[#1E1B18] border border-[#E5DDD0] dark:border-[#38322B] shadow-lg overflow-hidden">
-                        <div className="max-h-44 overflow-y-auto stable-gutter sleek-scrollbar-amber divide-y divide-[#E5DDD0]/50 dark:divide-[#38322B]/50 pb-3">
+                      <div className="relative mt-1.5 rounded-xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-lg overflow-hidden">
+                        <div className="max-h-44 overflow-y-auto stable-gutter sleek-scrollbar-amber divide-y divide-parchment-border/50 dark:divide-parchment-border-dark/50 pb-3">
                           {searchResults.map((item) => (
                             <button
                               key={item.id}
@@ -335,22 +335,22 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                                 setSearchQuery(item.name);
                                 setIsSearchDropdownOpen(false);
                               }}
-                              className="w-full text-left px-3 py-2 text-xs hover:bg-[#E67E48]/10 transition-colors flex items-center justify-between cursor-pointer"
+                              className="w-full text-left px-3 py-2 text-xs hover:bg-ochre/10 transition-colors flex items-center justify-between cursor-pointer"
                             >
                               <div className="truncate pr-2">
-                                <p className="font-semibold text-[#2B241E] dark:text-[#F5EFE6] truncate">{item.name}</p>
-                                <p className="text-[10px] text-[#5E4F41] dark:text-[#B5A492]">
+                                <p className="font-semibold text-ink-warm dark:text-ink-warm-light truncate">{item.name}</p>
+                                <p className="text-3xs text-bronze-dark dark:text-bronze-light">
                                   {item.type === 'ethnic' ? `${item.country} • ${item.region}` : item.region}
                                 </p>
                               </div>
-                              <span className="text-[9px] px-1.5 py-0.5 rounded uppercase font-bold text-[#9A4312] dark:text-[#FFA573] bg-[#E67E48]/10 shrink-0">
+                              <span className="text-4xs px-1.5 py-0.5 rounded uppercase font-bold text-ochre-ink dark:text-amber-soft bg-ochre/10 shrink-0">
                                 {item.type}
                               </span>
                             </button>
                           ))}
                         </div>
                         <div
-                          className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-[#FAF7F2] dark:from-[#1E1B18] to-transparent pointer-events-none z-10"
+                          className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-parchment-cream dark:from-parchment-dark to-transparent pointer-events-none z-10"
                           aria-hidden="true"
                         />
                       </div>
@@ -359,7 +359,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
                   {/* Region Filter Selector */}
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#5E4F41] dark:text-[#B5A492]">
+                    <label className="text-3xs uppercase font-bold tracking-wider text-bronze-dark dark:text-bronze-light">
                       UN Geoscheme Region
                     </label>
                     <AtlasSelect
@@ -399,7 +399,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
                   {/* Country Conduit Selector */}
                   <div className="space-y-1">
-                    <label className="text-[10px] uppercase font-bold tracking-wider text-[#5E4F41] dark:text-[#B5A492]">
+                    <label className="text-3xs uppercase font-bold tracking-wider text-bronze-dark dark:text-bronze-light">
                       Nation / Conduit ({availableCountries.length})
                     </label>
                     <AtlasSelect
@@ -440,15 +440,15 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   {/* Linguistic Phylum Selector */}
                   <div className="space-y-1">
                     <div className="flex items-center justify-between">
-                      <label className="text-[10px] uppercase font-bold tracking-wider text-[#5E4F41] dark:text-[#B5A492] flex items-center gap-1">
-                        <Languages className="w-3 h-3 text-[#E67E48]" />
+                      <label className="text-3xs uppercase font-bold tracking-wider text-bronze-dark dark:text-bronze-light flex items-center gap-1">
+                        <Languages className="w-3 h-3 text-ochre" />
                         <span>Linguistic Phylum (Wikipedia)</span>
                       </label>
                       {selectedLinguisticFamily !== 'All' && (
                         <button
                           type="button"
                           onClick={() => setSelectedLinguisticFamily('All')}
-                          className="text-[10px] text-[#9A4312] dark:text-[#FFA573] hover:underline cursor-pointer"
+                          className="text-3xs text-ochre-ink dark:text-amber-soft hover:underline cursor-pointer"
                         >
                           Reset
                         </button>
@@ -472,12 +472,12 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
                   {/* Quick List for Selected Linguistic Phylum */}
                   {selectedLinguisticFamily !== 'All' && linguisticFilteredGroups.length > 0 && (
-                    <div className="p-2.5 rounded-2xl bg-[#E67E48]/10 border border-[#E67E48]/25 space-y-1.5">
+                    <div className="p-2.5 rounded-2xl bg-ochre/10 border border-ochre/25 space-y-1.5">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[#9A4312] dark:text-[#FFA573]">
+                        <span className="text-3xs font-bold uppercase tracking-wider text-ochre-ink dark:text-amber-soft">
                           {selectedLinguisticFamily} Lineages ({linguisticFilteredGroups.length})
                         </span>
-                        <span className="text-[9px] text-[#5E4F41] dark:text-[#B5A492]">Tap to inspect</span>
+                        <span className="text-4xs text-bronze-dark dark:text-bronze-light">Tap to inspect</span>
                       </div>
                       <div className="relative overflow-hidden">
                         <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto stable-gutter sleek-scrollbar-amber pr-1 pb-3">
@@ -498,14 +498,14 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                                   coords: item.x && item.y ? { x: item.x, y: item.y, r: 12 } : undefined
                                 });
                               }}
-                              className="px-2 py-0.5 rounded-full text-[10px] bg-white dark:bg-[#2B241E] border border-[#E67E48]/30 hover:border-[#E67E48] text-[#2B241E] dark:text-[#F5EFE6] hover:text-[#9A4312] dark:hover:text-[#FFA573] transition-colors cursor-pointer"
+                              className="px-2 py-0.5 rounded-full text-3xs bg-white dark:bg-ink-warm border border-ochre/30 hover:border-ochre text-ink-warm dark:text-ink-warm-light hover:text-ochre-ink dark:hover:text-amber-soft transition-colors cursor-pointer"
                             >
                               {item.name}
                             </button>
                           ))}
                         </div>
                         <div
-                          className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-[#FAF7F2] dark:from-[#1E1B18] to-transparent pointer-events-none z-10"
+                          className="absolute bottom-0 left-0 right-0 h-4 bg-gradient-to-t from-parchment-cream dark:from-parchment-dark to-transparent pointer-events-none z-10"
                           aria-hidden="true"
                         />
                       </div>
@@ -515,17 +515,17 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   {/* Actions: Clear & Reset Buttons */}
                   <div
                     id="dock-footer-actions-container"
-                    className="pt-2.5 border-t border-[#E5DDD0] dark:border-[#38322B] flex flex-col gap-2.5"
+                    className="pt-2.5 border-t border-parchment-border dark:border-parchment-border-dark flex flex-col gap-2.5"
                   >
                     <div className="flex items-center gap-2">
                       <button
                         id="dock-reset-view-btn"
                         type="button"
                         onClick={fitView}
-                        className="flex-1 px-3 py-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-[#FA8C58]/15 hover:bg-[#FA8C58]/25 text-[#9A4312] dark:text-[#FFA573] border border-[#FA8C58]/40 shadow-xs hover:shadow-sm active:scale-95"
+                        className="flex-1 px-3 py-2 rounded-full text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-[#FA8C58]/15 hover:bg-[#FA8C58]/25 text-ochre-ink dark:text-amber-soft border border-[#FA8C58]/40 shadow-xs hover:shadow-sm active:scale-95"
                         title="Reset zoom and center on origin"
                       >
-                        <RotateCcw className="w-3.5 h-3.5 text-[#E67E48]" />
+                        <RotateCcw className="w-3.5 h-3.5 text-ochre" />
                         <span>Reset View</span>
                       </button>
 
@@ -546,7 +546,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         id="dock-languages-page-link"
                         type="button"
                         onClick={onNavigateToLanguages}
-                        className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-[#E67E48]/10 to-amber-500/10 hover:from-emerald-500/20 hover:via-[#E67E48]/20 hover:to-amber-500/20 border border-emerald-500/30 dark:border-emerald-500/40 text-[#2B241E] dark:text-[#F5EFE6] transition-all duration-200 cursor-pointer flex items-center justify-between group/dockLang shadow-xs hover:shadow-md active:scale-[0.99]"
+                        className="w-full p-2.5 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-ochre/10 to-amber-500/10 hover:from-emerald-500/20 hover:via-ochre/20 hover:to-amber-500/20 border border-emerald-500/30 dark:border-emerald-500/40 text-ink-warm dark:text-ink-warm-light transition-all duration-200 cursor-pointer flex items-center justify-between group/dockLang shadow-xs hover:shadow-md active:scale-[0.99]"
                         title="Explore 2,000+ living languages across 6 major African linguistic phyla"
                       >
                         <div className="flex items-center gap-2.5 text-left">
@@ -554,13 +554,13 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             <Languages className="w-4 h-4" />
                           </div>
                           <div>
-                            <div className="text-[11px] font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
+                            <div className="text-2xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                               <span>African Languages Atlas</span>
-                              <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
+                              <span className="text-3xs text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
                                 · 6 Phyla
                               </span>
                             </div>
-                            <div className="text-[10px] text-[#5E4F41] dark:text-[#B5A492]">
+                            <div className="text-3xs text-bronze-dark dark:text-bronze-light">
                               Explore 2,000+ living tongues &amp; soundscapes
                             </div>
                           </div>
@@ -571,19 +571,19 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   </div>
 
                   {/* Focused Historical Cohorts & Research Links */}
-                  <div className="pt-3 border-t border-[#E5DDD0] dark:border-[#38322B] space-y-3">
+                  <div className="pt-3 border-t border-parchment-border dark:border-parchment-border-dark space-y-3">
                     <div className="space-y-1.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider font-mono text-[#5E4F41] dark:text-[#B5A492] block">
+                      <span className="text-3xs font-bold uppercase tracking-wider font-mono text-bronze-dark dark:text-bronze-light block">
                         TAST Historical Cohorts
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
                           type="button"
                           onClick={() => setActiveTastLayer('all')}
-                          className={`px-2 py-1 rounded-xl text-[10px] font-semibold transition-all cursor-pointer text-center ${
+                          className={`px-2 py-1 rounded-xl text-3xs font-semibold transition-all cursor-pointer text-center ${
                             activeTastLayer === 'all'
-                              ? 'bg-[#724E5B] text-white shadow-xs'
-                              : 'bg-[#724E5B]/15 hover:bg-[#724E5B]/25 text-[#5F3B4A] dark:text-[#E2B2C6] border border-[#724E5B]/30'
+                              ? 'bg-plum-archive text-white shadow-xs'
+                              : 'bg-plum-archive/15 hover:bg-plum-archive/25 text-plum-ink dark:text-plum-light border border-plum-archive/30'
                           }`}
                         >
                           All Cohorts
@@ -594,7 +594,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             setActiveTastLayer('first');
                             panToCoordinates(2011.6, 2397.0, 2.0);
                           }}
-                          className={`px-2 py-1 rounded-xl text-[10px] font-semibold transition-all cursor-pointer text-center truncate ${
+                          className={`px-2 py-1 rounded-xl text-3xs font-semibold transition-all cursor-pointer text-center truncate ${
                             activeTastLayer === 'first'
                               ? 'bg-[#4F7942] text-white shadow-xs'
                               : 'bg-[#4F7942]/15 hover:bg-[#4F7942]/25 text-[#3D6132] dark:text-[#B0DB9C] border border-[#4F7942]/30'
@@ -609,10 +609,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             setActiveTastLayer('second');
                             panToCoordinates(2110.1, 2085.3, 2.0);
                           }}
-                          className={`px-2 py-1 rounded-xl text-[10px] font-semibold transition-all cursor-pointer text-center truncate ${
+                          className={`px-2 py-1 rounded-xl text-3xs font-semibold transition-all cursor-pointer text-center truncate ${
                             activeTastLayer === 'second'
                               ? 'bg-[#A8491C] text-white shadow-xs'
-                              : 'bg-[#D87040]/15 hover:bg-[#D87040]/25 text-[#9A4312] dark:text-[#FFB594] border border-[#D87040]/30'
+                              : 'bg-[#D87040]/15 hover:bg-[#D87040]/25 text-ochre-ink dark:text-[#FFB594] border border-[#D87040]/30'
                           }`}
                           title="2nd Cohort (1601-1700): 4.80M Captives (Bights of Benin & Biafra)"
                         >
@@ -624,7 +624,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             setActiveTastLayer('third');
                             panToCoordinates(2045.5, 1950.1, 2.0);
                           }}
-                          className={`px-2 py-1 rounded-xl text-[10px] font-semibold transition-all cursor-pointer text-center truncate ${
+                          className={`px-2 py-1 rounded-xl text-3xs font-semibold transition-all cursor-pointer text-center truncate ${
                             activeTastLayer === 'third'
                               ? 'bg-[#8E5F10] text-white shadow-xs'
                               : 'bg-[#C68B29]/15 hover:bg-[#C68B29]/25 text-[#7A500B] dark:text-[#FCE19B] border border-[#C68B29]/30'
@@ -638,8 +638,8 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
                     <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center gap-1.5">
-                        <Sparkles className="w-3.5 h-3.5 text-[#E67E48]" />
-                        <span className="text-[10px] font-medium text-[#2B241E] dark:text-[#F5EFE6]">
+                        <Sparkles className="w-3.5 h-3.5 text-ochre" />
+                        <span className="text-3xs font-medium text-ink-warm dark:text-ink-warm-light">
                           Silhouette Spotlight (Dims Tree)
                         </span>
                       </div>
@@ -647,10 +647,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         type="button"
                         onClick={() => setSilhouetteGlowEnabled(prev => !prev)}
                         aria-pressed={silhouetteGlowEnabled}
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        className={`px-2 py-0.5 rounded-full text-4xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                           silhouetteGlowEnabled
-                            ? 'bg-[#B85220] text-white shadow-xs'
-                            : 'bg-black/10 dark:bg-white/10 text-[#5E4F41] dark:text-[#B5A492]'
+                            ? 'bg-ochre-deep text-white shadow-xs'
+                            : 'bg-black/10 dark:bg-white/10 text-bronze-dark dark:text-bronze-light'
                         }`}
                       >
                         {silhouetteGlowEnabled ? 'Active' : 'Off'}
@@ -659,12 +659,12 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
                     <div className="flex items-center justify-between pt-1">
                       <div className="flex items-center gap-1.5">
-                        <Compass className="w-3.5 h-3.5 text-[#9A4312] dark:text-[#FFA573]" aria-hidden="true" />
+                        <Compass className="w-3.5 h-3.5 text-ochre-ink dark:text-amber-soft" aria-hidden="true" />
                         <div>
-                          <span className="block text-[10px] font-medium text-[#2B241E] dark:text-[#F5EFE6]">
+                          <span className="block text-3xs font-medium text-ink-warm dark:text-ink-warm-light">
                             Align Territory Under Tree
                           </span>
-                          <span className="block text-[8px] text-[#5E4F41] dark:text-[#B5A492]">
+                          <span className="block text-[8px] text-bronze-dark dark:text-bronze-light">
                             Centers country polygon under lineage label on zoom
                           </span>
                         </div>
@@ -684,10 +684,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           });
                         }}
                         aria-pressed={isTerritoryAlignmentEnabled}
-                        className={`px-2 py-0.5 rounded-full text-[9px] font-bold uppercase tracking-wider transition-all cursor-pointer ${
+                        className={`px-2 py-0.5 rounded-full text-4xs font-bold uppercase tracking-wider transition-all cursor-pointer ${
                           isTerritoryAlignmentEnabled
-                            ? 'bg-[#B85220] text-white shadow-xs'
-                            : 'bg-black/10 dark:bg-white/10 text-[#5E4F41] dark:text-[#B5A492]'
+                            ? 'bg-ochre-deep text-white shadow-xs'
+                            : 'bg-black/10 dark:bg-white/10 text-bronze-dark dark:text-bronze-light'
                         }`}
                       >
                         {isTerritoryAlignmentEnabled ? 'Active' : 'Off'}
@@ -705,10 +705,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         title="Open Molecular & Genetic Ancestry Report"
                       >
                         <div className="min-w-0 pr-1">
-                          <span className="block text-[10px] font-bold text-indigo-900 dark:text-indigo-200 group-hover/mono:text-indigo-600 truncate">
+                          <span className="block text-3xs font-bold text-indigo-900 dark:text-indigo-200 group-hover/mono:text-indigo-600 truncate">
                             Molecular Report
                           </span>
-                          <span className="block text-[8px] text-[#5E4F41] dark:text-[#A79888] truncate">
+                          <span className="block text-[8px] text-bronze-dark dark:text-bronze-mid truncate">
                             Genetics &amp; Diaspora
                           </span>
                         </div>
@@ -725,10 +725,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         title="Open African Development Master Foundations Report"
                       >
                         <div className="min-w-0 pr-1">
-                          <span className="block text-[10px] font-bold text-emerald-900 dark:text-emerald-200 group-hover/found:text-emerald-600 truncate">
+                          <span className="block text-3xs font-bold text-emerald-900 dark:text-emerald-200 group-hover/found:text-emerald-600 truncate">
                             Foundations Report
                           </span>
-                          <span className="block text-[8px] text-[#5E4F41] dark:text-[#A79888] truncate">
+                          <span className="block text-[8px] text-bronze-dark dark:text-bronze-mid truncate">
                             Colonial Roots
                           </span>
                         </div>
@@ -738,7 +738,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   </div>
                 </div>
                 <div
-                  className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-[#FAF7F2] dark:from-[#1E1B18] to-transparent pointer-events-none z-10"
+                  className="absolute bottom-0 left-0 right-0 h-8 bg-gradient-to-t from-parchment-cream dark:from-parchment-dark to-transparent pointer-events-none z-10"
                   aria-hidden="true"
                 />
               </div>

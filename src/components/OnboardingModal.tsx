@@ -79,8 +79,8 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Eastern & Northern Africa Tonal Axis',
     primaryTone: '#b47b4d', // Warm terracotta ochre
     secondaryTone: '#d4a373',
-    fullscreenBackdrop: 'from-[#faf7f2] via-[#f5efe6] to-[#ebe3d5] dark:from-[#0F1218] dark:via-[#161B24] dark:to-[#1D222D]',
-    cardBg: 'bg-[#faf6f0]/97 dark:bg-zinc-900/95',
+    fullscreenBackdrop: 'from-parchment-cream via-parchment-sepia to-stone-200 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-800',
+    cardBg: 'bg-parchment/95 dark:bg-zinc-900/95',
     cardBorder: 'border-amber-200/80 dark:border-amber-800/60',
     headerColor: 'text-stone-900 dark:text-zinc-50',
     bodyColor: 'text-stone-700 dark:text-zinc-300',
@@ -102,8 +102,8 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Western & Southern Africa Tonal Axis',
     primaryTone: '#4a7c59', // Calm warm mineral sage
     secondaryTone: '#6b9e7c',
-    fullscreenBackdrop: 'from-[#f4f8f5] via-[#edf5f0] to-[#e1eee6] dark:from-[#0F1218] dark:via-[#131C19] dark:to-[#182420]',
-    cardBg: 'bg-[#f4f9f6]/97 dark:bg-zinc-900/95',
+    fullscreenBackdrop: 'from-emerald-50/70 via-stone-50 to-emerald-100/50 dark:from-zinc-950 dark:via-emerald-950/30 dark:to-zinc-900',
+    cardBg: 'bg-emerald-50/80 dark:bg-zinc-900/95',
     cardBorder: 'border-emerald-200/80 dark:border-emerald-800/60',
     headerColor: 'text-stone-900 dark:text-zinc-50',
     bodyColor: 'text-stone-700 dark:text-zinc-300',
@@ -125,8 +125,8 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Central Africa & Pan-African Innovation Axis',
     primaryTone: '#6b668f', // Calm warm slate lavender
     secondaryTone: '#8e8ab5',
-    fullscreenBackdrop: 'from-[#f7f6fb] via-[#f0eef7] to-[#e6e2f0] dark:from-[#0F1218] dark:via-[#171926] dark:to-[#1E2133]',
-    cardBg: 'bg-[#f7f6fc]/97 dark:bg-zinc-900/95',
+    fullscreenBackdrop: 'from-indigo-50/70 via-stone-50 to-indigo-100/50 dark:from-zinc-950 dark:via-indigo-950/30 dark:to-zinc-900',
+    cardBg: 'bg-indigo-50/80 dark:bg-zinc-900/95',
     cardBorder: 'border-indigo-200/80 dark:border-indigo-800/60',
     headerColor: 'text-stone-900 dark:text-zinc-50',
     bodyColor: 'text-stone-700 dark:text-zinc-300',
@@ -148,8 +148,8 @@ const ONBOARDING_SCREENS: OnboardingScreenDef[] = [
     regionFocus: 'Scholarly Integrity & Transatlantic Synthesis',
     primaryTone: '#5c7f73',
     secondaryTone: '#7fa497',
-    fullscreenBackdrop: 'from-[#fcfaf7] via-[#f6f2eb] to-[#ede7dc] dark:from-[#0F1218] dark:via-[#161A22] dark:to-[#1D222D]',
-    cardBg: 'bg-[#fbfaf8]/97 dark:bg-zinc-900/95',
+    fullscreenBackdrop: 'from-stone-50 via-parchment-muted to-stone-200/70 dark:from-zinc-950 dark:via-zinc-900 dark:to-zinc-800',
+    cardBg: 'bg-parchment/95 dark:bg-zinc-900/95',
     cardBorder: 'border-stone-200 dark:border-zinc-800',
     headerColor: 'text-stone-900 dark:text-zinc-50',
     bodyColor: 'text-stone-700 dark:text-zinc-300',
@@ -472,12 +472,24 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           >
             {/* Soft Ambient Underglow */}
             <div 
-              className="absolute w-[400px] sm:w-[540px] h-[400px] sm:h-[540px] rounded-full blur-[120px] transition-colors duration-700 opacity-40 pointer-events-none"
-              style={{ backgroundColor: activeScreen.primaryTone }}
+              className={`absolute w-[400px] sm:w-[540px] h-[400px] sm:h-[540px] rounded-full blur-[120px] transition-colors duration-700 opacity-40 pointer-events-none ${
+                ({
+                  1: 'bg-amber-600/50',
+                  2: 'bg-emerald-700/50',
+                  3: 'bg-indigo-500/50',
+                  4: 'bg-teal-700/50',
+                } as Record<number, string>)[activeScreen.id] || 'bg-amber-600/50'
+              }`}
             />
             <div 
-              className="absolute w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full blur-[90px] transition-colors duration-700 opacity-25 pointer-events-none translate-x-12 translate-y-12"
-              style={{ backgroundColor: activeScreen.secondaryTone }}
+              className={`absolute w-[280px] sm:w-[400px] h-[280px] sm:h-[400px] rounded-full blur-[90px] transition-colors duration-700 opacity-25 pointer-events-none translate-x-12 translate-y-12 ${
+                ({
+                  1: 'bg-amber-400/50',
+                  2: 'bg-emerald-500/50',
+                  3: 'bg-indigo-400/50',
+                  4: 'bg-teal-500/50',
+                } as Record<number, string>)[activeScreen.id] || 'bg-amber-400/50'
+              }`}
             />
 
             {/* Grand Continental Silhouette Watermark */}
@@ -514,7 +526,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   • Data Atlas
                 </span>
               </div>
-              <div className="flex items-center gap-1.5 sm:gap-2 text-[11px] text-stone-600 dark:text-zinc-400 font-normal">
+              <div className="flex items-center gap-1.5 sm:gap-2 text-2xs text-stone-600 dark:text-zinc-400 font-normal">
                 <span className="hidden sm:inline">{t('onboarding.curated_orientation', 'Curated Orientation')}</span>
                 <span className="hidden sm:inline w-1 h-1 rounded-full bg-amber-500" />
                 <span className="font-mono text-amber-800 dark:text-amber-300 font-semibold whitespace-nowrap">{`${activeScreen.stageNumber} / 04`}</span>
@@ -533,7 +545,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               aria-label="Keyboard navigation shortcuts"
             >
               <Keyboard className="w-3.5 h-3.5 text-stone-600 dark:text-zinc-300" />
-              <span className="hidden md:inline text-[11px] font-mono">Shortcuts</span>
+              <span className="hidden md:inline text-2xs font-mono">Shortcuts</span>
             </button>
 
             {/* Voice Narration Button */}
@@ -592,7 +604,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               exit={{ opacity: 0, y: -10 }}
               className="px-4 sm:px-8 py-2 bg-white/95 dark:bg-zinc-900/95 border-b border-stone-200 dark:border-zinc-800 text-xs text-stone-700 dark:text-zinc-300 flex items-center justify-between z-20 backdrop-blur-md shadow-sm"
             >
-              <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono">
+              <div className="flex flex-wrap items-center gap-4 text-2xs font-mono">
                 <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">→</kbd> Next Screen</span>
                 <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">←</kbd> Previous Screen</span>
                 <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Esc</kbd> Exit to Atlas</span>
@@ -631,7 +643,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <span>{activeScreen.stageBadge}</span>
                     </span>
                     <span className="text-stone-400 dark:text-zinc-600" aria-hidden="true">·</span>
-                    <span className="text-[11px] font-mono text-stone-600 dark:text-zinc-400 font-medium">
+                    <span className="text-2xs font-mono text-stone-600 dark:text-zinc-400 font-medium">
                       {activeScreen.regionFocus}
                     </span>
                   </div>
@@ -715,7 +727,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               <div className={`p-2 rounded-xl ${topic.iconBg}`}>
                                 <Icon className={`w-4 h-4 ${topic.iconColor}`} />
                               </div>
-                              <span className={`text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg border ${topic.badgeBg} ${topic.badgeBorder} ${topic.badgeText}`}>
+                              <span className={`text-3xs uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg border ${topic.badgeBg} ${topic.badgeBorder} ${topic.badgeText}`}>
                                 {topic.tag}
                               </span>
                             </div>
@@ -724,10 +736,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                 <span>{topic.title}</span>
                                 <ChevronRight className="w-4 h-4 text-stone-400 dark:text-zinc-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                               </h3>
-                              <p className="text-[11px] text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
+                              <p className="text-2xs text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
                                 {topic.subtitle}
                               </p>
-                              <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-stone-500 dark:text-zinc-400">
+                              <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-3xs font-mono text-stone-500 dark:text-zinc-400">
                                 <span className="w-1 h-1 rounded-full bg-emerald-500" />
                                 <span>{topic.microMetrics}</span>
                               </div>
@@ -745,7 +757,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           <div className="p-1.5 rounded-xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 flex items-center justify-center">
                             <AfricaUnLogo size={22} interactive={false} />
                           </div>
-                          <span className="text-[10px] uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 font-semibold">
+                          <span className="text-3xs uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 font-semibold">
                             Core Atlas
                           </span>
                         </div>
@@ -754,10 +766,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             <span>Complete Overview</span>
                             <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                           </h3>
-                          <p className="text-[11px] text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
+                          <p className="text-2xs text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
                             Master Continental Dashboard, Map, Weather & Indicators
                           </p>
-                          <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-[10px] font-mono text-emerald-700 dark:text-emerald-300">
+                          <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-3xs font-mono text-emerald-700 dark:text-emerald-300">
                             <span className="w-1 h-1 rounded-full bg-emerald-500" />
                             <span>54 Flags • Real-time Data Feeds</span>
                           </div>
@@ -781,7 +793,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                               <span>Academic Protocol, Provenance &amp; Institutional Independence</span>
                             </div>
-                            <span className="text-[11px] font-mono font-bold text-amber-900 dark:text-amber-300">
+                            <span className="text-2xs font-mono font-bold text-amber-900 dark:text-amber-300">
                               Open-Access Scholarly Standard
                             </span>
                           </div>
@@ -802,7 +814,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     Institutional Independence:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
+                                <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   Afriata is an independent platform and is <strong>not affiliated with, sponsored by, or an official organ</strong> of the United Nations (UN), African Union (AU), World Bank, AfDB, or national governments. Standard taxonomies (UN Geoscheme, AU RECs) are applied solely for analytical standardization.
                                 </p>
                               </div>
@@ -817,7 +829,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     Scholarly Authorship & Autonomy:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
+                                <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   All indexed academic treatises, peer-reviewed monographs, and historical datasets belong exclusively to their respective authors and journals. <strong>Inclusion does not imply that cited scholars endorse or are associated with Afriata</strong> unless formal bilateral affiliation is explicitly documented.
                                 </p>
                               </div>
@@ -832,7 +844,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     Source Integrity & Verifiability:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
+                                <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   Primary archival voyage records (TAST 36,000+ voyages) and multilateral indicators (WDI, IMF WEO) link directly to source DOIs and open repositories. Raw historical records and manifests are rendered <strong>without algorithmic alteration or ideological revisionism</strong>.
                                 </p>
                               </div>
@@ -847,7 +859,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     Sensitive Archival Ethics:
                                   </strong>
                                 </div>
-                                <p className="text-[11.5px] text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
+                                <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
                                   All transatlantic demographic records, captivity manifests, and ethnolinguistic classifications adhere to international digital humanities ethics (UNESCO Slave Route Project), treating sensitive human records with scholarly rigor, dignity, and cultural respect.
                                 </p>
                               </div>
@@ -867,7 +879,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   {isMethodologyOpen ? 'Hide Scholarly Citation & Methodology Framework' : 'View Full Scholarly Citation, Methodology & Errata Protocol'}
                                 </span>
                               </div>
-                              <span className="text-[11px] text-amber-800 dark:text-amber-300 font-mono underline">
+                              <span className="text-2xs text-amber-800 dark:text-amber-300 font-mono underline">
                                 {isMethodologyOpen ? 'Collapse' : 'Expand Details'}
                               </span>
                             </button>
@@ -882,7 +894,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
                                   <span>Primary Academic Sources & Data Providers:</span>
                                 </div>
-                                <ul className="space-y-1 text-[11px] text-stone-600 dark:text-zinc-300 pl-2">
+                                <ul className="space-y-1 text-2xs text-stone-600 dark:text-zinc-300 pl-2">
                                   <li className="list-disc ml-3">
                                     <strong>Trans-Atlantic Slave Trade Database (TAST)</strong>: Emory University, Harvard Hutchins Center, and W.E.B. Du Bois Institute (36,000+ documented voyages; Eltis et al. methodology).
                                   </li>
@@ -894,7 +906,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   </li>
                                 </ul>
 
-                                <div className="pt-2 border-t border-stone-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-[10px] text-stone-500 dark:text-zinc-400">
+                                <div className="pt-2 border-t border-stone-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-3xs text-stone-500 dark:text-zinc-400">
                                   <span><strong>Citation Standard:</strong> APA 7th / Chicago 17th / BibTeX formats available in all export modules.</span>
                                   <span><strong>Peer Errata Policy:</strong> Corrections welcomed via open research repository audit.</span>
                                 </div>
@@ -949,7 +961,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     <TreeDeciduous className="w-5 h-5 text-amber-700 dark:text-amber-300" />
                                   </div>
                                   <div>
-                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-amber-700 dark:text-amber-300 block">
+                                    <span className="text-2xs uppercase font-semibold tracking-widest text-amber-700 dark:text-amber-300 block">
                                       Option 1 • Atlantic Lineages
                                     </span>
                                     <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
@@ -957,7 +969,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     </h3>
                                   </div>
                                 </div>
-                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-amber-800 dark:text-amber-200 shrink-0">
+                                <span className="text-2xs uppercase font-mono font-semibold tracking-wider text-amber-800 dark:text-amber-200 shrink-0">
                                   TAST · Lineages
                                 </span>
                               </div>
@@ -972,7 +984,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   decoding="async"
                                   className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500"
                                   onError={(e) => {
-                                    (e.currentTarget as HTMLElement).style.display = 'none';
+                                    e.currentTarget.classList.add('hidden');
                                   }}
                                 />
                                 <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
@@ -1017,7 +1029,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     <Database className="w-5 h-5 text-emerald-700 dark:text-emerald-300" />
                                   </div>
                                   <div>
-                                    <span className="text-[11px] uppercase font-semibold tracking-widest text-emerald-700 dark:text-emerald-300 block">
+                                    <span className="text-2xs uppercase font-semibold tracking-widest text-emerald-700 dark:text-emerald-300 block">
                                       Option 2 • Continental Intelligence
                                     </span>
                                     <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
@@ -1025,7 +1037,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                     </h3>
                                   </div>
                                 </div>
-                                <span className="text-[11px] uppercase font-mono font-semibold tracking-wider text-emerald-800 dark:text-emerald-200 shrink-0">
+                                <span className="text-2xs uppercase font-mono font-semibold tracking-wider text-emerald-800 dark:text-emerald-200 shrink-0">
                                   Overview · GIS
                                 </span>
                               </div>
@@ -1040,7 +1052,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   decoding="async"
                                   className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500"
                                   onError={(e) => {
-                                    (e.currentTarget as HTMLElement).style.display = 'none';
+                                    e.currentTarget.classList.add('hidden');
                                   }}
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">

@@ -89,7 +89,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           {/* 1. UNESCO Heritage */}
           <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
+              <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
                 <Landmark className="w-3.5 h-3.5" />
                 <span>UNESCO Heritage</span>
               </div>
@@ -133,7 +133,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           {/* 2. Pre-Colonial Kingdoms */}
           <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
+              <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 <Crown className="w-3.5 h-3.5" />
                 <span>Pre-Colonial Polities</span>
               </div>
@@ -162,7 +162,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               )}
               {connectedObservatory.toponyms && connectedObservatory.toponyms.length > 0 && (
                 <div className="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-1">
-                  <div className="text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                  <div className="text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                     <span>Archival Toponyms</span>
                   </div>
@@ -176,7 +176,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                             `archival-cartography?tab=curtain&toponym=${encodeURIComponent(topo.antiqueName)}`
                           )
                         }
-                        className="text-left text-[11px] font-serif font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
+                        className="text-left text-2xs font-serif font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
                         title={`Locate "${topo.antiqueName}" (${topo.plateSource}) on Archival Curtain`}
                       >
                         &ldquo;{topo.antiqueName}&rdquo;
@@ -209,7 +209,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           {/* 3. SlaveVoyages Maritime Ports & Flows */}
           <div className="density-card-sm rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
+              <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
                 <Anchor className="w-3.5 h-3.5" />
                 <span>Middle Passage Ports</span>
               </div>
@@ -249,7 +249,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           {/* 4. Mother Tongues Audio Clips */}
           <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
+              <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                 <Volume2 className="w-3.5 h-3.5" />
                 <span>Mother Tongue Audio</span>
               </div>
@@ -284,7 +284,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           {/* 5. Ethnographic Groups & Ancestral Tree */}
           <div className="rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/90 dark:bg-zinc-900/80 p-4 flex flex-col justify-between gap-3">
             <div className="space-y-1.5">
-              <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 <Dna className="w-3.5 h-3.5" />
                 <span>Ethnic Lineages</span>
               </div>

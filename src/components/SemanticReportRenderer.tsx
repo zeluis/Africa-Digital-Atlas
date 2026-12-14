@@ -2,6 +2,7 @@ import React from 'react';
 import { resolveDoi } from '../data/externalLinksRegistry';
 import { ReportCitation } from '../data/reportsData';
 import { BookOpen, ExternalLink } from 'lucide-react';
+import './reports/editorialReport.css';
 
 interface SemanticReportRendererProps {
   content: string;
@@ -107,7 +108,7 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
                 }
               }
             }}
-            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-[11px] font-mono font-bold font-tabular bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 hover:bg-amber-200 dark:hover:bg-amber-900 transition-all cursor-pointer shadow-2xs"
+            className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-bold font-tabular bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 hover:bg-amber-200 dark:hover:bg-amber-900 transition-all cursor-pointer shadow-2xs"
             title={cit ? `${cit.authors} (${cit.year}): ${cit.title}` : `Citation: ${label}`}
           >
             <BookOpen className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
@@ -117,13 +118,13 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
           {cit && (
             <span
               translate="no"
-              className="notranslate pointer-events-none absolute bottom-full start-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex group-focus-within:flex flex-col w-64 max-w-[min(18rem,calc(100vw-2rem))] p-2.5 rounded-xl bg-zinc-900 text-zinc-100 text-[11px] shadow-xl border border-zinc-700 z-50 animate-in fade-in zoom-in-95"
+              className="notranslate pointer-events-none absolute bottom-full start-1/2 -translate-x-1/2 mb-2 hidden group-hover:flex group-focus-within:flex flex-col w-64 max-w-[min(18rem,calc(100vw-2rem))] p-2.5 rounded-xl bg-zinc-900 text-zinc-100 text-2xs shadow-xl border border-zinc-700 z-50 animate-in fade-in zoom-in-95"
             >
               <span className="font-bold text-amber-300">{cit.authors} ({cit.year})</span>
-              <span className="text-zinc-300 italic text-[10px] mt-0.5">{cit.title}</span>
-              <span className="text-zinc-400 text-[10px]">{cit.journalOrPublisher}</span>
+              <span className="text-zinc-300 italic text-3xs mt-0.5">{cit.title}</span>
+              <span className="text-zinc-400 text-3xs">{cit.journalOrPublisher}</span>
               {cit.doiOrUrl && (
-                <span className="mt-1 pt-1 border-t border-zinc-800 text-[9.5px] font-mono text-emerald-400 flex items-center gap-1 break-all">
+                <span className="mt-1 pt-1 border-t border-zinc-800 text-4xs font-mono text-emerald-400 flex items-center gap-1 break-all">
                   <span>DOI: {resolveDoi(cit.doiOrUrl).replace('https://doi.org/', '')}</span>
                   <ExternalLink className="w-2.5 h-2.5 shrink-0" />
                 </span>
@@ -294,7 +295,7 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
                     {block.headers.map((h, hIdx) => (
                       <th
                         key={hIdx}
-                        className="py-3 px-4 font-bold uppercase tracking-wider text-[11px] text-stone-600 dark:text-zinc-400"
+                        className="py-3 px-4 font-bold uppercase tracking-wider text-2xs text-stone-600 dark:text-zinc-400"
                       >
                         {renderInline(h, `th-${bIdx}-${hIdx}`)}
                       </th>

@@ -10,7 +10,7 @@ import {
   usePrefersReducedMotion 
 } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AtlasEntity } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
@@ -41,59 +41,21 @@ import {
   GitCompare,
   X
 } from 'lucide-react';
-import { getCountryTradeFlows } from '../data/criticalMineralsData';
+import { getCountryTradeFlows, useCriticalMineralsLoaded } from '../data/criticalMineralsData';
 import { ENTITY_BLOCS, type EntityBlocId } from '../data/entityBlocs';
+import { AFRICAN_SIDS_ISO3, AFRICAN_LANDLOCKED_ISO3 } from '../utils/countryClassification';
+import {
+  parseExploreHashQuery,
+  buildExploreHash,
+  type ExploreTopologyFilter as TopologyFilter,
+  type ExploreSortField as SortField,
+  type ExploreSortOrder as SortOrder,
+  type ExploreViewLayout,
+} from '../utils/urlRouting';
 
 interface ExploreViewProps {
   onSelectCountry: (entityId: string) => void;
   onNavigateTab?: (tab: string) => void;
-}
-
-type SortField = 'name' | 'population' | 'gdp' | 'hdi' | 'area';
-type SortOrder = 'asc' | 'desc';
-type TopologyFilter = 'all' | 'coastal' | 'landlocked' | 'sids';
-
-const SIDS_SET = new Set(['CPV', 'STP', 'MUS', 'SYC', 'COM']);
-const LANDLOCKED_SET = new Set(['BFA', 'BDI', 'CAF', 'TCD', 'SWZ', 'ETH', 'LSO', 'MWI', 'MLI', 'NER', 'RWA', 'SSD', 'UGA', 'ZMB', 'ZWE']);
-
-const VALID_REGIONS = new Set<string>([
-  'All',
-  'Northern Africa',
-  'Western Africa',
-  'Central Africa',
-  'Eastern Africa',
-  'Southern Africa',
-]);
-const VALID_TOPOLOGIES = new Set<TopologyFilter>(['all', 'coastal', 'landlocked', 'sids']);
-const VALID_SORT_FIELDS = new Set<SortField>(['name', 'population', 'gdp', 'hdi', 'area']);
-const VALID_LAYOUTS = new Set<'grid' | 'table' | 'matrix'>(['grid', 'table', 'matrix']);
-
-function readExploreHashParams() {
-  if (typeof window === 'undefined') return {};
-  const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
-  if (!rawHash.startsWith('explore')) return {};
-  const qIdx = rawHash.indexOf('?');
-  const queryStr = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
-  if (!queryStr) return {};
-  const params = new URLSearchParams(queryStr);
-  const regionRaw = params.get('region');
-  const topoRaw = params.get('topology') as TopologyFilter | null;
-  const sortRaw = params.get('sort') as SortField | null;
-  const orderRaw = params.get('order') as SortOrder | null;
-  const viewRaw = params.get('view') as 'grid' | 'table' | 'matrix' | null;
-  const queueRaw = params.get('queue');
-  return {
-    q: params.get('q') || '',
-    region: regionRaw && VALID_REGIONS.has(regionRaw) ? (regionRaw as AfricanRegion | 'All') : undefined,
-    topology: topoRaw && VALID_TOPOLOGIES.has(topoRaw) ? topoRaw : undefined,
-    savedOnly: params.get('saved') === '1',
-    sort: sortRaw && VALID_SORT_FIELDS.has(sortRaw) ? sortRaw : undefined,
-    order: orderRaw === 'asc' || orderRaw === 'desc' ? orderRaw : undefined,
-    view: viewRaw && VALID_LAYOUTS.has(viewRaw) ? viewRaw : undefined,
-    queue: queueRaw
-      ? queueRaw.split(',').map(s => s.trim().toUpperCase()).filter(Boolean).slice(0, 4)
-      : undefined,
-  };
 }
 
 export const ExploreView: React.FC<ExploreViewProps> = ({
@@ -103,10 +65,12 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const { t } = useTranslation();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
+  const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
+  const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const { savedCountries, isCountrySaved, toggleSaveCountry } = useOptionalSavedEntities();
   useCountrySilhouettesLoaded();
-  const initialHashState = useMemo(() => readExploreHashParams(), []);
+  const initialHashState = useMemo(() => parseExploreHashQuery(), []);
   const [searchQuery, setSearchQuery] = useState(initialHashState.q || '');
   const [regionFilter, setRegionFilter] = useState<AfricanRegion | 'All'>(initialHashState.region || 'All');
   const [topologyFilter, setTopologyFilter] = useState<TopologyFilter>(initialHashState.topology || 'all');
@@ -114,23 +78,22 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [compareQueue, setCompareQueue] = useState<string[]>(initialHashState.queue || []);
   const [sortField, setSortField] = useState<SortField>(initialHashState.sort || 'population');
   const [sortOrder, setSortOrder] = useState<SortOrder>(initialHashState.order || 'desc');
-  const [viewLayout, setViewLayout] = useState<'grid' | 'table' | 'matrix'>(initialHashState.view || 'grid');
+  const [viewLayout, setViewLayout] = useState<ExploreViewLayout>(initialHashState.view || 'grid');
 
   React.useEffect(() => {
     if (typeof window === 'undefined') return;
     const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
     if (!rawHash.startsWith('explore')) return;
-    const params = new URLSearchParams();
-    if (searchQuery.trim()) params.set('q', searchQuery.trim());
-    if (regionFilter !== 'All') params.set('region', regionFilter);
-    if (topologyFilter !== 'all') params.set('topology', topologyFilter);
-    if (savedOnly) params.set('saved', '1');
-    if (compareQueue.length > 0) params.set('queue', compareQueue.join(','));
-    if (sortField !== 'population') params.set('sort', sortField);
-    if (sortOrder !== 'desc') params.set('order', sortOrder);
-    if (viewLayout !== 'grid') params.set('view', viewLayout);
-    const qs = params.toString();
-    const targetHash = qs ? `explore?${qs}` : 'explore';
+    const targetHash = buildExploreHash({
+      q: searchQuery,
+      region: regionFilter,
+      topology: topologyFilter,
+      savedOnly,
+      queue: compareQueue,
+      sort: sortField,
+      order: sortOrder,
+      view: viewLayout,
+    });
     if (rawHash !== targetHash) {
       try {
         window.history.replaceState(null, '', `#${targetHash}`);
@@ -179,7 +142,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     setRecFilter('ALL');
   };
 
-  const allEntities = atlas.getAllEntities();
+  const allEntities = useMemo(() => atlas.getAllEntities(), [extendedLoaded]);
 
   const regions: (AfricanRegion | 'All')[] = [
     'All',
@@ -203,8 +166,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     return allEntities
       .filter(entity => {
         const matchesRegion = regionFilter === 'All' || entity.region === regionFilter;
-        const isSids = SIDS_SET.has(entity.id);
-        const isLandlocked = LANDLOCKED_SET.has(entity.id);
+        const isSids = AFRICAN_SIDS_ISO3.has(entity.id);
+        const isLandlocked = AFRICAN_LANDLOCKED_ISO3.has(entity.id);
         const isCoastal = !isLandlocked;
         const matchesTopology = 
           topologyFilter === 'all' ? true :
@@ -264,7 +227,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         }
         return sortOrder === 'asc' ? (valA as number) - (valB as number) : (valB as number) - (valA as number);
       });
-  }, [allEntities, regionFilter, topologyFilter, searchQuery, sortField, sortOrder, minPopulation, minGdp, minHdi, minIntraTrade, recFilter, savedOnly, savedCountrySet, obsRevision]);
+  }, [allEntities, regionFilter, topologyFilter, searchQuery, sortField, sortOrder, minPopulation, minGdp, minHdi, minIntraTrade, recFilter, savedOnly, savedCountrySet, extendedLoaded, obsRevision, criticalMineralsLoaded]);
 
   const toggleSort = (field: SortField) => {
     if (sortField === field) {
@@ -443,7 +406,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>Multivariate Screener</span>
               {activeScreenerCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-white text-purple-700 text-[10px] flex items-center justify-center font-bold">
+                <span className="w-4 h-4 rounded-full bg-white text-purple-700 text-3xs flex items-center justify-center font-bold">
                   {activeScreenerCount}
                 </span>
               )}
@@ -494,7 +457,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
                 {/* Min Population */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                  <div className="flex justify-between text-zinc-500 font-mono text-[11px]">
+                  <div className="flex justify-between text-zinc-500 font-mono text-2xs">
                     <span>Min Population</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{minPopulation === 0 ? 'Any' : `${minPopulation}M+`}</span>
                   </div>
@@ -511,7 +474,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                 {/* Min GDP */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                  <div className="flex justify-between text-zinc-500 font-mono text-[11px]">
+                  <div className="flex justify-between text-zinc-500 font-mono text-2xs">
                     <span>Min Nominal GDP</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{minGdp === 0 ? 'Any' : `$${minGdp}B+`}</span>
                   </div>
@@ -528,7 +491,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                 {/* Min HDI */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                  <div className="flex justify-between text-zinc-500 font-mono text-[11px]">
+                  <div className="flex justify-between text-zinc-500 font-mono text-2xs">
                     <span>Min Human Dev. (HDI)</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{minHdi === 0 ? 'Any' : minHdi.toFixed(2)}</span>
                   </div>
@@ -545,7 +508,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                 {/* Intra-African Trade % */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                  <div className="flex justify-between text-zinc-500 font-mono text-[11px]">
+                  <div className="flex justify-between text-zinc-500 font-mono text-2xs">
                     <span>Min Intra-Africa Trade</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100">{minIntraTrade === 0 ? 'Any' : `${minIntraTrade}%+`}</span>
                   </div>
@@ -562,7 +525,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                 {/* Regional Economic Community (REC) */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                  <div className="text-zinc-500 font-mono text-[11px]">Regional Bloc (REC)</div>
+                  <div className="text-zinc-500 font-mono text-2xs">Regional Bloc (REC)</div>
                   <AtlasSelect
                     aria-label="Filter nations by Regional Economic Community"
                     value={recFilter}
@@ -660,9 +623,28 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
       {/* Results Count & Sort Row */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-        <div>
-          Showing <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> nations
-          {regionFilter !== 'All' && ` in ${regionFilter}`}
+        <div className="flex flex-wrap items-center gap-2.5">
+          <span>
+            Showing <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> nations
+            {regionFilter !== 'All' && ` in ${regionFilter}`}
+          </span>
+          {onNavigateTab && filteredAndSortedEntities.length >= 2 && (
+            <button
+              type="button"
+              onClick={() =>
+                onNavigateTab(
+                  `compare?countries=${filteredAndSortedEntities
+                    .slice(0, 4)
+                    .map((e) => e.id)
+                    .join(',')}`
+                )
+              }
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+            >
+              <ArrowRightLeft className="w-3 h-3" />
+              <span>Compare Top {Math.min(4, filteredAndSortedEntities.length)} Matches →</span>
+            </button>
+          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap max-w-full">
@@ -696,7 +678,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     <m.span
                       animate={{ rotate: sortOrder === 'asc' ? 180 : 0 }}
                       transition={SPRING_TACTILE}
-                      className="relative z-10 inline-block text-[11px] font-mono leading-none"
+                      className="relative z-10 inline-block text-2xs font-mono leading-none"
                     >
                       ↓
                     </m.span>
@@ -841,19 +823,19 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
                   <div className="space-y-2 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs tabular-nums">
                     <div className="flex justify-between items-center">
-                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-[11px] uppercase tracking-wider">Population</span>
+                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">Population</span>
                       <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono">
                         {formatPopulation(pop)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-[11px] uppercase tracking-wider">Nominal GDP</span>
+                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">Nominal GDP</span>
                       <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono">
                         {formatGDP(gdp)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-[11px] uppercase tracking-wider">HDI Score</span>
+                      <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">HDI Score</span>
                       <span className={`font-bold font-mono ${tonal.badge.text}`}>
                         {formatHDI(hdi)}
                       </span>
@@ -914,7 +896,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <div className="overflow-x-auto scroll-shadow-x">
             <table className="w-full text-start text-xs border-collapse tabular-nums">
               <thead>
-                <tr className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-mono uppercase text-[10px]">
+                <tr className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-mono uppercase text-3xs">
                   <th className="py-3.5 px-4 font-semibold">Country</th>
                   <th className="py-3.5 px-4 font-semibold">Region</th>
                   <th className="py-3.5 px-4 font-semibold">Capital</th>
@@ -942,7 +924,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                           <CountryFlag entityId={entity.id} size="sm" />
                           <div>
                             <div className="font-bold text-zinc-900 dark:text-zinc-100">{entity.name}</div>
-                            <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">{entity.id}</div>
+                            <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{entity.id}</div>
                           </div>
                         </div>
                       </td>
@@ -1022,8 +1004,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD');
             const hdi = atlas.getIndicatorValue(entity.id, 'UNDP.HDI.INDEX');
             const elec = atlas.getIndicatorValue(entity.id, 'EG.ELC.ACCS.ZS');
-            const isSids = SIDS_SET.has(entity.id);
-            const isLandlocked = LANDLOCKED_SET.has(entity.id);
+            const isSids = AFRICAN_SIDS_ISO3.has(entity.id);
+            const isLandlocked = AFRICAN_LANDLOCKED_ISO3.has(entity.id);
             const gdpPerCap = (pop && gdp && pop > 0) ? Math.round((gdp * 1e9) / (pop * 1e6)) : null;
             const isSaved = isCountrySaved(entity.id);
             const isQueued = compareQueue.includes(entity.id);
@@ -1056,13 +1038,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                         <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
                           {entity.name}
                         </div>
-                        <div className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">
+                        <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">
                           {entity.id} · {entity.region}
                         </div>
                       </div>
                     </div>
 
-                    <span className={`text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
+                    <span className={`text-3xs font-mono font-bold uppercase tracking-wider shrink-0 ${
                       isSids
                         ? 'text-cyan-700 dark:text-cyan-300'
                         : isLandlocked
@@ -1073,27 +1055,27 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-[10px] font-mono tabular-nums">
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-3xs font-mono tabular-nums">
                     <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">POPULATION</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">POPULATION</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatPopulation(pop)}</span>
                     </div>
                     <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">NOM. GDP</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">NOM. GDP</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatGDP(gdp)}</span>
                     </div>
                     <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">PER CAPITA</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">PER CAPITA</span>
                       <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${gdpPerCap.toLocaleString()}` : '—'}</span>
                     </div>
                     <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-[9px]">HDI / ELEC</span>
+                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">HDI / ELEC</span>
                       <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatHDI(hdi)} · {elec ? `${Math.round(elec)}%` : '—'}</span>
                     </div>
                   </div>
                 </button>
 
-                <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-[11px]">
+                <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between gap-2 text-2xs">
                   <button
                     type="button"
                     onClick={() => onSelectCountry(entity.id)}

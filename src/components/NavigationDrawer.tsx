@@ -9,8 +9,6 @@ import {
   BookOpen,
   Anchor,
   Landmark,
-  ChevronDown,
-  ChevronRight,
   Sparkles,
   FileText,
   ExternalLink,
@@ -29,7 +27,7 @@ import { DynamicIcon } from './DynamicIcon';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { usePrefersReducedMotion } from '../utils/motion';
-import { getFocusableElements, handleFocusTrapTabKey } from '../utils/focusTrap';
+import { useDialogIsolation } from './common/AtlasDialog';
 import { PWAInstallButton } from './PWAInstallButton';
 import {
   ACTIVE_SUBMENU_STORAGE_KEY,
@@ -41,14 +39,13 @@ import {
   REGION_ID_TO_NAME,
   buildAnalyticsSubItems,
   getActiveSubmenuFromTab,
-  submenuContainerVariants,
-  submenuItemVariants,
   type CanonicalNavTab,
   type MainNavId,
   type RegionNavId,
   type SecondaryNavId,
   type SubmenuKey,
 } from './navigation/navigationDrawerConfig';
+import { NavigationAccordionSection } from './navigation/NavigationAccordionSection';
 import { SavedWorkspaceSection } from './navigation/SavedWorkspaceSection';
 
 export type { MainNavId, RegionNavId, SecondaryNavId, CanonicalNavTab, SubmenuKey };
@@ -182,20 +179,11 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
     const colorConfig = REGION_ICON_COLORS[regionName] || { fill: tonal.warmAccent, stroke: tonal.warmAccent };
 
-    const REGION_ACTIVE_BOX_CLASSES: Record<string, string> = {
-      'Eastern Africa': 'bg-[#FFA500]/15 border-[1.5px] border-[#FFA500]/45 shadow-[0_2px_8px_rgba(255,165,0,0.2)]',
-      'Central Africa': 'bg-[#FF00FE]/15 border-[1.5px] border-[#FF00FE]/45 shadow-[0_2px_8px_rgba(255,0,254,0.2)]',
-      'Northern Africa': 'bg-[#1802FF]/15 border-[1.5px] border-[#1802FF]/45 shadow-[0_2px_8px_rgba(24,2,255,0.2)]',
-      'Southern Africa': 'bg-[#FF0A0A]/15 border-[1.5px] border-[#FF0A0A]/45 shadow-[0_2px_8px_rgba(255,10,10,0.2)]',
-      'Western Africa': 'bg-[#00FF00]/15 border-[1.5px] border-[#00FF00]/45 shadow-[0_2px_8px_rgba(0,255,0,0.2)]',
-    };
-
     if (isActive) {
       return (
         <div
-          className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm ${
-            REGION_ACTIVE_BOX_CLASSES[regionName] || 'bg-emerald-500/15 border border-emerald-500/40'
-          }`}
+          data-region={regionName}
+          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm region-active-box"
         >
           <svg
             viewBox={sil.viewBox}
@@ -291,53 +279,27 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   ];
 
   const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
-  const mobilePreviousFocusRef = React.useRef<HTMLElement | null>(null);
+  const mobileCloseBtnRef = React.useRef<HTMLButtonElement | null>(null);
 
-  // Lock background page scroll and manage dialog focus/Escape/Tab trap on mobile sheet
+  useDialogIsolation({
+    isOpen: isMobileOpen,
+    onClose: onCloseMobile,
+    panelRef: mobileDrawerRef,
+    initialFocusRef: mobileCloseBtnRef,
+  });
+
+  // Lock background page scroll when mobile navigation drawer is open
   useEffect(() => {
     if (!isMobileOpen || typeof document === 'undefined') return;
-    const originalStyle = window.getComputedStyle(document.body).overflow;
-    document.body.style.overflow = 'hidden';
-    mobilePreviousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    const focusRaf = requestAnimationFrame(() => {
-      const panel = mobileDrawerRef.current;
-      if (!panel) return;
-      const focusable = getFocusableElements(panel);
-      if (focusable.length > 0) {
-        focusable[0].focus({ preventScroll: true });
-      } else {
-        panel.focus({ preventScroll: true });
-      }
-    });
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      if (document.querySelector('[data-dialog-open="true"]')) return;
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        onCloseMobile();
-        return;
-      }
-      if (e.key === 'Tab') {
-        handleFocusTrapTabKey(e, mobileDrawerRef.current);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown, true);
+    const root = document.documentElement;
+    const hadScrollLock = root.hasAttribute('data-scroll-lock');
+    root.setAttribute('data-scroll-lock', 'true');
     return () => {
-      cancelAnimationFrame(focusRaf);
-      document.removeEventListener('keydown', handleKeyDown, true);
-      document.body.style.overflow = originalStyle;
-      const prev = mobilePreviousFocusRef.current;
-      if (prev && prev.isConnected) {
-        requestAnimationFrame(() => {
-          if (prev.isConnected) prev.focus({ preventScroll: true });
-        });
+      if (!hadScrollLock) {
+        root.removeAttribute('data-scroll-lock');
       }
     };
-  }, [isMobileOpen, onCloseMobile]);
+  }, [isMobileOpen]);
 
   const navContent = (isMobile: boolean = false) => {
     const isDesktopCollapsed = !isMobile && isAutoCollapsePage && !isDrawerHovered;
@@ -351,7 +313,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               isDesktopCollapsed ? 'px-1 justify-center' : 'px-3'
             }`}>
               {!isDesktopCollapsed && (
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
+                <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
                   {t('nav.navigation', 'Navigation')}
                 </span>
               )}
@@ -372,7 +334,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               <div className="my-2 mx-auto w-6 h-px bg-zinc-200 dark:bg-zinc-800" />
             ) : (
               <div className="px-4 mb-2">
-                <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   {t('nav.africa', 'AFRICA')}
                 </p>
               </div>
@@ -417,485 +379,108 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 )}
               </button>
 
-              {/* 2. Explore (Collapsible Accordion: Directory Overview, 8 Pillars, 21 Blocs) */}
-              <div className="pt-0.5">
-                <div
-                  className={`relative w-full flex items-center rounded-2xl transition-all group ${
-                    isExploreGroupActive
-                      ? 'bg-blue-500/10 dark:bg-blue-500/15 text-blue-800 dark:text-blue-300 font-bold border border-blue-500/25'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openSubmenuExclusively('explore');
-                      onSelectTab(exploreSubItems[0].id as CanonicalNavTab);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(exploreSubItems[0].id as CanonicalNavTab)}
-                    onFocus={() => onPreloadTab?.(exploreSubItems[0].id as CanonicalNavTab)}
-                    aria-label={t('nav.explore', 'Explore')}
-                    title={t('nav.explore', 'Explore')}
-                    className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
-                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-500`}
-                  >
-                    <Compass className={`w-5 h-5 shrink-0 ${isExploreGroupActive ? 'text-blue-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                    {!isDesktopCollapsed && <span>{t('nav.explore', 'Explore')}</span>}
-                  </button>
-                  {!isDesktopCollapsed && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSubmenuExclusively('explore')}
-                      aria-expanded={isExploreExpanded}
-                      aria-label={isExploreExpanded ? "Collapse Explore submenu" : "Expand Explore submenu"}
-                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500"
-                      title={isExploreExpanded ? "Collapse Explore submenu" : "Expand Explore submenu"}
-                    >
-                      <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
-                        {exploreSubItems.length}
-                      </span>
-                      {isExploreExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
-                    </button>
-                  )}
-                </div>
+              <NavigationAccordionSection
+                menuKey="explore"
+                label={t('nav.explore', 'Explore')}
+                icon={Compass}
+                accent="blue"
+                badgeCount={exploreSubItems.length}
+                isGroupActive={isExploreGroupActive}
+                isExpanded={isExploreExpanded}
+                isDesktopCollapsed={isDesktopCollapsed}
+                isMobile={isMobile}
+                currentTab={currentTab}
+                firstTargetTab={exploreSubItems[0].id as CanonicalNavTab}
+                items={exploreSubItems}
+                onOpenExclusively={openSubmenuExclusively}
+                onToggleExclusively={toggleSubmenuExclusively}
+                onSelectTab={onSelectTab}
+                onCloseMobile={onCloseMobile}
+                onPreloadTab={onPreloadTab}
+              />
 
-                {!isDesktopCollapsed && (
-                  <AnimatePresence initial={false}>
-                    {isExploreExpanded && (
-                      <m.div
-                        variants={submenuContainerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                        className="overflow-hidden ms-4 ps-3 border-s-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
-                      >
-                        {exploreSubItems.map(sub => {
-                          const isSubActive = currentTab === sub.id;
-                          return (
-                            <m.div key={sub.id} variants={submenuItemVariants}>
-                              <button
-                                onClick={() => {
-                                  onSelectTab(sub.id as CanonicalNavTab);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
-                                  isSubActive
-                                    ? 'bg-blue-500/15 border border-blue-500/30 text-blue-800 dark:text-blue-300 font-bold'
-                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
-                                  <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-blue-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                                  <div className="flex flex-col min-w-0">
-                                    <span className="truncate">{sub.label}</span>
-                                    <span className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 truncate">{sub.badge}</span>
-                                  </div>
-                                </div>
-                                {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-blue-400 shrink-0" />}
-                              </button>
-                            </m.div>
-                          );
-                        })}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
+              <NavigationAccordionSection
+                menuKey="history"
+                label={t('nav.history', 'History')}
+                icon={Anchor}
+                accent="amber"
+                badgeCount={historicalLegaciesSubItems.length}
+                isGroupActive={isHistoricalLegaciesGroupActive}
+                isExpanded={isHistoricalLegaciesExpanded}
+                isDesktopCollapsed={isDesktopCollapsed}
+                isMobile={isMobile}
+                currentTab={currentTab}
+                firstTargetTab={historicalLegaciesSubItems[0].id as CanonicalNavTab}
+                items={historicalLegaciesSubItems}
+                onOpenExclusively={openSubmenuExclusively}
+                onToggleExclusively={toggleSubmenuExclusively}
+                onSelectTab={onSelectTab}
+                onCloseMobile={onCloseMobile}
+                onPreloadTab={onPreloadTab}
+                formatItemLabel={(sub) => t(`report.title.${sub.id}`, sub.label)}
+              />
 
-              {/* 3. Historical Legacies (TAST) (Dedicated Main Menu Accordion with Submenu) */}
-              <div className="pt-0.5">
-                <div
-                  className={`relative w-full flex items-center rounded-2xl transition-all group ${
-                    isHistoricalLegaciesGroupActive
-                      ? 'bg-amber-500/10 dark:bg-amber-500/15 text-amber-800 dark:text-amber-300 font-bold border border-amber-500/25'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openSubmenuExclusively('history');
-                      onSelectTab(historicalLegaciesSubItems[0].id as CanonicalNavTab);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(historicalLegaciesSubItems[0].id as CanonicalNavTab)}
-                    onFocus={() => onPreloadTab?.(historicalLegaciesSubItems[0].id as CanonicalNavTab)}
-                    aria-label={t('nav.history', 'History')}
-                    title={t('nav.history', 'History')}
-                    className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
-                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500`}
-                  >
-                    <Anchor className={`w-5 h-5 shrink-0 ${isHistoricalLegaciesGroupActive ? 'text-amber-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                    {!isDesktopCollapsed && <span className="truncate">{t('nav.history', 'History')}</span>}
-                  </button>
-                  {!isDesktopCollapsed && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSubmenuExclusively('history')}
-                      aria-expanded={isHistoricalLegaciesExpanded}
-                      aria-label={isHistoricalLegaciesExpanded ? "Collapse History submenu" : "Expand History submenu"}
-                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      title={isHistoricalLegaciesExpanded ? "Collapse History submenu" : "Expand History submenu"}
-                    >
-                      <span className="text-[10px] font-mono font-bold text-amber-800 dark:text-amber-300 bg-amber-500/15 px-1.5 py-0.5 rounded-md border border-amber-500/25">
-                        {historicalLegaciesSubItems.length}
-                      </span>
-                      {isHistoricalLegaciesExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
-                    </button>
-                  )}
-                </div>
+              <NavigationAccordionSection
+                menuKey="reports"
+                label={t('nav.reports', 'Reports')}
+                icon="lucide:book-open-text"
+                accent="indigo"
+                badgeCount={totalReportsCount}
+                isGroupActive={isReportsGroupActive}
+                isExpanded={isReportsExpanded}
+                isDesktopCollapsed={isDesktopCollapsed}
+                isMobile={isMobile}
+                currentTab={currentTab}
+                firstTargetTab={(reportsSubGroups[0]?.items[0]?.id || 'research-directory') as CanonicalNavTab}
+                groups={reportsSubGroups}
+                onOpenExclusively={openSubmenuExclusively}
+                onToggleExclusively={toggleSubmenuExclusively}
+                onSelectTab={onSelectTab}
+                onCloseMobile={onCloseMobile}
+                onPreloadTab={onPreloadTab}
+                formatItemLabel={(sub) => t(`report.title.${sub.id}`, sub.label)}
+                useCompactItemLayout={true}
+              />
 
-                {!isDesktopCollapsed && (
-                  <AnimatePresence initial={false}>
-                    {isHistoricalLegaciesExpanded && (
-                      <m.div
-                        variants={submenuContainerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                        className="overflow-hidden ms-4 ps-3 border-s-2 border-amber-300/40 dark:border-amber-500/30 space-y-1 my-1.5"
-                      >
-                        {historicalLegaciesSubItems.map(sub => {
-                          const isSubActive = currentTab === sub.id;
-                          return (
-                            <m.div key={sub.id} variants={submenuItemVariants}>
-                              <button
-                                onClick={() => {
-                                  onSelectTab(sub.id as CanonicalNavTab);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
-                                  isSubActive
-                                    ? 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold'
-                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
-                                  {typeof sub.icon === 'string' ? (
-                                    <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                                  ) : (
-                                    (() => {
-                                      const SubIconComponent = sub.icon;
-                                      return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />;
-                                    })()
-                                  )}
-                                  <div className="flex flex-col min-w-0">
-                                    <span className="truncate">{t(`report.title.${sub.id}`, sub.label)}</span>
-                                    <span className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 truncate">{sub.badge}</span>
-                                  </div>
-                                </div>
-                                {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />}
-                              </button>
-                            </m.div>
-                          );
-                        })}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
+              <NavigationAccordionSection
+                menuKey="culture"
+                label={t('nav.culture', 'Culture')}
+                icon={Landmark}
+                accent="purple"
+                badgeCount={cultureSubItems.length}
+                isGroupActive={isCultureGroupActive}
+                isExpanded={isCultureExpanded}
+                isDesktopCollapsed={isDesktopCollapsed}
+                isMobile={isMobile}
+                currentTab={currentTab}
+                firstTargetTab={cultureSubItems[0].id as CanonicalNavTab}
+                items={cultureSubItems}
+                onOpenExclusively={openSubmenuExclusively}
+                onToggleExclusively={toggleSubmenuExclusively}
+                onSelectTab={onSelectTab}
+                onCloseMobile={onCloseMobile}
+                onPreloadTab={onPreloadTab}
+              />
 
-              {/* 4. Research & Reports (Collapsible Accordion with Topics: Genetics, International Law, Development) */}
-              <div className="pt-0.5">
-                <div
-                  className={`relative w-full flex items-center rounded-2xl transition-all group ${
-                    isReportsGroupActive
-                      ? 'bg-indigo-500/10 dark:bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 font-bold border border-indigo-500/25'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openSubmenuExclusively('reports');
-                      onSelectTab(reportsSubGroups[0].items[0].id as CanonicalNavTab);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(reportsSubGroups[0].items[0].id as CanonicalNavTab)}
-                    onFocus={() => onPreloadTab?.(reportsSubGroups[0].items[0].id as CanonicalNavTab)}
-                    aria-label={t('nav.reports', 'Reports')}
-                    title={t('nav.reports', 'Reports')}
-                    className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
-                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-indigo-500`}
-                  >
-                    <DynamicIcon icon="lucide:book-open-text" className={`w-5 h-5 shrink-0 ${isReportsGroupActive ? 'text-indigo-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                    {!isDesktopCollapsed && <span>{t('nav.reports', 'Reports')}</span>}
-                  </button>
-                  {!isDesktopCollapsed && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSubmenuExclusively('reports')}
-                      aria-expanded={isReportsExpanded}
-                      aria-label={isReportsExpanded ? "Collapse Reports submenu" : "Expand Reports submenu"}
-                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                      title={isReportsExpanded ? "Collapse Reports submenu" : "Expand Reports submenu"}
-                    >
-                      <span className="text-[10px] font-mono font-bold text-indigo-800 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/90 px-1.5 py-0.5 rounded-md border border-indigo-500/25">
-                        {totalReportsCount}
-                      </span>
-                      {isReportsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
-                    </button>
-                  )}
-                </div>
-
-                {!isDesktopCollapsed && (
-                  <AnimatePresence initial={false}>
-                    {isReportsExpanded && (
-                      <m.div
-                        variants={submenuContainerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                        className="overflow-hidden ms-4 ps-3 border-s-2 border-indigo-200 dark:border-indigo-800/80 space-y-3 my-1.5"
-                      >
-                        {reportsSubGroups.map(group => (
-                          <div key={group.title} className="space-y-1">
-                            <div className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 px-2 pt-1 font-semibold">
-                              {group.title}
-                            </div>
-                            {group.items.map(sub => {
-                              const isSubActive = currentTab === sub.id;
-                              return (
-                                <m.div key={sub.id} variants={submenuItemVariants}>
-                                  <button
-                                    onClick={() => {
-                                      onSelectTab(sub.id as CanonicalNavTab);
-                                      if (isMobile) onCloseMobile();
-                                    }}
-                                    onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                    onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                    className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-1.5 text-xs group ${
-                                      isSubActive
-                                        ? 'bg-amber-500/15 border border-amber-500/30 text-amber-800 dark:text-amber-300 font-bold'
-                                        : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                                    }`}
-                                  >
-                                    <div className="flex items-center gap-2 min-w-0 pe-1">
-                                      <DynamicIcon
-                                        icon={sub.icon}
-                                        className={`w-3.5 h-3.5 shrink-0 ${isSubActive ? 'text-amber-400' : 'text-zinc-500 group-hover:text-zinc-300'}`}
-                                      />
-                                      <div className="flex flex-col min-w-0">
-                                        <span className="truncate leading-tight">{t(`report.title.${sub.id}`, sub.label)}</span>
-                                        <span className="text-[9px] font-mono text-zinc-700 dark:text-zinc-300 truncate">{sub.badge}</span>
-                                      </div>
-                                    </div>
-                                    {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0" />}
-                                  </button>
-                                </m.div>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
-
-              {/* 5. Culture (Collapsible Accordion: Heritage Sites, Languages) */}
-              <div className="pt-0.5">
-                <div
-                  className={`relative w-full flex items-center rounded-2xl transition-all group ${
-                    isCultureGroupActive
-                      ? 'bg-purple-500/10 dark:bg-purple-500/15 text-purple-800 dark:text-purple-300 font-bold border border-purple-500/25'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openSubmenuExclusively('culture');
-                      onSelectTab(cultureSubItems[0].id as CanonicalNavTab);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(cultureSubItems[0].id as CanonicalNavTab)}
-                    onFocus={() => onPreloadTab?.(cultureSubItems[0].id as CanonicalNavTab)}
-                    aria-label={t('nav.culture', 'Culture')}
-                    title={t('nav.culture', 'Culture')}
-                    className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
-                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-purple-500`}
-                  >
-                    <Landmark className={`w-5 h-5 shrink-0 ${isCultureGroupActive ? 'text-purple-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                    {!isDesktopCollapsed && <span>{t('nav.culture', 'Culture')}</span>}
-                  </button>
-                  {!isDesktopCollapsed && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSubmenuExclusively('culture')}
-                      aria-expanded={isCultureExpanded}
-                      aria-label={isCultureExpanded ? "Collapse Culture submenu" : "Expand Culture submenu"}
-                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
-                      title={isCultureExpanded ? "Collapse Culture submenu" : "Expand Culture submenu"}
-                    >
-                      <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
-                        {cultureSubItems.length}
-                      </span>
-                      {isCultureExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
-                    </button>
-                  )}
-                </div>
-
-                {!isDesktopCollapsed && (
-                  <AnimatePresence initial={false}>
-                    {isCultureExpanded && (
-                      <m.div
-                        variants={submenuContainerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                        className="overflow-hidden ms-4 ps-3 border-s-2 border-purple-300/40 dark:border-purple-800/80 space-y-1 my-1.5"
-                      >
-                        {cultureSubItems.map(sub => {
-                          const isSubActive = currentTab === sub.id;
-                          return (
-                            <m.div key={sub.id} variants={submenuItemVariants}>
-                              <button
-                                onClick={() => {
-                                  onSelectTab(sub.id as CanonicalNavTab);
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                onPointerEnter={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                onFocus={() => onPreloadTab?.(sub.id as CanonicalNavTab)}
-                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
-                                  isSubActive
-                                    ? 'bg-purple-500/15 border border-purple-500/30 text-purple-800 dark:text-purple-300 font-bold'
-                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
-                                  {typeof sub.icon === 'string' ? (
-                                    <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-purple-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                                  ) : (
-                                    (() => {
-                                      const SubIconComponent = sub.icon;
-                                      return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-purple-400' : 'text-zinc-500 group-hover:text-zinc-300'}`} />;
-                                    })()
-                                  )}
-                                  <div className="flex flex-col min-w-0">
-                                    <span className="truncate">{sub.label}</span>
-                                    <span className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 truncate">{sub.badge}</span>
-                                  </div>
-                                </div>
-                                {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-purple-400 shrink-0" />}
-                              </button>
-                            </m.div>
-                          );
-                        })}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
-
-              {/* 6. Analytics (Collapsible Accordion: Benchmarks, Continental Map, Ethnic Tree) */}
-              <div className="pt-0.5">
-                <div
-                  className={`relative w-full flex items-center rounded-2xl transition-all group ${
-                    isAnalyticsGroupActive
-                      ? 'bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-500/25'
-                      : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                  }`}
-                >
-                  <button
-                    type="button"
-                    onClick={() => {
-                      openSubmenuExclusively('analytics');
-                      onSelectTab(analyticsSubItems[0].id as CanonicalNavTab);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(analyticsSubItems[0].id as CanonicalNavTab)}
-                    onFocus={() => onPreloadTab?.(analyticsSubItems[0].id as CanonicalNavTab)}
-                    aria-label={t('nav.analytics', 'Analytics')}
-                    title={t('nav.analytics', 'Analytics')}
-                    className={`flex-1 min-w-0 flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-2.5 rounded-2xl' : 'gap-3 py-2.5 ps-3.5 pe-1 text-sm rounded-s-2xl'
-                    } text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500`}
-                  >
-                    <DynamicIcon icon="glyphs-poly:analytics" className={`w-5 h-5 shrink-0 ${isAnalyticsGroupActive ? 'text-emerald-500' : 'text-zinc-500 group-hover:text-zinc-300'}`} />
-                    {!isDesktopCollapsed && <span>{t('nav.analytics', 'Analytics')}</span>}
-                  </button>
-                  {!isDesktopCollapsed && (
-                    <button
-                      type="button"
-                      onClick={() => toggleSubmenuExclusively('analytics')}
-                      aria-expanded={isAnalyticsExpanded}
-                      aria-label={isAnalyticsExpanded ? "Collapse Analytics submenu" : "Expand Analytics submenu"}
-                      className="flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title={isAnalyticsExpanded ? "Collapse Analytics submenu" : "Expand Analytics submenu"}
-                    >
-                      <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400 bg-black/5 dark:bg-white/5 px-1.5 py-0.5 rounded-md">
-                        {analyticsSubItems.length}
-                      </span>
-                      {isAnalyticsExpanded ? <ChevronDown className="w-4 h-4 text-zinc-400" /> : <ChevronRight className="w-4 h-4 text-zinc-400 rtl:rotate-180" />}
-                    </button>
-                  )}
-                </div>
-
-                {!isDesktopCollapsed && (
-                  <AnimatePresence initial={false}>
-                    {isAnalyticsExpanded && (
-                      <m.div
-                        variants={submenuContainerVariants}
-                        initial="hidden"
-                        animate="visible"
-                        exit="hidden"
-                        className="overflow-hidden ms-4 ps-3 border-s-2 border-zinc-200 dark:border-zinc-800/80 space-y-1 my-1.5"
-                      >
-                        {analyticsSubItems.map(sub => {
-                          const isSubActive = !sub.isAction && currentTab === sub.id;
-                          return (
-                            <m.div key={sub.id} variants={submenuItemVariants}>
-                              <button
-                                onClick={() => {
-                                  if (sub.onClick) {
-                                    sub.onClick();
-                                  } else {
-                                    onSelectTab(sub.id as CanonicalNavTab);
-                                  }
-                                  if (isMobile) onCloseMobile();
-                                }}
-                                onPointerEnter={() => { if (!sub.isAction) onPreloadTab?.(sub.id as CanonicalNavTab); }}
-                                onFocus={() => { if (!sub.isAction) onPreloadTab?.(sub.id as CanonicalNavTab); }}
-                                className={`relative w-full flex items-center justify-between text-start rounded-xl transition-all cursor-pointer px-3 py-2 text-xs group ${
-                                  isSubActive
-                                    ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-300 font-bold'
-                                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200 hover:bg-black/[0.04] dark:hover:bg-white/[0.04]'
-                                }`}
-                              >
-                                <div className="flex items-center gap-2.5 min-w-0 pe-1">
-                                  {typeof sub.icon === 'string' ? (
-                                    <DynamicIcon icon={sub.icon} className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'}`} />
-                                  ) : (
-                                    (() => {
-                                      const SubIconComponent = sub.icon;
-                                      return <SubIconComponent className={`w-4 h-4 shrink-0 ${isSubActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'}`} />;
-                                    })()
-                                  )}
-                                  <div className="flex flex-col min-w-0">
-                                    <span className="truncate">{sub.label}</span>
-                                    <span className="text-[10px] font-mono text-zinc-700 dark:text-zinc-300 truncate">{sub.badge}</span>
-                                  </div>
-                                </div>
-                                {isSubActive && <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 dark:bg-emerald-400 shrink-0" />}
-                              </button>
-                            </m.div>
-                          );
-                        })}
-                      </m.div>
-                    )}
-                  </AnimatePresence>
-                )}
-              </div>
+              <NavigationAccordionSection
+                menuKey="analytics"
+                label={t('nav.analytics', 'Analytics')}
+                icon="glyphs-poly:analytics"
+                accent="emerald"
+                badgeCount={analyticsSubItems.length}
+                isGroupActive={isAnalyticsGroupActive}
+                isExpanded={isAnalyticsExpanded}
+                isDesktopCollapsed={isDesktopCollapsed}
+                isMobile={isMobile}
+                currentTab={currentTab}
+                firstTargetTab={analyticsSubItems[0].id as CanonicalNavTab}
+                items={analyticsSubItems}
+                onOpenExclusively={openSubmenuExclusively}
+                onToggleExclusively={toggleSubmenuExclusively}
+                onSelectTab={onSelectTab}
+                onCloseMobile={onCloseMobile}
+                onPreloadTab={onPreloadTab}
+              />
             </div>
           </div>
 
@@ -905,7 +490,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               <div className="my-2 mx-auto w-6 h-px bg-zinc-200 dark:bg-zinc-800" />
             ) : (
               <div className="px-4 mb-2">
-                <p className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                <p className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   {t('nav.regions_section', 'REGIONS (UN GEOSCHEME)')}
                 </p>
               </div>
@@ -1009,7 +594,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 {!isDesktopCollapsed && <span>{t('nav.working_papers', 'Working Papers')}</span>}
               </div>
               {!isDesktopCollapsed && (
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-800 dark:text-amber-300 font-semibold">
+                <span className="text-3xs font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-800 dark:text-amber-300 font-semibold">
                   Series
                 </span>
               )}
@@ -1034,7 +619,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 {!isDesktopCollapsed && <span>{t('nav.orientation', 'Orientation & Heritage')}</span>}
               </div>
               {!isDesktopCollapsed && (
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-semibold">
+                <span className="text-3xs font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-semibold">
                   3-Step
                 </span>
               )}
@@ -1059,7 +644,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 {!isDesktopCollapsed && <span>{t('nav.colophon', 'Colophon & Imprint')}</span>}
               </div>
               {!isDesktopCollapsed && (
-                <span className="text-[10px] font-mono uppercase bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded text-stone-700 dark:text-stone-300">
+                <span className="text-3xs font-mono uppercase bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded text-stone-700 dark:text-stone-300">
                   Legal
                 </span>
               )}
@@ -1084,7 +669,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 {!isDesktopCollapsed && <span>{t('nav.cite_observatory', 'Cite Observatory')}</span>}
               </div>
               {!isDesktopCollapsed && (
-                <span className="text-[10px] font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-bold">
+                <span className="text-3xs font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-bold">
                   DOI
                 </span>
               )}
@@ -1114,7 +699,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               {!isDesktopCollapsed && <span>{t('nav.styleGuide', 'Style & Architecture')}</span>}
             </div>
             {!isDesktopCollapsed && (
-              <span className={`text-[10px] font-mono uppercase px-1.5 py-0.5 rounded font-bold transition-colors ${
+              <span className={`text-3xs font-mono uppercase px-1.5 py-0.5 rounded font-bold transition-colors ${
                 currentTab === 'style-guide'
                   ? 'bg-amber-950/60 text-white'
                   : 'bg-amber-500/20 text-amber-900 dark:text-amber-200'
@@ -1144,7 +729,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
           {!isDesktopCollapsed && (
             <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-zinc-800/50 px-2 select-none space-y-1">
-              <div className="text-[10px] leading-relaxed text-zinc-500 dark:text-zinc-400">
+              <div className="text-3xs leading-relaxed text-zinc-500 dark:text-zinc-400">
                 <span className="font-bold text-zinc-800 dark:text-zinc-200 block mb-0.5 font-serif">
                   Afriata Cartographic Observatory
                 </span>
@@ -1207,6 +792,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             />
             <m.div
               ref={mobileDrawerRef}
+              data-dialog-open={isMobileOpen ? 'true' : undefined}
               role="dialog"
               aria-modal="true"
               aria-label="Navigation Menu"
@@ -1223,6 +809,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     Navigation Menu
                   </span>
                   <button
+                    ref={mobileCloseBtnRef}
+                    type="button"
                     onClick={() => {
                       triggerHaptic('light');
                       onCloseMobile();

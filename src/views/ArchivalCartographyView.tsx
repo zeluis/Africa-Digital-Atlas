@@ -22,6 +22,7 @@ import {
 } from '../data/archivalCartographyData';
 import type { TelemetryData } from '../components/cartography/OceanCurrentParticleCanvas';
 import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, ToponymConcordanceItem, useDetailedKingdomsLoaded, ensureDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
+import { ArchivalWorkbenchTabs } from '../components/cartography/ArchivalWorkbenchTabs';
 
 const HistoricalMapCurtainViewer = lazyWithRetry(
   () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer })),
@@ -205,7 +206,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
       <section
         aria-label="Archival Cartography and Oceanic Streamlines Observatory"
         aria-busy={!archivalError}
-        className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex flex-col relative bg-[#FAF8F5] dark:bg-stone-950 p-4 sm:p-6 gap-4 overflow-hidden"
+        className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex flex-col relative bg-parchment dark:bg-stone-950 p-4 sm:p-6 gap-4 overflow-hidden"
       >
         <div className="h-12 w-full max-w-4xl mx-auto rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex items-center justify-between px-4">
           <div className={`h-4 w-52 rounded bg-stone-200 dark:bg-stone-800 ${pulse}`} />
@@ -245,7 +246,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   }
 
   return (
-    <section aria-label="Archival Cartography and Oceanic Streamlines Observatory" className={`w-full ${activeTab === 'curtain' || activeTab === 'streamlines' ? 'h-[calc(100dvh-64px)] min-h-[600px] overflow-hidden' : 'min-h-[calc(100dvh-64px)]'} flex flex-col relative bg-[#FAF8F5] dark:bg-stone-950 select-none`}>
+    <section aria-label="Archival Cartography and Oceanic Streamlines Observatory" className={`w-full ${activeTab === 'curtain' || activeTab === 'streamlines' ? 'h-[calc(100dvh-64px)] min-h-[600px] overflow-hidden' : 'min-h-[calc(100dvh-64px)]'} flex flex-col relative bg-parchment dark:bg-stone-950 select-none`}>
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       
       {/* =========================================================================
@@ -253,10 +254,16 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           (No window scrollbar, no footer, edge-to-edge GIS workbench)
           ========================================================================= */}
       {activeTab === 'curtain' && (
+        <div
+          id="archival-workbench-panel-curtain"
+          role="tabpanel"
+          aria-labelledby="archival-workbench-tab-curtain"
+          className="w-full flex-1 flex flex-col min-h-0"
+        >
         <Suspense
           fallback={
             <div
-              className={`w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-[#FAF8F5] dark:bg-stone-950 ${
+              className={`w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 ${
                 prefersReducedMotion ? '' : 'animate-pulse'
               }`}
               role="status"
@@ -281,6 +288,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             onToponymChange={onToponymChange}
           />
         </Suspense>
+        </div>
       )}
 
       {activeTab !== 'curtain' && (
@@ -294,9 +302,14 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           (Self-contained 100% full-bleed GIS canvas with sleek floating control bar)
           ========================================================================= */}
       {activeTab === 'streamlines' && (
-        <div className={`w-full h-[calc(100vh-64px)] min-h-[600px] overflow-hidden relative flex flex-col ${
-          streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-[#FAF7F2]'
-        }`}>
+        <div
+          id="archival-workbench-panel-streamlines"
+          role="tabpanel"
+          aria-labelledby="archival-workbench-tab-streamlines"
+          className={`w-full h-[calc(100vh-64px)] min-h-[600px] overflow-hidden relative flex flex-col ${
+            streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-parchment-cream'
+          }`}
+        >
           {/* Main Top Floating Workbench & Attached Multi-Row HUD Unit */}
           <div className="fixed top-[72px] sm:top-[76px] left-1/2 -translate-x-1/2 z-40 pointer-events-none flex flex-col items-center gap-1.5 w-[96%] max-w-[1440px]">
             {/* 1. Main Floating Switcher Bar */}
@@ -304,45 +317,21 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               layout
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#FAF7F2]/95 dark:bg-[#1E1B18]/95 border border-[#E5DDD0] dark:border-[#38322B] shadow-xl backdrop-blur-md text-xs no-drag select-none"
+              className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-xl backdrop-blur-md text-xs no-drag select-none"
             >
-              <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B]">
-                <button
-                  type="button"
-                  onClick={() => handleSelectWorkbenchTab('curtain')}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-                  title="Georeferenced Map Curtain Workbench"
-                >
-                  <SlidersHorizontal className="w-3 h-3" />
-                  <span>Map Curtain</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectWorkbenchTab('streamlines')}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer bg-cyan-700 text-white shadow-xs"
-                  title="Seasonal Oceanic Streamlines Workbench"
-                >
-                  <Wind className="w-3 h-3 text-cyan-400" />
-                  <span>Streamlines</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => handleSelectWorkbenchTab('kingdoms')}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-                  title="Pre-Colonial Kingdoms Matrix Workbench"
-                >
-                  <Compass className="w-3 h-3 text-purple-400" />
-                  <span>Kingdoms ({PRE_COLONIAL_ENTITIES.length})</span>
-                </button>
+              <div className="flex items-center gap-1">
+                <ArchivalWorkbenchTabs
+                  activeTab={activeTab}
+                  onSelectTab={handleSelectWorkbenchTab}
+                  kingdomsCount={PRE_COLONIAL_ENTITIES.length}
+                />
 
                 {/* Streamlines Theme Toggle Button - ONLY on this workbench view */}
-                <div className="w-[1px] h-3.5 bg-stone-300 dark:bg-stone-700 mx-0.5" />
+                <div className="w-px h-3.5 bg-stone-300 dark:bg-stone-700 mx-0.5" />
                 <button
                   type="button"
                   onClick={() => setStreamlinesTheme(t => (t === 'dark' ? 'light' : 'dark'))}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer border ${
+                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-3xs font-mono font-bold transition-all cursor-pointer border ${
                     streamlinesTheme === 'dark'
                       ? 'bg-slate-900 text-cyan-300 border-cyan-500/40 hover:bg-slate-800 shadow-2xs'
                       : 'bg-amber-100 text-amber-950 border-amber-400 hover:bg-amber-200 shadow-2xs'
@@ -381,7 +370,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 {/* Left Group: Quarterly Selectors + Info Panel Drawer Toggles */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {/* Quarter Selector Tabs: Q1, Q2, Q3, Q4 */}
-                  <div className={`flex items-center gap-1 p-1 rounded-xl text-[11px] font-mono shrink-0 border-2 ${
+                  <div className={`flex items-center gap-1 p-1 rounded-xl text-2xs font-mono shrink-0 border-2 ${
                     streamlinesTheme === 'light' ? 'bg-stone-100 border-stone-400' : 'bg-slate-900 border-slate-700'
                   }`}>
                     {SEASONAL_WIND_REGIMES.map(regime => (
@@ -405,10 +394,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                     ))}
                   </div>
 
-                  <div className={`w-[1px] h-5 mx-0.5 hidden sm:block ${streamlinesTheme === 'light' ? 'bg-stone-400' : 'bg-slate-700'}`} />
+                  <div className={`w-px h-5 mx-0.5 hidden sm:block ${streamlinesTheme === 'light' ? 'bg-stone-400' : 'bg-slate-700'}`} />
 
                   {/* Sliding Info Panel Drawer Toggles right beside quarterly selectors */}
-                  <div className={`flex items-center gap-1 p-1 rounded-xl text-[10.5px] font-mono shrink-0 border-2 ${
+                  <div className={`flex items-center gap-1 p-1 rounded-xl text-3xs font-mono shrink-0 border-2 ${
                     streamlinesTheme === 'light' ? 'bg-stone-100 border-stone-400' : 'bg-slate-900 border-slate-700'
                   }`}>
                     <button
@@ -504,10 +493,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 {/* Right Group: Simulation Controls (Speed, Density, Currents, Winds, Play/Pause) */}
                 <div className="flex flex-wrap items-center gap-2 shrink-0">
                   {/* Speed Multiplier Pills */}
-                  <div className={`flex items-center gap-0.5 p-0.5 rounded-xl text-[10.5px] font-mono border-2 ${
+                  <div className={`flex items-center gap-0.5 p-0.5 rounded-xl text-3xs font-mono border-2 ${
                     streamlinesTheme === 'light' ? 'bg-stone-100 border-stone-400' : 'bg-slate-900 border-slate-700'
                   }`}>
-                    <span className={`text-[9.5px] px-1.5 font-black uppercase tracking-wider ${
+                    <span className={`text-4xs px-1.5 font-black uppercase tracking-wider ${
                       streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'
                     }`}>Speed:</span>
                     {[0.5, 1.0, 1.5, 2.0].map(s => (
@@ -532,10 +521,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   </div>
 
                   {/* Particle Density Pills */}
-                  <div className={`flex items-center gap-0.5 p-0.5 rounded-xl text-[10.5px] font-mono border-2 ${
+                  <div className={`flex items-center gap-0.5 p-0.5 rounded-xl text-3xs font-mono border-2 ${
                     streamlinesTheme === 'light' ? 'bg-stone-100 border-stone-400' : 'bg-slate-900 border-slate-700'
                   }`}>
-                    <span className={`text-[9.5px] px-1.5 font-black uppercase tracking-wider ${
+                    <span className={`text-4xs px-1.5 font-black uppercase tracking-wider ${
                       streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'
                     }`}>Density:</span>
                     {(['low', 'medium', 'high'] as const).map(d => (
@@ -559,14 +548,14 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                     ))}
                   </div>
 
-                  <div className={`w-[1px] h-5 mx-0.5 hidden sm:block ${streamlinesTheme === 'light' ? 'bg-stone-400' : 'bg-slate-700'}`} />
+                  <div className={`w-px h-5 mx-0.5 hidden sm:block ${streamlinesTheme === 'light' ? 'bg-stone-400' : 'bg-slate-700'}`} />
 
                   {/* Vector Layer Toggles: Currents / Trade Winds / Play-Pause */}
                   <div className="flex items-center gap-1.5 shrink-0">
                     <button
                       type="button"
                       onClick={() => setShowCurrents(v => !v)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-mono font-black flex items-center gap-1.5 transition-all cursor-pointer border-2 ${
+                      className={`px-2.5 py-1.5 rounded-xl text-3xs font-mono font-black flex items-center gap-1.5 transition-all cursor-pointer border-2 ${
                         showCurrents
                           ? streamlinesTheme === 'light'
                             ? 'bg-cyan-100 text-cyan-950 border-cyan-600 shadow-xs'
@@ -584,7 +573,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                     <button
                       type="button"
                       onClick={() => setShowWinds(v => !v)}
-                      className={`px-2.5 py-1.5 rounded-xl text-[10.5px] font-mono font-black flex items-center gap-1.5 transition-all cursor-pointer border-2 ${
+                      className={`px-2.5 py-1.5 rounded-xl text-3xs font-mono font-black flex items-center gap-1.5 transition-all cursor-pointer border-2 ${
                         showWinds
                           ? streamlinesTheme === 'light'
                             ? 'bg-emerald-100 text-emerald-950 border-emerald-600 shadow-xs'
@@ -626,7 +615,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               }`}>
                 {/* Left: Seasonal Title & Months */}
                 <div className="flex flex-wrap items-center gap-2 min-w-0 shrink-0">
-                  <span className={`inline-flex items-center gap-1.5 font-mono text-[11px] font-black uppercase tracking-wider shrink-0 ${
+                  <span className={`inline-flex items-center gap-1.5 font-mono text-2xs font-black uppercase tracking-wider shrink-0 ${
                     streamlinesTheme === 'light' 
                       ? 'text-cyan-800' 
                       : 'text-cyan-300'
@@ -643,7 +632,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 </div>
 
                 {/* Right: High-Contrast Live Cursor Coordinates & Current/Wind Flow Telemetry Badge */}
-                <div className="flex items-center gap-2 shrink-0 font-mono text-[11px]">
+                <div className="flex items-center gap-2 shrink-0 font-mono text-2xs">
                   <div className={`px-3.5 py-1.5 rounded-xl border-2 flex items-center gap-2.5 transition-colors ${
                     streamlinesTheme === 'light' 
                       ? 'bg-white border-stone-400 text-stone-950 shadow-sm font-black' 
@@ -1008,7 +997,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             fallback={
               <div
                 className={`w-full h-full flex-1 min-h-[520px] ${
-                  streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-[#FAF7F2]'
+                  streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-parchment-cream'
                 } ${prefersReducedMotion ? '' : 'animate-pulse'}`}
                 role="status"
                 aria-label="Loading oceanic streamlines simulation"
@@ -1035,7 +1024,12 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           (Standard window scroll, no double scrollbars, visible footer)
           ========================================================================= */}
       {activeTab === 'kingdoms' && (
-        <div className="w-full flex-1 flex flex-col">
+        <div
+          id="archival-workbench-panel-kingdoms"
+          role="tabpanel"
+          aria-labelledby="archival-workbench-tab-kingdoms"
+          className="w-full flex-1 flex flex-col"
+        >
           <div className="px-3 sm:px-6 lg:px-8 py-4 pt-20 sm:pt-24 space-y-6 w-full flex-1">
             
             {/* Top Fixed Header Control Bar */}
@@ -1044,45 +1038,19 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 layout
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-[#FAF7F2]/95 dark:bg-[#1E1B18]/95 border border-[#E5DDD0] dark:border-[#38322B] shadow-xl backdrop-blur-md text-xs no-drag select-none"
+                className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-xl backdrop-blur-md text-xs no-drag select-none"
               >
-                <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-[#E5DDD0] dark:border-[#38322B]">
-                  <button
-                    type="button"
-                    onClick={() => handleSelectWorkbenchTab('curtain')}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-                    title="Georeferenced Map Curtain Workbench"
-                  >
-                    <SlidersHorizontal className="w-3 h-3" />
-                    <span>Map Curtain</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectWorkbenchTab('streamlines')}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100"
-                    title="Seasonal Oceanic Streamlines Workbench"
-                  >
-                    <Wind className="w-3 h-3 text-cyan-400" />
-                    <span>Streamlines</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => handleSelectWorkbenchTab('kingdoms')}
-                    className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all cursor-pointer bg-purple-700 text-white shadow-xs"
-                    title="Pre-Colonial Kingdoms Matrix Workbench"
-                  >
-                    <Compass className="w-3 h-3 text-purple-400" />
-                    <span>Kingdoms ({PRE_COLONIAL_ENTITIES.length})</span>
-                  </button>
-                </div>
+                <ArchivalWorkbenchTabs
+                  activeTab={activeTab}
+                  onSelectTab={handleSelectWorkbenchTab}
+                  kingdomsCount={PRE_COLONIAL_ENTITIES.length}
+                />
 
                 {/* Toponymic Concordance Button */}
                 <button
                   type="button"
                   onClick={() => setIsToponymConcordanceOpen(true)}
-                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 text-[10px] font-mono font-bold transition-all cursor-pointer shadow-2xs"
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 text-3xs font-mono font-bold transition-all cursor-pointer shadow-2xs"
                   title="Open Toponymic Concordance Index Table"
                 >
                   <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-400" />
@@ -1093,7 +1061,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs">
               <div className="space-y-1 text-left">
-                <span className="text-[10px] font-mono uppercase font-bold tracking-wider text-purple-700 dark:text-purple-400">
+                <span className="text-3xs font-mono uppercase font-bold tracking-wider text-purple-700 dark:text-purple-400">
                   Pre-Colonial State Formations &amp; Polities Matrix
                 </span>
                 <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
@@ -1139,7 +1107,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   }`}
                 >
                   <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 text-[11px]">
+                    <div className="flex items-center justify-between gap-2 text-2xs">
                       <span className="inline-flex items-center gap-1.5 font-sans font-bold text-stone-800 dark:text-stone-200">
                         <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
                           <circle cx="4" cy="4" r="4" fill={entity.color} />
@@ -1147,7 +1115,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                         <span className="truncate max-w-[140px]">{entity.regionBadge}</span>
                       </span>
 
-                      <span className="text-[10px] font-mono font-bold text-stone-600 dark:text-stone-400 shrink-0 text-right">
+                      <span className="text-3xs font-mono font-bold text-stone-600 dark:text-stone-400 shrink-0 text-right">
                         {entity.period}
                       </span>
                     </div>
@@ -1173,7 +1141,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                       <span className="font-semibold text-stone-900 dark:text-stone-100 text-right truncate">{entity.tradeSpecialty}</span>
                     </div>
                     <div className="pt-1">
-                      <span className="text-stone-500 dark:text-stone-400 block text-[10px] uppercase font-mono font-bold">Modern Territorial Footprint:</span>
+                      <span className="text-stone-500 dark:text-stone-400 block text-3xs uppercase font-mono font-bold">Modern Territorial Footprint:</span>
                       <span className="text-purple-700 dark:text-purple-300 font-semibold leading-tight block mt-0.5">{entity.modernCountries.join(', ')}</span>
                     </div>
 
@@ -1191,7 +1159,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                             });
                           }
                         }}
-                        className="py-2 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/30 text-[10.5px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                        className="py-2 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
                         title={`Inspect ${entity.name} 3D Material Culture Artifacts`}
                       >
                         <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
@@ -1211,7 +1179,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                             });
                           }
                         }}
-                        className="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/30 text-[10.5px] font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                        className="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
                         title={`Inspect ${entity.name} Dynastic Succession & Queen Mothers`}
                       >
                         <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
@@ -1224,7 +1192,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                           setFocusedEntity(entity);
                           handleSelectWorkbenchTab('curtain');
                         }}
-                        className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-[10.5px] font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
+                        className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-3xs font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
                         title={`View ${entity.name} on Map Curtain`}
                       >
                         <span>Curtain</span>

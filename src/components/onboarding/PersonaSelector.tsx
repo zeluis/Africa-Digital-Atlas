@@ -127,7 +127,7 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
             {stage === 'all' && 'Tailor Your Experience • Choose Your Interest Track'}
           </span>
         </div>
-        <span className="text-[11px] text-stone-500 hidden sm:inline">
+        <span className="text-2xs text-stone-500 hidden sm:inline">
           Tap a track to enter directly, or continue the full tour
         </span>
       </div>
@@ -155,8 +155,14 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
               <div className="flex items-start justify-between gap-2 w-full">
                 <div className="flex items-center gap-2.5">
                   <div 
-                    className="p-2 rounded-xl text-white flex items-center justify-center transition-transform group-hover:scale-105 shadow-xs"
-                    style={{ backgroundColor: track.primaryTone }}
+                    className={`p-2 rounded-xl text-white flex items-center justify-center transition-transform group-hover:scale-105 shadow-xs ${
+                      ({
+                        researcher: 'bg-amber-800',
+                        economist: 'bg-emerald-700',
+                        diaspora: 'bg-indigo-600',
+                        'fast-track': 'bg-teal-700',
+                      } as Record<string, string>)[track.id] || 'bg-amber-800'
+                    }`}
                   >
                     <Icon className="w-4 h-4 text-white" />
                   </div>
@@ -166,13 +172,13 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
                     }`}>
                       {track.title}
                     </h2>
-                    <span className="text-[10px] text-stone-500 block font-mono">
+                    <span className="text-3xs text-stone-500 block font-mono">
                       {track.role}
                     </span>
                   </div>
                 </div>
 
-                <span className={`text-[10px] font-mono font-bold uppercase tracking-wider whitespace-nowrap ${track.pillText}`}>
+                <span className={`text-3xs font-mono font-bold uppercase tracking-wider whitespace-nowrap ${track.pillText}`}>
                   {track.badge}
                 </span>
               </div>
@@ -181,9 +187,18 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
                 {track.description}
               </p>
 
-              <div className="pt-2 border-t border-stone-100 flex items-center justify-between w-full text-[11px]">
+              <div className="pt-2 border-t border-stone-100 flex items-center justify-between w-full text-2xs">
                 <div className="flex items-center gap-1.5 text-stone-500">
-                  <span className="w-1.5 h-1.5 rounded-full" style={{ backgroundColor: track.primaryTone }} />
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      ({
+                        researcher: 'bg-amber-800',
+                        economist: 'bg-emerald-700',
+                        diaspora: 'bg-indigo-600',
+                        'fast-track': 'bg-teal-700',
+                      } as Record<string, string>)[track.id] || 'bg-amber-800'
+                    }`}
+                  />
                   <span className="truncate max-w-[200px]">{track.recommendedFeatures[0]}</span>
                 </div>
                 <div className={`flex items-center gap-1 font-medium group-hover:translate-x-0.5 transition-transform shrink-0 ${

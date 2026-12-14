@@ -13,7 +13,19 @@
  */
 
 import { AfricanRegion } from './types';
-import { atlas } from './atlas-store';
+import { COUNTRIES_DATA } from './africaRegionsMeta';
+
+const EXTRA_TERRITORY_REGIONS: Record<string, AfricanRegion> = {
+  SML: 'Eastern Africa',
+  REU: 'Eastern Africa',
+  MYT: 'Eastern Africa',
+  SHN: 'Western Africa',
+};
+
+function resolveEntityRegionById(countryIdOrIso: string): AfricanRegion | undefined {
+  const id = countryIdOrIso.toUpperCase();
+  return COUNTRIES_DATA[id]?.region ?? EXTRA_TERRITORY_REGIONS[id];
+}
 
 export interface UnGeoschemeTonalPalette {
   id: AfricanRegion;
@@ -106,7 +118,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-amber-50 dark:bg-amber-500/15',
       border: 'border-amber-200/80 dark:border-amber-400/35',
       text: 'text-amber-950 dark:text-amber-200 font-medium',
-      activeBg: 'bg-[#C2410C] text-white',
+      activeBg: 'bg-amber-700 text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -116,10 +128,10 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-amber-800 dark:text-amber-300'
     },
     button: {
-      primary: 'bg-[#C2410C] hover:bg-amber-800 text-white shadow-amber-500/20',
+      primary: 'bg-amber-700 hover:bg-amber-800 text-white shadow-amber-500/20',
       outline: 'border-amber-500/30 text-amber-900 dark:text-amber-300 hover:bg-amber-500/10'
     },
-    gradient: 'from-[#FFA500] via-amber-500 to-orange-600'
+    gradient: 'from-amber-500 via-amber-500 to-orange-600'
   },
 
   'Central Africa': {
@@ -154,7 +166,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-fuchsia-50 dark:bg-fuchsia-500/15',
       border: 'border-fuchsia-200/80 dark:border-fuchsia-400/35',
       text: 'text-fuchsia-950 dark:text-fuchsia-200 font-medium',
-      activeBg: 'bg-[#D900D8] text-white',
+      activeBg: 'bg-fuchsia-600 text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -164,10 +176,10 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-fuchsia-800 dark:text-fuchsia-300'
     },
     button: {
-      primary: 'bg-[#D900D8] hover:bg-fuchsia-600 text-white shadow-fuchsia-500/20',
+      primary: 'bg-fuchsia-600 hover:bg-fuchsia-700 text-white shadow-fuchsia-500/20',
       outline: 'border-fuchsia-500/30 text-fuchsia-900 dark:text-fuchsia-300 hover:bg-fuchsia-500/10'
     },
-    gradient: 'from-[#FF00FE] via-fuchsia-500 to-purple-600'
+    gradient: 'from-fuchsia-500 via-fuchsia-500 to-purple-600'
   },
 
   'Northern Africa': {
@@ -202,7 +214,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-blue-50 dark:bg-blue-500/15',
       border: 'border-blue-200/80 dark:border-blue-400/35',
       text: 'text-blue-950 dark:text-blue-200 font-medium',
-      activeBg: 'bg-[#1802FF] text-white',
+      activeBg: 'bg-blue-700 text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -212,10 +224,10 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-blue-800 dark:text-blue-300'
     },
     button: {
-      primary: 'bg-[#1802FF] hover:bg-blue-700 text-white shadow-blue-600/20',
+      primary: 'bg-blue-700 hover:bg-blue-800 text-white shadow-blue-600/20',
       outline: 'border-blue-600/30 text-blue-900 dark:text-blue-300 hover:bg-blue-600/10'
     },
-    gradient: 'from-[#1802FF] via-blue-600 to-indigo-700'
+    gradient: 'from-blue-600 via-blue-600 to-indigo-700'
   },
 
   'Southern Africa': {
@@ -250,7 +262,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-red-50 dark:bg-red-500/15',
       border: 'border-red-200/80 dark:border-red-400/35',
       text: 'text-red-950 dark:text-red-200 font-medium',
-      activeBg: 'bg-[#E00808] text-white',
+      activeBg: 'bg-red-600 text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -260,10 +272,10 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-red-800 dark:text-red-300'
     },
     button: {
-      primary: 'bg-[#E00808] hover:bg-red-600 text-white shadow-red-500/20',
+      primary: 'bg-red-600 hover:bg-red-700 text-white shadow-red-500/20',
       outline: 'border-red-500/30 text-red-900 dark:text-red-300 hover:bg-red-500/10'
     },
-    gradient: 'from-[#FF0A0A] via-red-600 to-rose-700'
+    gradient: 'from-red-600 via-red-600 to-rose-700'
   },
 
   'Western Africa': {
@@ -298,7 +310,7 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       bg: 'bg-emerald-50 dark:bg-emerald-500/15',
       border: 'border-emerald-200/80 dark:border-emerald-400/35',
       text: 'text-emerald-950 dark:text-emerald-200 font-medium',
-      activeBg: 'bg-[#047857] text-white',
+      activeBg: 'bg-emerald-700 text-white',
       activeText: 'text-white font-bold'
     },
     card: {
@@ -308,10 +320,10 @@ export const UN_GEOSCHEME_TONAL_PALETTES: Record<AfricanRegion, UnGeoschemeTonal
       accentText: 'text-emerald-800 dark:text-emerald-300'
     },
     button: {
-      primary: 'bg-[#047857] hover:bg-emerald-700 text-white shadow-emerald-500/20',
+      primary: 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-emerald-500/20',
       outline: 'border-emerald-500/30 text-emerald-900 dark:text-emerald-300 hover:bg-emerald-500/10'
     },
-    gradient: 'from-[#00FF00] via-emerald-500 to-green-700'
+    gradient: 'from-emerald-500 via-emerald-500 to-emerald-700'
   }
 };
 
@@ -340,10 +352,9 @@ export function getRegionTonalPalette(region: string): UnGeoschemeTonalPalette {
  * Get the UN Geoscheme Tonal Palette for any African Country (by ISO3 or ISO2)
  */
 export function getCountryRegionTonalPalette(countryIdOrIso: string): UnGeoschemeTonalPalette {
-  const id = countryIdOrIso.toUpperCase();
-  const entity = atlas.getEntity(id);
-  if (entity?.region) {
-    return getRegionTonalPalette(entity.region);
+  const region = resolveEntityRegionById(countryIdOrIso);
+  if (region) {
+    return getRegionTonalPalette(region);
   }
   return UN_GEOSCHEME_TONAL_PALETTES['Western Africa'];
 }
@@ -382,8 +393,7 @@ export function getRegionCalmColor(region?: string): string {
  * Returns the CSS variable for the country's region calm tonal surface
  */
 export function getCountryRegionCalmColor(countryId: string): string {
-  const entity = atlas.getEntity(countryId);
-  return getRegionCalmColor(entity?.region);
+  return getRegionCalmColor(resolveEntityRegionById(countryId));
 }
 
 const REGION_CALM_CLASS_MAP: Record<string, string> = {

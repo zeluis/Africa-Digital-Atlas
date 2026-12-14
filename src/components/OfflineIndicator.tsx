@@ -148,7 +148,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
             <button
               type="button"
               onClick={() => onOpenColophon?.()}
-              className="text-[11px] text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer font-mono"
+              className="text-2xs text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer font-mono"
               title="Inspect Offline Expedition Cache Diagnostics"
             >
               <Database className="w-3 h-3 text-emerald-400" />

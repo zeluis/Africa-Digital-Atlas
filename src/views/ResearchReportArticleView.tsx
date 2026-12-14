@@ -33,6 +33,7 @@ import { ReportVoiceReader } from '../components/ReportVoiceReader';
 import { resolveDoi, SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { SemanticReportRenderer } from '../components/SemanticReportRenderer';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
+import { getCategoryOrbBgClass, getCategoryTextClass } from '../utils/categoryTheme';
 import { getConcordanceEntry, getVerifiedPublicationUrl, useDoiConcordanceLoaded } from '../data/reportDoiConcordance';
 import { verifyDoiWithCrossref, DoiVerificationResult } from '../services/crossrefService';
 import { exportPublicationPDF } from '../utils/academicExport';
@@ -40,6 +41,8 @@ import { AfriataReport } from '../types/afriataReport';
 import { downloadFile } from '../utils/exportUtils';
 import { AFRIATA_SITE_URL } from '../utils/citationFormatter';
 import { useSectionSpy } from '../hooks/useSectionSpy';
+import { useReadingProgress } from '../hooks/useReadingProgress';
+import '../components/reports/editorialReport.css';
 
 interface ResearchReportArticleViewProps {
   reportId: string;
@@ -71,7 +74,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   }, [report.sections, activeSectionId]);
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
   const [crossrefStatus, setCrossrefStatus] = useState<DoiVerificationResult | null>(null);
-  const [readingProgress, setReadingProgress] = useState<number>(0);
+  const readingProgress = useReadingProgress();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
 
   const handleDownloadPdf = async () => {
@@ -161,24 +164,6 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
     };
   }, [report, concordance]);
 
-  // Compositor progress fallback (for browsers without CSS animation-timeline: scroll())
-  useEffect(() => {
-    const supportsScrollTimeline = typeof CSS !== 'undefined' && typeof CSS.supports === 'function' && CSS.supports('animation-timeline', 'scroll()');
-    if (supportsScrollTimeline) return;
-
-    const handleScroll = () => {
-      const totalHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (totalHeight > 0) {
-        const progress = Math.min(Math.max((window.scrollY / totalHeight) * 100, 0), 100);
-        setReadingProgress(progress);
-      }
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   const sectionIds = useMemo(() => report.sections.map(s => s.id), [report.sections]);
   useSectionSpy(sectionIds, (id) => {
     setActiveSectionId(id);
@@ -192,11 +177,13 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
     <article aria-label={report.title} className="printable-article relative space-y-8 pb-16 animate-in fade-in duration-300" id="research-report-article-view">
       {/* Top Reading Progress Bar */}
       <div
-        className="fixed top-0 left-0 right-0 h-1 bg-amber-500 z-50 transition-all duration-150 no-print scroll-reading-progress"
-        ref={(el) => {
-          if (el) el.style.width = `${readingProgress}%`;
-        }}
-      />
+        aria-hidden="true"
+        className="fixed top-0 left-0 right-0 h-1 text-amber-500 z-50 transition-all duration-150 no-print scroll-reading-progress pointer-events-none"
+      >
+        <svg viewBox="0 0 100 1" preserveAspectRatio="none" className="w-full h-full block">
+          <rect x="0" y="0" width={readingProgress} height="1" className="fill-current" />
+        </svg>
+      </div>
 
       {/* Navigation Breadcrumb Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-xs no-print">
@@ -213,8 +200,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           )}
           <span aria-hidden="true">/</span>
           <span
-            className="font-semibold truncate"
-            style={{ color: report.categoryColor }}
+            className={`font-semibold truncate ${getCategoryTextClass(report.categoryColor)}`}
           >
             {report.categoryLabel}
           </span>
@@ -230,7 +216,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           />
 
           {/* Font Size Toggler */}
-          <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-xl p-0.5 border border-zinc-200 dark:border-zinc-700 text-[11px]">
+          <div className="flex items-center bg-zinc-100 dark:bg-zinc-800 rounded-xl p-0.5 border border-zinc-200 dark:border-zinc-700 text-2xs">
             <button
               type="button"
               onClick={() => setFontSize('normal')}
@@ -316,20 +302,19 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
       {/* Scholarly Article Header Banner */}
       <header className="article-header p-6 md:p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden space-y-6">
         <div 
-          className="absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20"
-          style={{ backgroundColor: report.categoryColor }}
+          className={`absolute top-0 right-0 w-80 h-80 rounded-full blur-3xl pointer-events-none opacity-20 ${getCategoryOrbBgClass(report.categoryColor)}`}
         />
 
         <div className="relative space-y-4 max-w-4xl">
           <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1.5 text-xs">
-            <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 inline-flex items-center gap-1.5">
+            <span className="text-2xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 inline-flex items-center gap-1.5">
               <Sparkles className="w-3 h-3" />
               <span>{pubType}</span>
             </span>
 
             <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
 
-            <span className="text-[11px] font-mono font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
+            <span className="text-2xs font-mono font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
               {typeof report.classification === 'string' 
                 ? report.classification 
                 : (report.classification?.disciplines?.[0] || report.classification?.pillar || 'Scholarly Research')}
@@ -360,7 +345,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
 
           {/* Geographic Coverage ISO-3 Metadata */}
           {geoCoverage.length > 0 && (
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-[11px]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-2xs">
               <span className="font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
                 <Globe2 className="w-3 h-3" />
                 <span>Scope:</span>
@@ -406,7 +391,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <button
               type="button"
               onClick={() => atlasModalStore.openDoiVerification(report.id)}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold transition-all cursor-pointer ${
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-3xs font-mono font-bold transition-all cursor-pointer ${
                 verifiedPub.isVerified || crossrefStatus?.status === 'verified'
                   ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-200'
                   : crossrefStatus?.status === 'mismatch'
@@ -439,20 +424,20 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
         {concordance && !report.isWorkingPaper && (
           <div className="relative p-3.5 sm:p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1 min-w-0">
-              <div className="text-[10px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+              <div className="text-3xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
                 Primary Source Literature (Crossref Concordance)
               </div>
               <div className="font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
                 {concordance.verifiedTitle || concordance.title}
               </div>
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+              <div className="text-2xs text-zinc-500 dark:text-zinc-400">
                 {concordance.authors?.join(', ')}{concordance.year ? ` (${concordance.year})` : ''}{concordance.journal ? ` · ${concordance.journal}` : ''}
               </div>
             </div>
             <a
               href={concordance.canonicalUrl || resolveDoi(concordance.doi || '')}
               {...SAFE_EXTERNAL_LINK_PROPS}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-[11px] font-mono font-bold text-amber-700 dark:text-amber-400 hover:border-amber-500 transition-colors shrink-0 self-start sm:self-center"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-2xs font-mono font-bold text-amber-700 dark:text-amber-400 hover:border-amber-500 transition-colors shrink-0 self-start sm:self-center"
             >
               <span>{concordance.doi ? `DOI: ${concordance.doi}` : 'Primary Publication'}</span>
               <ExternalLink className="w-3 h-3" />
@@ -631,7 +616,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                     <Sparkles className="w-4 h-4" />
                   </div>
                   <div>
-                    <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono">
+                    <div className="text-2xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono">
                       Analytical Core Takeaway
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 mt-0.5 leading-relaxed">
@@ -657,7 +642,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>Scholarly Provenance &amp; Integrity Audit</span>
               </div>
-              <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+              <span className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 Documented Synthesis Schema v1.0
               </span>
             </div>
@@ -666,15 +651,15 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               This monograph complies with the <strong className="text-zinc-800 dark:text-zinc-200">Afriata Universal Monograph Schema</strong>. Data points, historical toponyms, and genomic/demographic indices are synchronized with primary archives (TAST, World Bank, UNESCO, and peer-reviewed journals).
             </p>
 
-            <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-[11px] font-mono">
+            <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-2xs font-mono">
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80">
-                <span className="text-zinc-400 block text-[10px] uppercase">Persistent DOI</span>
+                <span className="text-zinc-400 block text-3xs uppercase">Persistent DOI</span>
                 <span className="text-amber-600 dark:text-amber-400 font-bold truncate block">{report.doi}</span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80">
-                <span className="text-zinc-400 block text-[10px] uppercase">Cryptographic SHA-256</span>
-                <span className="text-zinc-600 dark:text-zinc-300 truncate block font-mono text-[10px]">
+                <span className="text-zinc-400 block text-3xs uppercase">Cryptographic SHA-256</span>
+                <span className="text-zinc-600 dark:text-zinc-300 truncate block font-mono text-3xs">
                   {shaFingerprint ? `${shaFingerprint.substring(0, 24)}...` : 'sha256-verified-afriata-monograph'}
                 </span>
               </div>
@@ -715,7 +700,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                     <a
                       href={`https://scholar.google.com/scholar?q=${encodeURIComponent(`${cit.title} ${cit.authors}`)}`}
                       {...SAFE_EXTERNAL_LINK_PROPS}
-                      className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 hover:underline"
+                      className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 hover:underline"
                       title="Search on Google Scholar for open access PDF or citations"
                     >
                       <span>Scholar Search</span>

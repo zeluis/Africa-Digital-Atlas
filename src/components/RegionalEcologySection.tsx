@@ -51,7 +51,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+            <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
               TRANSBOUNDARY BIOSPHERE &amp; CLIMATE RESILIENCE
             </span>
           </div>
@@ -80,7 +80,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
               >
                 <Leaf className="w-3.5 h-3.5 text-emerald-500" />
                 <span>{eco.name}</span>
-                <span className="text-[10px] font-mono opacity-70 font-normal">
+                <span className="text-3xs font-mono opacity-70 font-normal">
                   ({eco.type})
                 </span>
               </button>
@@ -97,7 +97,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300">
+                <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300">
                   {activeEco.type.toUpperCase()}
                 </span>
               </div>
@@ -107,7 +107,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             </div>
 
             <div className="text-right">
-              <span className="text-zinc-500 block text-[10px] font-mono uppercase">Geographic Footprint</span>
+              <span className="text-zinc-500 block text-3xs font-mono uppercase">Geographic Footprint</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm font-mono">
                 {activeEco.areaKm2}
               </span>
@@ -153,7 +153,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
           {/* Climate Mitigation Value & Treaty Protocol */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
+              <span className="text-2xs font-mono font-bold uppercase text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 Carbon Sequestration & Climate Mitigation Value
               </span>
@@ -163,7 +163,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             </div>
 
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
+              <span className="text-2xs font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
                 <FileCheck2 className="w-3.5 h-3.5" />
                 Governing Treaty & Multilateral Accord
               </span>

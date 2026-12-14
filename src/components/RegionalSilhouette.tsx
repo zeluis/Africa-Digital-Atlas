@@ -103,17 +103,17 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
 
           {/* Header Ribbon of the Regional Silhouette Card */}
           <div className="relative z-10 flex items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800/80 pb-2.5">
-            <div className="flex items-center gap-1.5 font-mono text-[11px] font-semibold text-zinc-500 dark:text-zinc-400">
+            <div className="flex items-center gap-1.5 font-mono text-2xs font-semibold text-zinc-500 dark:text-zinc-400">
               <Crosshair className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
               <span>REGIONAL SVG</span>
             </div>
 
             <div className="flex items-center gap-1">
-              <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
+              <span className="text-3xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-700">
                 M49: {data.m49Code}
               </span>
               <span 
-                className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-md border ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
+                className={`text-3xs font-mono font-bold px-2 py-0.5 rounded-md border ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
               >
                 UN REGION
               </span>
@@ -136,8 +136,8 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             {showGrid && (
               <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
                 <div className="w-full h-full border border-dashed border-zinc-400 dark:border-zinc-700 rounded-2xl" />
-                <div className="absolute w-full h-[1px] bg-zinc-400/60 dark:bg-zinc-700/60" />
-                <div className="absolute h-full w-[1px] bg-zinc-400/60 dark:bg-zinc-700/60" />
+                <div className="absolute w-full h-px bg-zinc-400/60 dark:bg-zinc-700/60" />
+                <div className="absolute h-full w-px bg-zinc-400/60 dark:bg-zinc-700/60" />
                 <div className="absolute w-28 h-28 border border-zinc-400/40 dark:border-zinc-600/40 rounded-full" />
               </div>
             )}
@@ -175,7 +175,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                 <text
                   y="16"
                   textAnchor="middle"
-                  className="text-[11px] font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-md"
+                  className="text-2xs font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-md"
                 >
                   {data.name.toUpperCase()}
                 </text>
@@ -189,7 +189,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                   <text
                     x="7"
                     y="3"
-                    className="text-[9px] font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-xs"
+                    className="text-4xs font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-xs"
                   >
                     ★ {cap.name}
                   </text>
@@ -203,24 +203,24 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             </div>
 
             {/* Compass Rose Marker */}
-            <div aria-hidden="true" className="absolute top-1 left-2 flex items-center gap-1 font-mono text-[9px] text-zinc-400 dark:text-zinc-500 pointer-events-none">
+            <div aria-hidden="true" className="absolute top-1 left-2 flex items-center gap-1 font-mono text-4xs text-zinc-400 dark:text-zinc-500 pointer-events-none">
               <Navigation className="w-2.5 h-2.5 text-zinc-400 rotate-45" />
               <span>N</span>
             </div>
           </div>
 
           {/* Footer Geographical Coordinate & Facts Capsule */}
-          <div className="relative z-10 pt-2 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+          <div className="relative z-10 pt-2 border-t border-zinc-200 dark:border-zinc-800/80 flex items-center justify-between text-2xs font-mono text-zinc-600 dark:text-zinc-400">
             <div className="flex items-center gap-1.5">
               <MapPin className={`w-3 h-3 ${tonal.card.accentText}`} />
               <span className="font-semibold text-zinc-800 dark:text-zinc-200">{data.keyCapitals[0]?.name || 'Regional Center'}</span>
-              <span className="text-[10px] text-zinc-600 dark:text-zinc-400">({data.memberIso3.length} States)</span>
+              <span className="text-3xs text-zinc-600 dark:text-zinc-400">({data.memberIso3.length} States)</span>
             </div>
 
             <div className="flex items-center gap-1.5">
               <button
                 onClick={() => setShowGrid(!showGrid)}
-                className={`p-1 rounded-md text-[10px] font-mono border transition-colors cursor-pointer ${
+                className={`p-1 rounded-md text-3xs font-mono border transition-colors cursor-pointer ${
                   showGrid ? 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400' : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
                 }`}
                 title="Toggle Radar Grid"
@@ -229,7 +229,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               </button>
               <button
                 onClick={handleDownloadSVG}
-                className="p-1 rounded-md text-[10px] font-mono border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer flex items-center gap-1"
+                className="p-1 rounded-md text-3xs font-mono border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer flex items-center gap-1"
                 title="Download SVG Vector"
               >
                 {downloadSuccess ? <CheckCircle2 className="w-3 h-3 text-emerald-500" /> : <Download className="w-3 h-3" />}
@@ -288,7 +288,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                     <g key={cap.name} transform={`translate(${cap.x}, ${cap.y})`}>
                       <circle r="6" fill="#ffffff" stroke={data.palette.dark} strokeWidth="2" />
                       <circle r="3" fill={data.palette.primary} />
-                      <text x="9" y="4" className="text-[10px] font-mono font-bold fill-white drop-shadow-md">
+                      <text x="9" y="4" className="text-3xs font-mono font-bold fill-white drop-shadow-md">
                         ★ {cap.name}
                       </text>
                     </g>
@@ -339,7 +339,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
                 {data.name} Silhouette
               </h3>
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
+              <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-300 dark:border-zinc-700">
                 UN M49: {data.m49Code}
               </span>
             </div>
@@ -401,8 +401,8 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
         {showGrid && (
           <div className="absolute inset-0 pointer-events-none opacity-20 flex items-center justify-center">
             <div className="w-full h-full border border-dashed border-zinc-500" />
-            <div className="absolute w-full h-[1px] bg-zinc-500/30" />
-            <div className="absolute h-full w-[1px] bg-zinc-500/30" />
+            <div className="absolute w-full h-px bg-zinc-500/30" />
+            <div className="absolute h-full w-px bg-zinc-500/30" />
             <div className="absolute w-48 h-48 rounded-full border border-zinc-500/20" />
             <div className="absolute w-80 h-80 rounded-full border border-zinc-500/10" />
           </div>
@@ -454,7 +454,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               <text
                 x="8"
                 y="3"
-                className="text-[10px] font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-xs"
+                className="text-3xs font-mono font-bold fill-zinc-900 dark:fill-zinc-100 select-none drop-shadow-xs"
               >
                 ★ {cap.name}
               </text>
@@ -463,7 +463,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
         </svg>
 
         {/* Floating Geo Specs */}
-        <div className="absolute bottom-3 left-3 bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-xl text-[11px] font-mono text-zinc-600 dark:text-zinc-300 shadow-md backdrop-blur-md flex items-center gap-2">
+        <div className="absolute bottom-3 left-3 bg-white/90 dark:bg-zinc-900/90 border border-zinc-200 dark:border-zinc-800 px-2.5 py-1 rounded-xl text-2xs font-mono text-zinc-600 dark:text-zinc-300 shadow-md backdrop-blur-md flex items-center gap-2">
           <Layers className="w-3 h-3 text-emerald-500" />
           <span>ViewBox: {data.viewBox}</span>
           <span>•</span>
@@ -494,7 +494,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                 >
                   <CountryFlag entityId={iso} size="xs" />
                   <span>{country.name}</span>
-                  <span className="text-[10px] font-mono opacity-70">({iso})</span>
+                  <span className="text-3xs font-mono opacity-70">({iso})</span>
                 </button>
               );
             })}
@@ -551,7 +551,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                   <g key={cap.name} transform={`translate(${cap.x}, ${cap.y})`}>
                     <circle r="6" fill="#ffffff" stroke={data.palette.dark} strokeWidth="2" />
                     <circle r="3" fill={data.palette.primary} />
-                    <text x="9" y="4" className="text-[10px] font-mono font-bold fill-white drop-shadow-md">
+                    <text x="9" y="4" className="text-3xs font-mono font-bold fill-white drop-shadow-md">
                       ★ {cap.name}
                     </text>
                   </g>

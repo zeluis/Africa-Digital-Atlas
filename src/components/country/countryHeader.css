@@ -1,0 +1,47 @@
+/* Country Dossier UN M49 Regional Header Card Gradients & Ambient Auras (Lazy Chunk CSS) */
+
+.region-header-card[data-region="eastern"] {
+  border: 1px solid rgb(255 165 0 / 0.3);
+  background-image: linear-gradient(to bottom right, rgb(255 165 0 / 0.18), rgb(255 165 0 / 0.09), rgb(255 165 0 / 0.03));
+}
+.region-header-aura[data-region="eastern"] {
+  background-color: rgb(255 165 0 / 0.3);
+}
+
+.region-header-card[data-region="middle"] {
+  border: 1px solid rgb(255 0 254 / 0.25);
+  background-image: linear-gradient(to bottom right, rgb(255 0 254 / 0.16), rgb(255 0 254 / 0.08), rgb(255 0 254 / 0.03));
+}
+.region-header-aura[data-region="middle"] {
+  background-color: rgb(255 0 254 / 0.3);
+}
+
+.region-header-card[data-region="northern"] {
+  border: 1px solid rgb(24 2 255 / 0.25);
+  background-image: linear-gradient(to bottom right, rgb(24 2 255 / 0.16), rgb(24 2 255 / 0.08), rgb(24 2 255 / 0.03));
+}
+.region-header-aura[data-region="northern"] {
+  background-color: rgb(24 2 255 / 0.3);
+}
+
+.region-header-card[data-region="southern"] {
+  border: 1px solid rgb(255 10 10 / 0.25);
+  background-image: linear-gradient(to bottom right, rgb(255 10 10 / 0.16), rgb(255 10 10 / 0.08), rgb(255 10 10 / 0.03));
+}
+.region-header-aura[data-region="southern"] {
+  background-color: rgb(255 10 10 / 0.3);
+}
+
+.region-header-card[data-region="western"] {
+  border: 1px solid rgb(0 255 0 / 0.25);
+  background-image: linear-gradient(to bottom right, rgb(0 255 0 / 0.16), rgb(0 255 0 / 0.08), rgb(0 255 0 / 0.03));
+}
+.region-header-aura[data-region="western"] {
+  background-color: rgb(0 255 0 / 0.3);
+}
+
+.region-compact-border[data-region="eastern"] { border-color: rgb(255 165 0 / 0.3); }
+.region-compact-border[data-region="middle"] { border-color: rgb(255 0 254 / 0.25); }
+.region-compact-border[data-region="northern"] { border-color: rgb(24 2 255 / 0.25); }
+.region-compact-border[data-region="southern"] { border-color: rgb(255 10 10 / 0.25); }
+.region-compact-border[data-region="western"] { border-color: rgb(0 255 0 / 0.25); }

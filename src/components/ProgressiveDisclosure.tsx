@@ -132,7 +132,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                   <span>Country Matrix</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">Explore all 54 sovereign states.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">Explore all 54 sovereign states.</p>
               </button>
 
               <button
@@ -143,7 +143,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                   <span>Time-Series</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">2015-2024 indicator trends.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">2015-2024 indicator trends.</p>
               </button>
 
               <button
@@ -154,7 +154,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                   <span>Linguistics</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">2,000+ African languages.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">2,000+ African languages.</p>
               </button>
 
               <button
@@ -165,7 +165,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                   <span>World Heritage</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">UNESCO inscribed properties.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">UNESCO inscribed properties.</p>
               </button>
             </div>
           </div>
@@ -229,7 +229,7 @@ export const ProgressiveAccordion: React.FC<ProgressiveAccordionProps> = ({
                     {item.title}
                   </h3>
                   {item.badge && (
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                    <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-50 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                       {item.badge}
                     </span>
                   )}

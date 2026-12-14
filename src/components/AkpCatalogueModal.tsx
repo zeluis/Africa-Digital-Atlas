@@ -27,6 +27,14 @@ const AKP_PILLAR_TO_CANONICAL_PILLAR: Record<AkpDatasetRecord['pillar'], string>
   economic: 'economy',
 };
 
+const AKP_PILLAR_BADGE_CLASSES: Record<string, string> = {
+  demographics: 'bg-blue-500/15 text-blue-600 dark:text-blue-400',
+  energy_infra: 'bg-amber-500/15 text-amber-600 dark:text-amber-400',
+  environment: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400',
+  agriculture: 'bg-lime-500/15 text-lime-700 dark:text-lime-400',
+  economic: 'bg-purple-500/15 text-purple-600 dark:text-purple-400',
+};
+
 export interface AkpCatalogueModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -102,7 +110,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
       className="relative flex flex-col w-full max-w-5xl h-[92vh] max-h-[880px] rounded-3xl bg-[#faf9f6] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border border-zinc-300/80 dark:border-zinc-800 shadow-2xl overflow-hidden"
     >
         {/* Modal Header (Editorial Paper Theme) */}
-        <div className="flex items-center justify-between p-4 sm:p-6 sm:px-8 border-b border-zinc-200 dark:border-zinc-800 bg-[#f4efe6] dark:bg-zinc-900/90 flex-shrink-0">
+        <div className="flex items-center justify-between p-4 sm:p-6 sm:px-8 border-b border-zinc-200 dark:border-zinc-800 bg-parchment-muted dark:bg-zinc-900/90 flex-shrink-0">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-2xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center border border-amber-300/80 dark:border-amber-700/60 shadow-xs flex-shrink-0">
               <Database className="w-5 h-5" />
@@ -116,7 +124,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   · 241 Datasets
                 </span>
               </div>
-              <p className="text-[11px] sm:text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1 sm:line-clamp-none">
+              <p className="text-2xs sm:text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1 sm:line-clamp-none">
                 Curated indicators from JRC, BIOPAMA, Copernicus, World Bank, WHO, UNESCO, and ACLED
               </p>
             </div>
@@ -163,7 +171,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-2xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
                 >
                   Clear
                 </button>
@@ -179,7 +187,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSelectedPillar('all')}
-                  className="text-[10px] font-sans font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-1.5 py-0.5 rounded hover:bg-amber-200 dark:hover:bg-amber-900 transition-colors cursor-pointer"
+                  className="text-3xs font-sans font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-1.5 py-0.5 rounded hover:bg-amber-200 dark:hover:bg-amber-900 transition-colors cursor-pointer"
                   title="Reset to all pillars"
                 >
                   Reset Filter ✕
@@ -212,7 +220,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   <Layers className="w-3.5 h-3.5" />
                 </div>
                 <span
-                  className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                  className={`px-1.5 py-0.5 rounded-md text-3xs font-mono font-bold ${
                     selectedPillar === 'all'
                       ? 'bg-white/25 text-white dark:bg-zinc-900/25 dark:text-zinc-900'
                       : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -222,9 +230,9 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 </span>
               </div>
               <div>
-                <div className="text-[11px] sm:text-xs font-bold leading-tight">All Datasets</div>
+                <div className="text-2xs sm:text-xs font-bold leading-tight">All Datasets</div>
                 <div
-                  className={`text-[10px] leading-tight mt-0.5 ${
+                  className={`text-3xs leading-tight mt-0.5 ${
                     selectedPillar === 'all' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
@@ -254,16 +262,16 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <div
-                      className="w-6 h-6 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105"
-                      style={{
-                        backgroundColor: active ? 'rgba(255,255,255,0.2)' : `${meta.color}15`,
-                        color: active ? '#ffffff' : meta.color
-                      }}
+                      className={`w-6 h-6 rounded-lg flex items-center justify-center transition-transform group-hover:scale-105 ${
+                        active
+                          ? 'bg-white/20 text-white'
+                          : (AKP_PILLAR_BADGE_CLASSES[meta.id] || 'bg-zinc-500/15 text-zinc-600 dark:text-zinc-400')
+                      }`}
                     >
                       {getPillarIcon(meta.id, 'w-3.5 h-3.5')}
                     </div>
                     <span
-                      className={`px-1.5 py-0.5 rounded-md text-[10px] font-mono font-bold ${
+                      className={`px-1.5 py-0.5 rounded-md text-3xs font-mono font-bold ${
                         active
                           ? 'bg-white/25 text-white'
                           : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -273,11 +281,11 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                     </span>
                   </div>
                   <div>
-                    <div className="text-[11px] sm:text-xs font-bold leading-tight">
+                    <div className="text-2xs sm:text-xs font-bold leading-tight">
                       {meta.shortLabel}
                     </div>
                     <div
-                      className={`text-[10px] leading-tight mt-0.5 ${
+                      className={`text-3xs leading-tight mt-0.5 ${
                         active ? 'text-amber-100' : 'text-zinc-500 dark:text-zinc-400'
                       }`}
                     >
@@ -332,10 +340,10 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                         <span className="font-mono text-xs font-bold text-amber-800 dark:text-amber-300 bg-amber-100/90 dark:bg-amber-950/60 px-2.5 py-0.5 rounded-lg border border-amber-300/80 dark:border-amber-700/60">
                           {dataset.code}
                         </span>
-                        <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-lg">
+                        <span className="text-2xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-lg">
                           {dataset.subDomain}
                         </span>
-                        <span className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-lg flex items-center gap-1">
+                        <span className="text-2xs font-semibold text-zinc-600 dark:text-zinc-400 bg-zinc-100 dark:bg-zinc-800/80 px-2 py-0.5 rounded-lg flex items-center gap-1">
                           <Globe2 className="w-3 h-3 text-zinc-500" />
                           {dataset.coverage}
                         </span>
@@ -368,7 +376,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                           <span>{isChoroplethActive ? 'Active on Map' : 'Load Choropleth'}</span>
                         </button>
                       ) : (
-                        <span className="text-[11px] font-mono text-zinc-400 dark:text-zinc-500 italic">
+                        <span className="text-2xs font-mono text-zinc-400 dark:text-zinc-500 italic">
                           Catalog Reference
                         </span>
                       )}
@@ -381,14 +389,14 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                             onNavigateRoute(`pillars?pillar=${encodeURIComponent(pillarId)}`);
                             onClose();
                           }}
-                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-[11px] font-semibold transition-colors cursor-pointer"
+                          className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-2xs font-semibold transition-colors cursor-pointer"
                         >
                           <span>Explore Pillar</span>
                           <ExternalLink className="w-3 h-3" />
                         </button>
                       )}
 
-                      <div className="flex items-center gap-1 text-[11px] text-zinc-500 font-mono">
+                      <div className="flex items-center gap-1 text-2xs text-zinc-500 font-mono">
                         <Calendar className="w-3 h-3" />
                         <span>{dataset.updateFrequency}</span>
                       </div>
@@ -413,13 +421,13 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
 
                     {/* Download Format Buttons */}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">Formats:</span>
+                      <span className="text-3xs text-zinc-400 uppercase font-bold tracking-wider">Formats:</span>
                       {dataset.downloadFormats.map((fmt) => (
                         <button
                           key={fmt}
                           type="button"
                           onClick={() => handleSimulateDownload(dataset, fmt)}
-                          className="px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-900 dark:hover:text-amber-200 text-zinc-700 dark:text-zinc-300 text-[10px] font-mono font-bold transition-colors cursor-pointer border border-zinc-200 dark:border-zinc-700"
+                          className="px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-900 dark:hover:text-amber-200 text-zinc-700 dark:text-zinc-300 text-3xs font-mono font-bold transition-colors cursor-pointer border border-zinc-200 dark:border-zinc-700"
                           title={`Download ${dataset.code} as ${fmt}`}
                         >
                           {fmt}

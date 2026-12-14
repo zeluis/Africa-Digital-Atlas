@@ -78,7 +78,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               {title}
             </h3>
             {concordance && !isWorkingPaper && (
-              <p className="text-[11px] text-zinc-500 dark:text-zinc-400 leading-snug">
+              <p className="text-2xs text-zinc-500 dark:text-zinc-400 leading-snug">
                 For primary empirical claims, cite {concordance.authors?.slice(0, 2).join(' & ')}{concordance.year ? ` (${concordance.year})` : ''} · {concordance.doi ? `DOI: ${concordance.doi}` : concordance.journal}.
               </p>
             )}
@@ -122,8 +122,8 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
           />
 
           {/* Instant 1-Click Researcher Quick Export Pills */}
-          <div className="flex items-center gap-1 text-[11px] font-mono">
-            <span className="text-zinc-400 text-[10px] mr-1">Quick copy:</span>
+          <div className="flex items-center gap-1 text-2xs font-mono">
+            <span className="text-zinc-400 text-3xs mr-1">Quick copy:</span>
             <button
               type="button"
               onClick={() => handleCopySpecific('bibtex')}
@@ -168,7 +168,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
 
         {/* Actions Footer */}
         <div className="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-zinc-100 dark:border-zinc-800 shrink-0">
-          <div className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+          <div className="text-2xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
             <span>{hasDoi ? 'DOI:' : 'ORCID:'}</span>
             <span className="font-mono font-medium text-zinc-700 dark:text-zinc-300">{hasDoi ? doi : AFRIATA_ORCID}</span>
           </div>

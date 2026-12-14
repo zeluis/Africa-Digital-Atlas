@@ -937,7 +937,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       className={`relative w-full h-full min-h-[550px] overflow-hidden select-none transition-colors duration-300 ${
-        isLight ? 'bg-[#FAF7F2]' : 'bg-[#040914]'
+        isLight ? 'bg-parchment-cream' : 'bg-[#040914]'
       } ${className}`}
     >
       {/* 1. Base SVG Cartographic Vector Landmasses & Navigation Grid */}
@@ -1303,18 +1303,16 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
               isLight ? 'border-stone-200' : 'border-slate-800'
             }`}>
               <div className="flex items-center gap-2 min-w-0">
-                <div 
-                  className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border"
-                  style={{
-                    backgroundColor: isLight ? `${activePort.dotColor}18` : `${activePort.dotColor}30`,
-                    borderColor: isLight ? `${activePort.dotColor}60` : `${activePort.dotColor}80`
-                  }}
+                <div
+                  className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${
+                    isLight ? 'bg-cyan-50 border-cyan-300 text-cyan-800' : 'bg-cyan-950/60 border-cyan-500/40 text-cyan-300'
+                  }`}
                 >
-                  <Anchor 
-                    className="w-3.5 h-3.5 shrink-0" 
-                    style={{ color: isLight ? (activePort.labelColorLight || activePort.dotColor) : activePort.dotColor }} 
-                  />
+                  <Anchor className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                 </div>
+                <svg width="8" height="8" viewBox="0 0 8 8" className="shrink-0" aria-hidden="true">
+                  <circle cx="4" cy="4" r="4" fill={activePort.dotColor} />
+                </svg>
                 <span className={`font-serif font-black text-sm sm:text-base tracking-tight truncate ${
                   isLight ? 'text-stone-950' : 'text-slate-50'
                 }`}>
@@ -1341,9 +1339,9 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
             </div>
 
             {/* Classification & Role Badge matching port's color identity */}
-            <div className="mt-2.5 flex items-center justify-between gap-2 text-[10.5px] font-mono">
+            <div className="mt-2.5 flex items-center justify-between gap-2 text-3xs font-mono">
               <span 
-                className="px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-[10px] font-mono border"
+                className="px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-3xs font-mono border"
                 style={{
                   backgroundColor: isLight ? `${activePort.dotColor}20` : `${activePort.dotColor}35`,
                   borderColor: isLight ? `${activePort.dotColor}70` : `${activePort.dotColor}90`,
@@ -1353,7 +1351,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                 {activePort.regionLabel}
               </span>
 
-              <span className={`font-mono font-bold text-[10px] ${
+              <span className={`font-mono font-bold text-3xs ${
                 isLight ? 'text-stone-700' : 'text-slate-400'
               }`}>
                 {pinnedPort ? '📌 PINNED' : 'CLICK TO PIN'}
@@ -1368,12 +1366,12 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
             </p>
 
             {/* Middle Passage Key Statistics - High Contrast */}
-            <div className={`mt-3 pt-2.5 border-t space-y-1.5 font-mono text-[11px] ${
+            <div className={`mt-3 pt-2.5 border-t space-y-1.5 font-mono text-2xs ${
               isLight ? 'border-stone-200' : 'border-slate-800'
             }`}>
               {activePort.middlePassageDuration && (
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[10.5px] uppercase font-black ${
+                  <span className={`text-3xs uppercase font-black ${
                     isLight ? 'text-stone-900' : 'text-slate-300'
                   }`}>Transit Window:</span>
                   <span className={`font-black text-right ${
@@ -1384,7 +1382,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
 
               {activePort.primaryDestination && (
                 <div className="flex items-baseline justify-between gap-2">
-                  <span className={`text-[10.5px] uppercase font-black shrink-0 ${
+                  <span className={`text-3xs uppercase font-black shrink-0 ${
                     isLight ? 'text-stone-900' : 'text-slate-300'
                   }`}>Corridor / Target:</span>
                   <span className={`font-bold text-right truncate ${
@@ -1395,7 +1393,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
 
               {activePort.historicalEmbarkations && (
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[10.5px] uppercase font-black ${
+                  <span className={`text-3xs uppercase font-black ${
                     isLight ? 'text-stone-900' : 'text-slate-300'
                   }`}>Historical Volume:</span>
                   <span className={`font-black text-right ${
@@ -1404,7 +1402,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                 </div>
               )}
 
-              <div className={`flex items-center justify-between gap-2 pt-1.5 border-t text-[10px] font-bold ${
+              <div className={`flex items-center justify-between gap-2 pt-1.5 border-t text-3xs font-bold ${
                 isLight ? 'border-stone-200 text-stone-800' : 'border-slate-800 text-slate-400'
               }`}>
                 <span>Latitude: {activePort.lat.toFixed(2)}°</span>

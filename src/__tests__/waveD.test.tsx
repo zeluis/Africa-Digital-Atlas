@@ -69,8 +69,37 @@ import {
 import {
   buildSearchDatasetSnapshots,
   buildUnifiedSearchIndex,
+  getUnfilteredSearchGroups,
   resolveDatasetRoute,
 } from '../components/search/searchIndexBuilder';
+import SearchModalDefault, { SearchModal } from '../components/SearchModal';
+import ArchivalImageViewerDefault, { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
+import ArchivalPlateInspectorDefault, { ArchivalPlateInspector } from '../components/common/ArchivalPlateInspector';
+import AfricanPortsMapDefault, { AfricanPortsMap } from '../components/slaveVoyages/AfricanPortsMap';
+import AfricanPortInspectorDrawerDefault, {
+  AfricanPortInspectorDrawer,
+} from '../components/slaveVoyages/AfricanPortInspectorDrawer';
+import AfricanDevelopmentMasterReportViewDefault, {
+  AfricanDevelopmentMasterReportView,
+} from '../views/AfricanDevelopmentMasterReportView';
+import MasterEpochTrajectoryFigureDefault, {
+  MasterEpochTrajectoryFigure,
+  AshrafGalorTradeoffFigure,
+} from '../components/reports/MasterReportTrajectoryCharts';
+import MasterReportInstitutionalChaptersDefault, {
+  MasterReportInstitutionalChapters,
+} from '../components/reports/MasterReportInstitutionalChapters';
+import MasterReportGeopoliticsBibliographyDefault, {
+  MasterReportGeopoliticsBibliography,
+} from '../components/reports/MasterReportGeopoliticsBibliography';
+import HistoricalMapCurtainViewerDefault, {
+  HistoricalMapCurtainViewer,
+} from '../components/cartography/HistoricalMapCurtainViewer';
+import CurtainSideBySideViewportDefault, {
+  CurtainSideBySideViewport,
+} from '../components/cartography/CurtainSideBySideViewport';
+import { HISTORICAL_MAP_PLATES } from '../data/archivalCartographyData';
+import { ensureAfricanDevelopmentMasterLoaded } from '../data/africanDevelopmentMasterData';
 import { CountryView } from '../views/CountryView';
 import { EntityBlocsBrowser } from '../components/EntityBlocsBrowser';
 import { RegionalView } from '../views/RegionalView';
@@ -729,4 +758,235 @@ describe('Wave D Refinements & Hardening', () => {
     const matchedClickLang = resolveMotherTongueAudioMatch('isiZulu / Nguni');
     expect(matchedClickLang?.id).toBe('zulu');
   });
+
+  it('indexes historical toponyms in unified search and dispatches curtain toponym routes from SearchModal', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    await ensureDetailedKingdomsLoaded();
+    const snapshots = buildSearchDatasetSnapshots();
+    const toponyms = snapshots.toponyms || [];
+    expect(toponyms.length).toBeGreaterThan(0);
+
+    const bundle = buildUnifiedSearchIndex([], snapshots);
+    const sampleToponym = toponyms[0];
+    const searchHits = bundle.mini.search(sampleToponym.antiqueName, { prefix: true, fuzzy: 0.2 });
+    expect(searchHits.some((hit) => bundle.docsById.get(hit.id)?.kind === 'toponym')).toBe(true);
+
+    const unfilteredGroups = getUnfilteredSearchGroups([], snapshots, 'toponyms');
+    expect(unfilteredGroups.toponyms.length).toBeGreaterThan(0);
+
+    expect(SearchModalDefault).toBe(SearchModal);
+    const onClose = vi.fn();
+    const onSelectTab = vi.fn();
+    render(
+      <SavedEntitiesProvider>
+        <SearchModal
+          isOpen={true}
+          onClose={onClose}
+          onSelectCountry={vi.fn()}
+          onSelectIndicator={vi.fn()}
+          onSelectTab={onSelectTab}
+        />
+      </SavedEntitiesProvider>
+    );
+
+    const toponymsFilterBtn = await screen.findByRole('button', { name: /Toponyms/i });
+    fireEvent.click(toponymsFilterBtn);
+
+    const optionBtn = await screen.findByRole('option', {
+      name: new RegExp(sampleToponym.antiqueName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i'),
+    });
+    fireEvent.click(optionBtn);
+
+    expect(onSelectTab).toHaveBeenCalledWith(
+      `archival-cartography?tab=curtain&toponym=${encodeURIComponent(sampleToponym.antiqueName)}`
+    );
+    expect(onClose).toHaveBeenCalled();
+  });
+
+  it('exposes dual exports and WAI-ARIA tablist switching across ArchivalPlateInspector and AfricanPortInspectorDrawer', () => {
+    expect(ArchivalImageViewerDefault).toBe(ArchivalImageViewer);
+    expect(ArchivalPlateInspectorDefault).toBe(ArchivalPlateInspector);
+    expect(AfricanPortsMapDefault).toBe(AfricanPortsMap);
+    expect(AfricanPortInspectorDrawerDefault).toBe(AfricanPortInspectorDrawer);
+
+    render(
+      <ArchivalImageViewer
+        mode="embedded"
+        onClose={vi.fn()}
+        illustration={{
+          objectId: 101,
+          sourceFile: 'test-plate.jpg',
+          sourceSha256: 'abc123',
+          title: 'Plan of Cape Coast Castle',
+          regId: 'SLV-101',
+          date: '1727',
+          source: 'Slavery Images Archive',
+          itemSets: ['Forts & Embarkation Zones'],
+          researchers: ['W. Smith'],
+          identifier: 'slv-101',
+          imageUrls: ['/placeholder.jpg'],
+          collectionIds: [1],
+          collectionNames: ['Coastal Forts'],
+          description: 'Historical architectural survey of Cape Coast.',
+        }}
+      />
+    );
+
+    const archivalTablist = screen.getByRole('tablist', { name: /Archival plate dossier sections/i });
+    expect(archivalTablist).toBeTruthy();
+    expect(screen.getByRole('tabpanel').id).toBe('panel-archival-metadata');
+
+    fireEvent.click(within(archivalTablist).getByRole('tab', { name: /Citation/i }));
+    expect(screen.getByRole('tabpanel').id).toBe('panel-archival-citation');
+
+    fireEvent.click(within(archivalTablist).getByRole('tab', { name: /Academia/i }));
+    expect(screen.getByRole('tabpanel').id).toBe('panel-archival-academia');
+    cleanup();
+
+    const onTabChange = vi.fn();
+    const onSelectCountry = vi.fn();
+    const onNavigateTab = vi.fn();
+
+    render(
+      <AfricanPortInspectorDrawer
+        activePort={{
+          id: 'port-cape-coast',
+          name: 'Cape Coast Castle',
+          historicalAliases: ['Cabo Corso'],
+          region: 'Gold Coast',
+          countryModern: 'Ghana',
+          coordinates: { lat: 5.1036, lng: -1.2414 },
+          fortOrType: 'Masonry Castle / Fort',
+          europeanPowers: ['Great Britain'],
+          indigenousPolity: 'Fetu Kingdom',
+          activeCentury: ['17th', '18th'],
+          estimatedEmbarkations: 215000,
+          primaryEthnicGroups: ['Fante', 'Akan'],
+          primaryDestinations: ['Jamaica', 'Barbados'],
+          historicalDescription: 'Major coastal fortress along the Gold Coast.',
+          unescoWorldHeritage: true,
+        }}
+        activeTab="dossier"
+        onTabChange={onTabChange}
+        onCloseDossier={vi.fn()}
+        onSelectCountry={onSelectCountry}
+        onNavigateTab={onNavigateTab}
+        activeCitationStyle="chicago"
+        onCitationStyleChange={vi.fn()}
+        generateCitation={() => 'African Embarkation Ports Registry (Cape Coast Castle).'}
+        hasCopiedCitation={false}
+        onCopyCitation={vi.fn()}
+        nearbyPorts={[]}
+        onSelectPort={vi.fn()}
+        onHoverRegion={vi.fn()}
+        getRegionColor={() => '#d97706'}
+      />
+    );
+
+    const portTablist = screen.getByRole('tablist', { name: /Port dossier sections/i });
+    expect(portTablist).toBeTruthy();
+    expect(screen.getByRole('tabpanel').id).toBe('panel-port-dossier');
+
+    fireEvent.click(screen.getByTitle(/Open Ghana \(GHA\) Country Dossier/i));
+    expect(onSelectCountry).toHaveBeenCalledWith('GHA');
+
+    fireEvent.click(screen.getByRole('button', { name: /UNESCO World Heritage Site/i }));
+    expect(onNavigateTab).toHaveBeenCalledWith('heritage?id=34');
+
+    fireEvent.click(within(portTablist).getByRole('tab', { name: /Cite/i }));
+    expect(onTabChange).toHaveBeenCalledWith('citation');
+  });
+
+  it('exposes dual exports and interactive Tadei/Geopolitics rendering across MasterReport sub-panels', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    expect(AfricanDevelopmentMasterReportViewDefault).toBe(AfricanDevelopmentMasterReportView);
+    expect(MasterEpochTrajectoryFigureDefault).toBe(MasterEpochTrajectoryFigure);
+    expect(typeof AshrafGalorTradeoffFigure).toBe('function');
+    expect(MasterReportInstitutionalChaptersDefault).toBe(MasterReportInstitutionalChapters);
+    expect(MasterReportGeopoliticsBibliographyDefault).toBe(MasterReportGeopoliticsBibliography);
+
+    await ensureAfricanDevelopmentMasterLoaded();
+
+    render(
+      <>
+        <MasterReportInstitutionalChapters prefersReducedMotion={true} />
+        <MasterReportGeopoliticsBibliography />
+      </>
+    );
+
+    expect(screen.getByText(/Extractive Institutions, Indirect Rule & Tadei’s Monopsony/i)).toBeTruthy();
+    expect(screen.getByText(/UN General Assembly Resolution \/\/ March 25, 2026/i)).toBeTruthy();
+    expect(screen.getByText(/Academic Citations, DOIs & Working Papers/i)).toBeTruthy();
+
+    const cocoaBtn = screen.getByRole('button', { name: /Cocoa & Palm Oil/i });
+    fireEvent.click(cocoaBtn);
+    expect(screen.getByText(/John Holt, UAC & CFAO Oligopsony/i)).toBeTruthy();
+  });
+
+  it('migrates HistoricalMapCurtainViewer onto usePanZoomViewport while keeping the curtain separator isolated', async () => {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const diskPath = resolveLocalAssetPath(url);
+      if (diskPath) {
+        return new Response(readFileSync(diskPath, 'utf8'), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response('not found', { status: 404 });
+    });
+
+    expect(HistoricalMapCurtainViewerDefault).toBe(HistoricalMapCurtainViewer);
+    expect(CurtainSideBySideViewportDefault).toBe(CurtainSideBySideViewport);
+
+    await ensureArchivalCartographyLoaded();
+    const firstPlate = HISTORICAL_MAP_PLATES[0];
+    expect(firstPlate).toBeTruthy();
+
+    render(<HistoricalMapCurtainViewer selectedPlate={firstPlate} />);
+
+    expect(screen.getByText('100%')).toBeTruthy();
+
+    const zoomInBtn = screen.getByRole('button', { name: /^Zoom In$/i });
+    fireEvent.click(zoomInBtn);
+    expect(screen.getByText('115%')).toBeTruthy();
+
+    const separator = screen.getByRole('separator', { name: /Split curtain map divider/i });
+    expect(separator.getAttribute('data-curtain-handle')).toBe('true');
+    expect(separator.getAttribute('aria-valuenow')).toBe('50');
+
+    // Dragging/nudging the curtain separator should never drift the zoomed viewport
+    fireEvent.mouseDown(separator, { button: 0, clientX: 250 });
+    fireEvent.keyDown(separator, { key: 'ArrowRight', shiftKey: true });
+    expect(separator.getAttribute('aria-valuenow')).toBe('60');
+    expect(screen.getByText('115%')).toBeTruthy();
+
+    const resetBtn = screen.getByRole('button', { name: /Reset View to 100%/i });
+    fireEvent.click(resetBtn);
+    expect(screen.getByText('100%')).toBeTruthy();
+  });
 });
+
+

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
+import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { 
   Dna, 
   Skull, 
@@ -93,24 +94,24 @@ export const MolecularLegaciesView: React.FC = () => {
         {/* Quick Highlights Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-[10px] font-mono uppercase text-zinc-400">Cohorts Analyzed</span>
+            <span className="text-3xs font-mono uppercase text-zinc-400">Cohorts Analyzed</span>
             <p className="text-lg font-black text-indigo-400">&gt;50,000 Genomes</p>
-            <span className="text-[10px] text-zinc-400">Micheletti et al. (2020)</span>
+            <span className="text-3xs text-zinc-400">Micheletti et al. (2020)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-[10px] font-mono uppercase text-zinc-400">Maroon Ancestry Retention</span>
+            <span className="text-3xs font-mono uppercase text-zinc-400">Maroon Ancestry Retention</span>
             <p className="text-lg font-black text-emerald-400">98% African DNA</p>
-            <span className="text-[10px] text-zinc-400">Noir Marron (Fortes-Lima 2017)</span>
+            <span className="text-3xs text-zinc-400">Noir Marron (Fortes-Lima 2017)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-[10px] font-mono uppercase text-zinc-400">Oldest Direct aDNA</span>
+            <span className="text-3xs font-mono uppercase text-zinc-400">Oldest Direct aDNA</span>
             <p className="text-lg font-black text-amber-400">c. 1660s Saint Martin</p>
-            <span className="text-[10px] text-zinc-400">Zoutsteeg (Schroeder 2015)</span>
+            <span className="text-3xs text-zinc-400">Zoutsteeg (Schroeder 2015)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-[10px] font-mono uppercase text-zinc-400">Counter-Archive Site</span>
+            <span className="text-3xs font-mono uppercase text-zinc-400">Counter-Archive Site</span>
             <p className="text-lg font-black text-rose-400">419 Ancestors</p>
-            <span className="text-[10px] text-zinc-400">NY African Burial Ground</span>
+            <span className="text-3xs text-zinc-400">NY African Burial Ground</span>
           </div>
         </div>
       </div>
@@ -260,9 +261,12 @@ export const MolecularLegaciesView: React.FC = () => {
                       tickFormatter={(v) => v.split('(')[0]}
                     />
                     <YAxis unit="%" />
-                    <Tooltip 
-                      formatter={(val: any) => [`${val}%`, '']}
-                      contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '0.75rem', color: '#f4f4f5' }}
+                    <Tooltip
+                      content={
+                        <AtlasChartTooltip
+                          valueFormatter={(val) => [`${val}%`, undefined]}
+                        />
+                      }
                     />
                     <Legend />
                     <Bar dataKey="historicalManifestPct" name="Historical Shipping Manifest Share (%)" fill="#64748b" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
@@ -305,12 +309,12 @@ export const MolecularLegaciesView: React.FC = () => {
                     </p>
 
                     <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80">
-                      <span className="text-[10px] font-mono text-zinc-400 uppercase font-bold block mb-1">
+                      <span className="text-3xs font-mono text-zinc-400 uppercase font-bold block mb-1">
                         Primary African Subcontinental Affinities:
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {item.primaryAfricanRoots.map((root, rIdx) => (
-                          <span key={rIdx} className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-[11px] font-mono text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
+                          <span key={rIdx} className="px-2 py-0.5 rounded-md bg-indigo-50 dark:bg-indigo-950/80 text-2xs font-mono text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">
                             {root}
                           </span>
                         ))}
@@ -331,7 +335,7 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 {ANCIENT_DNA_STUDIES.map(study => (
                   <div key={study.id} className="p-5 rounded-2xl bg-zinc-950 text-white border border-zinc-800 space-y-3">
-                    <div className="flex items-center justify-between gap-2 text-[11px] font-mono">
+                    <div className="flex items-center justify-between gap-2 text-2xs font-mono">
                       <span className="font-bold text-emerald-400">
                         {study.dating}
                       </span>
@@ -347,7 +351,7 @@ export const MolecularLegaciesView: React.FC = () => {
                     </p>
 
                     <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-emerald-300 space-y-1">
-                      <span className="font-mono uppercase text-[10px] text-zinc-400 font-bold block">Counter-Archive Significance</span>
+                      <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">Counter-Archive Significance</span>
                       <p>{study.counterArchiveValue}</p>
                     </div>
                   </div>
@@ -398,9 +402,12 @@ export const MolecularLegaciesView: React.FC = () => {
                     <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
                     <XAxis dataKey="population" tick={{ fontSize: 10 }} interval={0} />
                     <YAxis unit="%" />
-                    <Tooltip 
-                      formatter={(val: any) => [`${val}%`, '']}
-                      contentStyle={{ backgroundColor: '#18181b', borderColor: '#27272a', borderRadius: '0.75rem', color: '#f4f4f5' }}
+                    <Tooltip
+                      content={
+                        <AtlasChartTooltip
+                          valueFormatter={(val) => [`${val}%`, undefined]}
+                        />
+                      }
                     />
                     <Legend />
                     <Bar dataKey="europeanPaternalY" name="European Paternal (Y-Chromosome) %" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
@@ -433,15 +440,15 @@ export const MolecularLegaciesView: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40">
-                      <span className="text-[10px] font-mono uppercase text-rose-600 dark:text-rose-400 font-bold block">Paternal (Y-DNA)</span>
+                      <span className="text-3xs font-mono uppercase text-rose-600 dark:text-rose-400 font-bold block">Paternal (Y-DNA)</span>
                       <span className="font-bold text-rose-700 dark:text-rose-300">{pop.europeanPaternalY}% European</span>
-                      <span className="block text-[11px] text-zinc-500">{pop.africanPaternalY}% African</span>
+                      <span className="block text-2xs text-zinc-500">{pop.africanPaternalY}% African</span>
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40">
-                      <span className="text-[10px] font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold block">Maternal (mtDNA)</span>
+                      <span className="text-3xs font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold block">Maternal (mtDNA)</span>
                       <span className="font-bold text-indigo-700 dark:text-indigo-300">{pop.africanMaternalMt}% African</span>
-                      <span className="block text-[11px] text-zinc-500">{pop.europeanMaternalMt}% European</span>
+                      <span className="block text-2xs text-zinc-500">{pop.europeanMaternalMt}% European</span>
                     </div>
                   </div>
 
@@ -500,14 +507,14 @@ export const MolecularLegaciesView: React.FC = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
                       <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <span className="font-mono uppercase text-[10px] text-zinc-400 font-bold block">Classification & Hierarchy</span>
+                        <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">Classification & Hierarchy</span>
                         <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans">
                           {item.keyVarietiesAndRanking}
                         </p>
                       </div>
 
                       <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <span className="font-mono uppercase text-[10px] text-amber-600 dark:text-amber-400 font-bold block">Economic & Legal Enabling Mechanism</span>
+                        <span className="font-mono uppercase text-3xs text-amber-600 dark:text-amber-400 font-bold block">Economic & Legal Enabling Mechanism</span>
                         <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                           {item.economicAndLegalFunction}
                         </p>
@@ -567,7 +574,7 @@ export const MolecularLegaciesView: React.FC = () => {
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   <strong>Age Bias:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.ageDemographics}
                 </p>
-                <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500">
+                <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-2xs text-zinc-500">
                   {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.economicImpact}
                 </div>
               </div>
@@ -584,7 +591,7 @@ export const MolecularLegaciesView: React.FC = () => {
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
                   <strong>Sugar Attrition:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.mortalityAttrition}
                 </p>
-                <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] text-zinc-500">
+                <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-2xs text-zinc-500">
                   {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.regimeComparison}
                 </div>
               </div>
@@ -673,7 +680,7 @@ export const MolecularLegaciesView: React.FC = () => {
 
                   <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2 text-xs">
                     <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-900/40 space-y-1">
-                      <span className="font-mono uppercase text-[10px] text-amber-400 font-bold block">
+                      <span className="font-mono uppercase text-3xs text-amber-400 font-bold block">
                         Ritual Dental Modifications (Incisor Filing)
                       </span>
                       <p className="text-amber-200 leading-relaxed">
@@ -693,7 +700,7 @@ export const MolecularLegaciesView: React.FC = () => {
 
               {/* Political Legacy & Michael Blakey Leadership */}
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2 text-xs">
-                <span className="text-[10px] font-mono uppercase text-indigo-400 font-bold block">
+                <span className="text-3xs font-mono uppercase text-indigo-400 font-bold block">
                   Political Legacy & Public Archaeology Paradigm (Dr. Michael L. Blakey)
                 </span>
                 <p className="text-zinc-300 leading-relaxed">
@@ -836,7 +843,7 @@ export const MolecularLegaciesView: React.FC = () => {
                     className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500 transition-all cursor-pointer space-y-2.5 group"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-[10px] font-mono font-bold border border-indigo-500/20">
+                      <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-3xs font-mono font-bold border border-indigo-500/20">
                         {cit.category} • {cit.year}
                       </span>
                       <span className="text-xs text-zinc-400 group-hover:text-indigo-400 transition-colors flex items-center gap-1">
@@ -895,7 +902,7 @@ export const MolecularLegaciesView: React.FC = () => {
             </p>
 
             <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
-              <span className="text-[10px] font-mono uppercase text-indigo-400 font-bold block">
+              <span className="text-3xs font-mono uppercase text-indigo-400 font-bold block">
                 Key Empirical & Historiographical Finding
               </span>
               <p className="text-xs text-zinc-200 leading-relaxed">

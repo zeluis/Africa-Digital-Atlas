@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
+import { getCategoryTextClass } from '../utils/categoryTheme';
 import { 
   X, 
   CheckCircle2, 
@@ -240,7 +241,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
             <div className="min-w-0">
               <h2 id="doi-verification-modal-title" className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
                 <span>Crossref DOI Runtime Verification &amp; Concordance</span>
-                <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300 font-bold">
+                <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300 font-bold">
                   · Live API
                 </span>
               </h2>
@@ -346,8 +347,8 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1 max-w-2xl">
-                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10px] font-mono font-bold">
-                            <span style={{ color: report.categoryColor }}>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3xs font-mono font-bold">
+                            <span className={getCategoryTextClass(report.categoryColor)}>
                               {report.categoryLabel}
                             </span>
 
@@ -446,7 +447,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   type="button"
                                   onClick={() => handleSearchCrossrefCandidates(report.id, report.title, report.authors?.[0])}
                                   disabled={searchingId === report.id}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 text-[11px] font-semibold cursor-pointer"
+                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 text-2xs font-semibold cursor-pointer"
                                 >
                                   <Search className="w-3 h-3" />
                                   <span>{searchingId === report.id ? 'Searching Crossref...' : 'Auto-Find Matching DOI on Crossref'}</span>
@@ -455,7 +456,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                 <a
                                   href={result.fallbackUrls.googleScholar}
                                   {...SAFE_EXTERNAL_LINK_PROPS}
-                                  className="flex items-center gap-1 text-[11px] text-zinc-600 dark:text-zinc-400 hover:underline"
+                                  className="flex items-center gap-1 text-2xs text-zinc-600 dark:text-zinc-400 hover:underline"
                                 >
                                   <span>Search Google Scholar</span>
                                   <ExternalLink className="w-3 h-3" />
@@ -481,7 +482,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   type="button"
                                   onClick={() => handleSearchCrossrefCandidates(report.id, report.title, report.authors?.[0])}
                                   disabled={searchingId === report.id}
-                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-[11px] font-semibold cursor-pointer"
+                                  className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-2xs font-semibold cursor-pointer"
                                 >
                                   <Search className="w-3 h-3" />
                                   <span>Search Crossref for Real Paper</span>
@@ -490,7 +491,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                 <a
                                   href={result.fallbackUrls.googleScholar}
                                   {...SAFE_EXTERNAL_LINK_PROPS}
-                                  className="flex items-center gap-1 text-[11px] text-blue-600 dark:text-blue-400 hover:underline"
+                                  className="flex items-center gap-1 text-2xs text-blue-600 dark:text-blue-400 hover:underline"
                                 >
                                   <span>Safe Fallback: Google Scholar</span>
                                   <ExternalLink className="w-3 h-3" />
@@ -509,11 +510,11 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                 {candidates.slice(0, 3).map((cand, idx) => (
                                   <div 
                                     key={idx}
-                                    className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-[11px]"
+                                    className="p-2 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 text-2xs"
                                   >
                                     <div className="truncate">
                                       <span className="font-bold text-zinc-800 dark:text-zinc-200 block truncate">{cand.title}</span>
-                                      <span className="text-zinc-500 font-mono text-[10px]">
+                                      <span className="text-zinc-500 font-mono text-3xs">
                                         DOI: {cand.doi} • {cand.containerTitle} ({cand.publishedYear || 'N/A'})
                                       </span>
                                     </div>
@@ -537,7 +538,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                         setUserOverrides(getUserConcordanceOverrides());
                                         handleVerifySingle(report.id);
                                       }}
-                                      className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] whitespace-nowrap cursor-pointer shadow-2xs"
+                                      className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-3xs whitespace-nowrap cursor-pointer shadow-2xs"
                                     >
                                       Use This DOI
                                     </button>
@@ -678,7 +679,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                 <span className="font-bold text-zinc-800 dark:text-zinc-200 block">
                   Accepted JSON Structure:
                 </span>
-                <pre className="p-4 rounded-2xl bg-zinc-950 text-zinc-200 font-mono text-[11px] overflow-x-auto border border-zinc-800">
+                <pre className="p-4 rounded-2xl bg-zinc-950 text-zinc-200 font-mono text-2xs overflow-x-auto border border-zinc-800">
 {`[
   {
     "id": "report-ancestry-ideology-underdevelopment",

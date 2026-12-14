@@ -1,18 +1,17 @@
-import React, { useState } from 'react';
-import { 
-  VoyageFilterState, 
-  EpistemicMode, 
-  AfricanEmbarkationRegion, 
-  AmericanDisembarkationRegion, 
-  CarrierNationality 
+import React, { useMemo, useState } from 'react';
+import {
+  VoyageFilterState,
+  CanonicalVoyage,
 } from '../../data/slaveVoyagesTypes';
-import { 
-  generateAcademicCitations, 
-  encodeFiltersToQueryString, 
-  exportVoyagesToCSV 
+import {
+  filterVoyages,
+  FilterResult,
+  generateAcademicCitations,
+  encodeFiltersToQueryString,
+  exportVoyagesToCSV
 } from '../../services/slaveVoyagesApi';
-import { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
 import { downloadFile } from '../../utils/exportUtils';
+import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../../utils/academicExport';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { 
   SlidersHorizontal, 
@@ -29,18 +28,25 @@ import {
 interface QueryBuilderPanelProps {
   filters: VoyageFilterState;
   onUpdateFilters: (newFilters: Partial<VoyageFilterState>) => void;
-  filteredVoyages: CanonicalVoyage[];
-  aggregateStats: any;
+  filteredVoyages?: CanonicalVoyage[];
+  aggregateStats?: FilterResult['aggregateStats'];
 }
 
 export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
   filters,
   onUpdateFilters,
-  filteredVoyages,
-  aggregateStats
+  filteredVoyages: filteredVoyagesProp,
+  aggregateStats: aggregateStatsProp
 }) => {
   const [citationFormat, setCitationFormat] = useState<'apa' | 'chicago' | 'mla' | 'bibtex'>('apa');
   const { copiedKey: copiedField, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+
+  const computedResult = useMemo(
+    () => (filteredVoyagesProp && aggregateStatsProp ? null : filterVoyages(filters)),
+    [filters, filteredVoyagesProp, aggregateStatsProp]
+  );
+  const filteredVoyages = filteredVoyagesProp ?? computedResult!.voyages;
+  const aggregateStats = aggregateStatsProp ?? computedResult!.aggregateStats;
 
   const querySummary = `Voyages from ${filters.embarkationRegions.length > 0 ? filters.embarkationRegions.join(', ') : 'All African Regions'} to ${filters.disembarkationRegions.length > 0 ? filters.disembarkationRegions.join(', ') : 'All American Regions'}, ${filters.yearRange[0]}–${filters.yearRange[1]}${filters.carriers.length > 0 ? ` (${filters.carriers.join(', ')})` : ''}`;
 
@@ -231,8 +237,48 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             <Code className="w-4 h-4" />
             <span>Export Canonical JSON Format</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              exportDatasetSliceBibTeX({
+                id: `slavevoyages_${filters.yearRange[0]}_${filters.yearRange[1]}`,
+                title: `Trans-Atlantic Slave Trade Query (${filters.yearRange[0]}–${filters.yearRange[1]}): ${querySummary}`,
+                indicatorCodes: ['TAST.EMBARKED', 'TAST.DISEMBARKED', 'TAST.MORTALITY'],
+                entityIds: filters.embarkationRegions,
+                preferredSource: 'SlaveVoyages Consortium (api.slavevoyages.org)',
+                sourceDataset: 'SlaveVoyages 2024.1',
+                hashFragment: `slave-trade?${queryString}`,
+              })
+            }
+            className="px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-semibold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <Quote className="w-3.5 h-3.5 text-amber-500" />
+            <span>.BibTeX</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() =>
+              exportDatasetSliceRIS({
+                id: `slavevoyages_${filters.yearRange[0]}_${filters.yearRange[1]}`,
+                title: `Trans-Atlantic Slave Trade Query (${filters.yearRange[0]}–${filters.yearRange[1]}): ${querySummary}`,
+                indicatorCodes: ['TAST.EMBARKED', 'TAST.DISEMBARKED', 'TAST.MORTALITY'],
+                entityIds: filters.embarkationRegions,
+                preferredSource: 'SlaveVoyages Consortium (api.slavevoyages.org)',
+                sourceDataset: 'SlaveVoyages 2024.1',
+                hashFragment: `slave-trade?${queryString}`,
+              })
+            }
+            className="px-3.5 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-mono font-semibold rounded-xl transition-all flex items-center gap-1.5 cursor-pointer"
+          >
+            <Quote className="w-3.5 h-3.5 text-violet-500" />
+            <span>.RIS</span>
+          </button>
         </div>
       </div>
     </div>
   );
 };
+
+export default QueryBuilderPanel;

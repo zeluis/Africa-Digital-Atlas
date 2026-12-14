@@ -13,6 +13,7 @@
 import React, { useState, useMemo } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AtlasEntity } from '../data/types';
 import { CountryFlag } from './CountryFlag';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
@@ -21,7 +22,6 @@ import {
   getRegionCardTonalStyle,
   usePrefersReducedMotion 
 } from '../utils/motion';
-import { useIsDarkTheme } from '../utils/a11y';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { AtlasTabItem, AtlasTabList } from './common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
@@ -65,16 +65,26 @@ interface RegionTabItem extends AtlasTabItem<AfricanRegion | 'All'> {
   label: string;
   count: number;
   color: string;
+  pillBgClass: string;
+  dotBgClass: string;
 }
 
 const REGION_TABS: RegionTabItem[] = [
-  { id: 'All', label: 'All Africa', count: 54, color: '#047857' },
-  { id: 'Northern Africa', label: 'Northern', count: 7, color: '#2563EB' },
-  { id: 'Western Africa', label: 'Western', count: 16, color: '#15803D' },
-  { id: 'Central Africa', label: 'Central', count: 9, color: '#A21CAF' },
-  { id: 'Eastern Africa', label: 'Eastern', count: 18, color: '#A16207' },
-  { id: 'Southern Africa', label: 'Southern', count: 5, color: '#DC2626' },
+  { id: 'All', label: 'All Africa', count: 54, color: '#047857', pillBgClass: 'bg-emerald-700', dotBgClass: 'bg-emerald-700' },
+  { id: 'Northern Africa', label: 'Northern', count: 7, color: '#2563EB', pillBgClass: 'bg-blue-600', dotBgClass: 'bg-blue-600' },
+  { id: 'Western Africa', label: 'Western', count: 16, color: '#15803D', pillBgClass: 'bg-emerald-700', dotBgClass: 'bg-emerald-700' },
+  { id: 'Central Africa', label: 'Central', count: 9, color: '#A21CAF', pillBgClass: 'bg-fuchsia-700', dotBgClass: 'bg-fuchsia-700' },
+  { id: 'Eastern Africa', label: 'Eastern', count: 18, color: '#A16207', pillBgClass: 'bg-yellow-700', dotBgClass: 'bg-yellow-700' },
+  { id: 'Southern Africa', label: 'Southern', count: 5, color: '#DC2626', pillBgClass: 'bg-red-600', dotBgClass: 'bg-red-600' },
 ];
+
+const REGION_CARD_SURFACE_MAP: Record<AfricanRegion, string> = {
+  'Eastern Africa': 'bg-amber-500/[0.06] dark:bg-amber-500/[0.09] border-amber-500/20 dark:border-amber-500/25 hover:bg-amber-500/[0.12] dark:hover:bg-amber-500/[0.15] hover:border-amber-500/50 hover:shadow-md hover:shadow-amber-500/15',
+  'Central Africa': 'bg-fuchsia-500/[0.06] dark:bg-fuchsia-500/[0.09] border-fuchsia-500/20 dark:border-fuchsia-500/25 hover:bg-fuchsia-500/[0.12] dark:hover:bg-fuchsia-500/[0.15] hover:border-fuchsia-500/50 hover:shadow-md hover:shadow-fuchsia-500/15',
+  'Northern Africa': 'bg-blue-600/[0.06] dark:bg-blue-600/[0.09] border-blue-600/20 dark:border-blue-600/25 hover:bg-blue-600/[0.12] dark:hover:bg-blue-600/[0.15] hover:border-blue-600/50 hover:shadow-md hover:shadow-blue-600/15',
+  'Southern Africa': 'bg-red-500/[0.06] dark:bg-red-500/[0.09] border-red-500/20 dark:border-red-500/25 hover:bg-red-500/[0.12] dark:hover:bg-red-500/[0.15] hover:border-red-500/50 hover:shadow-md hover:shadow-red-500/15',
+  'Western Africa': 'bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09] border-emerald-500/20 dark:border-emerald-500/25 hover:bg-emerald-500/[0.12] dark:hover:bg-emerald-500/[0.15] hover:border-emerald-500/50 hover:shadow-md hover:shadow-emerald-500/15',
+};
 
 const METRIC_CONFIG: Array<{ id: MosaicMetric; label: string; title: string }> = [
   { id: 'gdp', label: 'GDP', title: 'Display Nominal GDP in Billions USD' },
@@ -98,8 +108,9 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
   const [sortOrder, setSortOrder] = useState<MosaicSort>('desc');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const reducedMotion = usePrefersReducedMotion();
-  const isDark = useIsDarkTheme();
   const { density } = useDensity();
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
 
   // Pre-compute normalized data for all 54 sovereign nations from the atlas store
   const allCountriesData = useMemo<CountryMosaicItem[]>(() => {
@@ -123,7 +134,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
         perCapitaUsd
       };
     });
-  }, []);
+  }, [extendedLoaded, obsRevision]);
 
   // Filter and sort
   const filteredCountries = useMemo(() => {
@@ -250,8 +261,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
             return (
               <m.div
                 layoutId="mosaicRegionPill"
-                className="absolute inset-0 rounded-xl shadow-xs"
-                style={{ backgroundColor: tab.color }}
+                className={`absolute inset-0 rounded-xl shadow-xs ${tab.pillBgClass}`}
                 transition={SPRING_TACTILE}
               />
             );
@@ -264,12 +274,11 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                 <span className="relative z-10 flex items-center gap-1.5">
                   <span
                     className={`w-2 h-2 rounded-full shrink-0 transition-opacity ${
-                      isSelected ? 'bg-white opacity-90' : ''
+                      isSelected ? 'bg-white opacity-90' : tab.dotBgClass
                     }`}
-                    style={!isSelected ? { backgroundColor: tab.color } : undefined}
                   />
                   <span>{tab.label}</span>
-                  <span className={`text-[10px] font-mono ${isSelected ? 'text-white/90' : 'text-zinc-600 dark:text-zinc-400'}`}>
+                  <span className={`text-3xs font-mono ${isSelected ? 'text-white/90' : 'text-zinc-600 dark:text-zinc-400'}`}>
                     {tab.count}
                   </span>
                 </span>
@@ -341,7 +350,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                   )}
                   <span className="relative z-10 flex items-center gap-1">
                     <Icon className="w-3.5 h-3.5 text-zinc-400" />
-                    <span className="hidden sm:inline text-[11px]">{opt.label}</span>
+                    <span className="hidden sm:inline text-2xs">{opt.label}</span>
                   </span>
                 </button>
               );
@@ -363,7 +372,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               <button 
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-[10px] font-bold p-0.5 rounded cursor-pointer"
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-3xs font-bold p-0.5 rounded cursor-pointer"
                 title="Clear filter"
                 aria-label="Clear filter"
               >
@@ -388,6 +397,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
       >
         {filteredCountries.map(item => {
           const tonal = getRegionCardTonalStyle(item.region);
+          const surfaceClasses = REGION_CARD_SURFACE_MAP[item.region] || REGION_CARD_SURFACE_MAP['Western Africa'];
 
           return (
             <m.button
@@ -398,19 +408,12 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                 triggerHaptic('selection');
                 onSelectCountry(item.entity.id);
               }}
-              style={{
-                backgroundColor: isDark ? tonal.darkBackground : tonal.lightBackground,
-                borderColor: isDark ? tonal.darkBorder : tonal.lightBorder,
-              }}
               whileHover={
                 reducedMotion
                   ? undefined
                   : {
                       y: -3,
                       scale: 1.02,
-                      backgroundColor: tonal.hoverBackground,
-                      borderColor: tonal.hoverBorder,
-                      boxShadow: tonal.hoverGlow,
                       transition: SPRING_TACTILE
                     }
               }
@@ -422,7 +425,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                       transition: { type: 'spring', stiffness: 600, damping: 35 }
                     }
               }
-              className={`group relative rounded-xl border backdrop-blur-xs shadow-xs text-left grid items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors ${
+              className={`group relative rounded-xl border backdrop-blur-xs shadow-xs text-left grid items-center cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 transition-colors ${surfaceClasses} ${
                 density === 'analytical'
                   ? 'p-2 grid-rows-3 h-[70px]'
                   : density === 'editorial'
@@ -435,15 +438,14 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               <div className="flex items-center justify-between w-full">
                 <div className="flex items-center gap-1.5">
                   <CountryFlag entityId={item.entity.id} size="xs" />
-                  <span className="font-mono text-[10px] font-bold text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-300 dark:group-hover:text-zinc-100 transition-colors">
+                  <span className="font-mono text-3xs font-bold text-zinc-700 group-hover:text-zinc-900 dark:text-zinc-300 dark:group-hover:text-zinc-100 transition-colors">
                     {item.entity.id}
                   </span>
                 </div>
-                <span 
-                  className="w-2 h-2 rounded-full shrink-0 shadow-xs" 
-                  style={{ backgroundColor: tonal.unBaseColor }}
-                  title={item.region}
-                />
+                <svg className="w-2 h-2 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
+                  <title>{item.region}</title>
+                  <circle cx="4" cy="4" r="4" fill={tonal.unBaseColor} />
+                </svg>
               </div>
 
               {/* Middle Row: Country Name (+ Capital/Region in Editorial mode) */}
@@ -454,7 +456,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                   {item.entity.name}
                 </div>
                 {density === 'editorial' && (
-                  <div className="text-[10px] text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
+                  <div className="text-3xs text-zinc-600 dark:text-zinc-400 truncate mt-0.5">
                     {item.entity.capital || item.region} · {item.region.replace(' Africa', '')}
                   </div>
                 )}
@@ -462,10 +464,10 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
 
               {/* Bottom Row: Active Metric Badge */}
               <div className="flex items-center justify-between w-full pt-1 border-t border-zinc-200/50 dark:border-zinc-700/50">
-                <span className="text-[10px] text-zinc-700 dark:text-zinc-400 font-mono uppercase">
+                <span className="text-3xs text-zinc-700 dark:text-zinc-400 font-mono uppercase">
                   {activeMetric}
                 </span>
-                <span className={`font-bold tabular-nums ${density === 'analytical' ? 'text-[11px]' : 'text-xs'} ${getMetricBadgeStyle(item)}`}>
+                <span className={`font-bold tabular-nums ${density === 'analytical' ? 'text-2xs' : 'text-xs'} ${getMetricBadgeStyle(item)}`}>
                   {renderMetricValue(item)}
                 </span>
               </div>

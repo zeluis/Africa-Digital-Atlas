@@ -21,6 +21,16 @@ function getCanonicalHashUrl(hashFragment: string): string {
   return `${AFRIATA_CANONICAL_URL}#${hashFragment}`;
 }
 
+function resolveContextualHashFragment(defaultHash: string, prefixMatchers: string[]): string {
+  if (typeof window !== 'undefined' && window.location.hash) {
+    const raw = window.location.hash.replace(/^#/, '');
+    if (prefixMatchers.some((prefix) => raw === prefix || raw.startsWith(`${prefix}?`) || raw.startsWith(`${prefix}/`))) {
+      return raw;
+    }
+  }
+  return defaultHash;
+}
+
 function getSlaveryImagesItemUrl(illustration: SlaveTradeIllustration): string {
   const raw = illustration.slaveryImagesPage || `https://www.slaveryimages.org/s/slaveryimages/item/${illustration.objectId}`;
   return raw.replace(/^http:\/\/www\.slaveryimages\.org/i, 'https://www.slaveryimages.org');
@@ -111,7 +121,9 @@ export const exportHistoricalMapPlateBibTeX = (plate: HistoricalMapPlate) => {
   const year = plate.year.replace(/[^0-9]/g, '').slice(0, 4) || 'n.d.';
   const author = plate.cartographer.trim() || 'Anonymous Cartographer';
   const cleanId = `map_${plate.id.replace(/[^a-zA-Z0-9]/g, '_')}_${year}`;
-  const url = getCanonicalHashUrl(`archival-cartography?plate=${plate.id}`);
+  const url = getCanonicalHashUrl(
+    resolveContextualHashFragment(`archival-cartography?plate=${plate.id}`, ['archival-cartography'])
+  );
 
   const toponyms = plate.toponymsToObserve && plate.toponymsToObserve.length > 0
     ? plate.toponymsToObserve.slice(0, 5).join(', ')
@@ -137,7 +149,9 @@ export const exportHistoricalMapPlateRIS = (plate: HistoricalMapPlate) => {
   const year = plate.year.replace(/[^0-9]/g, '').slice(0, 4) || '';
   const author = plate.cartographer.trim() || 'Anonymous Cartographer';
   const cleanId = `plate_${plate.id.replace(/[^a-zA-Z0-9]/g, '_')}`;
-  const url = getCanonicalHashUrl(`archival-cartography?plate=${plate.id}`);
+  const url = getCanonicalHashUrl(
+    resolveContextualHashFragment(`archival-cartography?plate=${plate.id}`, ['archival-cartography'])
+  );
 
   const ris = `TY  - MAP
 TI  - ${sanitizeRisValue(plate.title)}
@@ -163,7 +177,9 @@ ER  - `;
 export const exportCountryDossierBibTeX = (country: { id: string; name: string; unRegion?: string; iso2?: string }) => {
   const currentYear = new Date().getFullYear();
   const cleanId = `afriata_dossier_${country.id.toLowerCase()}_${currentYear}`;
-  const url = getCanonicalHashUrl(`countries/${country.id}`);
+  const url = getCanonicalHashUrl(
+    resolveContextualHashFragment(`countries/${country.id}`, [`countries/${country.id}`, `country/${country.id}`])
+  );
 
   const bibtex = `@dataset{${cleanId},
   author = {{Afriata Sovereign Data Consortium}},
@@ -183,7 +199,9 @@ export const exportCountryDossierBibTeX = (country: { id: string; name: string; 
 export const exportCountryDossierRIS = (country: { id: string; name: string; unRegion?: string; iso2?: string }) => {
   const currentYear = new Date().getFullYear();
   const cleanId = `dossier_${country.id.toLowerCase()}`;
-  const url = getCanonicalHashUrl(`countries/${country.id}`);
+  const url = getCanonicalHashUrl(
+    resolveContextualHashFragment(`countries/${country.id}`, [`countries/${country.id}`, `country/${country.id}`])
+  );
 
   const ris = `TY  - DATA
 TI  - ${sanitizeRisValue(country.name)} (${sanitizeRisValue(country.id)}): Sovereign Macroeconomic and Development Dossier
@@ -216,7 +234,9 @@ export interface DatasetSliceCitationInput {
 export function buildDatasetSliceBibTeX(input: DatasetSliceCitationInput): string {
   const year = input.accessYear ?? new Date().getFullYear();
   const cleanId = `afriata_${input.id.replace(/[^a-zA-Z0-9]/g, '_').toLowerCase()}_${year}`;
-  const url = getCanonicalHashUrl(input.hashFragment || 'analytics');
+  const url = getCanonicalHashUrl(
+    input.hashFragment || resolveContextualHashFragment('analytics', ['analytics', 'compare'])
+  );
   const codes = input.indicatorCodes.filter(Boolean).join(', ');
   const entities = input.entityIds && input.entityIds.length > 0 ? input.entityIds.join(', ') : '54 African Nations';
   const sourceNote = [
@@ -241,7 +261,9 @@ export function buildDatasetSliceBibTeX(input: DatasetSliceCitationInput): strin
 
 export function buildDatasetSliceRIS(input: DatasetSliceCitationInput): string {
   const year = input.accessYear ?? new Date().getFullYear();
-  const url = getCanonicalHashUrl(input.hashFragment || 'analytics');
+  const url = getCanonicalHashUrl(
+    input.hashFragment || resolveContextualHashFragment('analytics', ['analytics', 'compare'])
+  );
   const codes = input.indicatorCodes.filter(Boolean).join(', ');
   const entities = input.entityIds && input.entityIds.length > 0 ? input.entityIds.join(', ') : '54 African Nations';
 
@@ -269,7 +291,9 @@ export function buildDatasetSliceCSLJSON(input: DatasetSliceCitationInput) {
       issued: { 'date-parts': [[year]] },
       publisher: 'Afriata: Africa Data Atlas & Cartographic Observatory',
       DOI: '10.6084/m9.figshare.34065711',
-      URL: getCanonicalHashUrl(input.hashFragment || 'analytics'),
+      URL: getCanonicalHashUrl(
+        input.hashFragment || resolveContextualHashFragment('analytics', ['analytics', 'compare'])
+      ),
       note: `Indicators: ${input.indicatorCodes.join(', ')}; Source: ${input.preferredSource || 'Multilateral Snapshot'}${input.sourceDataset ? ` (${input.sourceDataset})` : ''}`,
     },
   ];

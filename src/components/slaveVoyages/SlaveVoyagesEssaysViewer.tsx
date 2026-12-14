@@ -21,6 +21,7 @@ import {
   SlaveVoyagesEssay,
   useSlaveVoyagesEssaysLoaded
 } from '../../data/slaveVoyagesEssays';
+import '../reports/editorialReport.css';
 
 interface SlaveVoyagesEssaysViewerProps {
   activeEssayId?: string;
@@ -53,14 +54,14 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
 
   if (!activeEssay) {
     return (
-      <div className="bg-[#faf8f5] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-8 text-center text-sm font-serif text-stone-600 dark:text-stone-400">
+      <div className="bg-parchment dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-8 text-center text-sm font-serif text-stone-600 dark:text-stone-400">
         Loading historiographical essays library...
       </div>
     );
   }
 
   return (
-    <div className="bg-[#faf8f5] dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
+    <div className="bg-parchment dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl shadow-xs overflow-hidden">
       {/* Top Archival Header */}
       <div className="p-5 sm:p-7 border-b border-stone-200 dark:border-stone-800 bg-[#f5f0e6]/70 dark:bg-stone-900/60">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -100,7 +101,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
                     : 'bg-white/80 dark:bg-stone-800/80 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 border-stone-200 dark:border-stone-700'
                 }`}
               >
-                <span className={`text-[10px] font-mono ${isSelected ? 'text-amber-200' : 'text-stone-400'}`}>
+                <span className={`text-3xs font-mono ${isSelected ? 'text-amber-200' : 'text-stone-400'}`}>
                   0{idx + 1}.
                 </span>
                 <span className="truncate max-w-[200px] sm:max-w-[260px]">
@@ -178,7 +179,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
               {section.figure && (
                 <div className="density-card-sm my-6 p-4 sm:p-5 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl flex items-center justify-between gap-4">
                   <div>
-                    <div className="text-[11px] font-sans uppercase tracking-wider text-stone-500">
+                    <div className="text-2xs font-sans uppercase tracking-wider text-stone-500">
                       {section.figure.statLabel}
                     </div>
                     <div className="text-xs font-serif text-stone-600 dark:text-stone-400 mt-0.5">

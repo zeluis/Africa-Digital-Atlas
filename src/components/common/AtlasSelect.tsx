@@ -11,6 +11,7 @@ import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
 import { useReducedMotion } from 'motion/react';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
+import './atlasSelect.css';
 
 export interface AtlasSelectOption {
   value: string;
@@ -93,7 +94,7 @@ function parseOptionsFromChildren(
 }
 
 const SIZE_CLASSES: Record<NonNullable<AtlasSelectProps['size']>, string> = {
-  xs: 'text-[11px] py-1 ps-2.5 pe-2 rounded-lg',
+  xs: 'text-2xs py-1 ps-2.5 pe-2 rounded-lg',
   sm: 'text-xs py-2 ps-3 pe-2.5 rounded-xl',
   md: 'text-xs py-2.5 ps-3.5 pe-3 rounded-xl',
 };
@@ -549,7 +550,7 @@ export const AtlasSelect: React.FC<AtlasSelectProps> = ({
           <div
             key={`group-${opt.group}-${idx}`}
             role="presentation"
-            className="px-2.5 pt-2 pb-1 text-[10px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 select-none"
+            className="px-2.5 pt-2 pb-1 text-3xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 select-none"
           >
             {opt.group}
           </div>

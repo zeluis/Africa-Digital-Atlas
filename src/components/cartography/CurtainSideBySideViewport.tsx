@@ -32,10 +32,17 @@ export interface CurtainSideBySideViewportProps {
   panOffset: { x: number; y: number };
   platePanOffset: { x: number; y: number };
   vectorPanOffset: { x: number; y: number };
-  onPointerDownPan: (e: React.PointerEvent<HTMLDivElement>, target: 'both' | 'plate' | 'vector') => void;
-  onPointerMovePan: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onPointerUpPan: (e: React.PointerEvent<HTMLDivElement>) => void;
-  onPaneWheel: (e: React.WheelEvent, target: 'both' | 'plate' | 'vector') => void;
+  platePaneRef?: React.RefObject<HTMLDivElement | null>;
+  vectorPaneRef?: React.RefObject<HTMLDivElement | null>;
+  onSyncMouseDown?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onSyncMouseMove?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onSyncMouseUp?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onPlateMouseDown?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onPlateMouseMove?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onPlateMouseUp?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onVectorMouseDown?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onVectorMouseMove?: (e: React.MouseEvent<HTMLDivElement>) => void;
+  onVectorMouseUp?: (e: React.MouseEvent<HTMLDivElement>) => void;
   onZoomPane: (target: 'both' | 'plate' | 'vector', delta: number) => void;
   onResetPane: (target: 'both' | 'plate' | 'vector') => void;
   onNudgePan: (dx: number, dy: number, target?: 'both' | 'plate' | 'vector') => void;
@@ -72,10 +79,17 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
   panOffset,
   platePanOffset,
   vectorPanOffset,
-  onPointerDownPan,
-  onPointerMovePan,
-  onPointerUpPan,
-  onPaneWheel,
+  platePaneRef,
+  vectorPaneRef,
+  onSyncMouseDown,
+  onSyncMouseMove,
+  onSyncMouseUp,
+  onPlateMouseDown,
+  onPlateMouseMove,
+  onPlateMouseUp,
+  onVectorMouseDown,
+  onVectorMouseMove,
+  onVectorMouseUp,
   onZoomPane,
   onResetPane,
   onNudgePan,
@@ -100,27 +114,35 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
   activeCommodityFilter,
 }) => {
   return (
-    <div className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-3 p-2 sm:p-3 relative overflow-hidden">
+    <div
+      className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-3 p-2 sm:p-3 relative overflow-hidden"
+      onMouseDown={isSyncedPanZoom ? onSyncMouseDown : undefined}
+      onMouseMove={isSyncedPanZoom ? onSyncMouseMove : undefined}
+      onMouseUp={isSyncedPanZoom ? onSyncMouseUp : undefined}
+      onMouseLeave={isSyncedPanZoom ? onSyncMouseUp : undefined}
+    >
       {/* Historical Plate Pane */}
       <div
-        className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-[#F4EFE6] dark:bg-stone-900 flex flex-col shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
-        onPointerDown={(e) => onPointerDownPan(e, 'plate')}
-        onPointerMove={onPointerMovePan}
-        onPointerUp={onPointerUpPan}
-        onPointerCancel={onPointerUpPan}
-        onWheel={(e) => onPaneWheel(e, 'plate')}
+        ref={platePaneRef}
+        className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-parchment-muted dark:bg-stone-900 flex flex-col shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
+        onMouseDown={!isSyncedPanZoom ? onPlateMouseDown : undefined}
+        onMouseMove={!isSyncedPanZoom ? onPlateMouseMove : undefined}
+        onMouseUp={!isSyncedPanZoom ? onPlateMouseUp : undefined}
+        onMouseLeave={!isSyncedPanZoom ? onPlateMouseUp : undefined}
         onDoubleClick={(e) => {
+          if ((e.target as Element | null)?.closest?.('[data-pan-ignore="true"], button')) return;
           e.stopPropagation();
           onZoomPane('plate', 0.25);
         }}
       >
         <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-          <div className="px-2.5 py-0.5 rounded-md bg-stone-900/85 text-amber-300 font-mono text-[10px] font-bold backdrop-blur-md border border-amber-500/30 truncate shadow-xs">
+          <div className="px-2.5 py-0.5 rounded-md bg-stone-900/85 text-amber-300 font-mono text-3xs font-bold backdrop-blur-md border border-amber-500/30 truncate shadow-xs">
             {selectedPlate.year} · {selectedPlate.shortTitle || selectedPlate.cartographer}
           </div>
         </div>
 
         <div
+          data-pan-ignore="true"
           className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
           onClick={(e) => e.stopPropagation()}
         >
@@ -132,7 +154,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono text-[9px] font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-amber-300">
+          <span className="font-mono text-4xs font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-amber-300">
             {Math.round((isSyncedPanZoom ? zoomLevel : plateZoom) * 100)}%
           </span>
           <button
@@ -167,24 +189,26 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
 
       {/* Contemporary Sovereign Vector Pane */}
       <div
-        className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-[#FAF8F5] dark:bg-stone-950 flex flex-col items-center justify-center p-2 shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
-        onPointerDown={(e) => onPointerDownPan(e, 'vector')}
-        onPointerMove={onPointerMovePan}
-        onPointerUp={onPointerUpPan}
-        onPointerCancel={onPointerUpPan}
-        onWheel={(e) => onPaneWheel(e, 'vector')}
+        ref={vectorPaneRef}
+        className="relative rounded-2xl overflow-hidden border border-stone-300 dark:border-stone-800 bg-parchment dark:bg-stone-950 flex flex-col items-center justify-center p-2 shadow-xs select-none touch-none cursor-grab active:cursor-grabbing group"
+        onMouseDown={!isSyncedPanZoom ? onVectorMouseDown : undefined}
+        onMouseMove={!isSyncedPanZoom ? onVectorMouseMove : undefined}
+        onMouseUp={!isSyncedPanZoom ? onVectorMouseUp : undefined}
+        onMouseLeave={!isSyncedPanZoom ? onVectorMouseUp : undefined}
         onDoubleClick={(e) => {
+          if ((e.target as Element | null)?.closest?.('[data-pan-ignore="true"], button')) return;
           e.stopPropagation();
           onZoomPane('vector', 0.25);
         }}
       >
         <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-          <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/85 text-emerald-300 font-mono text-[10px] font-bold backdrop-blur-md border border-emerald-500/30 truncate shadow-xs">
+          <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/85 text-emerald-300 font-mono text-3xs font-bold backdrop-blur-md border border-emerald-500/30 truncate shadow-xs">
             2026 Sovereign Map (54 Nations)
           </div>
         </div>
 
         <div
+          data-pan-ignore="true"
           className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
           onClick={(e) => e.stopPropagation()}
         >
@@ -196,7 +220,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
-          <span className="font-mono text-[9px] font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-emerald-300">
+          <span className="font-mono text-4xs font-bold px-1.5 min-w-[2.6rem] text-center font-tabular text-emerald-300">
             {Math.round((isSyncedPanZoom ? zoomLevel : vectorZoom) * 100)}%
           </span>
           <button
@@ -290,7 +314,10 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
       </div>
 
       {/* Floating Synchronized Navigation & Directional Pan Toolbar */}
-      <div className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-stone-900/90 text-white border border-white/20 backdrop-blur-md shadow-xl text-[11px] font-mono">
+      <div
+        data-pan-ignore="true"
+        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-stone-900/90 text-white border border-white/20 backdrop-blur-md shadow-xl text-2xs font-mono"
+      >
         <button
           type="button"
           onClick={onToggleSyncPanZoom}
@@ -305,7 +332,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
           <span>{isSyncedPanZoom ? 'Pan & Zoom Synced' : 'Independent'}</span>
         </button>
 
-        <div className="w-[1px] h-4 bg-white/20 shrink-0" />
+        <div className="w-px h-4 bg-white/20 shrink-0" />
 
         <div className="flex items-center gap-0.5" title="Directional Pan Nudge">
           <button
@@ -342,7 +369,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
           </button>
         </div>
 
-        <div className="w-[1px] h-4 bg-white/20 shrink-0" />
+        <div className="w-px h-4 bg-white/20 shrink-0" />
 
         <button
           type="button"

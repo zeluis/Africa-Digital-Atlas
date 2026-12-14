@@ -227,7 +227,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             <h2 className="text-xs font-bold text-white tracking-wide">
               AFRIATA <span className="text-amber-400 font-serif font-normal italic">Ethnic Tree of Life</span>
             </h2>
-            <p className="text-[10px] text-zinc-400 flex items-center gap-1.5">
+            <p className="text-3xs text-zinc-400 flex items-center gap-1.5">
               <span>Transatlantic Lineages</span>
               <span className="w-1 h-1 rounded-full bg-zinc-600" />
               <span className="text-emerald-400 font-mono">40 Countries • {ETHNIC_NODES.length} Lineages</span>
@@ -250,7 +250,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
 
             {isLayersDropdownOpen && (
               <div className="absolute right-0 top-full mt-2 w-52 bg-zinc-900/98 dark:bg-zinc-950/98 border border-zinc-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1">
-                <div className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
+                <div className="text-3xs uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
                   Layer Filters
                 </div>
                 {/* Lineage Nodes */}
@@ -264,7 +264,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                   }`}
                 >
                   <span>Lineage Nodes</span>
-                  <span className="text-[10px] font-mono">{layerVisibility.nodes ? 'ON' : 'OFF'}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.nodes ? 'ON' : 'OFF'}</span>
                 </button>
                 {/* Lineage Branches */}
                 <button
@@ -277,7 +277,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                   }`}
                 >
                   <span>Lineage Branches</span>
-                  <span className="text-[10px] font-mono">{layerVisibility.branches ? 'ON' : 'OFF'}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.branches ? 'ON' : 'OFF'}</span>
                 </button>
                 {/* Text Labels */}
                 <button
@@ -290,7 +290,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                   }`}
                 >
                   <span>Text Labels</span>
-                  <span className="text-[10px] font-mono">{layerVisibility.labels ? 'ON' : 'OFF'}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.labels ? 'ON' : 'OFF'}</span>
                 </button>
                 {/* TAST Layer */}
                 <button
@@ -303,7 +303,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                   }`}
                 >
                   <span>TAST Layer</span>
-                  <span className="text-[10px] font-mono">{layerVisibility.tastCohorts ? 'ON' : 'OFF'}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.tastCohorts ? 'ON' : 'OFF'}</span>
                 </button>
               </div>
             )}
@@ -315,14 +315,14 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             onClick={handleToggleMolecularOverlay}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-xl backdrop-blur-xl border ${
               isMolecularOverlayOpen
-                ? 'bg-[#E67E48] text-white shadow-[#E67E48]/30 border-[#E67E48]'
+                ? 'bg-ochre text-white shadow-ochre/30 border-ochre'
                 : 'bg-zinc-900/90 dark:bg-zinc-950/90 hover:bg-zinc-800 text-zinc-300 hover:text-white border-zinc-800'
             }`}
             title="Toggle Molecular Migration Overlay"
           >
-            <Dna className="w-3.5 h-3.5 text-[#E67E48]" />
+            <Dna className="w-3.5 h-3.5 text-ochre" />
             <span className="hidden sm:inline">Molecular Migration</span>
-            <span className={`w-1.5 h-1.5 rounded-full ${isMolecularOverlayOpen ? 'bg-white animate-ping' : 'bg-[#E67E48]'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isMolecularOverlayOpen ? 'bg-white animate-ping' : 'bg-ochre'}`} />
           </button>
 
           {/* Search Bar */}
@@ -354,7 +354,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             {/* Search Dropdown with Sleek Scrollbar & Bottom Fade */}
             {isSearchOpen && searchResults.length > 0 && (
               <div className="absolute right-0 top-full mt-2 w-72 bg-zinc-900/98 dark:bg-zinc-950/98 border border-zinc-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 relative overflow-hidden">
-                <div className="text-[10px] uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
+                <div className="text-3xs uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
                   Matching Ethnic Groups
                 </div>
                 <div className="max-h-56 overflow-y-auto stable-gutter sleek-scrollbar-amber pr-1 pb-4">
@@ -373,14 +373,13 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                         <div className="font-bold text-zinc-200 group-hover:text-amber-400">
                           {result.name}
                         </div>
-                        <div className="text-[10px] text-zinc-400">
+                        <div className="text-3xs text-zinc-400">
                           {result.country} • {result.region}
                         </div>
                       </div>
-                      <span 
-                        className="w-2.5 h-2.5 rounded-full"
-                        style={{ backgroundColor: result.color }} 
-                      />
+                      <svg width="10" height="10" viewBox="0 0 10 10" className="shrink-0" aria-hidden="true">
+                        <circle cx="5" cy="5" r="5" fill={result.color} />
+                      </svg>
                     </button>
                   ))}
                 </div>
@@ -428,7 +427,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
         <button
           type="button"
           onClick={handleResetCamera}
-          className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer text-[11px] font-mono font-bold"
+          className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer text-2xs font-mono font-bold"
           title="Fit Extents (0)"
           aria-label="Fit Extents"
         >
@@ -798,10 +797,9 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800">
             <div>
               <div className="flex items-center gap-2">
-                <span 
-                  className="w-3 h-3 rounded-full shrink-0" 
-                  style={{ backgroundColor: selectedNode.color }} 
-                />
+                <svg width="12" height="12" viewBox="0 0 12 12" className="shrink-0" aria-hidden="true">
+                  <circle cx="6" cy="6" r="6" fill={selectedNode.color} />
+                </svg>
                 <h3 className="text-lg font-bold text-white tracking-tight">
                   {selectedNode.name}
                 </h3>
@@ -840,13 +838,13 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
 
               {/* Embarkation & diaspora context */}
               <div className="space-y-1 bg-zinc-900/50 p-2.5 rounded-xl border border-zinc-800/60">
-                <div className="text-[10px] uppercase font-mono tracking-wider text-amber-400 font-semibold">
+                <div className="text-3xs uppercase font-mono tracking-wider text-amber-400 font-semibold">
                   Historical Context & Embarkation
                 </div>
-                <p className="text-zinc-300 leading-relaxed text-[11px]">
+                <p className="text-zinc-300 leading-relaxed text-2xs">
                   {selectedNode.tastContext}
                 </p>
-                <p className="text-[10px] text-zinc-400 pt-1">
+                <p className="text-3xs text-zinc-400 pt-1">
                   <strong className="text-zinc-300">Ports:</strong> {selectedNode.historicalEmbarkation}
                 </p>
               </div>
@@ -902,10 +900,9 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           <div className="flex items-start justify-between gap-3 pb-3 border-b border-zinc-800">
             <div>
               <div className="flex items-center gap-2">
-                <span 
-                  className="w-3 h-3 rounded-full shrink-0" 
-                  style={{ backgroundColor: selectedCluster.color }} 
-                />
+                <svg width="12" height="12" viewBox="0 0 12 12" className="shrink-0" aria-hidden="true">
+                  <circle cx="6" cy="6" r="6" fill={selectedCluster.color} />
+                </svg>
                 <h3 className="text-base font-bold text-white tracking-tight">
                   {selectedCluster.label}
                 </h3>

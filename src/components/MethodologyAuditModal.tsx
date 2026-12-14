@@ -121,7 +121,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
         transition: reducedMotion ? { duration: 0.01 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
       }}
-      className="relative w-full max-w-5xl max-h-[92dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
+      className="relative w-full max-w-5xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
     >
           <div className="sr-only" aria-live="polite" aria-atomic="true">
             {isVerifyingAll ? 'Verifying SHA-256 checksums across tracked datasets.' : ''}
@@ -136,7 +136,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 <h2 id="methodology-audit-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
                   Methodological &amp; Data Provenance Dossier
                 </h2>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">
+                <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
                   Data Provenance, Status Flags, SlaveVoyages &amp; Ethnic Frameworks · Build-Time SHA-256
                 </p>
               </div>
@@ -202,25 +202,25 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     >
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-2">
                         <div>
-                          <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold block">
+                          <span className="text-3xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold block">
                             Domain: {rule.conflictDomain}
                           </span>
                           <h4 className="text-xs font-bold text-stone-900 dark:text-stone-100 font-serif">
                             {rule.reconciliationProtocol}
                           </h4>
                         </div>
-                        <span className="text-[10px] font-mono font-semibold text-stone-500 dark:text-stone-400 self-start sm:self-auto">
+                        <span className="text-3xs font-mono font-semibold text-stone-500 dark:text-stone-400 self-start sm:self-auto">
                           Documented Rule
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                          <span className="text-[10px] font-mono text-stone-400 block">Primary Source A:</span>
+                          <span className="text-3xs font-mono text-stone-400 block">Primary Source A:</span>
                           <span className="font-semibold text-stone-800 dark:text-stone-200">{rule.sourceA}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                          <span className="text-[10px] font-mono text-stone-400 block">Primary Source B:</span>
+                          <span className="text-3xs font-mono text-stone-400 block">Primary Source B:</span>
                           <span className="font-semibold text-stone-800 dark:text-stone-200">{rule.sourceB}</span>
                         </div>
                       </div>
@@ -230,7 +230,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                         {rule.rationalization}
                       </div>
 
-                      <div className="text-[11px] text-stone-500 font-mono">
+                      <div className="text-2xs text-stone-500 font-mono">
                         <span className="font-bold">Reference Literature:</span> {rule.scholarlyPrecedent}
                       </div>
                     </div>
@@ -284,7 +284,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       • Derived (status: &apos;derived&apos;)
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Calculated or back-filled from a baseline figure using a documented rule, with the specific rule recorded in the observation&apos;s <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-[10px]">notes</code> field.
+                      Calculated or back-filled from a baseline figure using a documented rule, with the specific rule recorded in the observation&apos;s <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-3xs">notes</code> field.
                     </p>
                   </div>
                 </div>
@@ -347,7 +347,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   <p className="density-prose text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-medium bg-stone-50 dark:bg-stone-950 p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
                     Genetic ancestry, language, cultural identity and political classification are treated as related but separate categories, and the map does not equate them.
                   </p>
-                  <div className="text-[11px] font-mono text-stone-500 space-y-1 pt-1">
+                  <div className="text-2xs font-mono text-stone-500 space-y-1 pt-1">
                     <div>• Bird, N., et al. (2023). Dense sampling of ethnic groups within African countries reveals fine-scale genetic structure and extensive historical admixture. <em>Science Advances</em>, 9(13), eabq2616. https://doi.org/10.1126/sciadv.abq2616</div>
                     <div>• Tishkoff, S. A., et al. (2009). The genetic structure and history of Africans and African Americans. <em>Science</em>, 324(5930), 1035–1044. https://doi.org/10.1126/science.1172257</div>
                   </div>
@@ -364,7 +364,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       5. Dataset Integrity
                     </h3>
                     <p className="density-prose text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-2xl">
-                      Each foundational dataset has a published checksum so you can confirm your copy matches the release. Static files served over HTTP (such as <code className="font-mono text-[11px]">public/africa-final.svg</code>) are re-hashed directly in your browser via Web Crypto; compiled <code className="font-mono text-[11px]">.ts</code>/<code className="font-mono text-[11px]">.json</code> source modules verify over <code className="font-mono text-[11px]">/api/research/dataset-raw</code> on the Node server or locally via <code className="font-mono text-[11px]">npm run research:integrity</code>.
+                      Each foundational dataset has a published checksum so you can confirm your copy matches the release. Static files served over HTTP (such as <code className="font-mono text-2xs">public/africa-final.svg</code>) are re-hashed directly in your browser via Web Crypto; compiled <code className="font-mono text-2xs">.ts</code>/<code className="font-mono text-2xs">.json</code> source modules verify over <code className="font-mono text-2xs">/api/research/dataset-raw</code> on the Node server or locally via <code className="font-mono text-2xs">npm run research:integrity</code>.
                     </p>
                   </div>
 
@@ -397,7 +397,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                             <span className="font-bold text-xs text-stone-900 dark:text-stone-100 font-mono">
                               {hash.datasetName}
                             </span>
-                            <span className="text-[10px] text-stone-500 block font-mono">
+                            <span className="text-3xs text-stone-500 block font-mono">
                               File: {hash.fileScope} • {hash.bytes.toLocaleString()} bytes • {hash.recordCount.toLocaleString()} records/nodes
                             </span>
                           </div>
@@ -451,7 +451,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                           </div>
                         </div>
 
-                        <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 font-mono text-[11px] text-stone-700 dark:text-stone-300 break-all border border-stone-200/80 dark:border-stone-800 space-y-1">
+                        <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 font-mono text-2xs text-stone-700 dark:text-stone-300 break-all border border-stone-200/80 dark:border-stone-800 space-y-1">
                           <div>Published SHA-256: {hash.sha256}</div>
                           {state.computedHash && (
                             <div className={isMatched ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
@@ -502,7 +502,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       1. Findable (F)
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Machine-readable <code className="font-mono text-[10px]">CITATION.cff</code> metadata, author ORCID ({facts.orcid}){facts.doi ? `, universal Figshare DOI (${facts.doi})` : ''}, and indexed dataset manifests with build-time SHA-256 checksums.
+                      Machine-readable <code className="font-mono text-3xs">CITATION.cff</code> metadata, author ORCID ({facts.orcid}){facts.doi ? `, universal Figshare DOI (${facts.doi})` : ''}, and indexed dataset manifests with build-time SHA-256 checksums.
                     </p>
                   </div>
 
@@ -529,7 +529,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       4. Reusable (R)
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Dual-licensed: MIT License (<code className="font-mono text-[10px]">LICENSE-CODE</code>) for source code and CC BY 4.0 (<code className="font-mono text-[10px]">LICENSE-ASSETS</code>) for all SVG maps, the Ethnic Tree Visualization and SVG, and visualizations authored by ZéLuis F. Correia.
+                      Dual-licensed: MIT License (<code className="font-mono text-3xs">LICENSE-CODE</code>) for source code and CC BY 4.0 (<code className="font-mono text-3xs">LICENSE-ASSETS</code>) for all SVG maps, the Ethnic Tree Visualization and SVG, and visualizations authored by ZéLuis F. Correia.
                     </p>
                   </div>
                 </div>
@@ -541,7 +541,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-stone-800 dark:text-stone-200">
                         Public Errata &amp; Corrections Log (CORRECTIONS.md)
                       </h4>
-                      <p className="text-[11px] text-stone-500 dark:text-stone-400">
+                      <p className="text-2xs text-stone-500 dark:text-stone-400">
                         All data, status-flag, and attribution adjustments are logged in <code className="font-mono">CORRECTIONS.md</code> and guarded by <code className="font-mono">research/rules.json</code>.
                       </p>
                     </div>
@@ -556,7 +556,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     </a>
                   </div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-[11px] text-stone-600 dark:text-stone-400">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-2xs text-stone-600 dark:text-stone-400">
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
                       <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-01 • Derived Status Flags</span>
                       Back-filled historical indicator points (2015, 2020, 2022) are tagged <code className="font-mono">status: &apos;derived&apos;</code> with scaling rules in <code className="font-mono">notes</code>.
@@ -581,7 +581,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 
           {/* Footer Actions */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 safe-pb bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 shrink-0">
-            <span className="text-[11px] sm:text-xs text-stone-500 font-mono text-center sm:text-left">
+            <span className="text-2xs sm:text-xs text-stone-500 font-mono text-center sm:text-left">
               Methodology &amp; Provenance Dossier · Browser SHA-256 Checksum Verifier
             </span>
             <div className="flex items-center gap-2">

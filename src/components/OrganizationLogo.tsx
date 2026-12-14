@@ -500,7 +500,7 @@ export const OrganizationLogo: React.FC<OrganizationLogoProps> = ({
       </div>
 
       {showBadge && (
-        <span className="text-xs font-semibold tracking-tight text-neutral-800 dark:text-neutral-200">
+        <span className="text-xs font-semibold tracking-tight text-stone-800 dark:text-stone-200">
           {metadata.acronym}
         </span>
       )}

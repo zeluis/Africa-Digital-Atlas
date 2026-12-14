@@ -213,7 +213,7 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
           )}
 
           {!isOpen && currentIndicator && (
-            <span className={`hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border ${domainBadgeClasses}`}>
+            <span className={`hidden sm:inline-block px-2 py-0.5 rounded-md text-3xs font-mono font-semibold border ${domainBadgeClasses}`}>
               {currentIndicator.domain}
             </span>
           )}
@@ -239,7 +239,7 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
       {isOpen && (
         <div className="absolute z-50 left-0 right-0 mt-2 bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in-50 zoom-in-95 duration-150 max-h-80 flex flex-col">
           {/* Header readout */}
-          <div className="px-3.5 py-2 bg-zinc-50/80 dark:bg-zinc-900/80 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+          <div className="px-3.5 py-2 bg-zinc-50/80 dark:bg-zinc-900/80 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400 font-mono">
             <span className="flex items-center gap-1.5">
               <Sparkles className="w-3 h-3 text-emerald-500" />
               {filteredIndicators.length} matching indicator{filteredIndicators.length === 1 ? '' : 's'}
@@ -270,20 +270,20 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
                   >
                     <div className="space-y-1 flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold border ${badgeStyle}`}>
+                        <span className={`px-2 py-0.5 rounded-md text-3xs font-mono font-semibold border ${badgeStyle}`}>
                           {ind.domain}
                         </span>
                         <span className="font-semibold text-xs md:text-sm text-zinc-900 dark:text-zinc-100 truncate">
                           {ind.name}
                         </span>
                         {isSelected && (
-                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-3xs font-semibold bg-emerald-100 dark:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300">
                             <Check className="w-3 h-3" /> Active
                           </span>
                         )}
                       </div>
 
-                      <div className="flex items-center gap-2 text-[11px] text-zinc-500 dark:text-zinc-400 font-mono">
+                      <div className="flex items-center gap-2 text-2xs text-zinc-500 dark:text-zinc-400 font-mono">
                         <span className="text-zinc-400 dark:text-zinc-500">ID: {ind.id}</span>
                         <span>•</span>
                         <span>Unit: <strong>{ind.unit}</strong></span>
@@ -296,7 +296,7 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
                       </div>
 
                       {ind.definition && (
-                        <p className="text-[11px] text-zinc-600 dark:text-zinc-400 line-clamp-1">
+                        <p className="text-2xs text-zinc-600 dark:text-zinc-400 line-clamp-1">
                           {ind.definition}
                         </p>
                       )}
@@ -319,7 +319,7 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
                 <p className="text-xs font-semibold text-zinc-600 dark:text-zinc-300">
                   No indicators found matching &ldquo;{searchQuery}&rdquo;
                 </p>
-                <p className="text-[11px] text-zinc-400">
+                <p className="text-2xs text-zinc-400">
                   Try searching for keywords like &ldquo;GDP&rdquo;, &ldquo;Population&rdquo;, &ldquo;Mortality&rdquo;, &ldquo;Electricity&rdquo;, or &ldquo;Education&rdquo;.
                 </p>
                 <button

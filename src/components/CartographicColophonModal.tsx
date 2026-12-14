@@ -116,7 +116,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
         transition: reducedMotion ? { duration: 0.01 } : { duration: 0.25, ease: [0.16, 1, 0.3, 1] }
       }}
-      className="relative w-full max-w-5xl max-h-[94dvh] bg-[#FAF8F5] dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
+      className="relative w-full max-w-5xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
     >
           <div className="sr-only" aria-live="polite" aria-atomic="true">
             {isPrewarming
@@ -136,7 +136,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <h2 id="colophon-modal-title" className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
                     Official Cartographic Cartouche &amp; Imprint
                   </h2>
-                  <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono truncate">
+                  <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
                     Afriata Cartographic Observatory · Geodesy Engine
                   </p>
                 </div>
@@ -210,13 +210,13 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-amber-950 dark:text-amber-200">
                         Official Continental Cartouche Plaque
                       </h4>
-                      <p className="text-[11px] text-stone-600 dark:text-stone-400 font-sans">
+                      <p className="text-2xs text-stone-600 dark:text-stone-400 font-sans">
                         Curated geodesy, coordinate topology, dual graphic scale bar, and multilateral statistical attribution.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 shadow-2xs">
+                    <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 shadow-2xs">
                       PLAQUE: 1,760 × 880 px
                     </span>
                   </div>
@@ -227,7 +227,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <div className="w-full max-w-4xl flex items-center justify-center">
                     <svg
                       viewBox="0 0 1760 880"
-                      className="w-full h-auto max-h-[62vh] drop-shadow-md select-none"
+                      className="w-full h-auto max-h-[60vh] drop-shadow-md select-none"
                     >
                       <CartographicCartouche
                         x={0}
@@ -243,24 +243,24 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 {/* Key Technical Geodetic Metrics Summary */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono text-stone-500 block">Primary Grid Space</span>
+                    <span className="text-3xs font-mono text-stone-500 block">Primary Grid Space</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">5,796 × 5,867 px</span>
-                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 block mt-0.5">High-Precision Vector</span>
+                    <span className="text-3xs text-emerald-600 dark:text-emerald-400 block mt-0.5">High-Precision Vector</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono text-stone-500 block">Admin-1 Topology</span>
+                    <span className="text-3xs font-mono text-stone-500 block">Admin-1 Topology</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">1,017 Subdivisions</span>
-                    <span className="text-[10px] text-amber-600 dark:text-amber-400 block mt-0.5">Provincial Polygons</span>
+                    <span className="text-3xs text-amber-600 dark:text-amber-400 block mt-0.5">Provincial Polygons</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono text-stone-500 block">Projection Standard</span>
+                    <span className="text-3xs font-mono text-stone-500 block">Projection Standard</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">WGS-84 Planar</span>
-                    <span className="text-[10px] text-stone-400 block mt-0.5">Geodesic Calibration</span>
+                    <span className="text-3xs text-stone-400 block mt-0.5">Geodesic Calibration</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-[10px] font-mono text-stone-500 block">Permanent DOI</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-[11px] font-mono">10.6084/m9.figshare.34065711</span>
-                    <span className="text-[10px] text-indigo-600 dark:text-indigo-400 block mt-0.5">Figshare / OpenAIRE</span>
+                    <span className="text-3xs font-mono text-stone-500 block">Permanent DOI</span>
+                    <span className="font-bold text-stone-900 dark:text-stone-100 text-2xs font-mono">10.6084/m9.figshare.34065711</span>
+                    <span className="text-3xs text-indigo-600 dark:text-indigo-400 block mt-0.5">Figshare / OpenAIRE</span>
                   </div>
                 </div>
               </div>
@@ -273,7 +273,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 <div className="p-6 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm relative overflow-hidden">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                     <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider">
+                      <div className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-3xs font-mono font-bold uppercase tracking-wider">
                         <Sparkles className="w-3 h-3 text-amber-600" />
                         <span>Permanent Scholarly Colophon · Observatory Edition 2026.1</span>
                       </div>
@@ -300,16 +300,16 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
                     <div>
-                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-[11px]">Author &amp; Principal Cartographer:</span>
+                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">Author &amp; Principal Cartographer:</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">ZéLuis F. Correia</span>
-                      <p className="text-stone-600 dark:text-stone-400 text-[11px] mt-0.5 leading-relaxed">
+                      <p className="text-stone-600 dark:text-stone-400 text-2xs mt-0.5 leading-relaxed">
                         Architect of the 5,796 × 5,867 High-Precision Continental Engine, the Sovereign Ethnic Tree of Life Vector Topology, and the 17 Multilateral &amp; Specialized Data Connectors.
                       </p>
                     </div>
                     <div>
-                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-[11px]">Institutional Observatory:</span>
+                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">Institutional Observatory:</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">Afriata Open Science Repository</span>
-                      <p className="text-stone-600 dark:text-stone-400 text-[11px] mt-0.5 leading-relaxed">
+                      <p className="text-stone-600 dark:text-stone-400 text-2xs mt-0.5 leading-relaxed">
                         Lisbon / Praia / Pan-African Geospatial Network. Registered under Figshare / OpenAIRE Open Science Archival standard (DOI: 10.6084/m9.figshare.34065711).
                       </p>
                     </div>
@@ -326,24 +326,24 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-[10px] block">Coordinate Space</span>
+                      <span className="text-stone-500 text-3xs block">Coordinate Space</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">5,796 × 5,867 px</span>
-                      <span className="text-[10px] text-stone-400 block mt-0.5">High-Precision Cartesian</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">High-Precision Cartesian</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-[10px] block">Sub-National Detail</span>
+                      <span className="text-stone-500 text-3xs block">Sub-National Detail</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">1,017 Admin-1</span>
-                      <span className="text-[10px] text-stone-400 block mt-0.5">Provincial Polygons</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">Provincial Polygons</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-[10px] block">Sovereignty Scope</span>
+                      <span className="text-stone-500 text-3xs block">Sovereignty Scope</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">54 Nations</span>
-                      <span className="text-[10px] text-stone-400 block mt-0.5">AU &amp; UN M49 Compliant</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">AU &amp; UN M49 Compliant</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-[10px] block">Graticule Precision</span>
+                      <span className="text-stone-500 text-3xs block">Graticule Precision</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">0.5px – 1.6px</span>
-                      <span className="text-[10px] text-stone-400 block mt-0.5">Hairline Vector Strokes</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">Hairline Vector Strokes</span>
                     </div>
                   </div>
                 </div>
@@ -362,7 +362,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         `ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.\nCreative Assets License (LICENSE-ASSETS): Creative Commons Attribution 4.0 International (CC BY 4.0).\nSource Code License (LICENSE-CODE): MIT License.\nDOI: https://doi.org/10.6084/m9.figshare.34065711`,
                         'colophon-legal'
                       )}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-[11px] font-mono font-semibold transition-colors cursor-pointer"
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-2xs font-mono font-semibold transition-colors cursor-pointer"
                     >
                       {copiedKey === 'colophon-legal' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                       <span>{copiedKey === 'colophon-legal' ? 'Copied' : 'Copy Notice'}</span>
@@ -378,7 +378,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <span className="font-bold text-emerald-800 dark:text-emerald-300 block mb-1">
                         ✓ Creative Assets: CC BY 4.0 (LICENSE-ASSETS)
                       </span>
-                      <p className="text-stone-600 dark:text-stone-400 text-[11px] leading-relaxed">
+                      <p className="text-stone-600 dark:text-stone-400 text-2xs leading-relaxed">
                         All SVG maps, the Ethnic Tree Visualization and SVG, and all graphics and visualizations (unless stated otherwise) are authored by <strong>ZéLuis F. Correia</strong> and licensed under <strong>CC BY 4.0</strong>. Please attribute: <br />
                         <em className="text-stone-800 dark:text-stone-200 font-medium">
                           &quot;Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, https://doi.org/10.6084/m9.figshare.34065711).&quot;
@@ -390,7 +390,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <span className="font-bold text-amber-800 dark:text-amber-300 block mb-1">
                         ⚖ Source Code: MIT License (LICENSE-CODE)
                       </span>
-                      <p className="text-stone-600 dark:text-stone-400 text-[11px] leading-relaxed">
+                      <p className="text-stone-600 dark:text-stone-400 text-2xs leading-relaxed">
                         The application software, React/TypeScript components, and cartographic rendering engine are released under the <strong>MIT License</strong> (<code className="font-mono">LICENSE-CODE</code>). Underlying statistical datasets remain subject to the licenses of their originating institutions.
                       </p>
                     </div>
@@ -468,7 +468,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         </span>
                       </div>
                     </div>
-                    <span className="text-[10px] font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 mt-2">
+                    <span className="text-3xs font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 mt-2">
                       Expedition Primed
                     </span>
                   </div>
@@ -482,7 +482,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
                         <MapIcon className="w-4 h-4" />
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
                         ✓ In-Memory
                       </span>
                     </div>
@@ -490,11 +490,11 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
                         Continental Vector Topology
                       </h4>
-                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 pt-0.5">
+                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
                         5,796 × 5,867 Coordinate Space
                       </p>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
                       1,017 Admin-1 provincial boundaries and hairline graticules bundled into client runtime.
                     </p>
                   </div>
@@ -505,7 +505,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <div className="p-2 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-400">
                         <Compass className="w-4 h-4" />
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
                         ✓ Ready
                       </span>
                     </div>
@@ -513,11 +513,11 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
                         Pre-Colonial Corridors &amp; Dynasties
                       </h4>
-                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 pt-0.5">
+                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
                         18 Conduits • 10 Kingdoms
                       </p>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
                       Trans-Saharan salt/gold trajectories and Swahili maritime routes calculated offline.
                     </p>
                   </div>
@@ -528,7 +528,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
                         <HardDrive className="w-4 h-4" />
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
                         {cacheStats?.isStorageAvailable ? '✓ CacheStorage' : '✓ In-Memory Bundle'}
                       </span>
                     </div>
@@ -536,11 +536,11 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
                         Archival Engravings &amp; Castas
                       </h4>
-                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 pt-0.5">
+                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
                         {cacheStats ? `${cacheStats.cachedCount} of ${cacheStats.totalCount} Plates Verified` : '30 Local Originals • 32 Castas'}
                       </p>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
                       Stored in distribution bundle with 4-tier candidate fallback cascade and progressive LQIP blur-up.
                     </p>
                   </div>
@@ -551,7 +551,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
                         <Database className="w-4 h-4" />
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold">
+                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
                         ✓ Local Store
                       </span>
                     </div>
@@ -559,25 +559,25 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
                         54 Sovereign Indicator &amp; Corpus Packs
                       </h4>
-                      <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 pt-0.5">
+                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
                         {pinStatus
                           ? `${pinStatus.pinnedTierCount}/${pinStatus.totalTierCount} Offline Tiers · ${pinStatus.unifiedPinnedCount}/${pinStatus.unifiedTotalCount} Corpora`
                           : '241 Macro Indicators'}
                       </p>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 leading-snug">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
                       Historical development matrices, regional &amp; bloc dossiers, climate profiles, and language corpora unified across Service Worker caches.
                     </p>
                   </div>
                 </div>
 
                 {/* Pre-warming Action Bar */}
-                <div className="p-4 sm:p-5 rounded-2xl bg-[#FAF8F5] dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div className="p-4 sm:p-5 rounded-2xl bg-parchment dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="space-y-0.5 text-center sm:text-left">
                     <span className="text-xs font-mono font-bold text-stone-900 dark:text-stone-100 block">
                       Cache Synchronization &amp; Pre-warming Control
                     </span>
-                    <span className="text-[11px] font-serif text-stone-500 dark:text-stone-400">
+                    <span className="text-2xs font-serif text-stone-500 dark:text-stone-400">
                       Pins all {pinStatus?.totalTierCount ?? 3} offline dataset packs and pre-warms antique archival plates into CacheStorage.
                     </span>
                   </div>

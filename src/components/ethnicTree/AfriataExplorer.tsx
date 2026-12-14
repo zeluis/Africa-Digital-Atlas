@@ -30,9 +30,8 @@ import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
 import { findWikipediaEntry, WIKIPEDIA_TABLE_ENTRIES, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
 import { ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { RadialTreeSkeleton } from './RadialTreeSkeleton';
-import { useCanvasViewport } from '../../hooks/useCanvasViewport';
+import { useFocalCanvasPanZoom } from '../../hooks/usePanZoomViewport';
 import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
-import { readUploadedTextFile } from '../../utils/fileUpload';
 import type { WorkerSearchRequest, WorkerSearchResponse } from '../../workers/ethnicAtlasWorker';
 import {
   SelectedEntityData,
@@ -44,8 +43,14 @@ import {
 } from './afriataExplorerMaps';
 import { resolveEntityFromSvgElementData } from './afriataExplorerResolver';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
-import { AfriataExplorerLeftDock } from './AfriataExplorerLeftDock';
-import { AfriataCountryDossierDrawer } from './AfriataCountryDossierDrawer';
+const AfriataExplorerLeftDock = lazyWithRetry(
+  () => import('./AfriataExplorerLeftDock').then(m => ({ default: m.AfriataExplorerLeftDock })),
+  'AfriataExplorerLeftDock'
+);
+const AfriataCountryDossierDrawer = lazyWithRetry(
+  () => import('./AfriataCountryDossierDrawer').then(m => ({ default: m.AfriataCountryDossierDrawer })),
+  'AfriataCountryDossierDrawer'
+);
 
 export type { SelectedEntityData };
 export { COUNTRY_TO_GEO_ID_MAP, getGeoCountryId };
@@ -55,7 +60,7 @@ interface AfriataExplorerProps {
   onNavigateToSlaveTrade?: () => void;
   onNavigateToMolecular?: () => void;
   onNavigateToFoundations?: () => void;
-  onNavigateToLanguages?: () => void;
+  onNavigateToLanguages?: (langId?: string) => void;
   initialEthnicGroupId?: string;
 }
 
@@ -74,11 +79,12 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   useEthnicToCountryMapLoaded();
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const crucibleTimerRef = useRef<number | null>(null);
 
   // Accessible ARIA announcement for screen readers on camera refocus
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('Afriata sovereign ethnic tree loaded');
 
-  // Shared Viewport, Zoom, Pan & Keyboard/Pinch/Inertia state via custom hook
+  // Shared Viewport, Zoom, Pan & Keyboard/Pinch/Inertia state via unified hook
   const {
     zoom,
     setZoom,
@@ -89,18 +95,21 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     isDragging,
     dragStart,
     isPinching,
+    getContainerRect,
     handleZoomDelta,
     panToCoordinates,
     fitToBounds,
     handlePointerDown,
     handlePointerMove,
     handlePointerUp,
-    handleWheel
-  } = useCanvasViewport(containerRef, {
+  } = useFocalCanvasPanZoom(containerRef, {
     initialZoom: 1.0,
     minZoom: 0.64,
     maxZoom: 6.0,
-    baseFitScale: 0.65
+    baseFitScale: 0.65,
+    panStep: 48,
+    wheelZoomInFactor: 1.12,
+    wheelZoomOutFactor: 0.89,
   });
 
   // Custom SVG upload and dynamic fetch state
@@ -193,20 +202,16 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   // Independent Country Geography Alignment Engine
   // Transforms the SVG geography polygon directly under the radial country/ethnic label upon zoom
   const [isTerritoryAlignmentEnabled, setIsTerritoryAlignmentEnabled] = useState<boolean>(true);
-  const displacedGeoElementsRef = useRef<Array<{ element: SVGGraphicsElement; originalTransform: string; originalFilter: string }>>([]);
+  const displacedGeoElementsRef = useRef<Array<{ element: SVGGraphicsElement; originalTransform: string }>>([]);
 
   const resetTerritoryDisplacements = useCallback(() => {
     if (displacedGeoElementsRef.current.length > 0) {
-      displacedGeoElementsRef.current.forEach(({ element, originalTransform, originalFilter }) => {
-        element.style.transition = 'transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.3s ease';
+      displacedGeoElementsRef.current.forEach(({ element, originalTransform }) => {
         if (originalTransform) {
           element.setAttribute('transform', originalTransform);
-          element.style.transform = originalTransform;
         } else {
           element.removeAttribute('transform');
-          element.style.transform = '';
         }
-        element.style.filter = originalFilter || '';
         element.removeAttribute('data-displaced-territory');
       });
       displacedGeoElementsRef.current = [];
@@ -277,13 +282,10 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 
         displacedGeoElementsRef.current.push({
           element: targetEl,
-          originalTransform: targetEl.getAttribute('transform') || targetEl.style.transform || '',
-          originalFilter: targetEl.style.filter || ''
+          originalTransform: targetEl.getAttribute('transform') || '',
         });
 
-        targetEl.style.transition = 'transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.4s ease';
         targetEl.setAttribute('transform', `translate(${deltaX} ${deltaY})`);
-        targetEl.style.filter = 'drop-shadow(0 0 16px rgba(230,126,72,0.65))';
         targetEl.setAttribute('data-displaced-territory', 'true');
       }
     } catch {
@@ -324,9 +326,13 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   
   const majorLinguisticFamilies = useMemo(() => getMajorLinguisticFamilies(), []);
 
-  // Single Left Dock Collapse State (never stacks with other panels)
-  const [isLeftDockOpen, setIsLeftDockOpen] = useState<boolean>(true);
-  const [methodologyModalOpen, setMethodologyModalOpen] = useState<boolean>(false);
+  // Lazy-mount left dock only once first opened so initial chunk stays lean
+  const [hasOpenedLeftDock, setHasOpenedLeftDock] = useState<boolean>(false);
+  useEffect(() => {
+    if (isUnifiedPanelOpen && !hasOpenedLeftDock) {
+      setHasOpenedLeftDock(true);
+    }
+  }, [isUnifiedPanelOpen, hasOpenedLeftDock]);
 
   // Fit View: Full continental tree overview (hard minimum scale limit 64% enforced, centered)
   const fitView = useCallback(() => {
@@ -403,8 +409,27 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       y: clientHeight / 2 - targetY * nextScale
     });
     setLiveAnnouncement('Framed West Africa conduit: Cabo Verde Maritime Crucible & Atlantic lineages');
-    setTimeout(() => alignCountryGeometryUnderLabel('Cabo Verde'), 60);
+    if (crucibleTimerRef.current !== null) {
+      window.clearTimeout(crucibleTimerRef.current);
+    }
+    crucibleTimerRef.current = window.setTimeout(() => {
+      crucibleTimerRef.current = null;
+      alignCountryGeometryUnderLabel('Cabo Verde');
+    }, 60);
   }, [containerRef, setFitScale, setZoom, setPos, resetTerritoryDisplacements, alignCountryGeometryUnderLabel]);
+
+  useEffect(() => {
+    return () => {
+      if (crucibleTimerRef.current !== null) {
+        window.clearTimeout(crucibleTimerRef.current);
+        crucibleTimerRef.current = null;
+      }
+      if (pinchFeedbackTimeoutRef.current !== null) {
+        window.clearTimeout(pinchFeedbackTimeoutRef.current);
+        pinchFeedbackTimeoutRef.current = null;
+      }
+    };
+  }, []);
 
   // Dedicated TAST Cohort cycling zoom function (Zooms 1st WCA -> 2nd Bights -> 3rd Upper Guinea -> All Overview)
   const cycleTastCohortZoom = useCallback(() => {
@@ -463,17 +488,23 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     setLiveAnnouncement('View reset to full continental overview');
   }, [fitView, resetTerritoryDisplacements]);
 
-  // Initial load: Start at the upper middle top region of the tree
+  // Initial load: start at upper canopy, and on resize only adjust fitScale without clobbering active zoom/selection
   const initialFramedRef = useRef(false);
   useEffect(() => {
     if (!initialFramedRef.current) {
       startUpperTopView();
       initialFramedRef.current = true;
     }
-    const handleResize = () => startUpperTopView();
+    const handleResize = () => {
+      if (!containerRef.current) return;
+      const { clientWidth, clientHeight } = containerRef.current;
+      const optimalScale = Math.max(clientWidth, clientHeight) / 2800;
+      const clampedScale = Math.min(Math.max(optimalScale, 0.45), 1.25);
+      setFitScale(clampedScale);
+    };
     window.addEventListener('resize', handleResize);
     return () => window.removeEventListener('resize', handleResize);
-  }, [startUpperTopView]);
+  }, [setFitScale, startUpperTopView]);
 
   // Precision aggregate zoom transition to bring all country branches, nodes, labels, and contours clearly in view
   const zoomToCountryRegion = useCallback((countryName: string, entityFallbackCoords?: { x: number, y: number }) => {
@@ -1004,8 +1035,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     }
   }, [rawSvgToDisplay, silhouetteGlowEnabled, activeGeoCountryId, activeCountrySlug, selectedEntity?.id]);
 
-  const paperColor = canvasBg === 'white' ? '#FFFFFF' : canvasBg === 'sepia' ? '#F4EDE2' : '#FAF7F2';
-
   // Handle click on raw SVG elements directly with 100% fidelity & generous hit proximity
   const handleSvgClick = (e: React.MouseEvent) => {
     if (dragStart.current.moved) return;
@@ -1026,7 +1055,8 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 
     // 2. Generous proximity fallback if direct element was background or missed thin glyph outline
     if (!entity) {
-      const rect = containerRef.current.getBoundingClientRect();
+      const rect = getContainerRect();
+      if (!rect) return;
       const clickClientX = e.clientX - rect.left;
       const clickClientY = e.clientY - rect.top;
       const currentScale = fitScale * zoom;
@@ -1145,6 +1175,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     e.target.value = '';
     if (!file) return;
     try {
+      const { readUploadedTextFile } = await import('../../utils/fileUpload');
       const content = await readUploadedTextFile(file);
       if (!content) return;
       // If it's an HTML file, extract the <svg>...</svg> and sanitize active content
@@ -1161,14 +1192,13 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   };
 
   return (
-    <div 
+    <div
       ref={containerRef}
-      style={{ backgroundColor: paperColor }}
-      className="relative w-full h-full overflow-hidden text-[#2B241E] dark:text-[#F5EFE6] select-none cursor-grab active:cursor-grabbing font-sans transition-colors duration-300"
+      data-canvas-bg={canvasBg}
+      className="afriata-explorer-canvas-bg relative w-full h-full overflow-hidden text-ink-warm dark:text-ink-warm-light select-none cursor-grab active:cursor-grabbing font-sans transition-colors duration-300"
       onPointerDown={handlePointerDown}
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
-      onWheel={handleWheel}
       id="afriata-explorer-root"
     >
       {/* Screen Reader Live Announcement Region */}
@@ -1210,56 +1240,60 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
         onPanToCrucible={panToCrucible}
       />
 
-      {/* 2. Unified Draggable & Minimizable Afriata Search & Controls Panel */}
-      <AfriataExplorerLeftDock
-        isUnifiedPanelOpen={isUnifiedPanelOpen}
-        isUnifiedPanelMinimized={isUnifiedPanelMinimized}
-        setIsUnifiedPanelOpen={setIsUnifiedPanelOpen}
-        setIsUnifiedPanelMinimized={setIsUnifiedPanelMinimized}
-        fileInputRef={fileInputRef}
-        onFileUpload={handleFileUpload}
-        showUnGeoScheme={showUnGeoScheme}
-        setShowUnGeoScheme={setShowUnGeoScheme}
-        searchQuery={searchQuery}
-        setSearchQuery={setSearchQuery}
-        isSearchDropdownOpen={isSearchDropdownOpen}
-        setIsSearchDropdownOpen={setIsSearchDropdownOpen}
-        searchResults={searchResults}
-        selectedRegion={selectedRegion}
-        setSelectedRegion={setSelectedRegion}
-        selectedCountry={selectedCountry}
-        setSelectedCountry={setSelectedCountry}
-        availableCountries={availableCountries}
-        selectedLinguisticFamily={selectedLinguisticFamily}
-        setSelectedLinguisticFamily={setSelectedLinguisticFamily}
-        majorLinguisticFamilies={majorLinguisticFamilies}
-        linguisticFilteredGroups={linguisticFilteredGroups}
-        activeTastLayer={activeTastLayer}
-        setActiveTastLayer={setActiveTastLayer}
-        silhouetteGlowEnabled={silhouetteGlowEnabled}
-        setSilhouetteGlowEnabled={setSilhouetteGlowEnabled}
-        isTerritoryAlignmentEnabled={isTerritoryAlignmentEnabled}
-        setIsTerritoryAlignmentEnabled={setIsTerritoryAlignmentEnabled}
-        selectedEntity={selectedEntity}
-        setSelectedEntity={setSelectedEntity}
-        zoomToCountryRegion={zoomToCountryRegion}
-        panToCoordinates={panToCoordinates}
-        fitView={fitView}
-        handleClearFocus={handleClearFocus}
-        resetTerritoryDisplacements={resetTerritoryDisplacements}
-        alignCountryGeometryUnderLabel={alignCountryGeometryUnderLabel}
-        onNavigateToLanguages={onNavigateToLanguages}
-        onNavigateToMolecular={onNavigateToMolecular}
-        onNavigateToFoundations={onNavigateToFoundations}
-        onSelectReport={onSelectReport}
-      />
+      {/* 2. Unified Draggable & Minimizable Afriata Search & Controls Panel (lazy-loaded on first open) */}
+      {(isUnifiedPanelOpen || hasOpenedLeftDock) && (
+        <Suspense fallback={null}>
+          <AfriataExplorerLeftDock
+            isUnifiedPanelOpen={isUnifiedPanelOpen}
+            isUnifiedPanelMinimized={isUnifiedPanelMinimized}
+            setIsUnifiedPanelOpen={setIsUnifiedPanelOpen}
+            setIsUnifiedPanelMinimized={setIsUnifiedPanelMinimized}
+            fileInputRef={fileInputRef}
+            onFileUpload={handleFileUpload}
+            showUnGeoScheme={showUnGeoScheme}
+            setShowUnGeoScheme={setShowUnGeoScheme}
+            searchQuery={searchQuery}
+            setSearchQuery={setSearchQuery}
+            isSearchDropdownOpen={isSearchDropdownOpen}
+            setIsSearchDropdownOpen={setIsSearchDropdownOpen}
+            searchResults={searchResults}
+            selectedRegion={selectedRegion}
+            setSelectedRegion={setSelectedRegion}
+            selectedCountry={selectedCountry}
+            setSelectedCountry={setSelectedCountry}
+            availableCountries={availableCountries}
+            selectedLinguisticFamily={selectedLinguisticFamily}
+            setSelectedLinguisticFamily={setSelectedLinguisticFamily}
+            majorLinguisticFamilies={majorLinguisticFamilies}
+            linguisticFilteredGroups={linguisticFilteredGroups}
+            activeTastLayer={activeTastLayer}
+            setActiveTastLayer={setActiveTastLayer}
+            silhouetteGlowEnabled={silhouetteGlowEnabled}
+            setSilhouetteGlowEnabled={setSilhouetteGlowEnabled}
+            isTerritoryAlignmentEnabled={isTerritoryAlignmentEnabled}
+            setIsTerritoryAlignmentEnabled={setIsTerritoryAlignmentEnabled}
+            selectedEntity={selectedEntity}
+            setSelectedEntity={setSelectedEntity}
+            zoomToCountryRegion={zoomToCountryRegion}
+            panToCoordinates={panToCoordinates}
+            fitView={fitView}
+            handleClearFocus={handleClearFocus}
+            resetTerritoryDisplacements={resetTerritoryDisplacements}
+            alignCountryGeometryUnderLabel={alignCountryGeometryUnderLabel}
+            onNavigateToLanguages={onNavigateToLanguages}
+            onNavigateToMolecular={onNavigateToMolecular}
+            onNavigateToFoundations={onNavigateToFoundations}
+            onSelectReport={onSelectReport}
+          />
+        </Suspense>
+      )}
 
       {/* =========================================================================
           3. RAW AUTHENTIC SVG CANVAS WITH FULL 100% FIDELITY & ZOOM/PAN
           ========================================================================= */}
-      <div 
-        className="absolute inset-0 w-full h-full overflow-hidden transition-colors duration-300 touch-none [contain:layout_paint]"
-        style={{ backgroundColor: paperColor }}
+      <div
+        data-canvas-bg={canvasBg}
+        className="afriata-explorer-canvas-bg absolute inset-0 w-full h-full overflow-hidden transition-colors duration-300 touch-none [contain:layout_paint]"
       >
         <div
           style={{
@@ -1280,12 +1314,12 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
           {/* Raw Authentic SVG rendered directly with CSS extracted to Constructable Stylesheets */}
           <div
             ref={svgCanvasHostRef}
+            data-canvas-bg={canvasBg}
             style={{
               width: `${VBW}px`,
               height: `${VBH}px`,
-              backgroundColor: paperColor
             }}
-            className="relative select-none pointer-events-auto [&>svg]:w-full [&>svg]:h-full [&>svg]:block cursor-pointer transition-colors duration-200"
+            className="afriata-explorer-canvas-bg relative select-none pointer-events-auto [&>svg]:w-full [&>svg]:h-full [&>svg]:block cursor-pointer transition-colors duration-200"
             dangerouslySetInnerHTML={{ __html: rawSvgToDisplay }}
             onClick={handleSvgClick}
           />
@@ -1380,12 +1414,12 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
               transition={{ type: 'spring', damping: 20, stiffness: 350 }}
               className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
             >
-              <div className="px-4 py-2 rounded-full bg-[#1E1B18]/90 text-amber-200 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin" style={{ animationDuration: '3s' }} />
+              <div className="px-4 py-2 rounded-full bg-parchment-dark/90 text-amber-200 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
+                <Sparkles className="w-3.5 h-3.5 text-amber-400 animate-spin-3s" />
                 <span>Zoom Scale:</span>
                 <span className="text-white text-sm font-black">{Math.round(zoom * 100)}%</span>
                 {zoom < 0.8 && (
-                  <span className="text-[10px] text-amber-400/80 uppercase font-sans font-normal ml-1">
+                  <span className="text-3xs text-amber-400/80 uppercase font-sans font-normal ml-1">
                     (Overview LOD)
                   </span>
                 )}
@@ -1491,7 +1525,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
                 }
                 onSelectLinguisticFamily={(fam) => {
                   setSelectedLinguisticFamily(fam);
-                  setIsLeftDockOpen(true);
+                  setIsUnifiedPanelOpen(true);
                 }}
                 onNavigateToMolecular={onNavigateToMolecular}
                 onNavigateToFoundations={onNavigateToFoundations}
@@ -1504,18 +1538,20 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
         })()}
 
         {selectedEntity && selectedEntity.type !== 'ethnic' && (
-          <AfriataCountryDossierDrawer
-            selectedEntity={selectedEntity}
-            isCountryDossierCollapsed={isCountryDossierCollapsed}
-            setIsCountryDossierCollapsed={setIsCountryDossierCollapsed}
-            setSelectedEntity={setSelectedEntity}
-            handleClearFocus={handleClearFocus}
-            zoomToCountryRegion={zoomToCountryRegion}
-            onNavigateToMolecular={onNavigateToMolecular}
-            onNavigateToFoundations={onNavigateToFoundations}
-            onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-            onSelectReport={onSelectReport}
-          />
+          <Suspense fallback={null}>
+            <AfriataCountryDossierDrawer
+              selectedEntity={selectedEntity}
+              isCountryDossierCollapsed={isCountryDossierCollapsed}
+              setIsCountryDossierCollapsed={setIsCountryDossierCollapsed}
+              setSelectedEntity={setSelectedEntity}
+              handleClearFocus={handleClearFocus}
+              zoomToCountryRegion={zoomToCountryRegion}
+              onNavigateToMolecular={onNavigateToMolecular}
+              onNavigateToFoundations={onNavigateToFoundations}
+              onNavigateToSlaveTrade={onNavigateToSlaveTrade}
+              onSelectReport={onSelectReport}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
     </div>

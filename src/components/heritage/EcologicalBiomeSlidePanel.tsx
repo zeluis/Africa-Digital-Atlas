@@ -213,7 +213,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
           onClose={onClose}
           labelledBy={headingId}
           overlayClassName="fixed inset-0 z-50 overflow-hidden bg-stone-950/50 backdrop-blur-xs flex justify-end pl-6 sm:pl-10"
-          className="w-screen max-w-md md:max-w-lg lg:max-w-xl bg-[#FAF8F5] dark:bg-[#151413] border-l border-stone-200/90 dark:border-stone-800 shadow-2xl flex flex-col h-full overflow-hidden pointer-events-auto"
+          className="w-screen max-w-md md:max-w-lg lg:max-w-xl bg-parchment dark:bg-[#151413] border-l border-stone-200/90 dark:border-stone-800 shadow-2xl flex flex-col h-full overflow-hidden pointer-events-auto"
           motionProps={{
             initial: { x: '100%' },
             animate: { x: 0 },
@@ -227,7 +227,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
           }}
         >
               {/* Header Bar */}
-              <header className="px-5 sm:px-6 py-4 border-b border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/95 dark:bg-stone-950/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+              <header className="px-5 sm:px-6 py-4 border-b border-stone-200/90 dark:border-stone-800 bg-parchment-muted/95 dark:bg-stone-950/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="p-2 rounded-xl bg-emerald-600/10 dark:bg-emerald-400/15 border border-emerald-600/20 dark:border-emerald-400/25 text-emerald-800 dark:text-emerald-400 shrink-0">
                     <Globe2 className="w-5 h-5" />
@@ -239,7 +239,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                     >
                       Ecological Biomes &amp; Habitats
                     </h2>
-                    <p className="text-[11px] font-mono text-stone-600 dark:text-stone-400 truncate">
+                    <p className="text-2xs font-mono text-stone-600 dark:text-stone-400 truncate">
                       Curated classification across 7 major biosphere zones
                     </p>
                   </div>
@@ -270,7 +270,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
               {/* Active Selection Status Banner */}
               <div className="px-5 sm:px-6 py-2.5 bg-stone-100/90 dark:bg-stone-900/80 border-b border-stone-200/70 dark:border-stone-800/70 flex items-center justify-between text-xs font-mono shrink-0">
                 <div className="flex items-center gap-2 truncate">
-                  <span className="text-stone-500 dark:text-stone-400 uppercase text-[10px] tracking-wider font-semibold">
+                  <span className="text-stone-500 dark:text-stone-400 uppercase text-3xs tracking-wider font-semibold">
                     Current Filter:
                   </span>
                   <span className="font-bold text-stone-900 dark:text-stone-100 truncate">
@@ -311,7 +311,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                             <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 truncate group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
                               {biome.title}
                             </h3>
-                            <p className="text-[11px] font-mono text-stone-500 dark:text-stone-400 truncate">
+                            <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 truncate">
                               {biome.tagline}
                             </p>
                           </div>
@@ -319,7 +319,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
 
                         <div className="flex items-center gap-2 shrink-0">
                           <span
-                            className={`px-2 py-0.5 rounded-full font-mono text-[11px] font-bold ${
+                            className={`px-2 py-0.5 rounded-full font-mono text-2xs font-bold ${
                               isSelected
                                 ? `${biome.colors.badgeBg} ${biome.colors.badgeText}`
                                 : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
@@ -346,8 +346,8 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                       </p>
 
                       {/* Bottom Row: Representative Sites Snippets */}
-                      <div className="pl-11 pt-1 flex items-center gap-1.5 flex-wrap text-[10px] font-mono text-stone-500 dark:text-stone-400">
-                        <span className="uppercase tracking-wider text-[9.5px] font-semibold text-stone-400 dark:text-stone-500">
+                      <div className="pl-11 pt-1 flex items-center gap-1.5 flex-wrap text-3xs font-mono text-stone-500 dark:text-stone-400">
+                        <span className="uppercase tracking-wider text-4xs font-semibold text-stone-400 dark:text-stone-500">
                           Examples:
                         </span>
                         {biome.representativeSites.map((siteName, idx) => (
@@ -369,7 +369,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
               </div>
 
               {/* Footer Drawer Action Bar */}
-              <footer className="p-4 sm:p-5 border-t border-stone-200/90 dark:border-stone-800 bg-[#F4EFE6]/95 dark:bg-stone-950/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
+              <footer className="p-4 sm:p-5 border-t border-stone-200/90 dark:border-stone-800 bg-parchment-muted/95 dark:bg-stone-950/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
                 <div className="text-xs font-mono text-stone-600 dark:text-stone-400 truncate">
                   Filtered: <strong className="text-stone-900 dark:text-stone-100">{biomeCounts[selectedBiome] || 0}</strong> of{' '}
                   <strong className="text-stone-900 dark:text-stone-100">{totalSitesCount}</strong> sites

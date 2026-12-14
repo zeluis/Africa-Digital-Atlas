@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
+import { useDialogIsolation } from './common/AtlasDialog';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SlidersHorizontal, 
@@ -36,10 +37,20 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
 }) => {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const firstThemeBtnRef = useRef<HTMLButtonElement>(null);
   const { density, setDensity } = useDensity();
   const { t } = useTranslation();
   const isOnline = useNetworkStatus();
+
+  useDialogIsolation({
+    isOpen,
+    onClose: () => setIsOpen(false),
+    panelRef,
+    initialFocusRef: firstThemeBtnRef,
+    isolateBackground: false,
+  });
 
   useDismissibleLayer({
     isOpen,
@@ -77,13 +88,17 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
       <AnimatePresence>
         {isOpen && (
           <m.div
+            ref={panelRef}
+            data-dialog-open={isOpen ? 'true' : undefined}
             role="dialog"
+            aria-modal="true"
+            tabIndex={-1}
             aria-label={t('prefs.title', 'Atlas Preferences')}
             initial={{ opacity: 0, scale: 0.96, y: 6 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.96, y: 6 }}
             transition={{ duration: 0.16, ease: 'easeOut' }}
-            className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl p-3 z-50 space-y-3.5"
+            className="absolute right-0 mt-2 w-72 sm:w-80 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xl p-3 z-50 space-y-3.5 focus:outline-none"
           >
             {/* Header */}
             <div className="px-2 pt-1 pb-1.5 border-b border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between">
@@ -91,11 +106,11 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
                 <span className="text-xs font-mono font-bold tracking-wider uppercase text-zinc-500 dark:text-zinc-400 block">
                   {t('prefs.title', 'Atlas Preferences')}
                 </span>
-                <span className="text-[11px] text-zinc-400 dark:text-zinc-500 font-sans block">
+                <span className="text-2xs text-zinc-400 dark:text-zinc-500 font-sans block">
                   {t('prefs.subtitle', 'Layout density, appearance & cache')}
                 </span>
               </div>
-              <div className="flex items-center gap-1 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md">
+              <div className="flex items-center gap-1 text-3xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md">
                 <CheckCircle2 className="w-3 h-3" />
                 <span>PWA Ready</span>
               </div>
@@ -103,11 +118,12 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
 
             {/* Section 1: Color Scheme */}
             <div className="space-y-1.5 px-1">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold block">
+              <span className="text-2xs font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold block">
                 {t('prefs.theme', 'Visual Theme')}
               </span>
               <div className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-zinc-100/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/60">
                 <button
+                  ref={firstThemeBtnRef}
                   type="button"
                   aria-pressed={theme === 'light'}
                   onClick={() => {
@@ -144,10 +160,10 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
             {/* Section 2: Information Density */}
             <div className="space-y-1.5 px-1">
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">
+                <span className="text-2xs font-mono uppercase tracking-wider text-zinc-400 dark:text-zinc-500 font-semibold">
                   {t('prefs.density', 'Information Density')}
                 </span>
-                <span className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 capitalize">
+                <span className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 capitalize">
                   {t(`prefs.density_${density}`, density)}
                 </span>
               </div>
@@ -170,7 +186,7 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
                         <span className="text-xs font-mono font-semibold block">
                           {t(`prefs.density_${opt.id}`, opt.label)}
                         </span>
-                        <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-sans block leading-tight">
+                        <span className="text-3xs text-zinc-500 dark:text-zinc-400 font-sans block leading-tight">
                           {t(`prefs.density_${opt.id}_desc`, opt.desc)}
                         </span>
                       </div>
@@ -232,7 +248,7 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
             </div>
 
             {/* Footer: PWA Offline Status */}
-            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 px-2 flex items-center justify-between text-[10px] font-mono text-zinc-500">
+            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800/80 px-2 flex items-center justify-between text-3xs font-mono text-zinc-500">
               <span className="flex items-center gap-1.5">
                 {isOnline ? (
                   <Wifi className="w-3 h-3 text-emerald-500" />

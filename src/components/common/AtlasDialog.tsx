@@ -26,6 +26,126 @@ function syncBackgroundInert(shouldIsolate: boolean) {
   });
 }
 
+export interface UseDialogIsolationOptions {
+  isOpen: boolean;
+  onClose: () => void;
+  panelRef: React.RefObject<HTMLElement | null>;
+  initialFocusRef?: React.RefObject<HTMLElement | null>;
+  isolateBackground?: boolean;
+  trapFocus?: boolean;
+  autoFocus?: boolean;
+  restoreFocus?: boolean;
+}
+
+/**
+ * Shared modal/drawer/sheet lifecycle hook enforcing:
+ * - top-most dialog stack Escape precedence (with IME guard)
+ * - document-body `inert` background isolation when `isolateBackground` is true
+ * - Tab focus trapping inside `panelRef`
+ * - deterministic initial focus & trigger focus restoration on close
+ */
+export function useDialogIsolation({
+  isOpen,
+  onClose,
+  panelRef,
+  initialFocusRef,
+  isolateBackground = true,
+  trapFocus = true,
+  autoFocus = true,
+  restoreFocus = true,
+}: UseDialogIsolationOptions): void {
+  const previousFocusRef = useRef<HTMLElement | null>(null);
+  const onCloseRef = useRef(onClose);
+  const dialogTokenRef = useRef<symbol | null>(null);
+
+  useEffect(() => {
+    onCloseRef.current = onClose;
+  }, [onClose]);
+
+  useLayoutEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+
+    const token = Symbol('AtlasDialogIsolation');
+    dialogTokenRef.current = token;
+    previousFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    activeDialogStack.push(token);
+    if (isolateBackground) {
+      syncBackgroundInert(true);
+    }
+
+    return () => {
+      const idx = activeDialogStack.lastIndexOf(token);
+      if (idx !== -1) {
+        activeDialogStack.splice(idx, 1);
+      }
+      if (activeDialogStack.length === 0) {
+        syncBackgroundInert(false);
+      }
+
+      if (restoreFocus) {
+        const prev = previousFocusRef.current;
+        if (prev && prev.isConnected) {
+          requestAnimationFrame(() => {
+            if (prev.isConnected) {
+              prev.focus({ preventScroll: true });
+            }
+          });
+        }
+      }
+    };
+  }, [isOpen, isolateBackground, restoreFocus]);
+
+  useEffect(() => {
+    if (!isOpen || typeof document === 'undefined') return;
+
+    let focusRaf: number | null = null;
+    if (autoFocus) {
+      focusRaf = requestAnimationFrame(() => {
+        const panel = panelRef.current;
+        if (!panel) return;
+        if (initialFocusRef?.current && panel.contains(initialFocusRef.current)) {
+          initialFocusRef.current.focus({ preventScroll: true });
+          return;
+        }
+        const focusable = getFocusableElements(panel);
+        if (focusable.length > 0) {
+          focusable[0].focus({ preventScroll: true });
+        } else {
+          panel.focus({ preventScroll: true });
+        }
+      });
+    }
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.isComposing || e.keyCode === 229) return;
+      if (activeDialogStack[activeDialogStack.length - 1] !== dialogTokenRef.current) {
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        onCloseRef.current();
+        return;
+      }
+
+      if (trapFocus && e.key === 'Tab') {
+        handleFocusTrapTabKey(e, panelRef.current);
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown, true);
+    return () => {
+      if (focusRaf !== null) {
+        cancelAnimationFrame(focusRaf);
+      }
+      document.removeEventListener('keydown', handleKeyDown, true);
+    };
+  }, [isOpen, panelRef, initialFocusRef, trapFocus, autoFocus]);
+}
+
 export interface AtlasDialogProps {
   isOpen: boolean;
   onClose: () => void;
@@ -56,92 +176,13 @@ export const AtlasDialog: React.FC<AtlasDialogProps> = ({
   children,
 }) => {
   const panelRef = useRef<HTMLDivElement | null>(null);
-  const previousFocusRef = useRef<HTMLElement | null>(null);
-  const onCloseRef = useRef(onClose);
-  const dialogTokenRef = useRef<symbol | null>(null);
 
-  useEffect(() => {
-    onCloseRef.current = onClose;
-  }, [onClose]);
-
-  useLayoutEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return;
-
-    const token = Symbol('AtlasDialog');
-    dialogTokenRef.current = token;
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-
-    activeDialogStack.push(token);
-    if (activeDialogStack.length === 1) {
-      syncBackgroundInert(true);
-    }
-
-    return () => {
-      const idx = activeDialogStack.lastIndexOf(token);
-      if (idx !== -1) {
-        activeDialogStack.splice(idx, 1);
-      }
-      if (activeDialogStack.length === 0) {
-        syncBackgroundInert(false);
-      }
-
-      const prev = previousFocusRef.current;
-      if (prev && prev.isConnected) {
-        // Restore focus cleanly on next frame after inert is removed (if top-level)
-        requestAnimationFrame(() => {
-          if (prev.isConnected) {
-            prev.focus({ preventScroll: true });
-          }
-        });
-      }
-    };
-  }, [isOpen]);
-
-  // Move focus into the dialog when opened & wire Escape + Tab focus trap
-  useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return;
-
-    const focusRaf = requestAnimationFrame(() => {
-      const panel = panelRef.current;
-      if (!panel) return;
-      if (initialFocusRef?.current && panel.contains(initialFocusRef.current)) {
-        initialFocusRef.current.focus({ preventScroll: true });
-        return;
-      }
-      const focusable = getFocusableElements(panel);
-      if (focusable.length > 0) {
-        focusable[0].focus({ preventScroll: true });
-      } else {
-        panel.focus({ preventScroll: true });
-      }
-    });
-
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      // Only handle key events for the topmost dialog in stack
-      if (activeDialogStack[activeDialogStack.length - 1] !== dialogTokenRef.current) {
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        e.stopPropagation();
-        onCloseRef.current();
-        return;
-      }
-
-      if (e.key === 'Tab') {
-        handleFocusTrapTabKey(e, panelRef.current);
-      }
-    };
-
-    document.addEventListener('keydown', handleKeyDown, true);
-    return () => {
-      cancelAnimationFrame(focusRaf);
-      document.removeEventListener('keydown', handleKeyDown, true);
-    };
-  }, [isOpen, initialFocusRef]);
+  useDialogIsolation({
+    isOpen,
+    onClose,
+    panelRef,
+    initialFocusRef,
+  });
 
   if (!isOpen || typeof document === 'undefined') return null;
 
@@ -164,7 +205,7 @@ export const AtlasDialog: React.FC<AtlasDialogProps> = ({
       className={overlayClassName}
       onClick={(e) => {
         if (closeOnBackdropClick && e.target === e.currentTarget) {
-          onCloseRef.current();
+          onClose();
         }
       }}
     >

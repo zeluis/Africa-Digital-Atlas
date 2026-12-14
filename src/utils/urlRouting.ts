@@ -1,9 +1,18 @@
 import type { CanonicalNavTab } from '../components/NavigationDrawer';
+import type { MapDisplayMode } from '../components/AfricaMap';
 import type { SlaveTradeSubTab } from '../views/SlaveTradeView';
 import type { CountryTabType } from '../views/CountryView';
 import type { ThematicPillarId } from '../services/wikipediaService';
 import type { AfricanRegion } from '../data/types';
 import { resolveAppBasePath } from './assetPath';
+
+const VALID_MAP_MODES = new Set<string>([
+  'authentic_palette',
+  'un_geoscheme',
+  'choropleth',
+  'bivariate',
+  'antique_parchment',
+]);
 
 export const REGION_ID_TO_NAME: Record<string, AfricanRegion> = {
   'region-northern': 'Northern Africa',
@@ -63,10 +72,106 @@ export const VALID_PILLAR_IDS = new Set<string>([
   'geography',
 ]);
 
+export const VALID_OVERVIEW_PERSPECTIVES = new Set<string>([
+  'mosaic',
+  'pulse',
+  'observatories',
+  'provenance',
+]);
+
+export const VALID_REGIONAL_SECTIONS = new Set<string>([
+  'overview',
+  'economy',
+  'afcfta',
+  'historic-routes',
+  'ecology',
+  'power-pools',
+  'demographics',
+  'politics',
+  'languages',
+  'tast',
+  'climate',
+]);
+
+export type ExploreTopologyFilter = 'all' | 'coastal' | 'landlocked' | 'sids';
+export type ExploreSortField = 'name' | 'population' | 'gdp' | 'hdi' | 'area';
+export type ExploreSortOrder = 'asc' | 'desc';
+export type ExploreViewLayout = 'grid' | 'table' | 'matrix';
+
+export interface ParsedExploreQuery {
+  q?: string;
+  region?: AfricanRegion | 'All';
+  topology?: ExploreTopologyFilter;
+  savedOnly?: boolean;
+  sort?: ExploreSortField;
+  order?: ExploreSortOrder;
+  view?: ExploreViewLayout;
+  queue?: string[];
+}
+
+const VALID_EXPLORE_TOPOLOGIES = new Set<ExploreTopologyFilter>(['all', 'coastal', 'landlocked', 'sids']);
+const VALID_EXPLORE_SORT_FIELDS = new Set<ExploreSortField>(['name', 'population', 'gdp', 'hdi', 'area']);
+const VALID_EXPLORE_LAYOUTS = new Set<ExploreViewLayout>(['grid', 'table', 'matrix']);
+
+export function parseExploreHashQuery(rawHashInput?: string): ParsedExploreQuery {
+  const rawHash = (
+    rawHashInput ?? (typeof window !== 'undefined' ? window.location.hash : '')
+  )
+    .replace(/^#\/?/, '')
+    .trim();
+  if (!rawHash.startsWith('explore')) return {};
+  const qIdx = rawHash.indexOf('?');
+  const queryStr = qIdx >= 0 ? rawHash.slice(qIdx + 1) : '';
+  if (!queryStr) return {};
+  const params = new URLSearchParams(queryStr);
+  const regionRaw = params.get('region');
+  const topoRaw = params.get('topology') as ExploreTopologyFilter | null;
+  const sortRaw = params.get('sort') as ExploreSortField | null;
+  const orderRaw = params.get('order') as ExploreSortOrder | null;
+  const viewRaw = params.get('view') as ExploreViewLayout | null;
+  const queueRaw = params.get('queue');
+  return {
+    q: params.get('q') || '',
+    region:
+      regionRaw && (regionRaw === 'All' || isValidAfricanRegion(regionRaw))
+        ? (regionRaw as AfricanRegion | 'All')
+        : undefined,
+    topology: topoRaw && VALID_EXPLORE_TOPOLOGIES.has(topoRaw) ? topoRaw : undefined,
+    savedOnly: params.get('saved') === '1',
+    sort: sortRaw && VALID_EXPLORE_SORT_FIELDS.has(sortRaw) ? sortRaw : undefined,
+    order: orderRaw === 'asc' || orderRaw === 'desc' ? orderRaw : undefined,
+    view: viewRaw && VALID_EXPLORE_LAYOUTS.has(viewRaw) ? viewRaw : undefined,
+    queue: queueRaw
+      ? queueRaw
+          .split(',')
+          .map((s) => s.trim().toUpperCase())
+          .filter(Boolean)
+          .slice(0, 4)
+      : undefined,
+  };
+}
+
+export function buildExploreHash(state: ParsedExploreQuery): string {
+  const params = new URLSearchParams();
+  if (state.q && state.q.trim()) params.set('q', state.q.trim());
+  if (state.region && state.region !== 'All') params.set('region', state.region);
+  if (state.topology && state.topology !== 'all') params.set('topology', state.topology);
+  if (state.savedOnly) params.set('saved', '1');
+  if (state.queue && state.queue.length > 0) params.set('queue', state.queue.join(','));
+  if (state.sort && state.sort !== 'population') params.set('sort', state.sort);
+  if (state.order && state.order !== 'desc') params.set('order', state.order);
+  if (state.view && state.view !== 'grid') params.set('view', state.view);
+  const qs = params.toString();
+  return qs ? `explore?${qs}` : 'explore';
+}
+
 export interface ParsedAtlasRoute {
   tab: CanonicalNavTab;
   entityId?: string;
   region?: AfricanRegion;
+  regionalSection?: string;
+  regionalMode?: 'region-dossier' | 'matrix';
+  overviewPerspective?: 'mosaic' | 'pulse' | 'observatories' | 'provenance';
   indicator?: string;
   analyticsTab?: 'rankings' | 'timeseries' | 'correlation';
   corrX?: string;
@@ -76,6 +181,10 @@ export interface ParsedAtlasRoute {
   mapRegion?: AfricanRegion | 'All';
   mapAdmin1?: string;
   mapFocusCountry?: boolean;
+  mapMode?: MapDisplayMode;
+  mapCartographySource?: 'authentic_final' | 'schematic';
+  mapBlocId?: string;
+  mapYear?: number;
   showCriticalMinerals?: boolean;
   akpCategory?: string;
   plateId?: string;
@@ -90,14 +199,18 @@ export interface ParsedAtlasRoute {
   portId?: string;
   ethnicGroupId?: string;
   blocId?: string;
+  exploreQuery?: ParsedExploreQuery;
 }
 
 export interface SerializableAtlasRouteState {
   currentTab: CanonicalNavTab;
   selectedEntityId?: string;
+  overviewPerspective?: 'mosaic' | 'pulse' | 'observatories' | 'provenance';
   countryActiveTab?: CountryTabType;
   activePillar?: ThematicPillarId;
   activeRegion?: AfricanRegion;
+  regionalSection?: string;
+  regionalMode?: 'region-dossier' | 'matrix';
   selectedIndicatorForAnalytics?: string;
   activeAnalyticsTab?: 'rankings' | 'timeseries' | 'correlation';
   analyticsCorrX?: string;
@@ -107,6 +220,12 @@ export interface SerializableAtlasRouteState {
   activeMapAdmin1Name?: string;
   activeMapMetric?: string;
   activeMapRegion?: AfricanRegion | 'All';
+  activeMapMode?: MapDisplayMode;
+  activeMapCartographySource?: 'authentic_final' | 'schematic';
+  activeMapBlocId?: string;
+  activeMapYear?: number;
+  activeMapCorrX?: string;
+  activeMapCorrY?: string;
   activeMapCriticalMinerals?: boolean;
   activeMapAkpCategory?: string;
   activeArchivalKingdomId?: string;
@@ -217,17 +336,33 @@ export function parseAtlasHash(input?: {
     };
   }
 
-  if (hashRoute.startsWith('regions/') || hashRoute.startsWith('region/')) {
-    const rawRegion = decodeURIComponent(hashRoute.replace(/^(regions|region)\//, ''));
-    if (isValidAfricanRegion(rawRegion)) {
-      return { tab: 'regions', region: rawRegion };
-    }
-    return { tab: 'regions' };
+  if (hashRoute.startsWith('regions/') || hashRoute.startsWith('region/') || hashRoute === 'regions') {
+    const rawRegion = decodeURIComponent(hashRoute.replace(/^(regions\/|region\/|regions)/, ''));
+    const params = getCombinedParams();
+    const rawSection = params.get('section');
+    const rawView = params.get('view');
+    const regionalSection =
+      rawSection && VALID_REGIONAL_SECTIONS.has(rawSection) ? rawSection : undefined;
+    const regionalMode = rawView === 'matrix' ? 'matrix' : undefined;
+    return {
+      tab: 'regions',
+      ...(isValidAfricanRegion(rawRegion) ? { region: rawRegion } : {}),
+      ...(regionalSection ? { regionalSection } : {}),
+      ...(regionalMode ? { regionalMode } : {}),
+    };
   }
 
   if (hashRoute.startsWith('region-')) {
     const mapped = REGION_ID_TO_NAME[hashRoute];
-    return { tab: hashRoute as CanonicalNavTab, region: mapped };
+    const params = getCombinedParams();
+    const rawSection = params.get('section');
+    const regionalSection =
+      rawSection && VALID_REGIONAL_SECTIONS.has(rawSection) ? rawSection : undefined;
+    return {
+      tab: hashRoute as CanonicalNavTab,
+      region: mapped,
+      ...(regionalSection ? { regionalSection } : {}),
+    };
   }
 
   if (hashRoute.startsWith('analytics')) {
@@ -333,11 +468,23 @@ export function parseAtlasHash(input?: {
     const rawMinerals = params.get('minerals');
     const showCriticalMinerals = rawMinerals === '1' || rawMinerals === 'true';
     const akpCategory = params.get('akp') || undefined;
+    const rawMode = params.get('mode');
+    const corrX = params.get('corrX') || params.get('x') || undefined;
+    const corrY = params.get('corrY') || params.get('y') || undefined;
+    const parsedMode = rawMode && VALID_MAP_MODES.has(rawMode) ? (rawMode as MapDisplayMode) : undefined;
+    const mapMode: MapDisplayMode | undefined = parsedMode || (corrX && corrY ? 'bivariate' : undefined);
     const rawRegion = params.get('region');
     const mapRegion =
       rawRegion && (rawRegion === 'All' || isValidAfricanRegion(rawRegion))
         ? (rawRegion as AfricanRegion | 'All')
         : undefined;
+    const rawSource = params.get('source');
+    const mapCartographySource =
+      rawSource === 'schematic' || rawSource === 'authentic_final' ? rawSource : undefined;
+    const mapBlocId = params.get('bloc') || undefined;
+    const rawYear = params.get('year');
+    const parsedYear = rawYear ? parseInt(rawYear, 10) : NaN;
+    const mapYear = Number.isFinite(parsedYear) && parsedYear >= 1960 && parsedYear <= 2035 ? parsedYear : undefined;
     return {
       tab: 'map',
       entityId: country ? country.toUpperCase() : undefined,
@@ -345,8 +492,35 @@ export function parseAtlasHash(input?: {
       mapAdmin1: admin1,
       indicator: metric || undefined,
       mapRegion,
+      ...(mapMode ? { mapMode } : {}),
+      ...(mapCartographySource ? { mapCartographySource } : {}),
+      ...(mapBlocId ? { mapBlocId } : {}),
+      ...(mapYear ? { mapYear } : {}),
+      ...(corrX ? { corrX } : {}),
+      ...(corrY ? { corrY } : {}),
       ...(showCriticalMinerals ? { showCriticalMinerals: true } : {}),
       ...(akpCategory ? { akpCategory } : {}),
+    };
+  }
+
+  if (hashRoute === 'overview') {
+    const params = getCombinedParams();
+    const rawView = params.get('view');
+    const overviewPerspective =
+      rawView && VALID_OVERVIEW_PERSPECTIVES.has(rawView)
+        ? (rawView as 'mosaic' | 'pulse' | 'observatories' | 'provenance')
+        : undefined;
+    return {
+      tab: 'overview',
+      ...(overviewPerspective ? { overviewPerspective } : {}),
+    };
+  }
+
+  if (hashRoute.startsWith('explore')) {
+    const exploreQuery = parseExploreHashQuery(hash);
+    return {
+      tab: 'explore',
+      ...(Object.keys(exploreQuery).length > 0 ? { exploreQuery } : {}),
     };
   }
 
@@ -362,7 +536,12 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
   const currentHash = (state.currentWindowHash || '').replace(/^#\/?/, '').trim();
   let targetHash = currentTab as string;
 
-  if (currentTab === 'countries' && state.selectedEntityId) {
+  if (currentTab === 'overview') {
+    targetHash =
+      state.overviewPerspective && state.overviewPerspective !== 'mosaic'
+        ? `overview?view=${state.overviewPerspective}`
+        : 'overview';
+  } else if (currentTab === 'countries' && state.selectedEntityId) {
     targetHash =
       state.countryActiveTab && state.countryActiveTab !== 'overview'
         ? `countries/${state.selectedEntityId}?tab=${state.countryActiveTab}`
@@ -376,7 +555,15 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
     const pillarQs = pillarParams.toString();
     targetHash = pillarQs ? `pillars?${pillarQs}` : 'pillars';
   } else if (currentTab === 'regions' && state.activeRegion) {
-    targetHash = `regions/${encodeURIComponent(state.activeRegion)}`;
+    const regParams = new URLSearchParams();
+    if (state.regionalMode === 'matrix') {
+      regParams.set('view', 'matrix');
+    } else if (state.regionalSection && state.regionalSection !== 'overview') {
+      regParams.set('section', state.regionalSection);
+    }
+    const regQs = regParams.toString();
+    const baseRegion = `regions/${encodeURIComponent(state.activeRegion)}`;
+    targetHash = regQs ? `${baseRegion}?${regQs}` : baseRegion;
   } else if (currentTab === 'analytics' && state.selectedIndicatorForAnalytics) {
     const analyticsParams = new URLSearchParams();
     analyticsParams.set('ind', state.selectedIndicatorForAnalytics);
@@ -403,6 +590,22 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
     }
     if (state.activeMapMetric && state.activeMapMetric !== 'NY.GDP.MKTP.CD') {
       mapParams.set('metric', state.activeMapMetric);
+    }
+    if (state.activeMapMode && state.activeMapMode !== 'authentic_palette') {
+      mapParams.set('mode', state.activeMapMode);
+    }
+    if (state.activeMapCartographySource && state.activeMapCartographySource !== 'authentic_final') {
+      mapParams.set('source', state.activeMapCartographySource);
+    }
+    if (state.activeMapBlocId) {
+      mapParams.set('bloc', state.activeMapBlocId);
+    }
+    if (state.activeMapYear) {
+      mapParams.set('year', String(state.activeMapYear));
+    }
+    if (state.activeMapMode === 'bivariate') {
+      if (state.activeMapCorrX) mapParams.set('corrX', state.activeMapCorrX);
+      if (state.activeMapCorrY) mapParams.set('corrY', state.activeMapCorrY);
     }
     if (state.activeMapRegion && state.activeMapRegion !== 'All') {
       mapParams.set('region', state.activeMapRegion);

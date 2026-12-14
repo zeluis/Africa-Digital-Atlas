@@ -95,7 +95,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5 text-[11px] font-mono text-stone-600 bg-white/80 px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
+        <div className="flex items-center gap-1.5 text-2xs font-mono text-stone-600 bg-white/80 px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
           <Layers className="w-3.5 h-3.5 text-amber-600" />
           <span>UN M49 Geoscheme • Animated Vectors</span>
         </div>
@@ -114,7 +114,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Anchor className="w-4 h-4 text-amber-700 flex-shrink-0" />
                     <span>Archival Voyage Logs</span>
                   </div>
-                  <span className="text-[10px] font-mono text-amber-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
                     36,000+ Expeditions
                   </span>
                 </div>
@@ -129,7 +129,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Dna className="w-4 h-4 text-amber-700 flex-shrink-0" />
                     <span>Lineages & Ethnolinguistics</span>
                   </div>
-                  <span className="text-[10px] font-mono text-amber-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
                     DNA Markers
                   </span>
                 </div>
@@ -144,7 +144,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Globe2 className="w-4 h-4 text-amber-700 flex-shrink-0" />
                     <span>Diaspora Cultural Arc</span>
                   </div>
-                  <span className="text-[10px] font-mono text-amber-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
                     Global Bridges
                   </span>
                 </div>
@@ -163,7 +163,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <TrendingUp className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                     <span>AfCFTA Single Market</span>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
                     $3.4T GDP
                   </span>
                 </div>
@@ -178,7 +178,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Zap className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                     <span>Power Interconnectors</span>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
                     WAPP · EAPP · SAPP
                   </span>
                 </div>
@@ -193,7 +193,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Layers className="w-4 h-4 text-emerald-700 flex-shrink-0" />
                     <span>PAPSS Settlement Rails</span>
                   </div>
-                  <span className="text-[10px] font-mono text-emerald-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
                     Instant Clearing
                   </span>
                 </div>
@@ -212,7 +212,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Rocket className="w-4 h-4 text-indigo-700 flex-shrink-0" />
                     <span>Demographic Dividend</span>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
                     Median Age 19.7
                   </span>
                 </div>
@@ -227,7 +227,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Cpu className="w-4 h-4 text-indigo-700 flex-shrink-0" />
                     <span>Silicon Savannah & 4IR</span>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
                     5 Tech Megahubs
                   </span>
                 </div>
@@ -242,7 +242,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                     <Sparkles className="w-4 h-4 text-amber-700 flex-shrink-0" />
                     <span>Green Minerals & Energy</span>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-800 font-semibold shrink-0">
+                  <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
                     AU Agenda 2063
                   </span>
                 </div>

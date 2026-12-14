@@ -98,7 +98,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
             {stage === 'future' && 'Interactive Sample • UN GeoScheme Regional Nodes'}
           </span>
         </div>
-        <span className="text-[11px] text-stone-500 flex items-center gap-1 font-mono">
+        <span className="text-2xs text-stone-500 flex items-center gap-1 font-mono">
           <MousePointerClick className="w-3 h-3 text-stone-400" />
           <span>Click to explore</span>
         </span>
@@ -136,17 +136,17 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                 <span className="font-serif font-bold text-sm text-stone-900">
                   {ethnicDetails[selectedEthnicGroup].name}
                 </span>
-                <span className="text-[10px] font-mono font-semibold text-amber-800">
+                <span className="text-3xs font-mono font-semibold text-amber-800">
                   {ethnicDetails[selectedEthnicGroup].family}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 pt-1 text-[11px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 pt-1 text-2xs">
                 <div>
-                  <span className="text-stone-500 block text-[10px] uppercase font-mono">Homeland:</span>
+                  <span className="text-stone-500 block text-3xs uppercase font-mono">Homeland:</span>
                   <span className="font-medium text-stone-800">{ethnicDetails[selectedEthnicGroup].region}</span>
                 </div>
                 <div>
-                  <span className="text-stone-500 block text-[10px] uppercase font-mono">Transatlantic Presence:</span>
+                  <span className="text-stone-500 block text-3xs uppercase font-mono">Transatlantic Presence:</span>
                   <span className="text-amber-800 font-medium">{ethnicDetails[selectedEthnicGroup].diaspora}</span>
                 </div>
               </div>
@@ -198,17 +198,17 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           {/* Active Indicator Card */}
           <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-1 animate-in fade-in duration-150 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-stone-500 font-mono text-[11px]">
+              <span className="text-stone-500 font-mono text-2xs">
                 {indicatorStats[activeIndicator].label}
               </span>
-              <span className="text-[10px] font-mono font-semibold text-emerald-800">
+              <span className="text-3xs font-mono font-semibold text-emerald-800">
                 {indicatorStats[activeIndicator].change}
               </span>
             </div>
             <div className="font-serif font-black text-lg text-stone-900">
               {indicatorStats[activeIndicator].value}
             </div>
-            <p className="text-[11px] text-stone-600 font-normal pt-0.5">
+            <p className="text-2xs text-stone-600 font-normal pt-0.5">
               {indicatorStats[activeIndicator].highlight}
             </p>
           </div>
@@ -233,7 +233,9 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                       : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
                   }`}
                 >
-                  <span className="w-2 h-2 rounded-full" style={{ backgroundColor: regionDetails[reg].color }} />
+                  <svg className="w-2 h-2 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
+                    <circle cx="4" cy="4" r="4" fill={regionDetails[reg].color} />
+                  </svg>
                   <span>{reg.replace(' Africa', '')}</span>
                 </button>
               );
@@ -244,16 +246,18 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           <div className="p-3 rounded-xl bg-white border border-indigo-200 text-xs space-y-1.5 animate-in fade-in duration-150 shadow-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: regionDetails[highlightedZone].color }} />
+                <svg className="w-2.5 h-2.5 shrink-0" viewBox="0 0 10 10" aria-hidden="true">
+                  <circle cx="5" cy="5" r="5" fill={regionDetails[highlightedZone].color} />
+                </svg>
                 <span className="font-serif font-bold text-sm text-stone-900">
                   {highlightedZone}
                 </span>
               </div>
-              <span className="text-[10px] font-mono font-semibold text-indigo-800">
+              <span className="text-3xs font-mono font-semibold text-indigo-800">
                 {regionDetails[highlightedZone].nations} Sovereign States
               </span>
             </div>
-            <div className="flex items-center justify-between text-[11px] text-stone-600 pt-0.5">
+            <div className="flex items-center justify-between text-2xs text-stone-600 pt-0.5">
               <span>Population: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
               <span className="text-stone-500">Key Nodes: {regionDetails[highlightedZone].capitalNodes}</span>
             </div>

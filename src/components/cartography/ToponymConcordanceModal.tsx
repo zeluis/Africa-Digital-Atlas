@@ -86,7 +86,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
       onClose={onClose}
       label="Toponymic Concordance Table"
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/75 backdrop-blur-md select-none touch-sheet"
-      className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-[#FAF7F2] dark:bg-[#181614] border-t sm:border border-[#E5DDD0] dark:border-[#38322B] shadow-2xl overflow-hidden"
+      className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-parchment-cream dark:bg-[#181614] border-t sm:border border-parchment-border dark:border-parchment-border-dark shadow-2xl overflow-hidden"
       motionProps={{
         initial: { opacity: 0, scale: 0.96, y: 40 },
         animate: { opacity: 1, scale: 1, y: 0 },
@@ -106,10 +106,10 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
         </div>
 
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-[#E5DDD0] dark:border-[#38322B] flex items-center justify-between gap-4 shrink-0 bg-stone-100/60 dark:bg-stone-900/60">
+        <div className="p-4 sm:p-5 border-b border-parchment-border dark:border-parchment-border-dark flex items-center justify-between gap-4 shrink-0 bg-stone-100/60 dark:bg-stone-900/60">
           <div className="space-y-0.5 text-left">
             <div className="flex items-center gap-2">
-              <span className="text-amber-800 dark:text-amber-300 text-[10px] font-mono font-bold uppercase tracking-wider flex items-center gap-1">
+              <span className="text-amber-800 dark:text-amber-300 text-3xs font-mono font-bold uppercase tracking-wider flex items-center gap-1">
                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
                 <span>Epistemological Cartography Index</span>
               </span>
@@ -130,7 +130,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="p-3 sm:p-4 border-b border-[#E5DDD0] dark:border-[#38322B] flex flex-col sm:flex-row items-center justify-between gap-3 bg-black/[0.01] dark:bg-white/[0.01] shrink-0">
+        <div className="p-3 sm:p-4 border-b border-parchment-border dark:border-parchment-border-dark flex flex-col sm:flex-row items-center justify-between gap-3 bg-black/[0.01] dark:bg-white/[0.01] shrink-0">
           {/* Search Box */}
           <div className="relative w-full sm:w-80">
             <Search className="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -239,7 +239,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   <span className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
                     "{item.antiqueName}"
                   </span>
-                  <span className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-[10px] font-mono text-stone-500 dark:text-stone-400">
+                  <span className="px-1.5 py-0.5 rounded bg-stone-100 dark:bg-stone-800 text-3xs font-mono text-stone-500 dark:text-stone-400">
                     {item.plateSource}
                   </span>
                 </div>
@@ -254,7 +254,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   </span>
                 </div>
 
-                <p className="text-[11.5px] font-serif text-stone-600 dark:text-stone-400 leading-snug">
+                <p className="text-2xs font-serif text-stone-600 dark:text-stone-400 leading-snug">
                   {item.note}
                 </p>
               </div>
@@ -319,7 +319,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
 
           {/* Click-Through Bottom Fade Overlay */}
           <div 
-            className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-[#FAF7F2] dark:from-[#181614] to-transparent pointer-events-none z-10" 
+            className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-parchment-cream dark:from-[#181614] to-transparent pointer-events-none z-10" 
             aria-hidden="true" 
           />
         </div>

@@ -173,7 +173,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
     return (
       <div
         aria-busy="true"
-        className={`w-full bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${classNameFallbackPlaceholder()}`}
+        className={`w-full bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${classNameFallbackPlaceholder()}`}
       >
         <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
           Loading AfCFTA trade corridors and HS commodity schedules…
@@ -183,7 +183,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
   }
 
   function classNameFallbackPlaceholder() {
-    return isModal ? 'max-h-[94dvh] sm:max-h-[92dvh]' : '';
+    return isModal ? 'max-h-[92dvh]' : '';
   }
 
   // Handle Export / Copy Simulation Summary
@@ -237,8 +237,8 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
   };
 
   return (
-    <div className={`w-full bg-[#FAF8F5] dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl overflow-hidden transition-all ${
-      isModal ? 'max-h-[94dvh] sm:max-h-[92dvh] flex flex-col' : 'p-4 sm:p-8 space-y-8'
+    <div className={`w-full bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl overflow-hidden transition-all ${
+      isModal ? 'max-h-[92dvh] flex flex-col' : 'p-4 sm:p-8 space-y-8'
     }`}>
       <div className="sr-only" role="status" aria-live="polite">
         {statusMessage}
@@ -246,7 +246,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
       {/* Simulator Masthead */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 p-4 sm:p-6 border-b border-stone-200/90 dark:border-stone-800 bg-white/60 dark:bg-stone-900/40 shrink-0">
         <div className="min-w-0">
-          <div className="flex flex-wrap items-center gap-2 text-[10px] font-mono">
+          <div className="flex flex-wrap items-center gap-2 text-3xs font-mono">
             <span className="font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
               AfCFTA Trade &amp; Customs Simulator
             </span>
@@ -366,7 +366,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <Truck className="w-3.5 h-3.5 text-emerald-600" />
                   1. Continental Trade Corridor:
                 </label>
-                <span className="text-[11px] font-mono text-stone-500">
+                <span className="text-2xs font-mono text-stone-500">
                   {selectedCorridor.name} ({selectedCorridor.region})
                 </span>
               </div>
@@ -388,21 +388,21 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     >
                       <div>
                         <div className="flex items-center justify-between">
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
+                          <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-800 text-stone-700 dark:text-stone-300">
                             {corridor.rec}
                           </span>
-                          <span className="text-[11px] font-mono text-stone-500">
+                          <span className="text-2xs font-mono text-stone-500">
                             {corridor.distanceKm.toLocaleString()} km
                           </span>
                         </div>
                         <div className="font-bold text-sm text-stone-900 dark:text-stone-100 mt-2 font-serif leading-snug">
                           {corridor.name}
                         </div>
-                        <div className="text-[11px] text-stone-500 dark:text-stone-400 mt-1">
+                        <div className="text-2xs text-stone-500 dark:text-stone-400 mt-1">
                           {corridor.originPort} ➔ {corridor.destinationHub}
                         </div>
                       </div>
-                      <div className="text-[11px] font-mono text-stone-500 flex items-center justify-between border-t border-stone-200/60 dark:border-stone-800/80 pt-2.5">
+                      <div className="text-2xs font-mono text-stone-500 flex items-center justify-between border-t border-stone-200/60 dark:border-stone-800/80 pt-2.5">
                         <span>Trade: {corridor.annualTradeVolumeUSD}</span>
                         <span className="text-emerald-700 dark:text-emerald-400 font-bold">{corridor.borderPosts.length} OSBPs</span>
                       </div>
@@ -445,7 +445,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 {/* Selected Commodity Dossier Card */}
                 <div className="p-4 rounded-2xl border border-amber-500/30 bg-amber-50/40 dark:bg-amber-950/20 space-y-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-amber-200/60 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
+                    <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-amber-200/60 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200">
                       {selectedCommodity.hsCode}
                     </span>
                     <span className="text-xs font-mono font-bold text-red-600 dark:text-red-400">
@@ -457,7 +457,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     {selectedCommodity.name}
                   </h3>
 
-                  <div className="text-[11px] text-stone-600 dark:text-stone-400 space-y-1 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
+                  <div className="text-2xs text-stone-600 dark:text-stone-400 space-y-1 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
                     <div className="flex items-center justify-between font-mono">
                       <span>AfCFTA Preferential Duty:</span>
                       <span className="font-bold text-emerald-600 dark:text-emerald-400">{selectedCommodity.afcftaCatATariffRate}% (Cat A)</span>
@@ -466,7 +466,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       <span>Regional Value-Add Req.:</span>
                       <span className="font-bold text-stone-800 dark:text-stone-200">{selectedCommodity.minLocalContentPct}% Local Content</span>
                     </div>
-                    <p className="text-[10px] text-stone-500 italic pt-1">
+                    <p className="text-3xs text-stone-500 italic pt-1">
                       {selectedCommodity.rulesOfOriginCriteria}
                     </p>
                   </div>
@@ -557,7 +557,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
                       <span className="relative z-10 block">Pre-AfCFTA MFN</span>
-                      <span className="relative z-10 text-[10px] font-mono text-stone-400 block">{selectedCommodity.defaultMfnTariffRate}%</span>
+                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.defaultMfnTariffRate}%</span>
                     </button>
 
                     <button
@@ -573,7 +573,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
                       <span className="relative z-10 block">REC Protocol</span>
-                      <span className="relative z-10 text-[10px] font-mono text-stone-400 block">{selectedCommodity.recTariffRate}%</span>
+                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.recTariffRate}%</span>
                     </button>
 
                     <button
@@ -589,7 +589,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
                       <span className="relative z-10 block">AfCFTA Cat A</span>
-                      <span className="relative z-10 text-[10px] font-mono text-emerald-600 dark:text-emerald-400 font-bold block">0% Duty</span>
+                      <span className="relative z-10 text-3xs font-mono text-emerald-600 dark:text-emerald-400 font-bold block">0% Duty</span>
                     </button>
 
                     <button
@@ -605,7 +605,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
                       <span className="relative z-10 block">Sensitive Cat B</span>
-                      <span className="relative z-10 text-[10px] font-mono text-stone-400 block">{selectedCommodity.afcftaCatBTariffRate}%</span>
+                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.afcftaCatBTariffRate}%</span>
                     </button>
                   </div>
                 </div>
@@ -621,7 +621,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     />
                     <div>
                       <span className="font-bold text-stone-900 dark:text-stone-100 block">PAPSS Clearing</span>
-                      <span className="text-[11px] text-stone-500 font-mono">Instant FX (saves 3.8%)</span>
+                      <span className="text-2xs text-stone-500 font-mono">Instant FX (saves 3.8%)</span>
                     </div>
                   </label>
 
@@ -634,7 +634,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     />
                     <div>
                       <span className="font-bold text-stone-900 dark:text-stone-100 block">Single Window</span>
-                      <span className="text-[11px] text-stone-500 font-mono">Digital OSBP clearance</span>
+                      <span className="text-2xs text-stone-500 font-mono">Digital OSBP clearance</span>
                     </div>
                   </label>
 
@@ -647,7 +647,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     />
                     <div>
                       <span className="font-bold text-stone-900 dark:text-stone-100 block">AEO Green Lane</span>
-                      <span className="text-[11px] text-stone-500 font-mono">Fast-track inspection</span>
+                      <span className="text-2xs text-stone-500 font-mono">Fast-track inspection</span>
                     </div>
                   </label>
                 </div>
@@ -672,14 +672,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 <StaggerGridItem>
                   <div className="p-5 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] uppercase font-mono font-bold text-emerald-800 dark:text-emerald-400 block">
+                      <span className="text-3xs uppercase font-mono font-bold text-emerald-800 dark:text-emerald-400 block">
                         Customs Duty Savings
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-300 mt-1">
                         ${simulation.directTariffSavingsUSD.toLocaleString()}
                       </div>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
                       Reduced from ${simulation.mfnDutyUSD.toLocaleString()} ({simulation.mfnDutyPct}%) to ${simulation.simulatedDutyUSD.toLocaleString()} ({simulation.simulatedDutyPct}%)
                     </p>
                   </div>
@@ -689,14 +689,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 <StaggerGridItem>
                   <div className="p-5 rounded-2xl border border-cyan-500/30 bg-cyan-50/50 dark:bg-cyan-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] uppercase font-mono font-bold text-cyan-800 dark:text-cyan-400 block">
+                      <span className="text-3xs uppercase font-mono font-bold text-cyan-800 dark:text-cyan-400 block">
                         PAPSS FX Elimination Gain
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-cyan-700 dark:text-cyan-300 mt-1">
                         ${simulation.papssFxSavingsUSD.toLocaleString()}
                       </div>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 pt-1 border-t border-cyan-200/50 dark:border-cyan-800/40">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-cyan-200/50 dark:border-cyan-800/40">
                       Zero 3rd-party USD correspondent banking fees on bilateral trade settlement
                     </p>
                   </div>
@@ -706,7 +706,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 <StaggerGridItem>
                   <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] uppercase font-mono font-bold text-amber-800 dark:text-amber-400 block">
+                      <span className="text-3xs uppercase font-mono font-bold text-amber-800 dark:text-amber-400 block">
                         Corridor Transit Time
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2 mt-1">
@@ -716,7 +716,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         </span>
                       </div>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
                       Saved {simulation.daysSaved} days of idle transit demurrage and driver per-diem
                     </p>
                   </div>
@@ -726,14 +726,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 <StaggerGridItem>
                   <div className="p-5 rounded-2xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
-                      <span className="text-[10px] uppercase font-mono font-bold text-indigo-800 dark:text-indigo-400 block">
+                      <span className="text-3xs uppercase font-mono font-bold text-indigo-800 dark:text-indigo-400 block">
                         Total Border Clearance
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-indigo-700 dark:text-indigo-300 mt-1">
                         {simulation.borderClearanceHoursTotal} Hours
                       </div>
                     </div>
-                    <p className="text-[11px] text-stone-600 dark:text-stone-400 pt-1 border-t border-indigo-200/50 dark:border-indigo-800/40">
+                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-indigo-200/50 dark:border-indigo-800/40">
                       Down from {simulation.borderClearanceHoursBaseline}h across {selectedCorridor.borderPosts.length} international border crossings
                     </p>
                   </div>
@@ -883,7 +883,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       <span className="font-bold text-sm text-stone-900 dark:text-stone-100 font-serif">
                         {post.name}
                       </span>
-                      <span className={`text-[10px] font-mono font-bold shrink-0 ${
+                      <span className={`text-3xs font-mono font-bold shrink-0 ${
                         post.type === 'OSBP' 
                           ? 'text-emerald-700 dark:text-emerald-300' 
                           : 'text-amber-700 dark:text-amber-300'
@@ -911,7 +911,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
                     {/* Common Bottlenecks */}
                     <div className="pt-1">
-                      <span className="text-[11px] font-mono text-stone-400 block mb-1">Documented Non-Tariff Friction:</span>
+                      <span className="text-2xs font-mono text-stone-400 block mb-1">Documented Non-Tariff Friction:</span>
                       <ul className="space-y-1">
                         {post.commonBottlenecks.map((bottleneck, i) => (
                           <li key={i} className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5">
@@ -957,7 +957,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               {/* Criteria Details */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 font-bold block">
+                  <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 font-bold block">
                     Originating Status Criterion
                   </span>
                   <div className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
@@ -969,7 +969,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 </div>
 
                 <div className="p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 space-y-2">
-                  <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 font-bold block">
+                  <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 font-bold block">
                     Regional Value Addition (RVA) Threshold
                   </span>
                   <div className="font-mono font-bold text-xl text-emerald-600 dark:text-emerald-400">

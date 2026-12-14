@@ -137,11 +137,11 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
         {/* Title & Metadata */}
         <div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
-            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+            <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
               LIVING CONTINENTAL ATLAS • 60 FPS
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
-            <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
               UN M49: {tonal.m49Code}
             </span>
           </div>
@@ -185,7 +185,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
             }`}
           >
             <Crosshair className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-[11px]">{zoomMode === 'focused' ? 'Centered Focus' : 'Continental'}</span>
+            <span className="text-2xs">{zoomMode === 'focused' ? 'Centered Focus' : 'Continental'}</span>
           </button>
 
           {/* Eco Mode / Battery Saver Toggle */}
@@ -199,7 +199,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
             }`}
           >
             {ecoMode ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            <span className="text-[11px]">{ecoMode ? 'Eco Active (0% GPU)' : 'Live Motion'}</span>
+            <span className="text-2xs">{ecoMode ? 'Eco Active (0% GPU)' : 'Live Motion'}</span>
           </button>
         </div>
       </div>
@@ -209,8 +209,8 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
         {/* Background Graticule Grid & Nautical Accents */}
         <div className="absolute inset-0 pointer-events-none opacity-25 flex items-center justify-center">
           <div className="w-full h-full border border-dashed border-zinc-300 dark:border-zinc-700 rounded-3xl" />
-          <div className="absolute w-full h-[1px] bg-zinc-300/60 dark:bg-zinc-700/60" />
-          <div className="absolute h-full w-[1px] bg-zinc-300/60 dark:bg-zinc-700/60" />
+          <div className="absolute w-full h-px bg-zinc-300/60 dark:bg-zinc-700/60" />
+          <div className="absolute h-full w-px bg-zinc-300/60 dark:bg-zinc-700/60" />
           <div className="absolute w-72 h-72 border border-zinc-300/40 dark:border-zinc-700/40 rounded-full" />
         </div>
 
@@ -269,7 +269,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
           >
             <div className="flex items-start justify-between gap-2">
               <span 
-                className={`text-[10px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
+                className={`text-3xs font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded-md border ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
               >
                 {selectedHub.category}
               </span>
@@ -313,7 +313,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
       </div>
 
       {/* Bottom Informational Footer */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-zinc-200/80 dark:border-zinc-800/80 pt-3 text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-zinc-200/80 dark:border-zinc-800/80 pt-3 text-2xs font-mono text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
           <span>Interactive Cartography: Click any pulsing beacon to inspect megaprojects & innovation hubs</span>

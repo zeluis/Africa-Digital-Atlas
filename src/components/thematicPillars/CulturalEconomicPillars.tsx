@@ -41,7 +41,7 @@ export const LanguagesPillarSection: React.FC<
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
             <div className="space-y-1">
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
+              <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 LINGUISTIC GEOGRAPHY &amp; SCRIPTS
               </span>
               <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -92,7 +92,7 @@ export const LanguagesPillarSection: React.FC<
                 <Languages className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-violet-700 dark:text-violet-400 block">
+                <span className="text-3xs font-mono uppercase tracking-wider font-bold text-violet-700 dark:text-violet-400 block">
                   CONTINENTAL LINGUISTIC ATLAS
                 </span>
                 <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
@@ -118,7 +118,7 @@ export const LanguagesPillarSection: React.FC<
 
         <div className="pt-2 border-t border-violet-200/60 dark:border-violet-800/40 flex items-center justify-between text-xs font-mono text-violet-700 dark:text-violet-300 font-semibold">
           <span>Ge&apos;ez · Tifinagh · N&apos;Ko · Vai</span>
-          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-normal">54 Nations Covered</span>
+          <span className="text-2xs text-zinc-500 dark:text-zinc-400 font-normal">54 Nations Covered</span>
         </div>
       </div>
     </div>
@@ -133,12 +133,12 @@ export const LanguagesPillarSection: React.FC<
                 Official &amp; Widely Spoken Languages
               </h4>
             </div>
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">National Register</span>
+            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">National Register</span>
           </div>
 
           <div className="space-y-4">
             <div>
-              <span className="text-[11px] font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">Constitutionally Official</span>
+              <span className="text-2xs font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">Constitutionally Official</span>
               <div className="flex flex-wrap gap-2 mt-2">
                 {currentEntity.languages.official.map(lang => (
                   <span key={lang} className="px-3 py-1.5 rounded-xl bg-violet-50 dark:bg-violet-950/60 border border-violet-200 dark:border-violet-800/80 text-xs font-bold text-violet-900 dark:text-violet-200 font-mono">
@@ -149,12 +149,12 @@ export const LanguagesPillarSection: React.FC<
             </div>
 
             <div>
-              <span className="text-[11px] font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">Most Spoken &amp; Regional Tongues</span>
+              <span className="text-2xs font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">Most Spoken &amp; Regional Tongues</span>
               <div className="space-y-2 mt-2">
                 {headerData?.languages?.mostSpoken?.map((spoken, idx) => (
                   <div key={idx} className={`p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex items-center justify-between text-xs ${calmClass}`}>
                     <span className="font-bold text-zinc-800 dark:text-zinc-200">{spoken}</span>
-                    <span className="text-[10px] font-mono text-zinc-500 font-semibold">Prevalent</span>
+                    <span className="text-3xs font-mono text-zinc-500 font-semibold">Prevalent</span>
                   </div>
                 )) || (
                   <div className={`p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-xs text-zinc-600 dark:text-zinc-400 ${calmClass}`}>
@@ -176,16 +176,16 @@ export const LanguagesPillarSection: React.FC<
                 African Script Heritage &amp; Phyla
               </h4>
             </div>
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">Orthographic Atlas</span>
+            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">Orthographic Atlas</span>
           </div>
 
           <div className="space-y-3">
             <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 ${calmClass}`}>
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">Niger-Congo &amp; Bantu Continuum</span>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Pan-African</span>
+                <span className="text-3xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Pan-African</span>
               </div>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-2xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 The world&apos;s largest language family by number of languages (over 1,500 idioms), renowned for noun class systems and tonal inflection.
               </p>
             </div>
@@ -193,9 +193,9 @@ export const LanguagesPillarSection: React.FC<
             <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 ${calmClass}`}>
               <div className="flex items-center justify-between">
                 <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">Classical &amp; Indigenous Writing Systems</span>
-                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">Historical Scripts</span>
+                <span className="text-3xs font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">Historical Scripts</span>
               </div>
-              <p className="text-[11px] text-zinc-600 dark:text-zinc-400 leading-relaxed">
+              <p className="text-2xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
                 Featuring Ge&apos;ez (Fidel), Tifinagh, N&apos;Ko, Vai syllabary, Osmanya, and centuries of Ajami calligraphic scholarship.
               </p>
             </div>
@@ -208,7 +208,7 @@ export const LanguagesPillarSection: React.FC<
 
 export const CulturePillarSection: React.FC<
   PillarSectionCommonProps & { heritageSites: HeritageSite[] }
-> = ({ currentEntity, tonalBadgeText, calmClass, onNavigateTab, heritageSites }) => (
+> = ({ currentEntity, tonalBadgeText, calmClass, continentalHeritageCount, onNavigateTab, heritageSites }) => (
   <div className="space-y-8 animate-in fade-in duration-200">
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
       <div
@@ -217,7 +217,7 @@ export const CulturePillarSection: React.FC<
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
             <div className="space-y-1">
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
+              <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 WORLD HERITAGE &amp; ARCHITECTURES
               </span>
               <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -257,7 +257,7 @@ export const CulturePillarSection: React.FC<
                 <Landmark className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
+                <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
                   CONTINENTAL HERITAGE ARCHIVE
                 </span>
                 <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
@@ -282,8 +282,8 @@ export const CulturePillarSection: React.FC<
         </div>
 
         <div className="pt-2 border-t border-amber-200/60 dark:border-amber-800/40 flex items-center justify-between text-xs font-mono text-amber-700 dark:text-amber-300 font-semibold">
-          <span>145+ UNESCO Sites Inscribed</span>
-          <span className="text-[11px] text-zinc-500 dark:text-zinc-400 font-normal">Cultural · Natural · Mixed</span>
+          <span>{continentalHeritageCount && continentalHeritageCount > 0 ? continentalHeritageCount : 156} UNESCO Sites Inscribed</span>
+          <span className="text-2xs text-zinc-500 dark:text-zinc-400 font-normal">Cultural · Natural · Mixed</span>
         </div>
       </div>
     </div>
@@ -297,10 +297,10 @@ export const CulturePillarSection: React.FC<
           >
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
+                <span className="text-3xs font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400 font-bold">
                   Inscribed {site.inscribedYear}
                 </span>
-                <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 uppercase capitalize">{site.category}</span>
+                <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase capitalize">{site.category}</span>
               </div>
               <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display leading-snug">
                 {site.name}
@@ -310,7 +310,7 @@ export const CulturePillarSection: React.FC<
               </p>
             </div>
 
-            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-[11px] text-amber-700 dark:text-amber-400 font-medium">
+            <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-2xs text-amber-700 dark:text-amber-400 font-medium">
               <span>UNESCO World Heritage</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </div>
@@ -349,7 +349,7 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
               <div className="space-y-1">
-                <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
+                <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                   ECOLOGICAL RESILIENCE &amp; BIOMES
                 </span>
                 <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -383,7 +383,7 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
                   <Trees className="w-4 h-4" />
                 </div>
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
+                  <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                     TRANSBOUNDARY CONSERVATION
                   </span>
                   <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
@@ -391,7 +391,7 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
                   </h4>
                 </div>
               </div>
-              <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+              <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                 IPCC / UNEP
               </span>
             </div>
@@ -403,11 +403,11 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-xs">
             <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
-              <span className="text-zinc-500 text-[11px]">Carbon Sinks</span>
+              <span className="text-zinc-500 text-2xs">Carbon Sinks</span>
               <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">Documented</span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
-              <span className="text-zinc-500 text-[11px]">Weather Stream</span>
+              <span className="text-zinc-500 text-2xs">Weather Stream</span>
               <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">Open-Meteo</span>
             </div>
           </div>
@@ -437,7 +437,7 @@ export const EconomyPillarSection: React.FC<
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
             <div className="space-y-1">
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
+              <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 MACROECONOMICS &amp; 21 SOVEREIGN BLOCS
               </span>
               <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -471,7 +471,7 @@ export const EconomyPillarSection: React.FC<
                 <TrendingUp className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
+                <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                   AfCFTA FREE TRADE ARCHITECTURE
                 </span>
                 <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
@@ -479,7 +479,7 @@ export const EconomyPillarSection: React.FC<
                 </h4>
               </div>
             </div>
-            <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+            <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
               AfCFTA / AU
             </span>
           </div>
@@ -491,11 +491,11 @@ export const EconomyPillarSection: React.FC<
 
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-xs">
           <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
-            <span className="text-zinc-500 text-[11px]">21 Entity Blocs</span>
+            <span className="text-zinc-500 text-2xs">21 Entity Blocs</span>
             <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">Integrated</span>
           </div>
           <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
-            <span className="text-zinc-500 text-[11px]">PAPSS Enabled</span>
+            <span className="text-zinc-500 text-2xs">PAPSS Enabled</span>
             <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">Connected</span>
           </div>
         </div>
@@ -529,7 +529,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
             <div className="space-y-1">
-              <span className={`text-[10px] font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
+              <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 AGENDA 2063 &amp; CONTINENTAL POWER POOLS
               </span>
               <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
@@ -563,7 +563,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
                 <Zap className="w-4 h-4" />
               </div>
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
+                <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
                   PAN-AFRICAN GRIDS &amp; SPACE
                 </span>
                 <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
@@ -571,7 +571,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
                 </h4>
               </div>
             </div>
-            <span className="text-[10px] font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
+            <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
               AUDA-NEPAD
             </span>
           </div>
@@ -583,11 +583,11 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
 
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-amber-200/60 dark:border-amber-800/40 text-xs">
           <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-amber-200/70 dark:border-amber-900/40 flex items-center justify-between">
-            <span className="text-zinc-500 text-[11px]">Subsea Cable</span>
+            <span className="text-zinc-500 text-2xs">Subsea Cable</span>
             <span className="font-bold font-mono text-amber-700 dark:text-amber-400">Multi-Tbps</span>
           </div>
           <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-amber-200/70 dark:border-amber-900/40 flex items-center justify-between">
-            <span className="text-zinc-500 text-[11px]">Regional Pool</span>
+            <span className="text-zinc-500 text-2xs">Regional Pool</span>
             <span className="font-bold font-mono text-amber-700 dark:text-amber-400">Intertied</span>
           </div>
         </div>
@@ -601,7 +601,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
             <Radio className="w-4 h-4 text-emerald-500" />
             Digital Economy &amp; Fintech
           </h4>
-          <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">ITU &amp; GSMA</span>
+          <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">ITU &amp; GSMA</span>
         </div>
         <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
           Mobile money ecosystems, fintech startup corridors, and multi-terabit subsea fiber cable landings (2Africa &amp; Equiano).
@@ -617,7 +617,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
             <Satellite className="w-4 h-4 text-cyan-500" />
             Space &amp; Remote Sensing
           </h4>
-          <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">African Space Agency</span>
+          <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">African Space Agency</span>
         </div>
         <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
           Earth observation satellite constellations monitoring agricultural crop yields, aquifer depths, mineral geology, and climatic drought cycles.
@@ -633,7 +633,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
             <Sparkles className="w-4 h-4 text-amber-500" />
             Agenda 2063 Flagships
           </h4>
-          <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">African Union</span>
+          <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">African Union</span>
         </div>
         <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
           Single African Air Transport Market (SAATM), Continental Free Trade Area, and Pan-African High-Speed Rail corridors.

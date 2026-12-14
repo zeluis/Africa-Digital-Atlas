@@ -362,7 +362,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               <div className="w-20 h-20 opacity-80 dark:opacity-90">
                 <CountrySilhouette entityId={entityId} size="lg" />
               </div>
-              <span className="text-[11px] font-mono text-zinc-500 font-semibold mt-1">
+              <span className="text-2xs font-mono text-zinc-500 font-semibold mt-1">
                 {formatArea(country.landAreaKm2)}
               </span>
             </div>
@@ -376,67 +376,67 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Total Population</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Total Population</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPopulation(pop)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">UN DESA Revision</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">UN DESA Revision</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Nominal GDP</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Nominal GDP</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatGDP(gdpNominal)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">USD Current (WDI)</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">USD Current (WDI)</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 print:border-purple-300">
-                <span className="text-[10px] text-purple-700 dark:text-purple-300 font-medium block">GDP (PPP Int'l $)</span>
+                <span className="text-3xs text-purple-700 dark:text-purple-300 font-medium block">GDP (PPP Int'l $)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-purple-950 dark:text-purple-100 print:text-black">
                   {formatGDP(gdpPpp)}
                 </span>
-                <span className="text-[9px] text-purple-600 dark:text-purple-400 block mt-0.5">PPP Ratio: {pppFactor}x</span>
+                <span className="text-4xs text-purple-600 dark:text-purple-400 block mt-0.5">PPP Ratio: {pppFactor}x</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">GDP Per Capita</span>
+                <span className="text-3xs text-zinc-500 font-medium block">GDP Per Capita</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatCurrency(gdpPerCapitaNominal)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">PPP: {formatCurrency(gdpPerCapitaPpp)}</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">PPP: {formatCurrency(gdpPerCapitaPpp)}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Real GDP Growth</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Real GDP Growth</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatPercentage(growth)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">Annual real change</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">Annual real change</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Inflation (CPI)</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Inflation (CPI)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPercentage(inflation)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">Consumer Price Index</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">Consumer Price Index</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Human Development (HDI)</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Human Development (HDI)</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatHDI(hdi)}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">UNDP Composite</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">UNDP Composite</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-[10px] text-zinc-500 font-medium block">Life Expectancy</span>
+                <span className="text-3xs text-zinc-500 font-medium block">Life Expectancy</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {lifeExp ? `${lifeExp.toFixed(1)} yrs` : 'N/A'}
                 </span>
-                <span className="text-[9px] text-zinc-400 block mt-0.5">At birth</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">At birth</span>
               </div>
             </div>
           </div>
@@ -450,7 +450,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Electricity Access</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Electricity Access</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(elec)}
                   </span>
@@ -460,7 +460,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Renewable Share</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Renewable Share</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(renew)}
                   </span>
@@ -470,7 +470,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Adult Literacy</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Adult Literacy</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(literacy)}
                   </span>
@@ -480,7 +480,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Internet Penetration</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Internet Penetration</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(internet)}
                   </span>
@@ -490,17 +490,17 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Forest Cover %</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Forest Cover %</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(forest)}
                   </span>
                 </div>
-                <Trees className="w-4 h-4 text-green-600" />
+                <Trees className="w-4 h-4 text-emerald-600" />
               </div>
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-[10px] text-zinc-500 font-medium block">Heritage Sanctuaries</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">Heritage Sanctuaries</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {heritageSites.length} Sites
                   </span>
@@ -519,14 +519,14 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <div className="density-card-sm p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                 <div>
-                  <span className="text-[10px] text-zinc-500 block font-medium">Regional Economic Blocs (RECs)</span>
-                  <div className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
+                  <span className="text-3xs text-zinc-500 block font-medium">Regional Economic Blocs (RECs)</span>
+                  <div className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
                     {memberBlocs.join(' · ')}
                   </div>
                 </div>
 
                 <div className="text-start sm:text-end">
-                  <span className="text-[10px] text-zinc-500 block font-medium">Independence Date</span>
+                  <span className="text-3xs text-zinc-500 block font-medium">Independence Date</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">
                     {header?.independenceDate || country.independenceYear || 'Historical Statehood'}
                   </span>
@@ -534,22 +534,22 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               </div>
 
               <div>
-                <span className="text-[10px] text-zinc-500 block font-medium mb-1">
+                <span className="text-3xs text-zinc-500 block font-medium mb-1">
                   Registered UNESCO World Heritage Sites ({heritageSites.length})
                 </span>
                 {heritageSites.length > 0 ? (
-                  <p className="text-[11px] text-zinc-700 dark:text-zinc-300 leading-relaxed">
+                  <p className="text-2xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     {heritageSites.map(s => `${s.name} (${s.category})`).join(' · ')}
                   </p>
                 ) : (
-                  <span className="text-[11px] text-zinc-500 italic">No formal UNESCO inscriptions recorded in repository.</span>
+                  <span className="text-2xs text-zinc-500 italic">No formal UNESCO inscriptions recorded in repository.</span>
                 )}
               </div>
             </div>
           </div>
 
           {/* Section 4: Provenance Stamp & Official Citation */}
-          <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[10px] font-mono text-zinc-500 dark:text-zinc-400">
+          <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-3xs font-mono text-zinc-500 dark:text-zinc-400">
             <div>
               <span>Official Citation: Afriata Africa Data Atlas (2024). {country.name} National Dossier.</span>
             </div>

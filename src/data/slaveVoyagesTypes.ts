@@ -243,3 +243,18 @@ export interface QueryCitationMeta {
     epistemicMode: EpistemicMode;
   };
 }
+
+export const DEFAULT_FILTERS: VoyageFilterState = {
+  database: 'consolidated',
+  epistemicMode: 'imputed',
+  yearRange: [1514, 1866],
+  embarkationRegions: [],
+  disembarkationRegions: [],
+  carriers: [],
+  vesselSearch: '',
+  minMortalityRate: 0,
+  onlyResistanceRebellions: false,
+  post1808IllicitOnly: false,
+  sortBy: 'year',
+  sortOrder: 'asc'
+};

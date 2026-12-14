@@ -18,7 +18,9 @@ import {
   FileImage,
   FileCode,
   Landmark,
+  Activity,
 } from 'lucide-react';
+import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { CartographicScaleBar } from '../cartography/CartographicScaleBar';
@@ -97,6 +99,7 @@ export interface AfricaMapHeaderToolbarProps {
   bivariateThresholds: BivariateThresholds;
   setBivariateThresholds: React.Dispatch<React.SetStateAction<BivariateThresholds>>;
   onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
+  liveOverrideCount?: number;
 }
 
 export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
@@ -152,6 +155,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
   bivariateThresholds,
   setBivariateThresholds,
   onOpenAnalyticsCorrelation,
+  liveOverrideCount = 0,
 }) => {
   return (
     <div
@@ -174,7 +178,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               <h2 className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight whitespace-nowrap">
                 African Map
               </h2>
-              <span className="text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400">
+              <span className="text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400">
                 · {isFinalMode ? 'Authentic' : 'UN M49'}
               </span>
             </div>
@@ -188,7 +192,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectMode('authentic')}
-              className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
                 mapMode === 'authentic_palette'
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -209,7 +213,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectMode('antique')}
-              className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
                 mapMode === 'antique_parchment'
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -230,7 +234,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectMode('choropleth')}
-              className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
                 mapMode === 'choropleth'
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -251,7 +255,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectMode('bivariate')}
-              className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
                 mapMode === 'bivariate'
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -272,7 +276,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <button
               type="button"
               onClick={() => onSelectMode('schematic')}
-              className={`relative px-2 py-1 rounded-lg text-[11px] sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
                 mapMode === 'un_geoscheme'
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
@@ -315,7 +319,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
-            <span className="text-[11px] font-mono font-bold text-zinc-700 dark:text-zinc-300 px-1.5 min-w-[2.75rem] text-center select-none tabular-nums">
+            <span className="text-2xs font-mono font-bold text-zinc-700 dark:text-zinc-300 px-1.5 min-w-[2.75rem] text-center select-none tabular-nums">
               {Math.round(zoomLevel * 100)}%
             </span>
             <button
@@ -349,7 +353,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               type="button"
               onClick={() => setIsExportMenuOpen(prev => !prev)}
               disabled={isExporting || isExportingSvg}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[11px] font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-2xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
               title="Export High-Resolution Vector/Raster Map"
             >
               {isExporting || isExportingSvg ? (
@@ -408,7 +412,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             type="button"
             onClick={() => onToggleUnifiedDeck('regions')}
             aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'regions'}
-            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 ${
+            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 ${
               isUnifiedDeckOpen && unifiedDeckTab === 'regions'
                 ? 'text-white font-bold'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
@@ -424,7 +428,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             )}
             <Globe className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'regions' ? 'text-emerald-300 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
             <span>Regions &amp; Blocs</span>
-            <span className={`text-[10px] font-mono font-bold tabular-nums ${
+            <span className={`text-3xs font-mono font-bold tabular-nums ${
               isUnifiedDeckOpen && unifiedDeckTab === 'regions'
                 ? 'text-emerald-200 dark:text-emerald-100'
                 : 'text-zinc-700 dark:text-zinc-400'
@@ -444,7 +448,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             type="button"
             onClick={() => onToggleUnifiedDeck('atlas')}
             aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'atlas'}
-            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
+            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
               isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
                 ? 'text-white font-bold'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
@@ -460,7 +464,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             )}
             <Landmark className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'atlas' ? 'text-amber-200' : 'text-amber-600 dark:text-amber-400'}`} />
             <span>Atlas &amp; Citations</span>
-            <span className={`text-[10px] font-mono font-bold tabular-nums ${
+            <span className={`text-3xs font-mono font-bold tabular-nums ${
               isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
                 ? 'text-amber-100'
                 : 'text-zinc-700 dark:text-zinc-400'
@@ -475,7 +479,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               type="button"
               onClick={() => onToggleUnifiedDeck('flows')}
               aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'flows'}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
+              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
                 isUnifiedDeckOpen && unifiedDeckTab === 'flows'
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
@@ -491,7 +495,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               )}
               <Zap className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'flows' ? 'text-teal-200' : 'text-amber-500'}`} />
               <span>Power &amp; Flows</span>
-              <span className={`text-[10px] font-mono font-bold tabular-nums ${
+              <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && unifiedDeckTab === 'flows'
                   ? 'text-teal-100'
                   : 'text-zinc-700 dark:text-zinc-400'
@@ -507,7 +511,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               type="button"
               onClick={() => onToggleUnifiedDeck('inspector')}
               aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
+              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
@@ -523,7 +527,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               )}
               <MapPin className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}`} />
               <span>Inspector</span>
-              <span className={`text-[10px] font-mono font-bold tabular-nums ${
+              <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
                   ? 'text-emerald-100'
                   : 'text-zinc-700 dark:text-zinc-400'
@@ -539,7 +543,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               type="button"
               onClick={() => onToggleUnifiedDeck('deck')}
               aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
+              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
@@ -555,7 +559,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               )}
               <SlidersHorizontal className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') ? 'text-cyan-100' : 'text-cyan-600 dark:text-cyan-400'}`} />
               <span>Layer Deck</span>
-              <span className={`text-[10px] font-mono font-bold tabular-nums ${
+              <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
                   ? 'text-cyan-100'
                   : 'text-zinc-700 dark:text-zinc-400'
@@ -583,13 +587,24 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 onShowAllRegions();
                 onResetZoom();
               }}
-              className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
+              className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
               title="Clear active region or bloc filter and show all 54 nations"
             >
               Reset Scope
             </button>
           )}
-          <span className="hidden xl:inline text-[11px] font-mono text-zinc-500 dark:text-zinc-400 select-none">
+          {liveOverrideCount > 0 && (
+            <button
+              type="button"
+              onClick={() => atlasModalStore.openApiHub()}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300/80 dark:border-emerald-700/80 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer shrink-0 tabular-nums"
+              title={`${liveOverrideCount} live API session override${liveOverrideCount === 1 ? '' : 's'} active — click to open Multi-Source API Hub`}
+            >
+              <Activity className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+              <span>Live ({liveOverrideCount})</span>
+            </button>
+          )}
+          <span className="hidden xl:inline text-2xs font-mono text-zinc-500 dark:text-zinc-400 select-none">
             54 Nations · 1,017 Admin-1 · {unescoSitesCount} UNESCO
           </span>
         </div>
@@ -609,7 +624,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             <div className="pt-1.5 pb-1">
               <div className="flex flex-col gap-2 bg-gradient-to-r from-cyan-500/10 via-emerald-500/5 to-blue-500/10 dark:from-cyan-950/40 dark:via-emerald-950/20 dark:to-blue-950/40 p-2.5 rounded-2xl border border-cyan-500/30 dark:border-cyan-800/40 shadow-xs">
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-b border-cyan-500/15 dark:border-cyan-800/25">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300 shrink-0 mr-1 flex items-center gap-1">
+                  <span className="text-3xs font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300 shrink-0 mr-1 flex items-center gap-1">
                     <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                     AKP Theme:
                   </span>
@@ -621,7 +636,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                         key={cat.id}
                         type="button"
                         onClick={() => setActiveAkpCategory(cat.id)}
-                        className={`px-2.5 py-0.5 rounded-lg text-[11px] font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
+                        className={`px-2.5 py-0.5 rounded-lg text-2xs font-semibold transition-all cursor-pointer whitespace-nowrap flex items-center gap-1 ${
                           isCatActive
                             ? 'bg-cyan-700 text-white shadow-xs font-bold'
                             : 'bg-white/80 dark:bg-zinc-900/80 text-zinc-600 dark:text-zinc-300 hover:bg-cyan-50 dark:hover:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-800'
@@ -666,16 +681,16 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                     const s2 = isRev ? activePal.stops[1] : activePal.stops[2];
                     const s3 = isRev ? activePal.stops[0] : activePal.stops[3];
                     return (
-                      <div className="flex items-center gap-2.5 shrink-0 text-[11px] text-zinc-600 dark:text-zinc-400 pl-1">
-                        <span className="text-[10px] font-medium text-zinc-400">{isRev ? 'High (Worst)' : 'Low'}</span>
+                      <div className="flex items-center gap-2.5 shrink-0 text-2xs text-zinc-600 dark:text-zinc-400 pl-1">
+                        <span className="text-3xs font-medium text-zinc-400">{isRev ? 'High (Worst)' : 'Low'}</span>
                         <div
                           className="h-2.5 w-24 sm:w-28 rounded-full border border-zinc-400/40 dark:border-zinc-600/50 shadow-inner"
                           style={{
                             background: `linear-gradient(to right, ${s0}, ${s1}, ${s2}, ${s3})`
                           }}
                         />
-                        <span className="text-[10px] font-medium text-zinc-400">{isRev ? 'Low (Best)' : 'High'}</span>
-                        <span className="text-[10px] font-mono font-semibold text-cyan-800 dark:text-cyan-200">
+                        <span className="text-3xs font-medium text-zinc-400">{isRev ? 'Low (Best)' : 'High'}</span>
+                        <span className="text-3xs font-mono font-semibold text-cyan-800 dark:text-cyan-200">
                           {currentMetricDef.unit} · {currentMetricDef.source || 'EC JRC AKP'}
                         </span>
                       </div>

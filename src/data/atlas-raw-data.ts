@@ -27,7 +27,7 @@ export const ATLAS_MANIFEST: AtlasManifest = {
   sovereignEntities: ATLAS_SOVEREIGN_COUNT,
   totalIndicators: 52,
   totalObservations: 2600,
-  totalHeritageSites: 104,
+  totalHeritageSites: 156,
   supportedRegions: [
     'Northern Africa',
     'Western Africa',

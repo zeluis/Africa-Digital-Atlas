@@ -93,7 +93,7 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
       onClose={onClose}
       label="Deep Kinship and DNA Haplogroup Mapper"
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none"
-      className="w-full max-w-4xl max-h-[90vh] bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
+      className="w-full max-w-4xl max-h-[92dvh] bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       motionProps={{
         initial: { opacity: 0, scale: 0.95, y: 10 },
         animate: { opacity: 1, scale: 1, y: 0 },
@@ -162,11 +162,11 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span className="font-serif font-bold text-sm">{item.lineage}</span>
-                      <span className="text-[10px] font-mono text-stone-600 dark:text-stone-400">
+                      <span className="text-3xs font-mono text-stone-600 dark:text-stone-400">
                         {item.timeframe}
                       </span>
                     </div>
-                    <p className="text-[11px] text-stone-500 dark:text-stone-400 font-sans line-clamp-1">
+                    <p className="text-2xs text-stone-500 dark:text-stone-400 font-sans line-clamp-1">
                       {item.rootOrigin}
                     </p>
                   </button>
@@ -212,18 +212,25 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
                 <div className="space-y-2">
                   {selectedLineage.prevalenceByGroup.map((gp, i) => (
                     <div key={i} className="space-y-1">
-                      <div className="flex justify-between font-mono text-[11px]">
+                      <div className="flex justify-between font-mono text-2xs">
                         <span className="text-stone-700 dark:text-stone-300">{gp.group}</span>
                         <span className="font-bold text-amber-800 dark:text-amber-400">{gp.percentage}%</span>
                       </div>
-                      <div className="w-full h-2 bg-stone-200 dark:bg-stone-800 rounded-full overflow-hidden">
-                        <div
-                          className="h-full bg-amber-600 dark:bg-amber-500 rounded-full transition-all duration-500"
-                          ref={(el) => {
-                            if (el) el.style.width = `${gp.percentage}%`;
-                          }}
+                      <svg
+                        className="w-full h-2 rounded-full block bg-stone-200 dark:bg-stone-800 overflow-hidden"
+                        viewBox="0 0 100 8"
+                        preserveAspectRatio="none"
+                        aria-hidden="true"
+                      >
+                        <rect
+                          x="0"
+                          y="0"
+                          width={Math.max(0, Math.min(100, gp.percentage))}
+                          height="8"
+                          rx="4"
+                          className="fill-amber-600 dark:fill-amber-500 transition-all duration-500"
                         />
-                      </div>
+                      </svg>
                     </div>
                   ))}
                 </div>

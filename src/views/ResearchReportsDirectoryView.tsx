@@ -240,7 +240,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               >
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
+                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-rose-800 dark:text-rose-300">
                       {mono.type}
                     </span>
                     <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
@@ -286,7 +286,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
             >
               <div className="space-y-3 w-full">
                 <div className="flex items-center justify-between gap-2 flex-wrap">
-                  <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono font-bold uppercase text-zinc-700 dark:text-zinc-300">
+                  <div className="flex items-center gap-1.5 flex-wrap text-3xs font-mono font-bold uppercase text-zinc-700 dark:text-zinc-300">
                     <span className="inline-flex items-center gap-1.5">
                       <DynamicIcon 
                         icon={rep.icon || (rep.category === 'genetics' ? 'lucide:dna' : rep.category === 'international-law' ? 'lucide:scale' : 'lucide:trending-up')} 
@@ -303,7 +303,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                       </>
                     )}
                   </div>
-                  <span className="text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
+                  <span className="text-2xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
                     <span>{rep.readingTimeMinutes} min</span>
                   </span>
@@ -318,7 +318,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               </div>
 
               <div className="w-full pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs">
-                <span className="text-zinc-600 dark:text-zinc-400 font-mono text-[11px] truncate max-w-[150px]">
+                <span className="text-zinc-600 dark:text-zinc-400 font-mono text-2xs truncate max-w-[150px]">
                   {rep.authors[0]}
                 </span>
                 <span className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">

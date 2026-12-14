@@ -50,7 +50,7 @@ export const SplitViewerShell: React.FC<SplitViewerShellProps> = ({
       {isInspectorOpen && inspector && (
         <aside
           aria-label={inspectorAriaLabel}
-          className={`w-full lg:w-5/12 xl:w-1/3 bg-[#FAF8F5] dark:bg-[#161413] flex flex-col shrink-0 h-full min-h-0 max-h-full border-t lg:border-t-0 border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 overflow-hidden relative ${inspectorClassName}`.trim()}
+          className={`w-full lg:w-5/12 xl:w-1/3 bg-parchment dark:bg-[#161413] flex flex-col shrink-0 h-full min-h-0 max-h-full border-t lg:border-t-0 border-stone-200/90 dark:border-stone-800 text-stone-900 dark:text-stone-100 overflow-hidden relative ${inspectorClassName}`.trim()}
         >
           {inspector}
         </aside>

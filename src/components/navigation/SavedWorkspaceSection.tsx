@@ -33,7 +33,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
         aria-expanded={isSavedWorkspaceOpen}
         className="w-full px-4 mb-2 flex items-center justify-between text-start cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded-lg"
       >
-        <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200 flex items-center gap-1.5">
+        <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200 flex items-center gap-1.5">
           <Star className={`w-3.5 h-3.5 ${savedTotalCount > 0 ? 'text-amber-500 fill-amber-500' : 'text-zinc-400'}`} />
           <span>{t('nav.saved_workspace', 'Saved Workspace')} · {savedTotalCount}</span>
         </span>
@@ -47,7 +47,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
       {isSavedWorkspaceOpen && (
         <div className="px-2 space-y-2">
           {savedTotalCount === 0 ? (
-            <p className="px-2 py-1.5 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <p className="px-2 py-1.5 text-2xs text-zinc-500 dark:text-zinc-400">
               Star countries, regions, or archival plates to pin them here.
             </p>
           ) : (
@@ -68,7 +68,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
 
               {savedCountries.length > 0 && (
                 <div className="space-y-1">
-                  <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Nations · {savedCountries.length}
                   </p>
                   {savedCountries.map((id) => {
@@ -102,7 +102,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
 
               {savedRegions.length > 0 && (
                 <div className="space-y-1">
-                  <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Regions · {savedRegions.length}
                   </p>
                   {savedRegions.map((reg) => (
@@ -133,7 +133,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
 
               {savedPlates.length > 0 && (
                 <div className="space-y-1">
-                  <p className="px-2 text-[10px] font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                  <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                     Archival Plates · {savedPlates.length}
                   </p>
                   {savedPlates.map((plate) => (

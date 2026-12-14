@@ -170,7 +170,7 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
         >
           <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:rotate-45 transition-transform" />
           <span className="font-medium">Thematic Layer Deck</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono text-[10px] font-bold border border-emerald-300 dark:border-emerald-700/60">
+          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold border border-emerald-300 dark:border-emerald-700/60">
             {activeCount}/{totalCount}
           </span>
           {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-zinc-500" /> : <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />}
@@ -188,14 +188,14 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onSetAllLayers(true)}
-                className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
+                className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
               >
                 All On
               </button>
               <span className="text-zinc-300 dark:text-zinc-700">|</span>
               <button
                 onClick={() => onSetAllLayers(false)}
-                className="text-[10px] font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
+                className="text-3xs font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
               >
                 All Off
               </button>
@@ -220,19 +220,28 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
-                      className="w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0"
-                      style={{ backgroundColor: `${item.color}15`, border: `1px solid ${item.color}40` }}
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center flex-shrink-0 border ${
+                        ({
+                          '#0284c7': 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-sky-400',
+                          '#ef4444': 'bg-red-500/10 border-red-500/25 text-red-500 dark:text-red-400',
+                          '#0891b2': 'bg-cyan-600/10 border-cyan-600/25 text-cyan-600 dark:text-cyan-400',
+                          '#d97706': 'bg-amber-600/10 border-amber-600/25 text-amber-600 dark:text-amber-400',
+                          '#ca8a04': 'bg-yellow-600/10 border-yellow-600/25 text-yellow-600 dark:text-yellow-400',
+                          '#059669': 'bg-emerald-600/10 border-emerald-600/25 text-emerald-600 dark:text-emerald-400',
+                          '#7c3aed': 'bg-violet-600/10 border-violet-600/25 text-violet-600 dark:text-violet-400',
+                        } as Record<string, string>)[item.color] || 'bg-zinc-500/10 border-zinc-500/25 text-zinc-600 dark:text-zinc-400'
+                      }`}
                     >
-                      <Icon className="w-3.5 h-3.5" style={{ color: item.color }} />
+                      <Icon className="w-3.5 h-3.5" />
                     </div>
                     <div className="min-w-0">
                       <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate flex items-center gap-1.5">
                         {item.label}
-                        <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        <span className="text-3xs font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                           {item.count}
                         </span>
                       </div>
-                      <div className="text-[10px] text-zinc-500 dark:text-zinc-400 truncate">{item.badge}</div>
+                      <div className="text-3xs text-zinc-500 dark:text-zinc-400 truncate">{item.badge}</div>
                     </div>
                   </div>
 
@@ -252,11 +261,11 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
             })}
           </div>
 
-          <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-[11px] text-zinc-500 dark:text-zinc-400">
+          <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400">
             <span>Click any beacon to open top-docked inspector</span>
             <button
               onClick={() => setIsExpanded(false)}
-              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-[10px] font-bold cursor-pointer"
+              className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-3xs font-bold cursor-pointer"
             >
               Done
             </button>

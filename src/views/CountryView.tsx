@@ -10,13 +10,13 @@ import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
 import { ClimateEcologySection } from '../components/ClimateEcologySection';
 import { MicroSparkline } from '../components/common/MicroSparkline';
 import { DataSourceBadge } from '../components/DataSourceBadge';
-import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTranslation } from '../i18n/LanguageContext';
 import { getOfflineCountrySummary, useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
-import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
+import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import {
   getCountryKingdomMatches,
   getCountryToponymMatches,
@@ -45,38 +45,23 @@ import {
 import { REGIONAL_ROUTE_FLOWS } from '../data/slaveVoyagesData';
 import { useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
-import { 
-  formatPopulation, 
-  formatGDP, 
-  formatCurrency, 
-  formatPercentage, 
-  formatHDI, 
-  formatHDICategory, 
-  formatArea 
+import {
+  formatPopulation,
+  formatGDP,
+  formatCurrency,
+  formatHDI,
+  formatHDICategory,
 } from '../data/atlas-formatters';
-import { 
-  ResponsiveContainer, 
-  AreaChart, 
-  Area, 
-  XAxis, 
-  YAxis, 
-  Tooltip, 
-  CartesianGrid
-} from 'recharts';
-import { 
-  Globe, 
-  DollarSign, 
-  Users, 
-  HeartHandshake, 
-  Zap, 
-  ShieldCheck, 
-  Landmark, 
-  ExternalLink, 
-  TrendingUp, 
-  Layers, 
-  Award, 
+import {
+  Globe,
+  DollarSign,
+  Users,
+  HeartHandshake,
+  Zap,
+  ShieldCheck,
+  Landmark,
+  Layers,
   AlertTriangle,
-  Sparkles,
   BookOpen,
   Trees,
   Star,
@@ -84,8 +69,9 @@ import {
   FileDown,
   Volume2,
   ArrowLeft,
+  RefreshCw,
 } from 'lucide-react';
-import { ConnectedObservatoryPanel } from '../components/country/ConnectedObservatoryPanel';
+import { CountryOverviewTab } from '../components/country/CountryOverviewTab';
 const CountryFactsheetModal = lazyWithRetry(
   () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
   'CountryFactsheetModal'
@@ -102,6 +88,7 @@ import {
 } from '../utils/academicExport';
 import { speakAcademicNarration, stopAfriataSpeech } from '../utils/afriataVoiceEngine';
 import { getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import '../components/country/countryHeader.css';
 
 export type CountryTabType = 'overview' | 'climate' | 'economy' | 'demographics' | 'health_edu' | 'infrastructure' | 'governance' | 'heritage' | 'subnational' | 'provenance';
 
@@ -175,6 +162,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   const [showFactsheet, setShowFactsheet] = useState<boolean>(false);
   const [isSpeakingName, setIsSpeakingName] = useState<boolean>(false);
   const [observatoryVersion, setObservatoryVersion] = useState<number>(0);
+  const liveSync = useLiveObservationSync(entityId);
 
   useEffect(() => {
     const bump = () => setObservatoryVersion(v => v + 1);
@@ -218,6 +206,13 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
   const gdpPerCapita = pop && gdp ? Math.round((gdp * 1e9) / (pop * 1e6)) : null;
   const hdiCat = formatHDICategory(hdi);
+  const countryDiffs = useMemo(
+    () => atlas.getLiveObservationDiffs().filter((d) => d.override.entityId === entity.id),
+    [entity.id, obsRevision, observatoryVersion]
+  );
+  const popLiveDiff = countryDiffs.find((d) => d.override.indicatorId === 'SP.POP.TOTL');
+  const gdpLiveDiff = countryDiffs.find((d) => d.override.indicatorId === 'NY.GDP.MKTP.CD');
+  const hasDerivedLiveGdpPc = Boolean(popLiveDiff || gdpLiveDiff);
 
   // Historical GDP Trend Data
   const gdpSeries = useMemo(() => {
@@ -370,18 +365,11 @@ export const CountryView: React.FC<CountryViewProps> = ({
   return (
     <section aria-label={`${entity.name} Sovereign Country Dossier and Demographic Observatory`} className="density-section space-y-6 animate-in fade-in duration-200">
       {/* Compact Sticky Country Bar on Deep-Dive Tabs */}
-      {activeGroup !== 'overview' ? (() => {
-        const compactBorderMap: Record<string, string> = {
-          eastern: 'border-[#FFA500]/30',
-          middle: 'border-[#FF00FE]/25',
-          northern: 'border-[#1802FF]/25',
-          southern: 'border-[#FF0A0A]/25',
-          western: 'border-[#00FF00]/25',
-        };
-        return (
+      {activeGroup !== 'overview' ? (
         <header
           id="country-compact-header-bar"
-          className={`relative md:sticky md:top-16 z-20 rounded-2xl border bg-white/95 dark:bg-zinc-950/95 px-4 py-3 shadow-xs backdrop-blur-md transition-colors ${compactBorderMap[regionPalette.cssVarKey] || 'border-zinc-200 dark:border-zinc-800'}`}
+          data-region={regionPalette.cssVarKey}
+          className="relative md:sticky md:top-16 z-20 rounded-2xl border region-compact-border bg-white/95 dark:bg-zinc-950/95 px-4 py-3 shadow-xs backdrop-blur-md transition-colors"
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-3 min-w-0">
@@ -418,7 +406,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-400 text-amber-500 dark:text-amber-400' : ''}`} />
                   </button>
                 </div>
-                <p className="text-[11px] text-zinc-600 dark:text-zinc-400 font-mono tabular-nums truncate">
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums truncate">
                   {entity.id} / {entity.iso2} · {entity.region} · Pop {formatPopulation(pop)} · GDP {formatGDP(gdp)} · HDI {formatHDI(hdi)}
                 </p>
               </div>
@@ -429,7 +417,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 <button
                   type="button"
                   onClick={() => selectTab('provenance')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-[11px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                   <span>Audit Note</span>
@@ -438,7 +426,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <button
                 type="button"
                 onClick={() => setShowFactsheet(true)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-[11px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 title="Export 1-Page Executive Factsheet Brief"
               >
                 <FileText className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
@@ -447,7 +435,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <button
                 type="button"
                 onClick={() => exportCountryIntelligenceBriefingPDF(entity)}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/70 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-[11px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/70 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 title="Download 2-Page Intelligence Dossier (PDF)"
               >
                 <FileText className="w-3 h-3 text-purple-600 dark:text-purple-400" />
@@ -456,7 +444,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <button
                 type="button"
                 onClick={() => exportCountryDossierBibTeX(entity)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 text-[11px] font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 text-2xs font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 title="Download BibTeX citation (.bib)"
               >
                 .bib
@@ -464,7 +452,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <button
                 type="button"
                 onClick={() => exportCountryDossierRIS(entity)}
-                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-400 text-[11px] font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-400 text-2xs font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 title="Download RIS reference (.ris)"
               >
                 .ris
@@ -472,7 +460,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <button
                 type="button"
                 onClick={() => selectTab('overview')}
-                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-[11px] font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 <ArrowLeft className="w-3 h-3" />
                 <span>Overview</span>
@@ -480,40 +468,17 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
           </div>
         </header>
-        );
-      })() : (() => {
-        const REGION_HEADER_CARD_CLASSES: Record<string, { card: string; aura: string }> = {
-          eastern: {
-            card: 'border border-[#FFA500]/30 bg-gradient-to-br from-[#FFA500]/[0.18] via-[#FFA500]/[0.09] to-[#FFA500]/[0.03]',
-            aura: 'bg-[#FFA500]/30',
-          },
-          middle: {
-            card: 'border border-[#FF00FE]/25 bg-gradient-to-br from-[#FF00FE]/[0.16] via-[#FF00FE]/[0.08] to-[#FF00FE]/[0.03]',
-            aura: 'bg-[#FF00FE]/30',
-          },
-          northern: {
-            card: 'border border-[#1802FF]/25 bg-gradient-to-br from-[#1802FF]/[0.16] via-[#1802FF]/[0.08] to-[#1802FF]/[0.03]',
-            aura: 'bg-[#1802FF]/30',
-          },
-          southern: {
-            card: 'border border-[#FF0A0A]/25 bg-gradient-to-br from-[#FF0A0A]/[0.16] via-[#FF0A0A]/[0.08] to-[#FF0A0A]/[0.03]',
-            aura: 'bg-[#FF0A0A]/30',
-          },
-          western: {
-            card: 'border border-[#00FF00]/25 bg-gradient-to-br from-[#00FF00]/[0.16] via-[#00FF00]/[0.08] to-[#00FF00]/[0.03]',
-            aura: 'bg-[#00FF00]/30',
-          },
-        };
-        const headerSurface = REGION_HEADER_CARD_CLASSES[regionPalette.cssVarKey] || REGION_HEADER_CARD_CLASSES.western;
-        return (
+      ) : (
         /* Top Country Dossier Header Card with Pure Regional Tonal Directional Gradient */
-        <header 
+        <header
           id="country-dossier-header-card"
-          className={`density-card relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300 ${headerSurface.card}`}
+          data-region={regionPalette.cssVarKey}
+          className="density-card relative rounded-3xl p-6 md:p-8 shadow-sm overflow-hidden transition-all duration-300 region-header-card"
         >
           {/* Subtle Ambient Regional Radial Glow in top-left */}
-          <div 
-            className={`pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30 ${headerSurface.aura}`}
+          <div
+            data-region={regionPalette.cssVarKey}
+            className="pointer-events-none absolute -top-28 -left-28 w-96 h-96 rounded-full blur-3xl opacity-30 region-header-aura"
           />
 
           <div className="relative z-10 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-6">
@@ -603,6 +568,17 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                       <span>Cite / Export Dossier</span>
                     </button>
+
+                    <button
+                      type="button"
+                      onClick={() => void liveSync.syncCountry(entity.id, entity.name, 3)}
+                      disabled={liveSync.status.state === 'syncing'}
+                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      title={`Sync live direct CORS indicators (World Bank WDI, IMF, WHO) for ${entity.name}`}
+                    >
+                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'animate-spin' : ''}`} />
+                      <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live APIs'}</span>
+                    </button>
                   </div>
 
                   <p className="text-xs md:text-sm text-zinc-700 dark:text-zinc-200 font-medium">
@@ -621,7 +597,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     {entity.blocs.length > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
-                        <span className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300">
+                        <span className="font-mono text-2xs text-zinc-700 dark:text-zinc-300">
                           {entity.blocs.join(' · ')}
                         </span>
                       </>
@@ -634,7 +610,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
               <div className="density-grid density-kpi grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 rounded-2xl shadow-xs">
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Population</span>
+                    <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Population</span>
                     {atlas.getObservations(entity.id, 'SP.POP.TOTL').length > 1 && (
                       <MicroSparkline 
                         data={atlas.getObservations(entity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)} 
@@ -650,7 +626,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectIndicator ? onSelectIndicator('SP.POP.TOTL') : navigateObservatoryTab('analytics?indicator=SP.POP.TOTL')}
-                      className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       aria-label={`Analyze Population rankings across Africa`}
                     >
                       Rankings ↗
@@ -659,7 +635,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 </div>
                 <div className="space-y-0.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Nominal GDP</span>
+                    <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Nominal GDP</span>
                     {atlas.getObservations(entity.id, 'NY.GDP.MKTP.CD').length > 1 && (
                       <MicroSparkline 
                         data={atlas.getObservations(entity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)} 
@@ -675,7 +651,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <button
                       type="button"
                       onClick={() => onSelectIndicator ? onSelectIndicator('NY.GDP.MKTP.CD') : navigateObservatoryTab('analytics?indicator=NY.GDP.MKTP.CD')}
-                      className="text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                      className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                       aria-label={`Analyze Nominal GDP rankings across Africa`}
                     >
                       Rankings ↗
@@ -683,14 +659,32 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">GDP Per Capita</span>
+                  <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">GDP Per Capita</span>
                   <div className="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300 tabular-nums">{formatCurrency(gdpPerCapita)}</div>
                   <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <span className="text-[10px] text-zinc-500 dark:text-zinc-400 font-mono">Calculated</span>
+                    <span
+                      className={`text-3xs font-mono ${
+                        hasDerivedLiveGdpPc
+                          ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
+                          : 'text-zinc-500 dark:text-zinc-400'
+                      }`}
+                      title={
+                        hasDerivedLiveGdpPc
+                          ? `Recomputed from live session overrides (${[
+                              popLiveDiff ? `Pop ${popLiveDiff.override.period}` : '',
+                              gdpLiveDiff ? `GDP ${gdpLiveDiff.override.period}` : '',
+                            ]
+                              .filter(Boolean)
+                              .join(' · ')})`
+                          : 'Calculated from latest Nominal GDP and Population series'
+                      }
+                    >
+                      {hasDerivedLiveGdpPc ? 'Live-Derived' : 'Calculated'}
+                    </span>
                     <button
                       type="button"
                       onClick={() => navigateObservatoryTab('map?metric=NY.GDP.PCAP.CD')}
-                      className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                      className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       aria-label={`View GDP Per Capita on continental map`}
                     >
                       Map ↗
@@ -698,16 +692,16 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </div>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-[10px] uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Human Dev. (HDI)</span>
+                  <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Human Dev. (HDI)</span>
                   <div className="font-mono font-bold text-sm text-amber-700 dark:text-amber-300 tabular-nums">{formatHDI(hdi)}</div>
                   <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <span className="text-[11px] font-sans font-semibold text-zinc-600 dark:text-zinc-300">
+                    <span className="text-2xs font-sans font-semibold text-zinc-600 dark:text-zinc-300">
                       {hdiCat.label.split(' ')[0]} Development
                     </span>
                     <button
                       type="button"
                       onClick={() => onSelectIndicator ? onSelectIndicator('UNDP.HDI.INDEX') : navigateObservatoryTab('analytics?indicator=UNDP.HDI.INDEX')}
-                      className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                      className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                       aria-label={`Analyze HDI rankings across Africa`}
                     >
                       Rankings ↗
@@ -738,7 +732,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 lang={offlineSummaryPack.lang}
                 className="mt-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-white/80 dark:bg-zinc-900/70 p-3.5 space-y-1.5 text-xs"
               >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-2xs">
                   <span className="font-bold text-emerald-900 dark:text-emerald-300">
                     {countryBrief.headline}
                   </span>
@@ -753,39 +747,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
             );
           })()}
 
-          {/* Active Live Session Overrides Banner (if any for this country) */}
-          {(() => {
-            const countryDiffs = atlas.getLiveObservationDiffs().filter((d) => d.override.entityId === entity.id);
-            if (countryDiffs.length === 0) return null;
-            return (
-              <div className="mt-4 rounded-2xl border border-emerald-300/80 dark:border-emerald-800/70 bg-emerald-50/85 dark:bg-emerald-950/50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs">
-                <div className="text-emerald-900 dark:text-emerald-200 font-sans">
-                  <strong className="font-semibold">Active Live Session Overrides ({countryDiffs.length}):</strong>{' '}
-                  <span className="font-mono tabular-nums">
-                    {countryDiffs.slice(0, 2).map((d) => `${d.override.indicatorId} (${d.override.period})`).join(' · ')}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2 shrink-0">
-                  {countryDiffs.length === 1 && (
-                    <button
-                      type="button"
-                      onClick={() => atlas.revertLiveObservation(countryDiffs[0].override.entityId, countryDiffs[0].override.indicatorId, countryDiffs[0].override.period)}
-                      className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                    >
-                      Revert Override
-                    </button>
-                  )}
-                  <button
-                    type="button"
-                    onClick={() => navigateObservatoryTab('provenance')}
-                    className="text-emerald-800 dark:text-emerald-300 font-semibold underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                  >
-                    Inspect Diffs →
-                  </button>
-                </div>
-              </div>
-            );
-          })()}
+          {/* Inline Live Sync Feedback & Active Live Session Overrides Banner */}
+          <LiveOverridesBanner
+            diffs={countryDiffs}
+            syncStatus={liveSync.status}
+            onDismissStatus={liveSync.dismissMessage}
+            onRevertDiffs={liveSync.revertDiffs}
+            onNavigateTab={onNavigateTab}
+          />
 
           {/* Quality Alerts Banner if applicable */}
           {qualityFlags.length > 0 && (
@@ -806,8 +775,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
             </div>
           )}
         </header>
-        );
-      })()}
+      )}
 
       {/* Primary Consolidated 5-Section WAI-ARIA Tablist */}
       <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
@@ -885,247 +853,26 @@ export const CountryView: React.FC<CountryViewProps> = ({
       <AnimatedTabPanel tabKey={activeTab} className="density-section space-y-6">
         {/* TAB 1: OVERVIEW & KEY FACTS */}
         {activeTab === 'overview' && (
-          <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
-            {/* Left: General Facts Card */}
-            <div className="lg:col-span-6 density-section space-y-6">
-              {/* Why This Nation Matters: Executive Strategic Insight */}
-              <div 
-                className={`density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}
-              >
-                <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> Macroeconomic & Regional Role
-                  </span>
-                  <span className="text-[10px] font-mono text-zinc-600 dark:text-zinc-400">Harmonized 2024</span>
-                </div>
-                <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-display">
-                  Why {entity.name} Matters in Pan-African Growth
-                </h2>
-                <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  As a leading constituent of {entity.region}, {entity.name} accounts for an estimated {formatPopulation(pop)} population and {formatGDP(gdp)} in economic output. With membership in {entity.blocs.join(', ')}, the nation plays a central role in regional trade corridors, infrastructure harmonization, and continental workforce dynamics.
-                </p>
-                <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
-                  <span>Capita: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
-                  <span aria-hidden="true" className="text-zinc-400">·</span>
-                  <span>HDI: <strong className="text-zinc-900 dark:text-zinc-100">{formatHDI(hdi)} ({hdiCat.label.split(' ')[0]})</strong></span>
-                  <span aria-hidden="true" className="text-zinc-400">·</span>
-                  <span>Grid: <strong className="text-zinc-900 dark:text-zinc-100">{formatPercentage(electricity)}</strong></span>
-                </div>
-              </div>
-
-              {/* Climate Teaser Banner in Overview */}
-              <button
-                type="button"
-                onClick={() => selectTab('climate')}
-                className="w-full text-left rounded-2xl border border-emerald-200 dark:border-emerald-800/70 bg-white/95 dark:bg-zinc-900/90 p-4 flex items-center justify-between gap-4 cursor-pointer hover:border-emerald-300 dark:hover:border-emerald-700 shadow-xs transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              >
-                <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-400 group-hover:scale-105 transition-transform">
-                    <Trees className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h3 className="text-xs font-bold text-emerald-800 dark:text-emerald-400 uppercase tracking-wider font-mono">
-                      {t('tab.climate', 'Climate & Ecology Profile')}
-                    </h3>
-                    <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                      12-Month Cycles, Live Weather, Vulnerability Matrix &amp; Resilience
-                    </p>
-                  </div>
-                </div>
-                <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-mono shrink-0">
-                  Explore →
-                </span>
-              </button>
-
-              <div 
-                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
-              >
-                <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-                  <Globe className="w-4 h-4 text-emerald-500" /> Geographic & National Profile
-                </h2>
-
-                <div className="grid grid-cols-2 gap-4 text-xs">
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Capital City</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.capital}</div>
-                  </div>
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Land Area</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{formatArea(entity.landAreaKm2)}</div>
-                  </div>
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Currency</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
-                      {entity.currency.name} ({entity.currency.code}, {entity.currency.symbol})
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Income Classification</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
-                      {entity.incomeLevel} • {entity.geographicType}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Official Languages</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
-                      {entity.languages.official.join(', ')}
-                    </div>
-                  </div>
-                  <div>
-                    <span className="text-zinc-600 dark:text-zinc-400 font-medium">Government Form</span>
-                    <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.governmentType}</div>
-                  </div>
-                </div>
-
-                {/* Bordering Nations */}
-                <div className="pt-3 border-t border-zinc-200/60 dark:border-zinc-800">
-                  <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Land Borders ({(entity.borders || []).length}):</span>
-                  <div className="flex flex-wrap gap-1.5 mt-2">
-                    {entity.borders && entity.borders.length > 0 ? (
-                      entity.borders.map(borderId => {
-                        const borderEntity = atlas.getEntity(borderId);
-                        return (
-                          <button
-                            key={borderId}
-                            onClick={() => onSelectCountry(borderId)}
-                            className="flex items-center gap-1.5 bg-white/80 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs px-2.5 py-1 rounded-lg border border-zinc-200/80 dark:border-zinc-700 transition-colors cursor-pointer shadow-xs"
-                          >
-                            <CountryFlag entityId={borderId} size="xs" />
-                            <span>{borderEntity?.name || borderId}</span>
-                          </button>
-                        );
-                      })
-                    ) : (
-                      <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">No land borders or regional insular state</span>
-                    )}
-                  </div>
-                </div>
-              </div>
-
-              {/* Economic Drivers & Facts */}
-              <div 
-                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
-              >
-                <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-                  <Award className="w-4 h-4 text-amber-500" /> Strategic Commodities & Exports
-                </h2>
-                <div className="space-y-3">
-                  <div>
-                    <span className="text-xs text-zinc-600 dark:text-zinc-400">Key Export Commodities</span>
-                    <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
-                      {Array.isArray(entity.facts?.majorExports)
-                        ? entity.facts.majorExports.join(' · ')
-                        : 'Petroleum · Mineral ores · Agricultural produce'}
-                    </div>
-                  </div>
-                  <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
-                    <span className="text-xs text-zinc-600 dark:text-zinc-400">Major Trading Partners</span>
-                    <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
-                      {Array.isArray(entity.facts?.majorTradingPartners)
-                        ? entity.facts.majorTradingPartners.join(' · ')
-                        : 'African Union · EU · Global Partners'}
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Right: GDP Trajectory Preview Chart */}
-            <div className="lg:col-span-6 density-section space-y-6">
-              <div 
-                className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
-              >
-                <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-                  <div>
-                    <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <TrendingUp className="w-4 h-4 text-cyan-500" /> Gross Domestic Product Trajectory
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">Nominal GDP in USD Billions (2015-2024)</p>
-                  </div>
-                  <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
-                </div>
-
-                <div className="h-64 min-h-[256px] w-full min-w-0">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={220}>
-                    <AreaChart data={gdpSeries}>
-                      <defs>
-                        <linearGradient id="gdpGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#06b6d4" stopOpacity={0.4} />
-                          <stop offset="95%" stopColor="#06b6d4" stopOpacity={0.0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
-                      <XAxis dataKey="year" stroke="#71717a" textAnchor="middle" fontSize={11} />
-                      <YAxis stroke="#71717a" fontSize={11} tickFormatter={v => `$${v}B`} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                        formatter={(val: unknown) => [val !== null && val !== undefined && Number.isFinite(Number(val)) ? `$${Number(val).toFixed(2)} Billion` : '—', 'Nominal GDP']}
-                      />
-                      <Area type="monotone" dataKey="gdp" stroke="#06b6d4" strokeWidth={2.5} fill="url(#gdpGrad)" isAnimationActive={!prefersReducedMotion} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <ChartAccessibleTable
-                  caption={`${entity.name} nominal GDP trajectory in USD billions`}
-                  headers={['Year', 'Nominal GDP (USD Billions)', 'Real Growth (%)']}
-                  rows={gdpSeries.map(d => [d.year, d.gdp !== null ? d.gdp.toFixed(2) : '—', d.growth !== null ? d.growth.toFixed(2) : '—'])}
-                />
-              </div>
-
-              {/* Population Trajectory Chart */}
-              <div 
-                className={`density-card cv-auto rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
-              >
-                <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-                  <div>
-                    <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                      <Users className="w-4 h-4 text-emerald-500" /> Population Expansion
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400">Total Population in Millions (2015-2024)</p>
-                  </div>
-                  <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
-                </div>
-
-                <div className="h-48 min-h-[192px] w-full min-w-0">
-                  <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={170}>
-                    <AreaChart data={popSeries}>
-                      <defs>
-                        <linearGradient id="popGrad" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
-                          <stop offset="95%" stopColor="#10b981" stopOpacity={0.0} />
-                        </linearGradient>
-                      </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
-                      <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
-                      <YAxis stroke="#71717a" fontSize={11} tickFormatter={v => `${v}M`} />
-                      <Tooltip
-                        contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                        formatter={(val: any) => [`${Number(val).toFixed(2)} Million`, 'Population']}
-                      />
-                      <Area type="monotone" dataKey="population" stroke="#10b981" strokeWidth={2.5} fill="url(#popGrad)" isAnimationActive={!prefersReducedMotion} />
-                    </AreaChart>
-                  </ResponsiveContainer>
-                </div>
-
-                <ChartAccessibleTable
-                  caption={`${entity.name} population expansion in millions`}
-                  headers={['Year', 'Population (Millions)']}
-                  rows={popSeries.map(d => [d.year, d.population])}
-                />
-              </div>
-            </div>
-
-            {/* Full-Width Connected Observatory Records */}
-            <ConnectedObservatoryPanel
-              entity={entity}
-              countryCalmClass={countryCalmClass}
-              heritageSites={heritageSites}
-              connectedObservatory={connectedObservatory}
-              onNavigateObservatory={navigateObservatoryTab}
-              onOpenCiteDossier={handleOpenCiteDossier}
-            />
-          </div>
+          <CountryOverviewTab
+            entity={entity}
+            pop={pop}
+            gdp={gdp}
+            gdpPerCapita={gdpPerCapita}
+            hdi={hdi}
+            hdiCatLabel={hdiCat.label}
+            electricity={electricity}
+            countryCalmClass={countryCalmClass}
+            gdpSeries={gdpSeries}
+            popSeries={popSeries}
+            prefersReducedMotion={prefersReducedMotion}
+            heritageSites={heritageSites}
+            connectedObservatory={connectedObservatory}
+            climateTeaserLabel={t('tab.climate', 'Climate & Ecology Profile')}
+            onSelectTab={(tab) => selectTab(tab)}
+            onSelectCountry={onSelectCountry}
+            onNavigateObservatory={navigateObservatoryTab}
+            onOpenCiteDossier={handleOpenCiteDossier}
+          />
         )}
 
         {/* TAB 2: CLIMATE & ECOLOGY */}

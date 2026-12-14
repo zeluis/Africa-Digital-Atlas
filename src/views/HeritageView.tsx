@@ -49,8 +49,23 @@ import {
   Eye,
   Camera,
   ChevronDown,
-  SlidersHorizontal
+  SlidersHorizontal,
+  Dna,
+  Volume2,
 } from 'lucide-react';
+
+import {
+  getCountryKingdomMatches,
+  getCountryToponymMatches,
+  getCountryEthnicGroupMatches,
+  getCountryMotherTongueMatches,
+  buildEntityEthnicTreeRoute,
+  buildEntityLanguagesRoute,
+} from '../data/atlasCrossLinks';
+import { ensureDetailedKingdomsLoaded, useDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
+import { ensureMotherTonguesAudioLoaded, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
+import { ensureEthnicToCountryMapLoaded, useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
+import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 export { deriveSiteBiome, BIOME_OPTIONS };
 export type { BiomeFilter };
@@ -59,6 +74,7 @@ interface HeritageViewProps {
   onSelectCountry: (entityId: string) => void;
   initialSiteId?: number;
   onSelectSite?: (siteId: number) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 type RegionFilter = 'All' | 'Africa' | 'Arab States';
@@ -70,7 +86,8 @@ const UNESCO_CUSTOM_XML_STORAGE_KEY = 'afriata_unesco_xml_sites_v1';
 export const HeritageView: React.FC<HeritageViewProps> = ({
   onSelectCountry,
   initialSiteId,
-  onSelectSite
+  onSelectSite,
+  onNavigateTab
 }) => {
   // Load custom ingested XML rows from localStorage or hydrate the curated Africa + Arab States registry lazily
   const [hasCustomXml, setHasCustomXml] = useState<boolean>(() => {
@@ -111,7 +128,16 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   }, [hasCustomXml]);
 
   const reducedMotion = usePrefersReducedMotion();
+  const kingdomsLoaded = useDetailedKingdomsLoaded();
+  const motherTonguesLoaded = useMotherTonguesAudioLoaded();
+  const ethnicMapLoaded = useEthnicToCountryMapLoaded();
   const { density } = useDensity();
+
+  useEffect(() => {
+    void ensureDetailedKingdomsLoaded();
+    void ensureMotherTonguesAudioLoaded();
+    void ensureEthnicToCountryMapLoaded();
+  }, []);
   const [viewMode, setViewMode] = useState<ViewMode>('viewer');
   const [regionFilter, setRegionFilter] = useState<RegionFilter>('All');
   const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
@@ -262,11 +288,28 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   };
 
   const activeMeta = activeIllustration?.unescoMeta;
+  const activeEntity = activeMeta?.entityId ? atlas.getEntity(activeMeta.entityId) : undefined;
+  const activeKingdomMatch = useMemo(
+    () => (activeEntity ? getCountryKingdomMatches(activeEntity)[0] : undefined),
+    [activeEntity, kingdomsLoaded]
+  );
+  const activeToponymMatch = useMemo(
+    () => (activeEntity ? getCountryToponymMatches(activeEntity)[0] : undefined),
+    [activeEntity]
+  );
+  const activeEthnicMatch = useMemo(
+    () => (activeEntity ? getCountryEthnicGroupMatches(activeEntity)[0] : undefined),
+    [activeEntity, ethnicMapLoaded]
+  );
+  const activeMotherTongueMatch = useMemo(
+    () => (activeEntity ? getCountryMotherTongueMatches(activeEntity)[0] : undefined),
+    [activeEntity, motherTonguesLoaded]
+  );
 
   return (
-    <section aria-label="UNESCO World Heritage Archive and Interactive Visualizer" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-[#FAF8F5] dark:bg-stone-950 select-none">
+    <section aria-label="UNESCO World Heritage Archive and Interactive Visualizer" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
       {/* Top Integrated Workbench Bar (matches Castas & Cartography Full-Bleed Header) */}
-      <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-[#FAF8F5]/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 z-20 shadow-xs">
+      <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 z-20 shadow-xs">
         
         {/* Left: View Title, Active Property Badge & Country Dossier Jump */}
         <div className="flex items-center gap-2.5 min-w-0">
@@ -279,27 +322,70 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                 UNESCO World Heritage Archive
               </h1>
               {activeMeta && (
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-[9.5px] font-bold border border-amber-500/30 whitespace-nowrap">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-4xs font-bold border border-amber-500/30 whitespace-nowrap">
                   WHC #{activeMeta.idNumber} · {activeMeta.region}
                 </span>
               )}
-              {activeMeta?.entityId && atlas.getEntity(activeMeta.entityId) && (
+              {activeMeta?.entityId && activeEntity && (
                 <button
+                  type="button"
                   onClick={() => onSelectCountry(activeMeta.entityId!)}
-                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-[10px] font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer"
-                  title={`Open ${atlas.getEntity(activeMeta.entityId)?.name} Country Dossier`}
+                  className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  title={`Open ${activeEntity.name} Country Dossier`}
                 >
                   <CountryFlag entityId={activeMeta.entityId} size="xs" />
                   <span>{activeMeta.states}</span>
                 </button>
               )}
+              {(activeKingdomMatch || activeToponymMatch) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const route = activeKingdomMatch
+                      ? `archival-cartography?tab=kingdoms&kingdom=${encodeURIComponent(activeKingdomMatch.id)}`
+                      : `archival-cartography?tab=curtain&toponym=${encodeURIComponent(activeToponymMatch!.antiqueName)}`;
+                    navigateToAtlasRoute(route, onNavigateTab);
+                  }}
+                  className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 dark:bg-amber-400/10 dark:hover:bg-amber-400/20 text-3xs font-mono font-bold text-amber-900 dark:text-amber-300 border border-amber-900/20 dark:border-amber-400/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  title={
+                    activeKingdomMatch
+                      ? `Explore ${activeKingdomMatch.name} in Historical Kingdoms Atlas`
+                      : `Inspect "${activeToponymMatch!.antiqueName}" in Archival Cartography`
+                  }
+                >
+                  <Globe2 className="w-3 h-3 shrink-0" />
+                  <span>{activeKingdomMatch ? activeKingdomMatch.name : activeToponymMatch!.antiqueName}</span>
+                </button>
+              )}
+              {activeEntity && activeEthnicMatch && (
+                <button
+                  type="button"
+                  onClick={() => navigateToAtlasRoute(buildEntityEthnicTreeRoute(activeEntity), onNavigateTab)}
+                  className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  title={`Explore ${activeEthnicMatch} lineages for ${activeEntity.name} in Ancestral Tree of Life`}
+                >
+                  <Dna className="w-3 h-3 shrink-0 text-amber-700 dark:text-amber-400" />
+                  <span>{activeEthnicMatch}</span>
+                </button>
+              )}
+              {activeEntity && activeMotherTongueMatch && (
+                <button
+                  type="button"
+                  onClick={() => navigateToAtlasRoute(buildEntityLanguagesRoute(activeEntity), onNavigateTab)}
+                  className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  title={`Listen to ${activeMotherTongueMatch.language} in Languages & Audio`}
+                >
+                  <Volume2 className="w-3 h-3 shrink-0 text-teal-700 dark:text-teal-400" />
+                  <span>{activeMotherTongueMatch.language}</span>
+                </button>
+              )}
               {activeIllustration && (
-                <span className="text-[11px] font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden 2xl:inline">
+                <span className="text-2xs font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden 2xl:inline">
                   • {activeIllustration.title}
                 </span>
               )}
             </div>
-            <p className="text-[10px] font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
+            <p className="text-3xs font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
               Africa ({africaCount}) &amp; Arab States ({arabStatesCount}) • 1972 UNESCO World Heritage Convention Registry
             </p>
           </div>
@@ -310,7 +396,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           {/* Region Filter Pills */}
           <AtlasTabList<RegionFilter>
             ariaLabel="Filter heritage sites by region"
-            className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-[11px] font-mono"
+            className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono"
             value={regionFilter}
             onChange={setRegionFilter}
             items={(['All', 'Africa', 'Arab States'] as RegionFilter[]).map((reg) => ({
@@ -346,7 +432,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           {/* Category Filter Pills */}
           <AtlasTabList<CategoryFilter>
             ariaLabel="Filter heritage sites by category"
-            className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-[11px] font-mono overflow-x-auto max-w-full"
+            className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono overflow-x-auto max-w-full"
             value={categoryFilter}
             onChange={setCategoryFilter}
             items={(['All', 'Cultural', 'Natural', 'Mixed', 'Danger'] as CategoryFilter[]).map((cat) => ({
@@ -386,7 +472,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           <button
             type="button"
             onClick={() => setIsBiomePanelOpen(true)}
-            className={`px-2.5 py-1 rounded-xl text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
+            className={`px-2.5 py-1 rounded-xl text-2xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer border ${
               biomeFilter !== 'All Biomes'
                 ? 'bg-emerald-900/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-600/40 dark:border-emerald-500/40 shadow-xs'
                 : 'bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 border-stone-300/60 dark:border-stone-800'
@@ -397,7 +483,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             <span className="truncate max-w-[120px] sm:max-w-[150px]">
               {biomeFilter === 'All Biomes' ? 'Biomes' : biomeFilter}
             </span>
-            <span className="px-1.5 py-0.2 rounded-md text-[9px] bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono font-bold">
+            <span className="px-1.5 py-0.2 rounded-md text-4xs bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono font-bold">
               {biomeCounts[biomeFilter] ?? unescoSites.length}
             </span>
             <SlidersHorizontal className="w-3 h-3 text-stone-400 shrink-0" />
@@ -433,7 +519,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               setIsXmlModalOpen(true);
               setXmlImportStatus(null);
             }}
-            className="px-2.5 py-1 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-900/25 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-[11px] font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-900/25 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-2xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
             title="Import Official UNESCO World Heritage XML (<query><row>...)"
           >
             <Upload className="w-3.5 h-3.5" />
@@ -601,17 +687,17 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                       decoding="async"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                    <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/75 text-amber-300 font-mono text-[10px] font-bold backdrop-blur-xs">
+                    <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/75 text-amber-300 font-mono text-3xs font-bold backdrop-blur-xs">
                       WHC #{meta.idNumber} · {meta.region}
                     </div>
                     {meta.danger && (
-                      <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/90 text-white font-mono text-[10px] font-bold flex items-center gap-1">
+                      <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/90 text-white font-mono text-3xs font-bold flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
                         <span>In Danger</span>
                       </div>
                     )}
                     {/* Photographer & License Attribution on Thumbnail */}
-                    <div className="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-amber-300 font-mono text-[9px] font-bold flex items-center gap-1.5 border border-white/15 shadow-md">
+                    <div className="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-amber-300 font-mono text-4xs font-bold flex items-center gap-1.5 border border-white/15 shadow-md">
                       <Camera className="w-3 h-3 text-amber-400 shrink-0" />
                       <span className="truncate max-w-[120px] sm:max-w-[160px] text-stone-200">
                         {meta.photographer || 'UNESCO Photobank'}
@@ -633,7 +719,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                     <div className="space-y-2">
                       <div className="flex items-center justify-between gap-2">
                         <span
-                          className={`text-[10px] uppercase font-mono font-bold px-2.5 py-0.5 rounded-md border ${
+                          className={`text-3xs uppercase font-mono font-bold px-2.5 py-0.5 rounded-md border ${
                             meta.category === 'Cultural'
                               ? 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300'
                               : meta.category === 'Natural'
@@ -650,13 +736,13 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                       </div>
 
                       {meta.danger && (
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-[10px] font-mono font-bold">
+                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-3xs font-mono font-bold">
                           <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
                           <span>In Danger {meta.dangerDates ? `(${meta.dangerDates})` : ''}</span>
                         </div>
                       )}
 
-                      <div className="flex items-center gap-1.5 text-[10.5px] font-mono text-emerald-700 dark:text-emerald-400">
+                      <div className="flex items-center gap-1.5 text-3xs font-mono text-emerald-700 dark:text-emerald-400">
                         <Globe2 className="w-3 h-3 shrink-0" />
                         <span>{deriveSiteBiome(meta)}</span>
                       </div>
@@ -688,9 +774,9 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                         </span>
                       )}
 
-                      <div className="flex items-center gap-1.5 text-[11px] font-mono text-stone-500 truncate max-w-[170px]">
+                      <div className="flex items-center gap-1.5 text-2xs font-mono text-stone-500 truncate max-w-[170px]">
                         {meta.license && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-900/10 dark:bg-amber-400/10 text-amber-900 dark:text-amber-300 text-[9.5px] font-bold border border-amber-900/15 dark:border-amber-400/20">
+                          <span className="px-1.5 py-0.5 rounded bg-amber-900/10 dark:bg-amber-400/10 text-amber-900 dark:text-amber-300 text-4xs font-bold border border-amber-900/15 dark:border-amber-400/20">
                             {meta.license}
                           </span>
                         )}
@@ -741,7 +827,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           onClose={() => setIsXmlModalOpen(false)}
           labelledBy="unesco-xml-modal-title"
           overlayClassName="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-md flex items-center justify-center p-4"
-          className="w-full max-w-2xl rounded-3xl bg-[#FAF8F5] dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4 text-left"
+          className="w-full max-w-2xl rounded-3xl bg-parchment dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4 text-left"
         >
             <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
               <div className="flex items-center gap-2.5">

@@ -164,10 +164,10 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             </div>
 
             {/* Unified Database Selectors */}
-            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-[#F5EFE6] dark:bg-zinc-950 border border-[#DCD3C1] dark:border-zinc-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-ink-warm-light dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-[#78716C] dark:text-zinc-400 font-bold uppercase">Database:</span>
-                <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#E8DFCE] dark:bg-zinc-900 border border-[#DCD3C1] dark:border-zinc-800 text-xs font-medium">
+                <span className="text-xs font-mono text-stone-500 dark:text-zinc-400 font-bold uppercase">Database:</span>
+                <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#E8DFCE] dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-xs font-medium">
                   {[
                     { id: 'consolidated', label: 'Consolidated' },
                     { id: 'transatlantic', label: 'Trans-Atlantic (36,108)' },
@@ -182,16 +182,16 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                         className={`relative px-3 py-1.5 rounded-lg transition-colors cursor-pointer select-none ${
                           isActive
                             ? 'text-white font-bold'
-                            : 'text-[#57534E] hover:text-[#1C1917] dark:text-zinc-400 dark:hover:text-zinc-200'
+                            : 'text-stone-600 hover:text-stone-900 dark:text-zinc-400 dark:hover:text-zinc-200'
                         }`}
                       >
                         {isActive && (
                           prefersReducedMotion ? (
-                            <span className="absolute inset-0 rounded-lg bg-[#C2410C] shadow-xs" aria-hidden="true" />
+                            <span className="absolute inset-0 rounded-lg bg-orange-700 shadow-xs" aria-hidden="true" />
                           ) : (
                             <m.div
                               layoutId="slaveVoyagesDbPill"
-                              className="absolute inset-0 rounded-lg bg-[#C2410C] shadow-xs"
+                              className="absolute inset-0 rounded-lg bg-orange-700 shadow-xs"
                               transition={SPRING_TACTILE}
                             />
                           )
@@ -206,9 +206,9 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
               <div
                 role="status"
                 aria-live="polite"
-                className="text-xs font-mono tabular-nums text-[#78716C] dark:text-zinc-400"
+                className="text-xs font-mono tabular-nums text-stone-500 dark:text-zinc-400"
               >
-                Matches: <strong className="text-[#C2410C] dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> curated voyages
+                Matches: <strong className="text-orange-700 dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> curated voyages
               </div>
             </div>
 
@@ -413,7 +413,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     <div className="text-xs text-zinc-600 dark:text-zinc-400">
                       {v.itinerary.principalPlaceOfSlavePurchase.name} → {v.itinerary.principalPlaceOfSlaveLanding.name}
                     </div>
-                    <div className="flex flex-wrap items-center gap-3 text-[11px] font-mono tabular-nums text-zinc-500">
+                    <div className="flex flex-wrap items-center gap-3 text-2xs font-mono tabular-nums text-zinc-500">
                       <span>Embarked: <strong className="text-zinc-900 dark:text-zinc-100">{embarkedVal}</strong></span>
                       <span aria-hidden="true">·</span>
                       <span>Mortality: <strong className={v.enslaved.mortalityRateImputed > 15 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>{mortalityVal}</strong></span>
@@ -432,7 +432,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             {/* Desktop Table */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
-                <thead className="bg-zinc-100/70 dark:bg-zinc-950 font-mono uppercase text-[10px] text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
+                <thead className="bg-zinc-100/70 dark:bg-zinc-950 font-mono uppercase text-3xs text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
                   <tr>
                     <th className="py-3 px-4">Year</th>
                     <th className="py-3 px-4">Vessel &amp; Rig</th>
@@ -475,7 +475,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                           <div className="font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                             {v.vessel.name}
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-3xs text-zinc-500">
                             {v.vessel.rig || 'Sailing Ship'} · {v.vessel.tonnage ? `${v.vessel.tonnage} tons` : 'Imputed tonnage'}
                           </div>
                         </td>
@@ -489,7 +489,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                           <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                             {v.itinerary.principalPlaceOfSlavePurchase.name}
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-3xs text-zinc-500">
                             {v.itinerary.principalPlaceOfSlavePurchase.region}
                           </div>
                         </td>
@@ -497,7 +497,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                           <div className="font-semibold text-zinc-800 dark:text-zinc-200">
                             {v.itinerary.principalPlaceOfSlaveLanding.name}
                           </div>
-                          <div className="text-[10px] text-zinc-500">
+                          <div className="text-3xs text-zinc-500">
                             {v.itinerary.principalPlaceOfSlaveLanding.region}
                           </div>
                         </td>
@@ -518,12 +518,12 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                         </td>
                         <td className="py-3 px-4 text-center">
                           {v.resistance.hasRebellion ? (
-                            <span className="inline-flex items-center gap-1 text-[11px] font-bold text-rose-700 dark:text-rose-300">
+                            <span className="inline-flex items-center gap-1 text-2xs font-bold text-rose-700 dark:text-rose-300">
                               <ShieldAlert className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                               <span>Revolt</span>
                             </span>
                           ) : (
-                            <span className="text-zinc-400 font-mono text-[11px]">—</span>
+                            <span className="text-zinc-400 font-mono text-2xs">—</span>
                           )}
                         </td>
                       </tr>
@@ -575,13 +575,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <p className="text-[10px] text-zinc-400 uppercase font-mono">Captives Embarked</p>
+                      <p className="text-3xs text-zinc-400 uppercase font-mono">Captives Embarked</p>
                       <p className="text-base font-black font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                         {route.embarkedCount.toLocaleString()}
                       </p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <p className="text-[10px] text-zinc-400 uppercase font-mono">Middle Passage Mortality</p>
+                      <p className="text-3xs text-zinc-400 uppercase font-mono">Middle Passage Mortality</p>
                       <p className={`text-base font-black font-mono tabular-nums ${route.avgMortalityRate > 15 ? 'text-rose-500' : 'text-amber-500'}`}>
                         {route.avgMortalityRate}%
                       </p>
@@ -655,24 +655,24 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Linguistic Group</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Linguistic Group</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.linguisticGroup} ({person.languageFamily})</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Age / Stature</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Age / Stature</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.age} yrs · {person.statureInches} in ({person.statureCm} cm)</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Vessel of Interception</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Vessel of Interception</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.vesselName}</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Probable Origin</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Probable Origin</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.countryOfOrigin}</p>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-[11px] text-zinc-500 font-serif italic">
+                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">
                     <strong>Court Record:</strong> {person.registerName} ({person.courtLocation})
                   </div>
                 </div>
@@ -729,7 +729,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+                  <div className="flex flex-wrap items-center gap-1.5 text-2xs font-mono text-zinc-600 dark:text-zinc-400">
                     <span className="font-bold text-emerald-700 dark:text-emerald-400">{ens.primaryNationality}</span>
                     <span aria-hidden="true">·</span>
                     <span>{ens.roles.join(' · ')}</span>
@@ -737,11 +737,11 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Voyages Financed</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Voyages Financed</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.voyagesCount} transatlantic voyages</p>
                     </div>
                     <div>
-                      <p className="text-[10px] font-mono text-zinc-400 uppercase">Captives Trafficked</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">Captives Trafficked</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.totalCaptivesHandled.toLocaleString()} souls</p>
                     </div>
                   </div>
@@ -750,7 +750,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     {ens.historicalNotes}
                   </p>
 
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-[11px] text-zinc-500 font-serif italic">
+                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">
                     <strong>Source:</strong> {ens.biographicalSource}
                   </div>
                 </div>

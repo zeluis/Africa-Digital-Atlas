@@ -123,28 +123,25 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: 35, scale: 0.96 }}
       transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-      className={`absolute bottom-4 ${filmstripOffsetClass} z-30 w-[360px] sm:w-[420px] md:w-[450px] max-w-[calc(100vw-32px)] max-h-[min(72vh,560px)] rounded-3xl bg-[#FAF7F2]/96 dark:bg-[#181614]/96 text-stone-900 dark:text-stone-100 border border-[#E5DDD0] dark:border-[#38322B] shadow-2xl backdrop-blur-md overflow-hidden flex flex-col font-sans select-none transition-[left,width,max-width] duration-300 ease-out`}
+      className={`absolute bottom-4 ${filmstripOffsetClass} z-30 w-[360px] sm:w-[420px] md:w-[450px] max-w-[calc(100vw-32px)] max-h-[min(72vh,560px)] rounded-3xl bg-parchment-cream/96 dark:bg-[#181614]/96 text-stone-900 dark:text-stone-100 border border-parchment-border dark:border-parchment-border-dark shadow-2xl backdrop-blur-md overflow-hidden flex flex-col font-sans select-none transition-[left,width,max-width] duration-300 ease-out`}
       style={{
         boxShadow: `0 20px 50px -10px ${corridor.color}33, 0 0 0 1px ${corridor.color}40`
       }}
     >
       {/* Top Ambient Glow Header */}
-      <div 
-        className="h-1.5 w-full transition-all duration-500" 
-        style={{ 
-          background: `linear-gradient(90deg, ${corridor.color}, #f59e0b, ${corridor.color})` 
-        }} 
-      />
+      <svg className="h-1.5 w-full block shrink-0" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <rect width="100" height="4" fill={corridor.color} />
+      </svg>
 
       {/* Main Header */}
-      <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-[#E5DDD0] dark:border-[#38322B] flex items-start justify-between gap-3 bg-white/[0.02]">
+      <div className="px-4 py-3 sm:px-5 sm:py-3.5 border-b border-parchment-border dark:border-parchment-border-dark flex items-start justify-between gap-3 bg-white/[0.02]">
         <div className="space-y-1 min-w-0">
-          <div className="flex items-center gap-2 flex-wrap text-[10px] font-mono">
-            <span 
-              className="inline-flex items-center gap-1 font-bold uppercase tracking-wider"
-              style={{ color: corridor.color }}
-            >
-              <Coins className="w-3 h-3" />
+          <div className="flex items-center gap-2 flex-wrap text-3xs font-mono">
+            <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <svg width="8" height="8" viewBox="0 0 8 8" className="shrink-0" aria-hidden="true">
+                <circle cx="4" cy="4" r="4" fill={corridor.color} />
+              </svg>
+              <Coins className="w-3 h-3" aria-hidden="true" />
               <span>{corridor.commodity.toUpperCase()} CORRIDOR</span>
             </span>
             <span className="text-stone-400" aria-hidden="true">·</span>
@@ -185,7 +182,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
-              <span className="text-[10px] font-mono font-bold text-stone-700 dark:text-stone-300 px-1 font-tabular">
+              <span className="text-3xs font-mono font-bold text-stone-700 dark:text-stone-300 px-1 font-tabular">
                 {currentIndex + 1}/{totalCount}
               </span>
               <button
@@ -244,7 +241,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
       </div>
 
       {/* Tabs Row */}
-      <div className="px-4 pt-2 border-b border-[#E5DDD0] dark:border-[#38322B] flex items-center gap-1 overflow-x-auto custom-scrollbar bg-black/5 dark:bg-black/20">
+      <div className="px-4 pt-2 border-b border-parchment-border dark:border-parchment-border-dark flex items-center gap-1 overflow-x-auto custom-scrollbar bg-black/5 dark:bg-black/20">
         {[
           { key: 'overview', label: 'Route Overview', icon: Compass },
           { key: 'waypoints', label: `Waypoints (${corridor.keyStops?.length || corridor.points.length})`, icon: MapPin },
@@ -277,7 +274,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
         {activeTab === 'overview' && (
           <div className="space-y-3.5">
             <div className="p-3 rounded-2xl bg-stone-100/80 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800/80 space-y-2">
-              <span className="text-[10px] font-mono uppercase font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
+              <span className="text-3xs font-mono uppercase font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
                 <span>Economic Dynamics & Volume</span>
               </span>
@@ -285,7 +282,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                 {corridor.volumeDescription}
               </p>
               {corridor.economicSignificance && (
-                <p className="text-stone-600 dark:text-stone-400 text-[11.5px] border-t border-stone-200 dark:border-stone-800/60 pt-2">
+                <p className="text-stone-600 dark:text-stone-400 text-2xs border-t border-stone-200 dark:border-stone-800/60 pt-2">
                   <strong className="text-stone-800 dark:text-stone-300">Imperial Significance:</strong> {corridor.economicSignificance}
                 </p>
               )}
@@ -294,14 +291,14 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             {/* Cargo Goods Badges */}
             {corridor.cargoTypes && corridor.cargoTypes.length > 0 && (
               <div className="space-y-1.5">
-                <span className="text-[10px] font-mono uppercase font-bold text-stone-500 dark:text-stone-400">
+                <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">
                   Primary Cargo & Traded Commodities
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {corridor.cargoTypes.map((cargo, idx) => (
                     <span 
                       key={idx}
-                      className="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-amber-200/90 text-[11px] font-medium shadow-2xs"
+                      className="px-2.5 py-1 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-800 dark:text-amber-200/90 text-2xs font-medium shadow-2xs"
                     >
                       ● {cargo}
                     </span>
@@ -314,14 +311,14 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             {corridor.kingdomName && (
               <div className="p-3 rounded-2xl bg-purple-500/10 dark:bg-gradient-to-r dark:from-purple-950/40 dark:to-stone-900/40 border border-purple-500/30 dark:border-purple-900/40 flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <span className="text-[10px] font-mono text-purple-700 dark:text-purple-300 font-bold uppercase">Associated Realm</span>
+                  <span className="text-3xs font-mono text-purple-700 dark:text-purple-300 font-bold uppercase">Associated Realm</span>
                   <div className="text-xs font-serif font-bold text-purple-900 dark:text-purple-100">{corridor.kingdomName}</div>
                 </div>
                 {onNavigateToKingdom && corridor.kingdomId && (
                   <button
                     type="button"
                     onClick={() => onNavigateToKingdom(corridor.kingdomId!)}
-                    className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-mono text-[11px] font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
+                    className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-mono text-2xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
                   >
                     <span>Inspect Realm</span>
                     <ArrowRight className="w-3 h-3" />
@@ -335,7 +332,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
         {/* 2. WAYPOINTS & ROUTE TAB */}
         {activeTab === 'waypoints' && (
           <div className="space-y-3">
-            <div className="text-[11px] font-mono text-stone-500 dark:text-stone-400">
+            <div className="text-2xs font-mono text-stone-500 dark:text-stone-400">
               Key staging posts, maritime anchorages, and caravanserais along the {corridor.name}:
             </div>
 
@@ -343,29 +340,29 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
               {corridor.keyStops && corridor.keyStops.length > 0 ? (
                 corridor.keyStops.map((stop, idx) => (
                   <div key={idx} className="relative flex items-start gap-3 pl-1 group">
-                    <div className="w-6 h-6 rounded-full bg-stone-100 dark:bg-stone-900 border-2 border-amber-500 text-amber-700 dark:text-amber-400 text-[10px] font-mono font-bold flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
+                    <div className="w-6 h-6 rounded-full bg-stone-100 dark:bg-stone-900 border-2 border-amber-500 text-amber-700 dark:text-amber-400 text-3xs font-mono font-bold flex items-center justify-center shrink-0 z-10 group-hover:scale-110 transition-transform">
                       {idx + 1}
                     </div>
                     <div className="flex-1 p-2.5 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800/70 space-y-0.5 hover:border-amber-500/40 transition-colors">
                       <div className="flex items-center justify-between gap-2">
                         <span className="font-serif font-bold text-stone-900 dark:text-stone-100 text-xs">{stop.name}</span>
                         {stop.modernCountry && (
-                          <span className="text-[9.5px] font-mono px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-900 text-amber-800 dark:text-amber-400 border border-stone-300 dark:border-stone-800">
+                          <span className="text-4xs font-mono px-2 py-0.5 rounded-md bg-stone-200/80 dark:bg-stone-900 text-amber-800 dark:text-amber-400 border border-stone-300 dark:border-stone-800">
                             {stop.modernCountry}
                           </span>
                         )}
                       </div>
-                      <p className="text-[11px] text-stone-600 dark:text-stone-400">{stop.role}</p>
+                      <p className="text-2xs text-stone-600 dark:text-stone-400">{stop.role}</p>
                     </div>
                   </div>
                 ))
               ) : (
                 corridor.points.map((pt, idx) => (
                   <div key={idx} className="relative flex items-start gap-3 pl-1">
-                    <div className="w-6 h-6 rounded-full bg-stone-100 dark:bg-stone-900 border-2 border-stone-400 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-[10px] font-mono font-bold flex items-center justify-center shrink-0 z-10">
+                    <div className="w-6 h-6 rounded-full bg-stone-100 dark:bg-stone-900 border-2 border-stone-400 dark:border-stone-700 text-stone-700 dark:text-stone-300 text-3xs font-mono font-bold flex items-center justify-center shrink-0 z-10">
                       {idx + 1}
                     </div>
-                    <div className="flex-1 p-2 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 font-mono text-[11px] text-stone-700 dark:text-stone-300">
+                    <div className="flex-1 p-2 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 font-mono text-2xs text-stone-700 dark:text-stone-300">
                       Waypoint Segment {idx + 1}: Coordinates [{pt[0]}, {pt[1]}]
                     </div>
                   </div>
@@ -384,7 +381,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                 <blockquote className="font-serif italic text-amber-950 dark:text-amber-100 text-[13px] leading-relaxed">
                   "{corridor.historicalQuote.text}"
                 </blockquote>
-                <div className="text-[11px] font-mono text-amber-800 dark:text-amber-400/90 pt-1 border-t border-amber-500/20 dark:border-amber-800/30 flex items-center justify-between">
+                <div className="text-2xs font-mono text-amber-800 dark:text-amber-400/90 pt-1 border-t border-amber-500/20 dark:border-amber-800/30 flex items-center justify-between">
                   <span>— {corridor.historicalQuote.author}</span>
                   <span>{corridor.historicalQuote.source} ({corridor.historicalQuote.year})</span>
                 </div>
@@ -396,8 +393,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             )}
 
             <div className="p-3 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 space-y-1">
-              <span className="text-[10px] font-mono uppercase font-bold text-stone-500 dark:text-stone-400">Scholastic Grounding</span>
-              <p className="text-[11.5px] text-stone-600 dark:text-stone-400 font-serif">
+              <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">Scholastic Grounding</span>
+              <p className="text-2xs text-stone-600 dark:text-stone-400 font-serif">
                 Reconstructed from medieval Arabic geographical treatises (Ibn Battuta, Al-Umari, Al-Bakri), Portuguese nautical roteiros, and archaeological evidence of cowrie currencies and porcelain fragments.
               </p>
             </div>
@@ -408,7 +405,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
         {activeTab === 'modern' && (
           <div className="space-y-3">
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-800/40 space-y-1.5">
-              <span className="text-[10px] font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
+              <span className="text-3xs font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
                 <span>Contemporary Infrastructure &amp; AfCFTA Integration</span>
               </span>
@@ -417,8 +414,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
               </p>
             </div>
 
-            <div className="p-3 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-[11px] text-stone-600 dark:text-stone-400 space-y-1">
-              <span className="text-[10px] font-mono text-stone-700 dark:text-stone-300 font-bold uppercase">AfCFTA Trade Corridor Alignment</span>
+            <div className="p-3 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-2xs text-stone-600 dark:text-stone-400 space-y-1">
+              <span className="text-3xs font-mono text-stone-700 dark:text-stone-300 font-bold uppercase">AfCFTA Trade Corridor Alignment</span>
               <p>
                 African Union Agenda 2063 prioritizes modern high-speed rail, deepwater container ports, and trans-continental highways mirroring these exact historic trade alignments.
               </p>
@@ -428,7 +425,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
       </div>
 
       {/* Footer Status Bar */}
-      <div className="px-4 py-2.5 sm:px-5 bg-stone-100 dark:bg-black/40 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-[10px] font-mono text-stone-500 dark:text-stone-400">
+      <div className="px-4 py-2.5 sm:px-5 bg-stone-100 dark:bg-black/40 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-3xs font-mono text-stone-500 dark:text-stone-400">
         <span>Cartographic Space: Native 5796×5867</span>
         <span className="text-amber-600 dark:text-amber-400 font-bold">{corridor.flowDirection.toUpperCase()} FLOW</span>
       </div>

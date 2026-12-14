@@ -50,7 +50,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
       >
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
-            <span className={`text-[10px] font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
+            <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
               CLASSICAL & PRE-COLONIAL MERCANTILE NETWORKS
             </span>
           </div>
@@ -92,7 +92,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
         >
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
             <div>
-              <div className="text-[11px] font-mono font-bold text-amber-600 dark:text-amber-400 uppercase">
+              <div className="text-2xs font-mono font-bold text-amber-600 dark:text-amber-400 uppercase">
                 {activeRoute.era}
               </div>
               <h4 className="font-extrabold text-xl text-zinc-900 dark:text-zinc-100 font-display mt-0.5">
@@ -174,7 +174,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
           {/* Navigation Technology & Historical Significance */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
+              <span className="text-2xs font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
                 <Ship className="w-3.5 h-3.5" />
                 Transit & Navigation Technology
               </span>
@@ -184,7 +184,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             </div>
 
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
-              <span className="text-[11px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+              <span className="text-2xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
                 Historical Significance & Legacy
               </span>

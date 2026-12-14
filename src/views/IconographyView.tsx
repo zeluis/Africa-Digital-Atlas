@@ -169,7 +169,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
         <section
           aria-label="Castas and Colonial Visual Archive"
           aria-busy="true"
-          className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-[#FAF8F5] dark:bg-stone-950 p-6 gap-4"
+          className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 p-6 gap-4"
         >
           <div className="h-12 w-full rounded-xl bg-stone-200/70 dark:bg-stone-800/70" />
           <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4">
@@ -180,9 +180,9 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       );
     }
     return (
-      <section aria-label="Castas and Colonial Visual Archive" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-[#FAF8F5] dark:bg-stone-950 select-none">
+      <section aria-label="Castas and Colonial Visual Archive" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
         {/* Full-Bleed Workbench Top Integrated Controls Bar (in the vein of HistoricalMapCurtainViewer) */}
-        <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-[#FAF8F5]/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 z-20 shadow-xs">
+        <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 z-20 shadow-xs">
           
           {/* Left: View Title & Active Plate Badge */}
           <div className="flex items-center gap-2.5 min-w-0">
@@ -194,14 +194,14 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 <h1 className="font-serif font-bold text-xs sm:text-sm md:text-base text-stone-900 dark:text-stone-100 whitespace-nowrap">
                   Castas &amp; Colonial Visual Archive
                 </h1>
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-[9.5px] font-bold border border-amber-500/30 whitespace-nowrap">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-4xs font-bold border border-amber-500/30 whitespace-nowrap">
                   Plate {currentCastasItem.regId} of {castasIllustrations.length}
                 </span>
-                <span className="text-[11px] font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden lg:inline">
+                <span className="text-2xs font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden lg:inline">
                   • {currentCastasItem.title}
                 </span>
               </div>
-              <p className="text-[10px] font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
+              <p className="text-3xs font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
                 18th-Century Viceroyalty of New Spain • Museo Nacional del Virreinato
               </p>
             </div>
@@ -253,7 +253,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 />
                 <span className="relative z-10">{item.label}</span>
                 <span
-                  className={`relative z-10 px-1.5 py-0.5 rounded-md text-[9px] font-mono font-bold ${
+                  className={`relative z-10 px-1.5 py-0.5 rounded-md text-4xs font-mono font-bold ${
                     isActive
                       ? 'bg-stone-800 text-amber-300 dark:bg-stone-200 dark:text-stone-900'
                       : 'bg-stone-200/80 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
@@ -313,20 +313,23 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       className="density-section pb-16"
     >
       {/* Edge-to-Edge Editorial Hero Banner */}
-      <div className="relative -mx-4 sm:-mx-6 md:-mx-8 border-y border-stone-200/90 dark:border-stone-800/90 bg-[#FAF8F5] dark:bg-stone-950 overflow-hidden min-h-[380px] sm:min-h-[420px] flex items-center transition-colors duration-500">
+      <div className="relative -mx-4 sm:-mx-6 md:-mx-8 border-y border-stone-200/90 dark:border-stone-800/90 bg-parchment dark:bg-stone-950 overflow-hidden min-h-[380px] sm:min-h-[420px] flex items-center transition-colors duration-500">
         
         {/* Controlled Background */}
         <div className="absolute inset-0 z-0 select-none overflow-hidden">
           <AnimatePresence mode="popLayout">
             {heroState.url && (
-              <m.div
+              <m.img
                 key={heroState.url}
+                src={resolveAssetPath(heroState.url)}
+                alt=""
+                aria-hidden="true"
+                decoding="async"
                 initial={{ opacity: 0, scale: 1.04 }}
                 animate={{ opacity: 0.52, scale: 1 }}
                 exit={{ opacity: 0, scale: 0.98 }}
                 transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1] }}
-                className="absolute inset-0 bg-cover bg-right md:bg-[center_right_12%] sepia-[0.20] contrast-[1.18] brightness-[1.02] dark:brightness-[0.92] dark:contrast-125 dark:opacity-40 mix-blend-multiply dark:mix-blend-luminosity"
-                style={{ backgroundImage: `url(${resolveAssetPath(heroState.url)})` }}
+                className="absolute inset-0 w-full h-full object-cover object-right md:object-[88%_50%] sepia-[0.20] contrast-[1.18] brightness-[1.02] dark:brightness-[0.92] dark:contrast-125 dark:opacity-40 mix-blend-multiply dark:mix-blend-luminosity pointer-events-none"
               />
             )}
           </AnimatePresence>
@@ -335,8 +338,8 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
           <div className="absolute inset-0 opacity-[0.035] dark:opacity-[0.05] pointer-events-none archival-dot-matting" />
 
           {/* Balanced Scrim: Preserves typography contrast while letting artwork shine */}
-          <div className="absolute inset-0 bg-gradient-to-r from-[#FAF8F5]/98 via-[#FAF8F5]/80 via-45% to-transparent dark:from-stone-950/98 dark:via-stone-950/80 dark:via-45% dark:to-transparent w-full md:w-4/5 pointer-events-none" />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#FAF8F5] via-transparent to-[#FAF8F5]/30 dark:from-stone-950 dark:via-transparent dark:to-stone-950/30 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-r from-parchment/98 via-parchment/80 via-45% to-transparent dark:from-stone-950/98 dark:via-stone-950/80 dark:via-45% dark:to-transparent w-full md:w-4/5 pointer-events-none" />
+          <div className="absolute inset-0 bg-gradient-to-t from-parchment via-transparent to-parchment/30 dark:from-stone-950 dark:via-transparent dark:to-stone-950/30 pointer-events-none" />
         </div>
 
         {/* Hero Content Grid */}
@@ -351,7 +354,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
               <button 
                 type="button"
                 onClick={rotateHeroImage}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-200/60 hover:bg-stone-300/80 dark:bg-stone-800/60 dark:hover:bg-stone-700/80 transition-all text-[11px] font-mono text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-200/60 hover:bg-stone-300/80 dark:bg-stone-800/60 dark:hover:bg-stone-700/80 transition-all text-2xs font-mono text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer shadow-2xs"
                 title="Cross-fade to another archival engraving"
               >
                 <RefreshCw className="w-3 h-3 text-amber-800 dark:text-amber-400" />
@@ -399,7 +402,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 }
               }}
               aria-label={`Inspect ${heroState.title} (SI-OB-${heroState.id}) in archival loupe`}
-              className="w-72 text-left bg-[#FAF8F5]/90 dark:bg-stone-900/90 backdrop-blur-md p-4 rounded-2xl border border-stone-300/80 dark:border-stone-700/80 shadow-md space-y-3 cursor-pointer hover:border-amber-500/50 hover:shadow-lg transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+              className="w-72 text-left bg-parchment/90 dark:bg-stone-900/90 backdrop-blur-md p-4 rounded-2xl border border-stone-300/80 dark:border-stone-700/80 shadow-md space-y-3 cursor-pointer hover:border-amber-500/50 hover:shadow-lg transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950">
                 <img 
@@ -421,11 +424,11 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                     }
                   }}
                 />
-                <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/80 text-amber-400 text-[9px] font-mono font-bold">
+                <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/80 text-amber-400 text-4xs font-mono font-bold">
                   SI-OB-{heroState.id}
                 </div>
                 <div className="absolute inset-0 bg-amber-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                  <span className="px-2.5 py-1 rounded-lg bg-stone-900/90 text-amber-300 font-mono text-[10px] font-bold shadow-md inline-flex items-center gap-1">
+                  <span className="px-2.5 py-1 rounded-lg bg-stone-900/90 text-amber-300 font-mono text-3xs font-bold shadow-md inline-flex items-center gap-1">
                     <Maximize2 className="w-3 h-3" />
                     <span>Inspect in Loupe</span>
                   </span>
@@ -435,7 +438,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 <p className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 line-clamp-2 leading-snug group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors">
                   {heroState.title}
                 </p>
-                <div className="flex items-center justify-between text-[10px] font-mono text-stone-500 dark:text-stone-400 pt-1 border-t border-stone-200/80 dark:border-stone-800/80">
+                <div className="flex items-center justify-between text-3xs font-mono text-stone-500 dark:text-stone-400 pt-1 border-t border-stone-200/80 dark:border-stone-800/80">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                     {heroState.date || 'Historical'}

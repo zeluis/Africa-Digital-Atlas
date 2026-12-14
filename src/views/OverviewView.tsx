@@ -6,7 +6,7 @@ import {
   getIndicatorRankings 
 } from '../data/atlas-selectors';
 import { atlas } from '../data/atlas-store';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import {
   INITIAL_UNESCO_HERITAGE_SITES,
   ensureUnescoHeritageSitesLoaded,
@@ -121,43 +121,65 @@ const PERSPECTIVES: OverviewPerspective[] = ['mosaic', 'pulse', 'observatories',
 interface OverviewViewProps {
   onSelectCountry: (entityId: string) => void;
   onNavigateTab: (tab: string) => void;
+  initialPerspective?: OverviewPerspective;
+  onPerspectiveChange?: (perspective: OverviewPerspective) => void;
 }
 
 export const OverviewView: React.FC<OverviewViewProps> = ({
   onSelectCountry,
-  onNavigateTab
+  onNavigateTab,
+  initialPerspective,
+  onPerspectiveChange
 }) => {
-  const [activePerspective, setActivePerspective] = useState<OverviewPerspective>('mosaic');
+  const [activePerspective, setActivePerspective] = useState<OverviewPerspective>(initialPerspective || 'mosaic');
+
+  useEffect(() => {
+    if (initialPerspective) {
+      setActivePerspective(initialPerspective);
+    }
+  }, [initialPerspective]);
+
+  const handlePerspectiveChange = (next: OverviewPerspective) => {
+    setActivePerspective(next);
+    onPerspectiveChange?.(next);
+  };
   const i18n = useOptionalTranslation();
   const activeLanguage = i18n?.language ?? 'en';
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
+  const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const unescoLoaded = useUnescoHeritageSitesLoaded();
 
   useEffect(() => {
-    ensureUnescoHeritageSitesLoaded();
+    void ensureUnescoHeritageSitesLoaded();
   }, []);
 
-  const continental = useMemo(() => getContinentalSummary(), [obsRevision]);
-  const regionalSummaries = useMemo(() => getRegionalSummaries(), [obsRevision]);
-  const topEconomies = useMemo(() => getIndicatorRankings('NY.GDP.MKTP.CD', 6), [obsRevision]);
-  const topHdi = useMemo(() => getIndicatorRankings('UNDP.HDI.INDEX', 6), [obsRevision]);
+  const continental = useMemo(() => getContinentalSummary(), [extendedLoaded, obsRevision]);
+  const regionalSummaries = useMemo(() => getRegionalSummaries(), [extendedLoaded, obsRevision]);
+  const topEconomies = useMemo(() => getIndicatorRankings('NY.GDP.MKTP.CD', 6), [extendedLoaded, obsRevision]);
+  const topHdi = useMemo(() => getIndicatorRankings('UNDP.HDI.INDEX', 6), [extendedLoaded, obsRevision]);
 
   const africanUnescoSites = unescoLoaded && INITIAL_UNESCO_HERITAGE_SITES.length > 0
     ? INITIAL_UNESCO_HERITAGE_SITES.filter(site => site.entityId && Boolean(atlas.getEntity(site.entityId)))
     : [];
-  const unescoPropertyCount = africanUnescoSites.length > 0 ? africanUnescoSites.length : 104;
+  const storeHeritageSites = atlas.getHeritageSites();
+  const heritagePropertiesCount =
+    continental.totalHeritageSites > 0
+      ? continental.totalHeritageSites
+      : africanUnescoSites.length;
+  const unescoPropertyCount =
+    africanUnescoSites.length > 0 ? africanUnescoSites.length : heritagePropertiesCount;
   const unescoTotalRegistryCount = unescoLoaded && INITIAL_UNESCO_HERITAGE_SITES.length > 0
     ? INITIAL_UNESCO_HERITAGE_SITES.length
     : unescoPropertyCount;
-  const heritageNationsCount = (
+  const heritageNationsCount =
     africanUnescoSites.length > 0
       ? new Set(africanUnescoSites.map(site => site.entityId)).size
-      : new Set(atlas.getHeritageSites().map(site => site.entityId)).size
-  ) || 42;
+      : new Set(storeHeritageSites.map(site => site.entityId)).size;
+  const isHeritageLoading = !extendedLoaded && !unescoLoaded && heritagePropertiesCount === 0;
 
   return (
     <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 animate-enter-japandi">
@@ -184,14 +206,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <span className="font-mono font-bold text-emerald-900 dark:text-emerald-300">
                 {offlineSummaryPack.badgeLabel} · {offlineSummaryPack.continental.title}
               </span>
-              <span className="font-mono text-[11px] text-emerald-800 dark:text-emerald-400">
+              <span className="font-mono text-2xs text-emerald-800 dark:text-emerald-400">
                 {offlineSummaryPack.cachedHint}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 leading-relaxed">
               {offlineSummaryPack.continental.summary}
             </p>
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-mono text-zinc-600 dark:text-zinc-400">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-2xs font-mono text-zinc-600 dark:text-zinc-400">
               {offlineSummaryPack.continental.highlights.map((item, idx) => (
                 <React.Fragment key={item}>
                   {idx > 0 && <span aria-hidden="true">·</span>}
@@ -210,7 +232,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <TrendingUp className="w-4 h-4 text-emerald-500" />
             Pan-African Macroeconomic & Demographic Benchmarks (2024)
           </h2>
-          <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">UN DESA · IMF · UNDP</span>
+          <span className="text-2xs font-mono text-zinc-600 dark:text-zinc-400">UN DESA · IMF · UNDP</span>
         </div>
 
         {/* Unified High-Density 6-Metric Benchmark Ribbon (Symmetrical gap-px hairline dividers across 2/3/6 cols) */}
@@ -220,14 +242,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Users className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   Population
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {formatPopulation(continental.totalPopulationMillion)}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
+              <div className="density-compact-hide text-2xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
                 +2.4% YoY
               </div>
             </div>
@@ -236,14 +258,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <DollarSign className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   Combined GDP
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-cyan-700 dark:text-cyan-300">
                 {formatGDP(continental.totalGdpBillionUsd)}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-cyan-700 dark:text-cyan-400 font-semibold">
+              <div className="density-compact-hide text-2xs font-mono text-cyan-700 dark:text-cyan-400 font-semibold">
                 {continental.fastestGrowingNations[0]
                   ? `Top: +${continental.fastestGrowingNations[0].growth.toFixed(1)}%`
                   : '+3.8% Real'}
@@ -254,14 +276,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   GDP Per Capita
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {continental.weightedGdpPerCapitaUsd !== null ? `$${continental.weightedGdpPerCapitaUsd.toLocaleString()}` : '—'}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                 Pop-Weighted
               </div>
             </div>
@@ -270,14 +292,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <HeartHandshake className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   Continental HDI
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-amber-700 dark:text-amber-400">
                 {formatHDI(continental.weightedHdi)}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                 {topHdi[0] ? `Top: ${formatHDI(topHdi[0].value)}` : 'UNDP 2024'}
               </div>
             </div>
@@ -286,14 +308,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Zap className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   Electrification
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
                 {formatPercentage(continental.averageElectricityAccessPct)}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                 Access Trajectory
               </div>
             </div>
@@ -301,16 +323,19 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             {/* 6. Heritage Properties */}
             <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
-                <Landmark className="w-3.5 h-3.5 text-pink-500 shrink-0" />
-                <span className="text-[11px] font-mono font-semibold uppercase tracking-wider truncate">
+                <Landmark className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
                   Heritage Properties
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-pink-700 dark:text-pink-400">
-                {continental.totalHeritageSites} Sites
+              <div
+                aria-busy={isHeritageLoading}
+                className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-rose-700 dark:text-rose-400"
+              >
+                {isHeritageLoading ? 'Loading…' : `${heritagePropertiesCount} Sites`}
               </div>
-              <div className="density-compact-hide text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
-                across {heritageNationsCount} Nations
+              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
+                {heritageNationsCount > 0 ? `across ${heritageNationsCount} Nations` : 'UNESCO Registry'}
               </div>
             </div>
           </div>
@@ -325,7 +350,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             ariaLabel="Overview Analytical Perspectives"
             className="w-full grid grid-cols-2 md:grid-cols-4 gap-2 p-1.5 rounded-2xl bg-zinc-100/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80 shadow-xs"
             value={activePerspective}
-            onChange={setActivePerspective}
+            onChange={handlePerspectiveChange}
             items={PERSPECTIVES.map((pId) => {
               const cfg = PERSPECTIVE_CONFIG[pId];
               return {
@@ -363,7 +388,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <Icon className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 group-hover:scale-110 ${isActive ? cfg.iconColor : 'text-zinc-400 group-hover:text-zinc-600 dark:group-hover:text-zinc-200'}`} />
                     <span className="truncate font-semibold tracking-tight">{cfg.label}</span>
                     {cfg.badge && (
-                      <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-md transition-colors shrink-0 ${
+                      <span className={`text-3xs font-mono px-1.5 py-0.5 rounded-md transition-colors shrink-0 ${
                         isActive
                           ? cfg.badgeActiveBg
                           : 'bg-zinc-200/70 dark:bg-zinc-700/60 text-zinc-700 dark:text-zinc-300'
@@ -459,7 +484,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     >
                       <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-2">
                         <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{reg.region}</h4>
-                        <span className="text-[11px] font-mono font-semibold text-zinc-600 dark:text-zinc-400 tabular-nums">
+                        <span className="text-2xs font-mono font-semibold text-zinc-600 dark:text-zinc-400 tabular-nums">
                           {reg.countryCount} States
                         </span>
                       </div>
@@ -518,7 +543,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                       <DollarSign className="w-4 h-4 text-cyan-500" /> Largest African Economies (GDP)
                     </h4>
-                    <span className="text-[11px] font-mono text-zinc-500">Nominal 2024</span>
+                    <span className="text-2xs font-mono text-zinc-500">Nominal 2024</span>
                   </div>
 
                   <div className="space-y-1.5">
@@ -538,7 +563,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             <div className="font-semibold text-xs text-zinc-800 dark:text-zinc-200 group-hover:text-zinc-950 dark:group-hover:text-zinc-100">
                               {item.entity.name}
                             </div>
-                            <span className="text-[10px] text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
+                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
                           </div>
                         </div>
                         <div className="text-right">
@@ -559,7 +584,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                       <Sparkles className="w-4 h-4 text-emerald-500" /> Highest Human Development (HDI)
                     </h4>
-                    <span className="text-[11px] font-mono text-zinc-600 dark:text-zinc-400">UNDP 2024</span>
+                    <span className="text-2xs font-mono text-zinc-600 dark:text-zinc-400">UNDP 2024</span>
                   </div>
 
                   <div className="space-y-1.5">
@@ -579,7 +604,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             <div className="font-semibold text-xs text-zinc-800 dark:text-zinc-200 group-hover:text-zinc-950 dark:group-hover:text-zinc-100">
                               {item.entity.name}
                             </div>
-                            <span className="text-[10px] text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
+                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
                           </div>
                         </div>
                         <div className="text-right">
@@ -661,8 +686,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               <ExplorationCard
                 title="UNESCO World Heritage Registry"
-                badge={`${unescoPropertyCount} PROPERTIES`}
-                description={`Curated cultural and natural landmarks across ${heritageNationsCount} African nations (${unescoTotalRegistryCount} Africa & Arab States registry records) with inscription criteria, danger status monitoring, and spatial coordinate mapping.`}
+                badge={unescoPropertyCount > 0 ? `${unescoPropertyCount} PROPERTIES` : 'UNESCO WHC'}
+                description={
+                  unescoPropertyCount > 0 && heritageNationsCount > 0
+                    ? `Curated cultural and natural landmarks across ${heritageNationsCount} African nations (${unescoTotalRegistryCount} Africa & Arab States registry records) with inscription criteria, danger status monitoring, and spatial coordinate mapping.`
+                    : 'Curated cultural and natural landmarks across Africa and Arab States with inscription criteria, danger status monitoring, and spatial coordinate mapping.'
+                }
                 actionPrompt="Launch Heritage Explorer"
                 onClick={() => onNavigateTab('heritage')}
                 regionalAccent="#ec4899"
@@ -711,8 +740,12 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
 
               <ReferenceCard
                 sourceAgency="UNESCO World Heritage Centre"
-                indicatorCode={`WHC.STAT.${unescoPropertyCount}`}
-                methodologyNote={`${unescoPropertyCount} inscribed cultural and natural properties across ${heritageNationsCount} African state parties (${unescoTotalRegistryCount} Africa & Arab States registry records), including danger list status tracking and geospatial boundary polygons.`}
+                indicatorCode={unescoPropertyCount > 0 ? `WHC.STAT.${unescoPropertyCount}` : 'WHC.STAT.AFR'}
+                methodologyNote={
+                  unescoPropertyCount > 0 && heritageNationsCount > 0
+                    ? `${unescoPropertyCount} inscribed cultural and natural properties across ${heritageNationsCount} African state parties (${unescoTotalRegistryCount} Africa & Arab States registry records), including danger list status tracking and geospatial boundary polygons.`
+                    : 'Inscribed cultural and natural properties across African state parties and Arab States, including danger list status tracking and geospatial boundary polygons.'
+                }
                 updateCadence="Annual Committee Session"
                 license="Open UNESCO Metadata"
                 verifiedYear={2024}

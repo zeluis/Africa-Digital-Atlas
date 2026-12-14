@@ -139,10 +139,10 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
 
   const bgToneClass =
     canvasBg === 'white'
-      ? 'bg-[#FFFFFF] dark:bg-[#12100E]'
+      ? 'bg-white dark:bg-zinc-950'
       : canvasBg === 'sepia'
-      ? 'bg-[#F4EDE2] dark:bg-[#181512]'
-      : 'bg-[#FAF7F2] dark:bg-[#161412]';
+      ? 'bg-parchment-sepia dark:bg-zinc-900'
+      : 'bg-parchment-cream dark:bg-zinc-950';
 
   return (
     <div
@@ -151,10 +151,10 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
       aria-label="Loading Sovereign Ethnic Tree"
     >
       {/* Delicate Archival Grid Texture (Hairline dots, 0 GPU reflow) */}
-      <div className="absolute inset-0 bg-[radial-gradient(#C86D3B_1px,transparent_1px)] dark:bg-[radial-gradient(#EA580C_1px,transparent_1px)] [background-size:36px_36px] opacity-[0.08] dark:opacity-[0.12] pointer-events-none" />
+      <div className="absolute inset-0 parchment-dot-matting opacity-10 dark:opacity-15 pointer-events-none" />
 
       {/* Warm Ambient Continental Glow */}
-      <div className="absolute w-[80vw] max-w-[850px] h-[80vw] max-h-[850px] rounded-full bg-gradient-to-tr from-[#C86D3B]/10 via-[#D97706]/10 to-[#059669]/08 dark:from-[#EA580C]/16 dark:via-[#F59E0B]/14 dark:to-[#10B981]/10 blur-[130px] pointer-events-none" />
+      <div className="absolute w-4/5 max-w-4xl h-4/5 max-h-4xl rounded-full bg-gradient-to-tr from-amber-600/10 via-amber-500/10 to-emerald-600/10 dark:from-orange-600/15 dark:via-amber-500/15 dark:to-emerald-500/10 blur-3xl pointer-events-none" />
 
       {/* SVG Canvas for Crucible Ellipses and Dendritic Canopy Branches */}
       <div className="absolute inset-0 w-full h-full flex items-center justify-center pointer-events-none overflow-hidden p-4 sm:p-8">
@@ -169,7 +169,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
             cy="500"
             r="440"
             fill="none"
-            className="stroke-[#C86D3B]/20 dark:stroke-[#F59E0B]/25"
+            className="stroke-amber-700/20 dark:stroke-amber-500/25"
             strokeWidth="0.8"
             strokeDasharray="2 6"
           />
@@ -184,7 +184,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
                 rx={e.rx}
                 ry={e.ry}
                 fill="none"
-                className="stroke-[#C86D3B] dark:stroke-[#F59E0B]"
+                className="stroke-amber-700 dark:stroke-amber-500"
                 strokeWidth={e.strokeWidth}
                 strokeDasharray={e.dash}
                 initial={{ opacity: 0.2, scale: 0.94 }}
@@ -210,7 +210,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               <m.path
                 d={b.main}
                 fill="none"
-                className="stroke-[#8C532B] dark:stroke-[#F97316]"
+                className="stroke-amber-800 dark:stroke-orange-500"
                 strokeWidth="2.2"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
@@ -252,7 +252,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               <m.path
                 d={b.sub1}
                 fill="none"
-                className="stroke-[#C86D3B]/80 dark:stroke-[#FBBF24]/85"
+                className="stroke-amber-700/80 dark:stroke-amber-400/85"
                 strokeWidth="1.4"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
@@ -273,7 +273,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               <m.path
                 d={b.sub2}
                 fill="none"
-                className="stroke-[#C86D3B]/80 dark:stroke-[#FBBF24]/85"
+                className="stroke-amber-700/80 dark:stroke-amber-400/85"
                 strokeWidth="1.3"
                 strokeLinecap="round"
                 initial={{ pathLength: 0, opacity: 0 }}
@@ -294,10 +294,10 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               {b.nodes.map((node, nodeIdx) => {
                 const fillClass =
                   node.colorType === 'primary'
-                    ? 'fill-[#C86D3B] dark:fill-[#F59E0B]'
+                    ? 'fill-amber-700 dark:fill-amber-500'
                     : node.colorType === 'secondary'
-                    ? 'fill-[#D97706] dark:fill-[#FBBF24]'
-                    : 'fill-[#059669] dark:fill-[#10B981]';
+                    ? 'fill-amber-600 dark:fill-amber-400'
+                    : 'fill-emerald-600 dark:fill-emerald-500';
 
                 return (
                   <g key={`node-${b.name}-${nodeIdx}`}>
@@ -306,7 +306,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
                       cx={node.x}
                       cy={node.y}
                       r={node.r * 2.2}
-                      className="fill-[#E67E48]/20 dark:fill-[#F59E0B]/25"
+                      className="fill-ochre/20 dark:fill-amber-500/25"
                       animate={{
                         scale: [0.8, 1.4, 0.9],
                         opacity: [0.2, 0.7, 0.3]
@@ -349,7 +349,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               cx="500"
               cy="500"
               r="34"
-              className="fill-[#C86D3B]/15 dark:fill-[#F59E0B]/20"
+              className="fill-amber-700/15 dark:fill-amber-500/20"
               animate={{
                 scale: [0.9, 1.2, 0.9],
                 opacity: [0.4, 0.85, 0.4]
@@ -366,7 +366,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               cy="500"
               r="18"
               fill="none"
-              className="stroke-[#8C532B] dark:stroke-[#F59E0B]"
+              className="stroke-amber-800 dark:stroke-amber-500"
               strokeWidth="2"
             />
             {/* Inner Continental Pearl */}
@@ -374,7 +374,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               cx="500"
               cy="500"
               r="8"
-              className="fill-[#C86D3B] dark:fill-[#FCD34D]"
+              className="fill-amber-700 dark:fill-amber-300"
             />
             <circle
               cx="500"
@@ -392,18 +392,18 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="px-4 py-2 rounded-full bg-[#FAF7F2]/90 dark:bg-[#1E1B18]/90 border border-[#E5DDD0] dark:border-[#38322B] shadow-[0_8px_30px_rgba(75,55,35,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.4)] backdrop-blur-md flex items-center gap-2.5"
+          className="px-4 py-2 rounded-full bg-parchment-cream/90 dark:bg-parchment-dark/90 border border-parchment-border dark:border-parchment-border-dark shadow-lg backdrop-blur-md flex items-center gap-2.5"
         >
-          <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-[#2B241E] dark:text-[#F5EFE6] tracking-wide">
-            <GitBranch className="w-3.5 h-3.5 text-[#C86D3B] dark:text-[#F59E0B]" />
+          <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-ink-warm dark:text-ink-warm-light tracking-wide">
+            <GitBranch className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" />
             <span>Afriata</span>
-            <span className="text-[#7D6B5A] dark:text-[#B5A492] font-normal font-sans text-[11px]">
+            <span className="text-stone-600 dark:text-stone-400 font-normal font-sans text-2xs">
               · Sovereign Lineage Tree
             </span>
           </div>
-          <div className="w-[1px] h-3 bg-[#E5DDD0] dark:bg-[#38322B]" />
-          <div className="flex items-center gap-1.5 text-[11px] font-medium text-[#9A4312] dark:text-[#FBBF24]">
-            <Sparkles className="w-3 h-3 text-[#9A4312] dark:text-[#F59E0B] motion-safe:animate-spin [animation-duration:4s]" aria-hidden="true" />
+          <div className="w-px h-3 bg-parchment-border dark:bg-parchment-border-dark" />
+          <div className="flex items-center gap-1.5 text-2xs font-medium text-amber-800 dark:text-amber-400">
+            <Sparkles className="w-3 h-3 text-amber-800 dark:text-amber-500 motion-safe:animate-spin-3s" aria-hidden="true" />
             <span className="tabular-nums">8 Basins</span>
           </div>
         </m.div>
@@ -411,11 +411,11 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
 
       {/* Bottom Editorial Narrative & Staggered Micro-Telemetry */}
       <div className="relative z-20 mt-4 sm:mt-6 flex flex-col items-center gap-2 px-4 text-center max-w-lg">
-        <h2 className="text-sm sm:text-base font-serif font-bold text-[#2B241E] dark:text-[#F5EFE6] flex items-center gap-2 tracking-tight">
-          <Compass className="w-4 h-4 text-[#9A4312] dark:text-[#F59E0B]" aria-hidden="true" />
+        <h2 className="text-sm sm:text-base font-serif font-bold text-ink-warm dark:text-ink-warm-light flex items-center gap-2 tracking-tight">
+          <Compass className="w-4 h-4 text-amber-800 dark:text-amber-500" aria-hidden="true" />
           <span>{title}</span>
         </h2>
-        <p className="text-xs text-[#5E4F41] dark:text-[#B5A492] leading-relaxed font-normal">
+        <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-normal">
           {subtitle}
         </p>
 
@@ -428,7 +428,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -6 }}
               transition={{ duration: 0.25 }}
-              className="text-[11px] font-mono text-[#9A4312] dark:text-[#FBBF24] font-medium tracking-wide"
+              className="text-2xs font-mono text-amber-800 dark:text-amber-400 font-medium tracking-wide"
             >
               {TELEMETRY_PHASES[phaseIndex]}
             </m.span>
@@ -436,9 +436,9 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
         </div>
 
         {/* Hairline Terracotta Progress Track */}
-        <div className="w-48 sm:w-64 h-[2px] rounded-full bg-[#E5DDD0] dark:bg-[#38322B] overflow-hidden mt-1 shadow-inner relative">
+        <div className="w-48 sm:w-64 h-0.5 rounded-full bg-parchment-border dark:bg-parchment-border-dark overflow-hidden mt-1 shadow-inner relative">
           <m.div
-            className="absolute top-0 bottom-0 w-24 rounded-full bg-gradient-to-r from-[#C86D3B] via-[#D97706] to-[#059669]"
+            className="absolute top-0 bottom-0 w-24 rounded-full bg-gradient-to-r from-amber-700 via-amber-600 to-emerald-600"
             animate={{
               x: [-100, 260]
             }}

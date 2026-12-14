@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AFRICA_SVG_MAP, AFRICA_UN_REGIONS_STRUCTURED, AFRICA_REGIONS_VIEWBOX, useAfricaSvgMapLoaded } from '../data/svgMaps';
-import { UN_REGIONS, REGION_META } from '../data/africaData';
+import { UN_REGIONS, REGION_META } from '../data/africaRegionsMeta';
 import { AfricanRegion } from '../data/types';
 
 export interface AfricaUnLogoProps {
@@ -83,13 +83,14 @@ export const AfricaUnLogo: React.FC<AfricaUnLogoProps> = ({
   return (
     <div 
       className={`relative inline-flex items-center justify-center shrink-0 ${className} ${interactive ? 'group/un-logo cursor-pointer' : ''}`}
-      style={size ? { width: size, height: size, maxWidth: size, maxHeight: size } : undefined}
     >
       <svg
         viewBox={resolvedViewBox}
         xmlns="http://www.w3.org/2000/svg"
+        width={size}
+        height={size}
         preserveAspectRatio="xMidYMid meet"
-        className={`w-full h-full max-w-full max-h-full block transition-transform duration-200 ease-out ${
+        className={`${size ? 'max-w-full max-h-full' : 'w-full h-full max-w-full max-h-full'} block transition-transform duration-200 ease-out ${
           interactive ? 'hover:scale-105 active:scale-95 cursor-pointer' : ''
         }`}
         aria-label="African Continent UN Geoscheme Silhouette"

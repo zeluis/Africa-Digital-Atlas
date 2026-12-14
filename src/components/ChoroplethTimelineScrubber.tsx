@@ -136,7 +136,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
                   key={s}
                   type="button"
                   onClick={() => setPlaySpeed(s)}
-                  className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold transition-all cursor-pointer ${
+                  className={`px-1.5 py-0.5 rounded text-4xs font-mono font-bold transition-all cursor-pointer ${
                     playSpeed === s
                       ? 'bg-emerald-600 text-white shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-700'
@@ -154,16 +154,16 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
               <span className="text-xl sm:text-2xl font-black font-mono font-tabular tabular-nums text-emerald-950 dark:text-emerald-100 tracking-tight">
                 {currentYear}
               </span>
-              <span className="text-[10px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
+              <span className="text-3xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
                 {currentYear === 2024 ? 'Latest' : `${2024 - currentYear}y ago`}
               </span>
             </div>
-            <span className="text-[9px] font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[200px] sm:max-w-none">
+            <span className="text-4xs font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[200px] sm:max-w-none">
               {nearestEpoch}
             </span>
             {isModeledTrajectory && (
               <span
-                className="text-[9px] font-mono font-semibold text-amber-700 dark:text-amber-300 truncate max-w-[220px] sm:max-w-none"
+                className="text-4xs font-mono font-semibold text-amber-700 dark:text-amber-300 truncate max-w-[220px] sm:max-w-none"
                 title="Missing historical observations are interpolated along documented continental growth and scaling curves."
               >
                 {currentYear !== 2024
@@ -191,7 +191,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
           </div>
 
           {/* Quick Decade Jump Pill Badges */}
-          <div className="flex items-center justify-between text-[10px] font-mono">
+          <div className="flex items-center justify-between text-3xs font-mono">
             {KEY_DECADE_MARKERS.map(yr => {
               const isActive = currentYear === yr;
               return (
@@ -215,7 +215,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
         {/* Continental Metric Status Capsule */}
         <div className="hidden lg:flex items-center gap-2 pl-3 border-l border-emerald-200 dark:border-emerald-800 shrink-0 text-xs">
           <div className="flex flex-col text-right">
-            <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[150px]">
+            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[150px]">
               {metricName}
             </span>
             {continentalMean !== undefined && (

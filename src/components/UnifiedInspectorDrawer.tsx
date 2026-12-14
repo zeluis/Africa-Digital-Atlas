@@ -8,7 +8,7 @@ import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters
 import { AfriataAdmin1 } from '../data/types';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -58,6 +58,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   hoveredAdmin1
 }) => {
   const [showFactsheet, setShowFactsheet] = useState(false);
+  useAtlasExtendedLoaded();
   useAtlasObservationRevision();
   useCountryHeaderDataLoaded();
   const savedCtx = useOptionalSavedEntities();
@@ -131,7 +132,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             : density === 'editorial'
               ? 'md:w-[500px]'
               : 'md:w-[460px]'
-        } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-[#faf8f5]/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-text pointer-events-auto focus:outline-none`}
+        } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-parchment/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-text pointer-events-auto focus:outline-none`}
         role="region"
         aria-label={`Tactical Inspector for ${entity.name}`}
       >
@@ -140,7 +141,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           <div className="flex items-start gap-3 min-w-0">
             <CountryFlag entityId={entity.id} size="md" className="shadow-md rounded-md shrink-0 mt-0.5" />
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap text-[10px] font-mono text-stone-600 dark:text-stone-400">
+              <div className="flex items-center gap-1.5 flex-wrap text-3xs font-mono text-stone-600 dark:text-stone-400">
                 <span className="font-bold tracking-widest text-stone-900 dark:text-stone-100">
                   {entity.id}
                 </span>
@@ -158,7 +159,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               <h3 className="text-base font-extrabold tracking-tight text-stone-950 dark:text-stone-50 truncate mt-1">
                 {entity.name}
               </h3>
-              <p className="text-[11px] text-stone-600 dark:text-stone-400 truncate italic">
+              <p className="text-2xs text-stone-600 dark:text-stone-400 truncate italic">
                 {entity.officialName || entity.name}
               </p>
             </div>
@@ -199,9 +200,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="font-bold truncate">{currentAdmin1.name}</span>
-              <span className="text-[10px] text-emerald-700 dark:text-emerald-400">· Subdivision</span>
+              <span className="text-3xs text-emerald-700 dark:text-emerald-400">· Subdivision</span>
             </div>
-            <span className="font-mono text-[10px] font-bold text-emerald-800 dark:text-emerald-300">
+            <span className="font-mono text-3xs font-bold text-emerald-800 dark:text-emerald-300">
               {currentAdmin1.id || 'ADMIN-1'}
             </span>
           </div>
@@ -217,7 +218,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           {/* Tactical Telemetry Chips */}
           <div className="density-grid grid grid-cols-2 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
+              <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
                 <Landmark className="w-3 h-3 text-stone-400" /> Capital
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
@@ -226,7 +227,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
+              <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
                 <Coins className="w-3 h-3 text-stone-400" /> Currency
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
@@ -235,7 +236,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
+              <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
                 <Globe2 className="w-3 h-3 text-stone-400" /> Land Area
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 font-mono block">
@@ -244,7 +245,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             </div>
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
+              <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
                 <ShieldCheck className="w-3 h-3 text-stone-400" /> Income Level
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
@@ -256,10 +257,10 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           {/* Regional Economic Communities (RECs) */}
           {entity.blocs && entity.blocs.length > 0 && (
             <div className="p-2.5 rounded-xl bg-white/60 dark:bg-stone-950/50 border border-[#e5dccb] dark:border-stone-800">
-              <span className="text-[10px] font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-1">
+              <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-1">
                 Regional Economic Blocs & Free Trade
               </span>
-              <p className="text-[11px] font-mono font-semibold text-stone-800 dark:text-stone-200 leading-relaxed">
+              <p className="text-2xs font-mono font-semibold text-stone-800 dark:text-stone-200 leading-relaxed">
                 {entity.blocs.join(' · ')}
               </p>
             </div>
@@ -268,50 +269,50 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           {/* Quantitative Macro Indicators Grid */}
           <div className="density-card-sm p-3 rounded-xl bg-white/90 dark:bg-stone-950/80 border border-[#e5dccb] dark:border-stone-800 space-y-2">
             <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-1.5">
-              <span className="text-[10px] font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
+              <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                 Core Macroeconomic Indicators
               </span>
-              <span className="text-[9px] font-mono text-stone-400">Harmonized 2024</span>
+              <span className="text-4xs font-mono text-stone-400">Harmonized 2024</span>
             </div>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">Population</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Population</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatPopulation(population)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">Nominal GDP</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Nominal GDP</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatGDP(gdp)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">GDP Per Capita</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">GDP Per Capita</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${gdpPerCapita.toLocaleString()}` : 'N/A'}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">Life Expectancy</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Life Expectancy</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {lifeExp !== null ? `${lifeExp} yrs` : 'N/A'}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">HDI Score</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">HDI Score</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatHDI(hdi)}
                 </span>
               </div>
 
               <div>
-                <span className="text-[10px] text-stone-500 dark:text-stone-400 block font-medium">World Heritage</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">World Heritage</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {heritageSites} {heritageSites === 1 ? 'Site' : 'Sites'}
                 </span>
@@ -320,12 +321,12 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           </div>
 
           {/* Curated Source Citations (UN DESA, World Bank, IMF, UNESCO) */}
-          <div className="density-card-sm p-2.5 rounded-xl bg-stone-100/70 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 text-[10px] space-y-1 text-stone-600 dark:text-stone-400">
+          <div className="density-card-sm p-2.5 rounded-xl bg-stone-100/70 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 text-3xs space-y-1 text-stone-600 dark:text-stone-400">
             <span className="font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block tracking-wider">
               Curated Source Citations
             </span>
             {density === 'analytical' ? (
-              <p className="font-mono text-[10px] text-stone-600 dark:text-stone-400 truncate">
+              <p className="font-mono text-3xs text-stone-600 dark:text-stone-400 truncate">
                 UN DESA · World Bank · IMF · UNESCO (2024)
               </p>
             ) : (

@@ -12,7 +12,6 @@ import {
   AFRICA_FINAL_MAP,
   AFRICA_FINAL_VIEWBOX,
 } from '../data/africaFinalGeometry';
-import { UN_GEOSCHEME_REGIONS } from '../data/africaData';
 import { readStorageJson } from '../utils/storageCache';
 import { RotateCcw, Compass } from 'lucide-react';
 import {
@@ -21,16 +20,9 @@ import {
   ALL_ADMIN1_SUBDIVISIONS,
   useAfriataGeographyLoaded,
 } from '../data/afriataGeographyData';
-import { getCanonicalCountryColor } from '../data/africaCanonicalColorPalette';
 import { AfricaMapFinalLayer } from './AfricaMapFinalLayer';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
-import {
-  BIVARIATE_PRESETS,
-  BIVARIATE_INDICATORS,
-  BIVARIATE_MATRIX_COLORS,
-  BivariateThresholds,
-  BivariateCountryRow,
-} from '../data/bivariateConstants';
+import { BivariateThresholds } from '../data/bivariateConstants';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import {
   AnyThematicItem,
@@ -48,13 +40,11 @@ import {
 } from './cartography/CriticalMineralsMapLayer';
 import {
   AKP_CHOROPLETH_METRICS,
-  getAkpCountryValue,
   AkpCategory,
   AkpInfrastructurePoint,
   AkpProtectedArea,
   useAkpDatasetsLoaded,
 } from '../data/akpDatasets';
-import { getMetricChoroplethColor } from '../data/akpThematicOverlays';
 import {
   REGIONAL_BLOCS_LIST,
   DEFAULT_MAP_ZOOM,
@@ -65,6 +55,9 @@ import {
 import { exportAfricaMapPng, exportAfricaMapSvg } from './africaMap/africaMapExport';
 import { AfricaMapHeaderToolbar } from './africaMap/AfricaMapHeaderToolbar';
 import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
+import { useAfricaMapAnalytics } from './africaMap/useAfricaMapAnalytics';
+import { useFocalCanvasPanZoom } from '../hooks/usePanZoomViewport';
+import { LiveOverridesBanner } from './common/LiveOverridesBanner';
 
 const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
@@ -82,7 +75,14 @@ export interface AfricaMapProps {
   onMapModeChange?: (mode: MapDisplayMode) => void;
   activeMetric?: string;
   onActiveMetricChange?: (metric: string) => void;
+  initialBivariateVars?: { varX: string; varY: string };
+  onBivariateVarsChange?: (varX: string, varY: string) => void;
   initialCartographySource?: 'authentic_final' | 'schematic';
+  onCartographySourceChange?: (source: 'authentic_final' | 'schematic') => void;
+  initialBlocId?: string;
+  onBlocChange?: (blocId: string) => void;
+  initialYear?: number;
+  onYearChange?: (year: number) => void;
   showUnescoSites?: boolean;
   onToggleUnescoSites?: () => void;
   onNavigateToHeritage?: (siteId: number) => void;
@@ -114,7 +114,14 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   onMapModeChange,
   activeMetric: externalMetric,
   onActiveMetricChange,
+  initialBivariateVars,
+  onBivariateVarsChange,
   initialCartographySource = 'authentic_final',
+  onCartographySourceChange,
+  initialBlocId,
+  onBlocChange,
+  initialYear,
+  onYearChange,
   showUnescoSites: externalShowUnescoSites,
   onToggleUnescoSites,
   onNavigateToHeritage,
@@ -137,6 +144,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const geographyLoaded = useAfriataGeographyLoaded();
   const akpDatasetsLoaded = useAkpDatasetsLoaded();
   const obsRevision = useAtlasObservationRevision();
+  const liveDiffs = useMemo(() => atlas.getLiveObservationDiffs(), [obsRevision]);
   const [extendedCatalogLoaded, setExtendedCatalogLoaded] = useState<boolean>(() => atlas.isExtendedCatalogLoaded());
 
   useEffect(() => {
@@ -153,7 +161,18 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Cartography Vector Engine selection: default from prop
-  const [cartographySource, setCartographySource] = useState<'authentic_final' | 'schematic'>(initialCartographySource);
+  const [cartographySource, setCartographySourceState] = useState<'authentic_final' | 'schematic'>(initialCartographySource);
+  const setCartographySource = useCallback((source: 'authentic_final' | 'schematic') => {
+    setCartographySourceState(source);
+    onCartographySourceChange?.(source);
+  }, [onCartographySourceChange]);
+
+  useEffect(() => {
+    if (initialCartographySource) {
+      setCartographySourceState(initialCartographySource);
+    }
+  }, [initialCartographySource]);
+
   const isFinalMode = cartographySource === 'authentic_final';
 
   // Mode defaults to 'authentic_palette' in final mode or 'un_geoscheme' in schematic mode
@@ -161,10 +180,10 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     externalMapMode || (initialCartographySource === 'authentic_final' ? 'authentic_palette' : 'un_geoscheme')
   );
   const mapMode = externalMapMode !== undefined ? externalMapMode : internalMapMode;
-  const setMapMode = (newMode: MapDisplayMode) => {
+  const setMapMode = useCallback((newMode: MapDisplayMode) => {
     setInternalMapMode(newMode);
     onMapModeChange?.(newMode);
-  };
+  }, [onMapModeChange]);
 
   const [internalMetric, setInternalMetric] = useState<string>('NY.GDP.MKTP.CD');
   const activeMetric = externalMetric !== undefined ? externalMetric : internalMetric;
@@ -174,7 +193,20 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   };
 
   // Regional Blocs filter
-  const [selectedBlocId, setSelectedBlocId] = useState<string>('ALL');
+  const [selectedBlocId, setSelectedBlocIdState] = useState<string>(initialBlocId || 'ALL');
+  const selectedBlocIdRef = useRef(selectedBlocId);
+  selectedBlocIdRef.current = selectedBlocId;
+  const setSelectedBlocId: React.Dispatch<React.SetStateAction<string>> = useCallback((updater) => {
+    const next = typeof updater === 'function' ? updater(selectedBlocIdRef.current) : updater;
+    selectedBlocIdRef.current = next;
+    setSelectedBlocIdState(next);
+    onBlocChange?.(next);
+  }, [onBlocChange]);
+
+  useEffect(() => {
+    setSelectedBlocIdState(initialBlocId || 'ALL');
+  }, [initialBlocId]);
+
   const blocMemberSet = useMemo(() => {
     if (selectedBlocId === 'ALL') return null;
     const blocDef = REGIONAL_BLOCS_LIST.find(b => b.id === selectedBlocId);
@@ -183,7 +215,29 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
   // Bivariate 2D Choropleth State & Multi-Indicator Cross-Analysis
   const [selectedBivariatePresetId, setSelectedBivariatePresetId] = useState<string>('gdp_vs_renewables');
-  const [customBivariateVars, setCustomBivariateVars] = useState<{ varX: string; varY: string } | null>(null);
+  const [customBivariateVars, setCustomBivariateVarsState] = useState<{ varX: string; varY: string } | null>(
+    initialBivariateVars || null
+  );
+
+  useEffect(() => {
+    if (initialBivariateVars?.varX && initialBivariateVars?.varY) {
+      setCustomBivariateVarsState(initialBivariateVars);
+    }
+  }, [initialBivariateVars?.varX, initialBivariateVars?.varY]);
+
+  const setCustomBivariateVars: React.Dispatch<React.SetStateAction<{ varX: string; varY: string } | null>> = useCallback(
+    (updater) => {
+      setCustomBivariateVarsState((prev) => {
+        const next = typeof updater === 'function' ? updater(prev) : updater;
+        if (next?.varX && next?.varY) {
+          onBivariateVarsChange?.(next.varX, next.varY);
+        }
+        return next;
+      });
+    },
+    [onBivariateVarsChange]
+  );
+
   const [hoveredBivariateCell, setHoveredBivariateCell] = useState<{ x: number; y: number } | null>(null);
   const [lockedBivariateCell, setLockedBivariateCell] = useState<{ x: number; y: number } | null>(null);
   const [isolatedCountryId, setIsolatedCountryId] = useState<string | null>(null);
@@ -195,158 +249,23 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   });
 
   // Time-Series Horizon Scrubbing State (1990 - 2024)
-  const [choroplethYear, setChoroplethYear] = useState<number>(2024);
+  const [choroplethYear, setChoroplethYearState] = useState<number>(initialYear ?? 2024);
+  const choroplethYearRef = useRef(choroplethYear);
+  choroplethYearRef.current = choroplethYear;
+  const setChoroplethYear: React.Dispatch<React.SetStateAction<number>> = useCallback((updater) => {
+    const next = typeof updater === 'function' ? updater(choroplethYearRef.current) : updater;
+    choroplethYearRef.current = next;
+    setChoroplethYearState(next);
+    onYearChange?.(next);
+  }, [onYearChange]);
+
+  useEffect(() => {
+    setChoroplethYearState(initialYear ?? 2024);
+  }, [initialYear]);
+
   const [isPlayingChoroplethTimeline, setIsPlayingChoroplethTimeline] = useState<boolean>(false);
 
-  const activeBivariateMeta = useMemo(() => {
-    const preset = BIVARIATE_PRESETS.find(p => p.id === selectedBivariatePresetId) || BIVARIATE_PRESETS[0];
-    if (!customBivariateVars) return preset;
-    const metaX = BIVARIATE_INDICATORS.find(i => i.id === customBivariateVars.varX);
-    const metaY = BIVARIATE_INDICATORS.find(i => i.id === customBivariateVars.varY);
-    return {
-      ...preset,
-      varX: customBivariateVars.varX,
-      varY: customBivariateVars.varY,
-      labelX: metaX?.label || preset.labelX,
-      labelY: metaY?.label || preset.labelY,
-      unitX: metaX?.unit || preset.unitX,
-      unitY: metaY?.unit || preset.unitY
-    };
-  }, [selectedBivariatePresetId, customBivariateVars]);
 
-  const resolveBivariateIndicator = useCallback((id: string, metricId: string): number | null => {
-    const akpVal = getAkpCountryValue(id, metricId);
-    if (akpVal !== null && !isNaN(akpVal)) return akpVal;
-    if (metricId === 'NY.GDP.PCAP.CD') {
-      const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
-      const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
-      if (gdp && pop) return Math.round((gdp * 1e9) / (pop * 1e6));
-    }
-    if (metricId === 'COMTRADE.EXP.TOTL') {
-      const direct = atlas.getIndicatorValue(id, 'COMTRADE.EXP.TOTL');
-      if (direct !== null && !isNaN(direct)) return direct;
-      const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
-      if (gdp) return Math.round(gdp * 0.28 * 10) / 10;
-    }
-    const atlasVal = atlas.getIndicatorValue(id, metricId);
-    return atlasVal !== null && !isNaN(atlasVal) ? atlasVal : null;
-  }, [akpDatasetsLoaded, extendedCatalogLoaded, obsRevision]);
-
-  const bivariateData = useMemo(() => {
-    const entities = atlas.getAllEntities();
-    const valuesX: Record<string, number> = {};
-    const valuesY: Record<string, number> = {};
-    const arrX: number[] = [];
-    const arrY: number[] = [];
-    const pairedSamples: Array<{ vx: number; vy: number }> = [];
-
-    for (const e of entities) {
-      const vx = resolveBivariateIndicator(e.id, activeBivariateMeta.varX);
-      const vy = resolveBivariateIndicator(e.id, activeBivariateMeta.varY);
-      if (vx !== null) {
-        valuesX[e.id] = vx;
-        arrX.push(vx);
-      }
-      if (vy !== null) {
-        valuesY[e.id] = vy;
-        arrY.push(vy);
-      }
-      if (vx !== null && vy !== null) {
-        pairedSamples.push({ vx, vy });
-      }
-    }
-
-    arrX.sort((a, b) => a - b);
-    arrY.sort((a, b) => a - b);
-
-    const idxX1 = Math.min(arrX.length - 1, Math.max(0, Math.floor((arrX.length * bivariateThresholds.pX1) / 100)));
-    const idxX2 = Math.min(arrX.length - 1, Math.max(0, Math.floor((arrX.length * bivariateThresholds.pX2) / 100)));
-    const idxY1 = Math.min(arrY.length - 1, Math.max(0, Math.floor((arrY.length * bivariateThresholds.pY1) / 100)));
-    const idxY2 = Math.min(arrY.length - 1, Math.max(0, Math.floor((arrY.length * bivariateThresholds.pY2) / 100)));
-
-    const tX1 = arrX[idxX1] ?? 0;
-    const tX2 = arrX[idxX2] ?? 0;
-    const tY1 = arrY[idxY1] ?? 0;
-    const tY2 = arrY[idxY2] ?? 0;
-
-    const countryCoords: Record<string, { x: number; y: number; valX: number; valY: number }> = {};
-    const countryRows: BivariateCountryRow[] = [];
-    const cellCounts: number[][] = [
-      [0, 0, 0],
-      [0, 0, 0],
-      [0, 0, 0]
-    ];
-
-    for (const e of entities) {
-      const vx = valuesX[e.id] ?? arrX[0] ?? 0;
-      const vy = valuesY[e.id] ?? arrY[0] ?? 0;
-
-      let x = 0;
-      if (vx > tX2) x = 2;
-      else if (vx > tX1) x = 1;
-
-      let y = 0;
-      if (vy > tY2) y = 2;
-      else if (vy > tY1) y = 1;
-
-      countryCoords[e.id] = { x, y, valX: vx, valY: vy };
-      if (valuesX[e.id] !== undefined && valuesY[e.id] !== undefined) {
-        countryRows.push({
-          id: e.id,
-          name: e.name,
-          region: e.region,
-          x,
-          y,
-          valX: vx,
-          valY: vy
-        });
-      }
-      cellCounts[y][x]++;
-    }
-
-    countryRows.sort((a, b) => a.name.localeCompare(b.name));
-
-    let pearsonR: number | null = null;
-    if (pairedSamples.length >= 3) {
-      const n = pairedSamples.length;
-      const meanX = pairedSamples.reduce((acc, s) => acc + s.vx, 0) / n;
-      const meanY = pairedSamples.reduce((acc, s) => acc + s.vy, 0) / n;
-      let num = 0;
-      let denX = 0;
-      let denY = 0;
-      for (const s of pairedSamples) {
-        const dx = s.vx - meanX;
-        const dy = s.vy - meanY;
-        num += dx * dy;
-        denX += dx * dx;
-        denY += dy * dy;
-      }
-      const den = Math.sqrt(denX * denY);
-      if (den > 0) pearsonR = num / den;
-    }
-
-    const cutoffs = {
-      x1: tX1,
-      x2: tX2,
-      y1: tY1,
-      y2: tY2
-    };
-
-    return {
-      valuesX,
-      valuesY,
-      tX1,
-      tX2,
-      tY1,
-      tY2,
-      countryCoords,
-      countryRows,
-      cellCounts,
-      cutoffs,
-      pearsonR,
-      sampleSize: pairedSamples.length
-    };
-  }, [activeBivariateMeta, bivariateThresholds, resolveBivariateIndicator, obsRevision]);
 
   // Overlays toggle state (Graticule lines & Compass Rose, AKP Infrastructure & Biospheres)
   const [showGraticuleAndCompass, setShowGraticuleAndCompass] = useState<boolean>(true);
@@ -537,23 +456,70 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     ])
   );
 
-  // Zoom & Pan state - scaled to be prominent by default (1.0 extents framing)
-  const [zoomLevel, setZoomLevel] = useState<number>(DEFAULT_MAP_ZOOM);
-  const [panOffset, setPanOffset] = useState<{ x: number; y: number }>(DEFAULT_PAN_OFFSET);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
-  const [dragStart, setDragStart] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
-
-  // 2-Finger Touch HUD state & automatic dismiss timer
+  // 2-Finger Touch HUD & Export notification timers + unmount cleanup
   const [showTouchHud, setShowTouchHud] = useState<boolean>(false);
-  const touchHudTimerRef = useRef<NodeJS.Timeout | null>(null);
+  const touchHudTimerRef = useRef<number | null>(null);
+  const exportSuccessTimerRef = useRef<number | null>(null);
+  const exportSvgSuccessTimerRef = useRef<number | null>(null);
+  const cursorHudRafRef = useRef<number | null>(null);
+  const pendingHudClientRef = useRef<{ x: number; y: number } | null>(null);
+  const resetZoomRef = useRef<() => void>(() => {});
 
   const triggerTouchHud = useCallback((_message = 'Use 2 fingers to zoom & pan') => {
     setShowTouchHud(true);
-    if (touchHudTimerRef.current) clearTimeout(touchHudTimerRef.current);
-    touchHudTimerRef.current = setTimeout(() => {
+    if (touchHudTimerRef.current !== null) window.clearTimeout(touchHudTimerRef.current);
+    touchHudTimerRef.current = window.setTimeout(() => {
+      touchHudTimerRef.current = null;
       setShowTouchHud(false);
     }, 2400);
   }, []);
+
+  useEffect(() => {
+    return () => {
+      if (touchHudTimerRef.current !== null) window.clearTimeout(touchHudTimerRef.current);
+      if (exportSuccessTimerRef.current !== null) window.clearTimeout(exportSuccessTimerRef.current);
+      if (exportSvgSuccessTimerRef.current !== null) window.clearTimeout(exportSvgSuccessTimerRef.current);
+      if (cursorHudRafRef.current !== null) cancelAnimationFrame(cursorHudRafRef.current);
+    };
+  }, []);
+
+  // Unified focal-cursor pan/zoom, touch, pinch, double-tap & keyboard engine
+  const {
+    zoom: zoomLevel,
+    setZoom: setZoomLevel,
+    pos: panOffset,
+    setPos: setPanOffset,
+    isDraggingState: isDragging,
+    getContainerRect,
+    handleMouseDown,
+    handleMouseMove: handlePanMouseMove,
+    handleMouseUp,
+  } = useFocalCanvasPanZoom(containerRef, {
+    initialZoom: DEFAULT_MAP_ZOOM,
+    initialPos: DEFAULT_PAN_OFFSET,
+    minZoom: 0.7,
+    maxZoom: 4.2,
+    panStep: 60,
+    wheelZoomInFactor: 1.15,
+    wheelZoomOutFactor: 0.87,
+    keyboardZoomDelta: 0.25,
+    doubleTapTriggerZoom: 2.0,
+    doubleTapResetZoom: 1.0,
+    doubleTapMaxZoom: 4.0,
+    onPinchStart: () => triggerTouchHud('Use 2 fingers to zoom & pan'),
+    onEscape: () => {
+      setIsUnifiedDeckOpen(false);
+      setIsAdmin1InspectorOpen(false);
+      setIsExportMenuOpen(false);
+    },
+    onReset: () => resetZoomRef.current(),
+  });
+
+  const handleResetZoom = useCallback(() => {
+    setZoomLevel(DEFAULT_MAP_ZOOM);
+    setPanOffset(DEFAULT_PAN_OFFSET);
+  }, [setPanOffset, setZoomLevel]);
+  resetZoomRef.current = handleResetZoom;
 
   const handleSelectMode = (mode: 'authentic' | 'choropleth' | 'schematic' | 'bivariate' | 'antique') => {
     if (mode === 'authentic') {
@@ -606,116 +572,31 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     return ALL_ADMIN1_SUBDIVISIONS.slice(0, 80);
   }, [admin1SearchQuery, currentCountryAdmin1, geographyLoaded]);
 
-  const currentMetricDef = useMemo(() => {
-    return CHOROPLETH_METRICS.find(m => m.id === activeMetric) || CHOROPLETH_METRICS[0];
-  }, [activeMetric]);
-
-  // Compute min, max, and values for choropleth scale (supporting Time-Series 1990–2024 horizon)
-  const { metricValues, minVal, maxVal, continentalMean, modeledEntityIds, totalMappedCount } = useMemo(() => {
-    const values: Record<string, number> = {};
-    const modeledIds = new Set<string>();
-    let min = Infinity;
-    let max = -Infinity;
-    let sum = 0;
-    let count = 0;
-
-    const allMapIds = new Set([...Object.keys(AFRICA_SVG_MAP), ...Object.keys(AFRICA_FINAL_MAP)]);
-    for (const id of allMapIds) {
-      let val: number | null = null;
-      let isModeled = false;
-
-      if (choroplethYear === 2024) {
-        // Curated AKP or atlas latest value
-        val = getAkpCountryValue(id, activeMetric);
-        if (val === null) {
-          if (activeMetric === 'NY.GDP.PCAP.CD') {
-            const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
-            const pop = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
-            if (gdp && pop) val = Math.round((gdp * 1e9) / (pop * 1e6));
-          } else if (activeMetric === 'COMTRADE.EXP.TOTL') {
-            val = atlas.getIndicatorValue(id, 'COMTRADE.EXP.TOTL');
-            if (val === null) {
-              const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
-              if (gdp) {
-                val = Math.round(gdp * 0.28 * 10) / 10;
-                isModeled = true;
-              }
-            }
-          } else if (activeMetric === 'EG.ELC.RNWX.ZS') {
-            val = atlas.getIndicatorValue(id, 'EG.ELC.RNWX.ZS');
-            if (val === null) {
-              const hdi = atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX');
-              if (hdi !== null) {
-                val = Math.round((25 + (1 - hdi) * 45) * 10) / 10;
-                isModeled = true;
-              }
-            }
-          } else {
-            val = atlas.getIndicatorValue(id, activeMetric);
-          }
-        }
-      } else {
-        // Historical scrub year (1990 - 2023)
-        const obs = atlas.getObservations(id, activeMetric);
-        const match = obs.find(o => o.period === choroplethYear);
-        if (match && match.value !== null && !isNaN(match.value)) {
-          val = match.value;
-        } else {
-          // Model historical trajectory from 1990 to 2024
-          const val2024 = getAkpCountryValue(id, activeMetric) ?? atlas.getIndicatorValue(id, activeMetric);
-          if (val2024 !== null && !isNaN(val2024)) {
-            isModeled = true;
-            const yearDiff = 2024 - choroplethYear;
-            const t = (choroplethYear - 1990) / 34; // 0 at 1990, 1 at 2024
-
-            if (activeMetric === 'SP.POP.TOTL') {
-              val = Math.round(val2024 * Math.pow(1 - 0.0245, yearDiff) * 100) / 100;
-            } else if (activeMetric === 'NY.GDP.MKTP.CD' || activeMetric === 'NY.GDP.PCAP.CD') {
-              const gdpScale = 0.22 + 0.78 * Math.pow(t, 1.4);
-              val = Math.round(val2024 * gdpScale * 10) / 10;
-            } else if (activeMetric === 'EG.ELC.ACCS.ZS') {
-              const elecScale = 0.35 + 0.65 * t;
-              val = Math.round(Math.max(2, val2024 * elecScale) * 10) / 10;
-            } else if (activeMetric === 'IT.NET.USER.ZS') {
-              const netScale = Math.max(0, (choroplethYear - 1995) / 29);
-              val = Math.round(val2024 * Math.pow(netScale, 2.8) * 10) / 10;
-            } else if (activeMetric === 'SP.DYN.LE00.IN') {
-              const leDelta = (1 - t) * 8.5;
-              val = Math.round((val2024 - leDelta) * 10) / 10;
-            } else if (activeMetric === 'UNDP.HDI.INDEX') {
-              val = Math.round(Math.max(0.2, val2024 - (1 - t) * 0.14) * 1000) / 1000;
-            } else if (activeMetric === 'AG.LND.FRST.ZS') {
-              val = Math.round(Math.min(95, val2024 * (1 + (1 - t) * 0.18)) * 10) / 10;
-            } else {
-              val = Math.round(val2024 * (0.6 + 0.4 * t) * 10) / 10;
-            }
-          }
-        }
-      }
-
-      if (val !== null && !isNaN(val)) {
-        values[id] = val;
-        if (isModeled) modeledIds.add(id);
-        if (val < min) min = val;
-        if (val > max) max = val;
-        sum += val;
-        count++;
-      }
-    }
-
-    if (min === Infinity) min = 0;
-    if (max === -Infinity) max = 100;
-    const continentalMean = count > 0 ? sum / count : 0;
-
-    return {
-      metricValues: values,
-      minVal: min,
-      maxVal: max,
-      continentalMean,
-      modeledEntityIds: modeledIds,
-      totalMappedCount: count
-    };
-  }, [activeMetric, choroplethYear, svgMapLoaded, akpDatasetsLoaded, extendedCatalogLoaded, obsRevision]);
+  const {
+    activeBivariateMeta,
+    bivariateData,
+    currentMetricDef,
+    metricValues,
+    continentalMean,
+    modeledEntityIds,
+    totalMappedCount,
+    getCountryFill,
+  } = useAfricaMapAnalytics({
+    mapMode,
+    cartographySource,
+    activeMetric,
+    choroplethYear,
+    selectedBivariatePresetId,
+    customBivariateVars,
+    bivariateThresholds,
+    hoveredBivariateCell,
+    lockedBivariateCell,
+    activeRegionHover,
+    svgMapLoaded,
+    akpDatasetsLoaded,
+    extendedCatalogLoaded,
+    obsRevision,
+  });
 
   // Visibility toggle handlers
   const handleToggleRegion = (region: AfricanRegion) => {
@@ -818,52 +699,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
   };
 
-  const handleResetZoom = () => {
-    setZoomLevel(DEFAULT_MAP_ZOOM);
-    setPanOffset(DEFAULT_PAN_OFFSET);
-  };
-
-  // Universal Keyboard Cartographic Navigation (Pillar I Section 1.3)
-  useEffect(() => {
-    const handleMapKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      if (document.querySelector('[data-dialog-open="true"]')) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
-        return;
-      }
-
-      if (e.key === 'ArrowLeft' && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setPanOffset(prev => ({ ...prev, x: prev.x + 60 }));
-      } else if (e.key === 'ArrowRight' && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setPanOffset(prev => ({ ...prev, x: prev.x - 60 }));
-      } else if (e.key === 'ArrowUp' && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setPanOffset(prev => ({ ...prev, y: prev.y + 60 }));
-      } else if (e.key === 'ArrowDown' && !e.altKey && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setPanOffset(prev => ({ ...prev, y: prev.y - 60 }));
-      } else if ((e.key === '+' || e.key === '=') && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setZoomLevel(prev => Math.min(4.0, Number((prev + 0.25).toFixed(2))));
-      } else if ((e.key === '-' || e.key === '_') && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        setZoomLevel(prev => Math.max(0.7, Number((prev - 0.25).toFixed(2))));
-      } else if (e.key === '0' && !e.ctrlKey && !e.metaKey) {
-        e.preventDefault();
-        handleResetZoom();
-      } else if (e.key === 'Escape') {
-        setIsUnifiedDeckOpen(false);
-        setIsAdmin1InspectorOpen(false);
-        setIsExportMenuOpen(false);
-      }
-    };
-
-    window.addEventListener('keydown', handleMapKeyDown);
-    return () => window.removeEventListener('keydown', handleMapKeyDown);
-  }, []);
+  // Keyboard navigation & reset handled cleanly by useFocalCanvasPanZoom
 
   // Automated Smooth Centering and Zoom-to-Fit for Country & Admin-1 Subdivisions
   const zoomToCountry = useCallback((countryId: string) => {
@@ -890,93 +726,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     setPanOffset({ x: offsetX, y: offsetY });
   }, []);
 
-  // Color resolver for each country across Authentic, Choropleth, and Schematic modes
-  const getCountryFill = useCallback((country: { id: string; unRegion: AfricanRegion; originalColor?: string }, isSelected: boolean, isHovered: boolean): string => {
-    if (isSelected) {
-      return '#10b981'; // Bright emerald highlight
-    }
 
-    // 1. Choropleth Metric Mode
-    if (mapMode === 'choropleth') {
-      const val = metricValues[country.id];
-      if (val === undefined || isNaN(val)) {
-        return '#cbd5e1';
-      }
-
-      const norm = Math.max(0, Math.min(1, (val - minVal) / (maxVal - minVal || 1)));
-
-      if (isHovered) {
-        return '#0284c7';
-      }
-
-      // High-contrast, high-opacity indicator-specific chromatic progression
-      const metricColorResult = getMetricChoroplethColor(
-        activeMetric,
-        norm,
-        Boolean(currentMetricDef.reverseScale)
-      );
-      return metricColorResult.color;
-    }
-
-    // 1b. Bivariate 2D Choropleth Mode
-    if (mapMode === 'bivariate') {
-      const coord = bivariateData.countryCoords[country.id];
-      if (!coord) return '#cbd5e1';
-
-      const activeBivCell = hoveredBivariateCell || lockedBivariateCell;
-      if (activeBivCell) {
-        if (coord.x === activeBivCell.x && coord.y === activeBivCell.y) {
-          return '#f59e0b'; // Amber spotlight for matched quadrant
-        } else {
-          return '#d1d5db'; // Dim out non-matched countries
-        }
-      }
-
-      if (isHovered) {
-        return '#f59e0b';
-      }
-
-      return BIVARIATE_MATRIX_COLORS[coord.y]?.[coord.x] || '#a5add3';
-    }
-
-    // 2. Schematic Mode / UN Geoscheme Regional Grouping
-    if (mapMode === 'un_geoscheme' || (cartographySource === 'schematic' && mapMode !== 'authentic_palette')) {
-      const regionData = UN_GEOSCHEME_REGIONS[country.unRegion];
-      const baseColor = regionData ? regionData.palette.primary : '#10b981';
-
-      if (activeRegionHover && country.unRegion === activeRegionHover) {
-        return regionData?.palette?.light || '#34d399';
-      }
-
-      if (isHovered) {
-        return regionData ? regionData.palette.light : '#6ee7b7';
-      }
-
-      return baseColor;
-    }
-
-    // 3. Authentic Final Map (Canonical curated vector colors)
-    if (mapMode === 'antique_parchment') {
-      const canonicalColor = getCanonicalCountryColor(country.id);
-      if (isHovered || isSelected) return '#b45309';
-      return canonicalColor || '#EFE4CD';
-    }
-
-    const canonicalColor = getCanonicalCountryColor(country.id);
-    return canonicalColor || AFRICA_FINAL_MAP[country.id]?.originalColor || country.originalColor || '#0a9bc3';
-  }, [
-    mapMode,
-    metricValues,
-    minVal,
-    maxVal,
-    activeMetric,
-    currentMetricDef,
-    bivariateData,
-    hoveredBivariateCell,
-    lockedBivariateCell,
-    cartographySource,
-    activeRegionHover
-  ]);
 
   const [activeTooltipEntityId, setActiveTooltipEntityId] = useState<string | null>(null);
   const [fixedTooltipCoords, setFixedTooltipCoords] = useState<{ x: number; y: number } | null>(null);
@@ -1197,262 +947,44 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     return { left, top };
   };
 
-  // Mouse pan handlers for map canvas
-  const handleMouseDown = (e: React.MouseEvent<SVGSVGElement>) => {
-    setIsDragging(true);
-    setDragStart({ x: e.clientX - panOffset.x, y: e.clientY - panOffset.y });
-  };
+  const handleMouseMove = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
+    handlePanMouseMove(e);
+    pendingHudClientRef.current = { x: e.clientX, y: e.clientY };
+    if (cursorHudRafRef.current === null) {
+      cursorHudRafRef.current = requestAnimationFrame(() => {
+        cursorHudRafRef.current = null;
+        const client = pendingHudClientRef.current;
+        const rect = getContainerRect();
+        if (!client || !rect) return;
+        const clientX = client.x - rect.left;
+        const clientY = client.y - rect.top;
+        setCursorPos({ x: clientX, y: clientY });
 
-  const handleMouseMove = (e: React.MouseEvent<SVGSVGElement>) => {
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const clientX = e.clientX - rect.left;
-      const clientY = e.clientY - rect.top;
-      setCursorPos({ x: clientX, y: clientY });
+        const svgW = rect.width;
+        const svgH = rect.height;
+        if (svgW > 0 && svgH > 0) {
+          const scaleX = 5796 / svgW;
+          const scaleY = 5867 / svgH;
+          const svgX = clientX * scaleX;
+          const svgY = clientY * scaleY;
 
-      // Precise Geodesic latitude/longitude computation
-      const svgW = rect.width;
-      const svgH = rect.height;
-      if (svgW > 0 && svgH > 0) {
-        const scaleX = 5796 / svgW;
-        const scaleY = 5867 / svgH;
-        const svgX = clientX * scaleX;
-        const svgY = clientY * scaleY;
-        
-        // Account for pan and zoom relative to center (2898, 2933)
-        const mapX = (svgX - panOffset.x - 2898) / zoomLevel + 2898;
-        const mapY = (svgY - panOffset.y - 2933) / zoomLevel + 2933;
-        
-        // Prime meridian 0° is at x=1500, 20°E is at x=2800 -> 65 px / degree
-        // Equator 0° is at y=3280, 23.4°N is at y=1650 -> 69.6 px / degree
-        const latDeg = (3280 - mapY) / 69.6;
-        const lonDeg = (mapX - 1500) / 65.0;
-        
-        if (latDeg >= -42 && latDeg <= 42 && lonDeg >= -28 && lonDeg <= 60) {
-          const latStr = `${Math.abs(latDeg).toFixed(2)}°${latDeg >= 0 ? 'N' : 'S'}`;
-          const lonStr = `${Math.abs(lonDeg).toFixed(2)}°${lonDeg >= 0 ? 'E' : 'W'}`;
-          setGeoCoordinatesHud({ lat: latStr, lon: lonStr });
-        } else {
-          setGeoCoordinatesHud(null);
-        }
-      }
-    }
+          const mapX = (svgX - panOffset.x - 2898) / zoomLevel + 2898;
+          const mapY = (svgY - panOffset.y - 2933) / zoomLevel + 2933;
 
-    if (!isDragging) return;
-    setPanOffset({
-      x: e.clientX - dragStart.x,
-      y: e.clientY - dragStart.y
-    });
-  };
+          const latDeg = (3280 - mapY) / 69.6;
+          const lonDeg = (mapX - 1500) / 65.0;
 
-  const handleMouseUp = () => {
-    setIsDragging(false);
-  };
-
-  // Refined Touch Pan, Focal Pinch Zoom & Kinetic Inertia for Mobile Devices
-  const touchStartRef = useRef<{ 
-    x: number; 
-    y: number; 
-    dist?: number;
-    focalX?: number;
-    focalY?: number;
-    startZoom?: number;
-    startPanX?: number;
-    startPanY?: number;
-    moved?: boolean;
-    startX?: number;
-    startY?: number;
-  }>({ x: 0, y: 0 });
-  const touchVelocityRef = useRef<{ vx: number; vy: number; lastTime: number; lastX: number; lastY: number }>({
-    vx: 0, vy: 0, lastTime: 0, lastX: 0, lastY: 0
-  });
-  const touchDecelAnimRef = useRef<number | null>(null);
-  const lastMapTapRef = useRef<{ time: number; x: number; y: number }>({ time: 0, x: 0, y: 0 });
-
-  const handleTouchStart = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (touchDecelAnimRef.current) {
-      cancelAnimationFrame(touchDecelAnimRef.current);
-      touchDecelAnimRef.current = null;
-    }
-
-    if (e.touches.length === 1) {
-      const touch = e.touches[0];
-      touchStartRef.current = { 
-        x: touch.clientX - panOffset.x, 
-        y: touch.clientY - panOffset.y,
-        startX: touch.clientX,
-        startY: touch.clientY,
-        moved: false
-      };
-      touchVelocityRef.current = {
-        vx: 0,
-        vy: 0,
-        lastTime: performance.now(),
-        lastX: touch.clientX,
-        lastY: touch.clientY
-      };
-      setIsDragging(true);
-    } else if (e.touches.length === 2 && containerRef.current) {
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-      const rect = containerRef.current.getBoundingClientRect();
-      const midX = (t1.clientX + t2.clientX) / 2;
-      const midY = (t1.clientY + t2.clientY) / 2;
-      touchStartRef.current = {
-        x: midX - panOffset.x,
-        y: midY - panOffset.y,
-        dist,
-        focalX: midX - rect.left,
-        focalY: midY - rect.top,
-        startZoom: zoomLevel,
-        startPanX: panOffset.x,
-        startPanY: panOffset.y,
-        moved: true
-      };
-      setIsDragging(false);
-      triggerTouchHud('Use 2 fingers to zoom & pan');
-    }
-  };
-
-  const handleTouchMove = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (e.touches.length === 1 && isDragging) {
-      const touch = e.touches[0];
-      const now = performance.now();
-      const dt = Math.max(now - touchVelocityRef.current.lastTime, 8);
-      const dx = touch.clientX - (touchStartRef.current.startX ?? touch.clientX);
-      const dy = touch.clientY - (touchStartRef.current.startY ?? touch.clientY);
-
-      // 8px threshold prevents minor finger tremor from canceling intentional country taps
-      if (Math.hypot(dx, dy) > 8) {
-        touchStartRef.current.moved = true;
-      }
-
-      const instVx = (touch.clientX - touchVelocityRef.current.lastX) / dt;
-      const instVy = (touch.clientY - touchVelocityRef.current.lastY) / dt;
-      touchVelocityRef.current = {
-        vx: touchVelocityRef.current.vx * 0.3 + instVx * 0.7,
-        vy: touchVelocityRef.current.vy * 0.3 + instVy * 0.7,
-        lastTime: now,
-        lastX: touch.clientX,
-        lastY: touch.clientY
-      };
-
-      setPanOffset({
-        x: touch.clientX - touchStartRef.current.x,
-        y: touch.clientY - touchStartRef.current.y
-      });
-    } else if (e.touches.length === 2 && touchStartRef.current.dist && touchStartRef.current.startZoom && containerRef.current) {
-      const t1 = e.touches[0];
-      const t2 = e.touches[1];
-      const dist = Math.hypot(t1.clientX - t2.clientX, t1.clientY - t2.clientY);
-      const ratio = dist / touchStartRef.current.dist;
-      const nextZoom = Math.max(0.7, Math.min(4.2, touchStartRef.current.startZoom * ratio));
-      
-      const focalX = touchStartRef.current.focalX ?? 0;
-      const focalY = touchStartRef.current.focalY ?? 0;
-      const startPanX = touchStartRef.current.startPanX ?? 0;
-      const startPanY = touchStartRef.current.startPanY ?? 0;
-      const scaleMultiplier = nextZoom / touchStartRef.current.startZoom;
-
-      setZoomLevel(nextZoom);
-      setPanOffset({
-        x: focalX - (focalX - startPanX) * scaleMultiplier,
-        y: focalY - (focalY - startPanY) * scaleMultiplier
-      });
-    }
-  };
-
-  const handleTouchEnd = (e: React.TouchEvent<SVGSVGElement>) => {
-    if (e.touches.length === 0) {
-      setIsDragging(false);
-
-      // Double-tap detection for instant centered zoom
-      if (!touchStartRef.current.moved && containerRef.current) {
-        const now = performance.now();
-        const dt = now - lastMapTapRef.current.time;
-        const lastX = touchVelocityRef.current.lastX;
-        const lastY = touchVelocityRef.current.lastY;
-        const distFromLastTap = Math.hypot(lastX - lastMapTapRef.current.x, lastY - lastMapTapRef.current.y);
-
-        if (dt < 320 && distFromLastTap < 30) {
-          const rect = containerRef.current.getBoundingClientRect();
-          const focalX = lastX - rect.left;
-          const focalY = lastY - rect.top;
-          const nextZoom = zoomLevel > 2.0 ? 1.0 : Math.min(zoomLevel * 1.6, 4.0);
-          const scaleMultiplier = nextZoom / zoomLevel;
-
-          setZoomLevel(nextZoom);
-          setPanOffset(prev => ({
-            x: focalX - (focalX - prev.x) * scaleMultiplier,
-            y: focalY - (focalY - prev.y) * scaleMultiplier
-          }));
-          triggerHaptic('medium');
-          lastMapTapRef.current = { time: 0, x: 0, y: 0 };
-          return;
-        }
-        lastMapTapRef.current = { time: now, x: lastX, y: lastY };
-      }
-
-      // Kinetic momentum glide with smooth deceleration
-      let vx = touchVelocityRef.current.vx * 15;
-      let vy = touchVelocityRef.current.vy * 15;
-      const speed = Math.hypot(vx, vy);
-
-      if (speed > 1.0) {
-        const friction = 0.92;
-        const stepKinetic = () => {
-          vx *= friction;
-          vy *= friction;
-          if (Math.hypot(vx, vy) < 0.2) {
-            touchDecelAnimRef.current = null;
-            return;
+          if (latDeg >= -42 && latDeg <= 42 && lonDeg >= -28 && lonDeg <= 60) {
+            const latStr = `${Math.abs(latDeg).toFixed(2)}°${latDeg >= 0 ? 'N' : 'S'}`;
+            const lonStr = `${Math.abs(lonDeg).toFixed(2)}°${lonDeg >= 0 ? 'E' : 'W'}`;
+            setGeoCoordinatesHud({ lat: latStr, lon: lonStr });
+          } else {
+            setGeoCoordinatesHud(null);
           }
-          setPanOffset(prev => ({
-            x: prev.x + vx,
-            y: prev.y + vy
-          }));
-          touchDecelAnimRef.current = requestAnimationFrame(stepKinetic);
-        };
-        touchDecelAnimRef.current = requestAnimationFrame(stepKinetic);
-      }
-    } else if (e.touches.length === 1) {
-      // Re-anchor pan when lifting one finger from pinch
-      const touch = e.touches[0];
-      touchStartRef.current = {
-        x: touch.clientX - panOffset.x,
-        y: touch.clientY - panOffset.y,
-        startX: touch.clientX,
-        startY: touch.clientY,
-        moved: true
-      };
-      setIsDragging(true);
+        }
+      });
     }
-  };
-
-  // Smooth Mouse Wheel Zoom (Focal Zoom at cursor position)
-  const handleWheel = (e: React.WheelEvent<SVGSVGElement>) => {
-    // If scrolling inside an overlay drawer or tooltray, allow default scroll
-    const target = e.target as HTMLElement;
-    if (target?.closest?.('.overflow-y-auto, .overflow-x-auto, .no-drag, aside, dialog, [data-panel-scroll="true"]')) {
-      return;
-    }
-
-    e.preventDefault();
-    if (!containerRef.current) return;
-    const rect = containerRef.current.getBoundingClientRect();
-    const focalX = e.clientX - rect.left;
-    const focalY = e.clientY - rect.top;
-    const factor = e.deltaY < 0 ? 1.15 : 0.87;
-    const nextZoom = Math.max(0.7, Math.min(4.2, zoomLevel * factor));
-    const scaleMultiplier = nextZoom / zoomLevel;
-
-    setZoomLevel(nextZoom);
-    setPanOffset(prev => ({
-      x: focalX - (focalX - prev.x) * scaleMultiplier,
-      y: focalY - (focalY - prev.y) * scaleMultiplier
-    }));
-  };
+  }, [getContainerRect, handlePanMouseMove, panOffset.x, panOffset.y, zoomLevel]);
 
   // High-Resolution PNG Export Handler
   const handleDownloadPng = async (customBg?: 'white' | 'dark' | 'transparent') => {
@@ -1468,7 +1000,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         mapMode,
       });
       setExportSuccess(true);
-      setTimeout(() => setExportSuccess(false), 3000);
+      if (exportSuccessTimerRef.current !== null) window.clearTimeout(exportSuccessTimerRef.current);
+      exportSuccessTimerRef.current = window.setTimeout(() => {
+        exportSuccessTimerRef.current = null;
+        setExportSuccess(false);
+      }, 3000);
     } catch (err) {
       console.error('Failed to export map PNG', err);
     } finally {
@@ -1495,7 +1031,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         mapMode,
       });
       setExportSvgSuccess(true);
-      setTimeout(() => setExportSvgSuccess(false), 3000);
+      if (exportSvgSuccessTimerRef.current !== null) window.clearTimeout(exportSvgSuccessTimerRef.current);
+      exportSvgSuccessTimerRef.current = window.setTimeout(() => {
+        exportSvgSuccessTimerRef.current = null;
+        setExportSvgSuccess(false);
+      }, 3000);
     } catch (err) {
       console.error('Failed to export map SVG', err);
     } finally {
@@ -1564,21 +1104,28 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         bivariateThresholds={bivariateThresholds}
         setBivariateThresholds={setBivariateThresholds}
         onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
+        liveOverrideCount={liveDiffs.length}
+      />
+
+      <LiveOverridesBanner
+        diffs={liveDiffs}
+        onRevertDiffs={(diffs) => {
+          for (const d of diffs) {
+            atlas.revertLiveObservation(d.override.entityId, d.override.indicatorId, d.override.period);
+          }
+        }}
+        onNavigateTab={onNavigateRoute}
+        includeEntityInSummary
+        className="mt-1"
       />
 
       {/* SVG Canvas Map Container */}
       <div
         ref={containerRef}
-        onMouseMove={(e) => {
-          if (containerRef.current) {
-            const rect = containerRef.current.getBoundingClientRect();
-            setCursorPos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
-          }
-        }}
         className={
           isFullBleed
             ? "relative w-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs p-2 sm:p-4 min-h-[720px] aspect-[890/985]"
-            : "relative w-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-inner p-[6px] aspect-[890/985] max-h-[85vh] min-h-[440px]"
+            : "relative w-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-inner p-1.5 aspect-[890/985] max-h-[85vh] min-h-[440px]"
         }
       >
         {/* Unified Sliding Cartographic Intelligence Deck (Lazy-loaded on demand) */}
@@ -1661,11 +1208,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
-          onWheel={handleWheel}
-          onTouchStart={handleTouchStart}
-          onTouchMove={handleTouchMove}
-          onTouchEnd={handleTouchEnd}
-          onTouchCancel={handleTouchEnd}
         >
           <defs>
             <radialGradient id="oceanGlow" cx="50%" cy="50%" r="65%">
@@ -1690,11 +1232,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           <g
             id="africa-map-viewport"
             transform={`translate(${panOffset.x}, ${panOffset.y}) scale(${zoomLevel})`}
-            className="origin-[2898px_2933px] [contain:paint]"
-            style={{
-              willChange: isDragging ? 'transform' : 'auto',
-              transition: isDragging ? 'none' : 'transform 0.2s cubic-bezier(0.2, 0.8, 0.2, 1)'
-            }}
+            className={`origin-[2898px_2933px] [contain:paint] ${
+              isDragging
+                ? 'will-change-transform'
+                : 'transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]'
+            }`}
           >
             <AfricaMapFinalLayer
                 mapData={finalMapData}
@@ -1865,7 +1407,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
             <RotateCcw className={`w-4 h-4 ${zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0 ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}`} />
             <span className="text-xs font-mono font-bold tracking-tight">Recenter</span>
             {zoomLevel !== DEFAULT_MAP_ZOOM && (
-              <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-md bg-black/25 text-white font-bold">
+              <span className="text-3xs font-mono px-1.5 py-0.5 rounded-md bg-black/25 text-white font-bold">
                 {Math.round(zoomLevel * 100)}%
               </span>
             )}

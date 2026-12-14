@@ -8,6 +8,7 @@ import { AFRICAN_MOTHER_TONGUES, type MotherTongueEntry } from './motherTonguesA
 import { AUTHENTIC_ETHNIC_TO_COUNTRY_MAP } from './ethnicToCountryMap';
 import { atlas } from './atlas-store';
 import { normalizeSearchText } from '../utils/textNormalize';
+import { COUNTRY_NAME_FALLBACK_ISO3 } from '../utils/countryClassification';
 
 export interface MatchedKingdomSummary {
   id: string;
@@ -24,60 +25,6 @@ export interface MatchedToponymSummary {
   category: ToponymConcordanceItem['category'];
   plateSource: string;
 }
-
-const COUNTRY_NAME_FALLBACK_ISO3: Record<string, string> = {
-  drc: 'COD',
-  'dr congo': 'COD',
-  'democratic republic of the congo': 'COD',
-  congo: 'COG',
-  'republic of the congo': 'COG',
-  'ivory coast': 'CIV',
-  'cote d ivoire': 'CIV',
-  'cape verde': 'CPV',
-  'cabo verde': 'CPV',
-  swaziland: 'SWZ',
-  eswatini: 'SWZ',
-  gambia: 'GMB',
-  'the gambia': 'GMB',
-  'sao tome and principe': 'STP',
-  'guinea bissau': 'GNB',
-  tanzania: 'TZA',
-  somalia: 'SOM',
-  ethiopia: 'ETH',
-  eritrea: 'ERI',
-  sudan: 'SDN',
-  'south sudan': 'SSD',
-  egypt: 'EGY',
-  morocco: 'MAR',
-  tunisia: 'TUN',
-  algeria: 'DZA',
-  libya: 'LBY',
-  nigeria: 'NGA',
-  ghana: 'GHA',
-  mali: 'MLI',
-  senegal: 'SEN',
-  mauritania: 'MRT',
-  niger: 'NER',
-  chad: 'TCD',
-  cameroon: 'CMR',
-  angola: 'AGO',
-  zimbabwe: 'ZWE',
-  mozambique: 'MOZ',
-  zambia: 'ZMB',
-  kenya: 'KEN',
-  uganda: 'UGA',
-  rwanda: 'RWA',
-  madagascar: 'MDG',
-  'south africa': 'ZAF',
-  namibia: 'NAM',
-  botswana: 'BWA',
-  benin: 'BEN',
-  togo: 'TGO',
-  guinea: 'GIN',
-  'sierra leone': 'SLE',
-  liberia: 'LBR',
-  gabon: 'GAB',
-};
 
 export function resolveModernCountryIso3(rawCountryText?: string): string | undefined {
   if (!rawCountryText) return undefined;

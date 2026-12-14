@@ -25,6 +25,7 @@ import {
 } from '../../data/atlas-formatters';
 import { DataSourceBadge } from '../DataSourceBadge';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
+import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../../data/externalLinksRegistry';
 import type { HeritageSite, SubnationalUnit, MediaLinks } from '../../data/types';
 import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/criticalMineralsData';
@@ -145,7 +146,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <button
                   type="button"
                   onClick={() => drillToIndicator('NY.GDP.MKTP.KD.ZG')}
-                  className="text-[10px] font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+                  className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   Rankings ↗
                 </button>
@@ -161,7 +162,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <button
                   type="button"
                   onClick={() => drillToIndicator('FP.CPI.TOTL.ZG')}
-                  className="text-[10px] font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
                   Rankings ↗
                 </button>
@@ -177,7 +178,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <button
                   type="button"
                   onClick={() => drillToIndicator('GC.DOD.TOTL.GD.ZS')}
-                  className="text-[10px] font-mono font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
+                  className="text-3xs font-mono font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
                   Rankings ↗
                 </button>
@@ -195,7 +196,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <button
                   type="button"
                   onClick={() => drillToIndicator('NE.TRD.GNFS.ZS')}
-                  className="text-[10px] font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                  className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
                   Rankings ↗
                 </button>
@@ -217,8 +218,14 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
                   <YAxis stroke="#71717a" fontSize={11} tickFormatter={v => `${v}%`} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '0.75rem', color: '#f4f4f5' }}
-                    formatter={(val: unknown) => [val !== null && val !== undefined && Number.isFinite(Number(val)) ? `${Number(val).toFixed(2)}%` : '—', 'Real GDP Growth']}
+                    content={
+                      <AtlasChartTooltip
+                        valueFormatter={(val) => [
+                          val !== null && val !== undefined && Number.isFinite(Number(val)) ? `${Number(val).toFixed(2)}%` : '—',
+                          'Real GDP Growth',
+                        ]}
+                      />
+                    }
                   />
                   <Bar dataKey="growth" fill="#10b981" radius={[6, 6, 0, 0]} isAnimationActive={!prefersReducedMotion} />
                 </BarChart>
@@ -251,7 +258,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 </div>
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
-                <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                   IEA &amp; USGS Mineral Survey
                 </span>
                 <button
@@ -262,7 +269,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                       onNavigateTab
                     )
                   }
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-[11px] font-semibold transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-2xs font-semibold transition-colors cursor-pointer"
                 >
                   <span>View on Minerals Map</span>
                   <ArrowUpRight className="w-3 h-3" />
@@ -290,7 +297,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                         <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100">
                           {item.mineral}
                         </div>
-                        <div className="text-[10px] text-zinc-500 font-medium">
+                        <div className="text-3xs text-zinc-500 font-medium">
                           {item.category}
                         </div>
                       </div>
@@ -301,23 +308,23 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                         <span className="font-mono font-extrabold text-sm text-emerald-700 dark:text-emerald-400">
                           {item.globalSharePct}%
                         </span>
-                        <span className="text-[9.5px] block font-mono text-zinc-400">
+                        <span className="text-4xs block font-mono text-zinc-400">
                           Global Share
                         </span>
                       </div>
                     )}
                   </div>
 
-                  <div className="text-[11px] text-zinc-600 dark:text-zinc-400">
+                  <div className="text-2xs text-zinc-600 dark:text-zinc-400">
                     <span className="text-zinc-500 font-medium">Application: </span>
                     {item.strategicApplication}
                   </div>
 
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50 text-[10.5px]">
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50 text-3xs">
                     <span className="text-zinc-500 font-medium">
                       Mining Basin: <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">{item.primaryLocations.join(', ')}</strong>
                     </span>
-                    <span className="font-mono text-[10px] text-cyan-700 dark:text-cyan-400 font-semibold">
+                    <span className="font-mono text-3xs text-cyan-700 dark:text-cyan-400 font-semibold">
                       {item.refiningStatus}
                     </span>
                   </div>
@@ -331,7 +338,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <BatteryCharging className="w-3.5 h-3.5" />
                 <span>Domestic Beneficiation &amp; Value Addition Strategy</span>
               </div>
-              <p className="leading-relaxed text-[11.5px] opacity-90">
+              <p className="leading-relaxed text-2xs opacity-90">
                 {mineralsProfile.refiningAmbition}
               </p>
             </div>
@@ -355,7 +362,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   </p>
                 </div>
               </div>
-              <div className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+              <div className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                 UN Comtrade &amp; Afreximbank
               </div>
             </div>
@@ -368,16 +375,30 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   AfCFTA Intra-African Share: {tradeProfile.intraAfricanSharePct}%
                 </span>
               </div>
-              <div className="h-4 w-full rounded-lg overflow-hidden flex shadow-2xs border border-zinc-200/60 dark:border-zinc-800">
-                {tradeProfile.flows.map((flow, idx) => (
-                  <div
-                    key={idx}
-                    style={{ width: `${flow.sharePct}%`, backgroundColor: flow.color }}
-                    title={`${flow.destination}: ${flow.sharePct}%`}
-                    className="h-full transition-all hover:opacity-85"
-                  />
-                ))}
-              </div>
+              {(() => {
+                const totalShare = tradeProfile.flows.reduce((s, f) => s + Math.max(0, f.sharePct), 0) || 100;
+                let accX = 0;
+                return (
+                  <svg
+                    className="h-4 w-full rounded-lg overflow-hidden block shadow-2xs border border-zinc-200/60 dark:border-zinc-800"
+                    viewBox="0 0 100 10"
+                    preserveAspectRatio="none"
+                    role="img"
+                    aria-label="Export market share distribution across trade partners"
+                  >
+                    {tradeProfile.flows.map((flow, idx) => {
+                      const pctWidth = (Math.max(0, flow.sharePct) / totalShare) * 100;
+                      const segX = accX;
+                      accX += pctWidth;
+                      return (
+                        <rect key={idx} x={segX} y={0} width={pctWidth} height={10} fill={flow.color}>
+                          <title>{`${flow.destination}: ${flow.sharePct}%`}</title>
+                        </rect>
+                      );
+                    })}
+                  </svg>
+                );
+              })()}
             </div>
 
             {/* Trade Flow Legend Grid */}
@@ -389,21 +410,23 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 >
                   <div className="flex items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5 font-bold text-zinc-900 dark:text-zinc-100 text-xs">
-                      <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: flow.color }} />
+                      <svg width="10" height="10" viewBox="0 0 10 10" className="shrink-0" aria-hidden="true">
+                        <circle cx="5" cy="5" r="5" fill={flow.color} />
+                      </svg>
                       <span className="truncate">{flow.destination}</span>
                     </div>
                     <span className="font-mono font-bold text-zinc-800 dark:text-zinc-200">
                       {flow.sharePct}%
                     </span>
                   </div>
-                  <div className="text-[11px] text-zinc-500 truncate">
+                  <div className="text-2xs text-zinc-500 truncate">
                     {flow.primaryGoods}
                   </div>
                 </div>
               ))}
             </div>
 
-            <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 text-[11px] text-zinc-500 dark:text-zinc-400">
+            <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 text-2xs text-zinc-500 dark:text-zinc-400">
               {tradeProfile.afcftaCorridorNote}
             </div>
           </div>
@@ -533,7 +556,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Evaluates Security & Rule of Law, Participation, Rights & Inclusion, Economic Opportunity, and Human Development.
             </p>
-            <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
+            <div className="flex items-center gap-3 pt-1 text-2xs font-mono">
               <button
                 type="button"
                 onClick={() => drillToIndicator('MO.IIAG.SCORE')}
@@ -564,7 +587,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
               Measures societal safety and security, ongoing domestic and international conflict, and militarization levels.
             </p>
-            <div className="flex items-center gap-3 pt-1 text-[11px] font-mono">
+            <div className="flex items-center gap-3 pt-1 text-2xs font-mono">
               <button
                 type="button"
                 onClick={() => drillToIndicator('IEP.GPI.SCORE')}
@@ -608,7 +631,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{site.name}</h3>
-                    <span className={`text-[10px] uppercase font-bold tracking-wider shrink-0 ${
+                    <span className={`text-3xs uppercase font-bold tracking-wider shrink-0 ${
                       site.category === 'Cultural' ? 'text-amber-700 dark:text-amber-400' :
                       site.category === 'Natural' ? 'text-emerald-700 dark:text-emerald-400' :
                       'text-cyan-700 dark:text-cyan-400'

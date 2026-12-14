@@ -135,7 +135,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
           <div className="flex items-center gap-1.5 mr-1 py-1 px-2 rounded-xl bg-zinc-100/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 text-xs font-bold text-zinc-800 dark:text-zinc-200 select-none">
             <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>UN Subregions</span>
-            <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
+            <span className="text-3xs font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
               {visibleRegions.size}/5
             </span>
           </div>
@@ -178,12 +178,15 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                   title={isAll ? 'Display all 54 African nations' : `Focus ${pill.fullName}`}
                 >
                   {/* Visual Color Dot */}
-                  <span
-                    className={`w-2 h-2 rounded-full shrink-0 transition-transform group-hover:scale-125 ${
-                      isVisible ? 'ring-1 ring-white/40 shadow-xs' : 'opacity-40'
+                  <svg
+                    className={`w-2 h-2 shrink-0 transition-transform group-hover:scale-125 ${
+                      isVisible ? 'opacity-100' : 'opacity-40'
                     }`}
-                    style={{ backgroundColor: pill.color }}
-                  />
+                    viewBox="0 0 8 8"
+                    aria-hidden="true"
+                  >
+                    <circle cx="4" cy="4" r="4" fill={pill.color} />
+                  </svg>
 
                   {/* Prominent Label (All, Northern, Western, Central, Eastern, Southern) */}
                   <span className="whitespace-nowrap font-bold text-xs">
@@ -192,7 +195,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
 
                   {/* Nation Count Badge */}
                   <span
-                    className={`text-[10px] font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
+                    className={`text-3xs font-mono font-bold px-1.5 py-0.2 rounded transition-colors ${
                       (isAll && allVisible) || isIsolated
                         ? 'bg-white/20 text-current dark:bg-black/20'
                         : 'bg-zinc-200/80 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -242,7 +245,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
               </button>
 
               {zoomLevel !== undefined && (
-                <span className="px-1.5 font-mono font-bold text-[11px] text-emerald-600 dark:text-emerald-400 min-w-[2.6rem] text-center select-none">
+                <span className="px-1.5 font-mono font-bold text-2xs text-emerald-600 dark:text-emerald-400 min-w-[2.6rem] text-center select-none">
                   {Math.round(zoomLevel * 100)}%
                 </span>
               )}
@@ -277,7 +280,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
             <button
               type="button"
               onClick={allVisible ? onHideAll : onShowAll}
-              className="hidden xs:flex items-center gap-1 px-2 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors text-[11px] font-medium cursor-pointer border border-zinc-200 dark:border-zinc-800"
+              className="hidden xs:flex items-center gap-1 px-2 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors text-2xs font-medium cursor-pointer border border-zinc-200 dark:border-zinc-800"
               title={allVisible ? 'Hide all subregions' : 'Show all subregions'}
             >
               {allVisible ? 'Hide All' : 'Show All'}

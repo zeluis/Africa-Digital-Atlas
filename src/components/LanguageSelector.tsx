@@ -35,7 +35,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
       >
         <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
         <span className="hidden sm:inline font-semibold">{currentLanguageOption.nativeName}</span>
-        <span className="text-[10px] text-zinc-400 font-mono uppercase bg-zinc-800 px-1 sm:px-1.5 py-0.5 rounded-sm">
+        <span className="text-3xs text-zinc-400 font-mono uppercase bg-zinc-800 px-1 sm:px-1.5 py-0.5 rounded-sm">
           {currentLanguageOption.code}
         </span>
         <ChevronDown className={`w-3.5 h-3.5 text-zinc-400 transition-transform shrink-0 ${isOpen ? 'rotate-180' : ''}`} />
@@ -43,7 +43,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
 
       {isOpen && (
         <div className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-zinc-800 bg-zinc-900/95 backdrop-blur-md shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-80 overflow-y-auto">
-          <div className="px-2 py-1 text-[10px] uppercase font-bold tracking-wider text-zinc-400 border-b border-zinc-800/80 mb-1">
+          <div className="px-2 py-1 text-3xs uppercase font-bold tracking-wider text-zinc-400 border-b border-zinc-800/80 mb-1">
             Display Language / ቋንቋ / لغة
           </div>
           {availableLanguages.map(opt => {
@@ -60,7 +60,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
               >
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{opt.nativeName}</span>
-                  <span className="text-[11px] text-zinc-400">({opt.name})</span>
+                  <span className="text-2xs text-zinc-400">({opt.name})</span>
                 </div>
                 {isSelected && <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />}
               </button>

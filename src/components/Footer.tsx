@@ -72,10 +72,10 @@ export const Footer: React.FC<FooterProps> = ({
                   Afriata
                 </span>
                 <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-extrabold text-[11px] uppercase tracking-wider text-zinc-900 dark:text-zinc-100 font-mono">
+                  <span className="font-extrabold text-2xs uppercase tracking-wider text-zinc-900 dark:text-zinc-100 font-mono">
                     AFRICA DIGITAL ATLAS
                   </span>
-                  <span className="rounded-md bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700/60 px-1.5 py-[1px] text-[9px] font-mono font-bold text-emerald-800 dark:text-emerald-300">
+                  <span className="rounded-md bg-emerald-100 dark:bg-emerald-950 border border-emerald-300 dark:border-emerald-700/60 px-1.5 py-[1px] text-4xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
                     v{manifest.atlasVersion}
                   </span>
                 </div>
@@ -86,7 +86,7 @@ export const Footer: React.FC<FooterProps> = ({
               Curated Pan-African Socio-Economic Platform. Unified geospatial intelligence, multi-temporal indicators, and cultural taxonomy across 54 sovereign nations.
             </p>
 
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono text-zinc-600 dark:text-zinc-300">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-2xs font-mono text-zinc-600 dark:text-zinc-300">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
               <span>Open Data License • CC-BY-4.0</span>
             </div>
@@ -248,7 +248,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <p className="text-xs text-stone-600 dark:text-stone-400 font-sans leading-relaxed">
                   Under the scientific direction and cartographic curation of <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>. Dedicated to African data sovereignty, open scientific inquiry, and the rigorous preservation of continental heritage.
                 </p>
-                <p className="text-[11px] text-stone-500 dark:text-stone-400 font-mono mt-1">
+                <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono mt-1">
                   ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author. Dual-licensed: CC BY 4.0 (creative assets, LICENSE-ASSETS) • MIT License (source code, LICENSE-CODE).
                 </p>
               </div>

@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useRef } from 'react';
+import React, { useState, useMemo } from 'react';
 import { m, useReducedMotion } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -6,6 +6,7 @@ import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { atlas } from '../data/atlas-store';
+import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
   getCorrelationDataset, 
@@ -14,32 +15,19 @@ import {
 import { IndicatorDefinition, AtlasEntity, Observation } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
 import { DataSourceBadge } from '../components/DataSourceBadge';
-import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { IndicatorQuickSearch } from '../components/IndicatorQuickSearch';
-import { exportBivariateCorrelationToCsv, downloadFile, escapeCsvCell, serializeSvgWithExportStyles } from '../utils/exportUtils';
+import { AnalyticsTimeSeriesTab } from '../components/analytics/AnalyticsTimeSeriesTab';
+import { AnalyticsCorrelationTab } from '../components/analytics/AnalyticsCorrelationTab';
+import { downloadFile, escapeCsvCell } from '../utils/exportUtils';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { formatValueByUnit } from '../data/atlas-formatters';
-import { computeLinearRegression, buildRegressionTrendline } from '../utils/statistics';
-import { 
-  ResponsiveContainer, 
-  ScatterChart, 
-  Scatter, 
-  XAxis, 
-  YAxis, 
-  ZAxis, 
-  Tooltip, 
-  CartesianGrid, 
-  LineChart, 
-  Line, 
-  Legend 
-} from 'recharts';
+import { computeLinearRegression } from '../utils/statistics';
 import { 
   TrendingUp, 
   ScatterChart as ScatterIcon, 
   ListFilter, 
   Download, 
   ArrowUpDown,
-  Sparkles,
   Layers,
   Globe2,
   Check,
@@ -152,9 +140,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     navigateToAtlasRoute(`map?metric=${encodeURIComponent(metricId)}`, onNavigateTab);
   };
 
-  const [bubbleSizing, setBubbleSizing] = useState<'population' | 'uniform'>('population');
-  const [showRegressionLine, setShowRegressionLine] = useState<boolean>(true);
-  const chartContainerRef = useRef<HTMLDivElement>(null);
+  const handleVisualizeBivariateOnMap = (varX: string, varY: string) => {
+    navigateToAtlasRoute(
+      `map?mode=bivariate&corrX=${encodeURIComponent(varX)}&corrY=${encodeURIComponent(varY)}`,
+      onNavigateTab
+    );
+  };
 
   // Time Series state
   const [selectedCountries, setSelectedCountries] = useState<string[]>(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA']);
@@ -162,14 +153,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded, obsRevision]);
+  const activeOverrides = useMemo(() => {
+    const relevantIds = activeTab === 'correlation'
+      ? new Set([corrIndicatorX, corrIndicatorY])
+      : new Set([selectedIndicatorId]);
+    return atlas.getLiveObservationOverrides().filter((o) => relevantIds.has(o.indicatorId));
+  }, [obsRevision, activeTab, selectedIndicatorId, corrIndicatorX, corrIndicatorY]);
   const allEntities = useMemo(() => atlas.getAllEntities(), []);
-
-  const handleDownloadChartSvg = (filename: string) => {
-    const svgEl = chartContainerRef.current?.querySelector('.recharts-surface') as SVGSVGElement | null;
-    if (!svgEl) return;
-    const source = serializeSvgWithExportStyles(svgEl);
-    downloadFile(`${filename}.svg`, source, 'image/svg+xml;charset=utf-8');
-  };
 
   // Helper to check if an indicator matches a domain
   const indicatorMatchesDomain = (ind: IndicatorDefinition, domainId: string): boolean => {
@@ -269,20 +259,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
     return computeLinearRegression(correlationData);
   }, [correlationData]);
 
-  // Bubble-sized or uniform correlation points
-  const effectiveCorrelationData = useMemo(() => {
-    return correlationData.map(d => ({
-      ...d,
-      size: bubbleSizing === 'population' ? d.size : 120
-    }));
-  }, [correlationData, bubbleSizing]);
-
-  // OLS Regression Trendline Points (End-to-End)
-  const trendlineData = useMemo(() => {
-    if (!showRegressionLine) return [];
-    return buildRegressionTrendline(correlationData, correlationStats);
-  }, [correlationData, correlationStats, showRegressionLine]);
-
   // Time Series Dataset
   const timeSeriesData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedCountries, selectedIndicatorId);
@@ -360,8 +336,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const handleExportBibTeX = () => exportDatasetSliceBibTeX(buildActiveSliceCitationInput());
   const handleExportRIS = () => exportDatasetSliceRIS(buildActiveSliceCitationInput());
 
-  const COUNTRY_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b', '#f43f5e', '#3b82f6', '#ec4899', '#14b8a6'];
-
   return (
     <section aria-label="Indicator Analytics and Comparative Engine" className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner - Matches Global Japandi Standard */}
@@ -424,7 +398,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               <ListFilter className="w-3.5 h-3.5 text-emerald-500" />
               Select Domain
             </span>
-            <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+            <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
               Active Domain: <strong className="text-zinc-900 dark:text-zinc-200">{selectedDomain}</strong>
             </span>
           </div>
@@ -525,6 +499,45 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           `Correlation mode: ${correlationData.length} nations plotted, Pearson r equals ${correlationStats.r.toFixed(3)}.`}
       </div>
 
+      {activeOverrides.length > 0 && (
+        <div className="rounded-2xl border border-amber-300/80 dark:border-amber-800/70 bg-amber-50/80 dark:bg-amber-950/40 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <div className="text-amber-950 dark:text-amber-200 font-sans">
+            <strong className="font-semibold">Live API Override Active ({activeOverrides.length}):</strong>{' '}
+            <span className="font-mono tabular-nums text-2xs">
+              {activeOverrides.slice(0, 3).map((o) => `${o.entityId} ${o.indicatorId} (${o.period})`).join(' · ')}
+              {activeOverrides.length > 3 ? ` · +${activeOverrides.length - 3} more` : ''}
+            </span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                for (const ov of activeOverrides) {
+                  atlas.revertLiveObservation(ov.entityId, ov.indicatorId, ov.period);
+                }
+              }}
+              className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 font-semibold hover:bg-amber-100 dark:hover:bg-amber-900/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              Reset ({activeOverrides.length})
+            </button>
+            <button
+              type="button"
+              onClick={() => atlasModalStore.openApiHub()}
+              className="text-amber-900 dark:text-amber-300 font-semibold hover:underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              API Hub
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToAtlasRoute('provenance', onNavigateTab)}
+              className="text-amber-900 dark:text-amber-300 font-semibold underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+            >
+              Provenance →
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Mode Content Tabpanel */}
       <div
         id={`analytics-mode-panel-${activeTab}`}
@@ -541,7 +554,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-[11px] font-mono font-bold text-emerald-700 dark:text-emerald-400">
+                <span className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
                   {currentIndicator.domain}
                 </span>
                 <span aria-hidden="true" className="text-zinc-400">·</span>
@@ -631,7 +644,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                       key={s}
                       type="button"
                       onClick={() => setPlaySpeed(s)}
-                      className={`px-1.5 py-0.5 rounded text-[9px] font-mono font-bold transition-all cursor-pointer ${
+                      className={`px-1.5 py-0.5 rounded text-4xs font-mono font-bold transition-all cursor-pointer ${
                         playSpeed === s
                           ? 'bg-emerald-700 text-white shadow-2xs'
                           : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-700'
@@ -649,7 +662,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                   <span className="text-xl font-black font-mono font-tabular tabular-nums text-emerald-950 dark:text-emerald-100">
                     {timelineYear}
                   </span>
-                  <span className="text-[10px] font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
+                  <span className="text-3xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
                     {timelineYear === 2024 ? 'Baseline' : `${2024 - timelineYear}y ago`}
                   </span>
                 </div>
@@ -658,7 +671,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
             {/* Slider Scrubber */}
             <div className="flex-1 w-full max-w-lg flex items-center gap-3">
-              <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400">2015</span>
+              <span className="text-3xs font-mono font-bold text-zinc-600 dark:text-zinc-400">2015</span>
               <input
                 type="range"
                 min={2015}
@@ -669,7 +682,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 className="w-full h-1.5 bg-emerald-200 dark:bg-emerald-900/60 rounded-lg appearance-none cursor-pointer accent-emerald-700"
                 aria-label="Select Observation Year"
               />
-              <span className="text-[10px] font-mono font-bold text-zinc-600 dark:text-zinc-400">2024</span>
+              <span className="text-3xs font-mono font-bold text-zinc-600 dark:text-zinc-400">2024</span>
             </div>
           </div>
 
@@ -705,7 +718,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                         <span className="font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
                           {item.entity.name}
                         </span>
-                        <span className="text-[10px] font-mono text-zinc-500 dark:text-zinc-400">{item.entity.id}</span>
+                        <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">{item.entity.id}</span>
                       </button>
                     </td>
                     <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-400">{item.entity.region}</td>
@@ -727,412 +740,35 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 2: TIME SERIES */}
       {activeTab === 'timeseries' && (
-        <div className="density-section space-y-6 animate-in fade-in duration-150">
-          {/* Country Selection Card - Header Style Match */}
-          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono flex items-center gap-1.5">
-                <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
-                Select Nations to Compare (Historical Trajectory 2015–2024):
-              </span>
-              <div className="flex flex-wrap items-center gap-2">
-                {validSavedCountries.length > 0 && (
-                  <>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedCountries(validSavedCountries)}
-                      className="text-[11px] font-mono font-semibold text-amber-700 dark:text-amber-300 hover:underline cursor-pointer"
-                    >
-                      {tOr('analytics.load_saved', 'Load Saved')} ({validSavedCountries.length})
-                    </button>
-                    <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                  </>
-                )}
-                <button
-                  type="button"
-                  onClick={() => setSelectedCountries(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA'])}
-                  className="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
-                >
-                  Reset Top 5
-                </button>
-                <span className="text-zinc-300 dark:text-zinc-700">•</span>
-                <span className="text-[11px] font-mono text-zinc-400">{selectedCountries.length} countries selected</span>
-              </div>
-            </div>
-
-            <div className="flex flex-wrap gap-2 pt-1">
-              {allEntities.slice(0, 24).map(e => {
-                const isSelected = selectedCountries.includes(e.id);
-                return (
-                  <button
-                    key={e.id}
-                    onClick={() => {
-                      if (isSelected) {
-                        if (selectedCountries.length > 1) {
-                          setSelectedCountries(selectedCountries.filter(id => id !== e.id));
-                        }
-                      } else {
-                        setSelectedCountries([...selectedCountries, e.id]);
-                      }
-                    }}
-                    className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${
-                      isSelected
-                        ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-400 dark:border-emerald-600 text-emerald-800 dark:text-emerald-300 shadow-xs'
-                        : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
-                    }`}
-                  >
-                    <CountryFlag entityId={e.id} size="xs" />
-                    <span>{e.name}</span>
-                    {isSelected && <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400 ml-0.5" />}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {/* Time Series Multi-Line Chart Card - Header Style Match */}
-          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-              <div>
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                    {currentIndicator.domain}
-                  </span>
-                  <span aria-hidden="true" className="text-zinc-400">·</span>
-                  <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">
-                    {currentIndicator.name} Trajectory (2015–2024)
-                  </h2>
-                </div>
-                <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-mono">
-                  Code: <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.id}</strong> · Unit: <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.unit}</strong> · Source: {currentIndicator.preferredSource || 'World Bank / Multilateral'}{currentIndicator.sourceDataset ? ` (${currentIndicator.sourceDataset})` : ''}
-                </p>
-              </div>
-            </div>
-
-            <div className="h-96 min-h-[384px] w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={320}>
-                <LineChart data={timeSeriesData} margin={{ top: 10, right: 30, left: 10, bottom: 10 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
-                  <XAxis dataKey="year" stroke="#71717a" fontSize={11} />
-                  <YAxis stroke="#71717a" fontSize={11} />
-                  <Tooltip
-                    contentStyle={{ 
-                      backgroundColor: 'rgba(24, 24, 27, 0.95)', 
-                      borderColor: '#3f3f46', 
-                      borderRadius: '1rem', 
-                      color: '#f4f4f5',
-                      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)'
-                    }}
-                    labelFormatter={(yr) => `${yr} · ${currentIndicator.id} (${currentIndicator.preferredSource || 'Curated Snapshot'})`}
-                    formatter={(val: any, name: any) => [
-                      val != null && !isNaN(Number(val)) ? formatValueByUnit(Number(val), currentIndicator.unit) : '—',
-                      name
-                    ]}
-                  />
-                  <Legend formatter={(value) => <span className="text-zinc-700 dark:text-zinc-300 font-medium text-xs">{value}</span>} />
-                  {selectedCountries.map((countryId, idx) => (
-                    <Line
-                      key={countryId}
-                      type="monotone"
-                      dataKey={countryId}
-                      name={atlas.getEntity(countryId)?.name || countryId}
-                      stroke={COUNTRY_COLORS[idx % COUNTRY_COLORS.length]}
-                      strokeWidth={3}
-                      dot={{ r: 4 }}
-                      activeDot={{ r: 7 }}
-                      isAnimationActive={!prefersReducedMotion}
-                    />
-                  ))}
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-            <ChartAccessibleTable
-              caption={`${currentIndicator.name} multi-country trajectory from 2015 to 2024`}
-              headers={['Year', ...selectedCountries.map(id => atlas.getEntity(id)?.name || id)]}
-              rows={timeSeriesData.map((pt: any) => [
-                pt.year,
-                ...selectedCountries.map(id =>
-                  pt[id] !== undefined && pt[id] !== null ? formatValueByUnit(Number(pt[id]), currentIndicator.unit) : '—'
-                )
-              ])}
-            />
-          </div>
-        </div>
+        <AnalyticsTimeSeriesTab
+          currentIndicator={currentIndicator}
+          selectedIndicatorId={selectedIndicatorId}
+          selectedCountries={selectedCountries}
+          onChangeSelectedCountries={setSelectedCountries}
+          validSavedCountries={validSavedCountries}
+          allEntities={allEntities}
+          timeSeriesData={timeSeriesData}
+          prefersReducedMotion={prefersReducedMotion}
+          loadSavedLabel={tOr('analytics.load_saved', 'Load Saved')}
+          onNavigateTab={onNavigateTab}
+        />
       )}
 
       {/* VIEW MODE 3: BIVARIATE CORRELATION EXPLORER & REGRESSION WORKBENCH */}
       {activeTab === 'correlation' && (
-        <div className="density-section space-y-6 animate-in fade-in duration-150">
-          {/* Preset Indicator Exploration Pills Card - Header Style Match */}
-          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 font-mono uppercase tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                EMPIRICAL HYPOTHESIS &amp; CORRELATION PRESETS:
-              </span>
-              <button
-                onClick={() => {
-                  const indX = atlas.getIndicator(corrIndicatorX) || allIndicators[0];
-                  const indY = atlas.getIndicator(corrIndicatorY) || allIndicators[1];
-                  exportBivariateCorrelationToCsv(
-                    indX,
-                    indY,
-                    correlationData.map(d => ({
-                      entityId: d.entityId,
-                      entityName: d.name,
-                      region: d.region,
-                      x: d.x,
-                      y: d.y,
-                      size: d.size
-                    })),
-                    correlationStats
-                  );
-                }}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer self-start sm:self-auto"
-              >
-                <Download className="w-3.5 h-3.5 text-emerald-500" /> Export Correlation Matrix (.csv)
-              </button>
-            </div>
-
-            <div className="flex flex-wrap gap-2">
-              {[
-                { label: 'GDP vs. Life Expectancy', x: 'NY.GDP.PCAP.CD', y: 'SP.DYN.LE00.IN' },
-                { label: 'Electricity Access vs. Urbanization', x: 'EG.ELC.ACCS.ZS', y: 'SP.URB.TOTL.IN.ZS' },
-                { label: 'Renewable Energy % vs. CO2 Emissions', x: 'EG.FEC.RNEW.ZS', y: 'EN.ATM.CO2E.PC' },
-                { label: 'Trade Openness vs. GDP Growth', x: 'NE.TRD.GNFS.ZS', y: 'NY.GDP.MKTP.KD.ZG' },
-                { label: 'Health Spend % vs. Maternal Health', x: 'SH.XPD.GHED.GD.ZS', y: 'SH.STA.MMRT' },
-                { label: 'Primary Enrollment vs. Adult Literacy', x: 'SE.PRM.ENRR', y: 'SE.ADT.LITR.ZS' },
-                { label: 'Corruption Perception vs. Governance Score', x: 'TI.CPI.SCORE', y: 'MO.IIAG.SCORE' }
-              ].map(preset => (
-                <button
-                  key={preset.label}
-                  onClick={() => {
-                    updateCorrAxes(preset.x, preset.y);
-                  }}
-                  className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
-                    corrIndicatorX === preset.x && corrIndicatorY === preset.y
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 border-zinc-900 dark:border-zinc-100 font-bold shadow-sm'
-                      : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
-                  }`}
-                >
-                  {preset.label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* Quick Search Axis Selectors Card - Header Style Match */}
-          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl space-y-4">
-            <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* X-Axis Quick Search */}
-              <div className="space-y-2">
-                <IndicatorQuickSearch
-                  selectedIndicatorId={corrIndicatorX}
-                  onSelectIndicator={id => updateCorrAxes(id, corrIndicatorY)}
-                  label="X-Axis Independent Variable (Quick Search):"
-                  placeholder="Type to search X-Axis indicator..."
-                  compact
-                />
-              </div>
-
-              {/* Y-Axis Quick Search */}
-              <div className="space-y-2">
-                <IndicatorQuickSearch
-                  selectedIndicatorId={corrIndicatorY}
-                  onSelectIndicator={id => updateCorrAxes(corrIndicatorX, id)}
-                  label="Y-Axis Dependent Variable (Quick Search):"
-                  placeholder="Type to search Y-Axis indicator..."
-                  compact
-                />
-              </div>
-            </div>
-          </div>
-
-          {/* Statistical Regression Readout Bar */}
-          <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
-            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Pearson Correlation (r)</p>
-              <p className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
-                {correlationStats.r >= 0 ? `+${correlationStats.r.toFixed(3)}` : correlationStats.r.toFixed(3)}
-              </p>
-              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">{correlationStats.strength}</p>
-            </div>
-
-            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Determination (R²)</p>
-              <p className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-1">
-                {(correlationStats.r2 * 100).toFixed(1)}%
-              </p>
-              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">Variance explained</p>
-            </div>
-
-            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Linear Slope (m)</p>
-              <p className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
-                {correlationStats.slope.toFixed(4)}
-              </p>
-              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">ΔY per 1.0 unit of X</p>
-            </div>
-
-            <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-              <p className="text-[11px] font-mono uppercase text-zinc-500 dark:text-zinc-400">Sample Size</p>
-              <p className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
-                N = {correlationData.length}
-              </p>
-              <p className="density-compact-hide text-[11px] text-zinc-600 dark:text-zinc-400 mt-1">African Sovereign Nations</p>
-            </div>
-          </div>
-
-          {/* Scatter Plot Card - Header Style Match */}
-          <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 space-y-6 shadow-xl">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-              <div>
-                <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">
-                  Cross-Sectional African Scatter Matrix &amp; Regression
-                </h2>
-                  <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    Click any country bubble to inspect its national dossier · {bubbleSizing === 'population' ? 'Bubble size scaled to population' : 'Uniform dot mode'}
-                  </p>
-                  <p className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                    X: {corrIndicatorX} ({atlas.getIndicator(corrIndicatorX)?.preferredSource || 'Multilateral'}) · Y: {corrIndicatorY} ({atlas.getIndicator(corrIndicatorY)?.preferredSource || 'Multilateral'})
-                  </p>
-                </div>
-
-              {/* Scatter Chart Controls */}
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Bubble Sizing Switcher */}
-                <div className="flex items-center rounded-xl bg-zinc-100 dark:bg-zinc-900 p-0.5 border border-zinc-200 dark:border-zinc-800 text-[11px] font-mono">
-                  <button
-                    type="button"
-                    onClick={() => setBubbleSizing('population')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                      bubbleSizing === 'population'
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold shadow-xs'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    Pop-Scaled
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setBubbleSizing('uniform')}
-                    className={`px-2.5 py-1 rounded-lg transition-all cursor-pointer ${
-                      bubbleSizing === 'uniform'
-                        ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 font-bold shadow-xs'
-                        : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    Uniform
-                  </button>
-                </div>
-
-                {/* Trendline Toggle */}
-                <button
-                  type="button"
-                  onClick={() => setShowRegressionLine(v => !v)}
-                  className={`flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold transition-all border cursor-pointer ${
-                    showRegressionLine
-                      ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
-                      : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
-                  }`}
-                  title="Toggle Ordinary Least Squares (OLS) Linear Regression Line"
-                >
-                  <TrendingUp className="w-3 h-3 text-amber-500" />
-                  <span>OLS Line ({showRegressionLine ? 'ON' : 'OFF'})</span>
-                </button>
-
-                {/* Map Bridge CTA */}
-                <button
-                  type="button"
-                  onClick={() => handleVisualizeOnMap(corrIndicatorX)}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                  title="Inspect X-Axis indicator spatially on the interactive African map"
-                >
-                  <Globe2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  <span>{tOr('analytics.visualize_map', 'Visualize on Map ↗')}</span>
-                </button>
-
-                {/* Vector SVG Export */}
-                <button
-                  type="button"
-                  onClick={() => handleDownloadChartSvg('africa_cross_sectional_regression')}
-                  className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-mono font-semibold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
-                  title="Export Chart as Pure Vector SVG"
-                >
-                  <Download className="w-3 h-3 text-emerald-500" />
-                  <span>Export SVG</span>
-                </button>
-              </div>
-            </div>
-
-            <div ref={chartContainerRef} className="h-96 min-h-[384px] w-full min-w-0">
-              <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={320}>
-                <ScatterChart margin={{ top: 20, right: 20, bottom: 20, left: 20 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#e4e4e7" className="dark:stroke-zinc-800" />
-                  <XAxis 
-                    type="number" 
-                    dataKey="x" 
-                    name={atlas.getIndicator(corrIndicatorX)?.name || 'X'} 
-                    stroke="#71717a" 
-                    fontSize={11} 
-                  />
-                  <YAxis 
-                    type="number" 
-                    dataKey="y" 
-                    name={atlas.getIndicator(corrIndicatorY)?.name || 'Y'} 
-                    stroke="#71717a" 
-                    fontSize={11} 
-                  />
-                  <ZAxis type="number" dataKey="size" range={[60, 450]} />
-                  <Tooltip
-                    cursor={{ strokeDasharray: '3 3' }}
-                    contentStyle={{ 
-                      backgroundColor: 'rgba(24, 24, 27, 0.95)', 
-                      borderColor: '#3f3f46', 
-                      borderRadius: '1rem', 
-                      color: '#f4f4f5',
-                      boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.3)'
-                    }}
-                    formatter={(val: any, name: any) => [val != null && !isNaN(Number(val)) ? Number(val).toLocaleString() : '—', name]}
-                    labelFormatter={(_label, payload) => {
-                      const pt = payload?.[0]?.payload;
-                      return pt?.name ? `${pt.name} (${pt.region})` : `${corrIndicatorX} vs ${corrIndicatorY}`;
-                    }}
-                  />
-                  <Legend />
-                  <Scatter 
-                    name="African Nations" 
-                    data={effectiveCorrelationData} 
-                    fill="#10b981" 
-                    onClick={(node: any) => node?.entityId && onSelectCountry(node.entityId)}
-                    cursor="pointer"
-                    isAnimationActive={!prefersReducedMotion}
-                  />
-                  {showRegressionLine && trendlineData.length > 0 && (
-                    <Scatter
-                      name={`OLS Regression (r=${correlationStats.r >= 0 ? '+' : ''}${correlationStats.r.toFixed(2)}, R²=${(correlationStats.r2 * 100).toFixed(0)}%)`}
-                      data={trendlineData}
-                      line={{ stroke: '#f59e0b', strokeWidth: 2.5, strokeDasharray: '6 4' }}
-                      shape={() => null}
-                      legendType="line"
-                      isAnimationActive={!prefersReducedMotion}
-                    />
-                  )}
-                </ScatterChart>
-              </ResponsiveContainer>
-            </div>
-            <ChartAccessibleTable
-              caption="Cross-sectional bivariate correlation dataset across African nations"
-              headers={[
-                'Country',
-                'Region',
-                atlas.getIndicator(corrIndicatorX)?.name || corrIndicatorX,
-                atlas.getIndicator(corrIndicatorY)?.name || corrIndicatorY,
-              ]}
-              rows={correlationData.map(d => [d.name, d.region, d.x, d.y])}
-            />
-          </div>
-        </div>
+        <AnalyticsCorrelationTab
+          corrIndicatorX={corrIndicatorX}
+          corrIndicatorY={corrIndicatorY}
+          onUpdateCorrAxes={updateCorrAxes}
+          allIndicators={allIndicators}
+          correlationData={correlationData}
+          correlationStats={correlationStats}
+          prefersReducedMotion={prefersReducedMotion}
+          visualizeMapLabel={tOr('analytics.visualize_map', 'Visualize on Map ↗')}
+          onSelectCountry={onSelectCountry}
+          onVisualizeBivariateOnMap={handleVisualizeBivariateOnMap}
+          onNavigateTab={onNavigateTab}
+        />
       )}
       </AnimatedTabPanel>
       </div>

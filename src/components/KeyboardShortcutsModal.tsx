@@ -109,7 +109,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
         transition: reducedMotion ? { duration: 0.01 } : { type: 'spring', damping: 28, stiffness: 350 }
       }}
-      className="w-full max-w-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]"
+      className="w-full max-w-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]"
     >
             {/* Modal Header */}
             <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50/80 dark:bg-zinc-900/60 backdrop-blur-md shrink-0">
@@ -120,7 +120,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 <div className="min-w-0">
                   <h2 id="keyboard-shortcuts-modal-title" className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
                     <span>Keyboard Navigation &amp; Hotkeys</span>
-                    <span className="text-[10px] font-mono text-emerald-700 dark:text-emerald-300 font-bold">
+                    <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300 font-bold">
                       · Reference Sheet
                     </span>
                   </h2>
@@ -170,16 +170,15 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
 
                         <div className="flex items-center gap-1 shrink-0">
                           {item.badge && (
-                            <span 
-                              className="w-2 h-2 rounded-full mr-1"
-                              style={{ backgroundColor: item.badge }}
-                              title="Region Accent"
-                            />
+                            <svg className="w-2 h-2 mr-1 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
+                              <title>Region Accent</title>
+                              <circle cx="4" cy="4" r="4" fill={item.badge} />
+                            </svg>
                           )}
                           {item.keys.map((k, kIdx) => (
                             <kbd
                               key={kIdx}
-                              className="px-2 py-0.5 rounded-md text-[11px] font-mono font-bold bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 shadow-2xs"
+                              className="px-2 py-0.5 rounded-md text-2xs font-mono font-bold bg-white dark:bg-zinc-950 text-zinc-800 dark:text-zinc-200 border border-zinc-300/80 dark:border-zinc-700 shadow-2xs"
                             >
                               {k}
                             </kbd>
@@ -196,7 +195,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             <div className="px-4 sm:px-6 py-3 safe-pb border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Tip: Press <kbd className="font-mono font-bold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-[10px]">?</kbd> anywhere to summon this dialog.</span>
+                <span>Tip: Press <kbd className="font-mono font-bold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-3xs">?</kbd> anywhere to summon this dialog.</span>
               </span>
               <button
                 type="button"

@@ -59,7 +59,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
       onClose={onClose}
       labelledBy="country-selector-modal-title"
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-md atlas-modal-backdrop"
-      className="atlas-modal-panel w-full max-w-4xl max-h-[92dvh] sm:max-h-[88dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
+      className="atlas-modal-panel w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
       motionProps={{
         initial: reducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: 20 },
         animate: reducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 },
@@ -70,7 +70,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
       {/* Modal Masthead */}
       <div className="p-4 sm:p-5 md:p-6 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-4 bg-zinc-50/80 dark:bg-zinc-900/60 shrink-0">
         <div>
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[11px] font-mono tabular-nums">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-mono tabular-nums">
             <span className="font-bold text-emerald-700 dark:text-emerald-300">
               {swapTargetIndex !== null ? `SWAPPING SLOT ${swapTargetIndex + 1}` : 'ADD NATION TO COMPARISON'}
             </span>
@@ -185,7 +185,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
                           <div className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
                             {entity.name}
                           </div>
-                          <div className="text-[10px] font-mono text-zinc-500 flex items-center gap-1">
+                          <div className="text-3xs font-mono text-zinc-500 flex items-center gap-1">
                             <span>{entity.id}</span>
                             <span>·</span>
                             <span className="truncate">{entity.region}</span>
@@ -194,17 +194,17 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
                       </div>
 
                       {isCurrentlyCompared ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
                           <Check className="w-3 h-3" /> In Matrix
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-mono font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
+                        <span className="inline-flex items-center gap-1 text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
                           Select
                         </span>
                       )}
                     </div>
 
-                    <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-[10px] font-mono text-zinc-500 tabular-nums">
+                    <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-3xs font-mono text-zinc-500 tabular-nums">
                       <span>Pop: {formatPopulation(pop)}</span>
                       <span className="font-semibold text-zinc-700 dark:text-zinc-300">GDP: {formatGDP(gdp)}</span>
                     </div>

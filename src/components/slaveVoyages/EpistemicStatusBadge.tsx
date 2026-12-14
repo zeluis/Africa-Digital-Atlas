@@ -104,7 +104,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
       {/* Methodology Info Trigger */}
       <button
         onClick={() => setShowModal(true)}
-        className="inline-flex items-center gap-1 text-[11px] text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-mono transition-colors px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
+        className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-mono transition-colors px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
         aria-label="Epistemic status and methodology explanation"
       >
         <HelpCircle className="w-3.5 h-3.5" />
@@ -153,7 +153,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
                     <span>1. Observed Archival Data</span>
                   </div>
-                  <p className="text-[11px] text-emerald-800/80 dark:text-emerald-300/80">
+                  <p className="text-2xs text-emerald-800/80 dark:text-emerald-300/80">
                     Values recorded verbatim in surviving historical sources (customs ledgers, captain logbooks, port clearance registers). Many voyages only recorded either embarked or disembarked totals, resulting in partial totals.
                   </p>
                 </div>
@@ -163,7 +163,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
                     <span>2. Observed + Imputed (IMP - Standard Model)</span>
                   </div>
-                  <p className="text-[11px] text-amber-800/80 dark:text-amber-300/80">
+                  <p className="text-2xs text-amber-800/80 dark:text-amber-300/80">
                     Calculated using peer-reviewed statistical regression algorithms for the <strong>seven major imputed variables</strong>: Year, National Carrier, Tonnage, Port of Departure, Captives Embarked, Captives Disembarked, and Middle Passage Mortality.
                   </p>
                 </div>
@@ -173,7 +173,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                     <span className="w-2 h-2 rounded-full bg-indigo-500" />
                     <span>3. Historical Estimates (Macro Demographic Bound)</span>
                   </div>
-                  <p className="text-[11px] text-indigo-800/80 dark:text-indigo-300/80">
+                  <p className="text-2xs text-indigo-800/80 dark:text-indigo-300/80">
                     Continental estimates estimating ~12.52 million embarked and ~10.70 million disembarked captives between 1501 and 1866, accounting for unrecorded early Portuguese voyages and clandestine post-1808 traffic.
                   </p>
                 </div>

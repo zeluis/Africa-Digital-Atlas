@@ -26,7 +26,7 @@ import {
   ensureDetailedKingdomsLoaded,
   subscribeDetailedKingdoms
 } from '../data/preColonialKingdomsDetailed';
-import type { KingdomDetailedRecord } from '../data/preColonialKingdomsDetailed';
+import type { KingdomDetailedRecord, ToponymConcordanceItem } from '../data/preColonialKingdomsDetailed';
 import {
   INITIAL_UNESCO_HERITAGE_SITES,
   ensureUnescoHeritageSitesLoaded,
@@ -70,12 +70,22 @@ import {
   subscribeAkpRegistry241
 } from '../data/akpRegistry241';
 import type { AkpDatasetRecord } from '../data/akpRegistry241';
+import {
+  ensureRegionalSpecializedAtlasLoaded,
+  subscribeRegionalSpecializedAtlas,
+} from '../data/regionalSpecializedAtlas';
+import {
+  ensureAfcftaSimulatorDataLoaded,
+  subscribeAfcftaSimulatorData,
+} from '../data/afcftaSimulatorData';
 import type {
   IndexedHeritageRecord,
   SearchBlocRecord,
   SearchCommandSpec,
+  SearchCorridorRecord,
   SearchItemType,
   SearchMineralRecord,
+  SearchPowerPoolRecord,
   SearchRegionRecord,
 } from './search/searchIndexBuilder';
 import { 
@@ -103,7 +113,9 @@ import {
   Compass,
   MapPin,
   Gem,
-  Database
+  Database,
+  Zap,
+  Route
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 import { importWithRetry } from '../utils/lazyWithRetry';
@@ -153,9 +165,11 @@ type SearchCategory =
   | 'admin1'
   | 'blocs'
   | 'regions'
+  | 'corridors'
   | 'minerals'
   | 'datasets'
   | 'kingdoms'
+  | 'toponyms'
   | 'ethnicities'
   | 'ports'
   | 'indicators'
@@ -222,6 +236,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const unsubGeo = subscribeAfriataGeography(bump);
     const unsubMinerals = subscribeCriticalMinerals(bump);
     const unsubAkp = subscribeAkpRegistry241(bump);
+    const unsubRegSpec = subscribeRegionalSpecializedAtlas(bump);
+    const unsubAfcfta = subscribeAfcftaSimulatorData(bump);
+    ensureAfriataGeographyLoaded();
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
@@ -239,6 +256,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       unsubGeo();
       unsubMinerals();
       unsubAkp();
+      unsubRegSpec();
+      unsubAfcfta();
     };
   }, [isOpen, indexBuilderReady]);
 
@@ -254,8 +273,10 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     if (selectedCategory === 'blocs' || hasQuery) {
       ensureWikipediaBlocAtlasLoaded();
     }
-    if (selectedCategory === 'regions' || hasQuery) {
+    if (selectedCategory === 'regions' || selectedCategory === 'corridors' || hasQuery) {
       ensureWikipediaRegionalAtlasLoaded();
+      void ensureRegionalSpecializedAtlasLoaded();
+      void ensureAfcftaSimulatorDataLoaded();
     }
     if (selectedCategory === 'minerals' || hasQuery) {
       void ensureCriticalMineralsLoaded();
@@ -269,13 +290,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     if (selectedCategory === 'iconography' || selectedCategory === 'all' || hasQuery) {
       ensureCastasArchiveLoaded();
     }
-    if (selectedCategory === 'kingdoms' || selectedCategory === 'all' || hasQuery) {
+    if (selectedCategory === 'kingdoms' || selectedCategory === 'corridors' || selectedCategory === 'all' || hasQuery) {
       ensureArchivalCartographyLoaded();
     }
-    if (selectedCategory === 'kingdoms' || hasQuery) {
+    if (selectedCategory === 'kingdoms' || selectedCategory === 'toponyms' || selectedCategory === 'corridors' || hasQuery) {
       ensureDetailedKingdomsLoaded();
     }
-    if (selectedCategory === 'heritage' || hasQuery) {
+    if (selectedCategory === 'heritage' || selectedCategory === 'all' || hasQuery) {
       ensureUnescoHeritageSitesLoaded();
     }
     if (selectedCategory === 'languages' || selectedCategory === 'all' || hasQuery) {
@@ -296,7 +317,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
   const resolvedCommandRegistry = useMemo(() => {
     const connectorCount = atlas.getTotalApiConnectorCount();
-    const unescoCount = INITIAL_UNESCO_HERITAGE_SITES.length > 0 ? INITIAL_UNESCO_HERITAGE_SITES.length : 104;
+    const unescoCount = INITIAL_UNESCO_HERITAGE_SITES.length > 0 ? INITIAL_UNESCO_HERITAGE_SITES.length : 156;
     return APP_COMMAND_REGISTRY.map((cmd) => {
       if (cmd.id === 'cmd-provenance') {
         return {
@@ -348,6 +369,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         minerals: [] as SearchMineralRecord[],
         datasets: [] as AkpDatasetRecord[],
         kingdoms: [] as Array<PreColonialEntity & { detail?: KingdomDetailedRecord }>,
+        toponyms: [] as ToponymConcordanceItem[],
+        corridors: [] as SearchCorridorRecord[],
+        powerPools: [] as SearchPowerPoolRecord[],
         ethnicities: [] as EthnicNode[],
         ports: [] as AfricanEmbarkationPort[],
         languages: [] as MotherTongueEntry[],
@@ -370,7 +394,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
     const allowedKinds = new Set<SearchItemType['type']>(
       selectedCategory === 'all'
-        ? ['command', 'entity', 'admin1', 'bloc', 'region', 'mineral', 'dataset', 'kingdom', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
+        ? ['command', 'entity', 'admin1', 'bloc', 'region', 'powerPool', 'corridor', 'mineral', 'dataset', 'kingdom', 'toponym', 'ethnic', 'port', 'language', 'indicator', 'report', 'workingPaper', 'iconography', 'castas', 'heritage']
         : selectedCategory === 'commands'
         ? ['command']
         : selectedCategory === 'countries'
@@ -380,13 +404,17 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         : selectedCategory === 'blocs'
         ? ['bloc']
         : selectedCategory === 'regions'
-        ? ['region']
+        ? ['region', 'powerPool']
+        : selectedCategory === 'corridors'
+        ? ['corridor']
         : selectedCategory === 'minerals'
         ? ['mineral']
         : selectedCategory === 'datasets'
         ? ['dataset']
         : selectedCategory === 'kingdoms'
         ? ['kingdom']
+        : selectedCategory === 'toponyms'
+        ? ['toponym']
         : selectedCategory === 'ethnicities'
         ? ['ethnic']
         : selectedCategory === 'ports'
@@ -418,6 +446,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const minerals: SearchMineralRecord[] = [];
     const datasets: AkpDatasetRecord[] = [];
     const kingdoms: Array<PreColonialEntity & { detail?: KingdomDetailedRecord }> = [];
+    const toponyms: ToponymConcordanceItem[] = [];
+    const corridors: SearchCorridorRecord[] = [];
+    const powerPools: SearchPowerPoolRecord[] = [];
     const ethnicities: EthnicNode[] = [];
     const ports: AfricanEmbarkationPort[] = [];
     const languages: MotherTongueEntry[] = [];
@@ -434,6 +465,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const maxAdmin1 = selectedCategory === 'admin1' ? 10 : 6;
     const maxMinerals = selectedCategory === 'minerals' ? 8 : 4;
     const maxDatasets = selectedCategory === 'datasets' ? 8 : 4;
+    const maxToponyms = selectedCategory === 'toponyms' ? 10 : 4;
+    const maxCorridors = selectedCategory === 'corridors' ? 10 : 4;
 
     for (const hit of hits) {
       const doc = searchState.bundle.docsById.get(String(hit.id));
@@ -444,9 +477,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'admin1' && admin1.length < maxAdmin1) admin1.push(payload.data);
       else if (payload.type === 'bloc' && blocs.length < maxBlocs) blocs.push(payload.data);
       else if (payload.type === 'region' && regions.length < 5) regions.push(payload.data);
+      else if (payload.type === 'powerPool' && powerPools.length < 5) powerPools.push(payload.data);
+      else if (payload.type === 'corridor' && corridors.length < maxCorridors) corridors.push(payload.data);
       else if (payload.type === 'mineral' && minerals.length < maxMinerals) minerals.push(payload.data);
       else if (payload.type === 'dataset' && datasets.length < maxDatasets) datasets.push(payload.data);
       else if (payload.type === 'kingdom' && kingdoms.length < 4) kingdoms.push(payload.data);
+      else if (payload.type === 'toponym' && toponyms.length < maxToponyms) toponyms.push(payload.data);
       else if (payload.type === 'ethnic' && ethnicities.length < maxEthnic) ethnicities.push(payload.data);
       else if (payload.type === 'port' && ports.length < maxPorts) ports.push(payload.data);
       else if (payload.type === 'language' && languages.length < 4) languages.push(payload.data);
@@ -458,7 +494,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       else if (payload.type === 'heritage' && heritage.length < 5) heritage.push(payload.data);
     }
 
-    return { commands, entities, admin1, blocs, regions, minerals, datasets, kingdoms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
+    return { commands, entities, admin1, blocs, regions, powerPools, corridors, minerals, datasets, kingdoms, toponyms, ethnicities, ports, languages, indicators, reports, workingPapers, iconography, castas, heritage };
   }, [q, selectedCategory, searchState]);
 
   const {
@@ -467,9 +503,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     admin1: matchedAdmin1,
     blocs: matchedBlocs,
     regions: matchedRegions,
+    powerPools: matchedPowerPools = [],
+    corridors: matchedCorridors = [],
     minerals: matchedMinerals,
     datasets: matchedDatasets,
     kingdoms: matchedKingdoms,
+    toponyms: matchedToponyms,
     ethnicities: matchedEthnicities,
     ports: matchedPorts,
     languages: matchedLanguages,
@@ -489,9 +528,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedAdmin1.forEach(data => list.push({ type: 'admin1', data }));
     matchedBlocs.forEach(data => list.push({ type: 'bloc', data }));
     matchedRegions.forEach(data => list.push({ type: 'region', data }));
+    matchedPowerPools.forEach(data => list.push({ type: 'powerPool', data }));
+    matchedCorridors.forEach(data => list.push({ type: 'corridor', data }));
     matchedMinerals.forEach(data => list.push({ type: 'mineral', data }));
     matchedDatasets.forEach(data => list.push({ type: 'dataset', data }));
     matchedKingdoms.forEach(data => list.push({ type: 'kingdom', data }));
+    matchedToponyms.forEach(data => list.push({ type: 'toponym', data }));
     matchedEthnicities.forEach(data => list.push({ type: 'ethnic', data }));
     matchedPorts.forEach(data => list.push({ type: 'port', data }));
     matchedReports.forEach(data => list.push({ type: 'report', data }));
@@ -508,9 +550,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     matchedAdmin1,
     matchedBlocs,
     matchedRegions,
+    matchedPowerPools,
+    matchedCorridors,
     matchedMinerals,
     matchedDatasets,
     matchedKingdoms,
+    matchedToponyms,
     matchedEthnicities,
     matchedPorts,
     matchedReports,
@@ -627,6 +672,33 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       addRecentSearch(item.data.name);
       navigateToAtlasRoute(`archival-cartography?tab=kingdoms&kingdom=${item.data.id}`, onSelectTab);
       onClose();
+    } else if (item.type === 'toponym') {
+      addRecentSearch(item.data.antiqueName);
+      navigateToAtlasRoute(`archival-cartography?tab=curtain&toponym=${encodeURIComponent(item.data.antiqueName)}`, onSelectTab);
+      onClose();
+    } else if (item.type === 'corridor') {
+      const label = item.data.corridor.name;
+      addRecentSearch(label);
+      if (item.data.source === 'precolonial') {
+        const kId = item.data.corridor.kingdomId;
+        navigateToAtlasRoute(
+          kId ? `archival-cartography?tab=kingdoms&kingdom=${encodeURIComponent(kId)}` : 'archival-cartography?tab=kingdoms',
+          onSelectTab
+        );
+      } else {
+        navigateToAtlasRoute(
+          `regions/${encodeURIComponent(item.data.corridor.region)}?section=afcfta`,
+          onSelectTab
+        );
+      }
+      onClose();
+    } else if (item.type === 'powerPool') {
+      addRecentSearch(item.data.pool.acronym);
+      navigateToAtlasRoute(
+        `regions/${encodeURIComponent(item.data.region)}?section=power-pools`,
+        onSelectTab
+      );
+      onClose();
     } else if (item.type === 'ethnic') {
       addRecentSearch(item.data.name);
       navigateToAtlasRoute(`ethnic-tree?group=${encodeURIComponent(item.data.name || item.data.id)}`, onSelectTab);
@@ -703,7 +775,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             aria-activedescendant={flattenedItems.length > 0 ? `search-result-option-${selectedIndex}` : undefined}
             value={query}
             onChange={e => setQuery(e.target.value)}
-            placeholder="Search nations, kingdoms, ethnic groups, ports, UNESCO sites, papers..."
+            placeholder="Search nations, kingdoms, toponyms, ethnic groups, ports, UNESCO sites..."
             className="w-full bg-transparent text-sm md:text-base text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none font-sans"
           />
           {query && (
@@ -716,7 +788,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               <X className="w-4 h-4" />
             </button>
           )}
-          <span className="hidden sm:flex items-center gap-1 text-[10px] font-mono text-zinc-500 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 rounded-lg">
+          <span className="hidden sm:flex items-center gap-1 text-3xs font-mono text-zinc-500 border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 px-2 py-0.5 rounded-lg">
             ESC
           </span>
           <button
@@ -806,7 +878,20 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             }`}
           >
             <Compass className="w-3 h-3" />
-            <span>Regions</span>
+            <span>Regions &amp; Grids</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'corridors'}
+            onClick={() => setSelectedCategory('corridors')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'corridors'
+                ? 'bg-amber-600 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Route className="w-3 h-3" />
+            <span>Corridors</span>
           </button>
           <button
             type="button"
@@ -846,6 +931,19 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           >
             <Crown className="w-3 h-3" />
             <span>Kingdoms</span>
+          </button>
+          <button
+            type="button"
+            aria-pressed={selectedCategory === 'toponyms'}
+            onClick={() => setSelectedCategory('toponyms')}
+            className={`px-3 py-1.5 rounded-full text-xs font-mono transition-all cursor-pointer flex items-center gap-1.5 shrink-0 whitespace-nowrap ${
+              selectedCategory === 'toponyms'
+                ? 'bg-amber-700 text-white font-bold shadow-xs'
+                : 'text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200/60 dark:hover:bg-zinc-800'
+            }`}
+          >
+            <Compass className="w-3 h-3" />
+            <span>Toponyms</span>
           </button>
           <button
             type="button"
@@ -947,7 +1045,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
             id="search-results-listbox"
             role="listbox"
             aria-label="Search results"
-            className="density-grid max-h-[58dvh] overflow-y-auto overscroll-contain stable-gutter sleek-scrollbar p-3 sm:p-4 space-y-2 pb-8"
+            className="density-grid max-h-[56dvh] overflow-y-auto overscroll-contain stable-gutter sleek-scrollbar p-3 sm:p-4 space-y-2 pb-8"
           >
           {flattenedItems.length === 0 ? (
             <div className="p-8 text-center space-y-2">
@@ -979,7 +1077,13 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                             ? `dataset:${item.data.id}`
                             : item.type === 'kingdom'
                               ? `kingdom:${item.data.id}`
-                              : item.type === 'ethnic'
+                              : item.type === 'toponym'
+                                ? `toponym:${item.data.antiqueName}:${idx}`
+                                : item.type === 'corridor'
+                                  ? `corridor:${item.data.source}:${item.data.corridor.id}:${idx}`
+                                  : item.type === 'powerPool'
+                                    ? `powerPool:${item.data.pool.id}`
+                                    : item.type === 'ethnic'
                         ? `ethnic:${item.data.id}`
                         : item.type === 'port'
                           ? `port:${item.data.id}`
@@ -1051,6 +1155,21 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         <Crown className="w-4 h-4" />
                       </div>
                     )}
+                    {item.type === 'toponym' && (
+                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Compass className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'corridor' && (
+                      <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
+                        <Route className="w-4 h-4" />
+                      </div>
+                    )}
+                    {item.type === 'powerPool' && (
+                      <div className="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 text-cyan-700 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                        <Zap className="w-4 h-4" />
+                      </div>
+                    )}
                     {item.type === 'ethnic' && (
                       <div className="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-700 dark:text-amber-400 flex items-center justify-center shrink-0">
                         <Users className="w-4 h-4" />
@@ -1104,6 +1223,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {item.type === 'mineral' && `${item.data.deposit.mineral} (${item.data.deposit.chemicalSymbol})`}
                           {item.type === 'dataset' && item.data.title}
                           {item.type === 'kingdom' && item.data.name}
+                          {item.type === 'toponym' && `${item.data.antiqueName} → ${item.data.modernName}`}
+                          {item.type === 'corridor' && item.data.corridor.name}
+                          {item.type === 'powerPool' && `${item.data.pool.acronym} — ${item.data.pool.name}`}
                           {item.type === 'ethnic' && item.data.name}
                           {item.type === 'port' && item.data.name}
                           {item.type === 'language' && `${item.data.language} (${item.data.autonym})`}
@@ -1115,77 +1237,92 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                           {item.type === 'heritage' && item.data.name}
                         </span>
                         {item.type === 'command' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold">
                             {item.data.category}
                           </span>
                         )}
                         {item.type === 'entity' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                             {item.data.id}
                           </span>
                         )}
                         {item.type === 'admin1' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
                             {item.data.iso3 || item.data.parent} · Admin-1
                           </span>
                         )}
                         {item.type === 'bloc' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-sky-500/10 text-sky-700 dark:text-sky-300">
                             {item.data.memberCount} States
                           </span>
                         )}
                         {item.type === 'region' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
                             UN M49-{item.data.m49Code}
                           </span>
                         )}
+                        {item.type === 'powerPool' && (
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300">
+                            {item.data.pool.totalInstalledCapacityMW.toLocaleString()} MW
+                          </span>
+                        )}
+                        {item.type === 'corridor' && (
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                            {item.data.source === 'precolonial' ? item.data.corridor.commodity : item.data.corridor.rec}
+                          </span>
+                        )}
                         {item.type === 'mineral' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
                             {item.data.countryName} · {item.data.iso3}
                           </span>
                         )}
                         {item.type === 'dataset' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-800 dark:text-emerald-300">
                             {item.data.code}
                           </span>
                         )}
                         {item.type === 'kingdom' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
                             {item.data.period}
                           </span>
                         )}
+                        {item.type === 'toponym' && (
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                            {item.data.indigenousName} · {item.data.category}
+                          </span>
+                        )}
                         {item.type === 'ethnic' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300">
                             {item.data.linguisticFamily}
                           </span>
                         )}
                         {item.type === 'port' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-rose-500/10 text-rose-700 dark:text-rose-300">
                             {item.data.region}
                           </span>
                         )}
                         {item.type === 'language' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-teal-500/10 text-teal-700 dark:text-teal-300">
                             Mother Tongue
                           </span>
                         )}
                         {item.type === 'workingPaper' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-700 dark:text-indigo-300">
                             {item.data.seriesNumber}
                           </span>
                         )}
                         {item.type === 'iconography' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
                             Plate {item.data.regId}
                           </span>
                         )}
                         {item.type === 'castas' && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-600 dark:text-amber-400">
                             Castas Archive
                           </span>
                         )}
                         {item.type === 'heritage' && item.data.whcId && (
-                          <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
+                          <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-purple-500/10 text-purple-700 dark:text-purple-300">
                             WHC #{item.data.whcId}
                           </span>
                         )}
@@ -1196,9 +1333,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {item.type === 'admin1' && `${item.data.countryName || item.data.parent} · ${item.data.regionName || 'Subnational'} · ${item.data.admin1Code}`}
                         {item.type === 'bloc' && `${item.data.name} · ${item.data.category}${item.data.headquarters ? ` · HQ: ${item.data.headquarters}` : ''}`}
                         {item.type === 'region' && `${item.data.headline}`}
+                        {item.type === 'powerPool' && `${item.data.region} · HQ: ${item.data.pool.headquarters} · ${item.data.pool.participatingNations} nations`}
+                        {item.type === 'corridor' && (item.data.source === 'precolonial'
+                          ? `${item.data.corridor.startName} ↔ ${item.data.corridor.endName} · ${item.data.corridor.historicalPeriod || 'Trade Corridor'}`
+                          : `${item.data.corridor.originPort} → ${item.data.corridor.destinationHub} · ${item.data.corridor.distanceKm} km · ${item.data.corridor.annualTradeVolumeUSD}`)}
                         {item.type === 'mineral' && `${item.data.deposit.category} · ${item.data.deposit.primaryLocations.slice(0, 2).join(', ')} · ${item.data.deposit.refiningStatus}`}
                         {item.type === 'dataset' && `${item.data.leadAgency} · ${item.data.subDomain} · ${item.data.spatialResolution}`}
                         {item.type === 'kingdom' && `${item.data.region} · Capital: ${item.data.capital} · ${item.data.modernCountries.join(', ')}`}
+                        {item.type === 'toponym' && `${item.data.modernCountry} · ${item.data.plateSource} · ${item.data.note}`}
                         {item.type === 'ethnic' && `${item.data.country} · ${item.data.region} · ${item.data.historicalEmbarkation}`}
                         {item.type === 'port' && `${item.data.countryModern} · ${item.data.fortOrType} · ${item.data.estimatedEmbarkations.toLocaleString()} embarked`}
                         {item.type === 'language' && `${item.data.family} · ${item.data.country} · “${item.data.greetingText}”`}
@@ -1214,12 +1356,12 @@ export const SearchModal: React.FC<SearchModalProps> = ({
 
                   <div className="flex items-center gap-1.5 text-zinc-400 shrink-0">
                     {item.type === 'command' && item.data.shortcut && (
-                      <span className="hidden sm:inline-flex text-[10px] font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-bold">
+                      <span className="hidden sm:inline-flex text-3xs font-mono px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 font-bold">
                         {item.data.shortcut}
                       </span>
                     )}
                     {isSelected && (
-                      <span className="hidden sm:inline-flex text-[10px] font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                      <span className="hidden sm:inline-flex text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
                         Jump ↵
                       </span>
                     )}
@@ -1239,7 +1381,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Footer Info */}
-        <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-[11px] font-mono text-zinc-500">
+        <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-2xs font-mono text-zinc-500">
           <div className="flex items-center gap-3">
             <span>↑↓ to navigate</span>
             <span>↵ to select</span>

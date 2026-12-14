@@ -14,14 +14,22 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
+import {
+  AtlasChartTooltip,
+  ATLAS_CHART_GRID_PROPS,
+  ATLAS_CHART_AXIS_PROPS,
+} from '../common/AtlasChartTooltip';
+import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { useReducedMotion } from 'motion/react';
 
 export interface SlaveTradeAnalyticsPanelProps {
   epistemicMode: EpistemicMode;
+  onNavigateTab?: (tab: string) => void;
 }
 
 export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> = ({
   epistemicMode,
+  onNavigateTab,
 }) => {
   const prefersReducedMotion = useReducedMotion();
 
@@ -43,10 +51,19 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={CARRIER_BREAKDOWN} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis type="number" tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`} />
-                <YAxis dataKey="carrier" type="category" width={110} fontSize={11} />
-                <Tooltip formatter={(val: any) => [val.toLocaleString(), 'Captives']} />
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis
+                  type="number"
+                  {...ATLAS_CHART_AXIS_PROPS}
+                  tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`}
+                />
+                <YAxis
+                  dataKey="carrier"
+                  type="category"
+                  width={110}
+                  {...ATLAS_CHART_AXIS_PROPS}
+                />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), 'Captives']} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#10b981"
@@ -77,10 +94,20 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={EMBARKATION_REGION_TOTALS} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" opacity={0.3} />
-                <XAxis type="number" tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`} />
-                <YAxis dataKey="region" type="category" width={110} fontSize={10} />
-                <Tooltip formatter={(val: any) => [val.toLocaleString(), 'Captives']} />
+                <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
+                <XAxis
+                  type="number"
+                  {...ATLAS_CHART_AXIS_PROPS}
+                  tickFormatter={(val) => `${(val / 1000000).toFixed(1)}M`}
+                />
+                <YAxis
+                  dataKey="region"
+                  type="category"
+                  width={110}
+                  {...ATLAS_CHART_AXIS_PROPS}
+                  fontSize={10}
+                />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), 'Captives']} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#6366f1"
@@ -99,6 +126,30 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
               `${r.pct}%`
             ])}
           />
+          <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2 text-2xs font-mono">
+            <span className="text-zinc-500 uppercase font-bold">Cross-Archives:</span>
+            <button
+              type="button"
+              onClick={() => navigateToAtlasRoute('archival-cartography?tab=streamlines', onNavigateTab)}
+              className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
+            >
+              Atlantic Wind &amp; Current Streamlines →
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToAtlasRoute('archival-cartography?tab=kingdoms', onNavigateTab)}
+              className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
+            >
+              Pre-Colonial Polities →
+            </button>
+            <button
+              type="button"
+              onClick={() => navigateToAtlasRoute('ethnic-tree', onNavigateTab)}
+              className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
+            >
+              Ethnic Lineage Tree →
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -421,24 +421,76 @@ class AtlasDataStore {
     this.extendedCatalogPromise = Promise.all([
       import('./worldBankComprehensiveData'),
       import('./externalApisIngestion'),
+      import('./unescoHeritageRegistry'),
       ensureAtlasRawSupplementaryLoaded(),
       ensureExpandedIndicatorsLoaded()
     ])
-      .then(async ([wbMod, extMod, supplementary]) => {
+      .then(async ([wbMod, extMod, unescoMod, supplementary]) => {
         await Promise.all([
           wbMod.ensureWorldBankComprehensiveLoaded(),
-          extMod.ensureExternalApisLoaded()
+          extMod.ensureExternalApisLoaded(),
+          unescoMod.ensureUnescoHeritageSitesLoaded()
         ]);
 
-        // Hydrate heritage sites, subnational units, quality flags, and entity facts/summaries
-        if (supplementary) {
-          this.heritageSites.clear();
+        // Build supplementary lookup by unescoId so curated local descriptions/media enhance canonical records
+        const suppByUnescoId = new Map<number, HeritageSite>();
+        if (supplementary?.heritageSites) {
           for (const site of supplementary.heritageSites) {
-            const list = this.heritageSites.get(site.entityId) || [];
-            list.push(site);
-            this.heritageSites.set(site.entityId, list);
+            suppByUnescoId.set(site.unescoId, site);
           }
+        }
 
+        // Hydrate heritageSites from the canonical UNESCO African registry (156 properties across 44 nations)
+        this.heritageSites.clear();
+        const seenUnescoIds = new Set<number>();
+        for (const site of unescoMod.INITIAL_UNESCO_HERITAGE_SITES) {
+          const entId = site.entityId?.toUpperCase();
+          if (!entId || !this.entities.has(entId)) continue;
+          const suppSite = suppByUnescoId.get(site.idNumber);
+          const normalized: HeritageSite = {
+            id: suppSite?.id || `whc-${site.idNumber}`,
+            entityId: entId,
+            name: suppSite?.name || site.site,
+            category: site.category,
+            inscribedYear: site.dateInscribed || suppSite?.inscribedYear || 1978,
+            criteria: site.criteriaTxt || suppSite?.criteria || '(i)',
+            endangered: Boolean(site.danger),
+            description:
+              site.shortDescription ||
+              suppSite?.description ||
+              `Official UNESCO ${site.category} property in ${site.states}.`,
+            location: site.location || suppSite?.location || site.states,
+            unescoId: site.idNumber,
+            imageUrl: site.imageUrl || suppSite?.imageUrl,
+          };
+          const list = this.heritageSites.get(entId) || [];
+          list.push(normalized);
+          this.heritageSites.set(entId, list);
+          seenUnescoIds.add(site.idNumber);
+        }
+
+        // Preserve any supplementary sites if UNESCO registry wasn't populated (e.g., partial offline/test fallback)
+        if (supplementary?.heritageSites) {
+          for (const site of supplementary.heritageSites) {
+            if (seenUnescoIds.has(site.unescoId)) continue;
+            const entId = site.entityId.toUpperCase();
+            const list = this.heritageSites.get(entId) || [];
+            list.push(site);
+            this.heritageSites.set(entId, list);
+            seenUnescoIds.add(site.unescoId);
+          }
+        }
+
+        const totalHydratedSites = this.getHeritageSites().length;
+        if (totalHydratedSites > 0) {
+          this.manifest = {
+            ...this.manifest,
+            totalHeritageSites: totalHydratedSites,
+          };
+        }
+
+        // Hydrate subnational units, quality flags, and entity facts/summaries (cloning updated entities for memoization)
+        if (supplementary) {
           this.subnationalUnits.clear();
           for (const sub of supplementary.subnationalUnits) {
             const list = this.subnationalUnits.get(sub.entityId) || [];
@@ -453,16 +505,22 @@ class AtlasDataStore {
             this.qualityFlags.set(qf.entityId, list);
           }
 
+          let updatedAnyEntity = false;
           for (const [entId, details] of Object.entries(supplementary.entityDetails)) {
-            const ent = this.entities.get(entId);
+            const normEntId = entId.toUpperCase();
+            const ent = this.entities.get(normEntId);
             if (ent && details) {
-              if (details.facts) {
-                ent.facts = { ...ent.facts, ...details.facts };
-              }
-              if (details.summary) {
-                ent.summary = details.summary;
-              }
+              const cloned: AtlasEntity = {
+                ...ent,
+                facts: details.facts ? { ...ent.facts, ...details.facts } : ent.facts,
+                summary: details.summary || ent.summary,
+              };
+              this.entities.set(normEntId, cloned);
+              updatedAnyEntity = true;
             }
+          }
+          if (updatedAnyEntity) {
+            this.rawEntitiesCache = Array.from(this.entities.values());
           }
         }
 
