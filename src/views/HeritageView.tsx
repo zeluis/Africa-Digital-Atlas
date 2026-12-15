@@ -11,6 +11,7 @@ import {
 } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
@@ -128,6 +129,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   }, [hasCustomXml]);
 
   const reducedMotion = usePrefersReducedMotion();
+  const extendedLoaded = useAtlasExtendedLoaded();
   const kingdomsLoaded = useDetailedKingdomsLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const ethnicMapLoaded = useEthnicToCountryMapLoaded();
@@ -288,7 +290,10 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   };
 
   const activeMeta = activeIllustration?.unescoMeta;
-  const activeEntity = activeMeta?.entityId ? atlas.getEntity(activeMeta.entityId) : undefined;
+  const activeEntity = useMemo(
+    () => (activeMeta?.entityId ? atlas.getEntity(activeMeta.entityId) : undefined),
+    [activeMeta?.entityId, extendedLoaded]
+  );
   const activeKingdomMatch = useMemo(
     () => (activeEntity ? getCountryKingdomMatches(activeEntity)[0] : undefined),
     [activeEntity, kingdomsLoaded]

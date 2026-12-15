@@ -409,18 +409,25 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
 
   const canGoBack = navHistory.length > 0 || state.currentTab !== 'overview';
   const previousHistoryItem = navHistory.length > 0 ? navHistory[navHistory.length - 1] : null;
-  const previousPageTitle = previousHistoryItem
-    ? getPageInfo(
-        previousHistoryItem.currentTab,
-        previousHistoryItem.selectedEntityId,
-        previousHistoryItem.activeRegion
-      ).shortTitle
-    : state.currentTab !== 'overview'
-      ? 'Overview'
-      : undefined;
+  const previousPageTitle = useMemo(
+    () =>
+      previousHistoryItem
+        ? getPageInfo(
+            previousHistoryItem.currentTab,
+            previousHistoryItem.selectedEntityId,
+            previousHistoryItem.activeRegion
+          ).shortTitle
+        : state.currentTab !== 'overview'
+          ? 'Overview'
+          : undefined,
+    [previousHistoryItem, state.currentTab]
+  );
 
   const isRegionalTab = state.currentTab === 'regions' || state.currentTab.startsWith('region-');
-  const pageInfo = getPageInfo(state.currentTab, state.selectedEntityId, state.activeRegion);
+  const pageInfo = useMemo(
+    () => getPageInfo(state.currentTab, state.selectedEntityId, state.activeRegion),
+    [state.currentTab, state.selectedEntityId, state.activeRegion]
+  );
 
   return {
     state,

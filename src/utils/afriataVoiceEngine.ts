@@ -619,11 +619,20 @@ export function formatSpeechTextWithNaturalBreaths(rawText: string): string {
 }
 
 /**
- * Play a warm African kalimba/marimba pentatonic chord progression
- * Pentatonic scale: C4 (261.63Hz), E4 (329.63Hz), G4 (392.00Hz), A4 (440.00Hz), C5 (523.25Hz)
+ * Play a warm tonal harmonic motif via the shared Web Audio context and register
+ * every oscillator for immediate cancellation when stopAfriataSpeech() runs.
  */
-export function playWarmAfricanChime() {
-  if (typeof window === 'undefined') return;
+export function playTonalHarmonicMotif(
+  frequencies: number[],
+  options?: {
+    gainPeak?: number;
+    stepSeconds?: number;
+    fadeSeconds?: number;
+    stopSeconds?: number;
+    wavePattern?: 'alternate' | 'first-sine';
+  }
+) {
+  if (typeof window === 'undefined' || frequencies.length === 0) return;
   try {
     const AudioContextClass =
       window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
@@ -634,22 +643,34 @@ export function playWarmAfricanChime() {
     }
     const ctx = activeAudioCtx;
     if (ctx.state === 'suspended') {
-      ctx.resume();
+      ctx.resume().catch(() => {});
     }
 
+    const gainPeak = options?.gainPeak ?? 0.12;
+    const stepSeconds = options?.stepSeconds ?? 0.05;
+    const fadeSeconds = options?.fadeSeconds ?? 0.95;
+    const stopSeconds = options?.stopSeconds ?? 1.0;
+    const wavePattern = options?.wavePattern ?? 'alternate';
     const now = ctx.currentTime;
-    const frequencies = [261.63, 329.63, 392.00, 440.00, 523.25];
 
     frequencies.forEach((freq, idx) => {
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
+      const startAt = now + idx * stepSeconds;
 
-      osc.type = idx % 2 === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.05);
+      osc.type =
+        wavePattern === 'first-sine'
+          ? idx === 0
+            ? 'sine'
+            : 'triangle'
+          : idx % 2 === 0
+            ? 'sine'
+            : 'triangle';
+      osc.frequency.setValueAtTime(freq, startAt);
 
-      gain.gain.setValueAtTime(0.0001, now + idx * 0.05);
-      gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.05 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.05 + 0.95);
+      gain.gain.setValueAtTime(0.0001, startAt);
+      gain.gain.exponentialRampToValueAtTime(gainPeak, startAt + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, startAt + fadeSeconds);
 
       osc.connect(gain);
       gain.connect(ctx.destination);
@@ -665,12 +686,26 @@ export function playWarmAfricanChime() {
         }
       };
 
-      osc.start(now + idx * 0.05);
-      osc.stop(now + idx * 0.05 + 1.0);
+      osc.start(startAt);
+      osc.stop(startAt + stopSeconds);
     });
   } catch (err) {
     console.debug('Acoustic chime initialization:', err);
   }
+}
+
+/**
+ * Play a warm African kalimba/marimba pentatonic chord progression
+ * Pentatonic scale: C4 (261.63Hz), E4 (329.63Hz), G4 (392.00Hz), A4 (440.00Hz), C5 (523.25Hz)
+ */
+export function playWarmAfricanChime() {
+  playTonalHarmonicMotif([261.63, 329.63, 392.00, 440.00, 523.25], {
+    gainPeak: 0.12,
+    stepSeconds: 0.05,
+    fadeSeconds: 0.95,
+    stopSeconds: 1.0,
+    wavePattern: 'alternate',
+  });
 }
 
 const AFRICAN_ENGLISH_LOCALES = ['en-ng', 'en-ke', 'en-gh', 'en-za', 'en-tz', 'en-ug'];

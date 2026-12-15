@@ -3,6 +3,7 @@ import { ChevronDown, ChevronRight, GitCompare, Star, Trash2 } from 'lucide-reac
 import { useTranslation } from '../../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../../contexts/SavedEntitiesContext';
 import { atlas } from '../../data/atlas-store';
+import { useAtlasExtendedLoaded } from '../../hooks/useAtlasExtendedLoaded';
 import type { CanonicalNavTab } from './navigationDrawerConfig';
 
 export interface SavedWorkspaceSectionProps {
@@ -18,6 +19,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
 }) => {
   const { t } = useTranslation();
   const savedCtx = useOptionalSavedEntities();
+  useAtlasExtendedLoaded();
   const [isSavedWorkspaceOpen, setIsSavedWorkspaceOpen] = useState<boolean>(false);
 
   if (!savedCtx) return null;

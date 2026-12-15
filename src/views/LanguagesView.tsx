@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { atlas } from '../data/atlas-store';
+import { useAtlasEntities } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { CountryFlag } from '../components/CountryFlag';
 import { getCountryRegionTonalPalette, getRegionTonalPalette } from '../data/unGeoschemeColors';
@@ -279,7 +279,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
     }
   }, [initialLanguageId, motherTonguesLoaded]);
 
-  const allEntities = atlas.getAllEntities();
+  const allEntities = useAtlasEntities();
 
   // Filter countries by language search
   const filteredCountries = useMemo(() => {

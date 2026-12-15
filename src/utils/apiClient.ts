@@ -183,6 +183,9 @@ export async function isBackendApiAvailable(): Promise<boolean> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') {
     return false;
   }
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return false;
+  }
   if (isStaticOnlyDeployment()) {
     return false;
   }

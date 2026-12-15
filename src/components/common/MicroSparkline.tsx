@@ -19,12 +19,24 @@ export const MicroSparkline: React.FC<MicroSparklineProps> = ({
 }) => {
   if (!data || data.length < 2) {
     return (
-      <div 
-        className={`inline-flex items-center justify-center text-4xs font-mono text-zinc-400 ${className}`}
-        style={{ width, height }}
+      <svg
+        width={width}
+        height={height}
+        className={`inline-block select-none text-zinc-400 ${className}`}
+        aria-hidden="true"
       >
-        —
-      </div>
+        <text
+          x="50%"
+          y="55%"
+          textAnchor="middle"
+          dominantBaseline="middle"
+          fill="currentColor"
+          fontSize={10}
+          fontFamily="monospace"
+        >
+          —
+        </text>
+      </svg>
     );
   }
 

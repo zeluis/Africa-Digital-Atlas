@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({
               title={canGoBack ? `Go back to ${previousPageTitle || 'previous page'} (Alt + ←)` : 'No previous navigation history'}
               aria-label={canGoBack ? `Go back to ${previousPageTitle || 'previous page'}` : 'Back navigation disabled'}
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             </button>
 
             {/* Logo & Brand Identity (Standalone Masthead) */}

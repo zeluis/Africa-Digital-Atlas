@@ -79,11 +79,10 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
           <div 
             className="h-64 rounded-2xl flex items-end justify-between p-6 gap-3 border border-zinc-200/60 dark:border-zinc-800/60 bg-[var(--region-pan-african-calm)]"
           >
-            {[45, 60, 30, 80, 50, 75, 40, 90, 65, 55].map((h, i) => (
+            {['h-2/5', 'h-3/5', 'h-1/3', 'h-4/5', 'h-1/2', 'h-3/4', 'h-2/5', 'h-11/12', 'h-2/3', 'h-1/2'].map((heightClass, i) => (
               <div
                 key={i}
-                className="w-full bg-zinc-200/70 dark:bg-zinc-800/70 rounded-t-lg animate-pulse"
-                style={{ height: `${h}%` }}
+                className={`w-full ${heightClass} bg-zinc-200/70 dark:bg-zinc-800/70 rounded-t-lg animate-pulse`}
               />
             ))}
           </div>

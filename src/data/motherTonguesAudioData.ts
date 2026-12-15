@@ -4,7 +4,7 @@
  * real PCM RMS waveform envelopes, and static African neural audio / OS Web Speech playback.
  */
 
-import { speakAcademicNarration } from '../utils/afriataVoiceEngine';
+import { playTonalHarmonicMotif, speakAcademicNarration } from '../utils/afriataVoiceEngine';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export interface MotherTongueSyllable {
@@ -60,8 +60,6 @@ export const subscribeMotherTonguesAudio = motherTonguesStore.subscribe;
 export const useMotherTonguesAudioLoaded = motherTonguesStore.useLoaded;
 export const useMotherTonguesAudioStatus = motherTonguesStore.useStatus;
 
-let sharedMotherTongueAudioCtx: AudioContext | null = null;
-
 /**
  * Play an indigenous musical greeting soundscape using static African neural audio + harmonic Web Audio (with OS Web Speech fallback)
  */
@@ -94,39 +92,12 @@ export function playMotherTongueAudio(
     });
   }
 
-  // 2. Play complementary tonal harmonic resonance chord (Marimba / Kalimba style chime)
-  try {
-    const AudioContextClass =
-      window.AudioContext || (window as Window & { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
-    if (!AudioContextClass) return;
-
-    if (!sharedMotherTongueAudioCtx || sharedMotherTongueAudioCtx.state === 'closed') {
-      sharedMotherTongueAudioCtx = new AudioContextClass();
-    }
-    const ctx = sharedMotherTongueAudioCtx;
-    if (ctx.state === 'suspended') {
-      ctx.resume().catch(() => {});
-    }
-    const now = ctx.currentTime;
-
-    entry.tonalHarmonics.forEach((freq, idx) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-
-      osc.type = idx === 0 ? 'sine' : 'triangle';
-      osc.frequency.setValueAtTime(freq, now + idx * 0.08);
-
-      gain.gain.setValueAtTime(0.001, now + idx * 0.08);
-      gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.08 + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.08 + 1.2);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-
-      osc.start(now + idx * 0.08);
-      osc.stop(now + idx * 0.08 + 1.3);
-    });
-  } catch (err) {
-    console.debug('Web Audio not allowed without user gesture:', err);
-  }
+  // 2. Play complementary tonal harmonic resonance chord (registered for stopAfriataSpeech cancellation)
+  playTonalHarmonicMotif(entry.tonalHarmonics, {
+    gainPeak: 0.18,
+    stepSeconds: 0.08,
+    fadeSeconds: 1.2,
+    stopSeconds: 1.3,
+    wavePattern: 'first-sine',
+  });
 }

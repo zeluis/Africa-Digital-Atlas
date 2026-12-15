@@ -305,8 +305,9 @@ export const AfricaVectorContinent: React.FC<AfricaVectorContinentProps> = ({
     return (
       <svg
         viewBox={AFRICA_FINAL_VIEWBOX}
+        width={width || '100%'}
+        height={height || '100%'}
         className={className}
-        style={{ width: width || '100%', height: height || '100%' }}
       >
         {content}
       </svg>

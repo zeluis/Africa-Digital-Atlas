@@ -87,9 +87,11 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const savedCtx = useOptionalSavedEntities();
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const validSavedCountries = useMemo(
     () => (savedCtx?.savedCountries ?? []).filter((id) => Boolean(atlas.getEntity(id))),
-    [savedCtx?.savedCountries]
+    [savedCtx?.savedCountries, extendedLoaded]
   );
   const [activeTab, setActiveTab] = useState<'rankings' | 'timeseries' | 'correlation'>(initialTab);
   const [selectedDomain, setSelectedDomain] = useState<string>('All');
@@ -150,8 +152,6 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   // Time Series state
   const [selectedCountries, setSelectedCountries] = useState<string[]>(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA']);
 
-  const extendedLoaded = useAtlasExtendedLoaded();
-  const obsRevision = useAtlasObservationRevision();
   const allIndicators = useMemo(() => atlas.getAllIndicators(), [extendedLoaded, obsRevision]);
   const activeOverrides = useMemo(() => {
     const relevantIds = activeTab === 'correlation'
@@ -159,7 +159,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       : new Set([selectedIndicatorId]);
     return atlas.getLiveObservationOverrides().filter((o) => relevantIds.has(o.indicatorId));
   }, [obsRevision, activeTab, selectedIndicatorId, corrIndicatorX, corrIndicatorY]);
-  const allEntities = useMemo(() => atlas.getAllEntities(), []);
+  const allEntities = useMemo(() => atlas.getAllEntities(), [extendedLoaded]);
 
   // Helper to check if an indicator matches a domain
   const indicatorMatchesDomain = (ind: IndicatorDefinition, domainId: string): boolean => {

@@ -81,6 +81,18 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.loca
               });
             }
           });
+
+          let lastUpdateCheckAt = Date.now();
+          document.addEventListener('visibilitychange', () => {
+            if (
+              document.visibilityState === 'visible' &&
+              navigator.onLine !== false &&
+              Date.now() - lastUpdateCheckAt >= 30 * 60 * 1000
+            ) {
+              lastUpdateCheckAt = Date.now();
+              reg.update().catch(() => {});
+            }
+          });
         })
         .catch((err) => {
           console.warn('[PWA] Service worker registration ignored/failed:', err);

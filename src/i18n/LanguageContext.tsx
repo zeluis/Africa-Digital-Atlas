@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { SupportedLanguage, LanguageOption, TranslationDictionary } from './types';
 import { LANGUAGE_OPTIONS } from './languages';
 import EN_DICTIONARY from './locales/en';
@@ -32,6 +32,8 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
   const [loadedTranslations, setLoadedTranslations] = useState<Partial<Record<SupportedLanguage, TranslationDictionary>>>({
     en: EN_DICTIONARY,
   });
+  const loadedTranslationsRef = useRef(loadedTranslations);
+  loadedTranslationsRef.current = loadedTranslations;
 
   const isRTL = language === 'ar';
 
@@ -44,13 +46,13 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
 
   // Dynamically load only the active non-English locale dictionary chunk on demand
   useEffect(() => {
-    if (language !== 'en' && !loadedTranslations[language]) {
+    if (language !== 'en' && !loadedTranslationsRef.current[language]) {
       let cancelled = false;
       import('./translations')
         .then(m => m.loadLocaleTranslations(language))
         .then(dict => {
           if (!cancelled) {
-            setLoadedTranslations(prev => ({ ...prev, [language]: dict }));
+            setLoadedTranslations(prev => (prev[language] ? prev : { ...prev, [language]: dict }));
           }
         })
         .catch(() => {});
@@ -58,48 +60,57 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         cancelled = true;
       };
     }
-  }, [language, loadedTranslations]);
+  }, [language]);
 
-  const setLanguage = (lang: SupportedLanguage) => {
+  const setLanguage = useCallback((lang: SupportedLanguage) => {
     setLanguageState(lang);
     writeStorageString(STORAGE_KEY, lang);
     if (lang !== 'en') {
       initNativeTranslationEngine();
     }
     syncNativeTranslation(lang);
-  };
+  }, []);
 
   // Synchronize document dir, lang attribute, and localization events on state changes
   useEffect(() => {
     syncNativeTranslation(language);
   }, [language]);
 
-  const currentLanguageOption = LANGUAGE_OPTIONS.find(l => l.code === language) || LANGUAGE_OPTIONS[0];
+  const currentLanguageOption = useMemo(
+    () => LANGUAGE_OPTIONS.find(l => l.code === language) || LANGUAGE_OPTIONS[0],
+    [language]
+  );
 
-  const t = (key: string, fallback?: string): string => {
-    if (language !== 'en') {
-      const langDict = loadedTranslations[language];
-      if (langDict && langDict[key]) {
-        return langDict[key];
+  const t = useCallback(
+    (key: string, fallback?: string): string => {
+      if (language !== 'en') {
+        const langDict = loadedTranslations[language];
+        if (langDict && langDict[key]) {
+          return langDict[key];
+        }
       }
-    }
-    if (EN_DICTIONARY[key]) {
-      return EN_DICTIONARY[key];
-    }
-    return fallback || key;
-  };
+      if (EN_DICTIONARY[key]) {
+        return EN_DICTIONARY[key];
+      }
+      return fallback || key;
+    },
+    [language, loadedTranslations]
+  );
+
+  const contextValue = useMemo<LanguageContextType>(
+    () => ({
+      language,
+      setLanguage,
+      isRTL,
+      t,
+      currentLanguageOption,
+      availableLanguages: LANGUAGE_OPTIONS,
+    }),
+    [language, setLanguage, isRTL, t, currentLanguageOption]
+  );
 
   return (
-    <LanguageContext.Provider
-      value={{
-        language,
-        setLanguage,
-        isRTL,
-        t,
-        currentLanguageOption,
-        availableLanguages: LANGUAGE_OPTIONS,
-      }}
-    >
+    <LanguageContext.Provider value={contextValue}>
       {children}
     </LanguageContext.Provider>
   );

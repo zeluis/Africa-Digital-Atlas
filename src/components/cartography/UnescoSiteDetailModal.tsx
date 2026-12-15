@@ -134,6 +134,8 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
               <img
                 src={displayImage}
                 alt={site.site}
+                width={640}
+                height={360}
                 decoding="async"
                 className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                 onError={e => {

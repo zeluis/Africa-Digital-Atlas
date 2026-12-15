@@ -492,12 +492,15 @@ export const OrganizationLogo: React.FC<OrganizationLogoProps> = ({
       className={`inline-flex items-center gap-2 ${className}`}
       title={`${metadata.name} (${metadata.acronym}) • Source: Wikimedia Commons / Official Vector`}
     >
-      <div 
-        style={{ width: dim, height: dim }} 
-        className="shrink-0 flex items-center justify-center transition-transform hover:scale-105"
+      <svg
+        width={dim}
+        height={dim}
+        viewBox="0 0 100 100"
+        className="shrink-0 block transition-transform hover:scale-105 overflow-visible"
+        aria-hidden="true"
       >
         {renderSvg()}
-      </div>
+      </svg>
 
       {showBadge && (
         <span className="text-xs font-semibold tracking-tight text-stone-800 dark:text-stone-200">

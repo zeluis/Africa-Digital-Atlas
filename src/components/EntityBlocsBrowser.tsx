@@ -4,6 +4,7 @@ import { ENTITY_BLOCS, EntityBlocId, BlocCategory, getAllBlocs } from '../data/e
 import { WIKIPEDIA_BLOC_DOSSIERS, useWikipediaBlocAtlasLoaded } from '../data/wikipediaBlocAtlas';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { atlas } from '../data/atlas-store';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from './CountryFlag';
 import { AtlasSelect } from './common/AtlasSelect';
 import { AtlasTabList } from './common/AtlasTabList';
@@ -72,6 +73,8 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
 
   const wikiLoaded = useWikipediaBlocAtlasLoaded();
   const headerLoaded = useCountryHeaderDataLoaded();
+  const extendedLoaded = useAtlasExtendedLoaded();
+  const obsRevision = useAtlasObservationRevision();
   const allBlocs = getAllBlocs();
 
   useEffect(() => {
@@ -131,7 +134,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
           govt.toLowerCase().includes(q)
         );
       });
-  }, [currentBloc, searchFilter, headerLoaded]);
+  }, [currentBloc, searchFilter, headerLoaded, extendedLoaded]);
 
   const topCompareIso3s = useMemo(() => {
     return (currentBloc?.memberIso3s || [])
@@ -142,7 +145,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
       .sort((a, b) => b.gdp - a.gdp)
       .slice(0, 4)
       .map((item) => item.iso);
-  }, [currentBloc]);
+  }, [currentBloc, extendedLoaded, obsRevision]);
 
   // Aggregate stats calculator
   const calculateBlocAggregates = (blocId: EntityBlocId) => {
@@ -187,8 +190,14 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
     };
   };
 
-  const currentAgg = useMemo(() => calculateBlocAggregates(selectedBlocId), [selectedBlocId]);
-  const compareAgg = useMemo(() => calculateBlocAggregates(compareBlocId), [compareBlocId]);
+  const currentAgg = useMemo(
+    () => calculateBlocAggregates(selectedBlocId),
+    [selectedBlocId, extendedLoaded, obsRevision]
+  );
+  const compareAgg = useMemo(
+    () => calculateBlocAggregates(compareBlocId),
+    [compareBlocId, extendedLoaded, obsRevision]
+  );
 
   return (
     <section aria-label="Regional Economic Blocs & Free Trade Communities" className="space-y-8 md:space-y-9">

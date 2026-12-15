@@ -141,7 +141,7 @@ const TAB_DATA_PRELOADS: Record<string, ReadonlyArray<DataPreloadEntry>> = {
   compare: [PRELOAD_ATLAS_STORE, PRELOAD_COUNTRY_HEADER, PRELOAD_SILHOUETTES],
   provenance: [PRELOAD_ATLAS_STORE],
   map: [PRELOAD_ATLAS_STORE, PRELOAD_COUNTRY_HEADER, PRELOAD_SVG_MAPS],
-  languages: [PRELOAD_SILHOUETTES],
+  languages: [PRELOAD_ATLAS_STORE, PRELOAD_COUNTRY_HEADER, PRELOAD_SILHOUETTES],
   'slave-trade': [
     ['SlaveTradeOverviewSection', () => import('./components/slaveVoyages/SlaveTradeOverviewSection')],
     ['slaveVoyagesPorts', () => import('./data/slaveVoyagesPorts').then((m) => m.ensureSlaveVoyagesPortsLoaded())],
@@ -198,7 +198,19 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
 
 if (typeof window !== 'undefined') {
   preloadTabView(parseAtlasHash().tab);
-  NavigationDrawer.preload();
+  if (window.innerWidth >= 1024) {
+    const triggerDrawerPreload = () => {
+      void NavigationDrawer.preload();
+    };
+    const ric = (window as Window & {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+    }).requestIdleCallback;
+    if (typeof ric === 'function') {
+      ric(triggerDrawerPreload, { timeout: 1200 });
+    } else {
+      globalThis.setTimeout(triggerDrawerPreload, 250);
+    }
+  }
 }
 
 function AppContent() {

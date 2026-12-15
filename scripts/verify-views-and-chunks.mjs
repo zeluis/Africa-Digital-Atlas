@@ -115,6 +115,33 @@ if (fs.existsSync(viteConfigPath)) {
   fail('vite.config.ts not found!');
 }
 
+// 4. Verify subpath deep-link route tables stay synced between public/404.html and src/utils/assetPath.ts
+console.log(`\n4. Auditing SPA subpath route parity (public/404.html <-> src/utils/assetPath.ts)...`);
+const notFoundPath = path.join(rootDir, 'public/404.html');
+const assetPathFile = path.join(rootDir, 'src/utils/assetPath.ts');
+if (fs.existsSync(notFoundPath) && fs.existsSync(assetPathFile)) {
+  const notFoundSrc = fs.readFileSync(notFoundPath, 'utf8');
+  const assetPathSrc = fs.readFileSync(assetPathFile, 'utf8');
+  const routesObjMatch = notFoundSrc.match(/var KNOWN_ROUTES\s*=\s*\{([\s\S]*?)\};/);
+  const assetSetMatch = assetPathSrc.match(/const KNOWN_APP_ROUTE_PREFIXES\s*=\s*new Set\(\[([\s\S]*?)\]\);/);
+  if (!routesObjMatch || !assetSetMatch) {
+    fail('Could not locate KNOWN_ROUTES or KNOWN_APP_ROUTE_PREFIXES for parity check.');
+  } else {
+    const extractKeys = (block) =>
+      [...block.matchAll(/['"]([a-z0-9-]+)['"]|^\s*([a-z0-9_]+)\s*:/gm)]
+        .map((m) => m[1] || m[2])
+        .filter(Boolean)
+        .sort();
+    const routes404 = extractKeys(routesObjMatch[1]);
+    const routesAsset = extractKeys(assetSetMatch[1]);
+    if (JSON.stringify(routes404) !== JSON.stringify(routesAsset)) {
+      fail(`Route table mismatch between public/404.html and src/utils/assetPath.ts.`);
+    } else {
+      pass(`SPA deep-link route tables match (${routes404.length} routes).`);
+    }
+  }
+}
+
 console.log('\n=== Guardrail Audit Result ===');
 if (errors > 0) {
   console.error(`FAILED: ${errors} violation(s) detected.`);
