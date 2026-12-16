@@ -329,14 +329,12 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                     </span>
                   </div>
                   {resolvedLicense && (
-                    <div className="flex items-center gap-1">
-                      <span
-                        className="px-2.5 py-0.5 rounded-full bg-amber-900/15 dark:bg-amber-400/15 text-amber-950 dark:text-amber-300 font-mono text-3xs font-bold border border-amber-900/25 dark:border-amber-400/30"
-                        title="Creative Commons Attribution-ShareAlike 3.0 Intergovernmental Organizations"
-                      >
-                        {resolvedLicense}
-                      </span>
-                    </div>
+                    <span
+                      className="font-mono text-3xs font-bold tracking-wide text-amber-950 dark:text-amber-300"
+                      title="Creative Commons Attribution-ShareAlike 3.0 Intergovernmental Organizations"
+                    >
+                      {resolvedLicense}
+                    </span>
                   )}
                 </div>
 
@@ -651,7 +649,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 >
                   {isExportingPDF ? (
                     <>
-                      <Loader2 className="w-4 h-4 animate-spin text-amber-700 dark:text-amber-400" />
+                      <Loader2 className="w-4 h-4 motion-safe:animate-spin text-amber-700 dark:text-amber-400" />
                       <span>Rendering High-DPI PDF...</span>
                     </>
                   ) : (

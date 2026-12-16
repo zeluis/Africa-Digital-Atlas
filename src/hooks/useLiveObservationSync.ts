@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { atlas } from '../data/atlas-store';
 import type { Observation } from '../data/types';
 
@@ -14,6 +14,15 @@ export interface LiveObservationDiff {
 
 export function useLiveObservationSync(resetKey?: string) {
   const [status, setStatus] = useState<LiveSyncStatus>({ state: 'idle', message: null });
+  const isSyncingRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   useEffect(() => {
     setStatus({ state: 'idle', message: null });
@@ -25,7 +34,8 @@ export function useLiveObservationSync(resetKey?: string) {
 
   const syncCountry = useCallback(
     async (entityId: string, entityName?: string, connectorLimit: number = 3) => {
-      if (status.state === 'syncing') return;
+      if (isSyncingRef.current) return;
+      isSyncingRef.current = true;
       const label = entityName || entityId;
       setStatus({ state: 'syncing', message: null });
       try {
@@ -41,21 +51,27 @@ export function useLiveObservationSync(resetKey?: string) {
             if (saved) applied += 1;
           }
         }
-        setStatus({
-          state: 'done',
-          message:
-            applied > 0
-              ? `Synced ${applied} live indicator${applied === 1 ? '' : 's'} for ${label}.`
-              : `All reachable direct feeds checked for ${label}; no newer values reported.`,
-        });
+        if (isMountedRef.current) {
+          setStatus({
+            state: 'done',
+            message:
+              applied > 0
+                ? `Synced ${applied} live indicator${applied === 1 ? '' : 's'} for ${label}.`
+                : `All reachable direct feeds checked for ${label}; no newer values reported.`,
+          });
+        }
       } catch (err) {
-        setStatus({
-          state: 'error',
-          message: err instanceof Error ? err.message : 'Unable to reach live CORS feeds.',
-        });
+        if (isMountedRef.current) {
+          setStatus({
+            state: 'error',
+            message: err instanceof Error ? err.message : 'Unable to reach live CORS feeds.',
+          });
+        }
+      } finally {
+        isSyncingRef.current = false;
       }
     },
-    [status.state]
+    []
   );
 
   const syncCountries = useCallback(
@@ -64,7 +80,8 @@ export function useLiveObservationSync(resetKey?: string) {
       scopeLabel?: string,
       connectorLimitPerCountry: number = 2
     ) => {
-      if (status.state === 'syncing' || countries.length === 0) return;
+      if (isSyncingRef.current || countries.length === 0) return;
+      isSyncingRef.current = true;
       const targetList = countries.slice(0, 6);
       const label = scopeLabel || `${targetList.length} selected nation${targetList.length === 1 ? '' : 's'}`;
       setStatus({ state: 'syncing', message: null });
@@ -85,21 +102,27 @@ export function useLiveObservationSync(resetKey?: string) {
             }
           }
         }
-        setStatus({
-          state: 'done',
-          message:
-            applied > 0
-              ? `Synced ${applied} live indicator${applied === 1 ? '' : 's'} across ${label}.`
-              : `Direct feeds checked across ${label}; no newer values reported.`,
-        });
+        if (isMountedRef.current) {
+          setStatus({
+            state: 'done',
+            message:
+              applied > 0
+                ? `Synced ${applied} live indicator${applied === 1 ? '' : 's'} across ${label}.`
+                : `Direct feeds checked across ${label}; no newer values reported.`,
+          });
+        }
       } catch (err) {
-        setStatus({
-          state: 'error',
-          message: err instanceof Error ? err.message : 'Unable to reach live CORS feeds.',
-        });
+        if (isMountedRef.current) {
+          setStatus({
+            state: 'error',
+            message: err instanceof Error ? err.message : 'Unable to reach live CORS feeds.',
+          });
+        }
+      } finally {
+        isSyncingRef.current = false;
       }
     },
-    [status.state]
+    []
   );
 
   const revertDiffs = useCallback((diffs: LiveObservationDiff[]) => {

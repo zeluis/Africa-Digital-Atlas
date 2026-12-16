@@ -1,4 +1,4 @@
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useState, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasEntity, AfricanRegion } from '../data/types';
@@ -12,6 +12,7 @@ import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/us
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
+import { useDialogIsolation } from './common/AtlasDialog';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
@@ -65,42 +66,17 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const drawerRef = React.useRef<HTMLElement | null>(null);
-  const previousFocusRef = React.useRef<HTMLElement | null>(null);
-
-  // Move focus into inspector when opened and restore on close
-  useEffect(() => {
-    if (!isOpen || typeof document === 'undefined') return;
-    previousFocusRef.current =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    const raf = requestAnimationFrame(() => {
-      drawerRef.current?.focus({ preventScroll: true });
-    });
-    return () => {
-      cancelAnimationFrame(raf);
-      const prev = previousFocusRef.current;
-      if (prev && prev.isConnected) {
-        requestAnimationFrame(() => {
-          if (prev.isConnected) prev.focus({ preventScroll: true });
-        });
-      }
-    };
-  }, [isOpen, entityId]);
-
-  // Listen for Escape key
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      if (document.querySelector('[data-dialog-open="true"]')) return;
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
-
   const entity = atlas.getEntity(entityId);
-  if (!isOpen || !entity) return null;
+
+  useDialogIsolation({
+    isOpen: Boolean(isOpen && entity),
+    onClose,
+    panelRef: drawerRef,
+    isolateBackground: false,
+    trapFocus: false,
+  });
+
+  const showDrawer = Boolean(isOpen && entity);
 
   // Quantitative Statistics
   const population = atlas.getIndicatorValue(entityId, 'SP.POP.TOTL');
@@ -119,7 +95,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
 
   return (
     <AnimatePresence>
+      {showDrawer && entity && (
       <m.aside
+        key={`inspector-drawer-${entityId}`}
         ref={drawerRef}
         tabIndex={-1}
         initial={reducedMotion ? { opacity: 0 } : { opacity: 0, y: -24, scale: 0.98 }}
@@ -169,17 +147,17 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             {savedCtx && (
               <button
                 type="button"
-                onClick={() => savedCtx.toggleSaveCountry(entity.id)}
-                aria-pressed={savedCtx.isCountrySaved(entity.id)}
-                aria-label={savedCtx.isCountrySaved(entity.id) ? `Remove ${entity.name} from Saved Workspace` : `Save ${entity.name} to Saved Workspace`}
-                title={savedCtx.isCountrySaved(entity.id) ? 'Remove from Saved Workspace' : 'Save to Saved Workspace'}
+                onClick={() => savedCtx.toggleSaveCountry(entityId)}
+                aria-pressed={savedCtx.isCountrySaved(entityId)}
+                aria-label={savedCtx.isCountrySaved(entityId) ? `Remove ${entity.name} from Saved Workspace` : `Save ${entity.name} to Saved Workspace`}
+                title={savedCtx.isCountrySaved(entityId) ? 'Remove from Saved Workspace' : 'Save to Saved Workspace'}
                 className={`min-touch-target p-2 rounded-xl border transition-colors cursor-pointer ${
-                  savedCtx.isCountrySaved(entity.id)
+                  savedCtx.isCountrySaved(entityId)
                     ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400'
                     : 'bg-stone-200/60 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 border-transparent text-stone-600 dark:text-stone-300'
                 }`}
               >
-                <Star className={`w-4 h-4 ${savedCtx.isCountrySaved(entity.id) ? 'fill-amber-500 text-amber-500' : ''}`} />
+                <Star className={`w-4 h-4 ${savedCtx.isCountrySaved(entityId) ? 'fill-amber-500 text-amber-500' : ''}`} />
               </button>
             )}
             <button
@@ -344,7 +322,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         <div className="p-3.5 border-t border-[#e5dccb] dark:border-stone-800 bg-[#f4eee1] dark:bg-stone-900/90 flex items-center gap-2">
           <button
             type="button"
-            onClick={() => onOpenDossier(entity.id)}
+            onClick={() => onOpenDossier(entityId)}
             className="flex-1 py-2.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
             <span>Open Country Dossier</span>
@@ -365,10 +343,10 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             type="button"
             onClick={() => {
               if (onOpenCompare) {
-                onOpenCompare(entity.id);
+                onOpenCompare(entityId);
               } else {
                 const existing = savedCtx?.savedCountries ?? [];
-                const merged = [entity.id, ...existing.filter(id => id !== entity.id)].slice(0, 4);
+                const merged = [entityId, ...existing.filter(id => id !== entityId)].slice(0, 4);
                 navigateToAtlasRoute(`compare?countries=${merged.join(',')}`);
               }
               onClose();
@@ -393,13 +371,14 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         {showFactsheet && (
           <Suspense fallback={null}>
             <CountryFactsheetModal
-              entityId={entity.id}
+              entityId={entityId}
               isOpen={showFactsheet}
               onClose={() => setShowFactsheet(false)}
             />
           </Suspense>
         )}
       </m.aside>
+      )}
     </AnimatePresence>
   );
 };

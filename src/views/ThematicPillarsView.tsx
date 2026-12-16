@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, AnimatePresence, useReducedMotion } from 'motion/react';
+import { m, AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
@@ -65,7 +65,6 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   onSelectCountry,
   onNavigateTab
 }) => {
-  const prefersReducedMotion = useReducedMotion();
   const { density } = useDensity();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
@@ -92,7 +91,16 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const [isSilhouetteModalOpen, setIsSilhouetteModalOpen] = useState<boolean>(false);
   const { copied: copiedPath, copyToClipboard } = useCopyToClipboard();
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
+  const downloadTimerRef = React.useRef<number | null>(null);
   const [showFullImgCaption, setShowFullImgCaption] = useState<boolean>(false);
+
+  useEffect(() => {
+    return () => {
+      if (downloadTimerRef.current !== null) {
+        window.clearTimeout(downloadTimerRef.current);
+      }
+    };
+  }, []);
 
   const silhouettesLoaded = useCountrySilhouettesLoaded();
   const pillarImagesLoaded = useCountryPillarImagesLoaded();
@@ -120,8 +128,14 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
     });
     downloadFile(`UN_M49_${m49Code}_${currentEntity.id}_silhouette.svg`, source, 'image/svg+xml;charset=utf-8');
 
+    if (downloadTimerRef.current !== null) {
+      window.clearTimeout(downloadTimerRef.current);
+    }
     setDownloadSuccess(true);
-    setTimeout(() => setDownloadSuccess(false), 2500);
+    downloadTimerRef.current = window.setTimeout(() => {
+      downloadTimerRef.current = null;
+      setDownloadSuccess(false);
+    }, 2500);
   };
 
   // Fetch Wikipedia summary and topic-specific articles when country or pillar changes
@@ -591,7 +605,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
     <section
       aria-label={tOr('pillars.header_aria', 'Eight Pillars of Continental Analysis Observatory')}
       data-density={density}
-      className="density-section animate-enter-japandi"
+      className="density-section motion-safe:animate-enter-japandi"
     >
       {/* Consolidated Header (Sticky only on desktop/tablet to preserve mobile viewport) */}
       <header className="md:sticky md:top-16 z-30 rounded-3xl px-4 sm:px-6 py-3.5 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs transition-all space-y-2.5">
@@ -780,9 +794,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                         {/* Capital Beacon */}
                         {silhouette.capital && (
                           <g transform={`translate(${silhouette.capital.x}, ${silhouette.capital.y})`} className="pointer-events-none">
-                            {!prefersReducedMotion && (
-                              <circle r="7" fill={tonal.warmAccent} opacity="0.35" className="animate-ping" />
-                            )}
+                            <circle r="7" fill={tonal.warmAccent} opacity="0.35" className="motion-safe:animate-ping" />
                             <circle r="3.5" fill={tonal.warmAccent} />
                             <circle r="1.5" fill="#ffffff" />
                           </g>
@@ -1123,9 +1135,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
         <Suspense
           fallback={
             <div
-              className={`min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${
-                prefersReducedMotion ? '' : 'animate-pulse'
-              }`}
+              className="min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse"
               role="status"
               aria-label="Loading thematic pillar briefing"
             />
@@ -1226,9 +1236,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
                   {silhouette.capital && (
                     <g transform={`translate(${silhouette.capital.x}, ${silhouette.capital.y})`}>
-                      {!prefersReducedMotion && (
-                        <circle r="12" fill={tonal.warmAccent} opacity="0.3" className="animate-ping" />
-                      )}
+                      <circle r="12" fill={tonal.warmAccent} opacity="0.3" className="motion-safe:animate-ping" />
                       <circle r="6" fill={tonal.warmAccent} />
                       <circle r="2.5" fill="#ffffff" />
                       <text

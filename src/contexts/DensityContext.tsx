@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo } from 'react';
 import { readStorageString, writeStorageString } from '../utils/storageCache';
 
 export type DensityMode = 'standard' | 'analytical' | 'editorial';
@@ -20,16 +20,16 @@ export const DensityProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return 'standard';
   });
 
-  const setDensity = (mode: DensityMode) => {
+  const setDensity = useCallback((mode: DensityMode) => {
     setDensityState(mode);
     writeStorageString('atlas_density', mode);
-  };
+  }, []);
 
-  const cycleDensity = () => {
+  const cycleDensity = useCallback(() => {
     if (density === 'standard') setDensity('analytical');
     else if (density === 'analytical') setDensity('editorial');
     else setDensity('standard');
-  };
+  }, [density, setDensity]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -38,8 +38,13 @@ export const DensityProvider: React.FC<{ children: React.ReactNode }> = ({ child
     root.dataset.density = density;
   }, [density]);
 
+  const contextValue = useMemo<DensityContextType>(
+    () => ({ density, setDensity, cycleDensity }),
+    [density, setDensity, cycleDensity]
+  );
+
   return (
-    <DensityContext.Provider value={{ density, setDensity, cycleDensity }}>
+    <DensityContext.Provider value={contextValue}>
       {children}
     </DensityContext.Provider>
   );

@@ -88,18 +88,15 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
 
         {/* Hairline Scale Bar */}
         <div className="hidden sm:flex items-center gap-1.5 pl-2 border-l border-zinc-200/90 dark:border-zinc-800">
-          <div className="flex flex-col gap-0.5">
-            <div
-              className="flex items-center justify-between text-4xs font-mono text-zinc-700 dark:text-zinc-300 leading-none tabular-nums"
-              style={{ width: `${actualBarWidthPx}px` }}
-            >
+          <div
+            className="flex flex-col gap-0.5 transition-[width] duration-200 ease-out"
+            style={{ width: `${actualBarWidthPx}px` }}
+          >
+            <div className="flex items-center justify-between w-full text-4xs font-mono text-zinc-700 dark:text-zinc-300 leading-none tabular-nums">
               <span>0</span>
               <span>{roundedKm >= 1000 ? `${(roundedKm / 1000).toFixed(0)}k` : roundedKm} km</span>
             </div>
-            <div
-              style={{ width: `${actualBarWidthPx}px` }}
-              className="h-[3px] border-b-[1.5px] border-l-[1.5px] border-r-[1.5px] border-zinc-800 dark:border-zinc-200 relative transition-[width] duration-200 ease-out"
-            >
+            <div className="w-full h-[3px] border-b-[1.5px] border-l-[1.5px] border-r-[1.5px] border-zinc-800 dark:border-zinc-200 relative">
               <div className="absolute left-1/2 -bottom-[1.5px] w-px h-[2.5px] bg-zinc-800 dark:bg-zinc-200 -translate-x-1/2" />
             </div>
           </div>
@@ -136,15 +133,15 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
       </div>
 
       {/* Hairline Scale Bar */}
-      <div className="flex flex-col gap-0.5 pt-0.5">
-        <div className="flex items-center justify-between text-4xs font-mono text-zinc-500 dark:text-zinc-400 leading-none tabular-nums" style={{ width: `${actualBarWidthPx}px` }}>
+      <div
+        className="flex flex-col gap-0.5 pt-0.5 transition-[width] duration-200 ease-out"
+        style={{ width: `${actualBarWidthPx}px` }}
+      >
+        <div className="flex items-center justify-between w-full text-4xs font-mono text-zinc-500 dark:text-zinc-400 leading-none tabular-nums">
           <span>0</span>
           <span>{roundedKm >= 1000 ? `${(roundedKm / 1000).toFixed(0)}k` : roundedKm} km ({roundedMiles} mi)</span>
         </div>
-        <div
-          style={{ width: `${actualBarWidthPx}px` }}
-          className="h-[3px] border-b-2 border-l-2 border-r-2 border-zinc-800 dark:border-zinc-200 relative transition-[width] duration-200 ease-out"
-        >
+        <div className="w-full h-[3px] border-b-2 border-l-2 border-r-2 border-zinc-800 dark:border-zinc-200 relative">
           {/* Midpoint tick */}
           <div className="absolute left-1/2 -bottom-[2px] w-px h-[3px] bg-zinc-800 dark:bg-zinc-200 -translate-x-1/2" />
         </div>

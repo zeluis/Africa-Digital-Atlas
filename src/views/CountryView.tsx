@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
@@ -88,6 +88,7 @@ import {
 } from '../utils/academicExport';
 import { speakAcademicNarration, stopAfriataSpeech } from '../utils/afriataVoiceEngine';
 import { getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import { subscribeMany } from '../utils/lazyDataLoader';
 import '../components/country/countryHeader.css';
 
 export type CountryTabType = 'overview' | 'climate' | 'economy' | 'demographics' | 'health_edu' | 'infrastructure' | 'governance' | 'heritage' | 'subnational' | 'provenance';
@@ -141,7 +142,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const criticalMineralsLoaded = useCriticalMineralsLoaded();
   const ethnicMapLoaded = useEthnicToCountryMapLoaded();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { isCountrySaved, toggleSaveCountry } = useSavedEntities();
   const [activeTab, setActiveTab] = useState<TabType>(initialTab);
   const [lastTabByGroup, setLastTabByGroup] = useState<Record<PrimaryGroup, TabType>>({
@@ -166,22 +167,21 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
   useEffect(() => {
     const bump = () => setObservatoryVersion(v => v + 1);
-    const unsubUnesco = subscribeUnescoHeritageSites(bump);
-    const unsubKingdoms = subscribeDetailedKingdoms(bump);
-    const unsubPorts = subscribeSlaveVoyagesPorts(bump);
-    const unsubArchival = subscribeArchivalCartography(bump);
-    const unsubObs = atlas.subscribeObservations(bump);
+    const unsubObservatory = subscribeMany(
+      [
+        subscribeUnescoHeritageSites,
+        subscribeDetailedKingdoms,
+        subscribeSlaveVoyagesPorts,
+        subscribeArchivalCartography,
+        (cb) => atlas.subscribeObservations(cb),
+      ],
+      bump
+    );
     ensureUnescoHeritageSitesLoaded();
     ensureDetailedKingdomsLoaded();
     ensureSlaveVoyagesPortsLoaded();
     ensureArchivalCartographyLoaded();
-    return () => {
-      unsubUnesco();
-      unsubKingdoms();
-      unsubPorts();
-      unsubArchival();
-      unsubObs();
-    };
+    return unsubObservatory;
   }, [entityId]);
   
   const entity = atlas.getEntity(entityId) || atlas.getEntity('NGA')!;
@@ -576,7 +576,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                       title={`Sync live direct CORS indicators (World Bank WDI, IMF, WHO) for ${entity.name}`}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''}`} />
                       <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live APIs'}</span>
                     </button>
                   </div>
@@ -884,7 +884,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
         {activeTab !== 'overview' && activeTab !== 'climate' && (
           <Suspense
             fallback={
-              <div className="py-12 text-center text-xs font-mono text-zinc-500 animate-pulse">
+              <div className="py-12 text-center text-xs font-mono text-zinc-500 motion-safe:animate-pulse">
                 Loading {entity.name} dossier section…
               </div>
             }

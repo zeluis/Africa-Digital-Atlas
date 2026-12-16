@@ -1,5 +1,4 @@
 import express from "express";
-import crypto from "crypto";
 import dns from "node:dns/promises";
 import http from "node:http";
 import net from "node:net";
@@ -14,6 +13,7 @@ import {
   normalizeConnectorIso3,
 } from "./src/server/serverValidation";
 import { createRateLimiter } from "./src/server/runtimeHygiene";
+import { extractInlineScriptHashesFromHtml, buildAtlasCsp } from "./src/server/cspPolicy";
 import apiRegistry from "./src/data/apiRegistry.json";
 
 dotenv.config();
@@ -63,26 +63,12 @@ if (process.env.TRUST_PROXY !== "false") {
   app.set("trust proxy", 1);
 }
 
-function extractInlineScriptHashesFromHtml(html: string): string[] {
-  const hashes: string[] = [];
-  const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-  let match: RegExpExecArray | null;
-  while ((match = scriptRegex.exec(html)) !== null) {
-    const body = match[1];
-    if (body && body.trim().length > 0) {
-      const digest = crypto.createHash("sha256").update(body, "utf8").digest("base64");
-      hashes.push(`'sha256-${digest}'`);
-    }
-  }
-  return hashes;
-}
-
 function computeSpaInlineScriptHashes(distDir: string): string[] {
   const indexHtmlPath = path.join(distDir, "index.html");
   if (!fs.existsSync(indexHtmlPath)) return [];
   try {
     const html = fs.readFileSync(indexHtmlPath, "utf8");
-    return Array.from(new Set(extractInlineScriptHashesFromHtml(html)));
+    return extractInlineScriptHashesFromHtml(html);
   } catch {
     return [];
   }
@@ -146,31 +132,17 @@ app.use((req, res, next) => {
     ...(isProdEnv ? [] : ["'unsafe-eval'"]),
   ];
 
-  // Enforce strict zero-'unsafe-inline' style CSP across all production SPA routes;
-  // allow 'unsafe-inline' only for Vite dev HMR style injection or VitePress static docs.
-  const styleDirectives =
-    isProdEnv && !isDocsRoute
-      ? ["style-src 'self'", "style-src-elem 'self'", "style-src-attr 'none'"]
-      : ["style-src 'self' 'unsafe-inline'"];
-
   res.setHeader("X-Content-Type-Options", "nosniff");
   res.setHeader("Referrer-Policy", "strict-origin-when-cross-origin");
   res.setHeader("Permissions-Policy", "camera=(), microphone=(), geolocation=()");
   res.setHeader(
     "Content-Security-Policy",
-    [
-      "default-src 'self'",
-      "base-uri 'self'",
-      "object-src 'none'",
-      "form-action 'self'",
-      "img-src 'self' data: blob: https:",
-      "media-src 'self' data: blob: https:",
-      "font-src 'self' data: https:",
-      ...styleDirectives,
-      "worker-src 'self' blob:",
-      `script-src ${scriptSrcTokens.join(" ")}`,
-      `connect-src ${CONNECT_SRC_ALLOWLIST.join(" ")}${isProdEnv ? "" : " ws: wss:"}`,
-    ].join("; ")
+    buildAtlasCsp({
+      connectSrcAllowlist: CONNECT_SRC_ALLOWLIST,
+      scriptSrcTokens,
+      isProd: isProdEnv,
+      isDocsRoute,
+    })
   );
   next();
 });
@@ -266,7 +238,7 @@ apiRouter.get("/health", (_req, res) => {
 /**
  * Ingestion Engine Status & Telemetry
  */
-apiRouter.get("/ingest/status", (req, res) => {
+apiRouter.get("/ingest/status", (_req, res) => {
   const uniqueOrganizations = new Set(
     EXTERNAL_API_CONNECTORS.map((connector: { organization?: string }) => connector.organization).filter(Boolean)
   ).size;
@@ -340,8 +312,14 @@ apiRouter.get("/research/dataset-raw", datasetRawLimiter, async (req, res) => {
  */
 apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
-  const { connectorId, countryIso3 = "GHA" } = req.body || {};
-  const safeIso3 = normalizeConnectorIso3(countryIso3);
+  const body = req.body && typeof req.body === "object" && !Array.isArray(req.body) ? req.body : null;
+  const rawConnectorId = body ? (body as Record<string, unknown>).connectorId : undefined;
+  const rawCountryIso3 = body ? (body as Record<string, unknown>).countryIso3 : undefined;
+  if (typeof rawConnectorId !== "string" || !/^[A-Za-z0-9_-]{1,64}$/.test(rawConnectorId.trim())) {
+    return res.status(400).json({ error: "Invalid connectorId" });
+  }
+  const connectorId = rawConnectorId.trim();
+  const safeIso3 = normalizeConnectorIso3(typeof rawCountryIso3 === "string" ? rawCountryIso3 : "GHA");
   const connector = EXTERNAL_API_CONNECTORS.find(c => c.id === connectorId);
   const startTime = performance.now();
 
@@ -492,7 +470,7 @@ async function startServer() {
         res.setHeader("Cache-Control", "no-cache");
         return;
       }
-      if (rel.startsWith("assets/") && /[-.][A-Za-z0-9_-]{8}\.[^./]+$/.test(baseName)) {
+      if (rel.startsWith("assets/") && /[-.][A-Za-z0-9_-]{8}(?:\.lean)?\.[^./]+$/.test(baseName)) {
         res.setHeader("Cache-Control", "public, max-age=31536000, immutable");
       }
     };

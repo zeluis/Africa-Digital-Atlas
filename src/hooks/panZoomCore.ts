@@ -66,26 +66,30 @@ export function isScrollablePanelTarget(target: EventTarget | null): boolean {
   return false;
 }
 
+export function isImeComposingEvent(e: KeyboardEvent): boolean {
+  return e.isComposing || e.keyCode === 229;
+}
+
+export function isFormOrEditableTarget(target: EventTarget | null): boolean {
+  const el = target instanceof Element ? target : null;
+  if (!el) return false;
+  const tag = el.tagName;
+  return (
+    tag === 'INPUT' ||
+    tag === 'TEXTAREA' ||
+    tag === 'SELECT' ||
+    (el as HTMLElement).isContentEditable ||
+    Boolean(el.closest('[contenteditable="true"], [role="textbox"], [role="combobox"], [role="listbox"]'))
+  );
+}
+
 export function shouldIgnoreViewportShortcut(
   e: KeyboardEvent,
   containerRef?: React.RefObject<HTMLElement | null>
 ): boolean {
-  if (e.defaultPrevented || e.isComposing || e.keyCode === 229) return true;
+  if (e.defaultPrevented || isImeComposingEvent(e)) return true;
   if (e.metaKey || e.ctrlKey) return true;
-
-  const target = e.target instanceof Element ? e.target : null;
-  if (target) {
-    const tag = target.tagName;
-    if (
-      tag === 'INPUT' ||
-      tag === 'TEXTAREA' ||
-      tag === 'SELECT' ||
-      (target as HTMLElement).isContentEditable ||
-      target.closest('[contenteditable="true"], [role="textbox"], [role="combobox"], [role="listbox"]')
-    ) {
-      return true;
-    }
-  }
+  if (isFormOrEditableTarget(e.target)) return true;
 
   if (typeof document !== 'undefined') {
     const container = containerRef?.current;
@@ -129,11 +133,13 @@ export function dispatchViewportKeyboardShortcut(
   if (e.altKey) {
     if ((e.key === 'ArrowLeft' || e.key === '[') && actions.onPrev) {
       e.preventDefault();
+      e.stopPropagation();
       actions.onPrev();
       return true;
     }
     if ((e.key === 'ArrowRight' || e.key === ']') && actions.onNext) {
       e.preventDefault();
+      e.stopPropagation();
       actions.onNext();
       return true;
     }
@@ -144,6 +150,7 @@ export function dispatchViewportKeyboardShortcut(
     case 'ArrowLeft':
       if (actions.onPan) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onPan(step, 0);
         return true;
       }
@@ -151,6 +158,7 @@ export function dispatchViewportKeyboardShortcut(
     case 'ArrowRight':
       if (actions.onPan) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onPan(-step, 0);
         return true;
       }
@@ -158,6 +166,7 @@ export function dispatchViewportKeyboardShortcut(
     case 'ArrowUp':
       if (actions.onPan) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onPan(0, step);
         return true;
       }
@@ -165,6 +174,7 @@ export function dispatchViewportKeyboardShortcut(
     case 'ArrowDown':
       if (actions.onPan) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onPan(0, -step);
         return true;
       }
@@ -173,6 +183,7 @@ export function dispatchViewportKeyboardShortcut(
     case '=':
       if (actions.onZoomIn) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onZoomIn();
         return true;
       }
@@ -181,6 +192,7 @@ export function dispatchViewportKeyboardShortcut(
     case '_':
       if (actions.onZoomOut) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onZoomOut();
         return true;
       }
@@ -188,6 +200,7 @@ export function dispatchViewportKeyboardShortcut(
     case '0':
       if (actions.onReset) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onReset();
         return true;
       }
@@ -196,6 +209,7 @@ export function dispatchViewportKeyboardShortcut(
     case 'F':
       if (actions.onToggleFullscreen) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onToggleFullscreen();
         return true;
       }
@@ -203,6 +217,7 @@ export function dispatchViewportKeyboardShortcut(
     case '[':
       if (actions.onPrev) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onPrev();
         return true;
       }
@@ -210,6 +225,7 @@ export function dispatchViewportKeyboardShortcut(
     case ']':
       if (actions.onNext) {
         e.preventDefault();
+        e.stopPropagation();
         actions.onNext();
         return true;
       }

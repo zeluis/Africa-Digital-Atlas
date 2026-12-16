@@ -61,7 +61,16 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   const [searchingId, setSearchingId] = useState<string | null>(null);
   const [userOverrides, setUserOverrides] = useState<Record<string, Partial<DoiConcordanceEntry>>>({});
   const [confirmReset, setConfirmReset] = useState(false);
+  const verifyDelayTimerRef = React.useRef<number | null>(null);
   useDoiConcordanceLoaded();
+
+  useEffect(() => {
+    return () => {
+      if (verifyDelayTimerRef.current !== null) {
+        window.clearTimeout(verifyDelayTimerRef.current);
+      }
+    };
+  }, []);
 
   const allReports = React.useMemo(() => Object.values(getAllReports()), []);
 
@@ -149,7 +158,11 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
       });
       setUserOverrides(getUserConcordanceOverrides());
       // Re-audit the updated reports
-      setTimeout(() => {
+      if (verifyDelayTimerRef.current !== null) {
+        window.clearTimeout(verifyDelayTimerRef.current);
+      }
+      verifyDelayTimerRef.current = window.setTimeout(() => {
+        verifyDelayTimerRef.current = null;
         handleVerifyAll();
       }, 300);
     } else {
@@ -315,7 +328,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     disabled={isVerifying}
                     className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white font-bold transition-all cursor-pointer shadow-xs"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isVerifying ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 ${isVerifying ? 'motion-safe:animate-spin' : ''}`} />
                     <span>{isVerifying ? 'Validating via Crossref...' : 'Run Full Crossref Audit'}</span>
                   </button>
 

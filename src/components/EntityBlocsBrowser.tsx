@@ -210,9 +210,9 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
       >
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-300/80 dark:border-emerald-700/60 text-xs font-mono font-bold text-emerald-800 dark:text-emerald-300">
-              <Layers className="w-3.5 h-3.5" />
-              <span>21 ANALYTICAL & REGIONAL ECONOMIC BLOCS</span>
+            <div className="inline-flex items-center gap-2 text-2xs font-mono font-bold tracking-wider text-emerald-700 dark:text-emerald-400">
+              <Layers className="w-3.5 h-3.5 shrink-0" />
+              <span>21 ANALYTICAL &amp; REGIONAL ECONOMIC BLOCS</span>
             </div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-zinc-950 dark:text-zinc-50 font-display tracking-tight">
               Regional Economic Communities & Geopolitical Tiers
@@ -345,7 +345,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <span>21 Groupings</span>
               </h2>
-              <span className="text-3xs font-mono font-semibold px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/60">
+              <span className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400">
                 5 Accordions
               </span>
             </div>
@@ -383,7 +383,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <span className="text-3xs font-mono font-semibold px-2 py-0.5 rounded-full bg-zinc-200/80 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
+                        <span className="text-2xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 tabular-nums">
                           {blocsInCat.length}
                         </span>
                         <m.div

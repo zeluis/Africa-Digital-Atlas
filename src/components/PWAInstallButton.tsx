@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Share2, X, Smartphone, Check } from 'lucide-react';
 import { AtlasDialog } from './common/AtlasDialog';
@@ -7,6 +7,15 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [installSuccess, setInstallSuccess] = useState(false);
+  const installTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (installTimerRef.current !== null) {
+        window.clearTimeout(installTimerRef.current);
+      }
+    };
+  }, []);
 
   // If already running as an installed PWA, hide
   if (isInstalled) {
@@ -16,8 +25,14 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
   const handleInstallClick = async () => {
     const success = await install();
     if (success) {
+      if (installTimerRef.current !== null) {
+        window.clearTimeout(installTimerRef.current);
+      }
       setInstallSuccess(true);
-      setTimeout(() => setInstallSuccess(false), 3000);
+      installTimerRef.current = window.setTimeout(() => {
+        installTimerRef.current = null;
+        setInstallSuccess(false);
+      }, 3000);
     }
   };
 

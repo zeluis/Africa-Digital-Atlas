@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useState, useEffect, useMemo, useRef } from 'react';
 import { readStorageJson, writeStorageJson, removeStorageKey } from '../utils/storageCache';
 
 interface SavedEntitiesContextType {
@@ -69,41 +69,48 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
     writeStorageJson('atlas_recent_searches', recentSearches);
   }, [recentSearches]);
 
-  const toggleSaveCountry = (countryId: string) => {
+  const savedCountrySet = useMemo(() => new Set(savedCountries), [savedCountries]);
+  const savedRegionSet = useMemo(() => new Set(savedRegions), [savedRegions]);
+  const savedPlateSet = useMemo(() => new Set(savedPlates), [savedPlates]);
+
+  const toggleSaveCountry = useCallback((countryId: string) => {
     skipPersistRef.current = false;
     const id = countryId.toUpperCase();
     setSavedCountries(prev => 
       prev.includes(id) ? prev.filter(c => c !== id) : [...prev, id]
     );
-  };
+  }, []);
 
-  const isCountrySaved = (countryId: string): boolean => {
-    return savedCountries.includes(countryId.toUpperCase());
-  };
+  const isCountrySaved = useCallback(
+    (countryId: string): boolean => savedCountrySet.has(countryId.toUpperCase()),
+    [savedCountrySet]
+  );
 
-  const toggleSaveRegion = (region: string) => {
+  const toggleSaveRegion = useCallback((region: string) => {
     skipPersistRef.current = false;
     setSavedRegions(prev => 
       prev.includes(region) ? prev.filter(r => r !== region) : [...prev, region]
     );
-  };
+  }, []);
 
-  const isRegionSaved = (region: string): boolean => {
-    return savedRegions.includes(region);
-  };
+  const isRegionSaved = useCallback(
+    (region: string): boolean => savedRegionSet.has(region),
+    [savedRegionSet]
+  );
 
-  const toggleSavePlate = (plateId: string) => {
+  const toggleSavePlate = useCallback((plateId: string) => {
     skipPersistRef.current = false;
     setSavedPlates(prev => 
       prev.includes(plateId) ? prev.filter(p => p !== plateId) : [...prev, plateId]
     );
-  };
+  }, []);
 
-  const isPlateSaved = (plateId: string): boolean => {
-    return savedPlates.includes(plateId);
-  };
+  const isPlateSaved = useCallback(
+    (plateId: string): boolean => savedPlateSet.has(plateId),
+    [savedPlateSet]
+  );
 
-  const addRecentSearch = (term: string) => {
+  const addRecentSearch = useCallback((term: string) => {
     skipPersistRef.current = false;
     const clean = term.trim();
     if (!clean) return;
@@ -111,14 +118,14 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
       const filtered = prev.filter(s => s.toLowerCase() !== clean.toLowerCase());
       return [clean, ...filtered].slice(0, 8);
     });
-  };
+  }, []);
 
-  const clearRecentSearches = () => {
+  const clearRecentSearches = useCallback(() => {
     skipPersistRef.current = false;
     setRecentSearches([]);
-  };
+  }, []);
 
-  const resetSavedEntities = () => {
+  const resetSavedEntities = useCallback(() => {
     skipPersistRef.current = true;
     setSavedCountries([]);
     setSavedRegions([]);
@@ -128,26 +135,43 @@ export const SavedEntitiesProvider: React.FC<{ children: React.ReactNode }> = ({
     removeStorageKey('atlas_saved_regions');
     removeStorageKey('atlas_saved_plates');
     removeStorageKey('atlas_recent_searches');
-  };
+  }, []);
+
+  const contextValue = useMemo<SavedEntitiesContextType>(
+    () => ({
+      savedCountries,
+      savedRegions,
+      savedPlates,
+      recentSearches,
+      toggleSaveCountry,
+      isCountrySaved,
+      toggleSaveRegion,
+      isRegionSaved,
+      toggleSavePlate,
+      isPlateSaved,
+      addRecentSearch,
+      clearRecentSearches,
+      resetSavedEntities,
+    }),
+    [
+      savedCountries,
+      savedRegions,
+      savedPlates,
+      recentSearches,
+      toggleSaveCountry,
+      isCountrySaved,
+      toggleSaveRegion,
+      isRegionSaved,
+      toggleSavePlate,
+      isPlateSaved,
+      addRecentSearch,
+      clearRecentSearches,
+      resetSavedEntities,
+    ]
+  );
 
   return (
-    <SavedEntitiesContext.Provider
-      value={{
-        savedCountries,
-        savedRegions,
-        savedPlates,
-        recentSearches,
-        toggleSaveCountry,
-        isCountrySaved,
-        toggleSaveRegion,
-        isRegionSaved,
-        toggleSavePlate,
-        isPlateSaved,
-        addRecentSearch,
-        clearRecentSearches,
-        resetSavedEntities
-      }}
-    >
+    <SavedEntitiesContext.Provider value={contextValue}>
       {children}
     </SavedEntitiesContext.Provider>
   );

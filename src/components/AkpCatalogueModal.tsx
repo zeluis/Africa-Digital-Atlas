@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
 import {
   X,
   Search,
@@ -54,6 +54,15 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPillar, setSelectedPillar] = useState<string>('all');
   const [downloadSuccessToast, setDownloadSuccessToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) {
+        window.clearTimeout(toastTimerRef.current);
+      }
+    };
+  }, []);
 
   const filteredDatasets = useMemo(() => {
     return AKP_REGISTRY_241_DATASETS.filter((item) => {
@@ -74,8 +83,12 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
   }, [searchQuery, selectedPillar, akpRegistryLoaded]);
 
   const handleSimulateDownload = (dataset: AkpDatasetRecord, format: string) => {
+    if (toastTimerRef.current !== null) {
+      window.clearTimeout(toastTimerRef.current);
+    }
     setDownloadSuccessToast(`Exporting ${dataset.code} in ${format} format...`);
-    setTimeout(() => {
+    toastTimerRef.current = window.setTimeout(() => {
+      toastTimerRef.current = null;
       setDownloadSuccessToast(null);
     }, 3000);
   };

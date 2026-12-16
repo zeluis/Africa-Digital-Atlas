@@ -1,4 +1,5 @@
 import { useEffect, useRef, RefObject } from 'react';
+import { isImeComposingEvent } from './panZoomCore';
 
 export interface UseDismissibleLayerOptions {
   isOpen: boolean;
@@ -42,7 +43,7 @@ export function useDismissibleLayer({
     };
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.isComposing || event.keyCode === 229) return;
+      if (isImeComposingEvent(event)) return;
       if (event.key === 'Escape') {
         event.preventDefault();
         onDismissRef.current();

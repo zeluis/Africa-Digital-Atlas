@@ -203,9 +203,9 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
         {isPlaying ? (
           <>
             <div className="flex items-end gap-0.5 h-3.5 w-3.5">
-              <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:-0.3s] h-full" />
-              <span className="w-0.5 bg-white rounded-full animate-bounce [animation-delay:-0.15s] h-2/3" />
-              <span className="w-0.5 bg-white rounded-full animate-bounce h-full" />
+              <span className="w-0.5 bg-white rounded-full motion-safe:animate-bounce [animation-delay:-0.3s] h-full" />
+              <span className="w-0.5 bg-white rounded-full motion-safe:animate-bounce [animation-delay:-0.15s] h-2/3" />
+              <span className="w-0.5 bg-white rounded-full motion-safe:animate-bounce h-full" />
             </div>
             <span className="text-2xs font-mono tracking-tight">Narrating</span>
           </>

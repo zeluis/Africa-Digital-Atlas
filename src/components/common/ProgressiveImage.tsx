@@ -84,10 +84,10 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
               <div 
                 className="absolute inset-0 opacity-[0.08] dark:opacity-[0.06] pointer-events-none parchment-dot-matting"
               />
-              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/30 dark:via-amber-900/10 to-transparent animate-pulse" />
+              <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/30 dark:via-amber-900/10 to-transparent motion-safe:animate-pulse" />
               {showParchementPlaceholder && (
                 <div className="absolute inset-0 flex items-center justify-center text-amber-900/30 dark:text-amber-100/15">
-                  <BookOpen className="w-6 h-6 animate-pulse" />
+                  <BookOpen className="w-6 h-6 motion-safe:animate-pulse" />
                 </div>
               )}
             </div>

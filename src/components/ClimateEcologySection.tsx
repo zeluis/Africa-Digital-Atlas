@@ -119,12 +119,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
   // Render weather icon based on WMO condition
   const renderLiveWeatherIcon = () => {
-    if (!weatherData) return <Sun className="w-8 h-8 text-amber-500 animate-pulse" />;
+    if (!weatherData) return <Sun className="w-8 h-8 text-amber-500 motion-safe:animate-pulse" />;
     const wmoInfo = decodeWmoCode(weatherData.weatherCode);
 
     switch (wmoInfo.iconType) {
       case 'sun':
-        return <Sun className="w-8 h-8 text-amber-500 animate-spin-slow" />;
+        return <Sun className="w-8 h-8 text-amber-500 motion-safe:animate-spin-slow" />;
       case 'sun-cloud':
         return <CloudSun className="w-8 h-8 text-amber-500" />;
       case 'cloud':
@@ -132,7 +132,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
       case 'rain':
         return <CloudRain className="w-8 h-8 text-cyan-600" />;
       case 'thunder':
-        return <CloudLightning className="w-8 h-8 text-amber-500 animate-pulse" />;
+        return <CloudLightning className="w-8 h-8 text-amber-500 motion-safe:animate-pulse" />;
       case 'fog':
         return <CloudFog className="w-8 h-8 text-zinc-500" />;
       default:
@@ -216,7 +216,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 shadow-xs transition-all cursor-pointer disabled:opacity-50"
               title={t('weather.refresh', 'Refresh Weather')}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingWeather ? 'animate-spin text-emerald-600' : 'text-zinc-500'}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isLoadingWeather ? 'motion-safe:animate-spin text-emerald-600' : 'text-zinc-500'}`} />
               <span className="hidden sm:inline">{t('weather.refresh', 'Refresh')}</span>
             </button>
           </div>

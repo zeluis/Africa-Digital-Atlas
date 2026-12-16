@@ -36,7 +36,7 @@ import {
 } from '../../utils/academicExport';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { AFRIATA_SITE_URL } from '../../utils/citationFormatter';
+import { AFRIATA_SITE_URL, escapeBibtexValue } from '../../utils/citationFormatter';
 
 export type AcademiaVariant = ArchivalAcademiaVariant;
 
@@ -275,11 +275,11 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
         case 'bibtex':
           return `@misc{UNESCO_WHC_${idNum},
   author = {{UNESCO World Heritage Centre}},
-  title = {${title}},
-  year = {${inscriptYear}},
-  howpublished = {UNESCO World Heritage Centre (${stateParty})},
-  note = {Category: ${u.category}, Criteria: ${u.criteriaTxt}, License: ${licenseNotice}},
-  url = {${unescoUrl}}
+  title = {${escapeBibtexValue(title)}},
+  year = {${escapeBibtexValue(String(inscriptYear))}},
+  howpublished = {${escapeBibtexValue(`UNESCO World Heritage Centre (${stateParty})`)}},
+  note = {${escapeBibtexValue(`Category: ${u.category}, Criteria: ${u.criteriaTxt}, License: ${licenseNotice}`)}},
+  url = {${escapeBibtexValue(unescoUrl)}}
 }`;
         default:
           return '';
@@ -305,12 +305,12 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
         return `${authors} (${year}) '${title}', Plate ${regId}. In ${source}. Available at: ${url} (Accessed: ${accessDate}).`;
       case 'bibtex':
         return `@misc{${safeBibtexKey},
-  author = {${authors}},
-  title = {${title}},
-  year = {${year}},
-  howpublished = {Archival Iconography: A Visual Record of Castas & Colonial Archive},
-  note = {Plate ID: ${regId}, Identifier: ${illustration.identifier || ideId}},
-  url = {${url}}
+  author = {${escapeBibtexValue(authors)}},
+  title = {${escapeBibtexValue(title)}},
+  year = {${escapeBibtexValue(year)}},
+  howpublished = {Archival Iconography: A Visual Record of Castas \\& Colonial Archive},
+  note = {${escapeBibtexValue(`Plate ID: ${regId}, Identifier: ${illustration.identifier || ideId}`)}},
+  url = {${escapeBibtexValue(url)}}
 }`;
       default:
         return '';

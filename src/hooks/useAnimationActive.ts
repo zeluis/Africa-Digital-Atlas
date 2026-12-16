@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, RefObject } from 'react';
+import { isReducedMotionActive, subscribeReducedMotion } from '../utils/motion';
 
 export interface AnimationActiveState {
   isActive: boolean;
@@ -34,9 +35,7 @@ export function useAnimationActive(
     typeof document !== 'undefined' ? Boolean(document.hidden) : false
   );
   const [prefersReducedMotion, setPrefersReducedMotion] = useState<boolean>(() =>
-    typeof window !== 'undefined' && typeof window.matchMedia === 'function'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false
+    isReducedMotionActive()
   );
 
   const isActive = enabled && isIntersecting && !isDocumentHidden && !prefersReducedMotion;
@@ -88,14 +87,13 @@ export function useAnimationActive(
   }, [enabled]);
 
   useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mql = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const handleMotionChange = (e: MediaQueryListEvent) => {
-      setPrefersReducedMotion(e.matches);
-      updateAndNotify({ prefersReducedMotion: e.matches });
+    const syncMotion = () => {
+      const reduced = isReducedMotionActive();
+      setPrefersReducedMotion(reduced);
+      updateAndNotify({ prefersReducedMotion: reduced });
     };
-    mql.addEventListener('change', handleMotionChange);
-    return () => mql.removeEventListener('change', handleMotionChange);
+    syncMotion();
+    return subscribeReducedMotion(syncMotion);
   }, [enabled]);
 
   useEffect(() => {

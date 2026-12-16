@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useSyncExternalStore } from 'react';
 import { fetchWithTimeout, isPermittedJsonContentType } from './apiClient';
 
 export interface LazyAssetStatus<T> {
@@ -116,18 +116,16 @@ export function createLazyAssetStore<T>(
     return ensureLoaded();
   };
 
+  const getSnapshot = () => loaded;
+
   const useLoaded = (): boolean => {
-    const [ready, setReady] = useState<boolean>(loaded);
+    const ready = useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
     useEffect(() => {
-      if (loaded) {
-        if (!ready) setReady(true);
-        return;
+      if (!loaded) {
+        void ensureLoaded();
       }
-      const unsub = subscribe(() => setReady(loaded));
-      void ensureLoaded();
-      return unsub;
-    }, [ready]);
+    }, []);
 
     return ready;
   };
@@ -160,3 +158,22 @@ export function createLazyAssetStore<T>(
 
   return { isLoaded, getError, ensureLoaded, retry, subscribe, useLoaded, useStatus };
 }
+
+export type LazySubscriber = (listener: () => void) => () => void;
+
+/**
+ * Subscribes a single listener to multiple lazy dataset stores and returns a
+ * combined cleanup callback.
+ */
+export function subscribeMany(
+  subscribers: ReadonlyArray<LazySubscriber>,
+  listener: () => void
+): () => void {
+  const unsubs = subscribers.map((subscribe) => subscribe(listener));
+  return () => {
+    for (const unsub of unsubs) {
+      unsub();
+    }
+  };
+}
+

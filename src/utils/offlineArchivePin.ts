@@ -1,11 +1,15 @@
-import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
+import { resolveAssetPath } from './assetPath';
 import { fetchWithTimeout } from './apiClient';
+import {
+  OFFLINE_ARCHIVE_CACHE_NAME,
+  DEFERRED_ATLAS_DATA_CACHE_NAME,
+  getScopedArchivalCacheNames,
+} from './storageCache';
 import { ensureAfricaSvgMapLoaded } from '../data/svgMaps';
 import { atlas } from '../data/atlas-store';
 import { ensureCountryHeaderDataLoaded } from '../data/countryHeaderData';
 
-export const OFFLINE_ARCHIVE_CACHE_NAME = 'afriata-pinned-archive';
-export const DEFERRED_ATLAS_DATA_CACHE_NAME = 'deferred-atlas-data-cache';
+export { OFFLINE_ARCHIVE_CACHE_NAME, DEFERRED_ATLAS_DATA_CACHE_NAME };
 export const OFFLINE_PIN_CHANGED_EVENT = 'afriata-offline-pin-changed';
 const TIER_PIN_MARKER_PREFIX = '__tier_pinned__:';
 
@@ -333,13 +337,12 @@ export function isExtendedArchivePinSupported(): boolean {
 async function countArchivalCachedImages(): Promise<number> {
   if (!isExtendedArchivePinSupported()) return 0;
   try {
-    const scope = getDeploymentCacheScope();
-    const cacheNames = [
-      `africa-archival-plates-${scope}-v1`,
-      `africa-atlas-heritage-${scope}-v1.4`,
-    ];
+    const cacheNames = getScopedArchivalCacheNames();
     let total = 0;
     for (const name of cacheNames) {
+      if (typeof window.caches.has === 'function' && !(await window.caches.has(name))) {
+        continue;
+      }
       const cache = await window.caches.open(name);
       if (typeof cache?.keys === 'function') {
         const keys = await cache.keys();
@@ -384,14 +387,29 @@ export async function getExtendedArchivePinStatus(): Promise<ExtendedArchivePinS
   }
 
   try {
+    const hasPinnedCache =
+      typeof window.caches.has === 'function'
+        ? await window.caches.has(OFFLINE_ARCHIVE_CACHE_NAME)
+        : true;
     const [cache, archivalImagesCached] = await Promise.all([
-      window.caches.open(OFFLINE_ARCHIVE_CACHE_NAME),
+      hasPinnedCache ? window.caches.open(OFFLINE_ARCHIVE_CACHE_NAME) : Promise.resolve(null),
       countArchivalCachedImages(),
     ]);
     const tierStatuses: OfflineArchiveTierStatus[] = await Promise.all(
       OFFLINE_ARCHIVE_TIERS.map(async (tier) => {
         const urls = getTierAssetUrls(tier);
         const assetTotal = urls.length + tier.chunkLoaders.length;
+        if (!cache) {
+          return {
+            id: tier.id,
+            label: tier.label,
+            description: tier.description,
+            estimatedSizeLabel: tier.estimatedSizeLabel,
+            isPinned: false,
+            pinnedCount: 0,
+            totalCount: assetTotal,
+          };
+        }
         if (urls.length > 0 && tier.chunkLoaders.length === 0) {
           const matches = await Promise.all(urls.map(async (url) => Boolean(await cache.match(url))));
           const pinnedCount = matches.filter(Boolean).length;

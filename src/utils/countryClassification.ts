@@ -3,7 +3,21 @@
  * consolidated across ExploreView, atlasCrossLinks, and search indexing.
  */
 
+import type { AfricanRegion } from '../data/types';
+
 export type CountryTopologyType = 'coastal' | 'landlocked' | 'sids';
+
+export const ALL_AFRICAN_REGIONS: readonly AfricanRegion[] = [
+  'Northern Africa',
+  'Western Africa',
+  'Central Africa',
+  'Eastern Africa',
+  'Southern Africa',
+];
+
+export const ALL_AFRICAN_REGIONS_SET: ReadonlySet<AfricanRegion> = new Set<AfricanRegion>(
+  ALL_AFRICAN_REGIONS
+);
 
 export const AFRICAN_SIDS_ISO3 = new Set<string>(['CPV', 'STP', 'MUS', 'SYC', 'COM']);
 

@@ -37,19 +37,21 @@ export interface AfricaMapFinalLayerProps {
   hoveredUnescoSite?: UnescoSiteMetadata | null;
   onHoverUnescoSite?: (site: UnescoSiteMetadata | null, event?: React.MouseEvent) => void;
   onSelectUnescoSite?: (site: UnescoSiteMetadata, event?: React.MouseEvent) => void;
-  visibleRegions: Set<AfricanRegion>;
+  visibleRegions: ReadonlySet<AfricanRegion>;
   activeRegionFilter: string;
   activeBlocFilter?: string | null;
   blocMemberSet?: Set<string> | null;
   getCountryFill: (country: { id: string; unRegion: AfricanRegion; originalColor?: string }, isSelected: boolean, isHovered: boolean) => string;
-  handleCountryHover: (countryId: string, event?: React.SyntheticEvent) => void;
-  handleCountryLeave: () => void;
-  handleCountryClick: (countryId: string, event?: React.SyntheticEvent) => void;
+  handleCountryHover?: (countryId: string, event?: React.SyntheticEvent) => void;
+  handleCountryLeave?: () => void;
+  handleCountryClick?: (countryId: string, event?: React.SyntheticEvent) => void;
   handleAdmin1Click?: (admin1: { id: string; name: string; countryId: string }, event: React.MouseEvent) => void;
-  setHoveredAdmin1: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
+  setHoveredAdmin1?: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
   onOpenColophonModal?: () => void;
   isolatedCountryId?: string | null;
 }
+
+const NOOP = () => {};
 
 interface CountryVectorGroupFinalProps {
   country: AfricaFinalCountryPath;
@@ -451,11 +453,11 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
   activeBlocFilter,
   blocMemberSet,
   getCountryFill,
-  handleCountryHover,
-  handleCountryLeave,
-  handleCountryClick,
+  handleCountryHover = NOOP,
+  handleCountryLeave = NOOP,
+  handleCountryClick = NOOP,
   handleAdmin1Click,
-  setHoveredAdmin1,
+  setHoveredAdmin1 = NOOP,
   onOpenColophonModal,
   isolatedCountryId = null
 }) => {
@@ -874,8 +876,8 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
           sites={unescoSites}
           selectedSite={selectedUnescoSite}
           hoveredSite={hoveredUnescoSite}
-          onHoverSite={onHoverUnescoSite || (() => {})}
-          onSelectSite={onSelectUnescoSite || (() => {})}
+          onHoverSite={onHoverUnescoSite || NOOP}
+          onSelectSite={onSelectUnescoSite || NOOP}
         />
       )}
 

@@ -437,10 +437,10 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 aria-label="Loading summary paragraph"
                 role="status"
               >
-                <div className="h-3 bg-parchment-border/80 dark:bg-parchment-border-dark/80 rounded-md w-full animate-pulse" />
-                <div className="h-3 bg-parchment-border/70 dark:bg-parchment-border-dark/70 rounded-md w-[95%] animate-pulse" />
-                <div className="h-3 bg-parchment-border/60 dark:bg-parchment-border-dark/60 rounded-md w-[88%] animate-pulse" />
-                <div className="h-3 bg-parchment-border/50 dark:bg-parchment-border-dark/50 rounded-md w-[60%] animate-pulse" />
+                <div className="h-3 bg-parchment-border/80 dark:bg-parchment-border-dark/80 rounded-md w-full motion-safe:animate-pulse" />
+                <div className="h-3 bg-parchment-border/70 dark:bg-parchment-border-dark/70 rounded-md w-[95%] motion-safe:animate-pulse" />
+                <div className="h-3 bg-parchment-border/60 dark:bg-parchment-border-dark/60 rounded-md w-[88%] motion-safe:animate-pulse" />
+                <div className="h-3 bg-parchment-border/50 dark:bg-parchment-border-dark/50 rounded-md w-[60%] motion-safe:animate-pulse" />
               </div>
             ) : (
               <p 

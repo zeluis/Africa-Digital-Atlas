@@ -1,22 +1,21 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef } from 'react';
 import { useTranslation } from '../i18n/LanguageContext';
 import { SupportedLanguage } from '../i18n/types';
 import { Globe, Check, ChevronDown } from 'lucide-react';
+import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
 export const LanguageSelector: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { language, setLanguage, currentLanguageOption, availableLanguages } = useTranslation();
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  useDismissibleLayer({
+    isOpen,
+    onDismiss: () => setIsOpen(false),
+    refs: [dropdownRef],
+    restoreFocusRef: triggerRef,
+  });
 
   const handleSelectLanguage = (code: SupportedLanguage) => {
     setLanguage(code);
@@ -26,6 +25,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
   return (
     <div ref={dropdownRef} className={`relative inline-block text-left ${className}`} id="app-language-selector">
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setIsOpen((prev) => !prev)}
         className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900/90 hover:bg-zinc-800 text-xs font-medium text-zinc-200 hover:text-white transition-all cursor-pointer shadow-xs focus:outline-hidden focus:ring-2 focus:ring-emerald-500/50"

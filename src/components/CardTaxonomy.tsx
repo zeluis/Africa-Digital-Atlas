@@ -94,7 +94,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
       <div className="density-prose prose prose-zinc dark:prose-invert text-zinc-600 dark:text-zinc-300 text-sm leading-relaxed mb-4">
         <p>{narrative}</p>
         {isExpanded && readMoreContent && (
-          <div className="mt-3 pt-3 border-t border-zinc-200 dark:border-zinc-800/80 text-zinc-500 dark:text-zinc-400 animate-enter-japandi">
+          <div className="mt-3 pt-3 border-t border-zinc-200 dark:border-zinc-800/80 text-zinc-500 dark:text-zinc-400 motion-safe:animate-enter-japandi">
             <p>{readMoreContent}</p>
           </div>
         )}

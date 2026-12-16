@@ -43,7 +43,11 @@ import {
 } from 'lucide-react';
 import { getCountryTradeFlows, useCriticalMineralsLoaded } from '../data/criticalMineralsData';
 import { ENTITY_BLOCS, type EntityBlocId } from '../data/entityBlocs';
-import { AFRICAN_SIDS_ISO3, AFRICAN_LANDLOCKED_ISO3 } from '../utils/countryClassification';
+import {
+  ALL_AFRICAN_REGIONS,
+  AFRICAN_SIDS_ISO3,
+  AFRICAN_LANDLOCKED_ISO3,
+} from '../utils/countryClassification';
 import {
   parseExploreHashQuery,
   buildExploreHash,
@@ -52,6 +56,8 @@ import {
   type ExploreSortOrder as SortOrder,
   type ExploreViewLayout,
 } from '../utils/urlRouting';
+
+const EXPLORE_REGION_FILTERS: readonly (AfricanRegion | 'All')[] = ['All', ...ALL_AFRICAN_REGIONS];
 
 interface ExploreViewProps {
   onSelectCountry: (entityId: string) => void;
@@ -144,14 +150,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
 
   const allEntities = useMemo(() => atlas.getAllEntities(), [extendedLoaded]);
 
-  const regions: (AfricanRegion | 'All')[] = [
-    'All',
-    'Northern Africa',
-    'Western Africa',
-    'Central Africa',
-    'Eastern Africa',
-    'Southern Africa'
-  ];
+  const regions = EXPLORE_REGION_FILTERS;
 
   const REGION_PILL_BG_CLASSES: Record<AfricanRegion | 'All', string> = {
     'All': 'bg-[#047857]',

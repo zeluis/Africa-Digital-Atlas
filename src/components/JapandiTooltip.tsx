@@ -87,7 +87,7 @@ export const JapandiTooltip: React.FC<JapandiTooltipProps> = ({
           ref={tooltipRef}
           id={tooltipId}
           role="tooltip"
-          className={`fixed top-0 left-0 z-50 pointer-events-none max-w-xs transition-opacity duration-150 ease-[var(--ease-japandi)] ${positioned ? 'opacity-100 animate-enter-japandi' : 'opacity-0'}`}
+          className={`fixed top-0 left-0 z-50 pointer-events-none max-w-xs transition-opacity duration-150 ease-[var(--ease-japandi)] ${positioned ? 'opacity-100 motion-safe:animate-enter-japandi' : 'opacity-0'}`}
           style={{
             transform: `translate3d(${coords.x}px, ${coords.y}px, 0)`,
           }}

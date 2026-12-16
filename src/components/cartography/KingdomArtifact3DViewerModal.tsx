@@ -4,6 +4,7 @@ import { AtlasDialog } from '../common/AtlasDialog';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
 import { canvasToPngBlob, downloadBlob } from '../../utils/exportUtils';
+import { isImeComposingEvent, isFormOrEditableTarget } from '../../hooks/panZoomCore';
 import { 
   Box, 
   RotateCw, 
@@ -909,9 +910,10 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
   // Keyboard shortcut listener (Space toggles auto-rotation outside buttons/inputs; Esc handled by AtlasDialog)
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (isImeComposingEvent(e)) return;
       if (e.key === ' ') {
         const target = e.target as HTMLElement | null;
-        if (target && target.closest('button, input, textarea, select, a')) return;
+        if (isFormOrEditableTarget(target) || target?.closest('button, a')) return;
         e.preventDefault();
         setIsAutoRotating(prev => !prev);
       }
@@ -1034,7 +1036,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                   }`}
                   title="Toggle 360° auto-rotation"
                 >
-                  <RotateCw className={`w-3.5 h-3.5 ${isAutoRotating ? 'animate-spin-slow' : ''}`} />
+                  <RotateCw className={`w-3.5 h-3.5 ${isAutoRotating ? 'motion-safe:animate-spin-slow' : ''}`} />
                   <span>{isAutoRotating ? 'Auto 360°' : 'Manual'}</span>
                 </button>
 

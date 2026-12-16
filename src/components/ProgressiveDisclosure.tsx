@@ -63,7 +63,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
         id={`orientation-panel-${activeQuestion}`}
         role="tabpanel"
         aria-labelledby={`orientation-tab-${activeQuestion}`}
-        className="animate-enter-japandi"
+        className="motion-safe:animate-enter-japandi"
       >
         {activeQuestion === 'what' && (
           <div className="space-y-3">
@@ -244,7 +244,7 @@ export const ProgressiveAccordion: React.FC<ProgressiveAccordionProps> = ({
             </button>
 
             {isOpen && (
-              <div className="px-4 pb-5 md:px-5 border-t border-zinc-100 dark:border-zinc-800/80 pt-3 text-xs md:text-sm text-zinc-600 dark:text-zinc-300 animate-enter-japandi">
+              <div className="px-4 pb-5 md:px-5 border-t border-zinc-100 dark:border-zinc-800/80 pt-3 text-xs md:text-sm text-zinc-600 dark:text-zinc-300 motion-safe:animate-enter-japandi">
                 {item.content}
               </div>
             )}

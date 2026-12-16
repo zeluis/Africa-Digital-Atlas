@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
 import { useSvgViewBoxPanZoom } from '../../hooks/usePanZoomViewport';
+import { getIsDarkTheme, subscribeDarkTheme } from '../../utils/a11y';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { m, AnimatePresence } from 'motion/react';
 import { REGIONAL_ROUTE_FLOWS } from '../../data/slaveVoyagesData';
@@ -310,11 +311,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       }
     };
 
-    let cachedIsDark = document.documentElement.classList.contains('dark');
-    const themeObserver = new MutationObserver(() => {
-      cachedIsDark = document.documentElement.classList.contains('dark');
+    let cachedIsDark = getIsDarkTheme();
+    const unsubscribeTheme = subscribeDarkTheme(() => {
+      cachedIsDark = getIsDarkTheme();
     });
-    themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
     let lastTime = performance.now();
 
@@ -449,7 +449,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       wakeFlowLoopRef.current = null;
       window.removeEventListener('resize', handleResize);
       resizeObserver?.disconnect();
-      themeObserver.disconnect();
+      unsubscribeTheme();
       if (animFrameIdRef.current) {
         cancelAnimationFrame(animFrameIdRef.current);
         animFrameIdRef.current = null;
@@ -505,7 +505,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       <div className="flex flex-wrap items-center justify-between p-4 bg-parchment-warm dark:bg-zinc-900/95 border-b border-parchment-sand dark:border-zinc-800 gap-3">
         <div className="flex items-center gap-3">
           <div className="p-2.5 rounded-xl bg-orange-700/10 text-orange-700 border border-orange-700/25 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30 shadow-xs">
-            <Compass className="w-5 h-5 animate-spin-slow" />
+            <Compass className="w-5 h-5 motion-safe:animate-spin-slow" />
           </div>
           <div>
             <div className="flex items-center gap-2">
@@ -609,7 +609,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             }`}
             title="Toggle Route Seasonality Simulator Sliding Panel"
           >
-            <Wind className={`w-3.5 h-3.5 ${isSeasonalityActive ? 'text-white animate-spin-slow' : 'text-orange-700'}`} />
+            <Wind className={`w-3.5 h-3.5 ${isSeasonalityActive ? 'text-white motion-safe:animate-spin-slow' : 'text-orange-700'}`} />
             <span>Seasonality Simulator</span>
             <span className={`px-1.5 py-0.2 rounded-md text-4xs font-bold ${
               isSeasonalityActive
@@ -1398,7 +1398,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                   <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-cyan-500/30 space-y-2">
                     <div className="flex items-center justify-between">
                       <span className="text-3xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
-                        <Waves className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 animate-pulse" />
+                        <Waves className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 motion-safe:animate-pulse" />
                         <span>Hydrodynamic Stream Engine</span>
                       </span>
                       <span className="text-3xs font-mono text-cyan-800 dark:text-cyan-300 font-bold">

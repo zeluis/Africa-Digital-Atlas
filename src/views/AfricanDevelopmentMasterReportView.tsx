@@ -86,7 +86,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   };
 
   if (!masterLoaded || MASTER_REPORT_SECTIONS.length === 0 || TADEI_MONOPSONY_CASE_STUDIES.length === 0) {
-    const pulse = prefersReducedMotion ? '' : 'animate-pulse';
+    const pulse = 'motion-safe:animate-pulse';
     return (
       <article
         aria-label="The Structural and Evolutionary Foundations of African Development Master Treatise"

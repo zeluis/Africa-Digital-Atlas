@@ -357,7 +357,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               title="Export High-Resolution Vector/Raster Map"
             >
               {isExporting || isExportingSvg ? (
-                <Loader2 className="w-3 h-3 animate-spin" />
+                <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
               ) : (
                 <Download className="w-3 h-3" />
               )}

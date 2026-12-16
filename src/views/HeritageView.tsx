@@ -99,6 +99,15 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     );
     return Array.isArray(parsed) && parsed.length > 0 && Boolean(parsed[0]?.license);
   });
+  const xmlModalTimerRef = React.useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (xmlModalTimerRef.current !== null) {
+        window.clearTimeout(xmlModalTimerRef.current);
+      }
+    };
+  }, []);
 
   const [unescoSites, setUnescoSites] = useState<UnescoSiteMetadata[]>(() => {
     const parsed = readStorageJson<UnescoSiteMetadata[] | null>(
@@ -254,7 +263,11 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
       type: 'success',
       message: `Extracted ${extracted.length} UNESCO World Heritage sites across Africa and the Arab States.`
     });
-    setTimeout(() => {
+    if (xmlModalTimerRef.current !== null) {
+      window.clearTimeout(xmlModalTimerRef.current);
+    }
+    xmlModalTimerRef.current = window.setTimeout(() => {
+      xmlModalTimerRef.current = null;
       setIsXmlModalOpen(false);
       setXmlImportStatus(null);
     }, 1200);

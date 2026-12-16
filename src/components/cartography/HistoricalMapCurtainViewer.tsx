@@ -15,6 +15,7 @@ import {
 import { SlidersHorizontal } from 'lucide-react';
 import { AfricaMapFinalLayer } from '../AfricaMapFinalLayer';
 import { AfricanRegion } from '../../data/types';
+import { ALL_AFRICAN_REGIONS_SET } from '../../utils/countryClassification';
 import { useAfricaFinalMap } from '../../utils/svgMapLoader';
 import { getRegionTonalPalette } from '../../data/unGeoschemeColors';
 import { AFRICA_FINAL_VIEWBOX, AFRICA_FINAL_TRANSFORM } from '../../data/africaFinalGeometry';
@@ -831,13 +832,9 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                         showThematicOverlays={false}
                         showPowerPlants={false}
                         showProtectedAreas={false}
-                        visibleRegions={new Set(['Northern Africa', 'Western Africa', 'Central Africa', 'Eastern Africa', 'Southern Africa'])}
+                        visibleRegions={ALL_AFRICAN_REGIONS_SET}
                         activeRegionFilter="All"
                         getCountryFill={getCountryFill}
-                        handleCountryHover={() => {}}
-                        handleCountryLeave={() => {}}
-                        handleCountryClick={() => {}}
-                        setHoveredAdmin1={() => {}}
                       />
                     </g>
                   </svg>
@@ -971,7 +968,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                     transition={{ duration: 0.15 }}
                     className="absolute top-16 left-1/2 -translate-x-1/2 z-35 px-4 py-2 rounded-2xl bg-stone-950/95 text-stone-100 border border-amber-500/50 shadow-2xl backdrop-blur-md text-xs font-sans flex items-center gap-3 pointer-events-none"
                   >
-                    <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0 animate-pulse" aria-hidden="true">
+                    <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0 motion-safe:animate-pulse" aria-hidden="true">
                       <circle cx="6" cy="6" r="5" fill={hoveredTradeCorridor.color} />
                     </svg>
                     <div className="text-left">

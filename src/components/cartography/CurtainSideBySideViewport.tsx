@@ -16,6 +16,7 @@ import type { TradeCorridorPath } from '../../data/preColonialKingdomsDetailed';
 import type { useAfricaFinalMap } from '../../utils/svgMapLoader';
 import { AFRICA_FINAL_VIEWBOX, AFRICA_FINAL_TRANSFORM } from '../../data/africaFinalGeometry';
 import { AfricaMapFinalLayer } from '../AfricaMapFinalLayer';
+import { ALL_AFRICAN_REGIONS_SET } from '../../utils/countryClassification';
 import { AntiquePlateCanvas } from './AntiquePlateCanvas';
 import { TradeCorridorVectorLayer } from './TradeCorridorParticleCanvas';
 import { PreColonialKingdomBeaconsLayer, type BorderVibrancy } from './PreColonialKingdomBeaconsLayer';
@@ -265,13 +266,9 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
                   showThematicOverlays={false}
                   showPowerPlants={false}
                   showProtectedAreas={false}
-                  visibleRegions={new Set(['Northern Africa', 'Western Africa', 'Central Africa', 'Eastern Africa', 'Southern Africa'])}
+                  visibleRegions={ALL_AFRICAN_REGIONS_SET}
                   activeRegionFilter="All"
                   getCountryFill={getCountryFill}
-                  handleCountryHover={() => {}}
-                  handleCountryLeave={() => {}}
-                  handleCountryClick={() => {}}
-                  setHoveredAdmin1={() => {}}
                 />
               </g>
 

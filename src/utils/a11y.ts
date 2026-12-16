@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useSyncExternalStore } from 'react';
 
 /**
  * Shared WAI-ARIA TabList horizontal/vertical keyboard handler.
@@ -44,26 +44,40 @@ export function handleTabListKeyDown<T extends string>(
   }
 }
 
+export function getIsDarkTheme(): boolean {
+  if (typeof document === 'undefined') return false;
+  return document.documentElement.classList.contains('dark');
+}
+
+const darkThemeListeners = new Set<() => void>();
+let sharedDarkThemeObserver: MutationObserver | null = null;
+
+export function subscribeDarkTheme(listener: () => void): () => void {
+  darkThemeListeners.add(listener);
+  if (
+    typeof document !== 'undefined' &&
+    typeof MutationObserver !== 'undefined' &&
+    !sharedDarkThemeObserver
+  ) {
+    const root = document.documentElement;
+    sharedDarkThemeObserver = new MutationObserver(() => {
+      darkThemeListeners.forEach((fn) => fn());
+    });
+    sharedDarkThemeObserver.observe(root, { attributes: true, attributeFilter: ['class'] });
+  }
+  return () => {
+    darkThemeListeners.delete(listener);
+    if (darkThemeListeners.size === 0 && sharedDarkThemeObserver) {
+      sharedDarkThemeObserver.disconnect();
+      sharedDarkThemeObserver = null;
+    }
+  };
+}
+
 /**
  * Lightweight hook observing `document.documentElement.classList.contains('dark')`
  * so inline tonal card styles respond seamlessly to light/dark theme switches.
  */
 export function useIsDarkTheme(): boolean {
-  const [isDark, setIsDark] = useState<boolean>(() => {
-    if (typeof document === 'undefined') return false;
-    return document.documentElement.classList.contains('dark');
-  });
-
-  useEffect(() => {
-    if (typeof document === 'undefined') return;
-    const root = document.documentElement;
-    const sync = () => setIsDark(root.classList.contains('dark'));
-    sync();
-
-    const observer = new MutationObserver(sync);
-    observer.observe(root, { attributes: true, attributeFilter: ['class'] });
-    return () => observer.disconnect();
-  }, []);
-
-  return isDark;
+  return useSyncExternalStore(subscribeDarkTheme, getIsDarkTheme, () => false);
 }

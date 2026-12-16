@@ -212,7 +212,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             onClick={handleSpeak}
             className={`p-1.5 rounded-xl border transition-colors cursor-pointer ${
               isSpeaking 
-                ? 'bg-amber-500/20 border-amber-500/60 text-amber-600 dark:text-amber-300 animate-pulse' 
+                ? 'bg-amber-500/20 border-amber-500/60 text-amber-600 dark:text-amber-300 motion-safe:animate-pulse' 
                 : 'bg-stone-100 dark:bg-white/5 border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10'
             }`}
             title={isSpeaking ? "Stop audio narration" : "Listen to trade corridor narration"}

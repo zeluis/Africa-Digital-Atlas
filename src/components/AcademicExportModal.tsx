@@ -22,12 +22,12 @@ import {
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
+import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import {
   AFRIATA_DOI,
   AFRIATA_SITE_URL,
   PlatformCitationFormat,
   buildPlatformCitations,
-  copyTextToClipboard,
 } from '../utils/citationFormatter';
 
 export interface AcademicExportModalProps {
@@ -63,8 +63,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
 }) => {
   const [activeMainTab, setActiveMainTab] = useState<'citation' | 'dossier_builder'>('citation');
   const [citationTab, setCitationTab] = useState<PlatformCitationFormat>('apa');
-  const [copied, setCopied] = useState<boolean>(false);
-  const [copiedFormat, setCopiedFormat] = useState<string | null>(null);
+  const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
   const [isExportingImage, setIsExportingImage] = useState<boolean>(false);
   const [isGeneratingDossier, setIsGeneratingDossier] = useState<boolean>(false);
   const [isPackagingZip, setIsPackagingZip] = useState<boolean>(false);
@@ -92,13 +91,11 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   const getActiveCitation = (tab = citationTab) => citations[tab];
 
   const handleCopySpecific = async (tab: typeof citationTab) => {
-    await copyTextToClipboard(getActiveCitation(tab));
-    setCopiedFormat(tab);
-    setCopied(true);
-    setTimeout(() => {
-      setCopied(false);
-      setCopiedFormat(null);
-    }, 2000);
+    await copyToClipboard(
+      getActiveCitation(tab),
+      tab,
+      `Copied ${tab.toUpperCase()} citation to clipboard.`
+    );
   };
 
   const handleCopy = () => {
@@ -154,9 +151,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             ? 'Generating academic dossier PDF briefing.'
             : isPackagingZip
             ? 'Packaging export archive bundle.'
-            : copied
-            ? 'Citation copied to clipboard.'
-            : ''}
+            : liveAnnouncement || (copied ? 'Citation copied to clipboard.' : '')}
         </div>
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">

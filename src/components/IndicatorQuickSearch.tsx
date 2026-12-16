@@ -3,6 +3,7 @@ import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { IndicatorDefinition } from '../data/types';
 import { Search, ChevronDown, Check, X, Sparkles } from 'lucide-react';
+import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
 export interface IndicatorQuickSearchProps {
   selectedIndicatorId: string;
@@ -107,15 +108,20 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
     setHighlightedIndex(0);
   }, [filteredIndicators.length]);
 
-  // Click outside listener to close dropdown
+  const focusTimerRef = useRef<number | null>(null);
+
+  useDismissibleLayer({
+    isOpen,
+    onDismiss: () => setIsOpen(false),
+    refs: [containerRef],
+  });
+
   useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
-        setIsOpen(false);
+    return () => {
+      if (focusTimerRef.current !== null) {
+        window.clearTimeout(focusTimerRef.current);
       }
     };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
   // Keyboard navigation
@@ -223,7 +229,13 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
             onClick={() => {
               setIsOpen(prev => !prev);
               if (!isOpen) {
-                setTimeout(() => inputRef.current?.focus(), 50);
+                if (focusTimerRef.current !== null) {
+                  window.clearTimeout(focusTimerRef.current);
+                }
+                focusTimerRef.current = window.setTimeout(() => {
+                  focusTimerRef.current = null;
+                  inputRef.current?.focus();
+                }, 50);
               }
             }}
             aria-label={isOpen ? 'Close indicator list' : 'Open indicator list'}

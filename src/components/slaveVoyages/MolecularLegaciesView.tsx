@@ -77,7 +77,7 @@ export const MolecularLegaciesView: React.FC = () => {
       <div className="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-zinc-950 via-slate-900 to-indigo-950/80 border border-zinc-800 text-white shadow-2xl space-y-4">
         <div className="flex flex-wrap items-center gap-2.5">
           <span className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-            <Dna className="w-5 h-5 animate-pulse" />
+            <Dna className="w-5 h-5 motion-safe:animate-pulse" />
           </span>
           <span className="text-xs font-mono font-semibold text-indigo-300">
             Genomics · Bioarchaeology · Historiography · Interdisciplinary Synthesis

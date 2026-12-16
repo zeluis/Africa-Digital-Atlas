@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_SILHOUETTES, RegionalSilhouetteData, useRegionalSilhouettesLoaded } from '../data/svgGeographySystem';
 import { AFRICA_SVG_MAP, useAfricaSvgMapLoaded } from '../data/svgMaps';
@@ -55,8 +55,17 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
   const [showCapitals, setShowCapitals] = useState<boolean>(true);
   const [showGrid, setShowGrid] = useState<boolean>(true);
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
+  const downloadTimerRef = useRef<number | null>(null);
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const { copied: copiedPath, copyToClipboard } = useCopyToClipboard();
+
+  useEffect(() => {
+    return () => {
+      if (downloadTimerRef.current !== null) {
+        window.clearTimeout(downloadTimerRef.current);
+      }
+    };
+  }, []);
 
   const data: RegionalSilhouetteData | undefined = REGIONAL_SILHOUETTES[region];
   const tonal = getRegionTonalPalette(region);
@@ -79,8 +88,14 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
       'image/svg+xml;charset=utf-8'
     );
 
+    if (downloadTimerRef.current !== null) {
+      window.clearTimeout(downloadTimerRef.current);
+    }
     setDownloadSuccess(true);
-    setTimeout(() => setDownloadSuccess(false), 2500);
+    downloadTimerRef.current = window.setTimeout(() => {
+      downloadTimerRef.current = null;
+      setDownloadSuccess(false);
+    }, 2500);
   };
 
   const handleCopyPath = (e?: React.MouseEvent) => {

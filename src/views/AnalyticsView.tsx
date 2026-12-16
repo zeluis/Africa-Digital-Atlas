@@ -1,6 +1,6 @@
 import React, { useState, useMemo } from 'react';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
@@ -82,7 +82,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onSelectCorrAxes,
   onNavigateTab,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;

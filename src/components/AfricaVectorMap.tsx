@@ -160,7 +160,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
       {/* Visual Header */}
       <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 mb-4 text-xs font-mono font-bold text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2">
-          <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" />
+          <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
           <span>Official UN M49 Classification</span>
         </div>
         <span className="text-emerald-600 dark:text-emerald-400 transition-colors duration-200">

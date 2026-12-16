@@ -2,8 +2,9 @@ import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } fr
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
-import { useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
+import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AfriataAdmin1 } from '../data/types';
+import { ALL_AFRICAN_REGIONS } from '../utils/countryClassification';
 import {
   AFRICA_SVG_MAP,
   useAfricaSvgMapLoaded,
@@ -102,6 +103,8 @@ export type MapDisplayMode = 'authentic_palette' | 'un_geoscheme' | 'choropleth'
 export const CHOROPLETH_METRICS = AKP_CHOROPLETH_METRICS;
 export { REGIONAL_BLOCS_LIST };
 
+const NOOP = () => {};
+
 export const AfricaMap: React.FC<AfricaMapProps> = ({
   onSelectCountry,
   onSelectEntity,
@@ -135,9 +138,9 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   onAkpCategoryChange,
   onNavigateRoute
 }) => {
-  const handleSelectCountry = onSelectCountry || onSelectEntity || (() => {});
+  const handleSelectCountry = onSelectCountry || onSelectEntity || NOOP;
   const activeRegionFilter = selectedRegionFilter || regionFilter || 'All';
-  const handleRegionTabSelect = onSelectRegionFilter || (() => {});
+  const handleRegionTabSelect = onSelectRegionFilter || NOOP;
 
   const { mapData: finalMapData } = useAfricaFinalMap();
   const svgMapLoaded = useAfricaSvgMapLoaded();
@@ -145,17 +148,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const akpDatasetsLoaded = useAkpDatasetsLoaded();
   const obsRevision = useAtlasObservationRevision();
   const liveDiffs = useMemo(() => atlas.getLiveObservationDiffs(), [obsRevision]);
-  const [extendedCatalogLoaded, setExtendedCatalogLoaded] = useState<boolean>(() => atlas.isExtendedCatalogLoaded());
-
-  useEffect(() => {
-    if (atlas.isExtendedCatalogLoaded()) {
-      setExtendedCatalogLoaded(true);
-      return;
-    }
-    return atlas.subscribeExtendedCatalog(() => {
-      setExtendedCatalogLoaded(atlas.isExtendedCatalogLoaded());
-    });
-  }, []);
+  const extendedCatalogLoaded = useAtlasExtendedLoaded();
 
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -187,10 +180,10 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
   const [internalMetric, setInternalMetric] = useState<string>('NY.GDP.MKTP.CD');
   const activeMetric = externalMetric !== undefined ? externalMetric : internalMetric;
-  const setActiveMetric = (newMetric: string) => {
+  const setActiveMetric = useCallback((newMetric: string) => {
     setInternalMetric(newMetric);
     onActiveMetricChange?.(newMetric);
-  };
+  }, [onActiveMetricChange]);
 
   // Regional Blocs filter
   const [selectedBlocId, setSelectedBlocIdState] = useState<string>(initialBlocId || 'ALL');
@@ -447,13 +440,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
   // Region visibility state for interactive legend
   const [visibleRegions, setVisibleRegions] = useState<Set<AfricanRegion>>(
-    new Set<AfricanRegion>([
-      'Northern Africa',
-      'Western Africa',
-      'Central Africa',
-      'Eastern Africa',
-      'Southern Africa'
-    ])
+    () => new Set<AfricanRegion>(ALL_AFRICAN_REGIONS)
   );
 
   // 2-Finger Touch HUD & Export notification timers + unmount cleanup
@@ -614,13 +601,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   };
 
   const handleShowAllRegions = () => {
-    setVisibleRegions(new Set<AfricanRegion>([
-      'Northern Africa',
-      'Western Africa',
-      'Central Africa',
-      'Eastern Africa',
-      'Southern Africa'
-    ]));
+    setVisibleRegions(new Set<AfricanRegion>(ALL_AFRICAN_REGIONS));
     handleRegionTabSelect('All');
   };
 
@@ -668,13 +649,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       }
       setVisibleRegions(new Set<AfricanRegion>([region]));
     } else if (activeRegionFilter === 'All') {
-      setVisibleRegions(new Set<AfricanRegion>([
-        'Northern Africa',
-        'Western Africa',
-        'Central Africa',
-        'Eastern Africa',
-        'Southern Africa'
-      ]));
+      setVisibleRegions(new Set<AfricanRegion>(ALL_AFRICAN_REGIONS));
     }
   }, [activeRegionFilter]);
 
@@ -1369,51 +1344,51 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
             onNavigateToHeritage={onNavigateToHeritage}
           />
         )}
-
-        {/* Accessible 2-Finger Touch HUD cue */}
-        <AnimatePresence>
-          {showTouchHud && (
-            <m.div
-              initial={{ opacity: 0, y: -12, scale: 0.95 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: -12, scale: 0.95 }}
-              transition={{ duration: 0.2 }}
-              className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full bg-zinc-900/90 dark:bg-zinc-100/90 text-white dark:text-zinc-900 text-xs font-mono font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 border border-zinc-700/50 dark:border-zinc-300/50"
-              role="status"
-              aria-live="polite"
-            >
-              <Compass className="w-4 h-4 text-amber-400 dark:text-amber-600 animate-spin" />
-              <span>Use 2 fingers to zoom &amp; pan</span>
-            </m.div>
-          )}
-        </AnimatePresence>
-
-        {/* Thumb-friendly Floating 1-Tap "Recenter / Reset View" Button pinned above mobile bottom nav */}
-        <div className="fixed bottom-20 right-4 z-30 lg:hidden">
-          <button
-            type="button"
-            onClick={() => {
-              triggerHaptic('medium');
-              handleResetZoom();
-            }}
-            className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl shadow-xl backdrop-blur-md transition-all active-tactile cursor-pointer ${
-              zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0
-                ? 'bg-amber-700 hover:bg-amber-800 text-white border border-amber-600/80 shadow-amber-600/25'
-                : 'bg-white/95 dark:bg-zinc-900/95 text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-zinc-800/90'
-            }`}
-            title="Recenter and reset map view (100%)"
-            aria-label="Recenter / Reset Map View"
-          >
-            <RotateCcw className={`w-4 h-4 ${zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0 ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}`} />
-            <span className="text-xs font-mono font-bold tracking-tight">Recenter</span>
-            {zoomLevel !== DEFAULT_MAP_ZOOM && (
-              <span className="text-3xs font-mono px-1.5 py-0.5 rounded-md bg-black/25 text-white font-bold">
-                {Math.round(zoomLevel * 100)}%
-              </span>
-            )}
-          </button>
-        </div>
       </Suspense>
+
+      {/* Accessible 2-Finger Touch HUD cue */}
+      <AnimatePresence>
+        {showTouchHud && (
+          <m.div
+            initial={{ opacity: 0, y: -12, scale: 0.95 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -12, scale: 0.95 }}
+            transition={{ duration: 0.2 }}
+            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full bg-zinc-900/90 dark:bg-zinc-100/90 text-white dark:text-zinc-900 text-xs font-mono font-bold shadow-2xl backdrop-blur-md flex items-center gap-2 border border-zinc-700/50 dark:border-zinc-300/50"
+            role="status"
+            aria-live="polite"
+          >
+            <Compass className="w-4 h-4 text-amber-400 dark:text-amber-600 motion-safe:animate-spin" />
+            <span>Use 2 fingers to zoom &amp; pan</span>
+          </m.div>
+        )}
+      </AnimatePresence>
+
+      {/* Thumb-friendly Floating 1-Tap "Recenter / Reset View" Button pinned above mobile bottom nav */}
+      <div className="fixed bottom-20 right-4 z-30 lg:hidden">
+        <button
+          type="button"
+          onClick={() => {
+            triggerHaptic('medium');
+            handleResetZoom();
+          }}
+          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl shadow-xl backdrop-blur-md transition-all active-tactile cursor-pointer ${
+            zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0
+              ? 'bg-amber-700 hover:bg-amber-800 text-white border border-amber-600/80 shadow-amber-600/25'
+              : 'bg-white/95 dark:bg-zinc-900/95 text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-zinc-800/90'
+          }`}
+          title="Recenter and reset map view (100%)"
+          aria-label="Recenter / Reset Map View"
+        >
+          <RotateCcw className={`w-4 h-4 ${zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0 ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}`} />
+          <span className="text-xs font-mono font-bold tracking-tight">Recenter</span>
+          {zoomLevel !== DEFAULT_MAP_ZOOM && (
+            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-md bg-black/25 text-white font-bold">
+              {Math.round(zoomLevel * 100)}%
+            </span>
+          )}
+        </button>
+      </div>
     </div>
   );
 };

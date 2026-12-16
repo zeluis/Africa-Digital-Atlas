@@ -42,6 +42,7 @@ import {
 } from '../i18n/offlineSummariesLoader';
 import { resetApiAvailabilityCache } from '../utils/apiClient';
 import { BoundedTtlAudioCache, createRateLimiter } from '../server/runtimeHygiene';
+import { extractInlineScriptHashesFromHtml, buildAtlasCsp } from '../server/cspPolicy';
 import SlaveTradeRegistriesSectionDefault, {
   SlaveTradeRegistriesSection,
 } from '../components/slaveVoyages/SlaveTradeRegistriesSection';
@@ -1211,6 +1212,41 @@ describe('High-Impact Refinements Verification', () => {
     expect(pairAfterClear).not.toBe(pairBeforeClear);
     expect(pairBeforeClear.some((o) => o.period === 2098)).toBe(true);
     expect(pairAfterClear.some((o) => o.period === 2098)).toBe(false);
+  });
+
+  it('computes deduplicated SHA-256 inline script hashes and enforces strict prod style CSP via shared cspPolicy helpers', () => {
+    const html = `
+      <html>
+        <head>
+          <script src="/assets/main.js"></script>
+          <script>window.__A = 1;</script>
+          <script>window.__A = 1;</script>
+          <script>   </script>
+        </head>
+      </html>
+    `;
+    const hashes = extractInlineScriptHashesFromHtml(html);
+    expect(hashes).toHaveLength(1);
+    expect(hashes[0]).toMatch(/^'sha256-[A-Za-z0-9+/=]+'$/);
+
+    const prodCsp = buildAtlasCsp({
+      connectSrcAllowlist: ["'self'", 'https://api.worldbank.org'],
+      scriptSrcTokens: ["'self'", ...hashes],
+      isProd: true,
+    });
+    expect(prodCsp).toContain("style-src 'self'");
+    expect(prodCsp).toContain("style-src-elem 'self'");
+    expect(prodCsp).toContain("style-src-attr 'none'");
+    expect(prodCsp).not.toContain('ws: wss:');
+    expect(prodCsp).toContain(hashes[0]);
+
+    const devCsp = buildAtlasCsp({
+      connectSrcAllowlist: ["'self'"],
+      scriptSrcTokens: ["'self'", "'unsafe-inline'", "'unsafe-eval'"],
+      isProd: false,
+    });
+    expect(devCsp).toContain("style-src 'self' 'unsafe-inline'");
+    expect(devCsp).toContain("connect-src 'self' ws: wss:");
   });
 });
 

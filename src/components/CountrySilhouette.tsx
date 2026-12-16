@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { atlas } from '../data/atlas-store';
@@ -41,6 +41,15 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
   const [showSubdivisions, setShowSubdivisions] = useState(true);
   const { copied: copiedPath, copyToClipboard } = useCopyToClipboard();
   const [downloadSuccess, setDownloadSuccess] = useState(false);
+  const downloadTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (downloadTimerRef.current !== null) {
+        window.clearTimeout(downloadTimerRef.current);
+      }
+    };
+  }, []);
 
   useCountrySilhouettesLoaded();
   useM49EntitiesLoaded();
@@ -87,8 +96,14 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
     });
     downloadFile(`UN_M49_${m49Code}_${entityId}_silhouette.svg`, source, 'image/svg+xml;charset=utf-8');
 
+    if (downloadTimerRef.current !== null) {
+      window.clearTimeout(downloadTimerRef.current);
+    }
     setDownloadSuccess(true);
-    setTimeout(() => setDownloadSuccess(false), 2500);
+    downloadTimerRef.current = window.setTimeout(() => {
+      downloadTimerRef.current = null;
+      setDownloadSuccess(false);
+    }, 2500);
   };
 
   const handleCopySvgPath = () => {

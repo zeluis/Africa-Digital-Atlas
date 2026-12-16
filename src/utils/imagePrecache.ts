@@ -4,14 +4,18 @@
  * using requestIdleCallback to ensure zero main-thread jank.
  */
 
-import { resolveAssetPath, getDeploymentCacheScope } from './assetPath';
+import { resolveAssetPath } from './assetPath';
 import { fetchWithTimeout } from './apiClient';
-import { readStorageJson } from './storageCache';
+import {
+  readStorageJson,
+  getArchivalPlatesCacheName,
+  getUnescoHeritageCacheName,
+} from './storageCache';
 import { notifyOfflinePinStateChanged } from './offlineArchivePin';
+import { scheduleIdleTask } from './idleSchedule';
 
-const CACHE_SCOPE = getDeploymentCacheScope();
-const CACHE_NAME = `africa-archival-plates-${CACHE_SCOPE}-v1`;
-export const UNESCO_CACHE_NAME = `africa-atlas-heritage-${CACHE_SCOPE}-v1.4`;
+const CACHE_NAME = getArchivalPlatesCacheName();
+export const UNESCO_CACHE_NAME = getUnescoHeritageCacheName();
 
 interface NetworkInformationLike {
   saveData?: boolean;
@@ -122,17 +126,7 @@ export const prewarmUnescoHeritageCache = async (): Promise<{ cached: number; to
     const batchSize = 4;
     for (let i = 0; i < urlsToCache.length; i += batchSize) {
       const chunk = urlsToCache.slice(i, i + batchSize);
-      if ('requestIdleCallback' in window) {
-        await new Promise<void>(resolve => {
-          window.requestIdleCallback(async () => {
-            await cacheBatch(chunk);
-            resolve();
-          }, { timeout: 2500 });
-        });
-      } else {
-        await cacheBatch(chunk);
-        await new Promise(r => setTimeout(r, 90));
-      }
+      await scheduleIdleTask(() => cacheBatch(chunk), { timeout: 2500, fallbackDelayMs: 90 });
     }
   } catch {
     // CacheStorage non-fatal handler
@@ -220,17 +214,7 @@ export const prewarmArchivalImageCache = async (): Promise<{ cached: number; tot
     const batchSize = 6;
     for (let i = 0; i < urlsToCache.length; i += batchSize) {
       const chunk = urlsToCache.slice(i, i + batchSize);
-      if ('requestIdleCallback' in window) {
-        await new Promise<void>(resolve => {
-          window.requestIdleCallback(async () => {
-            await cacheBatch(chunk);
-            resolve();
-          }, { timeout: 2000 });
-        });
-      } else {
-        await cacheBatch(chunk);
-        await new Promise(r => setTimeout(r, 80));
-      }
+      await scheduleIdleTask(() => cacheBatch(chunk), { timeout: 2000, fallbackDelayMs: 80 });
     }
   } catch {
     // CacheStorage unhandled error handling

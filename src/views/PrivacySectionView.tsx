@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   ShieldCheck, 
@@ -32,7 +32,7 @@ import { useTranslation } from '../i18n/LanguageContext';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
-import { clearAllAtlasClientStorage } from '../utils/storageCache';
+import { clearAllAtlasClientStorage, getSafeLocalStorage } from '../utils/storageCache';
 import { atlas } from '../data/atlas-store';
 
 interface PrivacySectionViewProps {
@@ -80,16 +80,21 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   const [localCacheCleared, setLocalCacheCleared] = useState<boolean>(false);
   const [storageItems, setStorageItems] = useState<LocalStorageEntry[]>([]);
   const [showRawJson, setShowRawJson] = useState<boolean>(false);
+  const clearNoticeTimerRef = useRef<number | null>(null);
 
   // Scan localStorage on mount & when cache is cleared
   const refreshStorageInspector = () => {
-    if (typeof window === 'undefined') return;
+    const storage = getSafeLocalStorage();
+    if (!storage) {
+      setStorageItems([]);
+      return;
+    }
     const items: LocalStorageEntry[] = [];
     try {
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
+      for (let i = 0; i < storage.length; i++) {
+        const key = storage.key(i);
         if (!key) continue;
-        const val = localStorage.getItem(key) || '';
+        const val = storage.getItem(key) || '';
         let cat: LocalStorageEntry['category'] = 'other';
         let desc = 'Client-side preference state';
 
@@ -131,11 +136,18 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
 
   useEffect(() => {
     refreshStorageInspector();
+    return () => {
+      if (clearNoticeTimerRef.current !== null) {
+        window.clearTimeout(clearNoticeTimerRef.current);
+      }
+    };
   }, []);
 
   const handleClearKey = (key: string) => {
+    const storage = getSafeLocalStorage();
+    if (!storage) return;
     try {
-      localStorage.removeItem(key);
+      storage.removeItem(key);
       refreshStorageInspector();
     } catch {
       // Safe fallback
@@ -149,7 +161,13 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
       clearAllAtlasClientStorage({ clearCacheStorage: true });
       setLocalCacheCleared(true);
       refreshStorageInspector();
-      setTimeout(() => setLocalCacheCleared(false), 4000);
+      if (clearNoticeTimerRef.current !== null) {
+        window.clearTimeout(clearNoticeTimerRef.current);
+      }
+      clearNoticeTimerRef.current = window.setTimeout(() => {
+        clearNoticeTimerRef.current = null;
+        setLocalCacheCleared(false);
+      }, 4000);
     } catch {
       // Safe fallback
     }

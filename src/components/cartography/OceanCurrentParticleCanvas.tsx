@@ -1224,7 +1224,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                       stroke={pulseColor}
                       strokeWidth="1.5"
                       strokeDasharray="3 3"
-                      className="animate-spin-slow opacity-80"
+                      className="motion-safe:animate-spin-slow opacity-80"
                     />
                     <circle
                       cx={cx}
@@ -1232,7 +1232,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                       r={20}
                       fill={pulseColor}
                       opacity={0.15}
-                      className="animate-pulse"
+                      className="motion-safe:animate-pulse"
                     />
                   </>
                 )}
@@ -1340,14 +1340,17 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
 
             {/* Classification & Role Badge matching port's color identity */}
             <div className="mt-2.5 flex items-center justify-between gap-2 text-3xs font-mono">
-              <span 
-                className="px-2.5 py-0.5 rounded-full font-bold uppercase tracking-wider text-3xs font-mono border"
+              <span
+                className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-3xs font-mono"
                 style={{
-                  backgroundColor: isLight ? `${activePort.dotColor}20` : `${activePort.dotColor}35`,
-                  borderColor: isLight ? `${activePort.dotColor}70` : `${activePort.dotColor}90`,
                   color: isLight ? (activePort.labelColorLight || '#0F172A') : (activePort.labelColorDark || '#F8FAFC')
                 }}
               >
+                <span
+                  className="w-2 h-2 rounded-xs shrink-0"
+                  style={{ backgroundColor: activePort.dotColor }}
+                  aria-hidden="true"
+                />
                 {activePort.regionLabel}
               </span>
 

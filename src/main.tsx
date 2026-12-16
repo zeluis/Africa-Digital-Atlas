@@ -3,6 +3,7 @@ import {createRoot} from 'react-dom/client';
 import './fonts.css';
 import App from './App.tsx';
 import { resolveAssetPath } from './utils/assetPath';
+import { isAtlasOrWorkboxCacheName } from './utils/storageCache';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
@@ -26,7 +27,7 @@ if (typeof window !== 'undefined' && 'serviceWorker' in navigator && window.loca
     if ('caches' in window) {
       caches.keys().then((keys) => {
         for (const k of keys) {
-          if (k.startsWith('africa-') || k.startsWith('afriata-') || k.startsWith('workbox-')) {
+          if (isAtlasOrWorkboxCacheName(k)) {
             caches.delete(k).catch(() => {});
           }
         }

@@ -1,5 +1,6 @@
 import { atlas } from './atlas-store';
 import { AfricanRegion, RegionalBloc, AtlasEntity, IndicatorDefinition, Observation } from './types';
+import { ALL_AFRICAN_REGIONS } from '../utils/countryClassification';
 
 export interface ContinentalSummary {
   totalPopulationMillion: number;
@@ -135,15 +136,7 @@ export function getContinentalSummary(): ContinentalSummary {
 
 // 2. Regional Summaries Selector
 export function getRegionalSummaries(): RegionSummary[] {
-  const regions: AfricanRegion[] = [
-    'Northern Africa',
-    'Western Africa',
-    'Central Africa',
-    'Eastern Africa',
-    'Southern Africa'
-  ];
-
-  return regions.map(region => {
+  return ALL_AFRICAN_REGIONS.map(region => {
     const countries = atlas.getEntitiesByRegion(region);
     let totalPop = 0;
     let totalGdp = 0;

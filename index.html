@@ -28,6 +28,10 @@
             document.documentElement.classList.remove('dark');
           }
           document.documentElement.setAttribute('data-theme', theme);
+          var savedDensity = localStorage.getItem('atlas_density');
+          var density = (savedDensity === 'analytical' || savedDensity === 'editorial' || savedDensity === 'standard') ? savedDensity : 'standard';
+          document.documentElement.classList.add('density-' + density);
+          document.documentElement.setAttribute('data-density', density);
         } catch (e) {}
       })();
     </script>

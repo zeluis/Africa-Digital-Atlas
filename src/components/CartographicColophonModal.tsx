@@ -594,7 +594,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       disabled={isPrewarming}
                       className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-mono font-bold transition-all shadow-sm cursor-pointer active:scale-95"
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 ${isPrewarming ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 ${isPrewarming ? 'motion-safe:animate-spin' : ''}`} />
                       <span>{isPrewarming ? 'Pre-warming Cache...' : 'Verify & Pre-warm Cache'}</span>
                     </button>
                   </div>

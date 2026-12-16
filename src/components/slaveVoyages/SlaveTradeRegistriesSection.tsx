@@ -26,8 +26,8 @@ import {
   ChevronDown,
   ChevronUp,
 } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE } from '../../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, usePrefersReducedMotion } from '../../utils/motion';
 
 export type RegistrySubTab = 'voyages' | 'routes' | 'people' | 'enslavers';
 
@@ -57,7 +57,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
   onSelectDatabase,
   onSelectVoyage,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const [peopleSearch, setPeopleSearch] = useState('');
   const [enslaverSearch, setEnslaverSearch] = useState('');
   const [showMobileVoyageFilters, setShowMobileVoyageFilters] = useState(false);

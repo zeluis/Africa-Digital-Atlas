@@ -1,5 +1,10 @@
 import React, { ReactNode } from 'react';
-import { readSessionString, writeSessionString } from './storageCache';
+import {
+  getAtlasCacheStorageNames,
+  isAtlasOrWorkboxCacheName,
+  readSessionString,
+  writeSessionString,
+} from './storageCache';
 
 const LazyRetryEpochContext = React.createContext<number>(0);
 
@@ -191,15 +196,10 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
     // Purge Afriata & Workbox service worker caches to ensure fresh assets without affecting sibling apps on the origin
     if ('caches' in window) {
       try {
+        const atlasCacheNames = new Set(getAtlasCacheStorageNames());
         const cacheKeys = await caches.keys();
         const appCacheKeys = cacheKeys.filter(
-          (k) =>
-            k.startsWith('workbox-') ||
-            k.startsWith('africa-') ||
-            k.startsWith('afriata-') ||
-            k === 'local-media' ||
-            k === 'wikimedia-thumbs' ||
-            k.endsWith('-cache')
+          (k) => atlasCacheNames.has(k) || isAtlasOrWorkboxCacheName(k, true)
         );
         await Promise.all(appCacheKeys.map((key) => caches.delete(key)));
       } catch (e) {

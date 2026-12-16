@@ -2,6 +2,7 @@ import React, { useEffect, useLayoutEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { m, type HTMLMotionProps } from 'motion/react';
 import { getFocusableElements, handleFocusTrapTabKey } from '../../utils/focusTrap';
+import { isImeComposingEvent } from '../../hooks/panZoomCore';
 
 // Track active dialog tokens so stacked dialogs keep top-most Esc/focus precedence
 const activeDialogStack: symbol[] = [];
@@ -119,7 +120,7 @@ export function useDialogIsolation({
     }
 
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (isImeComposingEvent(e)) return;
       if (activeDialogStack[activeDialogStack.length - 1] !== dialogTokenRef.current) {
         return;
       }

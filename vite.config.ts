@@ -1,10 +1,10 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { VitePWA } from 'vite-plugin-pwa';
-import crypto from 'node:crypto';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig} from 'vite';
+import { extractInlineScriptHashesFromHtml, buildAtlasCsp } from './src/server/cspPolicy';
 
 interface ApiRegistryFile {
   corsDirectConnectorIds: string[];
@@ -76,34 +76,12 @@ export default defineConfig(({ command }) => {
               transformIndexHtml: {
                 order: 'post' as const,
                 handler(html: string) {
-                  const hashes: string[] = [];
-                  const scriptRegex = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
-                  let match: RegExpExecArray | null;
-                  while ((match = scriptRegex.exec(html)) !== null) {
-                    const body = match[1];
-                    if (body && body.trim().length > 0) {
-                      const digest = crypto.createHash('sha256').update(body, 'utf8').digest('base64');
-                      const token = `'sha256-${digest}'`;
-                      if (!hashes.includes(token)) {
-                        hashes.push(token);
-                      }
-                    }
-                  }
-                  const csp = [
-                    "default-src 'self'",
-                    "base-uri 'self'",
-                    "object-src 'none'",
-                    "form-action 'self'",
-                    "img-src 'self' data: blob: https:",
-                    "media-src 'self' data: blob: https:",
-                    "font-src 'self' data: https:",
-                    "style-src 'self'",
-                    "style-src-elem 'self'",
-                    "style-src-attr 'none'",
-                    "worker-src 'self' blob:",
-                    `script-src ${["'self'", ...hashes].join(' ')}`,
-                    `connect-src ${apiRegistry.connectSrcAllowlist.join(' ')}`,
-                  ].join('; ');
+                  const hashes = extractInlineScriptHashesFromHtml(html);
+                  const csp = buildAtlasCsp({
+                    connectSrcAllowlist: apiRegistry.connectSrcAllowlist,
+                    scriptSrcTokens: ["'self'", ...hashes],
+                    isProd: true,
+                  });
                   const metaTag = `    <meta http-equiv="Content-Security-Policy" content="${csp}" />`;
                   return html.replace(/<head>/i, (headTag) => `${headTag}\n${metaTag}`);
                 },

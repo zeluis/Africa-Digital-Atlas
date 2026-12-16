@@ -1,20 +1,18 @@
-import { useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useEffect, useMemo, useSyncExternalStore } from 'react';
 import { atlas } from '../data/atlas-store';
 import type { AtlasEntity, IndicatorDefinition } from '../data/types';
 
 export function useAtlasExtendedLoaded(): boolean {
-  const [loaded, setLoaded] = useState<boolean>(() => atlas.isExtendedCatalogLoaded());
+  const loaded = useSyncExternalStore(
+    (onStoreChange) => atlas.subscribeExtendedCatalog(onStoreChange),
+    () => atlas.isExtendedCatalogLoaded(),
+    () => atlas.isExtendedCatalogLoaded()
+  );
 
   useEffect(() => {
-    if (atlas.isExtendedCatalogLoaded()) {
-      setLoaded(true);
-      return;
+    if (!atlas.isExtendedCatalogLoaded()) {
+      void atlas.ensureExtendedCatalogLoaded();
     }
-    const unsub = atlas.subscribeExtendedCatalog(() => {
-      setLoaded(atlas.isExtendedCatalogLoaded());
-    });
-    void atlas.ensureExtendedCatalogLoaded();
-    return unsub;
   }, []);
 
   return loaded;

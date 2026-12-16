@@ -9,6 +9,7 @@ import { useSyncExternalStore } from 'react';
 import type { ResearchReport } from '../data/reportsData';
 import type { AfriataReport } from '../types/afriataReport';
 import { readStorageString } from '../utils/storageCache';
+import { scheduleIdleTask } from '../utils/idleSchedule';
 
 export type AtlasModalType =
   | 'search'
@@ -87,14 +88,7 @@ class AtlasModalStore {
             this.notify();
           }
         };
-        const ric = (window as Window & {
-          requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-        }).requestIdleCallback;
-        if (typeof ric === 'function') {
-          ric(triggerOnboarding, { timeout: 600 });
-        } else {
-          globalThis.setTimeout(triggerOnboarding, 150);
-        }
+        void scheduleIdleTask(triggerOnboarding, { timeout: 600, fallbackDelayMs: 150 });
       }
     }
   }

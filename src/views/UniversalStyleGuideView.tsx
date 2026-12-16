@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { 
   Palette, 
   Map as MapIcon, 
@@ -55,7 +55,7 @@ const ACCENT_SWATCH_CLASSES: Record<string, string> = {
 };
 
 export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = ({ onNavigateTab, onOpenMonographModal }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const [activeTab, setActiveTab] = useState<GuideTab>('identity');
   const [lastCartographyTab, setLastCartographyTab] = useState<'cartography' | 'assets'>('cartography');

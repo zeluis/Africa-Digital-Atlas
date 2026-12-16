@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getRegionalSummaries, getBlocSummaries } from '../data/atlas-selectors';
@@ -136,7 +136,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   onViewModeChange,
   onNavigateTab
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const i18n = useOptionalTranslation();
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
@@ -287,7 +287,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   };
 
   if (!wikiAtlasLoaded || !wikiDossier) {
-    const pulse = prefersReducedMotion ? '' : 'animate-pulse';
+    const pulse = 'motion-safe:animate-pulse';
     return (
       <section
         aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory"
@@ -606,7 +606,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer disabled:opacity-60"
                       title={`Sync live direct CORS indicators across leading economies in ${selectedRegion}`}
                     >
-                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'animate-spin' : ''}`} />
+                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''}`} />
                       <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live Data'}</span>
                     </button>
                   </div>
@@ -826,7 +826,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'afcfta' && (
             <Suspense
               fallback={
-                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+                <div className="min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />
               }
             >
               <RegionalAfcftaTradeSection
@@ -840,7 +840,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'historic-routes' && (
             <Suspense
               fallback={
-                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+                <div className="min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />
               }
             >
               <RegionalHistoricCorridorsSection
@@ -853,7 +853,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'ecology' && (
             <Suspense
               fallback={
-                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+                <div className="min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />
               }
             >
               <RegionalEcologySection
@@ -866,7 +866,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {activeSection === 'power-pools' && (
             <Suspense
               fallback={
-                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+                <div className="min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />
               }
             >
               <RegionalPowerPoolsSection
@@ -884,7 +884,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
             activeSection === 'climate') && (
             <Suspense
               fallback={
-                <div className={`min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 ${prefersReducedMotion ? '' : 'animate-pulse'}`} />
+                <div className="min-h-[420px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />
               }
             >
               <RegionalCoreSections

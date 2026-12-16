@@ -142,12 +142,12 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
     lastTouchY.current = null;
   };
 
-  if (!isOpen || !country || !countryId) return null;
+  const showSheet = Boolean(isOpen && country && countryId);
 
-  const population = atlas.getIndicatorValue(countryId, 'SP.POP.TOTL');
-  const gdp = atlas.getIndicatorValue(countryId, 'NY.GDP.MKTP.CD');
-  const hdi = atlas.getIndicatorValue(countryId, 'UNDP.HDI.INDEX');
-  const lifeExp = atlas.getIndicatorValue(countryId, 'SP.DYN.LE00.IN');
+  const population = countryId ? atlas.getIndicatorValue(countryId, 'SP.POP.TOTL') : null;
+  const gdp = countryId ? atlas.getIndicatorValue(countryId, 'NY.GDP.MKTP.CD') : null;
+  const hdi = countryId ? atlas.getIndicatorValue(countryId, 'UNDP.HDI.INDEX') : null;
+  const lifeExp = countryId ? atlas.getIndicatorValue(countryId, 'SP.DYN.LE00.IN') : null;
   const capital = entityData?.capital;
   const blocs = entityData?.blocs || [];
   const areaKm2 = entityData?.landAreaKm2;
@@ -170,7 +170,13 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
 
   return (
     <AnimatePresence>
-      <div 
+      {showSheet && country && countryId && (
+      <m.div
+        key={`mobile-peek-${countryId}`}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: reducedMotion ? 0.1 : 0.22 }}
         data-dialog-open={activeOpen ? 'true' : undefined}
         className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-auto touch-sheet"
         role="dialog"
@@ -465,7 +471,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   type="button"
                   onClick={() => {
                     triggerHaptic('medium');
-                    onOpenDossier(countryId);
+                    if (countryId) onOpenDossier(countryId);
                     onClose();
                   }}
                   className="flex-1 h-12 px-4 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-sm active-tactile cursor-pointer"
@@ -479,7 +485,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                     type="button"
                     onClick={() => {
                       triggerHaptic('light');
-                      onOpenCompare(countryId);
+                      if (countryId) onOpenCompare(countryId);
                       onClose();
                     }}
                     className="h-12 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 active-tactile cursor-pointer"
@@ -493,7 +499,8 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
             </div>
           )}
         </m.div>
-      </div>
+      </m.div>
+      )}
     </AnimatePresence>
   );
 };

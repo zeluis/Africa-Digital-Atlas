@@ -217,7 +217,7 @@ export function useTransformPanZoom(
 
     container.addEventListener('wheel', handleNativeWheel, { passive: false });
     container.addEventListener('touchstart', handleTouchStart, { passive: false });
-    container.addEventListener('touchmove', handleNativeTouchMoveFallback(handleTouchMove), { passive: false });
+    container.addEventListener('touchmove', handleTouchMove, { passive: false });
     container.addEventListener('touchend', handleTouchEnd, { passive: false });
     container.addEventListener('touchcancel', handleTouchEnd, { passive: false });
 
@@ -326,8 +326,4 @@ export function useTransformPanZoom(
     panBy,
     reset,
   };
-}
-
-function handleNativeTouchMoveFallback(handler: (e: TouchEvent) => void): (e: TouchEvent) => void {
-  return handler;
 }

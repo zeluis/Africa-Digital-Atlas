@@ -373,7 +373,7 @@ export const PortsMapToolbar: React.FC<PortsMapToolbarProps> = ({
           >
             <Wind
               className={`w-3.5 h-3.5 ${
-                showOceanVectors ? 'text-sky-600 dark:text-sky-400 animate-spin-slow' : 'text-stone-400'
+                showOceanVectors ? 'text-sky-600 dark:text-sky-400 motion-safe:animate-spin-slow' : 'text-stone-400'
               }`}
               aria-hidden="true"
             />

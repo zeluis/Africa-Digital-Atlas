@@ -347,7 +347,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${
-                  liveSync.status.state === 'syncing' ? 'animate-spin' : ''
+                  liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''
                 }`}
               />
               <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live APIs'}</span>

@@ -108,7 +108,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
     }
     switch (metadata.climate.icon) {
       case 'sun':
-        return <Sun className="w-5 h-5 text-amber-400 animate-spin-slow" />;
+        return <Sun className="w-5 h-5 text-amber-400 motion-safe:animate-spin-slow" />;
       case 'sun-cloud':
         return <CloudSun className="w-5 h-5 text-amber-300" />;
       case 'rain':

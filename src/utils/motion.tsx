@@ -6,7 +6,7 @@
  * Strictly respects prefers-reduced-motion.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { m, AnimatePresence, Transition, Variants } from 'motion/react';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { AfricanRegion } from '../data/types';
@@ -67,25 +67,48 @@ export const TRANSITION_FAST: Transition = {
 // 3. Accessibility & Reduced Motion
 // ============================================================================
 
+const reducedMotionListeners = new Set<() => void>();
+let activeReducedMotionMql: MediaQueryList | null = null;
+const handleReducedMotionChange = () => {
+  reducedMotionListeners.forEach((fn) => fn());
+};
+
 export const isReducedMotionActive = (): boolean => {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return false;
   return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 };
 
-export const usePrefersReducedMotion = (): boolean => {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
+export const subscribeReducedMotion = (listener: () => void): (() => void) => {
+  reducedMotionListeners.add(listener);
+  if (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    !activeReducedMotionMql
+  ) {
     const media = window.matchMedia('(prefers-reduced-motion: reduce)');
-    setReduced(media.matches);
+    activeReducedMotionMql = media;
+    if (typeof media.addEventListener === 'function') {
+      media.addEventListener('change', handleReducedMotionChange);
+    } else if (typeof media.addListener === 'function') {
+      media.addListener(handleReducedMotionChange);
+    }
+  }
+  return () => {
+    reducedMotionListeners.delete(listener);
+    if (reducedMotionListeners.size === 0 && activeReducedMotionMql) {
+      const media = activeReducedMotionMql;
+      activeReducedMotionMql = null;
+      if (typeof media.removeEventListener === 'function') {
+        media.removeEventListener('change', handleReducedMotionChange);
+      } else if (typeof media.removeListener === 'function') {
+        media.removeListener(handleReducedMotionChange);
+      }
+    }
+  };
+};
 
-    const listener = (event: MediaQueryListEvent) => setReduced(event.matches);
-    media.addEventListener('change', listener);
-    return () => media.removeEventListener('change', listener);
-  }, []);
-
-  return reduced;
+export const usePrefersReducedMotion = (): boolean => {
+  return useSyncExternalStore(subscribeReducedMotion, isReducedMotionActive, () => false);
 };
 
 /**

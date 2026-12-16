@@ -374,7 +374,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     disabled={isVerifyingAll}
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-mono font-bold transition-colors shrink-0 cursor-pointer"
                   >
-                    <RefreshCw className={`w-3.5 h-3.5 ${isVerifyingAll ? 'animate-spin' : ''}`} />
+                    <RefreshCw className={`w-3.5 h-3.5 ${isVerifyingAll ? 'motion-safe:animate-spin' : ''}`} />
                     <span>{isVerifyingAll ? 'Re-computing All...' : 'Verify Available Files'}</span>
                   </button>
                 </div>
@@ -418,7 +418,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                               }`}
                             >
                               {isVerifying ? (
-                                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                                <RefreshCw className="w-3.5 h-3.5 motion-safe:animate-spin" />
                               ) : isMatched ? (
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" />
                               ) : isUnavailable || isMismatch ? (

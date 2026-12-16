@@ -33,7 +33,8 @@ import { OnboardingContinentVisualizer } from './OnboardingContinentVisualizer';
 import { PersonaSelector, PersonaTrack } from './onboarding/PersonaSelector';
 import { InteractiveFeatureSpotlight } from './onboarding/InteractiveFeatureSpotlight';
 import { speakAfriataGreeting, stopAfriataSpeech, playWarmAfricanChime } from '../utils/afriataVoiceEngine';
-import { ONBOARDING_TRANSLATIONS, ensureOnboardingTranslationsLoaded, subscribeOnboardingTranslations } from '../data/onboardingTranslations';
+import { ONBOARDING_TRANSLATIONS, useOnboardingTranslationsLoaded } from '../data/onboardingTranslations';
+import { isImeComposingEvent, isFormOrEditableTarget } from '../hooks/panZoomCore';
 import { resolveAssetPath } from '../utils/assetPath';
 import { writeStorageString } from '../utils/storageCache';
 
@@ -283,14 +284,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   const [selectedPersonaId, setSelectedPersonaId] = useState<string | undefined>(undefined);
   const [showKeyboardShortcuts, setShowKeyboardShortcuts] = useState<boolean>(false);
 
-  const [, setTranslationsVersion] = useState<number>(0);
-
-  useEffect(() => {
-    if (!isOpen) return;
-    const unsub = subscribeOnboardingTranslations(() => setTranslationsVersion(v => v + 1));
-    void ensureOnboardingTranslationsLoaded();
-    return unsub;
-  }, [isOpen]);
+  useOnboardingTranslationsLoaded();
 
   const baseActiveScreen = ONBOARDING_SCREENS[currentStepIndex];
   
@@ -329,11 +323,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   useEffect(() => {
     if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) {
-        return;
-      }
+      if (isImeComposingEvent(e) || isFormOrEditableTarget(e.target)) return;
       if (e.key === 'ArrowRight' && currentStepIndex < ONBOARDING_SCREENS.length - 1) {
         e.stopPropagation();
         setSlideDirection(1);

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import {
   GripHorizontal,
@@ -117,6 +117,16 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
   onNavigateToFoundations,
   onSelectReport,
 }) => {
+  const alignTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (alignTimerRef.current !== null) {
+        window.clearTimeout(alignTimerRef.current);
+      }
+    };
+  }, []);
+
   return (
     <AnimatePresence>
       {isUnifiedPanelOpen && (
@@ -672,16 +682,21 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                       <button
                         type="button"
                         onClick={() => {
-                          setIsTerritoryAlignmentEnabled(prev => {
-                            const next = !prev;
-                            if (!next) {
-                              resetTerritoryDisplacements();
-                            } else if (selectedEntity?.country || (selectedEntity && selectedEntity.type === 'country')) {
-                              const countryToAlign = selectedEntity.country || selectedEntity.name;
-                              setTimeout(() => alignCountryGeometryUnderLabel(countryToAlign), 50);
-                            }
-                            return next;
-                          });
+                          const next = !isTerritoryAlignmentEnabled;
+                          setIsTerritoryAlignmentEnabled(next);
+                          if (alignTimerRef.current !== null) {
+                            window.clearTimeout(alignTimerRef.current);
+                            alignTimerRef.current = null;
+                          }
+                          if (!next) {
+                            resetTerritoryDisplacements();
+                          } else if (selectedEntity?.country || (selectedEntity && selectedEntity.type === 'country')) {
+                            const countryToAlign = selectedEntity.country || selectedEntity.name;
+                            alignTimerRef.current = window.setTimeout(() => {
+                              alignTimerRef.current = null;
+                              alignCountryGeometryUnderLabel(countryToAlign);
+                            }, 50);
+                          }
                         }}
                         aria-pressed={isTerritoryAlignmentEnabled}
                         className={`px-2 py-0.5 rounded-full text-4xs font-bold uppercase tracking-wider transition-all cursor-pointer ${

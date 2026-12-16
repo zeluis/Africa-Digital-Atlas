@@ -333,7 +333,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
                 r={nodeRadius + 22}
                 fill={colors.fill}
                 fillOpacity={0.25}
-                className="animate-pulse"
+                className="motion-safe:animate-pulse"
               />
             )}
 

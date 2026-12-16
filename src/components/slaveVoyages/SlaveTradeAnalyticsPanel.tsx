@@ -20,7 +20,7 @@ import {
   ATLAS_CHART_AXIS_PROPS,
 } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '../../utils/motion';
 
 export interface SlaveTradeAnalyticsPanelProps {
   epistemicMode: EpistemicMode;
@@ -31,7 +31,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
   epistemicMode,
   onNavigateTab,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div

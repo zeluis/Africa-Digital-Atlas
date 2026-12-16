@@ -295,7 +295,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                   : 'bg-stone-900 dark:bg-amber-500 text-stone-50 dark:text-stone-950 border-stone-900 dark:border-amber-400 hover:bg-stone-800 dark:hover:bg-amber-400 hover:shadow'
               }`}
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isBatchSyncing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isBatchSyncing ? 'motion-safe:animate-spin' : ''}`} />
               <span>{isBatchSyncing ? `Testing (${batchProgress}%)` : `Live Test All ${connectors.length} APIs`}</span>
             </button>
             <button
@@ -610,7 +610,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                             : 'bg-white dark:bg-stone-800 hover:bg-[#FAF5EB] dark:hover:bg-stone-700 text-stone-900 dark:text-stone-200 border-parchment-tan dark:border-stone-700 hover:border-amber-600'
                         }`}
                       >
-                        <Play className={`w-3 h-3 text-amber-700 dark:text-amber-400 ${isTesting ? 'animate-spin' : ''}`} />
+                        <Play className={`w-3 h-3 text-amber-700 dark:text-amber-400 ${isTesting ? 'motion-safe:animate-spin' : ''}`} />
                         <span>{isTesting ? 'Testing...' : `Test (${testCountry})`}</span>
                       </button>
                     </div>

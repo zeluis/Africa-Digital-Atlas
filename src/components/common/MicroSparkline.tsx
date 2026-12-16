@@ -100,7 +100,7 @@ export const MicroSparkline: React.FC<MicroSparklineProps> = ({
           cy={points[points.length - 1].y} 
           r={2} 
           fill={strokeColor} 
-          className="animate-pulse" 
+          className="motion-safe:animate-pulse" 
         />
       )}
     </svg>

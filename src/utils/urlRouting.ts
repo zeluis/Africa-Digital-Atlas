@@ -5,6 +5,7 @@ import type { CountryTabType } from '../views/CountryView';
 import type { ThematicPillarId } from '../services/wikipediaService';
 import type { AfricanRegion } from '../data/types';
 import { resolveAppBasePath } from './assetPath';
+import { ALL_AFRICAN_REGIONS_SET } from './countryClassification';
 
 const VALID_MAP_MODES = new Set<string>([
   'authentic_palette',
@@ -21,14 +22,6 @@ export const REGION_ID_TO_NAME: Record<string, AfricanRegion> = {
   'region-eastern': 'Eastern Africa',
   'region-southern': 'Southern Africa',
 };
-
-const VALID_AFRICAN_REGIONS: ReadonlyArray<AfricanRegion> = [
-  'Northern Africa',
-  'Western Africa',
-  'Central Africa',
-  'Eastern Africa',
-  'Southern Africa',
-];
 
 export const VALID_SLAVE_TRADE_SUBTABS = new Set<string>([
   'overview',
@@ -242,7 +235,7 @@ export interface SerializableAtlasRouteState {
 }
 
 export function isValidAfricanRegion(value: string): value is AfricanRegion {
-  return (VALID_AFRICAN_REGIONS as ReadonlyArray<string>).includes(value);
+  return ALL_AFRICAN_REGIONS_SET.has(value as AfricanRegion);
 }
 
 /**

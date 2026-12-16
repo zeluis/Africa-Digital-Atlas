@@ -24,8 +24,8 @@ import { AFRICAN_TYPOLOGICAL_FEATURES, useAfricanTypologyLoaded } from '../data/
 import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
 import { resolveMotherTongueAudioMatch } from '../data/atlasCrossLinks';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE, AnimatedTabPanel } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
 
@@ -259,7 +259,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   useCountrySilhouettesLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const typologyLoaded = useAfricanTypologyLoaded();
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
   const [activeTab, setActiveTab] = useState<LangSubTab>(() =>

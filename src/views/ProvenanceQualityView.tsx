@@ -77,6 +77,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
 }) => {
   const [pipelineSteps, setPipelineSteps] = useState<PipelineStep[]>(INITIAL_PIPELINE_STEPS);
   const [isRunningPipeline, setIsRunningPipeline] = useState(false);
+  const pipelineIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const [auditResult, setAuditResult] = useState<IntegrityAuditResult>(() => runAtlasIntegrityAudit());
   const [cacheInfo, setCacheInfo] = useState(getCacheStatus());
   const [testingApiId, setTestingApiId] = useState<string | null>(null);
@@ -245,20 +246,38 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
     setAuditResult(result);
   };
 
+  React.useEffect(() => {
+    return () => {
+      if (pipelineIntervalRef.current !== null) {
+        clearInterval(pipelineIntervalRef.current);
+        pipelineIntervalRef.current = null;
+      }
+    };
+  }, []);
+
   const handleExecutePipeline = () => {
+    if (isRunningPipeline) return;
+    if (pipelineIntervalRef.current !== null) {
+      clearInterval(pipelineIntervalRef.current);
+      pipelineIntervalRef.current = null;
+    }
     setIsRunningPipeline(true);
     let stepIndex = 0;
 
-    const interval = setInterval(() => {
+    pipelineIntervalRef.current = setInterval(() => {
       if (stepIndex < pipelineSteps.length) {
+        const idx = stepIndex;
         setPipelineSteps(prev => {
           const next = [...prev];
-          next[stepIndex] = { ...next[stepIndex], status: 'completed' };
+          next[idx] = { ...next[idx], status: 'completed' };
           return next;
         });
         stepIndex++;
       } else {
-        clearInterval(interval);
+        if (pipelineIntervalRef.current !== null) {
+          clearInterval(pipelineIntervalRef.current);
+          pipelineIntervalRef.current = null;
+        }
         setIsRunningPipeline(false);
         refreshLocalCache();
         setCacheInfo(getCacheStatus());
@@ -358,7 +377,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
             >
               {isRunningPipeline ? (
                 <>
-                  <RefreshCw className="w-4 h-4 animate-spin" /> Ingesting...
+                  <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> Ingesting...
                 </>
               ) : (
                 <>
@@ -559,7 +578,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               disabled={isSyncingBatchCors}
               className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-60 text-white text-xs font-bold flex items-center gap-1.5 transition-colors shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingBatchCors ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isSyncingBatchCors ? 'motion-safe:animate-spin' : ''}`} />
               <span>{isSyncingBatchCors ? 'Syncing CORS Feeds...' : tOr('quality.sync_all_cors', 'Sync All CORS Feeds')}</span>
             </button>
             {batchSyncSummary ? (
@@ -629,7 +648,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
                     disabled={isTesting}
                     className="px-2.5 py-1 text-2xs font-semibold rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 transition-colors cursor-pointer"
                   >
-                    <Play className={`w-3 h-3 text-amber-500 ${isTesting ? 'animate-spin' : ''}`} />
+                    <Play className={`w-3 h-3 text-amber-500 ${isTesting ? 'motion-safe:animate-spin' : ''}`} />
                     {isTesting ? 'Testing...' : testResult ? 'Test Again' : 'Test Handshake'}
                   </button>
                 </div>

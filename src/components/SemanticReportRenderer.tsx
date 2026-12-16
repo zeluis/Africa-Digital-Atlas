@@ -33,6 +33,18 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
     return map;
   }, [citations]);
 
+  const highlightTimerRef = React.useRef<{ timer: number; el: HTMLElement } | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (highlightTimerRef.current) {
+        window.clearTimeout(highlightTimerRef.current.timer);
+        highlightTimerRef.current.el.classList.remove('ring-2', 'ring-amber-500');
+        highlightTimerRef.current = null;
+      }
+    };
+  }, []);
+
   /**
    * Renders inline text containing [REF:id|label], **bold**, *italic*, and `inline code`
    */
@@ -102,9 +114,17 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
               } else {
                 const el = document.getElementById(citId || 'sec-bibliography');
                 if (el) {
+                  if (highlightTimerRef.current) {
+                    window.clearTimeout(highlightTimerRef.current.timer);
+                    highlightTimerRef.current.el.classList.remove('ring-2', 'ring-amber-500');
+                  }
                   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
                   el.classList.add('ring-2', 'ring-amber-500', 'transition-all');
-                  setTimeout(() => el.classList.remove('ring-2', 'ring-amber-500'), 2500);
+                  const timer = window.setTimeout(() => {
+                    el.classList.remove('ring-2', 'ring-amber-500');
+                    highlightTimerRef.current = null;
+                  }, 2500);
+                  highlightTimerRef.current = { timer, el };
                 }
               }
             }}

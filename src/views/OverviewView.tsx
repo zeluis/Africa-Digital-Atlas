@@ -182,7 +182,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const isHeritageLoading = !extendedLoaded && !unescoLoaded && heritagePropertiesCount === 0;
 
   return (
-    <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 animate-enter-japandi">
+    <section aria-label="Pan-African Continental Overview and Sovereign Matrix" className="density-section space-y-6 sm:space-y-8 motion-safe:animate-enter-japandi">
       <header className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-1">
         <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight font-display text-zinc-900 dark:text-zinc-100">
           {tOr('app.title', 'Afriata: Africa Data Atlas')}

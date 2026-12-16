@@ -17,6 +17,7 @@ import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText } from '../utils/textNormalize';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
+import { isImeComposingEvent } from '../hooks/panZoomCore';
 import {
   ensureArchivalCartographyLoaded,
   subscribeArchivalCartography
@@ -119,6 +120,7 @@ import {
 } from 'lucide-react';
 import { DynamicIcon } from './DynamicIcon';
 import { importWithRetry } from '../utils/lazyWithRetry';
+import { subscribeMany } from '../utils/lazyDataLoader';
 
 interface SearchModalProps {
   isOpen: boolean;
@@ -222,42 +224,32 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     const timer = window.setTimeout(() => inputRef.current?.focus(), 50);
     setSelectedIndex(0);
     const bump = () => setLazyDataVersion(v => v + 1);
-    const unsubIllustrations = subscribeSlaveTradeIllustrations(bump);
-    const unsubCastas = subscribeCastasArchive(bump);
-    const unsubKingdoms = subscribeDetailedKingdoms(bump);
-    const unsubArchival = subscribeArchivalCartography(bump);
-    const unsubUnesco = subscribeUnescoHeritageSites(bump);
-    const unsubTongues = subscribeMotherTonguesAudio(bump);
-    const unsubEthnic = subscribeEthnicTreeData(bump);
-    const unsubPorts = subscribeSlaveVoyagesPorts(bump);
-    const unsubExtended = atlas.subscribeExtendedCatalog(bump);
-    const unsubBlocs = subscribeWikipediaBlocAtlas(bump);
-    const unsubRegions = subscribeWikipediaRegionalAtlas(bump);
-    const unsubGeo = subscribeAfriataGeography(bump);
-    const unsubMinerals = subscribeCriticalMinerals(bump);
-    const unsubAkp = subscribeAkpRegistry241(bump);
-    const unsubRegSpec = subscribeRegionalSpecializedAtlas(bump);
-    const unsubAfcfta = subscribeAfcftaSimulatorData(bump);
+    const unsubLazyDatasets = subscribeMany(
+      [
+        subscribeSlaveTradeIllustrations,
+        subscribeCastasArchive,
+        subscribeDetailedKingdoms,
+        subscribeArchivalCartography,
+        subscribeUnescoHeritageSites,
+        subscribeMotherTonguesAudio,
+        subscribeEthnicTreeData,
+        subscribeSlaveVoyagesPorts,
+        (cb) => atlas.subscribeExtendedCatalog(cb),
+        subscribeWikipediaBlocAtlas,
+        subscribeWikipediaRegionalAtlas,
+        subscribeAfriataGeography,
+        subscribeCriticalMinerals,
+        subscribeAkpRegistry241,
+        subscribeRegionalSpecializedAtlas,
+        subscribeAfcftaSimulatorData,
+      ],
+      bump
+    );
     ensureAfriataGeographyLoaded();
     return () => {
       cancelled = true;
       window.clearTimeout(timer);
-      unsubIllustrations();
-      unsubCastas();
-      unsubKingdoms();
-      unsubArchival();
-      unsubUnesco();
-      unsubTongues();
-      unsubEthnic();
-      unsubPorts();
-      unsubExtended();
-      unsubBlocs();
-      unsubRegions();
-      unsubGeo();
-      unsubMinerals();
-      unsubAkp();
-      unsubRegSpec();
-      unsubAfcfta();
+      unsubLazyDatasets();
     };
   }, [isOpen, indexBuilderReady]);
 
@@ -584,7 +576,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   // Keyboard navigation
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (!isOpen || e.isComposing || e.keyCode === 229) return;
+      if (!isOpen || isImeComposingEvent(e)) return;
 
       if (e.key === 'ArrowDown') {
         e.preventDefault();

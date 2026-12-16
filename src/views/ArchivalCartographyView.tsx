@@ -103,7 +103,6 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   onOpenMethodologyAudit
 }) => {
   const { loaded: archivalLoaded, error: archivalError, retry: retryArchival } = useArchivalCartographyStatus();
-  const prefersReducedMotion = usePrefersReducedMotion();
 
   const initialData = React.useMemo(() => {
     if (typeof window === 'undefined') {
@@ -201,7 +200,6 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   };
 
   if (!archivalLoaded || !selectedPlate || HISTORICAL_MAP_PLATES.length === 0) {
-    const pulse = reducedMotion ? '' : 'animate-pulse';
     return (
       <section
         aria-label="Archival Cartography and Oceanic Streamlines Observatory"
@@ -209,10 +207,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
         className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex flex-col relative bg-parchment dark:bg-stone-950 p-4 sm:p-6 gap-4 overflow-hidden"
       >
         <div className="h-12 w-full max-w-4xl mx-auto rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex items-center justify-between px-4">
-          <div className={`h-4 w-52 rounded bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+          <div className="h-4 w-52 rounded bg-stone-200 dark:bg-stone-800 motion-safe:animate-pulse" />
           <div className="flex items-center gap-2">
-            <div className={`h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
-            <div className={`h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
+            <div className="h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 motion-safe:animate-pulse" />
+            <div className="h-7 w-24 rounded-lg bg-stone-200 dark:bg-stone-800 motion-safe:animate-pulse" />
           </div>
         </div>
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
@@ -231,14 +229,14 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 </button>
               </div>
             ) : (
-              <div className={`w-full h-full rounded-2xl bg-stone-200/40 dark:bg-stone-800/40 ${pulse}`} />
+              <div className="w-full h-full rounded-2xl bg-stone-200/40 dark:bg-stone-800/40 motion-safe:animate-pulse" />
             )}
           </div>
           <div className="lg:col-span-4 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 space-y-4">
-            <div className={`h-6 w-2/3 rounded-lg bg-stone-200 dark:bg-stone-800 ${pulse}`} />
-            <div className={`h-4 w-full rounded bg-stone-200/70 dark:bg-stone-800/60 ${pulse}`} />
-            <div className={`h-4 w-5/6 rounded bg-stone-200/70 dark:bg-stone-800/60 ${pulse}`} />
-            <div className={`h-32 w-full rounded-2xl bg-stone-200/50 dark:bg-stone-800/50 ${pulse}`} />
+            <div className="h-6 w-2/3 rounded-lg bg-stone-200 dark:bg-stone-800 motion-safe:animate-pulse" />
+            <div className="h-4 w-full rounded bg-stone-200/70 dark:bg-stone-800/60 motion-safe:animate-pulse" />
+            <div className="h-4 w-5/6 rounded bg-stone-200/70 dark:bg-stone-800/60 motion-safe:animate-pulse" />
+            <div className="h-32 w-full rounded-2xl bg-stone-200/50 dark:bg-stone-800/50 motion-safe:animate-pulse" />
           </div>
         </div>
       </section>
@@ -263,9 +261,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
         <Suspense
           fallback={
             <div
-              className={`w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 ${
-                prefersReducedMotion ? '' : 'animate-pulse'
-              }`}
+              className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 motion-safe:animate-pulse"
               role="status"
               aria-label="Loading archival map curtain workbench"
             >
@@ -688,7 +684,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   <span className={`px-3 py-1.5 rounded-xl border-2 flex items-center gap-2 font-bold ${
                     streamlinesTheme === 'light' ? 'bg-white border-cyan-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-cyan-400 text-white shadow-sm'
                   }`}>
-                    <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0 animate-pulse" />
+                    <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0 motion-safe:animate-pulse" />
                     <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>ITCZ Position:</span>
                     <strong className={streamlinesTheme === 'light' ? "text-cyan-950 font-black" : "text-cyan-300 font-black"}>{activeSeason.itczPosition}</strong>
                   </span>
@@ -998,7 +994,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               <div
                 className={`w-full h-full flex-1 min-h-[520px] ${
                   streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-parchment-cream'
-                } ${prefersReducedMotion ? '' : 'animate-pulse'}`}
+                } motion-safe:animate-pulse`}
                 role="status"
                 aria-label="Loading oceanic streamlines simulation"
               />

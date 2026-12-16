@@ -206,7 +206,7 @@
 /* --------------------------------------------------------------------------
    Motion & Animation Vocabulary
    -------------------------------------------------------------------------- */
-.animate-enter-japandi {
+@utility animate-enter-japandi {
   animation: enterJapandi 0.4s var(--ease-japandi) forwards;
 }
 
@@ -260,11 +260,11 @@
   to { transform: rotate(360deg); }
 }
 
-.animate-spin-slow {
+@utility animate-spin-slow {
   animation: atlasSpinSlow 14s linear infinite;
 }
 
-.animate-spin-3s {
+@utility animate-spin-3s {
   animation: atlasSpinSlow 3s linear infinite;
 }
 

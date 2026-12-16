@@ -96,7 +96,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
         </div>
       ) : (
         <div className={`inline-flex items-center gap-2 px-3 py-1 rounded-lg border text-xs font-semibold ${style.bg}`}>
-          <span className={`w-2 h-2 rounded-full ${style.dot} animate-pulse`} />
+          <span className={`w-2 h-2 rounded-full ${style.dot} motion-safe:animate-pulse`} />
           <span>{style.label}</span>
         </div>
       )}

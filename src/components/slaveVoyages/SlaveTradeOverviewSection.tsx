@@ -22,7 +22,7 @@ import {
   CartesianGrid,
   Legend,
 } from 'recharts';
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '../../utils/motion';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 
@@ -57,7 +57,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
   companionLinks,
   onSelectMapTab,
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   return (
     <div

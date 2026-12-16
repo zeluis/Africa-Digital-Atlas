@@ -22,6 +22,7 @@ import {
   AfricanPortCitationStyle,
 } from './AfricanPortInspectorDrawer';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { escapeBibtexValue } from '../../utils/citationFormatter';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import { useSvgViewBoxPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
@@ -428,13 +429,13 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
       case 'harvard':
         return `SlaveVoyages Consortium (2026) '${name} (${country})', African Coastal Embarkation Registry, ${region}. Available at: ${url} (Accessed: ${accessDate}).`;
       case 'bibtex':
-        return `@misc{SlaveVoyages_${activePort.id.replace(/-/g, '_')},
+        return `@misc{SlaveVoyages_${activePort.id.replace(/[^a-zA-Z0-9_]/g, '_')},
   author = {{SlaveVoyages Consortium}},
-  title = {${name} (${country})},
+  title = {${escapeBibtexValue(`${name} (${country})`)}},
   year = {2026},
-  howpublished = {African Embarkation Enclaves Corpus, ${region}},
-  note = {Typology: ${activePort.fortOrType}, Embarkations: ${embarkations}},
-  url = {${url}}
+  howpublished = {${escapeBibtexValue(`African Embarkation Enclaves Corpus, ${region}`)}},
+  note = {${escapeBibtexValue(`Typology: ${activePort.fortOrType}, Embarkations: ${embarkations}`)}},
+  url = {${escapeBibtexValue(url)}}
 }`;
       default:
         return '';

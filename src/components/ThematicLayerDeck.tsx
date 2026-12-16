@@ -170,7 +170,7 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
         >
           <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:rotate-45 transition-transform" />
           <span className="font-medium">Thematic Layer Deck</span>
-          <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold border border-emerald-300 dark:border-emerald-700/60">
+          <span className="font-mono text-2xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {activeCount}/{totalCount}
           </span>
           {isExpanded ? <ChevronUp className="w-3.5 h-3.5 text-zinc-500" /> : <ChevronDown className="w-3.5 h-3.5 text-zinc-500" />}

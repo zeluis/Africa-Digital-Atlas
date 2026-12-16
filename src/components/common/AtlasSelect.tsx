@@ -9,7 +9,7 @@ import React, {
 } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronDown } from 'lucide-react';
-import { useReducedMotion } from 'motion/react';
+import { usePrefersReducedMotion } from '../../utils/motion';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
 import './atlasSelect.css';
 
@@ -128,7 +128,7 @@ export const AtlasSelect: React.FC<AtlasSelectProps> = ({
 }) => {
   const reactId = useId();
   const listboxId = `atlas-select-listbox-${reactId}`;
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   const parsedOptions = useMemo(
     () => (optionsProp ? optionsProp : parseOptionsFromChildren(children)),

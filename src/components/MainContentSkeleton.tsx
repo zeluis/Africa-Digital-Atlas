@@ -12,7 +12,7 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
   if (viewType === 'ethnic-tree') {
     return (
       <div className="w-full h-[calc(100vh-64px)] min-h-[640px] flex-1 overflow-hidden">
-        <Suspense fallback={<div className="w-full h-full animate-pulse bg-zinc-100 dark:bg-zinc-900" />}>
+        <Suspense fallback={<div className="w-full h-full motion-safe:animate-pulse bg-zinc-100 dark:bg-zinc-900" />}>
           <RadialTreeSkeleton />
         </Suspense>
       </div>
@@ -32,19 +32,19 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="space-y-3 w-full max-w-xl">
             {/* Category tag pill skeleton */}
-            <div className="h-4 w-32 bg-zinc-200 dark:bg-zinc-800/80 rounded-lg animate-pulse" />
+            <div className="h-4 w-32 bg-zinc-200 dark:bg-zinc-800/80 rounded-lg motion-safe:animate-pulse" />
             {/* Main Heading skeleton */}
-            <div className="h-8 w-3/4 max-w-md bg-zinc-200 dark:bg-zinc-800 rounded-xl animate-pulse" />
+            <div className="h-8 w-3/4 max-w-md bg-zinc-200 dark:bg-zinc-800 rounded-xl motion-safe:animate-pulse" />
             {/* Subtext lines */}
             <div className="space-y-1.5 pt-1">
-              <div className="h-3.5 w-full bg-zinc-200/70 dark:bg-zinc-800/60 rounded-md animate-pulse" />
-              <div className="h-3.5 w-2/3 bg-zinc-200/70 dark:bg-zinc-800/60 rounded-md animate-pulse" />
+              <div className="h-3.5 w-full bg-zinc-200/70 dark:bg-zinc-800/60 rounded-md motion-safe:animate-pulse" />
+              <div className="h-3.5 w-2/3 bg-zinc-200/70 dark:bg-zinc-800/60 rounded-md motion-safe:animate-pulse" />
             </div>
           </div>
           {/* Action / Mode button skeleton */}
           <div className="flex gap-2 shrink-0">
-            <div className="h-9 w-24 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl animate-pulse" />
-            <div className="h-9 w-24 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl animate-pulse" />
+            <div className="h-9 w-24 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl motion-safe:animate-pulse" />
+            <div className="h-9 w-24 bg-zinc-200 dark:bg-zinc-800/80 rounded-2xl motion-safe:animate-pulse" />
           </div>
         </div>
       </div>
@@ -57,12 +57,12 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
             className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/70 p-4 shadow-sm animate-shimmer flex flex-col justify-between h-28"
           >
             <div className="flex items-center justify-between">
-              <div className="h-3.5 w-24 bg-zinc-200 dark:bg-zinc-800/70 rounded-md animate-pulse" />
-              <div className="w-8 h-8 rounded-xl bg-zinc-200 dark:bg-zinc-800/80 animate-pulse" />
+              <div className="h-3.5 w-24 bg-zinc-200 dark:bg-zinc-800/70 rounded-md motion-safe:animate-pulse" />
+              <div className="w-8 h-8 rounded-xl bg-zinc-200 dark:bg-zinc-800/80 motion-safe:animate-pulse" />
             </div>
             <div className="space-y-1.5 mt-2">
-              <div className="h-7 w-28 bg-zinc-200 dark:bg-zinc-800 rounded-lg animate-pulse" />
-              <div className="h-3 w-16 bg-zinc-200/60 dark:bg-zinc-800/50 rounded-md animate-pulse" />
+              <div className="h-7 w-28 bg-zinc-200 dark:bg-zinc-800 rounded-lg motion-safe:animate-pulse" />
+              <div className="h-3 w-16 bg-zinc-200/60 dark:bg-zinc-800/50 rounded-md motion-safe:animate-pulse" />
             </div>
           </div>
         ))}
@@ -73,8 +73,8 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
         {/* Main Chart / Visualizer Skeleton */}
         <div className="lg:col-span-2 rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/70 p-6 shadow-sm animate-shimmer space-y-4">
           <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800/60">
-            <div className="h-5 w-44 bg-zinc-200 dark:bg-zinc-800 rounded-lg animate-pulse" />
-            <div className="h-7 w-28 bg-zinc-200/80 dark:bg-zinc-800/60 rounded-xl animate-pulse" />
+            <div className="h-5 w-44 bg-zinc-200 dark:bg-zinc-800 rounded-lg motion-safe:animate-pulse" />
+            <div className="h-7 w-28 bg-zinc-200/80 dark:bg-zinc-800/60 rounded-xl motion-safe:animate-pulse" />
           </div>
           <div 
             className="h-64 rounded-2xl flex items-end justify-between p-6 gap-3 border border-zinc-200/60 dark:border-zinc-800/60 bg-[var(--region-pan-african-calm)]"
@@ -82,7 +82,7 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
             {['h-2/5', 'h-3/5', 'h-1/3', 'h-4/5', 'h-1/2', 'h-3/4', 'h-2/5', 'h-11/12', 'h-2/3', 'h-1/2'].map((heightClass, i) => (
               <div
                 key={i}
-                className={`w-full ${heightClass} bg-zinc-200/70 dark:bg-zinc-800/70 rounded-t-lg animate-pulse`}
+                className={`w-full ${heightClass} bg-zinc-200/70 dark:bg-zinc-800/70 rounded-t-lg motion-safe:animate-pulse`}
               />
             ))}
           </div>
@@ -90,15 +90,15 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
 
         {/* Side Panel / Breakdown Skeleton */}
         <div className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-zinc-950/70 p-6 shadow-sm animate-shimmer space-y-4">
-          <div className="h-5 w-36 bg-zinc-200 dark:bg-zinc-800 rounded-lg animate-pulse pb-3 border-b border-zinc-100 dark:border-zinc-800/60" />
+          <div className="h-5 w-36 bg-zinc-200 dark:bg-zinc-800 rounded-lg motion-safe:animate-pulse pb-3 border-b border-zinc-100 dark:border-zinc-800/60" />
           <div className="space-y-3 pt-2">
             {[1, 2, 3, 4, 5].map(i => (
               <div key={i} className="flex items-center justify-between py-2 border-b border-zinc-100/60 dark:border-zinc-900/60">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-6 h-6 rounded-lg bg-zinc-200 dark:bg-zinc-800 animate-pulse" />
-                  <div className="h-3.5 w-24 bg-zinc-200 dark:bg-zinc-800/70 rounded-md animate-pulse" />
+                  <div className="w-6 h-6 rounded-lg bg-zinc-200 dark:bg-zinc-800 motion-safe:animate-pulse" />
+                  <div className="h-3.5 w-24 bg-zinc-200 dark:bg-zinc-800/70 rounded-md motion-safe:animate-pulse" />
                 </div>
-                <div className="h-4 w-14 bg-zinc-200 dark:bg-zinc-800 rounded-md animate-pulse" />
+                <div className="h-4 w-14 bg-zinc-200 dark:bg-zinc-800 rounded-md motion-safe:animate-pulse" />
               </div>
             ))}
           </div>

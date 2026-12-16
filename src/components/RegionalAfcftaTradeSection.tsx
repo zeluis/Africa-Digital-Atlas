@@ -97,8 +97,8 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-5">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className={`text-3xs font-mono font-bold px-2.5 py-0.5 rounded-full border shadow-2xs ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}>
-                    AfCFTA & INTRA-REGIONAL TRADE FLOW VECTORS
+                  <span className={`text-2xs font-mono font-bold uppercase tracking-wider ${tonal.card.accentText}`}>
+                    AfCFTA &amp; INTRA-REGIONAL TRADE FLOW VECTORS
                   </span>
                 </div>
                 <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">

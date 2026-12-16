@@ -33,6 +33,7 @@ const ArchivalLoupeModal = lazyWithRetry(
 import { DynamicIcon } from '../components/DynamicIcon';
 import { resolveAssetPath, getAssetCandidateUrls } from '../utils/assetPath';
 import { useDensity } from '../contexts/DensityContext';
+import { useAnimationActive } from '../hooks/useAnimationActive';
 
 // Curated selection of locally archived, visually striking, high-detail plates
 const HERO_IMAGE_CANDIDATES = [17, 18, 19, 20, 21, 22, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
@@ -151,16 +152,23 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
     }
   }, [initialPlateId, illustrationsVersion, castasLoaded, castasIllustrations]);
 
+  const heroBannerRef = React.useRef<HTMLDivElement | null>(null);
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const { isActive: isHeroMotionActive } = useAnimationActive(heroBannerRef, {
+    enabled: activeTab !== 'ingestion',
+  });
+
   const rotateHeroImage = useCallback(() => {
     setHeroState(prev => getCandidateState(prev.id));
   }, []);
 
   useEffect(() => {
+    if (!isHeroMotionActive) return;
     const interval = setInterval(() => {
       rotateHeroImage();
     }, 14000);
     return () => clearInterval(interval);
-  }, [rotateHeroImage]);
+  }, [isHeroMotionActive, rotateHeroImage]);
 
   // Full-bleed workbench mode for Castas & Colonial Archive
   if (activeTab === 'ingestion') {
@@ -313,7 +321,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       className="density-section pb-16"
     >
       {/* Edge-to-Edge Editorial Hero Banner */}
-      <div className="relative -mx-4 sm:-mx-6 md:-mx-8 border-y border-stone-200/90 dark:border-stone-800/90 bg-parchment dark:bg-stone-950 overflow-hidden min-h-[380px] sm:min-h-[420px] flex items-center transition-colors duration-500">
+      <div ref={heroBannerRef} className="relative -mx-4 sm:-mx-6 md:-mx-8 border-y border-stone-200/90 dark:border-stone-800/90 bg-parchment dark:bg-stone-950 overflow-hidden min-h-[380px] sm:min-h-[420px] flex items-center transition-colors duration-500">
         
         {/* Controlled Background */}
         <div className="absolute inset-0 z-0 select-none overflow-hidden">
@@ -325,10 +333,10 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 alt=""
                 aria-hidden="true"
                 decoding="async"
-                initial={{ opacity: 0, scale: 1.04 }}
-                animate={{ opacity: 0.52, scale: 1 }}
-                exit={{ opacity: 0, scale: 0.98 }}
-                transition={{ duration: 1.4, ease: [0.25, 0.1, 0.25, 1] }}
+                initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 1.04 }}
+                animate={prefersReducedMotion ? { opacity: 0.52 } : { opacity: 0.52, scale: 1 }}
+                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.98 }}
+                transition={prefersReducedMotion ? { duration: 0.01 } : { duration: 1.4, ease: [0.25, 0.1, 0.25, 1] }}
                 className="absolute inset-0 w-full h-full object-cover object-right md:object-[88%_50%] sepia-[0.20] contrast-[1.18] brightness-[1.02] dark:brightness-[0.92] dark:contrast-125 dark:opacity-40 mix-blend-multiply dark:mix-blend-luminosity pointer-events-none"
               />
             )}

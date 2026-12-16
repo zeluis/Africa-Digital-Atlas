@@ -322,7 +322,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           >
             <Dna className="w-3.5 h-3.5 text-ochre" />
             <span className="hidden sm:inline">Molecular Migration</span>
-            <span className={`w-1.5 h-1.5 rounded-full ${isMolecularOverlayOpen ? 'bg-white animate-ping' : 'bg-ochre'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isMolecularOverlayOpen ? 'bg-white motion-safe:animate-ping' : 'bg-ochre'}`} />
           </button>
 
           {/* Search Bar */}
@@ -704,7 +704,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       stroke="#FBBF24"
                       strokeWidth="2.5"
                       strokeDasharray="4 4"
-                      className="animate-spin [animation-duration:14s]"
+                      className="motion-safe:animate-spin [animation-duration:14s]"
                     />
                   )}
 

@@ -29,8 +29,8 @@ import {
   Image as ImageIcon,
   ExternalLink
 } from 'lucide-react';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
 
 // Lazy-load overview, heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
@@ -166,7 +166,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   onSelectCountry,
   onNavigateTab
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(
     initialSubTab || (initialPortId ? 'ports' : 'overview')
@@ -559,7 +559,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 fallback={
                   <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
                     <div className="flex flex-col items-center gap-3">
-                      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
                       <p className="text-xs font-mono text-zinc-400">Loading Atlantic Geodesic Flow Map...</p>
                     </div>
                   </div>
@@ -584,7 +584,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               fallback={
                 <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
                   <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full animate-spin" />
+                    <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
                     <p className="text-xs font-mono text-zinc-400">Loading African Ports &amp; Forts GIS...</p>
                   </div>
                 </div>

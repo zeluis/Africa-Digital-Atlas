@@ -17,6 +17,8 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { readStorageString, writeStorageString } from './utils/storageCache';
 import { parseAtlasHash } from './utils/urlRouting';
 import { useAtlasRouter } from './hooks/useAtlasRouter';
+import { scheduleIdleTask } from './utils/idleSchedule';
+import { isImeComposingEvent, isFormOrEditableTarget } from './hooks/panZoomCore';
 
 const NavigationDrawer = lazyWithRetry(() => import('./components/NavigationDrawer').then(m => ({ default: m.NavigationDrawer })), 'NavigationDrawer');
 const Footer = lazyWithRetry(() => import('./components/Footer').then(m => ({ default: m.Footer })), 'Footer');
@@ -199,17 +201,9 @@ const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
 if (typeof window !== 'undefined') {
   preloadTabView(parseAtlasHash().tab);
   if (window.innerWidth >= 1024) {
-    const triggerDrawerPreload = () => {
+    void scheduleIdleTask(() => {
       void NavigationDrawer.preload();
-    };
-    const ric = (window as Window & {
-      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
-    }).requestIdleCallback;
-    if (typeof ric === 'function') {
-      ric(triggerDrawerPreload, { timeout: 1200 });
-    } else {
-      globalThis.setTimeout(triggerDrawerPreload, 250);
-    }
+    }, { timeout: 1200, fallbackDelayMs: 250 });
   }
 }
 
@@ -317,9 +311,8 @@ function AppContent() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
-      const target = e.target as HTMLElement;
-      const isInput = target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.isContentEditable || target.tagName === 'SELECT');
+      if (e.defaultPrevented || isImeComposingEvent(e)) return;
+      const isInput = isFormOrEditableTarget(e.target);
       const hasOpenDialog = Boolean(document.querySelector('[data-dialog-open="true"]'));
 
       if ((e.metaKey || e.ctrlKey) && e.key === 'k') {

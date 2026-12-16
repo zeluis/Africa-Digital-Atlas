@@ -2,8 +2,9 @@
  * Safe localStorage JSON helpers and bounded LRU storage cache.
  * Handles restricted iframe SecurityError, quota exhaustion, and malformed JSON gracefully.
  */
+import { getDeploymentCacheScope } from './assetPath';
 
-function getSafeLocalStorage(): Storage | null {
+export function getSafeLocalStorage(): Storage | null {
   try {
     if (typeof window !== 'undefined' && window.localStorage) {
       return window.localStorage;
@@ -315,10 +316,46 @@ export const ATLAS_SESSION_KEYS = [
   'afriata_live_observations_v1',
 ] as const;
 
+export const OFFLINE_ARCHIVE_CACHE_NAME = 'afriata-pinned-archive';
+export const DEFERRED_ATLAS_DATA_CACHE_NAME = 'deferred-atlas-data-cache';
+
 export const ATLAS_CACHE_STORAGE_NAMES = [
-  'afriata-pinned-archive',
-  'deferred-atlas-data-cache',
+  OFFLINE_ARCHIVE_CACHE_NAME,
+  DEFERRED_ATLAS_DATA_CACHE_NAME,
+  'locale-fonts-cache',
+  'local-media',
+  'wikimedia-thumbs',
 ] as const;
+
+export function getArchivalPlatesCacheName(scope: string = getDeploymentCacheScope()): string {
+  return `africa-archival-plates-${scope}-v1`;
+}
+
+export function getUnescoHeritageCacheName(scope: string = getDeploymentCacheScope()): string {
+  return `africa-atlas-heritage-${scope}-v1.4`;
+}
+
+export function getScopedArchivalCacheNames(scope: string = getDeploymentCacheScope()): [string, string] {
+  return [getArchivalPlatesCacheName(scope), getUnescoHeritageCacheName(scope)];
+}
+
+export function getAtlasCacheStorageNames(): string[] {
+  return Array.from(
+    new Set<string>([
+      ...ATLAS_CACHE_STORAGE_NAMES,
+      ...getScopedArchivalCacheNames(),
+    ])
+  );
+}
+
+export function isAtlasOrWorkboxCacheName(key: string, includeSuffixCache: boolean = false): boolean {
+  return (
+    key.startsWith('workbox-') ||
+    key.startsWith('africa-') ||
+    key.startsWith('afriata-') ||
+    (includeSuffixCache && key.endsWith('-cache'))
+  );
+}
 
 export function clearAllAtlasClientStorage(options: { clearCacheStorage?: boolean } = {}): number {
   let removedCount = 0;
@@ -374,7 +411,7 @@ export function clearAllAtlasClientStorage(options: { clearCacheStorage?: boolea
   }
 
   if (options.clearCacheStorage !== false && typeof window !== 'undefined' && 'caches' in window) {
-    for (const cacheName of ATLAS_CACHE_STORAGE_NAMES) {
+    for (const cacheName of getAtlasCacheStorageNames()) {
       void window.caches.delete(cacheName).catch(() => {});
     }
   }

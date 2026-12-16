@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { m, useReducedMotion } from 'motion/react';
-import { SPRING_TACTILE } from '../utils/motion';
+import { m } from 'motion/react';
+import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
+import { isImeComposingEvent, isFormOrEditableTarget } from '../hooks/panZoomCore';
 import { AtlasTabList } from './common/AtlasTabList';
 import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
 import { 
@@ -40,16 +41,15 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
   className = '',
   isEmbedded = false
 }) => {
-  const prefersReducedMotion = useReducedMotion();
+  const prefersReducedMotion = usePrefersReducedMotion();
 
   // Global keyboard shortcut: Press 1-8 to switch pillars
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.isComposing || e.keyCode === 229) return;
+      if (isImeComposingEvent(e)) return;
       if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
       if (document.querySelector('[data-dialog-open="true"]')) return;
-      const target = e.target as HTMLElement | null;
-      if (target && (['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.isContentEditable)) {
+      if (isFormOrEditableTarget(e.target)) {
         return;
       }
 
@@ -58,6 +58,7 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
         const pillar = THEMATIC_PILLARS.find(p => p.number === num);
         if (pillar) {
           e.preventDefault();
+          e.stopPropagation();
           onSelectPillar(pillar.id);
         }
       }
