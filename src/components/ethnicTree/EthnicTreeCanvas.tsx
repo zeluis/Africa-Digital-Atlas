@@ -219,7 +219,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
     >
       {/* HUD Top-Bar Overlay */}
       <div className="absolute top-4 left-4 right-4 z-20 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-        <div className="flex items-center gap-3 bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-4 py-2 rounded-2xl shadow-xl pointer-events-auto">
+        <div className="flex items-center gap-3 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-4 py-2 rounded-2xl shadow-xl pointer-events-auto">
           <div className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
             <Layers className="w-4 h-4" />
           </div>
@@ -242,7 +242,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             <button
               type="button"
               onClick={() => setIsLayersDropdownOpen(prev => !prev)}
-              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 hover:bg-zinc-800 text-xs text-zinc-300 hover:text-white transition-all shadow-xl backdrop-blur-xl cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-xs text-zinc-300 hover:text-white transition-all shadow-xl cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5 text-amber-400" />
               <span className="hidden sm:inline">Layers</span>
@@ -313,10 +313,10 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           <button
             type="button"
             onClick={handleToggleMolecularOverlay}
-            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-xl backdrop-blur-xl border ${
+            className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-xl border ${
               isMolecularOverlayOpen
                 ? 'bg-ochre text-white shadow-ochre/30 border-ochre'
-                : 'bg-zinc-900/90 dark:bg-zinc-950/90 hover:bg-zinc-800 text-zinc-300 hover:text-white border-zinc-800'
+                : 'bg-zinc-900 dark:bg-zinc-950 hover:bg-zinc-800 text-zinc-300 hover:text-white border-zinc-800'
             }`}
             title="Toggle Molecular Migration Overlay"
           >
@@ -327,7 +327,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
 
           {/* Search Bar */}
           <div className="relative">
-            <div className="flex items-center gap-2 bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3 py-2 rounded-2xl shadow-xl">
+            <div className="flex items-center gap-2 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-2xl shadow-xl">
               <Search className="w-4 h-4 text-zinc-400" />
               <input
                 type="text"
@@ -394,7 +394,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           <button
             type="button"
             onClick={handleResetCamera}
-            className="p-2.5 rounded-2xl bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all shadow-xl backdrop-blur-xl cursor-pointer"
+            className="p-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all shadow-xl cursor-pointer"
             title="Reset View"
           >
             <RotateCcw className="w-4 h-4" />
@@ -403,7 +403,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
       </div>
 
       {/* Floating Zoom Controls (Bottom Left) */}
-      <div className="absolute bottom-6 left-6 z-20 flex flex-col gap-1.5 bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl p-1.5 rounded-2xl shadow-2xl">
+      <div className="absolute bottom-6 left-6 z-20 flex flex-col gap-1.5 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 p-1.5 rounded-2xl shadow-2xl">
         <button
           type="button"
           onClick={zoomIn}

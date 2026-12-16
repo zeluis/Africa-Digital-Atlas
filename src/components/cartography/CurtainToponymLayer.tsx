@@ -150,7 +150,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-xl p-4 rounded-2xl bg-stone-900/95 dark:bg-zinc-950/95 text-stone-100 border border-rose-500/50 shadow-2xl backdrop-blur-md"
+          className="absolute bottom-6 left-1/2 -translate-x-1/2 z-40 w-[92vw] max-w-xl p-4 rounded-2xl bg-stone-900 dark:bg-zinc-950 text-stone-100 border border-rose-500/50 shadow-2xl"
         >
           <div className="flex items-start justify-between gap-3 border-b border-stone-800 pb-3">
             <div className="flex items-center gap-2.5 min-w-0">

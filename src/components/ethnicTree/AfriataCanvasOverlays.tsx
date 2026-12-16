@@ -147,7 +147,7 @@ export const AfriataStageScreenOverlays: React.FC<AfriataStageScreenOverlaysProp
           transition={{ type: 'spring', damping: 20, stiffness: 350 }}
           className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
         >
-          <div className="px-4 py-2 rounded-full bg-parchment-dark/90 text-amber-200 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
+          <div className="px-4 py-2 rounded-full bg-parchment-dark text-amber-200 border border-amber-500/40 shadow-2xl flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 motion-safe:animate-spin-3s" />
             <span>Zoom Scale:</span>
             <span className="text-white text-sm font-black">{Math.round(zoom * 100)}%</span>

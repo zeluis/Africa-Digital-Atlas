@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import '../styles/lazyViews.css';
 import { 
   BookOpen, 
   ExternalLink, 

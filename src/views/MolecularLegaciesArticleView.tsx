@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import '../styles/lazyViews.css';
 import { 
   Dna, 
   Skull, 

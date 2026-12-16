@@ -1,6 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { ArchivalImageViewer, AcademiaVariant } from '../common/ArchivalImageViewer';
-import { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
+import {
+  SLAVE_TRADE_ILLUSTRATIONS,
+  SlaveTradeIllustration,
+  ensureSlaveTradeRecordDetailsLoaded,
+  subscribeSlaveTradeRecordDetails,
+} from '../../data/slaveTradeIllustrations';
 import { resolveAssetPath } from '../../utils/assetPath';
 
 interface ArchivalLoupeModalProps {
@@ -33,18 +38,34 @@ export const ArchivalLoupeModal: React.FC<ArchivalLoupeModalProps> = ({
   onSelectIllustration,
   academiaVariant
 }) => {
+  const [detailsVersion, setDetailsVersion] = useState(0);
   const [currentIllustration, setCurrentIllustration] = useState<SlaveTradeIllustration | null>(() =>
     sanitizeIllustration(illustration)
   );
 
   useEffect(() => {
-    setCurrentIllustration(sanitizeIllustration(illustration));
-  }, [illustration]);
+    const unsub = subscribeSlaveTradeRecordDetails(() => {
+      setDetailsVersion(v => v + 1);
+    });
+    void ensureSlaveTradeRecordDetailsLoaded();
+    return unsub;
+  }, []);
+
+  useEffect(() => {
+    if (!illustration) {
+      setCurrentIllustration(null);
+      return;
+    }
+    const enriched =
+      SLAVE_TRADE_ILLUSTRATIONS.find((candidate) => candidate.objectId === illustration.objectId) ||
+      illustration;
+    setCurrentIllustration(sanitizeIllustration(enriched));
+  }, [illustration, detailsVersion]);
 
   // Sanitize all items in illustrationsList so filmstrip thumbnails and navigation use guarded relative paths
   const sanitizedList = useMemo(() => {
     return illustrationsList.map(item => sanitizeIllustration(item)!);
-  }, [illustrationsList]);
+  }, [illustrationsList, detailsVersion]);
 
   const handleSelect = (item: SlaveTradeIllustration) => {
     const sanitized = sanitizeIllustration(item);

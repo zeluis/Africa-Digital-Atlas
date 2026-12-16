@@ -119,7 +119,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
         isMinimized
           ? 'w-auto max-w-[340px] sm:max-w-[400px] rounded-2xl'
           : 'w-[360px] sm:w-[420px] md:w-[450px] max-w-[calc(100vw-32px)] max-h-[min(72vh,560px)] rounded-3xl'
-      } flex flex-col bg-parchment-cream/96 dark:bg-[#181614]/96 border border-parchment-border dark:border-parchment-border-dark shadow-2xl backdrop-blur-md overflow-hidden transition-[left,width,max-width,border-radius] duration-300 ease-out select-none`}
+      } flex flex-col bg-parchment-cream dark:bg-[#181614] border border-parchment-border dark:border-parchment-border-dark shadow-2xl overflow-hidden transition-[left,width,max-width,border-radius] duration-300 ease-out select-none`}
       id="rich-kingdom-bottom-panel"
     >
       {/* 1. Header Bar with Kingdom Pagination */}

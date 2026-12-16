@@ -137,14 +137,14 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
         }}
       >
         <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-          <div className="px-2.5 py-0.5 rounded-md bg-stone-900/85 text-amber-300 font-mono text-3xs font-bold backdrop-blur-md border border-amber-500/30 truncate shadow-xs">
+          <div className="px-2.5 py-0.5 rounded-md bg-stone-900/95 text-amber-300 font-mono text-3xs font-bold border border-amber-500/30 truncate shadow-xs">
             {selectedPlate.year} · {selectedPlate.shortTitle || selectedPlate.cartographer}
           </div>
         </div>
 
         <div
           data-pan-ignore="true"
-          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
+          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/95 text-white rounded-xl p-0.5 border border-white/20 shadow-md"
           onClick={(e) => e.stopPropagation()}
         >
           <button
@@ -203,14 +203,14 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
         }}
       >
         <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
-          <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/85 text-emerald-300 font-mono text-3xs font-bold backdrop-blur-md border border-emerald-500/30 truncate shadow-xs">
+          <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/95 text-emerald-300 font-mono text-3xs font-bold border border-emerald-500/30 truncate shadow-xs">
             2026 Sovereign Map (54 Nations)
           </div>
         </div>
 
         <div
           data-pan-ignore="true"
-          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/90 text-white rounded-xl p-0.5 border border-white/20 backdrop-blur-md shadow-md"
+          className="absolute top-2.5 right-2.5 z-20 flex items-center gap-0.5 bg-stone-900/95 text-white rounded-xl p-0.5 border border-white/20 shadow-md"
           onClick={(e) => e.stopPropagation()}
         >
           <button
@@ -313,7 +313,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
       {/* Floating Synchronized Navigation & Directional Pan Toolbar */}
       <div
         data-pan-ignore="true"
-        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-stone-900/90 text-white border border-white/20 backdrop-blur-md shadow-xl text-2xs font-mono"
+        className="absolute bottom-3 left-1/2 -translate-x-1/2 z-30 flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-stone-900/95 text-white border border-white/20 shadow-xl text-2xs font-mono"
       >
         <button
           type="button"

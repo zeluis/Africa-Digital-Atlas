@@ -966,7 +966,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: -15, scale: 0.95 }}
                     transition={{ duration: 0.15 }}
-                    className="absolute top-16 left-1/2 -translate-x-1/2 z-35 px-4 py-2 rounded-2xl bg-stone-950/95 text-stone-100 border border-amber-500/50 shadow-2xl backdrop-blur-md text-xs font-sans flex items-center gap-3 pointer-events-none"
+                    className="absolute top-16 left-1/2 -translate-x-1/2 z-35 px-4 py-2 rounded-2xl bg-stone-950 text-stone-100 border border-amber-500/50 shadow-2xl text-xs font-sans flex items-center gap-3 pointer-events-none"
                   >
                     <svg viewBox="0 0 12 12" className="w-3 h-3 shrink-0 motion-safe:animate-pulse" aria-hidden="true">
                       <circle cx="6" cy="6" r="5" fill={hoveredTradeCorridor.color} />

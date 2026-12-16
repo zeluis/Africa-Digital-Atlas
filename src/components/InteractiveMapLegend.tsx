@@ -123,7 +123,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
 
   const containerClasses = embedded
     ? `w-full ${className}`
-    : `rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 p-3 sm:p-3.5 shadow-xl backdrop-blur-md ${className}`;
+    : `rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 sm:p-3.5 shadow-xl ${className}`;
 
   return (
     <div className={containerClasses} id={embedded ? "embedded-subregions-panel" : "unified-africa-map-control-card"}>

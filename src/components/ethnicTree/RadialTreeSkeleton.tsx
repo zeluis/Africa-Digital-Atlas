@@ -392,7 +392,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, ease: 'easeOut' }}
-          className="px-4 py-2 rounded-full bg-parchment-cream/90 dark:bg-parchment-dark/90 border border-parchment-border dark:border-parchment-border-dark shadow-lg backdrop-blur-md flex items-center gap-2.5"
+          className="px-4 py-2 rounded-full bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-lg flex items-center gap-2.5"
         >
           <div className="flex items-center gap-1.5 text-xs font-serif font-bold text-ink-warm dark:text-ink-warm-light tracking-wide">
             <GitBranch className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" />

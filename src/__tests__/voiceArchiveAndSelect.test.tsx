@@ -252,4 +252,60 @@ describe('Voice Engine, Offline Archive Pinning & AtlasSelect', () => {
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
     });
   });
+
+  describe('VoiceWelcomeFab & ProgressiveImage hardening', () => {
+    it('dismisses active VoiceWelcomeFab speech popover on Escape and outside pointerdown', async () => {
+      const { VoiceWelcomeFab } = await import('../components/VoiceWelcomeFab');
+
+      render(
+        <div>
+          <VoiceWelcomeFab
+            variant="navbar"
+            text="Karibu Afriata"
+            languageName="Kiswahili"
+            ariaLabel="Play Swahili greeting"
+          />
+          <button type="button">Outside Target</button>
+        </div>
+      );
+
+      const trigger = screen.getByRole('button', { name: 'Play Swahili greeting' });
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+
+      fireEvent.click(trigger);
+      expect(trigger.getAttribute('aria-expanded')).toBe('true');
+      expect(screen.getByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
+
+      fireEvent.keyDown(document, { key: 'Escape' });
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+      expect(screen.queryByRole('status', { name: 'Active welcome voice greeting' })).toBeNull();
+
+      fireEvent.click(trigger);
+      expect(screen.getByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
+
+      fireEvent.mouseDown(screen.getByRole('button', { name: 'Outside Target' }));
+      expect(trigger.getAttribute('aria-expanded')).toBe('false');
+    });
+
+    it('renders ProgressiveImage using static Tailwind aspect classes with zero inline style attributes', async () => {
+      const { ProgressiveImage } = await import('../components/common/ProgressiveImage');
+
+      const { container } = render(
+        <ProgressiveImage
+          src="africa-final.svg"
+          alt="Curated Continental Map"
+          aspectRatio="4/3"
+        />
+      );
+
+      const wrapper = container.firstElementChild as HTMLElement;
+      expect(wrapper).toBeTruthy();
+      expect(wrapper.className).toContain('aspect-4/3');
+      expect(wrapper.getAttribute('style')).toBeNull();
+      const img = container.querySelector('img');
+      expect(img?.getAttribute('style')).toBeNull();
+      expect(container.innerHTML).not.toContain('blur-md');
+      expect(container.innerHTML).not.toContain('blur-lg');
+    });
+  });
 });

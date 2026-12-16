@@ -370,7 +370,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
       <div className="absolute top-4 inset-x-4 z-30 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
         
         {/* Left Badge: Actual SVG Status */}
-        <div className="flex items-center gap-2 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3.5 py-2 rounded-2xl shadow-xl">
+        <div className="flex items-center gap-2 pointer-events-auto bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3.5 py-2 rounded-2xl shadow-xl">
           <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 motion-safe:animate-pulse" />
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
@@ -390,7 +390,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         {/* Center: Search & Hotspot Jumper */}
         <div className="flex items-center gap-2 pointer-events-auto">
           <div className="relative">
-            <div className="flex items-center gap-2 bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3 py-1.5 rounded-2xl shadow-xl">
+            <div className="flex items-center gap-2 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded-2xl shadow-xl">
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <input
                 type="text"
@@ -436,7 +436,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         <div className="flex items-center gap-2 pointer-events-auto">
           
           {/* Layer Controls Dropdown / Pills */}
-          <div className="flex items-center gap-1 bg-zinc-900/90 border border-zinc-800 backdrop-blur-xl px-2 py-1 rounded-2xl shadow-xl">
+          <div className="flex items-center gap-1 bg-zinc-900 border border-zinc-800 px-2 py-1 rounded-2xl shadow-xl">
             <button
               type="button"
               onClick={() => setShowBaseSvg(prev => !prev)}
@@ -607,7 +607,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         </div>
 
         {/* Bottom Left: Camera & Coordinate Inspector Floating Pill */}
-        <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl px-3 py-2 rounded-2xl shadow-xl text-2xs font-mono text-zinc-400">
+        <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 pointer-events-auto bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-2xl shadow-xl text-2xs font-mono text-zinc-400">
           <Crosshair className="w-3.5 h-3.5 text-amber-500" />
           <span>Zoom: {Math.round(scale * 100)}%</span>
           {hoverCoordinates && (
@@ -619,7 +619,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         </div>
 
         {/* Bottom Right: Camera Controls */}
-        <div className="absolute bottom-4 right-4 z-30 flex items-center gap-1.5 pointer-events-auto bg-zinc-900/90 dark:bg-zinc-950/90 border border-zinc-800 backdrop-blur-xl p-1.5 rounded-2xl shadow-xl">
+        <div className="absolute bottom-4 right-4 z-30 flex items-center gap-1.5 pointer-events-auto bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 p-1.5 rounded-2xl shadow-xl">
           <button
             type="button"
             onClick={zoomIn}

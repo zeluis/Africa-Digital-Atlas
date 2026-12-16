@@ -16,7 +16,7 @@ import {
   Volume2
 } from 'lucide-react';
 import { VoiceWelcomeFab } from '../components/VoiceWelcomeFab';
-import { STATIC_AFRICAN_AUDIO_CLIPS, speakAcademicNarration } from '../utils/afriataVoiceEngine';
+import { STATIC_AFRICAN_AUDIO_CLIPS } from '../data/staticAfricanAudioClips';
 import { LANGUAGE_FAMILY_GREETINGS } from '../utils/africanLanguageGreetings';
 import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { MotherTonguesWaveformScrubber } from '../components/MotherTonguesWaveformScrubber';
@@ -1083,13 +1083,15 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                                 <div className="flex items-center gap-1.5 shrink-0">
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      speakAcademicNarration({
-                                        text: sample.word,
-                                        langTag: audioMatch?.bcp47Tag || 'en',
-                                        playChime: false,
-                                      })
-                                    }
+                                    onClick={() => {
+                                      void import('../utils/afriataVoiceEngine').then(({ speakAcademicNarration }) => {
+                                        speakAcademicNarration({
+                                          text: sample.word,
+                                          langTag: audioMatch?.bcp47Tag || 'en',
+                                          playChime: false,
+                                        });
+                                      });
+                                    }}
                                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-3xs font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                                     aria-label={`Pronounce ${sample.word} in ${sample.language}`}
                                     title={`Pronounce "${sample.word}" (${sample.language})`}

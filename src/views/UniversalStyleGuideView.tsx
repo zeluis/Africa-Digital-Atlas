@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import '../styles/lazyViews.css';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { 

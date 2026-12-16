@@ -136,4 +136,52 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       expect(contents, `${relPath} must subscribe to useAtlasExtendedLoaded()`).toContain('useAtlasExtendedLoaded(');
     }
   });
+
+  it('hydrates compact records-index metadata first and lazily merges descriptions + sourceSha256', async () => {
+    const {
+      SLAVE_TRADE_ILLUSTRATIONS,
+      ensureSlaveTradeIllustrationsHydrated,
+      ensureSlaveTradeRecordDetailsLoaded,
+      isSlaveTradeRecordDetailsLoaded,
+    } = await import('../data/slaveTradeIllustrations');
+
+    const indexJson = fs.readFileSync(path.join(DATA_DIR, 'records-index.json'), 'utf8');
+    const descriptionsJson = fs.readFileSync(path.join(DATA_DIR, 'records-descriptions.json'), 'utf8');
+    const baseJson = fs.readFileSync(path.join(DATA_DIR, 'slaveTradeIllustrationsBase.json'), 'utf8');
+    const extJson = fs.readFileSync(path.join(DATA_DIR, 'slaveTradeIllustrationsExtended.json'), 'utf8');
+
+    const requestedFiles: string[] = [];
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const fileName = path.basename(urlStr.split('?')[0].split('#')[0]);
+      requestedFiles.push(fileName);
+      if (fileName === 'records-index.json') {
+        return new Response(indexJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (fileName === 'records-descriptions.json') {
+        return new Response(descriptionsJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (fileName === 'slaveTradeIllustrationsBase.json') {
+        return new Response(baseJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (fileName === 'slaveTradeIllustrationsExtended.json') {
+        return new Response(extJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response('Not found', { status: 404 });
+    }));
+
+    await ensureSlaveTradeIllustrationsHydrated();
+    expect(SLAVE_TRADE_ILLUSTRATIONS.length).toBeGreaterThan(1000);
+    expect(requestedFiles).not.toContain('records-descriptions.json');
+    expect(isSlaveTradeRecordDetailsLoaded()).toBe(false);
+
+    await ensureSlaveTradeRecordDetailsLoaded();
+    expect(requestedFiles).toContain('records-descriptions.json');
+    expect(isSlaveTradeRecordDetailsLoaded()).toBe(true);
+    const enriched = SLAVE_TRADE_ILLUSTRATIONS.find(
+      (item) => Boolean(item.description && item.description.trim().length > 20) && Boolean(item.sourceSha256)
+    );
+    expect(enriched).toBeDefined();
+    expect(enriched?.sourceSha256).toMatch(/^[a-f0-9]{64}$/i);
+  });
 });

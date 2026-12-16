@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Volume2, VolumeX, Sparkles } from 'lucide-react';
 import { AFRIATA_SPEECH_STOP_EVENT } from '../data/topBarGreetings';
+import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
 type VoiceEngineModule = typeof import('../utils/afriataVoiceEngine');
 
@@ -32,10 +33,27 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
   const isStartingRef = useRef(false);
   const playTokenRef = useRef(0);
   const voiceEngineRef = useRef<VoiceEngineModule | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const triggerButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     isPlayingRef.current = isPlaying;
   }, [isPlaying]);
+
+  const stopPlayback = useCallback(() => {
+    playTokenRef.current += 1;
+    isPlayingRef.current = false;
+    isStartingRef.current = false;
+    voiceEngineRef.current?.stopAfriataSpeech();
+    setIsPlaying(false);
+  }, []);
+
+  useDismissibleLayer({
+    isOpen: isPlaying,
+    onDismiss: stopPlayback,
+    refs: [containerRef],
+    restoreFocusRef: triggerButtonRef,
+  });
 
   useEffect(() => {
     const handleGlobalStop = () => {
@@ -60,11 +78,7 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
     e.stopPropagation(); // Avoid triggering parent card clicks
 
     if (isPlayingRef.current) {
-      playTokenRef.current += 1;
-      isPlayingRef.current = false;
-      isStartingRef.current = false;
-      voiceEngineRef.current?.stopAfriataSpeech();
-      setIsPlaying(false);
+      stopPlayback();
       return;
     }
 
@@ -123,10 +137,12 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
 
   if (variant === 'navbar') {
     return (
-      <div className="relative flex items-center">
+      <div ref={containerRef} className="relative flex items-center">
         <button
+          ref={triggerButtonRef}
           type="button"
           onClick={handleTogglePlay}
+          aria-expanded={isPlaying}
           className={`relative p-2 rounded-xl border transition-all duration-200 cursor-pointer flex items-center gap-1.5 text-xs font-semibold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 select-none ${
             isPlaying
               ? 'bg-emerald-500/20 dark:bg-emerald-500/30 border-emerald-500 text-emerald-700 dark:text-emerald-300 shadow-md ring-2 ring-emerald-500/30 motion-safe:animate-pulse'
@@ -158,7 +174,11 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
 
         {/* Floating Active Voice Toast Banner when speaking */}
         {isPlaying && (
-          <div className="absolute top-full mt-2 right-0 z-50 min-w-[280px] max-w-sm p-3 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-emerald-500/40 shadow-2xl backdrop-blur-md text-left transition-all animate-in fade-in slide-in-from-top-2">
+          <div
+            role="status"
+            aria-label="Active welcome voice greeting"
+            className="absolute top-full mt-2 right-0 z-50 min-w-[280px] max-w-sm p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-emerald-500/40 shadow-2xl text-left transition-all animate-in fade-in slide-in-from-top-2"
+          >
             <div className="flex items-start justify-between gap-2">
               <div className="flex items-center gap-1.5 text-3xs uppercase font-bold tracking-wider text-emerald-700 dark:text-emerald-400 font-mono">
                 <Sparkles className="w-3 h-3 text-emerald-500" />
@@ -167,7 +187,8 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
               <button
                 type="button"
                 onClick={handleTogglePlay}
-                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-0.5"
+                aria-label="Stop Audio"
+                className="text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-0.5 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 title="Stop Audio"
               >
                 <VolumeX className="w-3.5 h-3.5" />
@@ -190,10 +211,12 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
 
   // Standard Modern and Polished Floating Action Button (FAB) on Language Family Cards
   return (
-    <div className={`relative inline-flex items-center ${className}`}>
+    <div ref={containerRef} className={`relative inline-flex items-center ${className}`}>
       <button
+        ref={triggerButtonRef}
         type="button"
         onClick={handleTogglePlay}
+        aria-expanded={isPlaying}
         className={`group/fab relative w-9 h-9 sm:w-10 sm:h-10 rounded-full flex items-center justify-center transition-all duration-300 cursor-pointer shadow-md active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
           isPlaying
             ? 'bg-gradient-to-tr from-emerald-600 to-amber-500 text-white shadow-emerald-600/30 scale-105 ring-2 ring-emerald-400 ring-offset-2 dark:ring-offset-zinc-950'
@@ -211,16 +234,15 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
         ) : (
           <Volume2 className="w-4 h-4 transition-transform group-hover/fab:scale-110" />
         )}
-
-        {/* Subtle glowing halo when idle on hover */}
-        <span className="absolute inset-0 rounded-full bg-emerald-500/20 opacity-0 group-hover/fab:opacity-100 transition-opacity blur-xs pointer-events-none" />
       </button>
 
       {/* Floating phonetic and meaning toast if speaking on card */}
       {isPlaying && (
-        <div 
+        <div
+          role="status"
+          aria-label="Active greeting narration"
           onClick={(e) => e.stopPropagation()}
-          className="absolute z-40 -bottom-20 right-0 sm:right-auto sm:left-0 min-w-[240px] max-w-xs p-2.5 rounded-2xl bg-zinc-950/95 dark:bg-zinc-900/95 text-white border border-emerald-500/40 shadow-xl text-left backdrop-blur-md animate-in fade-in zoom-in-95"
+          className="absolute z-40 -bottom-20 right-0 sm:right-auto sm:left-0 min-w-[240px] max-w-xs p-2.5 rounded-2xl bg-zinc-950 dark:bg-zinc-900 text-white border border-emerald-500/40 shadow-xl text-left animate-in fade-in zoom-in-95"
         >
           <div className="flex items-center justify-between gap-2 text-4xs font-mono text-emerald-400 uppercase tracking-wider">
             <span>{languageName || 'Indigenous Phylum Greeting'}</span>

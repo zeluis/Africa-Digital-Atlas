@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
+import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { SLAVEVOYAGES_METADATA } from '../data/slaveVoyagesData';
 import {

@@ -2,7 +2,27 @@ import React, { useState, useEffect } from 'react';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
 import { BookOpen } from 'lucide-react';
 
-interface ProgressiveImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
+const ASPECT_RATIO_CLASS_MAP: Record<string, string> = {
+  '1/1': 'aspect-square',
+  square: 'aspect-square',
+  '4/3': 'aspect-4/3',
+  '3/4': 'aspect-3/4',
+  '16/9': 'aspect-video',
+  video: 'aspect-video',
+  '16/10': 'aspect-[16/10]',
+  '3/2': 'aspect-3/2',
+  '2/3': 'aspect-2/3',
+  '21/9': 'aspect-[21/9]',
+  auto: 'aspect-auto',
+};
+
+function resolveAspectRatioClass(aspectRatio?: string): string {
+  if (!aspectRatio) return '';
+  const normalized = aspectRatio.replace(/\s+/g, '');
+  return ASPECT_RATIO_CLASS_MAP[normalized] || '';
+}
+
+interface ProgressiveImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElement>, 'style'> {
   src: string;
   alt: string;
   placeholderSrc?: string;
@@ -31,10 +51,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
   const [candidateIdx, setCandidateIdx] = useState(0);
   const [hasFailedAll, setHasFailedAll] = useState(false);
 
-  // Generate candidate list from raw src
-  const candidates = React.useMemo(() => {
-    return getAssetCandidateUrls(src);
-  }, [src]);
+  const candidates = React.useMemo(() => getAssetCandidateUrls(src), [src]);
 
   useEffect(() => {
     setIsLoaded(false);
@@ -46,7 +63,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
 
   const handleError = () => {
     if (candidateIdx + 1 < candidates.length) {
-      setCandidateIdx(prev => prev + 1);
+      setCandidateIdx((prev) => prev + 1);
     } else {
       setHasFailedAll(true);
     }
@@ -60,13 +77,13 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
 
   const computedLoading = loading || (priority ? 'eager' : 'lazy');
   const computedFetchPriority = fetchPriority || (priority ? 'high' : 'auto');
+  const aspectClass = resolveAspectRatioClass(aspectRatio);
 
   return (
-    <div 
-      className={`relative overflow-hidden bg-[#F2EDE4] dark:bg-[#1a1714] select-none ${containerClassName}`}
-      style={aspectRatio ? { aspectRatio } : undefined}
+    <div
+      className={`relative overflow-hidden bg-[#F2EDE4] dark:bg-[#1a1714] select-none ${aspectClass} ${containerClassName}`.trim()}
     >
-      {/* 1. Low-Quality Blur-Up Placeholder (LQIP) / Parchment Canvas Shimmer */}
+      {/* 1. Lightweight Parchment / Thumbnail Placeholder (opacity-only, zero blur filter passes) */}
       {!isLoaded && !hasFailedAll && (
         <div className="absolute inset-0 z-0 flex items-center justify-center overflow-hidden">
           {placeholderSrc ? (
@@ -76,14 +93,11 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
               aria-hidden="true"
               loading="lazy"
               decoding="async"
-              className="w-full h-full object-cover filter blur-lg scale-110 opacity-70"
+              className="w-full h-full object-cover opacity-65"
             />
           ) : (
             <div className="w-full h-full relative bg-gradient-to-br from-[#F5F0E6] via-[#EADBCE] to-[#DDD0BE] dark:from-stone-900 dark:via-stone-950 dark:to-stone-900">
-              {/* Subtle antique parchment grid texture */}
-              <div 
-                className="absolute inset-0 opacity-[0.08] dark:opacity-[0.06] pointer-events-none parchment-dot-matting"
-              />
+              <div className="absolute inset-0 opacity-[0.08] dark:opacity-[0.06] pointer-events-none parchment-dot-matting" />
               <div className="absolute inset-0 bg-gradient-to-r from-transparent via-amber-100/30 dark:via-amber-900/10 to-transparent motion-safe:animate-pulse" />
               {showParchementPlaceholder && (
                 <div className="absolute inset-0 flex items-center justify-center text-amber-900/30 dark:text-amber-100/15">
@@ -95,7 +109,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
         </div>
       )}
 
-      {/* 2. Main High-Res Image with smooth unblur / immediate display */}
+      {/* 2. Main Image with compositor-friendly opacity fade */}
       {!hasFailedAll && (
         <img
           ref={imgRefCallback}
@@ -106,10 +120,8 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
           decoding="async"
           onLoad={() => setIsLoaded(true)}
           onError={handleError}
-          className={`relative z-10 w-full h-full transition-all duration-250 ease-out ${
-            isLoaded 
-              ? 'opacity-100 filter blur-0 scale-100' 
-              : 'opacity-0 filter blur-md scale-105'
+          className={`relative z-10 w-full h-full transition-opacity duration-300 ease-out ${
+            isLoaded ? 'opacity-100' : 'opacity-0'
           } ${className}`}
           {...props}
         />

@@ -48,7 +48,7 @@ export const AfriataCountryDossierDrawer: React.FC<AfriataCountryDossierDrawerPr
           type="button"
           onClick={() => setIsCountryDossierCollapsed(false)}
           aria-label={`Expand ${selectedEntity.name} sovereign country dossier`}
-          className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_10px_30px_rgba(0,0,0,0.18)] backdrop-blur-md text-ink-warm dark:text-ink-warm-light hover:scale-105 active:scale-95 transition-all cursor-pointer group"
+          className="flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_10px_30px_rgba(0,0,0,0.18)] text-ink-warm dark:text-ink-warm-light hover:scale-105 active:scale-95 transition-all cursor-pointer group"
           title="Expand Sovereign Country Dossier"
         >
           <span className="w-2.5 h-2.5 rounded-full bg-ochre-deep motion-safe:animate-pulse" />

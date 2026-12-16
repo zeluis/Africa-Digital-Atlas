@@ -537,7 +537,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsFilmstripOpen(true)}
-                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-300/80 dark:border-stone-700 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto"
+                  className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/80 dark:border-stone-700 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto"
                   title="Open African Port Tray"
                 >
                   <Castle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
@@ -549,7 +549,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
               {/* Floating Collapsible Legend Deck */}
               <div className="flex flex-col gap-2 pointer-events-none max-w-[calc(100%-2rem)] sm:max-w-md">
                 {/* Primary Headline Deck */}
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-300/80 dark:border-stone-700 shadow-md pointer-events-auto text-xs">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/80 dark:border-stone-700 shadow-md pointer-events-auto text-xs">
                   <div className="flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                     <span className="font-serif font-bold text-stone-900 dark:text-stone-100">8 Corridors</span>
@@ -575,7 +575,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       animate={{ opacity: 1, y: 0, height: 'auto' }}
                       exit={{ opacity: 0, y: -4, height: 0 }}
                       transition={{ duration: 0.18 }}
-                      className="p-3 rounded-2xl bg-white/98 dark:bg-stone-900/98 backdrop-blur-md border border-stone-300/90 dark:border-stone-700 shadow-xl pointer-events-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin text-xs space-y-2"
+                      className="p-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/90 dark:border-stone-700 shadow-xl pointer-events-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between text-3xs font-mono font-bold uppercase tracking-wider text-stone-500">
                         <span>8 Coastal Embarkation Corridors</span>
@@ -663,7 +663,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
               <button
                 type="button"
                 onClick={() => handlePortClick(activePort)}
-                className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-amber-500/30 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto shrink-0"
+                className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-amber-500/30 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto shrink-0"
                 title="Open Port Dossier Drawer"
               >
                 <Castle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />

@@ -158,7 +158,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         initial={{ opacity: 0, y: -16, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -16, scale: 0.95 }}
-        className="absolute top-4 right-4 sm:right-6 z-30 flex items-center gap-2 p-1.5 pr-3 rounded-full bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-[0_12px_40px_rgba(0,0,0,0.25)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] backdrop-blur-md no-drag"
+        className="absolute top-4 right-4 sm:right-6 z-30 flex items-center gap-2 p-1.5 pr-3 rounded-full bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_12px_40px_rgba(0,0,0,0.25)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] no-drag"
         id="wikipedia-ethnic-dossier-collapsed"
       >
         <button
@@ -231,7 +231,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
       animate={{ opacity: 1, x: 0, scale: 1 }}
       exit={{ opacity: 0, x: 20, scale: 0.98 }}
       transition={{ type: "spring", damping: 27, stiffness: 330 }}
-      className="@container dossier-container absolute top-4 right-4 z-30 w-80 sm:w-96 max-h-[calc(100vh-32px)] flex flex-col rounded-3xl bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-[0_16px_50px_rgba(75,55,35,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] backdrop-blur-md overflow-hidden no-drag"
+      className="@container dossier-container absolute top-4 right-4 z-30 w-80 sm:w-96 max-h-[calc(100vh-32px)] flex flex-col rounded-3xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_16px_50px_rgba(75,55,35,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] overflow-hidden no-drag"
       id="wikipedia-ethnic-dossier"
       aria-label={`Encyclopedic dossier for ${ethnicName}`}
     >

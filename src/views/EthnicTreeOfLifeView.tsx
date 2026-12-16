@@ -1,4 +1,5 @@
 import React from 'react';
+import '../styles/lazyViews.css';
 import { AfriataExplorer } from '../components/ethnicTree/AfriataExplorer';
 
 interface EthnicTreeOfLifeViewProps {

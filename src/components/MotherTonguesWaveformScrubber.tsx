@@ -21,9 +21,9 @@ import {
   playMotherTongueAudio,
   useMotherTonguesAudioLoaded
 } from '../data/motherTonguesAudioData';
+import { AFRIATA_SPEECH_STOP_EVENT } from '../data/topBarGreetings';
+import { STATIC_AFRICAN_AUDIO_CLIPS } from '../data/staticAfricanAudioClips';
 import {
-  AFRIATA_SPEECH_STOP_EVENT,
-  STATIC_AFRICAN_AUDIO_CLIPS,
   speakAcademicNarration,
   stopAfriataSpeech
 } from '../utils/afriataVoiceEngine';

@@ -4,6 +4,7 @@ import http from "node:http";
 import net from "node:net";
 import fs from "fs";
 import path from "path";
+import zlib from "node:zlib";
 import dotenv from "dotenv";
 import {
   isPrivateOrReservedIp,
@@ -12,7 +13,12 @@ import {
   isAllowedConnectorHost,
   normalizeConnectorIso3,
 } from "./src/server/serverValidation";
-import { createRateLimiter, resolveTrustProxySetting } from "./src/server/runtimeHygiene";
+import {
+  createCompressionMiddleware,
+  createRateLimiter,
+  negotiateContentEncoding,
+  resolveTrustProxySetting,
+} from "./src/server/runtimeHygiene";
 import { extractInlineScriptHashesFromHtml, buildAtlasCsp } from "./src/server/cspPolicy";
 import apiRegistry from "./src/data/apiRegistry.json";
 
@@ -145,6 +151,11 @@ app.use((req, res, next) => {
   next();
 });
 
+const compressionMiddleware = createCompressionMiddleware({ thresholdBytes: 1024 });
+if (process.env.NODE_ENV === "production") {
+  app.use(compressionMiddleware);
+}
+
 app.use(express.json({ limit: "16kb" }));
 
 const MAX_CONNECTOR_PROBE_BYTES = 1024 * 1024; // 1 MB upstream probe read cap
@@ -267,7 +278,7 @@ const ALLOWED_TRACKED_DATASETS = new Set([
   "src/data/atlas-observations-seed.ts"
 ]);
 
-apiRouter.get("/research/dataset-raw", datasetRawLimiter, async (req, res) => {
+apiRouter.get(["/research/dataset-raw", "/datasets/raw"], datasetRawLimiter, async (req, res) => {
   const fileScope = String(req.query.file || "");
   if (!ALLOWED_TRACKED_DATASETS.has(fileScope)) {
     return res.status(400).json({ error: "Invalid dataset scope" });
@@ -282,23 +293,54 @@ apiRouter.get("/research/dataset-raw", datasetRawLimiter, async (req, res) => {
     if (!stat.isFile()) {
       return res.status(404).json({ error: "Dataset file not found" });
     }
-    const etag = `"${stat.size}-${Math.trunc(stat.mtimeMs)}"`;
+    const encoding = req.method === "HEAD" ? null : negotiateContentEncoding(req.headers["accept-encoding"]);
+    const etag = `"${stat.size}-${Math.trunc(stat.mtimeMs)}-${encoding ?? "identity"}"`;
+    res.setHeader("Vary", "Accept-Encoding");
     res.setHeader("ETag", etag);
     res.setHeader("Cache-Control", "public, max-age=3600");
     if (req.headers["if-none-match"] === etag) {
       return res.status(304).end();
     }
     res.setHeader("Content-Type", "application/octet-stream");
-    res.setHeader("Content-Length", String(stat.size));
-    const stream = fs.createReadStream(fullPath);
-    stream.on("error", () => {
+    if (req.method === "HEAD") {
+      res.setHeader("Content-Length", String(stat.size));
+      return res.status(200).end();
+    }
+
+    const fileStream = fs.createReadStream(fullPath);
+    fileStream.on("error", () => {
       if (!res.headersSent) {
         res.status(500).json({ error: "Failed to stream dataset" });
       } else {
         res.end();
       }
     });
-    stream.pipe(res);
+
+    if (encoding === "br" || encoding === "gzip") {
+      res.setHeader("Content-Encoding", encoding);
+      const transform =
+        encoding === "br"
+          ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5 } })
+          : zlib.createGzip({ level: 6 });
+      transform.on("error", () => {
+        fileStream.destroy();
+        if (!res.headersSent) {
+          res.status(500).json({ error: "Failed to compress dataset" });
+        } else {
+          res.end();
+        }
+      });
+      res.on("close", () => {
+        fileStream.destroy();
+        transform.destroy();
+      });
+      fileStream.pipe(transform).pipe(res);
+      return;
+    }
+
+    res.setHeader("Content-Length", String(stat.size));
+    res.on("close", () => fileStream.destroy());
+    fileStream.pipe(res);
   } catch {
     return res.status(404).json({ error: "Dataset file not found" });
   }
@@ -454,9 +496,16 @@ async function startServer() {
   const distPath = resolveDistDir();
   const docsPath = path.join(distPath, "docs");
 
-  app.use("/api", apiRouter);
-  if (mountPrefix) {
-    app.use(`${mountPrefix}/api`, apiRouter);
+  if (process.env.NODE_ENV !== "production") {
+    app.use("/api", compressionMiddleware, apiRouter);
+    if (mountPrefix) {
+      app.use(`${mountPrefix}/api`, compressionMiddleware, apiRouter);
+    }
+  } else {
+    app.use("/api", apiRouter);
+    if (mountPrefix) {
+      app.use(`${mountPrefix}/api`, apiRouter);
+    }
   }
 
   const createStaticCacheHeaders = (rootDir: string) => {

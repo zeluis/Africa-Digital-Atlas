@@ -81,7 +81,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
         layout
         initial={{ opacity: 0, y: -12 }}
         animate={{ opacity: 1, y: 0 }}
-        className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-xl backdrop-blur-md text-xs no-drag select-none"
+        className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-xl text-xs no-drag select-none"
         id="afriata-master-top-control-bar"
       >
         {/* 1. Search & Focus Trigger Button */}

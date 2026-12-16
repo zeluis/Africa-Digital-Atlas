@@ -1,4 +1,5 @@
 import React, { useState, useCallback, Suspense } from 'react';
+import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
@@ -313,7 +314,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               layout
               initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-xl backdrop-blur-md text-xs no-drag select-none"
+              className="pointer-events-auto flex items-center gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-xl text-xs no-drag select-none"
             >
               <div className="flex items-center gap-1">
                 <ArchivalWorkbenchTabs
@@ -355,10 +356,10 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               initial={{ opacity: 0, y: -8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ type: 'spring', damping: 28, stiffness: 300 }}
-              className={`pointer-events-auto w-full rounded-2xl backdrop-blur-md p-3 sm:p-3.5 flex flex-col gap-2.5 no-drag select-none transition-colors duration-300 ${
+              className={`pointer-events-auto w-full rounded-2xl p-3 sm:p-3.5 flex flex-col gap-2.5 no-drag select-none transition-colors duration-300 ${
                 streamlinesTheme === 'light'
-                  ? 'bg-white/98 border-2 border-stone-400 shadow-2xl text-stone-950'
-                  : 'bg-[#060D1A]/98 border-2 border-cyan-500/60 shadow-2xl text-slate-100'
+                  ? 'bg-white border-2 border-stone-400 shadow-2xl text-stone-950'
+                  : 'bg-[#060D1A] border-2 border-cyan-500/60 shadow-2xl text-slate-100'
               }`}
             >
               {/* ROW 1: Quarter Selectors + Drawer Toggles (Left) & Speed, Density & Vector Controls (Right) */}
@@ -1034,7 +1035,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                 layout
                 initial={{ opacity: 0, y: -12 }}
                 animate={{ opacity: 1, y: 0 }}
-                className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream/95 dark:bg-parchment-dark/95 border border-parchment-border dark:border-parchment-border-dark shadow-xl backdrop-blur-md text-xs no-drag select-none"
+                className="pointer-events-auto flex items-center flex-wrap gap-1 sm:gap-1.5 p-1.5 rounded-2xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-xl text-xs no-drag select-none"
               >
                 <ArchivalWorkbenchTabs
                   activeTab={activeTab}

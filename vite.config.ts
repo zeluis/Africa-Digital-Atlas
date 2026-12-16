@@ -155,16 +155,22 @@ export default defineConfig(({ command }) => {
             };
 
             let css = asset.source;
-            const marker = '@supports (color:color-mix(in lab,red,red))';
-            let pos = 0;
+            // Fold constant Tailwind spacing expressions: calc(var(--spacing[, fallback]) * N) -> (N * 0.25)rem
+            css = css.replace(/calc\(var\(--spacing(?:\s*,\s*[^)]+)?\)\s*\*\s*(-?\d+(?:\.\d+)?)\)/g, (_m, n) => {
+              const rem = parseFloat(n) * 0.25;
+              return rem === 0 ? '0' : `${rem}rem`;
+            });
+            const supportsColorMixRe = /@supports\s*\(\s*color:\s*color-mix\(in lab,\s*red,\s*red\)\s*\)\s*\{/g;
             let stripped = '';
             let last = 0;
-            while ((pos = css.indexOf(marker, last)) !== -1) {
-              const openIdx = findCharOutsideStringsAndComments(css, pos, '{');
-              if (openIdx === -1) break;
+            let match: RegExpExecArray | null;
+            while ((match = supportsColorMixRe.exec(css)) !== null) {
+              if (match.index < last) continue;
+              const openIdx = match.index + match[0].length - 1;
               const endIdx = scanBalancedBlock(css, openIdx);
-              stripped += css.slice(last, pos);
+              stripped += css.slice(last, match.index);
               last = endIdx;
+              supportsColorMixRe.lastIndex = endIdx;
             }
             stripped += css.slice(last);
 
@@ -453,6 +459,7 @@ export default defineConfig(({ command }) => {
       ],
     },
     build: {
+      cssMinify: 'lightningcss',
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {
         resolveDependencies: (_filename, deps) => deps.filter((d) => !/\/(?:data-|vendor-(?:export|pdf|canvas|zip))/.test(d)),

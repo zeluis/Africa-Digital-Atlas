@@ -97,7 +97,7 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 30, scale: 0.95 }}
           transition={{ duration: 0.25, ease: 'easeOut' }}
-          className="absolute bottom-4 left-4 z-45 w-[360px] sm:w-[420px] max-w-[calc(100vw-32px)] max-h-[72vh] overflow-y-auto drawer-cozy-scrollbar bg-parchment-warm dark:bg-[#1E1916] border border-parchment-border dark:border-parchment-border-dark rounded-3xl shadow-2xl p-4 flex flex-col gap-3.5 backdrop-blur-md"
+          className="absolute bottom-4 left-4 z-45 w-[360px] sm:w-[420px] max-w-[calc(100vw-32px)] max-h-[72vh] overflow-y-auto drawer-cozy-scrollbar bg-parchment-warm dark:bg-[#1E1916] border border-parchment-border dark:border-parchment-border-dark rounded-3xl shadow-2xl p-4 flex flex-col gap-3.5"
         >
           <div className="flex items-center justify-between pb-3 border-b border-parchment-border dark:border-parchment-border-dark">
             <div className="flex items-center gap-2">
@@ -486,7 +486,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                   animate={{ opacity: 1, x: 0, scale: 1 }}
                   exit={{ opacity: 0, x: -24, scale: 0.95 }}
                   transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                  className="w-full h-full p-4.5 rounded-3xl bg-parchment-cream dark:bg-[#1E1916] border-2 border-ochre shadow-2xl flex flex-col justify-between select-none box-border backdrop-blur-md"
+                  className="w-full h-full p-4.5 rounded-3xl bg-parchment-cream dark:bg-[#1E1916] border-2 border-ochre shadow-2xl flex flex-col justify-between select-none box-border"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="flex items-center justify-between pb-2.5 border-b border-parchment-border dark:border-parchment-border-dark">

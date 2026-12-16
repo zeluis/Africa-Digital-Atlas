@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import '../styles/lazyViews.css';
 import {
   MASTER_REPORT_SECTIONS,
   TADEI_MONOPSONY_CASE_STUDIES,

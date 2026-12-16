@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import '../styles/lazyViews.css';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   ShieldCheck, 

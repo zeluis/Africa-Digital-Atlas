@@ -3,9 +3,9 @@ import { useAnimationActive } from '../../hooks/useAnimationActive';
 import { useSvgViewBoxPanZoom } from '../../hooks/usePanZoomViewport';
 import { getIsDarkTheme, subscribeDarkTheme } from '../../utils/a11y';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
-import { m, AnimatePresence } from 'motion/react';
+import { m } from 'motion/react';
 import { REGIONAL_ROUTE_FLOWS } from '../../data/slaveVoyagesData';
-import { RegionalRouteFlow, EpistemicMode } from '../../data/slaveVoyagesTypes';
+import type { RegionalRouteFlow } from '../../data/slaveVoyagesTypes';
 import { AfricaVectorContinent } from '../common/AfricaVectorContinent';
 import { AtlasSelect } from '../common/AtlasSelect';
 import {
@@ -15,17 +15,10 @@ import {
   Layers,
   Compass,
   Wind,
-  Sun,
-  Snowflake,
-  Sprout,
   MapPin,
   Sparkles,
-  Navigation,
   Waves,
-  X,
   Filter,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
 import {
   mapCalendarSeasonToHydro,
@@ -60,48 +53,23 @@ import {
   INTERNATIONAL_BORDERS_PATH,
   useAtlanticPathsLoaded
 } from './atlanticMapGeometry';
+import {
+  COASTAL_ANCHORS,
+  DESTINATION_CORRIDOR_PRESETS,
+  SEASON_DURATION_MULTIPLIERS,
+  getFlowEpochMultiplier,
+  getFlowMortalityStroke,
+  type AtlanticFlowMapProps,
+  type CoastalAnchorNode,
+  type DestinationCorridorFilter,
+  type FlowSeasonId,
+} from './atlanticFlowMapConfig';
+import {
+  AtlanticFlowMapHud,
+  AtlanticFlowSeasonalityDrawer,
+} from './AtlanticFlowMapPanels';
 
-interface AtlanticFlowMapProps {
-  epistemicMode: EpistemicMode;
-  selectedRouteId?: string;
-  onSelectRoute?: (route: RegionalRouteFlow) => void;
-  yearRange?: [number, number];
-  onYearChange?: (year: number) => void;
-  onNavigateToCartography?: () => void;
-  isSeasonalityOpen?: boolean;
-  onToggleSeasonality?: () => void;
-  onBackToOverview?: () => void;
-  onSwitchToPorts?: () => void;
-}
-
-// Major coastal nodes for visual geographic grounding
-const COASTAL_ANCHORS = [
-  // African Embarkation Ports
-  { name: 'Senegambia (Gorée / St. Louis)', lat: 14.6708, lng: -17.4381, type: 'african-port', region: 'Senegambia', volume: '755k captives' },
-  { name: 'Sierra Leone (Bunce Island)', lat: 8.4844, lng: -13.2344, type: 'african-port', region: 'Sierra Leone', volume: '389k captives' },
-  { name: 'Gold Coast (Cape Coast / Elmina)', lat: 5.1054, lng: -1.2466, type: 'african-port', region: 'Gold Coast', volume: '1.21M captives' },
-  { name: 'Bight of Benin (Ouidah / Lagos)', lat: 6.3631, lng: 2.0851, type: 'african-port', region: 'Bight of Benin', volume: '2.00M captives' },
-  { name: 'Bight of Biafra (Bonny / Calabar)', lat: 4.4539, lng: 7.1639, type: 'african-port', region: 'Bight of Biafra', volume: '1.59M captives' },
-  { name: 'West Central Africa (Luanda / Cabinda)', lat: -8.8390, lng: 13.2894, type: 'african-port', region: 'West Central Africa', volume: '5.69M captives' },
-  { name: 'Benguela (São Filipe)', lat: -12.5763, lng: 13.4055, type: 'african-port', region: 'West Central Africa', volume: '1.80M captives' },
-  { name: 'Mozambique Channel (Quelimane)', lat: -15.0342, lng: 40.7358, type: 'african-port', region: 'Southeast Africa', volume: '543k captives' },
-
-  // American Disembarkation Ports
-  { name: 'Salvador da Bahia (Todos os Santos)', lat: -12.9777, lng: -38.5016, type: 'american-port', region: 'Brazil', volume: '1.50M arrivals' },
-  { name: 'Rio de Janeiro (Valongo Wharf)', lat: -22.9068, lng: -43.1729, type: 'american-port', region: 'Brazil', volume: '2.10M arrivals' },
-  { name: 'Recife (Pernambuco / Olinda)', lat: -8.0476, lng: -34.8770, type: 'american-port', region: 'Brazil', volume: '850k arrivals' },
-  { name: 'Kingston & Port Royal', lat: 17.9712, lng: -76.7936, type: 'american-port', region: 'British Caribbean', volume: '1.10M arrivals' },
-  { name: 'Bridgetown (Barbados)', lat: 13.0969, lng: -59.6145, type: 'american-port', region: 'British Caribbean', volume: '500k arrivals' },
-  { name: 'Cap-Français (Saint-Domingue)', lat: 19.7595, lng: -72.2008, type: 'american-port', region: 'French Caribbean', volume: '800k arrivals' },
-  { name: 'Havana (Cuba)', lat: 23.1136, lng: -82.3666, type: 'american-port', region: 'Spanish Americas', volume: '1.10M arrivals' },
-  { name: 'Charleston (South Carolina)', lat: 32.7765, lng: -79.9311, type: 'american-port', region: 'North America', volume: '250k arrivals' },
-  { name: 'Paramaribo (Suriname)', lat: 5.8520, lng: -55.2038, type: 'american-port', region: 'Dutch Caribbean', volume: '300k arrivals' },
-
-  // European Metropoles (Triangular departure)
-  { name: 'Liverpool', lat: 53.4084, lng: -2.9916, type: 'european-port', region: 'Great Britain', volume: 'Primary British Slave Port' },
-  { name: 'Lisbon', lat: 38.7223, lng: -9.1393, type: 'european-port', region: 'Portugal', volume: 'Casa dos Escravos' },
-  { name: 'Nantes', lat: 47.2184, lng: -1.5536, type: 'european-port', region: 'France', volume: 'Primary French Slave Port' }
-];
+export { COASTAL_ANCHORS };
 
 export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   epistemicMode,
@@ -117,7 +85,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
 }) => {
   useAtlanticPathsLoaded();
   const [hoveredRoute, setHoveredRoute] = useState<RegionalRouteFlow | null>(null);
-  const [hoveredNode, setHoveredNode] = useState<any | null>(null);
+  const [hoveredNode, setHoveredNode] = useState<CoastalAnchorNode | null>(null);
   const [hoveredWind, setHoveredWind] = useState<TradeWindVector | null>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [playbackYear, setPlaybackYear] = useState(1750);
@@ -127,10 +95,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   const [showMortalityColors, setShowMortalityColors] = useState(true);
   const [showPorts, setShowPorts] = useState(true);
   const [showOceanCurrents, setShowOceanCurrents] = useState(true);
-  const [destinationFilter, setDestinationFilter] = useState<'all' | 'Brazil' | 'British Caribbean' | 'French Caribbean' | 'Spanish Americas' | 'North America'>('all');
+  const [destinationFilter, setDestinationFilter] = useState<DestinationCorridorFilter>('all');
 
   // Seasonal meteorological states & slide-panel state
-  const [selectedSeason, setSelectedSeason] = useState<'summer' | 'autumn' | 'winter' | 'spring'>('summer');
+  const [selectedSeason, setSelectedSeason] = useState<FlowSeasonId>('summer');
   const [showTradeWinds, setShowTradeWinds] = useState(true);
   const [internalIsSeasonalityOpen, setInternalIsSeasonalityOpen] = useState(false);
 
@@ -484,12 +452,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
     return () => window.clearInterval(timer);
   }, [isPlaying, onYearChange]);
 
-  const getMortalityStroke = (mortality: number) => {
-    if (!showMortalityColors) return '#059669'; // Emerald default
-    if (mortality < 12.0) return '#059669'; // Low mortality (<12%)
-    if (mortality < 15.0) return '#D97706'; // Medium mortality (12-15%)
-    return '#E11D48'; // High mortality (>15%)
-  };
+  const getMortalityStroke = (mortality: number) =>
+    getFlowMortalityStroke(mortality, showMortalityColors);
 
   // Filter routes based on selected corridor preset
   const filteredRoutes = useMemo(() => REGIONAL_ROUTE_FLOWS.filter(r => {
@@ -652,14 +616,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
         <span className="text-3xs font-mono uppercase font-bold tracking-wider text-stone-500 dark:text-zinc-400 mr-2">
           MAJOR CORRIDORS:
         </span>
-        {([
-          { id: 'all', label: 'All Corridors (12.5M Captives)' },
-          { id: 'Brazil', label: 'Brazil' },
-          { id: 'British Caribbean', label: 'British Caribbean' },
-          { id: 'French Caribbean', label: 'French Caribbean' },
-          { id: 'Spanish Americas', label: 'Spanish Americas' },
-          { id: 'North America', label: 'North America' }
-        ] as const).map(corr => (
+        {DESTINATION_CORRIDOR_PRESETS.map(corr => (
           <button
             key={corr.id}
             type="button"
@@ -883,23 +840,13 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 const isHovered = hoveredRoute?.id === route.id;
                 const isSelected = selectedRouteId === route.id;
 
-                let epochMultiplier = 1.0;
-                if (playbackYear < 1600) {
-                  epochMultiplier = (route.targetRegion.includes('Brazil') || route.targetRegion.includes('Spanish')) ? 0.95 : 0.25;
-                } else if (playbackYear < 1700) {
-                  epochMultiplier = (route.targetRegion.includes('Brazil') || route.targetRegion.includes('Caribbean')) ? 0.9 : 0.45;
-                } else if (playbackYear <= 1808) {
-                  epochMultiplier = 1.0;
-                } else {
-                  epochMultiplier = (route.targetRegion.includes('Brazil') || route.targetRegion.includes('Spanish')) ? 0.95 : 0.15;
-                }
+                const epochMultiplier = getFlowEpochMultiplier(route.targetRegion, playbackYear);
 
                 const baseWidth = Math.max(2.5, Math.min(16, (route.embarkedCount / 5694200) * 16));
                 const volumeWidth = baseWidth * epochMultiplier;
                 const strokeColor = getMortalityStroke(route.avgMortalityRate);
 
-                const seasonDurationMultipliers = { summer: 1.0, autumn: 1.3, winter: 0.8, spring: 1.15 };
-                const seasonMult = seasonDurationMultipliers[selectedSeason];
+                const seasonMult = SEASON_DURATION_MULTIPLIERS[selectedSeason];
                 const baseDur = 4.2 + (rIdx % 4) * 0.7;
                 const animatedDur = baseDur * seasonMult;
 
@@ -1013,7 +960,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                       onMouseEnter={() => setHoveredNode(port)}
                       onMouseLeave={() => setHoveredNode(null)}
                       onFocus={() => setHoveredNode(port)}
-                      onBlur={() => setHoveredNode((prev: any) => (prev?.name === port.name ? null : prev))}
+                      onBlur={() => setHoveredNode((prev) => (prev?.name === port.name ? null : prev))}
                       onClick={(e) => {
                         e.stopPropagation();
                         setHoveredNode(port);
@@ -1022,7 +969,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                         if (e.key === 'Enter' || e.key === ' ') {
                           e.preventDefault();
                           e.stopPropagation();
-                          setHoveredNode((prev: any) => (prev?.name === port.name ? null : port));
+                          setHoveredNode((prev) => (prev?.name === port.name ? null : port));
                         }
                       }}
                     >
@@ -1073,389 +1020,27 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           {/* Real-Time HTML5 Ocean Currents & Particle Streamlines */}
           <canvas ref={oceanCanvasRef} className="absolute inset-0 w-full h-full block cursor-crosshair z-10 pointer-events-none" />
 
-          {/* Floating Pan/Zoom Controls Overlay */}
-          <div
-            role="toolbar"
-            aria-label="Flow map zoom controls"
-            onMouseDown={(e) => e.stopPropagation()}
-            className={`absolute bottom-4 z-20 flex items-center gap-0.5 p-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 shadow-lg backdrop-blur-md transition-[right] duration-200 ${
-              isSeasonalityActive ? 'right-4 sm:right-[406px] md:right-[436px]' : 'right-4'
-            }`}
-          >
-            <button
-              type="button"
-              onClick={() => stepZoom(0.75)}
-              aria-label="Zoom In"
-              title="Zoom In (+)"
-              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-            >
-              <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <span className="text-2xs font-mono font-bold px-1.5 text-stone-600 dark:text-zinc-300 tabular-nums min-w-[40px] text-center">
-              {zoomPercent}%
-            </span>
-            <button
-              type="button"
-              onClick={() => stepZoom(1.33)}
-              aria-label="Zoom Out"
-              title="Zoom Out (-)"
-              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-            >
-              <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <div className="w-px h-3.5 bg-parchment-sand dark:bg-zinc-700 mx-0.5" />
-            <button
-              type="button"
-              onClick={() => resetViewBox()}
-              aria-label="Reset Flow Map View"
-              title="Reset View (0)"
-              className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-          </div>
+          <AtlanticFlowMapHud
+            zoomPercent={zoomPercent}
+            isSeasonalityActive={isSeasonalityActive}
+            stepZoom={stepZoom}
+            resetViewBox={resetViewBox}
+            selectedRoute={selectedRoute}
+            hoveredRoute={hoveredRoute}
+            hoveredNode={hoveredNode}
+            hoveredWind={hoveredWind}
+          />
 
-          <div className="sr-only" aria-live="polite">
-            {`Atlantic Flow Map viewport at ${zoomPercent}% zoom.${
-              selectedRoute
-                ? ` Active route: ${selectedRoute.sourceRegion} to ${selectedRoute.targetRegion}, ${selectedRoute.avgMortalityRate.toFixed(1)}% average mortality.`
-                : ''
-            }`}
-          </div>
-
-          {/* Floating Route Inspection Tooltip */}
-          {hoveredRoute && (
-            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1.5 pointer-events-none text-left z-20">
-              <div className="flex items-center justify-between text-xs font-mono font-bold text-orange-700 dark:text-emerald-400">
-                <span>{hoveredRoute.sourceRegion}</span>
-                <span>➔ {hoveredRoute.targetRegion}</span>
-              </div>
-              <div className="text-xs space-y-1 text-stone-600 dark:text-zinc-300 font-mono">
-                <div className="flex justify-between">
-                  <span>Embarked:</span>
-                  <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.embarkedCount / 1000).toFixed(0)}k</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>Disembarked:</span>
-                  <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.disembarkedCount / 1000).toFixed(0)}k</strong>
-                </div>
-                <div className="flex justify-between">
-                  <span>Mortality:</span>
-                  <strong className={hoveredRoute.avgMortalityRate > 15 ? 'text-rose-600 font-black' : 'text-amber-600'}>
-                    {hoveredRoute.avgMortalityRate.toFixed(1)}%
-                  </strong>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Floating Port Inspection Tooltip */}
-          {hoveredNode && !hoveredRoute && (
-            <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 backdrop-blur-md shadow-2xl space-y-1 pointer-events-none text-left z-20">
-              <div className="flex items-center gap-1.5 text-xs font-bold text-[#0284C7] dark:text-sky-400 font-mono">
-                <MapPin className="w-3.5 h-3.5" />
-                <span>{hoveredNode.name}</span>
-              </div>
-              <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">Region: {hoveredNode.region}</p>
-              <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">Historical Volume: {hoveredNode.volume}</p>
-            </div>
-          )}
-
-          {/* Floating Trade Wind Tooltip */}
-          {hoveredWind && !hoveredRoute && !hoveredNode && (
-            <div className="absolute top-4 right-4 max-w-xs p-3 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-[#38BDF8] dark:border-sky-600/40 backdrop-blur-md shadow-2xl space-y-1 pointer-events-none text-left z-20">
-              <div className="flex items-center gap-1.5 text-[#0369A1] dark:text-sky-400 text-xs font-bold font-mono">
-                <Wind className="w-4 h-4" />
-                <span>{hoveredWind.name}</span>
-              </div>
-              <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">{hoveredWind.description}</p>
-            </div>
-          )}
-        {/* Route Seasonality Simulator Sliding Drawer */}
-        <AnimatePresence>
-          {isSeasonalityActive && (
-            <>
-              {/* Responsive Dimming Backdrop on Small Viewports */}
-              <m.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                onClick={handleToggleSeasonality}
-                className="absolute inset-0 bg-stone-900/40 backdrop-blur-xs z-20 sm:hidden cursor-pointer"
-                aria-hidden="true"
-              />
-
-              {/* Sliding Panel */}
-              <m.aside
-                id="route-seasonality-simulator-panel"
-                role="region"
-                aria-label="Route Seasonality Simulator Panel"
-                initial={{ x: '100%', opacity: 0.6 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: '100%', opacity: 0 }}
-                transition={{ type: 'spring', damping: 28, stiffness: 320 }}
-                className="absolute top-0 right-0 bottom-0 w-full sm:w-[390px] md:w-[420px] bg-parchment-warm/98 dark:bg-zinc-900/98 backdrop-blur-md border-l border-parchment-sand dark:border-zinc-800 shadow-2xl z-30 flex flex-col text-left overflow-hidden"
-              >
-                {/* Header */}
-                <div className="p-4 border-b border-parchment-sand dark:border-zinc-800 flex items-center justify-between gap-3 bg-white/60 dark:bg-zinc-950/60 shrink-0">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="p-2 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-400 shrink-0 border border-orange-200 dark:border-orange-900/50">
-                      <Wind className="w-4 h-4" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-extrabold text-xs text-stone-900 dark:text-zinc-100 uppercase tracking-wider truncate">
-                        Route Seasonality Simulator
-                      </h4>
-                      <p className="text-3xs text-stone-500 dark:text-zinc-400 truncate">
-                        Middle Passage meteorological dynamics
-                      </p>
-                    </div>
-                  </div>
-
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span className="hidden sm:inline-block text-4xs font-mono px-1.5 py-0.5 rounded-md bg-stone-200/70 dark:bg-zinc-800 text-stone-600 dark:text-zinc-400 border border-stone-300 dark:border-zinc-700">
-                      Esc
-                    </span>
-                    <button
-                      type="button"
-                      onClick={handleToggleSeasonality}
-                      aria-label="Close Seasonality Simulator"
-                      className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                    >
-                      <X className="w-4 h-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* Body Content */}
-                <div className="p-4 space-y-4 text-left overflow-y-auto max-h-full scrollbar-thin flex-1">
-                  {/* Interactive Season Picker */}
-                  <div className="space-y-1.5">
-                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                      Select Departure Season:
-                    </span>
-                    <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
-                      {([
-                        { id: 'summer', label: 'Summer', desc: 'Jun–Aug', icon: Sun },
-                        { id: 'autumn', label: 'Autumn', desc: 'Sept–Nov', icon: Wind },
-                        { id: 'winter', label: 'Winter', desc: 'Dec–Feb', icon: Snowflake },
-                        { id: 'spring', label: 'Spring', desc: 'Mar–May', icon: Sprout }
-                      ] as const).map((season) => {
-                        const SeasonIcon = season.icon;
-                        return (
-                          <button
-                            key={season.id}
-                            type="button"
-                            onClick={() => setSelectedSeason(season.id)}
-                            className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
-                              selectedSeason === season.id
-                                ? 'bg-amber-100 dark:bg-amber-950/40 border-amber-500 text-amber-900 dark:text-amber-200'
-                                : 'bg-white dark:bg-zinc-800 border-parchment-sand dark:border-zinc-700 hover:bg-parchment-warm dark:hover:bg-zinc-750 text-stone-900 dark:text-white'
-                            }`}
-                          >
-                            <p className="font-bold text-2xs flex items-center gap-1.5">
-                              <SeasonIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                              <span>{season.label}</span>
-                            </p>
-                            <p className="text-4xs text-stone-500 dark:text-zinc-400 font-mono">{season.desc}</p>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-
-                  {/* Wind Layer Toggle */}
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800">
-                    <span className="text-xs font-mono font-semibold text-stone-600 dark:text-zinc-300">
-                      Overlay Trade Winds
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setShowTradeWinds(!showTradeWinds)}
-                      className={`px-2 py-1 rounded-md text-3xs font-mono font-bold border transition-all cursor-pointer ${
-                        showTradeWinds
-                          ? 'bg-[#DCFCE7] dark:bg-emerald-950 border-emerald-500 text-emerald-800 dark:text-emerald-300'
-                          : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-500'
-                      }`}
-                    >
-                      {showTradeWinds ? 'ON' : 'OFF'}
-                    </button>
-                  </div>
-
-                  {/* Seasonal Simulation Feedback */}
-                  <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-2.5">
-                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                      Active Meteorological State:
-                    </span>
-                    
-                    <div className="space-y-1">
-                      <p className="text-xs font-extrabold text-stone-900 dark:text-zinc-200">
-                        {selectedSeason === 'summer' && "Steady Northeast Trade Winds"}
-                        {selectedSeason === 'autumn' && "Doldrums & Hurricane Season"}
-                        {selectedSeason === 'winter' && "Accelerated Winter Northeast Trades"}
-                        {selectedSeason === 'spring' && "Moderate Equinoctial Winds"}
-                      </p>
-                      <p className="text-3xs text-stone-600 dark:text-zinc-400 leading-relaxed">
-                        {selectedSeason === 'summer' && "High-humidity trade winds power stable westward drifts, with warm temperature profiles elevating disease risk in holding spaces."}
-                        {selectedSeason === 'autumn' && "Frequent windless calms (doldrums) stall ships in the horse latitudes for weeks, while severe tropical hurricanes threaten catastrophic loss."}
-                        {selectedSeason === 'winter' && "Powerful, cold, persistent trade winds accelerate transit speeds significantly, drastically lowering days spent at sea."}
-                        {selectedSeason === 'spring' && "Winds are steady but mild; standard current flows present moderate navigation windows across both Hemispheres."}
-                      </p>
-                    </div>
-
-                    <div className="pt-2 border-t border-parchment-sand dark:border-zinc-800 grid grid-cols-2 gap-2 text-xs">
-                      <div>
-                        <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Wind Speed</p>
-                        <p className="font-extrabold text-amber-600">
-                          {selectedSeason === 'summer' && "1.0x (Standard)"}
-                          {selectedSeason === 'autumn' && "0.55x (Calms)"}
-                          {selectedSeason === 'winter' && "1.55x (Strong)"}
-                          {selectedSeason === 'spring' && "0.95x (Moderate)"}
-                        </p>
-                      </div>
-                      <div>
-                        <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Holding Temp</p>
-                        <p className="font-extrabold text-rose-600">
-                          {selectedSeason === 'summer' && "Very Hot (31°C)"}
-                          {selectedSeason === 'autumn' && "Extreme Heat (34°C)"}
-                          {selectedSeason === 'winter' && "Cooler (24°C)"}
-                          {selectedSeason === 'spring' && "Warm (28°C)"}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Voyage Path Simulation Matrix */}
-                  <div className="p-3 rounded-2xl bg-parchment-warm dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-3">
-                    <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400 flex items-center gap-1">
-                      <Navigation className="w-3.5 h-3.5" />
-                      <span>Simulated Voyage Dossier</span>
-                    </span>
-
-                    {selectedRoute ? (
-                      <div className="space-y-3">
-                        <div className="text-xs font-bold text-stone-900 dark:text-zinc-200">
-                          {selectedRoute.sourceRegion} ➔ {selectedRoute.targetRegion}
-                        </div>
-
-                        {/* Duration comparison */}
-                        <div className="space-y-1">
-                          <div className="flex justify-between text-2xs font-medium text-stone-500 dark:text-zinc-400">
-                            <span>Simulated Transit:</span>
-                            <span className="font-bold text-stone-900 dark:text-zinc-200">
-                              {Math.round(62 * (
-                                selectedSeason === 'summer' ? 1.0 :
-                                selectedSeason === 'autumn' ? 1.3 :
-                                selectedSeason === 'winter' ? 0.8 : 1.15
-                              ))} Days
-                            </span>
-                          </div>
-                          <div className="w-full bg-[#E8DFCE] dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
-                            <div 
-                              className={`h-full rounded-full transition-all duration-500 ${
-                                selectedSeason === 'winter' ? 'bg-emerald-500 w-[40%]' :
-                                selectedSeason === 'autumn' ? 'bg-rose-500 w-[95%]' : 'bg-amber-500 w-[65%]'
-                              }`}
-                            />
-                          </div>
-                          <p className="text-4xs text-right text-stone-500 dark:text-zinc-500 italic">
-                            {selectedSeason === 'winter' && "Fast winter transit reduces risk"}
-                            {selectedSeason === 'autumn' && "Trapped in calms; severe rations crisis"}
-                            {selectedSeason === 'summer' && "Standard summer middle passage duration"}
-                            {selectedSeason === 'spring' && "Typical spring navigation time"}
-                          </p>
-                        </div>
-
-                        {/* Mortality Rate Gradient */}
-                        <div className="p-2 rounded-xl bg-[#FDFBF7] dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-xs">
-                          <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Expected Mortality Gradient</p>
-                          <div className="flex items-baseline gap-1.5 mt-1">
-                            <span className={`text-lg font-black ${
-                              selectedSeason === 'winter' ? 'text-emerald-600' :
-                              selectedSeason === 'autumn' ? 'text-rose-600' : 'text-amber-600'
-                            }`}>
-                              {(selectedRoute.avgMortalityRate + (
-                                selectedSeason === 'summer' ? 0.5 :
-                                selectedSeason === 'autumn' ? 4.0 :
-                                selectedSeason === 'winter' ? -1.8 : 1.0
-                              )).toFixed(1)}%
-                            </span>
-                            <span className="text-3xs text-stone-500 dark:text-zinc-500">
-                              (Baseline: {selectedRoute.avgMortalityRate}%)
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    ) : (
-                      <p className="text-2xs text-stone-500 dark:text-zinc-500 italic">
-                        Hover or click any transatlantic flow arc to inspect simulated crossing durations and mortality gradients under the active meteorological forces.
-                      </p>
-                    )}
-                  </div>
-
-                  {/* Real-Time Hydrodynamic Vector Stream Diagnostic Card */}
-                  <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-cyan-500/30 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <span className="text-3xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
-                        <Waves className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 motion-safe:animate-pulse" />
-                        <span>Hydrodynamic Stream Engine</span>
-                      </span>
-                      <span className="text-3xs font-mono text-cyan-800 dark:text-cyan-300 font-bold">
-                        {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].quarterLabel.split(' ')[0]}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-1.5 text-3xs font-mono pt-1">
-                      <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
-                        <span className="text-stone-500 dark:text-stone-400 block text-4xs">Wind Speed</span>
-                        <strong className="text-cyan-800 dark:text-cyan-300 text-3xs leading-tight block">
-                          {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.windSpeedDisplay}
-                        </strong>
-                      </div>
-                      <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
-                        <span className="text-stone-500 dark:text-stone-400 block text-4xs">Hold Temp &amp; Sickness</span>
-                        <strong className="text-rose-700 dark:text-rose-300 text-3xs leading-tight block">
-                          {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.holdTemperature}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <div className="p-2 rounded-xl bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-3xs font-mono space-y-1">
-                      <div className="flex justify-between">
-                        <span className="text-stone-500 dark:text-stone-400">Mortality Rate:</span>
-                        <strong className="text-rose-600 dark:text-rose-400 font-bold">
-                          {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.mortalityRate}
-                        </strong>
-                      </div>
-                      <div className="flex justify-between">
-                        <span className="text-stone-500 dark:text-stone-400">Trade Volume:</span>
-                        <strong className="text-amber-700 dark:text-amber-300 font-bold">
-                          {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.departureShare}
-                        </strong>
-                      </div>
-                    </div>
-
-                    <p className="text-3xs text-stone-600 dark:text-stone-400 leading-tight">
-                      {SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)].tastCorrelations.climateImpactNote}
-                    </p>
-
-                    {onNavigateToCartography && (
-                      <button
-                        type="button"
-                        onClick={onNavigateToCartography}
-                        className="w-full mt-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-2xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
-                      >
-                        <Compass className="w-3.5 h-3.5" />
-                        <span>Open Cartography GIS Lab ➔</span>
-                      </button>
-                    )}
-                  </div>
-                </div>
-              </m.aside>
-            </>
-          )}
-        </AnimatePresence>
+          <AtlanticFlowSeasonalityDrawer
+            isOpen={isSeasonalityActive}
+            onClose={handleToggleSeasonality}
+            selectedSeason={selectedSeason}
+            onSelectSeason={setSelectedSeason}
+            showTradeWinds={showTradeWinds}
+            onToggleTradeWinds={() => setShowTradeWinds((prev) => !prev)}
+            selectedRoute={selectedRoute}
+            onNavigateToCartography={onNavigateToCartography}
+          />
       </div>
 
       {/* 3. Temporal Timeline Controller / Scrubber */}
@@ -1540,3 +1125,5 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
     </div>
   );
 };
+
+export default AtlanticFlowMap;

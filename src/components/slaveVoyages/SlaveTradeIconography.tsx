@@ -43,7 +43,9 @@ import {
   SLAVE_TRADE_ILLUSTRATIONS,
   SlaveTradeIllustration,
   ensureSlaveTradeIllustrationsHydrated,
-  subscribeSlaveTradeIllustrations
+  ensureSlaveTradeRecordDetailsLoaded,
+  subscribeSlaveTradeIllustrations,
+  subscribeSlaveTradeRecordDetails
 } from '../../data/slaveTradeIllustrations';
 const ArchivalLoupeModal = lazyWithRetry(
   () => import('./ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
@@ -71,12 +73,21 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
   const reducedMotion = usePrefersReducedMotion();
 
   useEffect(() => {
-    const unsub = subscribeSlaveTradeIllustrations(() => {
-      setIllustrationsVersion(v => v + 1);
-    });
+    const bump = () => setIllustrationsVersion(v => v + 1);
+    const unsubMain = subscribeSlaveTradeIllustrations(bump);
+    const unsubDetails = subscribeSlaveTradeRecordDetails(bump);
     ensureSlaveTradeIllustrationsHydrated();
-    return unsub;
+    return () => {
+      unsubMain();
+      unsubDetails();
+    };
   }, []);
+
+  useEffect(() => {
+    if (searchTerm.trim().length > 0) {
+      void ensureSlaveTradeRecordDetailsLoaded();
+    }
+  }, [searchTerm]);
 
   useEffect(() => {
     if (initialSearchTerm !== undefined) {

@@ -21,7 +21,9 @@ import {
   navigateToAtlasRoute,
 } from '../utils/urlRouting';
 import {
+  createCompressionMiddleware,
   createRateLimiter,
+  negotiateContentEncoding,
   normalizeClientIp,
   resolveTrustProxySetting,
 } from '../server/runtimeHygiene';
@@ -330,5 +332,102 @@ describe('Unified API Registry & Shared Client Transport', () => {
     expect(limiter.getBucketCount()).toBe(1);
     expect(res3.getStatus()).toBe(429);
     limiter.stop();
+  });
+
+  it('negotiates br/gzip compression, enforces minimum threshold, skips binary media, and emits Vary: Accept-Encoding', async () => {
+    expect(negotiateContentEncoding('gzip, deflate, br')).toBe('br');
+    expect(negotiateContentEncoding('gzip;q=0.9, br;q=0')).toBe('gzip');
+    expect(negotiateContentEncoding('identity')).toBeNull();
+    expect(negotiateContentEncoding(undefined)).toBeNull();
+
+    const { EventEmitter } = await import('node:events');
+    const zlib = await import('node:zlib');
+    const middleware = createCompressionMiddleware({ thresholdBytes: 1024 });
+
+    const runRequest = async (opts: {
+      acceptEncoding?: string;
+      path?: string;
+      contentType: string;
+      payload: string | Buffer;
+    }) => {
+      const emitter = new EventEmitter();
+      const headers = new Map<string, string>();
+      headers.set('content-type', opts.contentType);
+      const chunks: Buffer[] = [];
+      let finishPromiseResolve!: () => void;
+      const finishPromise = new Promise<void>((r) => {
+        finishPromiseResolve = r;
+      });
+
+      const res = Object.assign(emitter, {
+        statusCode: 200,
+        headersSent: false,
+        getHeader: (k: string) => headers.get(k.toLowerCase()),
+        setHeader: (k: string, v: string) => {
+          headers.set(k.toLowerCase(), String(v));
+        },
+        removeHeader: (k: string) => {
+          headers.delete(k.toLowerCase());
+        },
+        write: (chunk: string | Buffer) => {
+          if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          return true;
+        },
+        end: (chunk?: string | Buffer, cb?: () => void) => {
+          if (chunk) chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+          res.emit('finish');
+          if (typeof cb === 'function') cb();
+          finishPromiseResolve();
+          return res;
+        },
+      });
+
+      const req = {
+        method: 'GET',
+        path: opts.path || '/api/sample',
+        originalUrl: opts.path || '/api/sample',
+        headers: opts.acceptEncoding ? { 'accept-encoding': opts.acceptEncoding } : {},
+      };
+
+      await new Promise<void>((resolve) => {
+        middleware(req as never, res as never, () => resolve());
+      });
+      (res.end as (data: string | Buffer) => void)(opts.payload);
+      await finishPromise;
+      return { headers, body: Buffer.concat(chunks) };
+    };
+
+    // 1. Compressible JSON > 1024 B negotiates Brotli
+    const largeJson = JSON.stringify({ rows: Array.from({ length: 80 }, (_, i) => ({ id: i, region: 'Western Africa' })) });
+    const brRes = await runRequest({
+      acceptEncoding: 'gzip, br',
+      contentType: 'application/json; charset=utf-8',
+      payload: largeJson,
+    });
+    expect(brRes.headers.get('vary')).toContain('Accept-Encoding');
+    expect(brRes.headers.get('content-encoding')).toBe('br');
+    expect(zlib.brotliDecompressSync(brRes.body).toString('utf8')).toBe(largeJson);
+
+    // 2. Small JSON < 1024 B stays uncompressed
+    const smallJson = JSON.stringify({ status: 'ok' });
+    const smallRes = await runRequest({
+      acceptEncoding: 'gzip, br',
+      contentType: 'application/json',
+      payload: smallJson,
+    });
+    expect(smallRes.headers.get('vary')).toContain('Accept-Encoding');
+    expect(smallRes.headers.get('content-encoding')).toBeUndefined();
+    expect(smallRes.body.toString('utf8')).toBe(smallJson);
+
+    // 3. Binary MIME media skips compression
+    const pngBytes = Buffer.alloc(2048, 0x42);
+    const pngRes = await runRequest({
+      acceptEncoding: 'gzip, br',
+      path: '/assets/tile.png',
+      contentType: 'image/png',
+      payload: pngBytes,
+    });
+    expect(pngRes.headers.get('content-encoding')).toBeUndefined();
+    expect(pngRes.body).toEqual(pngBytes);
   });
 });

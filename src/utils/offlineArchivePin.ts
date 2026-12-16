@@ -222,9 +222,17 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
           'slaveTradeIllustrations',
           'slaveTradeIllustrationsBase',
           'slaveTradeIllustrationsExtended',
+          'records-index',
+          'records-descriptions',
           'records-with-descriptions',
         ],
-        load: () => import('../data/slaveTradeIllustrations').then((m) => m.ensureSlaveTradeIllustrationsHydrated()),
+        load: () =>
+          import('../data/slaveTradeIllustrations').then((m) =>
+            Promise.all([
+              m.ensureSlaveTradeIllustrationsHydrated(),
+              m.ensureSlaveTradeRecordDetailsLoaded(),
+            ])
+          ),
       },
       {
         label: 'SlaveVoyages historical essays',
