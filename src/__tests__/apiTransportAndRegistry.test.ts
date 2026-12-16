@@ -20,6 +20,11 @@ import {
   serializeAtlasRoute,
   navigateToAtlasRoute,
 } from '../utils/urlRouting';
+import {
+  createRateLimiter,
+  normalizeClientIp,
+  resolveTrustProxySetting,
+} from '../server/runtimeHygiene';
 
 describe('Unified API Registry & Shared Client Transport', () => {
   afterEach(() => {
@@ -256,5 +261,74 @@ describe('Unified API Registry & Shared Client Transport', () => {
     expect(extractLiveObservationFromPayload('imf_weo', { values: { NGDP_RPCH: { GHA: { '2025': 'NaN' } } } }, 'GHA')).toBeUndefined();
     expect(extractLiveObservationFromPayload('unesco_uis', { dataSets: [] }, 'KEN')).toBeUndefined();
     expect(extractLiveObservationFromPayload('wb_ids', null, 'GHA')).toBeUndefined();
+  });
+
+  it('resolves safe Express trust proxy settings and normalizes dual-stack IPv4-mapped client IPs', () => {
+    // Default / empty / ambiguous 'true' resolves strictly to local/private subnets (never wildcard true)
+    expect(resolveTrustProxySetting(undefined)).toEqual(['loopback', 'linklocal', 'uniquelocal']);
+    expect(resolveTrustProxySetting('')).toEqual(['loopback', 'linklocal', 'uniquelocal']);
+    expect(resolveTrustProxySetting('true')).toEqual(['loopback', 'linklocal', 'uniquelocal']);
+    expect(resolveTrustProxySetting('private')).toEqual(['loopback', 'linklocal', 'uniquelocal']);
+
+    // Explicit opt-out
+    expect(resolveTrustProxySetting('false')).toBe(false);
+    expect(resolveTrustProxySetting('0')).toBe(false);
+    expect(resolveTrustProxySetting('off')).toBe(false);
+
+    // Bounded positive hop count for multi-hop CDN chains
+    expect(resolveTrustProxySetting('1')).toBe(1);
+    expect(resolveTrustProxySetting('2')).toBe(2);
+    expect(resolveTrustProxySetting('99')).toEqual(['loopback', 'linklocal', 'uniquelocal']);
+
+    // Explicit CIDR/IP/subnet allowlist filtering
+    expect(resolveTrustProxySetting('173.245.48.0/20, loopback, invalid-token!')).toEqual([
+      '173.245.48.0/20',
+      'loopback',
+    ]);
+
+    // Dual-stack IP normalization
+    expect(normalizeClientIp('::ffff:203.0.113.42')).toBe('203.0.113.42');
+    expect(normalizeClientIp('2001:db8::1')).toBe('2001:db8::1');
+    expect(normalizeClientIp(undefined)).toBe('unknown');
+
+    // Rate limiter coalesces ::ffff:IPv4 and IPv4 into the same bucket
+    const limiter = createRateLimiter({ windowMs: 60_000, max: 2, sweepIntervalMs: 0 });
+    let nextCalls = 0;
+    const makeRes = () => {
+      const headers = new Map<string, string>();
+      let statusCode = 200;
+      let body: unknown = null;
+      return {
+        setHeader: (k: string, v: string) => headers.set(k, v),
+        status: (code: number) => {
+          statusCode = code;
+          return {
+            json: (payload: unknown) => {
+              body = payload;
+            },
+          };
+        },
+        getStatus: () => statusCode,
+        getBody: () => body,
+      };
+    };
+
+    const res1 = makeRes();
+    limiter({ ip: '203.0.113.42' } as never, res1 as never, () => {
+      nextCalls += 1;
+    });
+    const res2 = makeRes();
+    limiter({ ip: '::ffff:203.0.113.42' } as never, res2 as never, () => {
+      nextCalls += 1;
+    });
+    const res3 = makeRes();
+    limiter({ ip: '203.0.113.42' } as never, res3 as never, () => {
+      nextCalls += 1;
+    });
+
+    expect(nextCalls).toBe(2);
+    expect(limiter.getBucketCount()).toBe(1);
+    expect(res3.getStatus()).toBe(429);
+    limiter.stop();
   });
 });

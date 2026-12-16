@@ -12,7 +12,7 @@ import {
   isAllowedConnectorHost,
   normalizeConnectorIso3,
 } from "./src/server/serverValidation";
-import { createRateLimiter } from "./src/server/runtimeHygiene";
+import { createRateLimiter, resolveTrustProxySetting } from "./src/server/runtimeHygiene";
 import { extractInlineScriptHashesFromHtml, buildAtlasCsp } from "./src/server/cspPolicy";
 import apiRegistry from "./src/data/apiRegistry.json";
 
@@ -59,9 +59,7 @@ function resolveMountPrefix(): string {
 }
 
 app.disable("x-powered-by");
-if (process.env.TRUST_PROXY !== "false") {
-  app.set("trust proxy", 1);
-}
+app.set("trust proxy", resolveTrustProxySetting(process.env.TRUST_PROXY));
 
 function computeSpaInlineScriptHashes(distDir: string): string[] {
   const indexHtmlPath = path.join(distDir, "index.html");

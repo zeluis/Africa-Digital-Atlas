@@ -21,7 +21,7 @@ The platform features a code-split, zero-dependency multilingual engine (`src/i1
 ## 46-Clip Offline Audio Pack & Three-Tier Voice Engine
 
 * **Two-Tier Audio Catalog (`public/audio/tongues/manifest.json`)**: **46 MP3 recordings (704,406 bytes)** across **32 precached core greeting/family clips (563,808 B)** and **14 runtime extended proverbs/phonology samples (140,598 B)** with 48-bin RMS waveforms and transparent proxy notes.
-* **Hybrid Narration (`afriataVoiceEngine.ts`)**: Plays curated MP3 assets first, cascades to scored browser Web Speech voices or Web Audio kalimba synthesis, and supports optional transient `/api/tts/synthesize` narration.
+* **Hybrid Narration (`afriataVoiceEngine.ts`)**: Plays curated MP3 assets first and cascades to scored browser Web Speech voices or Web Audio kalimba synthesis with zero runtime TTS API calls.
 * **Optional Page Translation Bridge (`nativeTranslationBridge.ts`)**: Loads on demand while preserving `[data-notranslate="true"]`, `code`, and `pre` elements.
 
 Number, currency, and date formatting adapts automatically to the selected language.

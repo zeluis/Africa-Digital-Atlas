@@ -98,7 +98,7 @@ The application features **21 modular views** dynamically loaded via `lazyWithRe
 
 ### Specialized Utilities (`src/utils/` — 30 Modules)
 - **Audio, Language & Translation**:
-  - `afriataVoiceEngine.ts`: Zero-key 3-tier hybrid narrator (Curated 46-clip MP3 Audio Pack → ranked OS `window.speechSynthesis` voices → Web Audio pentatonic kalimba resonator) + optional `/api/tts/synthesize` Gemini streaming fallback.
+  - `afriataVoiceEngine.ts`: Zero-key 3-tier hybrid narrator (Curated 46-clip MP3 Audio Pack → ranked OS `window.speechSynthesis` voices → Web Audio pentatonic kalimba resonator) with zero runtime TTS API calls.
   - `africanLanguageGreetings.ts`, `historicalVoiceNarrations.ts`: Curated phonetic greetings, proverbs, and archival script payloads.
   - `nativeTranslationBridge.ts`: Zero-dependency client-side synchronization for `lang`, RTL directionality (`dir="rtl"` / `.rtl-mode`), `afriata-language-changed` events, and `code, pre, [data-notranslate="true"]` provenance isolation (no external translation scripts).
   - `textNormalize.ts`: Diacritic-insensitive search normalization across Latin-Ext African orthographies.
@@ -139,9 +139,8 @@ The Node.js 22 / Express 4 server (`server.ts`) enforces strict defense-in-depth
   - Rejects non-HTTPS schemes, embedded credentials, `.local`/`.internal`/`.localhost` hostnames, and literal IPs (`isBlockedConnectorUrl`).
   - Performs pre-request `dns.lookup(..., { all: true })` and blocks RFC1918, CGNAT, loopback, link-local, ULA, and IPv4-mapped `::ffff:` private ranges (`isPrivateOrReservedIp`).
   - Enforces `redirect: 'error'`, `AbortSignal.timeout(5000)`, JSON/CSV/XML/plain-text MIME checks, and `readUpstreamBytesCapped` (1 MB response limit).
-- **Per-IP Rate Limiting & Gemini TTS Protection (`/api/tts/*`)**:
-  - LRU rate limiters cap `/api/ingest/test-connector` at 60 req/min and `/api/tts/synthesize` at 30 req/min per client IP (up to 5,000 tracked buckets).
-  - `validateAndNormalizeTtsPayload` enforces an 800-character limit, BCP-47 `langTag` regex, and control/prompt-injection stripping, backed by a bounded LRU+TTL in-memory cache (100 entries, 1h TTL) and automatic 60-second `429` backoff—storing zero audio files on server disk.
+- **Per-IP Rate Limiting & Proxy Trust Hardening**:
+  - Bounded in-memory LRU rate limiters cap `/api/ingest/test-connector` at 60 req/min and `/api/research/dataset-raw` at 120 req/min per client IP (up to 5,000 tracked buckets), with `TRUST_PROXY` defaulting to private/loopback hops (`loopback, linklocal, uniquelocal`).
 - **Tracked Dataset Streaming (`/api/research/dataset-raw`)**: Enforces `ALLOWED_TRACKED_DATASETS` Set matching and `path.resolve` root prefix containment with `ETag` / `304 Not Modified` caching.
 - **17 Multilateral Connectors (`externalApisIngestion.json`)**: `FH_FIW`, `WGI`, `AII`, `Gender Stats`, `WBG Scorecard`, `GSAP`, `SPID`, `GHO`, `UNESCO`, `PIP`, `ASPIRE`, `IDS`, `UN Comtrade`, `IMF WEO`, `WB CPIA`, `WB Climate`, and `EC JRC AKP`.
 

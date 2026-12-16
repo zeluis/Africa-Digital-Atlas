@@ -37,6 +37,10 @@ import type {
   LiveApiTestResult
 } from './externalApisIngestion';
 import { readSessionString, writeSessionString, removeSessionKey } from '../utils/storageCache';
+import {
+  DIRECT_THEMATIC_INDICATOR_MAP,
+  resolveThematicIndicatorAlias,
+} from './atlasVirtualIndicators';
 
 export const LIVE_OBSERVATIONS_STORAGE_KEY = 'afriata_live_observations_v1';
 export const REGISTERED_API_CONNECTOR_COUNT = 17;
@@ -68,6 +72,9 @@ class AtlasDataStore {
   private liveOverrides: Map<string, Observation> = new Map();
   private baselineSnapshots: Map<string, Observation | null> = new Map();
   private baselineObsKeys: Set<string> = new Set();
+  private virtualProxyCache: Map<string, IndicatorDefinition> = new Map();
+  private sovereignEntitiesCache: AtlasEntity[] | null = null;
+  private territoryEntitiesCache: AtlasEntity[] | null = null;
 
   constructor() {
     this.manifest = ATLAS_MANIFEST;
@@ -144,6 +151,8 @@ class AtlasDataStore {
     for (const ent of rawEntities) {
       this.entities.set(ent.id, ent);
     }
+    this.sovereignEntitiesCache = null;
+    this.territoryEntitiesCache = null;
 
     // Load media links
     for (const [id, media] of Object.entries(MEDIA_REGISTRY)) {
@@ -294,18 +303,16 @@ class AtlasDataStore {
     return diffs;
   }
 
-  public revertLiveObservation(entityId: string, indicatorId: string, period: number): boolean {
-    const normEnt = String(entityId || '').trim().toUpperCase();
-    const normInd = String(indicatorId || '').trim();
-    const normPeriod = Math.round(period);
-    const obsKey = `${normEnt}_${normInd}_${normPeriod}`;
-    const overrideObs = this.liveOverrides.get(obsKey);
-    if (!overrideObs) return false;
-
-    const snapshot = this.baselineSnapshots.get(obsKey) ?? null;
-    const pairKey = `${normEnt}_${normInd}`;
+  private reconcileObservationOverride(
+    obsKey: string,
+    snapshot: Observation | null,
+    entityId: string,
+    indicatorId: string,
+    period: number
+  ): void {
+    const pairKey = `${entityId}_${indicatorId}`;
     const matchesKey = (o: Observation) =>
-      o.entityId === normEnt && o.indicatorId === normInd && o.period === normPeriod;
+      o.entityId === entityId && o.indicatorId === indicatorId && o.period === period;
 
     const reconcileList = (list: Observation[]) => {
       const next = [...list];
@@ -320,8 +327,8 @@ class AtlasDataStore {
       return next;
     };
 
-    this.observationsByEntity.set(normEnt, reconcileList(this.observationsByEntity.get(normEnt) || []));
-    this.observationsByIndicator.set(normInd, reconcileList(this.observationsByIndicator.get(normInd) || []));
+    this.observationsByEntity.set(entityId, reconcileList(this.observationsByEntity.get(entityId) || []));
+    this.observationsByIndicator.set(indicatorId, reconcileList(this.observationsByIndicator.get(indicatorId) || []));
     this.observationsByEntityAndIndicator.set(
       pairKey,
       reconcileList(this.observationsByEntityAndIndicator.get(pairKey) || [])
@@ -329,6 +336,18 @@ class AtlasDataStore {
     if (!snapshot && !this.baselineObsKeys.has(obsKey)) {
       this.existingObsKeys.delete(obsKey);
     }
+  }
+
+  public revertLiveObservation(entityId: string, indicatorId: string, period: number): boolean {
+    const normEnt = String(entityId || '').trim().toUpperCase();
+    const normInd = String(indicatorId || '').trim();
+    const normPeriod = Math.round(period);
+    const obsKey = `${normEnt}_${normInd}_${normPeriod}`;
+    const overrideObs = this.liveOverrides.get(obsKey);
+    if (!overrideObs) return false;
+
+    const snapshot = this.baselineSnapshots.get(obsKey) ?? null;
+    this.reconcileObservationOverride(obsKey, snapshot, normEnt, normInd, normPeriod);
     this.liveOverrides.delete(obsKey);
     this.baselineSnapshots.delete(obsKey);
     this.persistLiveOverridesToStorage();
@@ -358,33 +377,13 @@ class AtlasDataStore {
     for (const [obsKey, snapshot] of this.baselineSnapshots.entries()) {
       const overrideObs = this.liveOverrides.get(obsKey);
       if (!overrideObs) continue;
-      const { entityId, indicatorId, period } = overrideObs;
-      const pairKey = `${entityId}_${indicatorId}`;
-      const matchesKey = (o: Observation) =>
-        o.entityId === entityId && o.indicatorId === indicatorId && o.period === period;
-
-      const reconcileList = (list: Observation[]) => {
-        const next = [...list];
-        const idx = next.findIndex(matchesKey);
-        if (snapshot) {
-          if (idx >= 0) next[idx] = snapshot;
-          else next.push(snapshot);
-          next.sort((a, b) => a.period - b.period);
-        } else if (idx >= 0) {
-          next.splice(idx, 1);
-        }
-        return next;
-      };
-
-      this.observationsByEntity.set(entityId, reconcileList(this.observationsByEntity.get(entityId) || []));
-      this.observationsByIndicator.set(indicatorId, reconcileList(this.observationsByIndicator.get(indicatorId) || []));
-      this.observationsByEntityAndIndicator.set(
-        pairKey,
-        reconcileList(this.observationsByEntityAndIndicator.get(pairKey) || [])
+      this.reconcileObservationOverride(
+        obsKey,
+        snapshot,
+        overrideObs.entityId,
+        overrideObs.indicatorId,
+        overrideObs.period
       );
-      if (!snapshot && !this.baselineObsKeys.has(obsKey)) {
-        this.existingObsKeys.delete(obsKey);
-      }
     }
 
     this.liveOverrides.clear();
@@ -521,6 +520,8 @@ class AtlasDataStore {
           }
           if (updatedAnyEntity) {
             this.rawEntitiesCache = Array.from(this.entities.values());
+            this.sovereignEntitiesCache = null;
+            this.territoryEntitiesCache = null;
           }
         }
 
@@ -533,6 +534,7 @@ class AtlasDataStore {
         for (const ind of extMod.EXTERNAL_INDICATORS_CATALOG) {
           this.indicators.set(ind.id, ind);
         }
+        this.virtualProxyCache.clear();
         this.apiConnectors = extMod.EXTERNAL_API_CONNECTORS;
 
         const expandedObservations: Observation[] = [];
@@ -598,11 +600,17 @@ class AtlasDataStore {
   }
 
   public getSovereignCountries(): AtlasEntity[] {
-    return Array.from(this.entities.values()).filter(e => e.sovereign);
+    if (!this.sovereignEntitiesCache) {
+      this.sovereignEntitiesCache = Array.from(this.entities.values()).filter(e => e.sovereign);
+    }
+    return this.sovereignEntitiesCache;
   }
 
   public getTerritories(): AtlasEntity[] {
-    return Array.from(this.entities.values()).filter(e => !e.sovereign);
+    if (!this.territoryEntitiesCache) {
+      this.territoryEntitiesCache = Array.from(this.entities.values()).filter(e => !e.sovereign);
+    }
+    return this.territoryEntitiesCache;
   }
 
   public getEntitiesByRegion(region: AfricanRegion): AtlasEntity[] {
@@ -620,206 +628,17 @@ class AtlasDataStore {
       .filter((e): e is AtlasEntity => Boolean(e));
   }
 
-  private createVirtualIndicator(
-    data: {
-      id: string;
-      name: string;
-      label: string;
-      domain: string;
-      definition: string;
-      unit: string;
-      unitType: string;
-      preferredSource: string;
-      higherIsBetter?: boolean;
-    }
-  ): IndicatorDefinition {
-    return {
-      subdomain: data.domain,
-      frequency: 'Annual',
-      sourceDataset: data.preferredSource,
-      sourceCode: data.id,
-      isDerived: false,
-      aggregationMethod: 'latest',
-      higherIsBetter: data.higherIsBetter ?? true,
-      ...data
-    };
-  }
-
   public getIndicator(id: string): IndicatorDefinition | undefined {
-    if (this.indicators.has(id)) {
-      return this.indicators.get(id);
+    const direct = this.indicators.get(id);
+    if (direct) {
+      return direct;
     }
 
-    // Dynamic alias resolvers for thematic pillar indicators
-    switch (id) {
-      case 'INDEPENDENCE_YEAR':
-        return this.createVirtualIndicator({
-          id: 'INDEPENDENCE_YEAR',
-          name: 'Independence Year & Proclamation',
-          label: 'Independence Year',
-          domain: 'History',
-          definition: 'Year of official sovereign declaration of independence and self-determination.',
-          unit: 'Year',
-          unitType: 'number',
-          preferredSource: 'Official State Archives / UN Treaty',
-          higherIsBetter: false
-        });
-      case 'UN_MEMBER_DATE':
-      case 'UN_MEMBER_YEAR':
-        return this.createVirtualIndicator({
-          id: 'UN_MEMBER_DATE',
-          name: 'UN Membership Admission Year',
-          label: 'UN Admission Year',
-          domain: 'History',
-          definition: 'Year of formal accession and admission as a full United Nations member state.',
-          unit: 'Year',
-          unitType: 'number',
-          preferredSource: 'United Nations General Assembly',
-          higherIsBetter: false
-        });
-      case 'LAND_AREA':
-        return this.createVirtualIndicator({
-          id: 'LAND_AREA',
-          name: 'Total Surface Land Area',
-          label: 'Surface Land Area',
-          domain: 'Geography',
-          definition: 'Total land area of sovereign territory in square kilometers.',
-          unit: 'km²',
-          unitType: 'number',
-          preferredSource: 'UN Statistics Division / FAO',
-          higherIsBetter: true
-        });
-      case 'FOREST_COVER':
-        return this.indicators.get('AG.LND.FRST.ZS') || this.createVirtualIndicator({
-          id: 'FOREST_COVER',
-          name: 'Forest Canopy Cover (% of land area)',
-          label: 'Forest Cover',
-          domain: 'Climate & Environment',
-          definition: 'Forest area as a percentage of total land surface.',
-          unit: '% of land area',
-          unitType: 'percentage',
-          preferredSource: 'FAO / World Bank',
-          higherIsBetter: true
-        });
-      case 'ARABLE_LAND':
-        return this.indicators.get('AG.LND.AGRI.ZS') || this.createVirtualIndicator({
-          id: 'ARABLE_LAND',
-          name: 'Agricultural Land (% of land area)',
-          label: 'Agricultural Land',
-          domain: 'Climate & Environment',
-          definition: 'Agricultural and arable land as percentage of land surface.',
-          unit: '% of land area',
-          unitType: 'percentage',
-          preferredSource: 'FAO / World Bank',
-          higherIsBetter: true
-        });
-      case 'POPULATION':
-        return this.indicators.get('SP.POP.TOTL');
-      case 'MEDIAN_AGE':
-        return this.indicators.get('SP.POP.MEDN.AGE');
-      case 'LIFE_EXPECTANCY':
-        return this.indicators.get('SP.DYN.LE00.IN');
-      case 'HDI':
-        return this.indicators.get('UNDP.HDI.INDEX');
-      case 'OFFICIAL_LANGUAGES':
-        return this.createVirtualIndicator({
-          id: 'OFFICIAL_LANGUAGES',
-          name: 'Official State Languages Count',
-          label: 'Official Languages',
-          domain: 'Languages',
-          definition: 'Number of constitutionally recognized official state languages.',
-          unit: 'Languages',
-          unitType: 'number',
-          preferredSource: 'National Constitution',
-          higherIsBetter: true
-        });
-      case 'LITERACY_RATE':
-        return this.indicators.get('SE.ADT.LITR.ZS');
-      case 'HERITAGE_SITES':
-        return this.createVirtualIndicator({
-          id: 'HERITAGE_SITES',
-          name: 'UNESCO World Heritage Sites',
-          label: 'World Heritage Sites',
-          domain: 'Culture',
-          definition: 'Total number of inscribed cultural and natural UNESCO World Heritage properties.',
-          unit: 'Sites',
-          unitType: 'number',
-          preferredSource: 'UNESCO World Heritage Centre',
-          higherIsBetter: true
-        });
-      case 'CREATIVE_EXPORTS': {
-        const base = this.indicators.get('ST.INT.ARVL') || this.indicators.get('COMTRADE.INTRA.AFRICA.SHARE');
-        return base ? {
-          ...base,
-          id: 'CREATIVE_EXPORTS',
-          name: 'Tourism & Cultural Mobility (Proxy)',
-          label: 'Cultural Mobility Proxy',
-          definition: `${base.definition} [Proxy Series: Uses ${base.id} as cultural exchange mobility proxy.]`
-        } : this.createVirtualIndicator({
-          id: 'CREATIVE_EXPORTS',
-          name: 'Tourism & Cultural Mobility (Proxy)',
-          label: 'Cultural Mobility Proxy',
-          domain: 'Culture',
-          definition: 'Intra-African merchandise and tourism exchange mobility share. [Proxy Series: Uses COMTRADE.INTRA.AFRICA.SHARE as cultural exchange mobility proxy.]',
-          unit: '%',
-          unitType: 'percentage',
-          preferredSource: 'UN COMTRADE',
-          higherIsBetter: true
-        });
-      }
-      case 'RENEWABLE_ENERGY_SHARE':
-        return this.indicators.get('EG.FEC.RNEW.ZS');
-      case 'CO2_EMISSIONS':
-        return this.indicators.get('EN.ATM.CO2E.PC');
-      case 'CLIMATE_VULNERABILITY':
-        return this.createVirtualIndicator({
-          id: 'CLIMATE_VULNERABILITY',
-          name: 'Climatological Baseline Mean Temp (Proxy)',
-          label: 'Mean Temp Proxy',
-          domain: 'Climate & Environment',
-          definition: 'Annual mean surface climatological temperature in Celsius. [Proxy Series: Surface climatology baseline.]',
-          unit: '°C',
-          unitType: 'number',
-          preferredSource: 'WMO / CRU TS Climatology',
-          higherIsBetter: false
-        });
-      case 'GDP_NOMINAL':
-        return this.indicators.get('NY.GDP.MKTP.CD');
-      case 'GDP_GROWTH':
-        return this.indicators.get('NY.GDP.MKTP.KD.ZG');
-      case 'INFLATION_RATE':
-        return this.indicators.get('FP.CPI.TOTL.ZG');
-      case 'EXTERNAL_DEBT':
-        return this.indicators.get('GC.DOD.TOTL.GD.ZS');
-      case 'INTERNET_PENETRATION':
-        return this.indicators.get('IT.NET.USER.ZS');
-      case 'MOBILE_SUBSCRIPTIONS':
-        return this.indicators.get('IT.CEL.SETS.P2');
-      case 'INNOVATION_INDEX': {
-        const base = this.indicators.get('EG.ELC.ACCS.ZS');
-        return base ? {
-          ...base,
-          id: 'INNOVATION_INDEX',
-          name: 'Grid Electrification Readiness (Proxy)',
-          label: 'Electrification Proxy',
-          definition: `${base.definition} [Proxy Series: Uses national electricity access EG.ELC.ACCS.ZS as infrastructure readiness proxy.]`
-        } : undefined;
-      }
-      case 'PEACE_INDEX':
-        return this.indicators.get('IEP.GPI.SCORE');
-      case 'CONFLICT_EVENTS': {
-        const base = this.indicators.get('MO.IIAG.SCORE') || this.indicators.get('IEP.GPI.SCORE');
-        return base ? {
-          ...base,
-          id: 'CONFLICT_EVENTS',
-          name: 'Institutional Governance & Stability (Proxy)',
-          label: 'Governance Proxy',
-          definition: `${base.definition} [Proxy Series: Uses ${base.id} as institutional stability context.]`
-        } : undefined;
-      }
-      default:
-        return undefined;
-    }
+    return resolveThematicIndicatorAlias(
+      id,
+      (targetId) => this.indicators.get(targetId),
+      this.virtualProxyCache
+    );
   }
 
   public getAllIndicators(): IndicatorDefinition[] {
@@ -852,11 +671,9 @@ class AtlasDataStore {
 
     const entity = this.getEntity(normId);
 
-    // Handle thematic indicator alias IDs and entity property extractions
     switch (indicatorId) {
-      case 'INDEPENDENCE_YEAR': {
+      case 'INDEPENDENCE_YEAR':
         return entity?.independenceYear || null;
-      }
       case 'UN_MEMBER_DATE':
       case 'UN_MEMBER_YEAR': {
         if (entity?.unMemberDate) {
@@ -874,28 +691,12 @@ class AtlasDataStore {
         }
         return this.getIndicatorValue(normId, 'AG.LND.FRST.ZS');
       }
-      case 'ARABLE_LAND':
-        return this.getIndicatorValue(normId, 'AG.LND.AGRI.ZS');
-      case 'POPULATION':
-        return this.getIndicatorValue(normId, 'SP.POP.TOTL');
-      case 'MEDIAN_AGE':
-        return this.getIndicatorValue(normId, 'SP.POP.MEDN.AGE');
-      case 'LIFE_EXPECTANCY':
-        return this.getIndicatorValue(normId, 'SP.DYN.LE00.IN');
-      case 'HDI':
-        return this.getIndicatorValue(normId, 'UNDP.HDI.INDEX');
       case 'OFFICIAL_LANGUAGES':
         return entity?.languages?.official?.length || 1;
-      case 'LITERACY_RATE':
-        return this.getIndicatorValue(normId, 'SE.ADT.LITR.ZS');
       case 'HERITAGE_SITES':
         return this.getHeritageSites(normId).length;
       case 'CREATIVE_EXPORTS':
         return this.getIndicatorValue(normId, 'ST.INT.ARVL') || this.getIndicatorValue(normId, 'COMTRADE.INTRA.AFRICA.SHARE');
-      case 'RENEWABLE_ENERGY_SHARE':
-        return this.getIndicatorValue(normId, 'EG.FEC.RNEW.ZS');
-      case 'CO2_EMISSIONS':
-        return this.getIndicatorValue(normId, 'EN.ATM.CO2E.PC');
       case 'CLIMATE_VULNERABILITY': {
         if (!isCountryHeaderDataLoaded()) {
           void ensureCountryHeaderDataLoaded();
@@ -903,26 +704,14 @@ class AtlasDataStore {
         const tempC = COUNTRY_HEADER_DATA[normId]?.climate?.baseTempC;
         return typeof tempC === 'number' && !isNaN(tempC) ? tempC : null;
       }
-      case 'GDP_NOMINAL':
-        return this.getIndicatorValue(normId, 'NY.GDP.MKTP.CD');
-      case 'GDP_GROWTH':
-        return this.getIndicatorValue(normId, 'NY.GDP.MKTP.KD.ZG');
-      case 'INFLATION_RATE':
-        return this.getIndicatorValue(normId, 'FP.CPI.TOTL.ZG');
-      case 'EXTERNAL_DEBT':
-        return this.getIndicatorValue(normId, 'GC.DOD.TOTL.GD.ZS');
-      case 'INTERNET_PENETRATION':
-        return this.getIndicatorValue(normId, 'IT.NET.USER.ZS');
-      case 'MOBILE_SUBSCRIPTIONS':
-        return this.getIndicatorValue(normId, 'IT.CEL.SETS.P2');
       case 'INNOVATION_INDEX':
         return this.getIndicatorValue(normId, 'EG.ELC.ACCS.ZS');
-      case 'PEACE_INDEX':
-        return this.getIndicatorValue(normId, 'IEP.GPI.SCORE');
       case 'CONFLICT_EVENTS':
         return this.getIndicatorValue(normId, 'MO.IIAG.SCORE') || this.getIndicatorValue(normId, 'IEP.GPI.SCORE');
-      default:
-        return null;
+      default: {
+        const directTarget = DIRECT_THEMATIC_INDICATOR_MAP[indicatorId];
+        return directTarget ? this.getIndicatorValue(normId, directTarget) : null;
+      }
     }
   }
 

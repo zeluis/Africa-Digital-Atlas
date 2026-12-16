@@ -1,17 +1,7 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } from 'react';
 import './ethnicTreeCanvas.css';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
-import { m, AnimatePresence } from 'motion/react';
-import { Sparkles } from 'lucide-react';
 import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
-const MolecularMigrationDrawer = lazyWithRetry(
-  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationDrawer })),
-  'MolecularMigrationDrawer'
-);
-const MolecularMigrationCanvasLayer = lazyWithRetry(
-  () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationCanvasLayer })),
-  'MolecularMigrationCanvasLayer'
-);
 import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
 import {
@@ -22,14 +12,9 @@ import {
   AFRIATA_COUNTRY_CONDUITS,
 } from '../../data/afriataMasterTreeData';
 import { AFRIATA_REGIONS } from '../../data/afriataSourceData';
-const WikipediaEthnicDossier = lazyWithRetry(
-  () => import('./WikipediaEthnicDossier').then(m => ({ default: m.WikipediaEthnicDossier })),
-  'WikipediaEthnicDossier'
-);
 import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
 import { findWikipediaEntry, WIKIPEDIA_TABLE_ENTRIES, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
 import { ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
-import { RadialTreeSkeleton } from './RadialTreeSkeleton';
 import { useFocalCanvasPanZoom } from '../../hooks/usePanZoomViewport';
 import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
 import type { WorkerSearchRequest, WorkerSearchResponse } from '../../workers/ethnicAtlasWorker';
@@ -40,16 +25,16 @@ import {
   HISTORICAL_REGION_COUNTRY_MAP,
   getCachedEthnicTreeSvg,
   loadSharedEthnicTreeSvg,
+  normalizeCountrySlug,
+  findConduitForCountry,
 } from './afriataExplorerMaps';
 import { resolveEntityFromSvgElementData } from './afriataExplorerResolver';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
+import { AfriataCanvasVectorOverlays, AfriataStageScreenOverlays } from './AfriataCanvasOverlays';
+import { AfriataExplorerDossierHost } from './AfriataExplorerDossierHost';
 const AfriataExplorerLeftDock = lazyWithRetry(
   () => import('./AfriataExplorerLeftDock').then(m => ({ default: m.AfriataExplorerLeftDock })),
   'AfriataExplorerLeftDock'
-);
-const AfriataCountryDossierDrawer = lazyWithRetry(
-  () => import('./AfriataCountryDossierDrawer').then(m => ({ default: m.AfriataCountryDossierDrawer })),
-  'AfriataCountryDossierDrawer'
 );
 
 export type { SelectedEntityData };
@@ -223,24 +208,8 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 
     resetTerritoryDisplacements();
 
-    const cleanSlug = countryName.toLowerCase()
-      .replace(/^the\s+/, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/-+$/, '');
-
-    const conduit = AFRIATA_COUNTRY_CONDUITS.find(c => 
-      c.name.toLowerCase() === countryName.toLowerCase() || 
-      c.id.toLowerCase() === cleanSlug ||
-      c.countryCode.toLowerCase() === cleanSlug ||
-      (cleanSlug === 'cape-verde' && c.name.toLowerCase().includes('verde')) ||
-      (cleanSlug === 'cabo-verde' && c.name.toLowerCase().includes('verde')) ||
-      (cleanSlug === 'ivory-coast' && c.id === 'ivory-coast') ||
-      (cleanSlug === 'cote-d-ivoire' && c.id === 'ivory-coast') ||
-      (cleanSlug === 'dr-congo' && c.id === 'dr-congo') ||
-      (cleanSlug === 'drc' && c.id === 'dr-congo') ||
-      (cleanSlug === 'republic-of-the-congo' && c.id === 'republic-of-the-congo') ||
-      (cleanSlug === 'congo' && c.id === 'republic-of-the-congo')
-    );
+    const cleanSlug = normalizeCountrySlug(countryName);
+    const conduit = findConduitForCountry(countryName);
 
     if (!conduit) return;
 
@@ -514,10 +483,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     const authorCountry = getCanonicalCountryForEthnic(countryName);
     const canonicalCountry = authorCountry || countryName;
 
-    const cleanSlug = canonicalCountry.toLowerCase()
-      .replace(/^the\s+/, '')
-      .replace(/[^a-z0-9]+/g, '-')
-      .replace(/-+$/, '');
+    const cleanSlug = normalizeCountrySlug(canonicalCountry);
 
     // 1. Center SVG Country Territory polygon under lineage label on zoom
     alignCountryGeometryUnderLabel(canonicalCountry);
@@ -529,19 +495,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     let foundPoints = 0;
 
     // 2. Gather all conduit geometric coordinates from AFRIATA_COUNTRY_CONDUITS
-    const conduit = AFRIATA_COUNTRY_CONDUITS.find(c => 
-      c.name.toLowerCase() === canonicalCountry.toLowerCase() || 
-      c.id.toLowerCase() === cleanSlug ||
-      c.countryCode.toLowerCase() === cleanSlug ||
-      (cleanSlug === 'cape-verde' && c.name.toLowerCase().includes('verde')) ||
-      (cleanSlug === 'cabo-verde' && c.name.toLowerCase().includes('verde')) ||
-      (cleanSlug === 'ivory-coast' && c.id === 'ivory-coast') ||
-      (cleanSlug === 'cote-d-ivoire' && c.id === 'ivory-coast') ||
-      (cleanSlug === 'dr-congo' && c.id === 'dr-congo') ||
-      (cleanSlug === 'drc' && c.id === 'dr-congo') ||
-      (cleanSlug === 'republic-of-the-congo' && c.id === 'republic-of-the-congo') ||
-      (cleanSlug === 'congo' && c.id === 'republic-of-the-congo')
-    );
+    const conduit = findConduitForCountry(canonicalCountry);
 
     if (conduit) {
       // Include country label
@@ -767,13 +721,17 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       y?: number 
     }[] = [];
     
+    const seenNamesLower = new Set<string>();
+
     // Regions
     AFRIATA_REGIONS.forEach(r => {
+      seenNamesLower.add(r.label.toLowerCase());
       list.push({ id: `region-${r.value}`, name: r.label, type: 'region', region: r.label });
     });
 
     // Countries & Ethnic Groups from Conduits
     AFRIATA_COUNTRY_CONDUITS.forEach(c => {
+      seenNamesLower.add(c.name.toLowerCase());
       list.push({
         id: c.id,
         name: c.name,
@@ -784,6 +742,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       });
       c.ethnicGroups.forEach(eg => {
         const wiki = findWikipediaEntry(eg.name);
+        seenNamesLower.add(eg.name.toLowerCase());
         list.push({
           id: `${c.id}-${eg.name.toLowerCase().replace(/\s+/g, '-')}`,
           name: eg.name,
@@ -797,12 +756,13 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       });
     });
 
-    // Additional entries from Wikipedia Master Table
+    // Additional entries from Wikipedia Master Table (O(1) deduplication)
     WIKIPEDIA_TABLE_ENTRIES.forEach(w => {
-      const alreadyExists = list.some(item => item.name.toLowerCase() === w.name.toLowerCase());
-      if (!alreadyExists) {
+      const lowerName = w.name.toLowerCase();
+      if (!seenNamesLower.has(lowerName)) {
+        seenNamesLower.add(lowerName);
         list.push({
-          id: `wiki-${w.name.toLowerCase().replace(/\s+/g, '-')}`,
+          id: `wiki-${lowerName.replace(/\s+/g, '-')}`,
           name: w.name,
           type: 'ethnic',
           region: 'African Continent',
@@ -812,12 +772,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       }
     });
 
-    // UN M49 Level 1 Administrative Subdivisions (Admin-1)
+    // UN M49 Level 1 Administrative Subdivisions (Admin-1, O(1) conduit lookup)
     ALL_ADMIN1_SUBDIVISIONS.forEach(adm => {
-      const conduit = AFRIATA_COUNTRY_CONDUITS.find(c =>
-        (adm.iso3 && c.id.toLowerCase() === adm.iso3.toLowerCase()) ||
-        (adm.countryName && c.name.toLowerCase() === adm.countryName.toLowerCase())
-      );
+      const conduit = findConduitForCountry(adm.iso3) || findConduitForCountry(adm.countryName);
       list.push({
         id: adm.id,
         name: `${adm.name} (${adm.admin1Code})`,
@@ -1147,7 +1104,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 
       // If coordinates still missing, fallback to conduit label coordinates
       if (!entity.coords && entity.country) {
-        const cond = AFRIATA_COUNTRY_CONDUITS.find(c => c.name.toLowerCase() === entity.country?.toLowerCase());
+        const cond = findConduitForCountry(entity.country);
         if (cond) {
           entity.coords = { x: cond.labelX, y: cond.labelY, r: 16 };
         }
@@ -1190,6 +1147,15 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       console.warn('Custom SVG upload failed:', err instanceof Error ? err.message : 'File upload error');
     }
   };
+
+  const handleToggleDossierCollapse = useCallback(() => {
+    setIsDossierCollapsed(prev => !prev);
+  }, []);
+
+  const handleSelectLinguisticFamily = useCallback((fam: string) => {
+    setSelectedLinguisticFamily(fam);
+    setIsUnifiedPanelOpen(true);
+  }, []);
 
   return (
     <div
@@ -1324,238 +1290,47 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
             onClick={handleSvgClick}
           />
 
-          {/* Interactivity Overlay Layer (Reticle & Highlight Rings) */}
-          {selectedEntity?.coords && (
-            <svg 
-              width={VBW}
-              height={VBH}
-              className="absolute inset-0 pointer-events-none"
-              viewBox={`0 0 ${VBW} ${VBH}`}
-            >
-              <g transform={`translate(${selectedEntity.coords.x}, ${selectedEntity.coords.y})`}>
-                {/* Pulsating Fruit-Tonal Target Reticle */}
-                <circle 
-                  cx={0} 
-                  cy={0} 
-                  r={selectedEntity.coords.r + 10} 
-                  fill="none" 
-                  stroke="#E67E48" 
-                  strokeWidth="3.5" 
-                  className="motion-safe:animate-pulse"
-                />
-                <circle 
-                  cx={0} 
-                  cy={0} 
-                  r={selectedEntity.coords.r + 20} 
-                  fill="none" 
-                  stroke="#E67E48" 
-                  strokeWidth="1.5" 
-                  strokeDasharray="6 4"
-                />
-              </g>
-            </svg>
-          )}
-
-          {/* Molecular Anthropology & Genetic Migration Canvas Vector Layer (Scaled in lockstep with VBW x VBH coordinate space) */}
-          {isMolecularOverlayOpen && (
-            <svg 
-              width={VBW}
-              height={VBH}
-              className="absolute inset-0 pointer-events-auto z-50 overflow-visible"
-              viewBox={`0 0 ${VBW} ${VBH}`}
-            >
-              <Suspense fallback={null}>
-                <MolecularMigrationCanvasLayer
-                  isVisible={isMolecularOverlayOpen}
-                  selectedNode={selectedMolecularNode}
-                  onSelectNode={setSelectedMolecularNode}
-                  zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
-                />
-              </Suspense>
-            </svg>
-          )}
+          <AfriataCanvasVectorOverlays
+            selectedEntity={selectedEntity}
+            isMolecularOverlayOpen={isMolecularOverlayOpen}
+            selectedMolecularNode={selectedMolecularNode}
+            onSelectMolecularNode={setSelectedMolecularNode}
+            panToCoordinates={panToCoordinates}
+          />
         </div>
 
-        {/* Floating Screen-Space Migration Drawer & Information Card */}
-        {isMolecularOverlayOpen && (
-          <Suspense fallback={null}>
-            <MolecularMigrationDrawer
-              isVisible={isMolecularOverlayOpen}
-              onToggle={handleToggleMolecularOverlay}
-              selectedNode={selectedMolecularNode}
-              onSelectNode={setSelectedMolecularNode}
-              zoomToCoords={(x, y) => panToCoordinates(x, y, 2.2, { xOffset: 0 })}
-            />
-          </Suspense>
-        )}
-
-        {/* Radial Tree Geometry Skeleton Indicator Overlay on Initial Master Render */}
-        <AnimatePresence>
-          {isSvgLoading && (
-            <m.div
-              key="radial-tree-canvas-skeleton"
-              initial={{ opacity: 1 }}
-              exit={{ 
-                opacity: 0, 
-                transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] } 
-              }}
-              className="absolute inset-0 z-40 w-full h-full pointer-events-none"
-            >
-              <RadialTreeSkeleton canvasBg={canvasBg} />
-            </m.div>
-          )}
-        </AnimatePresence>
-
-        {/* Floating Pinch-to-Zoom Visual Feedback Chip */}
-        <AnimatePresence>
-          {(showPinchFeedback || isPinching) && (
-            <m.div
-              initial={{ opacity: 0, scale: 0.85, y: -10 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.9, y: -8, transition: { duration: 0.3 } }}
-              transition={{ type: 'spring', damping: 20, stiffness: 350 }}
-              className="absolute top-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none"
-            >
-              <div className="px-4 py-2 rounded-full bg-parchment-dark/90 text-amber-200 border border-amber-500/40 shadow-2xl backdrop-blur-md flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
-                <Sparkles className="w-3.5 h-3.5 text-amber-400 motion-safe:animate-spin-3s" />
-                <span>Zoom Scale:</span>
-                <span className="text-white text-sm font-black">{Math.round(zoom * 100)}%</span>
-                {zoom < 0.8 && (
-                  <span className="text-3xs text-amber-400/80 uppercase font-sans font-normal ml-1">
-                    (Overview LOD)
-                  </span>
-                )}
-              </div>
-            </m.div>
-          )}
-        </AnimatePresence>
+        <AfriataStageScreenOverlays
+          isMolecularOverlayOpen={isMolecularOverlayOpen}
+          onToggleMolecularOverlay={handleToggleMolecularOverlay}
+          selectedMolecularNode={selectedMolecularNode}
+          onSelectMolecularNode={setSelectedMolecularNode}
+          panToCoordinates={panToCoordinates}
+          isSvgLoading={isSvgLoading}
+          canvasBg={canvasBg}
+          showPinchFeedback={showPinchFeedback}
+          isPinching={isPinching}
+          zoom={zoom}
+        />
       </div>
 
-      {/* =========================================================================
-          3. SCHOLARLY DOSSIER INSPECTOR DRAWER (Slim Smooth Cozy Scrollbar)
-          ========================================================================= */}
-      <AnimatePresence mode="wait">
-        {selectedEntity && selectedEntity.type === 'ethnic' && (() => {
-          const cleanCountry = selectedEntity.country && selectedEntity.country !== 'African Continent' && selectedEntity.country !== 'Historical African Homeland'
-            ? selectedEntity.country
-            : undefined;
-
-          const baseName = selectedEntity.name
-            .replace(/\s+[NCESW]$/i, '')
-            .replace(/[-_][ncesw]$/i, '')
-            .replace(/\s+\d+$/, '')
-            .trim();
-
-          let conduit = AFRIATA_COUNTRY_CONDUITS.find(c =>
-            (cleanCountry && (
-              c.name.toLowerCase() === cleanCountry.toLowerCase() ||
-              c.id.toLowerCase() === cleanCountry.toLowerCase().replace(/\s+/g, '-')
-            )) ||
-            c.ethnicGroups.some(eg => 
-              eg.name.toLowerCase() === selectedEntity.name.toLowerCase() ||
-              eg.name.toLowerCase() === baseName.toLowerCase() ||
-              baseName.toLowerCase().includes(eg.name.toLowerCase()) ||
-              eg.name.toLowerCase().includes(baseName.toLowerCase())
-            )
-          );
-
-          if (!conduit && cleanCountry) {
-            conduit = AFRIATA_COUNTRY_CONDUITS.find(c =>
-              c.name.toLowerCase().includes(cleanCountry.toLowerCase()) ||
-              cleanCountry.toLowerCase().includes(c.name.toLowerCase())
-            );
-          }
-
-          const siblingEthnicGroups = conduit 
-            ? conduit.ethnicGroups 
-            : [{ name: selectedEntity.name, nodeX: selectedEntity.coords?.x || 0, nodeY: selectedEntity.coords?.y || 0 }];
-          
-          let currentEthnicIndex = siblingEthnicGroups.findIndex(
-            eg => eg.name.toLowerCase() === selectedEntity.name.toLowerCase() ||
-                  eg.name.toLowerCase() === baseName.toLowerCase() ||
-                  baseName.toLowerCase().includes(eg.name.toLowerCase()) ||
-                  eg.name.toLowerCase().includes(baseName.toLowerCase())
-          );
-          if (currentEthnicIndex < 0) currentEthnicIndex = 0;
-
-          return (
-            <Suspense fallback={null}>
-              <WikipediaEthnicDossier
-                key={`ethnic-${selectedEntity.name}`}
-                ethnicName={selectedEntity.name}
-                countryName={conduit?.name || selectedEntity.country}
-                regionName={conduit?.region || selectedEntity.region}
-                tastVolumeShare={conduit?.tastVolumeShare || selectedEntity.tastVolumeShare}
-                siblingEthnicGroups={siblingEthnicGroups}
-                currentEthnicIndex={currentEthnicIndex}
-                isCollapsed={isDossierCollapsed}
-                onToggleCollapse={() => setIsDossierCollapsed(prev => !prev)}
-                onSelectEthnicIndex={(newIndex) => {
-                  if (conduit && conduit.ethnicGroups[newIndex]) {
-                    const eg = conduit.ethnicGroups[newIndex];
-                    const wiki = findWikipediaEntry(eg.name);
-                    const newEntity: SelectedEntityData = {
-                      id: `${conduit.id}-${eg.name.toLowerCase().replace(/\s+/g, '-')}`,
-                      name: eg.name,
-                      type: 'ethnic',
-                      country: conduit.name,
-                      region: conduit.region,
-                      tastVolumeShare: conduit.tastVolumeShare,
-                      linguisticFamily: wiki?.languages,
-                      description: wiki?.extract || `Documented historical ethnic lineage for ${eg.name}.`,
-                      coords: { x: eg.nodeX, y: eg.nodeY, r: 14 }
-                    };
-                    setSelectedEntity(newEntity);
-                    zoomToCountryRegion(conduit.name, { x: eg.nodeX, y: eg.nodeY });
-                  }
-                }}
-                cohortLabel={
-                  selectedEntity.tastVolumeShare !== undefined
-                    ? selectedEntity.tastVolumeShare > 40
-                      ? '1st Cohort · West Central Africa'
-                      : selectedEntity.tastVolumeShare > 15
-                      ? '2nd Cohort · Bights of Benin & Biafra'
-                      : '3rd Cohort · Gold Coast & Senegambia'
-                    : undefined
-                }
-                cohortColor={selectedEntity.color}
-                onClose={handleClearFocus}
-                onFocusCoordinates={
-                  selectedEntity.coords
-                    ? () => panToCoordinates(selectedEntity.coords!.x, selectedEntity.coords!.y, 2.4)
-                    : undefined
-                }
-                onSelectLinguisticFamily={(fam) => {
-                  setSelectedLinguisticFamily(fam);
-                  setIsUnifiedPanelOpen(true);
-                }}
-                onNavigateToMolecular={onNavigateToMolecular}
-                onNavigateToFoundations={onNavigateToFoundations}
-                onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-                onSelectReport={onSelectReport}
-                onNavigateToLanguages={onNavigateToLanguages}
-              />
-            </Suspense>
-          );
-        })()}
-
-        {selectedEntity && selectedEntity.type !== 'ethnic' && (
-          <Suspense fallback={null}>
-            <AfriataCountryDossierDrawer
-              selectedEntity={selectedEntity}
-              isCountryDossierCollapsed={isCountryDossierCollapsed}
-              setIsCountryDossierCollapsed={setIsCountryDossierCollapsed}
-              setSelectedEntity={setSelectedEntity}
-              handleClearFocus={handleClearFocus}
-              zoomToCountryRegion={zoomToCountryRegion}
-              onNavigateToMolecular={onNavigateToMolecular}
-              onNavigateToFoundations={onNavigateToFoundations}
-              onNavigateToSlaveTrade={onNavigateToSlaveTrade}
-              onSelectReport={onSelectReport}
-            />
-          </Suspense>
-        )}
-      </AnimatePresence>
+      {/* 3. Scholarly Dossier Inspector Drawer Host */}
+      <AfriataExplorerDossierHost
+        selectedEntity={selectedEntity}
+        setSelectedEntity={setSelectedEntity}
+        isDossierCollapsed={isDossierCollapsed}
+        onToggleDossierCollapse={handleToggleDossierCollapse}
+        isCountryDossierCollapsed={isCountryDossierCollapsed}
+        setIsCountryDossierCollapsed={setIsCountryDossierCollapsed}
+        handleClearFocus={handleClearFocus}
+        zoomToCountryRegion={zoomToCountryRegion}
+        panToCoordinates={panToCoordinates}
+        onSelectLinguisticFamily={handleSelectLinguisticFamily}
+        onNavigateToMolecular={onNavigateToMolecular}
+        onNavigateToFoundations={onNavigateToFoundations}
+        onNavigateToSlaveTrade={onNavigateToSlaveTrade}
+        onSelectReport={onSelectReport}
+        onNavigateToLanguages={onNavigateToLanguages}
+      />
     </div>
   );
 };

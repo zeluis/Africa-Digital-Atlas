@@ -36,4 +36,4 @@ npm run perf:budget && node scripts/offline-audit.mjs --check
 
 - **SPA Deep-Linking (`public/404.html`) & `.nojekyll`**: `404.html` preserves paths and queries and redirects to hash routes (`/#country/NGA`) handled by `src/App.tsx`; `.nojekyll` preserves dot/underscore directories.
 - **Dynamic Base Path**: `base: process.env.BASE_URL || process.env.VITE_BASE_PATH || './'` supports subpath, custom domain, and static bundle deployments seamlessly.
-- **Full-Stack Express Server (`npm start` -> `node dist/server.cjs`)**: Serves `dist/` and `dist/docs/` with dynamic inline `<script>` SHA-256 CSP hashes, SSRF-protected `/api/ingest/test-connector`, rate-limited `/api/tts/*`, and path-contained `/api/research/dataset-raw`.
+- **Full-Stack Express Server (`npm start` -> `node dist/server.cjs`)**: Serves `dist/` and `dist/docs/` with dynamic inline `<script>` SHA-256 CSP hashes, SSRF-protected `/api/ingest/test-connector`, and path-contained `/api/research/dataset-raw`.

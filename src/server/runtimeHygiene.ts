@@ -1,5 +1,59 @@
 import type express from 'express';
 
+const PRIVATE_PROXY_SUBNETS = ['loopback', 'linklocal', 'uniquelocal'] as const;
+const NAMED_PROXY_SUBNETS = new Set<string>(PRIVATE_PROXY_SUBNETS);
+const IPV4_OR_CIDR_REGEX = /^(?:\d{1,3}\.){3}\d{1,3}(?:\/\d{1,2})?$/;
+const IPV6_OR_CIDR_REGEX = /^[0-9a-fA-F:]+(?:\/\d{1,3})?$/;
+
+/**
+ * Normalizes Express client IP values (unwrapping IPv4-mapped IPv6 prefixes such as `::ffff:`)
+ * so rate-limiter buckets remain consistent across dual-stack sockets.
+ */
+export function normalizeClientIp(rawIp: string | undefined): string {
+  if (!rawIp) return 'unknown';
+  const trimmed = rawIp.trim();
+  if (!trimmed) return 'unknown';
+  const v4MappedMatch = trimmed.match(/^::ffff:(\d{1,3}(?:\.\d{1,3}){3})$/i);
+  return v4MappedMatch ? v4MappedMatch[1] : trimmed;
+}
+
+/**
+ * Resolves a safe Express `trust proxy` setting from `TRUST_PROXY`:
+ * - Unset / empty / `private` / `default` / `true`: trusts only local/private proxy hops
+ *   (`loopback`, `linklocal`, `uniquelocal`) so public callers cannot spoof `X-Forwarded-For`.
+ * - `false` / `0` / `off` / `none`: disables proxy header trust completely.
+ * - Positive integer `1..10`: explicit reverse-proxy hop count for known CDN/LB chains.
+ * - Comma-separated IPs/CIDRs/named subnets: explicit allowlist.
+ */
+export function resolveTrustProxySetting(rawEnv?: string): boolean | number | string[] {
+  const normalized = (rawEnv ?? '').trim();
+  if (!normalized || /^(?:private|default|true)$/i.test(normalized)) {
+    return [...PRIVATE_PROXY_SUBNETS];
+  }
+  if (/^(?:false|0|off|none)$/i.test(normalized)) {
+    return false;
+  }
+  if (/^\d+$/.test(normalized)) {
+    const hops = Number(normalized);
+    if (Number.isInteger(hops) && hops >= 1 && hops <= 10) {
+      return hops;
+    }
+    return [...PRIVATE_PROXY_SUBNETS];
+  }
+  const allowlist = normalized
+    .split(',')
+    .map((entry) => entry.trim())
+    .filter(
+      (entry) =>
+        NAMED_PROXY_SUBNETS.has(entry.toLowerCase()) ||
+        IPV4_OR_CIDR_REGEX.test(entry) ||
+        (entry.includes(':') && IPV6_OR_CIDR_REGEX.test(entry))
+    )
+    .map((entry) => (NAMED_PROXY_SUBNETS.has(entry.toLowerCase()) ? entry.toLowerCase() : entry));
+
+  return allowlist.length > 0 ? allowlist : [...PRIVATE_PROXY_SUBNETS];
+}
+
 export interface RateLimiterOptions {
   windowMs: number;
   max: number;
@@ -56,7 +110,7 @@ export function createRateLimiter({
       buckets.delete(oldestKey);
     }
 
-    const clientIp = req.ip || req.socket?.remoteAddress || 'unknown';
+    const clientIp = normalizeClientIp(req.ip || req.socket?.remoteAddress);
     const existing = buckets.get(clientIp);
 
     if (!existing || now >= existing.resetAt) {

@@ -1,6 +1,66 @@
 import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { resolveAssetPath } from '../../utils/assetPath';
 import { fetchWithTimeout } from '../../utils/apiClient';
+import { AFRIATA_COUNTRY_CONDUITS, type AfriataCountryConduit } from '../../data/afriataMasterTreeData';
+
+export function normalizeCountrySlug(countryName: string): string {
+  return countryName
+    .toLowerCase()
+    .replace(/^the\s+/, '')
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/-+$/, '');
+}
+
+const SLUG_TO_CONDUIT_ID_ALIASES: Record<string, string> = {
+  'cape-verde': 'cape-verde',
+  'cabo-verde': 'cape-verde',
+  'ivory-coast': 'ivory-coast',
+  'cote-d-ivoire': 'ivory-coast',
+  'dr-congo': 'dr-congo',
+  drc: 'dr-congo',
+  'republic-of-the-congo': 'republic-of-the-congo',
+  congo: 'republic-of-the-congo',
+};
+
+let conduitIndexCache: {
+  byNameLower: Map<string, AfriataCountryConduit>;
+  byIdLower: Map<string, AfriataCountryConduit>;
+  byCodeLower: Map<string, AfriataCountryConduit>;
+} | null = null;
+
+function getConduitIndex() {
+  if (!conduitIndexCache) {
+    const byNameLower = new Map<string, AfriataCountryConduit>();
+    const byIdLower = new Map<string, AfriataCountryConduit>();
+    const byCodeLower = new Map<string, AfriataCountryConduit>();
+    for (const c of AFRIATA_COUNTRY_CONDUITS) {
+      byNameLower.set(c.name.toLowerCase(), c);
+      byIdLower.set(c.id.toLowerCase(), c);
+      byCodeLower.set(c.countryCode.toLowerCase(), c);
+    }
+    conduitIndexCache = { byNameLower, byIdLower, byCodeLower };
+  }
+  return conduitIndexCache;
+}
+
+export function findConduitForCountry(countryName?: string | null): AfriataCountryConduit | undefined {
+  if (!countryName) return undefined;
+  const trimmed = countryName.trim();
+  if (!trimmed) return undefined;
+  const { byNameLower, byIdLower, byCodeLower } = getConduitIndex();
+  const lower = trimmed.toLowerCase();
+  const cleanSlug = normalizeCountrySlug(trimmed);
+  const aliasId = SLUG_TO_CONDUIT_ID_ALIASES[cleanSlug];
+  return (
+    byNameLower.get(lower) ||
+    byIdLower.get(cleanSlug) ||
+    byCodeLower.get(cleanSlug) ||
+    (aliasId ? byIdLower.get(aliasId) : undefined) ||
+    ((cleanSlug === 'cape-verde' || cleanSlug === 'cabo-verde')
+      ? AFRIATA_COUNTRY_CONDUITS.find((c) => c.name.toLowerCase().includes('verde'))
+      : undefined)
+  );
+}
 
 export interface SelectedEntityData {
   id: string;

@@ -14,7 +14,7 @@ npm install
 npm run dev
 ```
 
-The Express 4 + Vite development server starts on `http://localhost:3000` (via `tsx server.ts`), serving both Vite middleware in dev and `/api/*` endpoints (`/api/health`, `/api/ingest/*`, `/api/research/dataset-raw`, `/api/tts/*`).
+The Express 4 + Vite development server starts on `http://localhost:3000` (via `tsx server.ts`), serving both Vite middleware in dev and `/api/*` endpoints (`/api/health`, `/api/ingest/*`, `/api/research/dataset-raw`).
 
 ## Common Scripts
 
