@@ -97,7 +97,7 @@ function resolveCountrySelection(rawIds?: string[]): { valid: string[]; invalid:
 
 export const CompareView: React.FC<CompareViewProps> = ({
   onSelectCountry,
-  initialCountries = ['NGA', 'ZAF', 'EGY', 'KEN'],
+  initialCountries,
   onCountriesChange,
   onNavigateTab,
 }) => {
@@ -107,28 +107,40 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const tOr = (key: string, enExact: string) =>
     i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
-  const initialResolved = React.useMemo(() => resolveCountrySelection(initialCountries), [initialCountries]);
+  const initialCountriesKey = (initialCountries && initialCountries.length > 0 ? initialCountries : DEFAULT_COMPARE_IDS)
+    .map((id) => String(id || '').trim().toUpperCase())
+    .join(',');
+  const initialResolved = React.useMemo(
+    () => resolveCountrySelection(initialCountries && initialCountries.length > 0 ? initialCountries : DEFAULT_COMPARE_IDS),
+    [initialCountriesKey]
+  );
   const [selectedIds, setSelectedIds] = useState<string[]>(() => initialResolved.valid);
   const [invalidRequestedIds, setInvalidRequestedIds] = useState<string[]>(() => initialResolved.invalid);
+  const onCountriesChangeRef = React.useRef(onCountriesChange);
+  onCountriesChangeRef.current = onCountriesChange;
 
   // Sync external initialCountries (e.g., from deep link or browser navigation)
   useEffect(() => {
     if (initialCountries && initialCountries.length > 0) {
       const resolved = resolveCountrySelection(initialCountries);
-      setInvalidRequestedIds(resolved.invalid);
+      setInvalidRequestedIds((prev) =>
+        prev.length === resolved.invalid.length && prev.every((id, idx) => id === resolved.invalid[idx])
+          ? prev
+          : resolved.invalid
+      );
       setSelectedIds(prev => {
         const isSame = prev.length === resolved.valid.length && prev.every((id, idx) => id === resolved.valid[idx]);
         return isSame ? prev : resolved.valid;
       });
     } else {
-      setInvalidRequestedIds([]);
+      setInvalidRequestedIds((prev) => (prev.length === 0 ? prev : []));
     }
-  }, [initialCountries]);
+  }, [initialCountriesKey]);
 
-  // Notify parent container of country selection updates for URL hash permalinks
-  useEffect(() => {
-    onCountriesChange?.(selectedIds);
-  }, [selectedIds, onCountriesChange]);
+  const updateSelectedCountries = (nextIds: string[]) => {
+    setSelectedIds(nextIds);
+    onCountriesChangeRef.current?.(nextIds);
+  };
   const [activeCompareTab, setActiveCompareTab] = useState<'matrix' | 'afcfta'>('matrix');
   const [showSilhouettes, setShowSilhouettes] = useState(true);
   const [valuationMode, setValuationMode] = useState<'nominal' | 'ppp'>('nominal');
@@ -156,10 +168,10 @@ export const CompareView: React.FC<CompareViewProps> = ({
     if (swapTargetIndex !== null) {
       const updated = [...selectedIds];
       updated[swapTargetIndex] = id;
-      setSelectedIds(updated);
+      updateSelectedCountries(updated);
     } else {
       if (selectedIds.length < 4 && !selectedIds.includes(id)) {
-        setSelectedIds([...selectedIds, id]);
+        updateSelectedCountries([...selectedIds, id]);
       }
     }
     setIsSelectorOpen(false);
@@ -167,7 +179,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
   const handleRemoveCountry = (id: string) => {
     if (selectedIds.length > 2) {
-      setSelectedIds(selectedIds.filter(i => i !== id));
+      updateSelectedCountries(selectedIds.filter(i => i !== id));
     }
   };
 
@@ -286,7 +298,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
             {validSavedCountries.length >= 2 && (
               <button
                 type="button"
-                onClick={() => setSelectedIds(validSavedCountries)}
+                onClick={() => updateSelectedCountries(validSavedCountries)}
                 className={`flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-bold border transition-all cursor-pointer tabular-nums ${
                   isUsingSavedLineup
                     ? 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300'

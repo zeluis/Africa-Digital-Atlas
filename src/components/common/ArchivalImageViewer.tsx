@@ -151,8 +151,8 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
   useEffect(() => {
     if (!illustration || !filmstripRef.current) return;
     const activeThumb = filmstripRef.current.querySelector(`[data-thumb-id="${illustration.objectId}"]`);
-    if (activeThumb) {
-      activeThumb.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+    if (activeThumb && typeof (activeThumb as HTMLElement).scrollIntoView === 'function') {
+      (activeThumb as HTMLElement).scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
     }
   }, [illustration?.objectId]);
 

@@ -29,7 +29,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
   useDoiConcordanceLoaded();
   const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
 
-  if (!isOpen) return null;
+  if (!isOpen || !report) return null;
 
   const hasDoi = true;
   const { doi } = resolveReportDoi(report.doi);

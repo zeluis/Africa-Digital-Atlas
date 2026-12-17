@@ -180,6 +180,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
     scholarship: 'essays'
   });
 
+  const onSubTabChangeRef = React.useRef(onSubTabChange);
+  onSubTabChangeRef.current = onSubTabChange;
+
   useEffect(() => {
     if (initialSubTab) {
       setActiveSubTab(initialSubTab);
@@ -191,22 +194,20 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
     }
   }, [initialSubTab, initialPortId]);
 
-  useEffect(() => {
-    onSubTabChange?.(activeSubTab);
-  }, [activeSubTab, onSubTabChange]);
-
   const activeSection: SlaveTradePrimarySection = SECTION_FOR_SUBTAB[activeSubTab] || 'overview';
 
   const selectSubTab = (subTab: SlaveTradeSubTab) => {
     const parentSection = SECTION_FOR_SUBTAB[subTab];
     setLastSubTabBySection(prev => ({ ...prev, [parentSection]: subTab }));
     setActiveSubTab(subTab);
+    onSubTabChangeRef.current?.(subTab);
   };
 
   const selectPrimarySection = (sectionId: SlaveTradePrimarySection) => {
     const def = PRIMARY_SECTIONS.find(s => s.id === sectionId);
     const targetSub = lastSubTabBySection[sectionId] || def?.defaultSubTab || 'overview';
     setActiveSubTab(targetSub);
+    onSubTabChangeRef.current?.(targetSub);
   };
 
   const [filters, setFilters] = useState<VoyageFilterState>(DEFAULT_FILTERS);

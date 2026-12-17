@@ -110,7 +110,26 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
   stateRef.current = state;
 
   const patchState = useCallback((patch: Partial<AtlasRouteState> | ((prev: AtlasRouteState) => AtlasRouteState)) => {
-    setState((prev) => (typeof patch === 'function' ? patch(prev) : { ...prev, ...patch }));
+    setState((prev) => {
+      if (typeof patch === 'function') {
+        return patch(prev);
+      }
+      let changed = false;
+      for (const [key, nextVal] of Object.entries(patch) as Array<[keyof AtlasRouteState, unknown]>) {
+        const curVal = prev[key];
+        const isEqual =
+          Object.is(curVal, nextVal) ||
+          (Array.isArray(curVal) &&
+            Array.isArray(nextVal) &&
+            curVal.length === nextVal.length &&
+            curVal.every((item, idx) => Object.is(item, nextVal[idx])));
+        if (!isEqual) {
+          changed = true;
+          break;
+        }
+      }
+      return changed ? { ...prev, ...patch } : prev;
+    });
   }, []);
 
   // Synchronize active route state with browser URL hash & history
