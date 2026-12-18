@@ -80,7 +80,8 @@ describe('Passes A-D modularization, pan/zoom unification, and cross-view synerg
     expect(useCanvasViewport).toBe(useFocalCanvasPanZoom);
   });
 
-  it('renders consolidated NavigationDrawer accordions with exclusive toggling and data-region CSS tokens', () => {
+  it('renders consolidated NavigationDrawer accordions with exclusive toggling and data-region CSS tokens', async () => {
+    mockLocalJsonFetch();
     const onSelectTab = vi.fn();
     const { container } = render(
       <LazyMotion features={domAnimation}>
@@ -99,8 +100,17 @@ describe('Passes A-D modularization, pan/zoom unification, and cross-view synerg
       </LazyMotion>
     );
 
+    // Pre-hydration fallback still preserves .region-active-box with data-region token
     const activeRegionBox = container.querySelector('.region-active-box[data-region="Western Africa"]');
     expect(activeRegionBox).not.toBeNull();
+
+    // After hydrating unRegionalSilhouettes.json, the full SVG silhouette path renders inside the active box
+    const { ensureRegionalSilhouettesLoaded } = await import('../data/svgGeographySystem');
+    await act(async () => {
+      await ensureRegionalSilhouettesLoaded();
+    });
+    const hydratedBox = container.querySelector('.region-active-box[data-region="Western Africa"]');
+    expect(hydratedBox?.querySelector('svg path')).not.toBeNull();
 
     const expandExploreBtn = screen.getByRole('button', { name: /Expand Explore submenu/i });
     fireEvent.click(expandExploreBtn);

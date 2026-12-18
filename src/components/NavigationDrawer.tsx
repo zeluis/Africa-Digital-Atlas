@@ -175,8 +175,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     const regionName = REGION_ID_TO_NAME[regionId];
     const sil = UN_REGIONAL_SILHOUETTES[regionName];
     const tonal = getRegionTonalPalette(regionName);
-    if (!sil) return null;
-
     const colorConfig = REGION_ICON_COLORS[regionName] || { fill: tonal.warmAccent, stroke: tonal.warmAccent };
 
     if (isActive) {
@@ -185,19 +183,33 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           data-region={regionName}
           className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm region-active-box"
         >
-          <svg
-            viewBox={sil.viewBox}
-            className="w-5 h-5 shrink-0 transition-transform duration-300 ease-out select-none scale-105 drop-shadow-xs"
-            fill={colorConfig.fill}
-            stroke={colorConfig.stroke}
-            strokeWidth={1.8}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path d={sil.primaryPath} />
-          </svg>
+          {sil ? (
+            <svg
+              viewBox={sil.viewBox}
+              className="w-5 h-5 shrink-0 transition-transform duration-300 ease-out select-none scale-105 drop-shadow-xs"
+              fill={colorConfig.fill}
+              stroke={colorConfig.stroke}
+              strokeWidth={1.8}
+              strokeLinejoin="round"
+              strokeLinecap="round"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path d={sil.primaryPath} />
+            </svg>
+          ) : (
+            <svg
+              viewBox="0 0 24 24"
+              className="w-4 h-4 shrink-0 select-none"
+              fill={colorConfig.fill}
+              stroke={colorConfig.stroke}
+              strokeWidth={1.8}
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="6" />
+            </svg>
+          )}
         </div>
       );
     }
@@ -205,20 +217,35 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
     // Inactive state: icon stands completely by itself (no container box or background) with smooth scale on hover
     return (
       <div className="w-8 h-8 flex items-center justify-center shrink-0">
-        <svg
-          viewBox={sil.viewBox}
-          className="w-5.5 h-5.5 shrink-0 transition-transform duration-200 ease-out select-none group-hover:scale-115"
-          fill={colorConfig.fill}
-          fillOpacity={0.85}
-          stroke={colorConfig.stroke}
-          strokeWidth={1.5}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-          xmlns="http://www.w3.org/2000/svg"
-          aria-hidden="true"
-        >
-          <path d={sil.primaryPath} />
-        </svg>
+        {sil ? (
+          <svg
+            viewBox={sil.viewBox}
+            className="w-5.5 h-5.5 shrink-0 transition-transform duration-200 ease-out select-none group-hover:scale-115"
+            fill={colorConfig.fill}
+            fillOpacity={0.85}
+            stroke={colorConfig.stroke}
+            strokeWidth={1.5}
+            strokeLinejoin="round"
+            strokeLinecap="round"
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <path d={sil.primaryPath} />
+          </svg>
+        ) : (
+          <svg
+            viewBox="0 0 24 24"
+            className="w-4 h-4 shrink-0 select-none"
+            fill={colorConfig.fill}
+            fillOpacity={0.75}
+            stroke={colorConfig.stroke}
+            strokeWidth={1.5}
+            xmlns="http://www.w3.org/2000/svg"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="5" />
+          </svg>
+        )}
       </div>
     );
   };
