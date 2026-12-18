@@ -16,7 +16,9 @@ import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
 import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
+import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 const ArchivalLoupeModal = lazyWithRetry(
   () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
   'ArchivalLoupeModal'
@@ -91,6 +93,9 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   onSelectSite,
   onNavigateTab
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   // Load custom ingested XML rows from localStorage or hydrate the curated Africa + Arab States registry lazily
   const [hasCustomXml, setHasCustomXml] = useState<boolean>(() => {
     const parsed = readStorageJson<UnescoSiteMetadata[] | null>(
@@ -338,7 +343,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-serif font-bold text-xs sm:text-sm md:text-base text-stone-900 dark:text-stone-100 whitespace-nowrap">
-                UNESCO World Heritage Archive
+                {i18n && i18n.language !== 'en' ? tOr('heritage.title', 'World Heritage') : 'UNESCO World Heritage Archive'}
               </h1>
               {activeMeta && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-4xs font-bold border border-amber-500/30 whitespace-nowrap">
@@ -515,15 +520,15 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search site, state, #ID..."
-              aria-label="Search UNESCO heritage sites"
+              placeholder={tOr('heritage.search_placeholder', 'Search site, state, #ID...')}
+              aria-label={tOr('heritage.search_placeholder', 'Search UNESCO heritage sites')}
               className="w-full pl-8 pr-6 py-1 rounded-xl bg-white dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 text-xs font-mono text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-amber-600"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Clear heritage search"
+                aria-label={tOr('heritage.clear_search', 'Clear heritage search')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 cursor-pointer"
               >
                 <X className="w-3 h-3" />
@@ -552,8 +557,8 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             value={viewMode}
             onChange={setViewMode}
             items={[
-              { id: 'viewer', tabId: 'heritage-view-tab-viewer', controlsId: 'heritage-view-panel-viewer', label: 'Heritage Viewer' },
-              { id: 'directory', tabId: 'heritage-view-tab-directory', controlsId: 'heritage-view-panel-directory', label: `Grid (${illustrationsList.length})` },
+              { id: 'viewer', tabId: 'heritage-view-tab-viewer', controlsId: 'heritage-view-panel-viewer', label: tOr('heritage.tab_viewer', 'Heritage Viewer') },
+              { id: 'directory', tabId: 'heritage-view-tab-directory', controlsId: 'heritage-view-panel-directory', label: `${tOr('heritage.tab_grid', 'Grid')} (${illustrationsList.length})` },
             ]}
             getTabClassName={(_item, isActive) =>
               `relative px-2.5 py-1 rounded-lg text-xs font-sans font-bold transition-colors duration-150 cursor-pointer select-none flex items-center gap-1.5 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500 ${
@@ -697,13 +702,12 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                 >
                   {/* Thumbnail Preview */}
                   <div className="aspect-video w-full relative bg-stone-100 dark:bg-stone-950 overflow-hidden">
-                    <img
+                    <ProgressiveImage
                       src={item.imageUrls[0]}
                       alt={item.title}
                       width={640}
                       height={360}
-                      loading="lazy"
-                      decoding="async"
+                      containerClassName="w-full h-full"
                       className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                     />
                     <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/75 text-amber-300 font-mono text-3xs font-bold backdrop-blur-xs">
@@ -712,7 +716,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                     {meta.danger && (
                       <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/90 text-white font-mono text-3xs font-bold flex items-center gap-1">
                         <AlertTriangle className="w-3 h-3" />
-                        <span>In Danger</span>
+                        <span>{tOr('heritage.in_danger', 'In Danger')}</span>
                       </div>
                     )}
                     {/* Photographer & License Attribution on Thumbnail */}

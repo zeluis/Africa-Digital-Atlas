@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { DynamicIcon } from '../DynamicIcon';
 import { AtlasDialog } from './AtlasDialog';
+import { ProgressiveImage } from './ProgressiveImage';
 import { SplitViewerShell } from './SplitViewerShell';
 import {
   ArchivalPlateInspector,
@@ -734,7 +735,6 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
                 {illustrationsList.map((item, idx) => {
                   const isCurrent = item.objectId === illustration.objectId;
                   const rawThumb = item.imageUrls?.[0] || '';
-                  const thumb = resolveAssetPath(rawThumb);
                   return (
                     <button
                       key={item.objectId}
@@ -747,29 +747,18 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
                       }`}
                       title={`${item.regId}: ${item.title}`}
                     >
-                      {thumb ? (
-                        <img 
-                          src={thumb} 
-                          alt={item.title} 
-                          width={80}
-                          height={64}
-                          loading="lazy"
-                          decoding="async"
-                          className="absolute inset-0 w-full h-full object-cover group-hover:scale-110 transition-transform duration-300"
-                          onError={(e) => {
-                            const el = e.currentTarget;
-                            const currentIdx = parseInt(el.getAttribute('data-candidate-idx') || '0', 10);
-                            const candidateList = getAssetCandidateUrls(rawThumb);
-                            if (currentIdx + 1 < candidateList.length) {
-                              const nextIdx = currentIdx + 1;
-                              el.setAttribute('data-candidate-idx', String(nextIdx));
-                              el.src = candidateList[nextIdx];
-                            } else {
-                              // Hide broken img so backdrop and regId remain pristine
-                              el.classList.add('hidden');
-                            }
-                          }}
-                        />
+                      {rawThumb ? (
+                        <div className="absolute inset-0">
+                          <ProgressiveImage
+                            src={rawThumb}
+                            alt={item.title}
+                            width={80}
+                            height={64}
+                            showParchementPlaceholder={false}
+                            containerClassName="w-full h-full"
+                            className="w-full h-full object-cover group-hover:scale-110 transition-[opacity,transform] duration-300"
+                          />
+                        </div>
                       ) : (
                         <div className="absolute inset-0 flex items-center justify-center bg-stone-200 dark:bg-stone-800 text-stone-400">
                           <FileText className="w-5 h-5" />

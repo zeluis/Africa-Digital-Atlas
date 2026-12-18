@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { AFRICA_SVG_MAP, AFRICA_UN_REGIONS_STRUCTURED, AFRICA_REGIONS_VIEWBOX, useAfricaSvgMapLoaded } from '../data/svgMaps';
-import { UN_REGIONS, REGION_META } from '../data/africaRegionsMeta';
+import { UN_REGIONS, REGION_META } from '../data/africaRegionsCore';
 import { AfricanRegion } from '../data/types';
 
 export interface AfricaUnLogoProps {

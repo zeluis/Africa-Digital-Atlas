@@ -35,7 +35,7 @@ import { InteractiveFeatureSpotlight } from './onboarding/InteractiveFeatureSpot
 import { speakAfriataGreeting, stopAfriataSpeech, playWarmAfricanChime } from '../utils/afriataVoiceEngine';
 import { ONBOARDING_TRANSLATIONS, useOnboardingTranslationsLoaded } from '../data/onboardingTranslations';
 import { isImeComposingEvent, isFormOrEditableTarget } from '../hooks/panZoomCore';
-import { resolveAssetPath } from '../utils/assetPath';
+import { ProgressiveImage } from './common/ProgressiveImage';
 import { writeStorageString } from '../utils/storageCache';
 
 interface OnboardingModalProps {
@@ -965,17 +965,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               </div>
 
                               <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center mb-3">
-                                <img 
-                                  src={resolveAssetPath('/afriata-ethnic-tree.svg')} 
-                                  alt="Ethnic Tree of Life Vector Diagram" 
+                                <ProgressiveImage
+                                  src="/afriata-ethnic-tree.svg"
+                                  alt="Ethnic Tree of Life Vector Diagram"
                                   width={640}
                                   height={360}
-                                  loading="lazy"
-                                  decoding="async"
+                                  containerClassName="w-full h-full"
                                   className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500"
-                                  onError={(e) => {
-                                    e.currentTarget.classList.add('hidden');
-                                  }}
                                 />
                                 <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
                                   <Maximize2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
@@ -1033,17 +1029,13 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                               </div>
 
                               <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center mb-3">
-                                <img 
-                                  src={resolveAssetPath('/hero-preview.webp')} 
-                                  alt="Digital Data Atlas Continental Overview Screenshot" 
+                                <ProgressiveImage
+                                  src="/hero-preview.webp"
+                                  alt="Digital Data Atlas Continental Overview Screenshot"
                                   width={640}
                                   height={360}
-                                  loading="lazy"
-                                  decoding="async"
+                                  containerClassName="w-full h-full"
                                   className="w-full h-full object-cover object-center group-hover:scale-103 transition-transform duration-500"
-                                  onError={(e) => {
-                                    e.currentTarget.classList.add('hidden');
-                                  }}
                                 />
                                 <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
                                   <AfricaUnLogo size={70} interactive={false} glow={false} />

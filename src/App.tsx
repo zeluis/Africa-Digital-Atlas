@@ -8,9 +8,10 @@ import type { OverviewPerspective } from './views/OverviewView';
 import { MainContentSkeleton } from './components/MainContentSkeleton';
 import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
+import { ActiveFocusProvider, useActiveFocus } from './contexts/ActiveFocusContext';
 import { LanguageProvider } from './i18n/LanguageContext';
 import { lazyWithRetry, preloadSafely, ViewErrorBoundary } from './utils/lazyWithRetry';
-import { runViewTransition } from './utils/motion';
+import { runViewTransition } from './utils/motionCore';
 import { PanelLeftOpen } from 'lucide-react';
 import { isReportOrPaperTab } from './utils/navigationTitles';
 import { MobileBottomNav } from './components/MobileBottomNav';
@@ -18,12 +19,13 @@ import { readStorageString, writeStorageString } from './utils/storageCache';
 import { parseAtlasHash } from './utils/urlRouting';
 import { useAtlasRouter } from './hooks/useAtlasRouter';
 import { scheduleIdleTask } from './utils/idleSchedule';
-import { isImeComposingEvent, isFormOrEditableTarget } from './hooks/panZoomCore';
+import { isImeComposingEvent, isFormOrEditableTarget } from './hooks/keyboardTargetGuards';
 
 const NavigationDrawer = lazyWithRetry(() => import('./components/NavigationDrawer').then(m => ({ default: m.NavigationDrawer })), 'NavigationDrawer');
 const Footer = lazyWithRetry(() => import('./components/Footer').then(m => ({ default: m.Footer })), 'Footer');
 const OverviewView = lazyWithRetry(() => import('./views/OverviewView').then(m => ({ default: m.OverviewView })), 'OverviewView');
 const OfflineIndicator = lazyWithRetry(() => import('./components/OfflineIndicator').then(m => ({ default: m.OfflineIndicator })), 'OfflineIndicator');
+const ActiveFocusBanner = lazyWithRetry(() => import('./components/common/ActiveFocusBanner').then(m => ({ default: m.ActiveFocusBanner })), 'ActiveFocusBanner');
 
 // Centralized Modal Orchestration (lazy-loaded only when a modal opens)
 const AtlasModalContainer = lazyWithRetry(
@@ -209,6 +211,7 @@ if (typeof window !== 'undefined') {
 
 function AppContent() {
   const { activeModal } = useAtlasModalStore();
+  const { focus: activeFocus, setFocusCountry } = useActiveFocus();
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
     return readStorageString('atlas_theme') === 'dark' ? 'dark' : 'light';
   });
@@ -217,7 +220,7 @@ function AppContent() {
     state: route,
     patchState: patchRoute,
     handleSelectTab,
-    handleSelectCountry,
+    handleSelectCountry: rawSelectCountry,
     handleSelectIndicator,
     handleGoBack,
     canGoBack,
@@ -225,6 +228,17 @@ function AppContent() {
     isRegionalTab,
     pageInfo,
   } = useAtlasRouter({ preloadTabView });
+
+  const handleSelectCountry = React.useCallback(
+    (entityId: string) => {
+      const source = route.currentTab;
+      if (entityId && source !== 'countries') {
+        setFocusCountry(entityId, source);
+      }
+      rawSelectCountry(entityId);
+    },
+    [rawSelectCountry, route.currentTab, setFocusCountry]
+  );
 
   const {
     currentTab,
@@ -504,6 +518,23 @@ function AppContent() {
           }`}
           id="main-content-workspace"
         >
+          {activeFocus !== null && (
+            <Suspense fallback={null}>
+              <ActiveFocusBanner
+                currentTab={currentTab}
+                onSelectCountry={handleSelectCountry}
+                onSelectTab={handleSelectTab}
+                compact={
+                  currentTab === 'map' ||
+                  currentTab === 'ethnic-tree' ||
+                  currentTab === 'archival-cartography' ||
+                  currentTab === 'heritage' ||
+                  (currentTab === 'iconography' && isIconographyIngestion) ||
+                  (currentTab === 'slave-trade' && (slaveTradeSubTab === 'flow-map' || slaveTradeSubTab === 'ports'))
+                }
+              />
+            </Suspense>
+          )}
           <m.div
             key={`view-${currentTab}`}
             data-core={activeCore}
@@ -826,7 +857,9 @@ export default function App() {
           <LazyMotion features={domAnimation} strict>
             <DensityProvider>
               <SavedEntitiesProvider>
-                <AppContent />
+                <ActiveFocusProvider>
+                  <AppContent />
+                </ActiveFocusProvider>
               </SavedEntitiesProvider>
             </DensityProvider>
           </LazyMotion>

@@ -28,6 +28,7 @@ const RichEditorialCountryDevelopmentPanel = lazyWithRetry(
 );
 import { AFRICAN_MOTHER_TONGUES, playMotherTongueAudio, useMotherTonguesAudioLoaded } from '../../data/motherTonguesAudioData';
 import { resolveMotherTongueAudioMatch } from '../../data/atlasCrossLinks';
+import { ProgressiveImage } from '../common/ProgressiveImage';
 import { useTranslation } from '../../i18n';
 
 const EXPLICIT_MOTHER_TONGUE_ALIASES: Array<[RegExp, string]> = [
@@ -314,15 +315,14 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         {/* Visual Hero Image Banner (if available from Wikipedia) */}
         {dossier?.thumbnail && !imageFailed ? (
           <div className="relative w-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-inner bg-stone-900/5">
-            <img 
-              src={dossier.thumbnail} 
+            <ProgressiveImage
+              src={dossier.thumbnail}
               alt={dossier.name}
               width={360}
               height={240}
-              loading="lazy"
-              decoding="async"
               referrerPolicy="no-referrer"
               onError={() => setImageFailed(true)}
+              containerClassName="w-full"
               className="w-full h-auto max-h-none block object-contain"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/60 via-40% to-transparent pt-16 pb-3 px-3 text-white pointer-events-none">

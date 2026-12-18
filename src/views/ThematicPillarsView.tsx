@@ -19,13 +19,19 @@ import {
   getCuratedPillarNarrative 
 } from '../services/wikipediaService';
 import { ThematicPillarNav } from '../components/ThematicPillarNav';
+import { PillarEditorialHeroCard } from '../components/thematicPillars/PillarEditorialHeroCard';
+import { PillarMastheadHeader } from '../components/thematicPillars/PillarMastheadHeader';
+import { PillarIndicatorDeck } from '../components/thematicPillars/PillarIndicatorDeck';
+const PillarSilhouetteModal = lazyWithRetry(
+  () => import('../components/thematicPillars/PillarSilhouetteModal').then(m => ({ default: m.PillarSilhouetteModal })),
+  'PillarSilhouetteModal'
+);
 const ThematicPillarBottomSection = lazyWithRetry(
   () => import('../components/ThematicPillarBottomSection').then(m => ({ default: m.ThematicPillarBottomSection })),
   'ThematicPillarBottomSection'
 );
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
-import { AtlasDialog } from '../components/common/AtlasDialog';
 import { getCountryRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
@@ -34,20 +40,11 @@ import { useDensity } from '../contexts/DensityContext';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import {
   ExternalLink,
-  BookOpen,
   Sparkles,
-  Globe2,
-  MapPin,
-  Maximize2,
-  Download,
-  Copy,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Quote,
-  Feather,
   FileText,
-  X
 } from 'lucide-react';
 
 interface ThematicPillarsViewProps {
@@ -693,237 +690,39 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             />
 
             {/* 1. Unified Masthead Header Capsule with SVG Silhouette, Flag & Classification */}
-            <div className="relative z-10 space-y-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-5 shrink-0">
-              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                {/* Left Side: Editorial Kicker, Flag, Sovereign Title & Classification Pills */}
-                <div className="space-y-2.5 flex-1 min-w-0">
-                  {/* Kicker Label */}
-                  <div className="flex items-center gap-2 text-3xs font-mono uppercase tracking-widest font-bold text-zinc-600 dark:text-zinc-400">
-                    <Feather className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span>CONTINENTAL ENCYCLOPEDIC DOSSIER</span>
-                    <span aria-hidden="true" className="text-zinc-500 dark:text-zinc-400">•</span>
-                    <span>VOL. 2026</span>
-                  </div>
-
-                  {/* Sovereign Title & Flag Header */}
-                  <div className="flex items-start gap-3.5">
-                    <CountryFlag 
-                      entityId={currentEntity.id} 
-                      size="lg" 
-                      className="shrink-0 mt-0.5 shadow-md ring-1 ring-zinc-900/10 dark:ring-white/10" 
-                    />
-                    <div className="min-w-0 flex-1">
-                      <h2 
-                        className="font-serif-display font-medium text-2xl sm:text-3xl text-zinc-950 dark:text-zinc-50 tracking-tight leading-tight truncate"
-                      >
-                        {currentEntity.name}
-                      </h2>
-                      <p 
-                        className="font-serif-book text-xs text-zinc-600 dark:text-zinc-400 italic mt-0.5"
-                      >
-                        {headerData?.governmentType || currentEntity.governmentType}
-                      </p>
-                    </div>
-                  </div>
-
-                  {/* Classification Metadata Row (Zero-Pill) */}
-                  <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 pt-0.5 font-mono text-2xs text-zinc-600 dark:text-zinc-400 tabular-nums">
-                    <span className="font-semibold text-zinc-800 dark:text-zinc-200">ISO {currentEntity.id}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>UN M49 {m49Code}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{currentEntity.subregion}</span>
-                    {silhouette?.capital && (
-                      <>
-                        <span aria-hidden="true">·</span>
-                        <span className="inline-flex items-center gap-1">
-                          <MapPin className="w-3 h-3 text-amber-500" />
-                          {silhouette.capital.name}
-                        </span>
-                      </>
-                    )}
-                  </div>
-                </div>
-
-                {/* Right Side: Integrated SVG Silhouette Module */}
-                {silhouette && (
-                  <div 
-                    className={`w-full md:w-56 lg:w-60 h-22 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 p-2.5 flex items-center justify-between gap-3 overflow-hidden shadow-xs shrink-0 group transition-all hover:border-zinc-300 dark:hover:border-zinc-700 self-start md:self-center ${calmClass}`}
-                  >
-                    {/* SVG Canvas */}
-                    <div className="relative w-24 sm:w-28 h-full flex items-center justify-center shrink-0">
-                      <svg
-                        id={`editorial-silhouette-svg-${currentEntity.id}`}
-                        viewBox={silhouette.viewBox}
-                        width="100%"
-                        height="100%"
-                        preserveAspectRatio="xMidYMid meet"
-                        xmlns="http://www.w3.org/2000/svg"
-                        className="w-full h-full max-h-16 transition-transform duration-300 group-hover:scale-105 select-none"
-                      >
-                        <defs>
-                          <linearGradient id={silhouetteGradId} x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stopColor={tonal.warmAccent} stopOpacity="0.55" />
-                            <stop offset="100%" stopColor={tonal.deepTone} stopOpacity="0.2" />
-                          </linearGradient>
-                        </defs>
-
-                        {/* Silhouette Path */}
-                        <path
-                          d={silhouette.path}
-                          fill={`url(#${silhouetteGradId})`}
-                          stroke={tonal.warmAccent}
-                          strokeWidth="2.2"
-                          strokeLinejoin="round"
-                          strokeLinecap="round"
-                        />
-
-                        {/* Islands */}
-                        {silhouette.islandPaths && silhouette.islandPaths.map((islandD, idx) => (
-                          <path
-                            key={idx}
-                            d={islandD}
-                            fill={`url(#${silhouetteGradId})`}
-                            stroke={tonal.warmAccent}
-                            strokeWidth="1.8"
-                            strokeLinejoin="round"
-                            strokeLinecap="round"
-                          />
-                        ))}
-
-                        {/* Capital Beacon */}
-                        {silhouette.capital && (
-                          <g transform={`translate(${silhouette.capital.x}, ${silhouette.capital.y})`} className="pointer-events-none">
-                            <circle r="7" fill={tonal.warmAccent} opacity="0.35" className="motion-safe:animate-ping" />
-                            <circle r="3.5" fill={tonal.warmAccent} />
-                            <circle r="1.5" fill="#ffffff" />
-                          </g>
-                        )}
-                      </svg>
-                    </div>
-
-                    {/* Vector Controls & Geo Coordinates */}
-                    <div className="flex flex-col justify-between items-end h-full text-4xs font-mono text-zinc-500 dark:text-zinc-400 pl-2.5 border-l border-zinc-200/70 dark:border-zinc-800/70 flex-1 min-w-0">
-                      <div className="flex flex-col items-end leading-tight w-full truncate">
-                        <span className="text-[8px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 font-semibold">GEO CENTER</span>
-                        <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-4xs truncate tabular-nums">
-                          {silhouette.geoCenter.lat >= 0 ? `${silhouette.geoCenter.lat.toFixed(1)}°N` : `${Math.abs(silhouette.geoCenter.lat).toFixed(1)}°S`}, {' '}
-                          {silhouette.geoCenter.lng >= 0 ? `${silhouette.geoCenter.lng.toFixed(1)}°E` : `${Math.abs(silhouette.geoCenter.lng).toFixed(1)}°W`}
-                        </span>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 pt-0.5">
-                        <button
-                          type="button"
-                          onClick={handleCopySvgPath}
-                          className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                          title={copiedPath ? "Vector path copied!" : "Copy SVG path string"}
-                          aria-label="Copy SVG path string"
-                        >
-                          {copiedPath ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> : <Copy className="w-2.5 h-2.5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={handleDownloadSVG}
-                          className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                          title={downloadSuccess ? "Downloaded!" : "Download SVG file"}
-                          aria-label="Download SVG file"
-                        >
-                          {downloadSuccess ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> : <Download className="w-2.5 h-2.5" />}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => setIsSilhouetteModalOpen(true)}
-                          className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                          title="Expand High-Res Silhouette View"
-                          aria-label="Expand country silhouette view"
-                        >
-                          <Maximize2 className="w-2.5 h-2.5" />
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              {/* Pillar Ribbon & Issue Tag */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                <span className={`text-2xs font-mono font-bold uppercase tracking-wider tabular-nums ${tonal.badge.text}`}>
-                  Thematic Pillar {currentPillarMeta.number} of 8 · {currentPillarMeta.label}
-                </span>
-                <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                  <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                  <span>Curated Research &amp; Essay Archive</span>
-                </span>
-              </div>
-            </div>
+            <PillarMastheadHeader
+              entityId={currentEntity.id}
+              entityName={currentEntity.name}
+              entityGovernmentType={currentEntity.governmentType}
+              entitySubregion={currentEntity.subregion}
+              currentPillarMeta={currentPillarMeta}
+              headerData={headerData}
+              tonal={tonal}
+              calmClass={calmClass}
+              m49Code={m49Code}
+              silhouette={silhouette}
+              silhouetteGradId={silhouetteGradId}
+              copiedPath={copiedPath}
+              downloadSuccess={downloadSuccess}
+              onCopySvgPath={handleCopySvgPath}
+              onDownloadSVG={handleDownloadSVG}
+              onOpenSilhouetteModal={() => setIsSilhouetteModalOpen(true)}
+            />
 
             {/* Scrollable Editorial Body (Controlled Height) */}
             <div className="space-y-6 overflow-y-auto pr-1.5 custom-scrollbar flex-1">
               {/* 2. Full-Width Landscape / Nature / City / Demographic Landmark Photography with Lead Below */}
               <div className="space-y-3.5">
-                <div className="relative w-full rounded-2xl overflow-hidden shadow-sm border border-zinc-200/80 dark:border-zinc-800/80 group">
-                  <div className="relative w-full h-60 sm:h-72 lg:h-80 overflow-hidden bg-zinc-900">
-                    <img
-                      key={`${currentEntity.id}-${activePillar}-${editorialImage.imageUrl}`}
-                      src={editorialImage.imageUrl}
-                      alt={editorialImage.title}
-                      width={960}
-                      height={320}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                      referrerPolicy="no-referrer"
-                    />
-                    {/* Subtle Gradient Veil */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent pointer-events-none" />
-
-                    {/* Unified Image Overlay Capsule with Warm Tonal Background & Controlled Pills */}
-                    <div 
-                      className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 rounded-2xl p-3 sm:p-4 backdrop-blur-md bg-[#14100f]/82 shadow-[0_8px_32px_-4px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-0 transition-all duration-300"
-                    >
-                      <div className="min-w-0 flex-1 space-y-1.5">
-                        {/* Unboxed Editorial Overlay Metadata */}
-                        <div className="flex items-center gap-2 flex-wrap text-3xs font-mono">
-                          <span className="font-bold uppercase tracking-wider text-amber-300">
-                            {editorialImage.category}
-                          </span>
-                          <span aria-hidden="true" className="text-white/40">·</span>
-                          <span className="font-semibold text-zinc-100">
-                            {editorialImage.title}
-                          </span>
-                        </div>
-
-                        {/* Paragraph: Clear Contrasting Font, No Pill Decoration */}
-                        <div>
-                          <p 
-                            className={`font-sans text-xs sm:text-[13px] font-normal leading-relaxed text-zinc-100 drop-shadow-xs transition-all duration-300 ${showFullImgCaption ? '' : 'line-clamp-2'}`}
-                          >
-                            {editorialImage.caption}
-                            {editorialImage.caption && editorialImage.caption.length > 40 && (
-                              <button
-                                type="button"
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  setShowFullImgCaption(!showFullImgCaption);
-                                }}
-                                className="ml-1.5 text-2xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 inline-flex items-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
-                              >
-                                <span>{showFullImgCaption ? 'Show less' : 'Read more'}</span>
-                                {showFullImgCaption ? <ChevronUp className="w-2.5 h-2.5 inline" /> : <ChevronDown className="w-2.5 h-2.5 inline" />}
-                              </button>
-                            )}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Credit Span: Unboxed Attribution */}
-                      <span className="text-3xs font-mono font-medium tracking-wide text-emerald-300 shrink-0 self-start sm:self-center">
-                        {editorialImage.credit}
-                      </span>
-                    </div>
-                  </div>
-                </div>
+                <PillarEditorialHeroCard
+                  imageKey={`${currentEntity.id}-${activePillar}-${editorialImage.imageUrl}`}
+                  imageUrl={editorialImage.imageUrl}
+                  title={editorialImage.title}
+                  category={editorialImage.category}
+                  caption={editorialImage.caption}
+                  credit={editorialImage.credit}
+                  showFullCaption={showFullImgCaption}
+                  onToggleCaption={() => setShowFullImgCaption((prev) => !prev)}
+                />
 
                 {/* Lead Paragraph / Encyclopedic Abstract DIRECTLY BELOW Image */}
                 <div 
@@ -1046,88 +845,11 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
         </div>
 
         {/* Right Column: Live Empirical Indicator Deck */}
-        <div className="lg:col-span-5">
-          <div className="density-card rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 space-y-5 shadow-sm hover:shadow-md transition-all duration-300 lg:max-h-[820px] overflow-y-auto custom-scrollbar flex flex-col">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-3 shrink-0">
-              <div>
-                <h3 
-                  className="font-serif-display font-medium text-base text-zinc-900 dark:text-zinc-100 tracking-tight"
-                >
-                  Empirical Indicator Deck
-                </h3>
-                <p className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
-                  Official &amp; Harmonized Sovereign Datasets
-                </p>
-              </div>
-              <span className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-                2015–2024 Snapshot
-              </span>
-            </div>
-
-            {/* Indicator Metric Cards */}
-            <div className="space-y-3 flex-1">
-              {primaryIndicators.map(ind => (
-                <div
-                  key={ind.id}
-                  className={`p-4 rounded-2xl border border-zinc-200/90 dark:border-zinc-800/90 shadow-xs space-y-2.5 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-sm transition-all duration-200 ${calmClass}`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <span 
-                      className="font-sans text-xs font-bold text-zinc-900 dark:text-zinc-100 leading-snug"
-                    >
-                      {ind.name}
-                    </span>
-                    <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 shrink-0 font-medium text-right">
-                      {ind.source}
-                    </span>
-                  </div>
-
-                  <div className="flex items-baseline justify-between gap-2">
-                    <span className="text-xl md:text-2xl font-black font-mono tabular-nums text-zinc-900 dark:text-zinc-100 tracking-tight">
-                      {ind.formattedValue}
-                    </span>
-                    <span className="text-xs font-mono text-zinc-600 dark:text-zinc-300 shrink-0 font-medium">
-                      {ind.unit}
-                    </span>
-                  </div>
-
-                  {(ind.subtext || ind.status) && (
-                    <div className="flex items-center justify-between gap-2 pt-1 border-t border-zinc-200/40 dark:border-zinc-700/60 text-2xs">
-                      {ind.subtext && (
-                        <span 
-                          className="font-sans text-zinc-600 dark:text-zinc-300 font-medium truncate"
-                        >
-                          {ind.subtext}
-                        </span>
-                      )}
-                      {ind.status && (
-                        <span className={`text-3xs font-mono font-semibold shrink-0 ${
-                          ind.status === 'Unavailable'
-                            ? 'text-zinc-500 dark:text-zinc-400'
-                            : ind.status === 'Proxy Series'
-                              ? 'text-amber-700 dark:text-amber-400'
-                              : 'text-emerald-700 dark:text-emerald-400'
-                        }`}>
-                          {ind.status}
-                        </span>
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-
-            {/* Regional Bloc Affiliation Quick Strip */}
-            <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1 shrink-0">
-              <div className="text-3xs font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">
-                Sovereign Blocs &amp; Communities
-              </div>
-              <p className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300">
-                {currentEntity.blocs.join(' · ')}
-              </p>
-            </div>
-          </div>
-        </div>
+        <PillarIndicatorDeck
+          primaryIndicators={primaryIndicators}
+          calmClass={calmClass}
+          blocs={currentEntity.blocs}
+        />
       </div>
 
       {/* Bottom Section: Dynamic Thematic-Pillar Tailored Content */}
@@ -1150,135 +872,25 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
         </Suspense>
       </div>
 
-      {/* High-Resolution SVG Silhouette Inspection Modal */}
+      {/* High-Resolution SVG Silhouette Inspection Modal (lazy-loaded on open) */}
       <AnimatePresence>
         {isSilhouetteModalOpen && silhouette && (
-          <AtlasDialog
-            isOpen={isSilhouetteModalOpen}
-            onClose={() => setIsSilhouetteModalOpen(false)}
-            label={`${currentEntity.name} Vector Silhouette`}
-            overlayClassName="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
-            className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative space-y-6"
-            motionProps={{
-              initial: { scale: 0.94, opacity: 0 },
-              animate: { scale: 1, opacity: 1 },
-              exit: { scale: 0.94, opacity: 0 },
-              transition: { type: 'spring', damping: 25, stiffness: 300 }
-            }}
-          >
-              {/* Modal Header */}
-              <div className="flex items-start justify-between border-b border-zinc-100 dark:border-zinc-800 pb-4">
-                <div className="flex items-center gap-3">
-                  <CountryFlag entityId={currentEntity.id} size="md" className="shadow-xs" />
-                  <div>
-                    <h3 className="text-xl font-bold text-zinc-950 dark:text-zinc-50 font-display">
-                      {currentEntity.name} Vector Silhouette
-                    </h3>
-                    <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      <span>ISO: {currentEntity.id}</span>
-                      <span>•</span>
-                      <span>M49: {m49Code}</span>
-                      <span>•</span>
-                      <span>{silhouette.shapeType?.toUpperCase() || 'CONTINENTAL'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="button"
-                  aria-label="Close silhouette preview"
-                  onClick={() => setIsSilhouetteModalOpen(false)}
-                  className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                >
-                  <X className="w-5 h-5" />
-                </button>
-              </div>
-
-              {/* Vector Display */}
-              <div 
-                className={`w-full h-80 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 flex items-center justify-center relative overflow-hidden ${calmClass}`}
-              >
-                <svg
-                  viewBox={silhouette.viewBox}
-                  width="100%"
-                  height="100%"
-                  preserveAspectRatio="xMidYMid meet"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-full h-full max-h-72 drop-shadow-lg"
-                >
-                  <defs>
-                    <linearGradient id={`modal-grad-${currentEntity.id}`} x1="0%" y1="0%" x2="100%" y2="100%">
-                      <stop offset="0%" stopColor={tonal.warmAccent} stopOpacity="0.8" />
-                      <stop offset="100%" stopColor={tonal.deepTone} stopOpacity="0.4" />
-                    </linearGradient>
-                  </defs>
-
-                  <path
-                    d={silhouette.path}
-                    fill={`url(#modal-grad-${currentEntity.id})`}
-                    stroke={tonal.warmAccent}
-                    strokeWidth="3"
-                    strokeLinejoin="round"
-                    strokeLinecap="round"
-                  />
-
-                  {silhouette.islandPaths && silhouette.islandPaths.map((islandD, idx) => (
-                    <path
-                      key={idx}
-                      d={islandD}
-                      fill={`url(#modal-grad-${currentEntity.id})`}
-                      stroke={tonal.warmAccent}
-                      strokeWidth="2.2"
-                      strokeLinejoin="round"
-                      strokeLinecap="round"
-                    />
-                  ))}
-
-                  {silhouette.capital && (
-                    <g transform={`translate(${silhouette.capital.x}, ${silhouette.capital.y})`}>
-                      <circle r="12" fill={tonal.warmAccent} opacity="0.3" className="motion-safe:animate-ping" />
-                      <circle r="6" fill={tonal.warmAccent} />
-                      <circle r="2.5" fill="#ffffff" />
-                      <text
-                        x="10"
-                        y="4"
-                        fontSize="14"
-                        fontWeight="bold"
-                        fill="currentColor"
-                        className="text-zinc-900 dark:text-zinc-100 font-sans"
-                      >
-                        {silhouette.capital.name} (Capital)
-                      </text>
-                    </g>
-                  )}
-                </svg>
-              </div>
-
-              {/* Modal Actions */}
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
-                <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                  Geo Center: {silhouette.geoCenter.lat}°, {silhouette.geoCenter.lng}°
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <button
-                    onClick={handleCopySvgPath}
-                    className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2 transition-colors cursor-pointer"
-                  >
-                    {copiedPath ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-                    <span>{copiedPath ? 'Path String Copied' : 'Copy SVG Path'}</span>
-                  </button>
-
-                  <button
-                    onClick={handleDownloadSVG}
-                    className="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-xs font-semibold text-white dark:text-zinc-950 flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
-                  >
-                    {downloadSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Download className="w-4 h-4" />}
-                    <span>{downloadSuccess ? 'Downloaded' : 'Download SVG'}</span>
-                  </button>
-                </div>
-              </div>
-          </AtlasDialog>
+          <Suspense fallback={null}>
+            <PillarSilhouetteModal
+              isOpen={isSilhouetteModalOpen}
+              onClose={() => setIsSilhouetteModalOpen(false)}
+              entityId={currentEntity.id}
+              entityName={currentEntity.name}
+              m49Code={m49Code}
+              silhouette={silhouette}
+              tonal={tonal}
+              calmClass={calmClass}
+              copiedPath={copiedPath}
+              downloadSuccess={downloadSuccess}
+              onCopySvgPath={handleCopySvgPath}
+              onDownloadSVG={handleDownloadSVG}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
     </section>

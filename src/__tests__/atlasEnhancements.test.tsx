@@ -290,7 +290,7 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
   });
 
   describe('Information Density System', () => {
-    it('syncs html class, dataset, localStorage, and aria-pressed via PreferencesDropdown', () => {
+    it('syncs html class, dataset, localStorage, and aria-pressed via PreferencesDropdown', async () => {
       render(
         <DensityProvider>
           <LanguageProvider>
@@ -304,7 +304,7 @@ describe('Track 4 & Track 2 & API Validation Regression Suite', () => {
 
       fireEvent.click(screen.getByRole('button', { name: /Application Preferences & Display Settings/i }));
 
-      const standardBtn = screen.getByRole('button', { name: /Standard/i });
+      const standardBtn = await screen.findByRole('button', { name: /Standard/i });
       const analyticalBtn = screen.getByRole('button', { name: /Analytical/i });
       const editorialBtn = screen.getByRole('button', { name: /Editorial/i });
 

@@ -1003,6 +1003,97 @@ const CLIP_SPECS = [
     provenanceBadge: 'Pre-rendered Static Neural Audio (Arabic)',
     isProxy: false,
   },
+  {
+    id: 'ui-greeting-am',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'Amharic (UI Greeting)',
+    langTag: 'am-ET',
+    displayPhrase: 'Selam! (ሰላም) / Tena Yistillign',
+    spokenInput: 'ሰላም፣ እንኳን ወደ አፍሪያታ በደህና መጡ።',
+    engine: 'edge',
+    voice: 'am-ET-MekdesNeural',
+    provenanceBadge: 'Amharic Ethiopia Neural (UI Greeting)',
+    isProxy: false,
+  },
+  {
+    id: 'ui-greeting-ha',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'Hausa (UI Greeting)',
+    langTag: 'ha-NG',
+    displayPhrase: 'Sannu / Ina kwana?',
+    spokenInput: 'Sannu, barka da zuwa Afriata.',
+    engine: 'gtts',
+    tl: 'ha',
+    provenanceBadge: 'Hausa Native Neural Audio (UI Greeting)',
+    isProxy: false,
+  },
+  {
+    id: 'ui-greeting-ig',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'Igbo (UI Greeting)',
+    langTag: 'ig-NG',
+    displayPhrase: 'Ndewo / Kèdú?',
+    spokenInput: 'Ndewo, nno na Afriata.',
+    engine: 'edge',
+    voice: 'en-NG-EzinneNeural',
+    provenanceBadge: 'Nigerian English Phonetic Proxy (UI Greeting)',
+    isProxy: true,
+  },
+  {
+    id: 'ui-greeting-yo',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'Yorùbá (UI Greeting)',
+    langTag: 'yo-NG',
+    displayPhrase: 'Báwo ni?',
+    spokenInput: 'Báwo ni? Ẹ káàbọ̀ sí Afriata.',
+    engine: 'hf-onnx-vocab',
+    model: 'Xenova/mms-tts-yor',
+    provenanceBadge: 'Meta MMS-TTS (Yorùbá VITS, UI Greeting)',
+    isProxy: false,
+  },
+  {
+    id: 'ui-greeting-wo',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'Wolof (UI Greeting)',
+    langTag: 'wo-SN',
+    displayPhrase: 'Nanga def? / Mangi fi rekk',
+    spokenInput: 'Nanga def? Dalal ak jàmm ci Afriata.',
+    engine: 'hf-onnx-vocab',
+    model: 'jaguaman09/mms-tts-wol-onnx',
+    provenanceBadge: 'Meta MMS-TTS (Wolof VITS, UI Greeting)',
+    isProxy: false,
+  },
+  {
+    id: 'ui-greeting-zu',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'isiZulu (UI Greeting)',
+    langTag: 'zu-ZA',
+    displayPhrase: 'Sawubona!',
+    spokenInput: 'Sawubona! Wamukelekile ku-Afriata.',
+    engine: 'edge',
+    voice: 'zu-ZA-ThandoNeural',
+    provenanceBadge: 'isiZulu South Africa Neural (UI Greeting)',
+    isProxy: false,
+  },
+  {
+    id: 'ui-greeting-xh',
+    tier: 'core',
+    kind: 'ui-greeting',
+    language: 'isiXhosa (UI Greeting)',
+    langTag: 'xh-ZA',
+    displayPhrase: 'Molo! Kunjani?',
+    spokenInput: 'Molo! Wamkelekile e-Afriata.',
+    engine: 'edge',
+    voice: 'zu-ZA-ThandoNeural',
+    provenanceBadge: 'Nguni Sister-Voice Proxy (isiZulu, UI Greeting)',
+    isProxy: true,
+  },
 ];
 
 async function main() {
@@ -1012,9 +1103,35 @@ async function main() {
 
   const onlyKindArg = process.argv.find((arg) => arg.startsWith('--only-kind='));
   const onlyKind = onlyKindArg ? onlyKindArg.slice('--only-kind='.length).trim() : '';
+
+  const onlyEqualsArg = process.argv.find((arg) => arg.startsWith('--only='));
+  const onlyFlagIndex = process.argv.indexOf('--only');
+  const rawOnlyIds = onlyEqualsArg
+    ? onlyEqualsArg.slice('--only='.length)
+    : onlyFlagIndex >= 0
+      ? process.argv[onlyFlagIndex + 1] || ''
+      : '';
+  const onlyIds = new Set(
+    rawOnlyIds
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+  );
+  if ((onlyEqualsArg || onlyFlagIndex >= 0) && onlyIds.size === 0) {
+    throw new Error('Flag --only requires a comma-separated list of clip IDs (e.g. --only=ui-greeting-am,ui-greeting-ha).');
+  }
+  if (onlyIds.size > 0) {
+    const knownIds = new Set(CLIP_SPECS.map((s) => s.id));
+    const unknownIds = Array.from(onlyIds).filter((id) => !knownIds.has(id));
+    if (unknownIds.length > 0) {
+      throw new Error(`Unknown clip ID(s) passed to --only: ${unknownIds.join(', ')}`);
+    }
+  }
+
+  const isFilteredRun = Boolean(onlyKind) || onlyIds.size > 0;
   const manifestPath = path.join(OUT_DIR, 'manifest.json');
   const existingManifestMap = new Map();
-  if (onlyKind && fs.existsSync(manifestPath)) {
+  if (isFilteredRun && fs.existsSync(manifestPath)) {
     try {
       const prev = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
       for (const entry of prev.clips || []) {
@@ -1033,7 +1150,9 @@ async function main() {
   const indexedSpecs = CLIP_SPECS
     .map((spec, idx) => ({ spec, idx }))
     .filter(({ spec, idx }) => {
-      if (!onlyKind || spec.kind === onlyKind) return true;
+      const matchesKind = !onlyKind || spec.kind === onlyKind;
+      const matchesId = onlyIds.size === 0 || onlyIds.has(spec.id);
+      if (matchesKind && matchesId) return true;
       const existing = existingManifestMap.get(spec.id);
       if (!existing) return true;
       orderedEntries[idx] = existing;
@@ -1050,7 +1169,11 @@ async function main() {
     return keyA.localeCompare(keyB);
   });
 
-  console.log(`Generating ${indexedSpecs.length} static voice clips into ${path.relative(ROOT, OUT_DIR)}...\n`);
+  if (onlyIds.size > 0) {
+    console.log(`Generating ${indexedSpecs.length} targeted clip(s) (--only=${Array.from(onlyIds).join(',')}) into ${path.relative(ROOT, OUT_DIR)}...\n`);
+  } else {
+    console.log(`Generating ${indexedSpecs.length} static voice clips into ${path.relative(ROOT, OUT_DIR)}...\n`);
+  }
 
   for (const { spec, idx } of indexedSpecs) {
     const isExtended = spec.tier === 'extended';

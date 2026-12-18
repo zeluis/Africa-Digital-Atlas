@@ -526,7 +526,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       title="Export 1-Page Executive Factsheet Brief (Printable PDF / SVG / HTML)"
                     >
                       <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>1-Page Factsheet</span>
+                      <span>{language !== 'en' ? t('country.factsheet', '1-Page Factsheet') : '1-Page Factsheet'}</span>
                     </button>
 
                     <button
@@ -566,7 +566,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       title="Cite or Export Dossier via Academic Export Studio"
                     >
                       <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>Cite / Export Dossier</span>
+                      <span>{language !== 'en' ? t('country.cite_export', 'Cite / Export Dossier') : 'Cite / Export Dossier'}</span>
                     </button>
 
                     <button

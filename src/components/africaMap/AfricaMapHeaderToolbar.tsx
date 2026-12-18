@@ -25,6 +25,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { CartographicScaleBar } from '../cartography/CartographicScaleBar';
 import { triggerHaptic } from '../../utils/mobileHaptics';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import { AfricanRegion } from '../../data/types';
 import {
   AKP_CHOROPLETH_METRICS,
@@ -157,6 +158,10 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
   onOpenAnalyticsCorrelation,
   liveOverrideCount = 0,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <div
       id="unified-africa-map-control-card"
@@ -179,7 +184,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 African Map
               </h2>
               <span className="text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400">
-                · {isFinalMode ? 'Authentic' : 'UN M49'}
+                · {isFinalMode ? tOr('map.mode_authentic', 'Authentic') : 'UN M49'}
               </span>
             </div>
           </div>
@@ -207,7 +212,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Sparkles className="w-3 h-3" />
-              <span>Authentic</span>
+              <span>{tOr('map.mode_authentic', 'Authentic')}</span>
             </button>
 
             <button
@@ -228,7 +233,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Compass className="w-3 h-3 text-amber-500" />
-              <span>Antique</span>
+              <span>{tOr('map.mode_antique', 'Antique')}</span>
             </button>
 
             <button
@@ -249,7 +254,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Layers className="w-3 h-3" />
-              <span>Choropleth</span>
+              <span>{tOr('map.mode_choropleth', 'Choropleth')}</span>
             </button>
 
             <button
@@ -270,7 +275,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Grid className="w-3 h-3" />
-              <span>Bivariate</span>
+              <span>{tOr('map.mode_bivariate', 'Bivariate')}</span>
             </button>
 
             <button
@@ -291,7 +296,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Compass className="w-3 h-3" />
-              <span>Schematic</span>
+              <span>{tOr('map.mode_schematic', 'Schematic')}</span>
             </button>
           </div>
         </div>

@@ -243,7 +243,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Users className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  Population
+                  {tOr('overview.kpi_population', 'Population')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -259,7 +259,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <DollarSign className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  Combined GDP
+                  {tOr('overview.kpi_gdp', 'Combined GDP')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-cyan-700 dark:text-cyan-300">
@@ -277,7 +277,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  GDP Per Capita
+                  {tOr('overview.kpi_gdp_pc', 'GDP Per Capita')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -293,7 +293,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <HeartHandshake className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  Continental HDI
+                  {tOr('overview.kpi_hdi', 'Continental HDI')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-amber-700 dark:text-amber-400">
@@ -309,7 +309,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Zap className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  Electrification
+                  {tOr('overview.kpi_electrification', 'Electrification')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
@@ -325,7 +325,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Landmark className="w-3.5 h-3.5 text-rose-500 shrink-0" />
                 <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
-                  Heritage Properties
+                  {tOr('overview.kpi_heritage', 'Heritage Properties')}
                 </span>
               </div>
               <div
@@ -357,7 +357,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 id: pId,
                 tabId: `overview-perspective-tab-${pId}`,
                 controlsId: `overview-perspective-panel-${pId}`,
-                label: cfg.label,
+                label: tOr(`overview.perspective_${pId}`, cfg.label),
               };
             })}
             getTabClassName={(item, isActive) => {
@@ -483,7 +483,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                       className={`density-card-sm rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-3 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all shadow-xs ${getRegionCalmClass(reg.region)}`}
                     >
                       <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/80 pb-2">
-                        <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{reg.region}</h4>
+                        <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
+                          {tOr(`nav.${reg.region.toLowerCase().replace(/\s+/g, '_')}`, reg.region)}
+                        </h4>
                         <span className="text-2xs font-mono font-semibold text-zinc-600 dark:text-zinc-400 tabular-nums">
                           {reg.countryCount} States
                         </span>

@@ -63,19 +63,19 @@ export const TOP_BAR_UI_GREETINGS: Record<string, TopBarUiGreeting> = {
   },
   'yo': {
     phrase: 'Báwo ni?',
-    audioClipId: 'mother-yoruba',
+    audioClipId: 'ui-greeting-yo',
     langTag: 'yo-NG',
     languageName: 'Yorùbá'
   },
   'ha': {
     phrase: 'Sannu / Ina kwana?',
-    audioClipId: 'mother-hausa',
+    audioClipId: 'ui-greeting-ha',
     langTag: 'ha-NG',
     languageName: 'Hausa'
   },
   'ig': {
     phrase: 'Ndewo / Kèdú?',
-    audioClipId: 'mother-igbo',
+    audioClipId: 'ui-greeting-ig',
     langTag: 'ig-NG',
     languageName: 'Igbo'
   },
@@ -87,25 +87,25 @@ export const TOP_BAR_UI_GREETINGS: Record<string, TopBarUiGreeting> = {
   },
   'am': {
     phrase: 'Selam! (ሰላም) / Tena Yistillign',
-    audioClipId: 'mother-amharic',
+    audioClipId: 'ui-greeting-am',
     langTag: 'am-ET',
     languageName: 'Amharic (አማርኛ)'
   },
   'wo': {
     phrase: 'Nanga def? / Mangi fi rekk',
-    audioClipId: 'mother-wolof',
+    audioClipId: 'ui-greeting-wo',
     langTag: 'wo-SN',
     languageName: 'Wolof'
   },
   'zu': {
     phrase: 'Sawubona!',
-    audioClipId: 'mother-zulu',
+    audioClipId: 'ui-greeting-zu',
     langTag: 'zu-ZA',
     languageName: 'isiZulu'
   },
   'xh': {
     phrase: 'Molo! Kunjani?',
-    audioClipId: 'mother-xhosa',
+    audioClipId: 'ui-greeting-xh',
     langTag: 'xh-ZA',
     languageName: 'isiXhosa'
   }

@@ -292,7 +292,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
               }`}
             >
               <Crosshair className="w-3.5 h-3.5" />
-              <span>{showSilhouettes ? 'Hide Silhouettes' : 'Show Silhouettes'}</span>
+              <span>{showSilhouettes ? tOr('compare.hide_silhouettes', 'Hide Silhouettes') : tOr('compare.show_silhouettes', 'Show Silhouettes')}</span>
             </button>
 
             {validSavedCountries.length >= 2 && (
@@ -307,7 +307,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 title={`Load saved countries (${validSavedCountries.join(', ')})`}
               >
                 <Star className={`w-3.5 h-3.5 ${isUsingSavedLineup ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
-                <span>Load Saved ({validSavedCountries.length})</span>
+                <span>{tOr('analytics.load_saved', 'Load Saved')} ({validSavedCountries.length})</span>
               </button>
             )}
 
@@ -319,7 +319,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 className="flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-bold border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20 hover:border-emerald-500 transition-all cursor-pointer shadow-xs tabular-nums"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Country ({selectedIds.length}/4)</span>
+                <span>{tOr('compare.add_country', 'Add Country')} ({selectedIds.length}/4)</span>
               </button>
             )}
 

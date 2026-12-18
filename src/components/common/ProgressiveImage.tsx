@@ -32,6 +32,7 @@ interface ProgressiveImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageEl
   showParchementPlaceholder?: boolean;
   priority?: boolean;
   fetchPriority?: 'high' | 'low' | 'auto';
+  fallbackSrc?: string;
 }
 
 export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
@@ -45,19 +46,25 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
   priority = false,
   loading,
   fetchPriority,
+  fallbackSrc,
   ...props
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
   const [candidateIdx, setCandidateIdx] = useState(0);
   const [hasFailedAll, setHasFailedAll] = useState(false);
 
-  const candidates = React.useMemo(() => getAssetCandidateUrls(src), [src]);
+  const candidates = React.useMemo(() => {
+    const primary = getAssetCandidateUrls(src);
+    if (!fallbackSrc) return primary;
+    const fallbacks = getAssetCandidateUrls(fallbackSrc);
+    return [...primary, ...fallbacks.filter((url) => !primary.includes(url))];
+  }, [src, fallbackSrc]);
 
   useEffect(() => {
     setIsLoaded(false);
     setCandidateIdx(0);
     setHasFailedAll(false);
-  }, [src]);
+  }, [src, fallbackSrc]);
 
   const currentSrc = candidates[candidateIdx] || resolveAssetPath(src);
 

@@ -1,71 +1,7 @@
 import type { AfricanRegion } from './types';
 
-export const UN_REGIONS: AfricanRegion[] = [
-  'Northern Africa',
-  'Western Africa',
-  'Central Africa',
-  'Eastern Africa',
-  'Southern Africa',
-];
-
-export const REGION_META: Record<
-  AfricanRegion,
-  {
-    name: AfricanRegion;
-    shortName: string;
-    color: string;
-    lightColor: string;
-    darkColor: string;
-    glow: string;
-    desc: string;
-  }
-> = {
-  'Northern Africa': {
-    name: 'Northern Africa',
-    shortName: 'North',
-    color: '#1802FF',
-    lightColor: '#4B5EFC',
-    darkColor: '#1E1B4B',
-    glow: 'rgba(24, 2, 255, 0.35)',
-    desc: 'Mediterranean and Saharan economies with strategic energy corridors.',
-  },
-  'Western Africa': {
-    name: 'Western Africa',
-    shortName: 'West',
-    color: '#00FF00',
-    lightColor: '#33FF33',
-    darkColor: '#065F46',
-    glow: 'rgba(0, 255, 0, 0.35)',
-    desc: 'Dynamic demographic powerhouse led by ECOWAS and Atlantic trade hubs.',
-  },
-  'Central Africa': {
-    name: 'Central Africa',
-    shortName: 'Central',
-    color: '#FF00FE',
-    lightColor: '#FF55FE',
-    darkColor: '#86198F',
-    glow: 'rgba(255, 0, 254, 0.35)',
-    desc: 'Congo Basin ecological sanctuary and critical mineral reserves.',
-  },
-  'Eastern Africa': {
-    name: 'Eastern Africa',
-    shortName: 'East',
-    color: '#FFA500',
-    lightColor: '#FFB84A',
-    darkColor: '#C2410C',
-    glow: 'rgba(255, 165, 0, 0.35)',
-    desc: 'Fastest growing regional integration bloc (EAC) and Indian Ocean trade.',
-  },
-  'Southern Africa': {
-    name: 'Southern Africa',
-    shortName: 'South',
-    color: '#FF0A0A',
-    lightColor: '#FF4D4D',
-    darkColor: '#991B1B',
-    glow: 'rgba(255, 10, 10, 0.35)',
-    desc: 'Advanced industrial, mining, and financial corridor centered on SADC.',
-  },
-};
+import { UN_REGIONS, REGION_META } from './africaRegionsCore';
+export { UN_REGIONS, REGION_META };
 
 export const COUNTRIES_DATA: Record<
   string,

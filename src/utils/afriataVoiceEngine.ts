@@ -44,9 +44,13 @@ function normalizePhraseKey(raw: string): string {
     .replace(/\s+/g, ' ');
 }
 
-const PHRASE_TO_STATIC_CLIP = new Map<string, StaticAudioClipSpec>(
-  Object.values(STATIC_AFRICAN_AUDIO_CLIPS).map((clip) => [normalizePhraseKey(clip.phrase), clip])
-);
+const PHRASE_TO_STATIC_CLIP = new Map<string, StaticAudioClipSpec>();
+for (const clip of Object.values(STATIC_AFRICAN_AUDIO_CLIPS)) {
+  const key = normalizePhraseKey(clip.phrase);
+  if (!PHRASE_TO_STATIC_CLIP.has(key)) {
+    PHRASE_TO_STATIC_CLIP.set(key, clip);
+  }
+}
 
 export function resolveStaticAudioClip(opts: {
   audioClipId?: string;

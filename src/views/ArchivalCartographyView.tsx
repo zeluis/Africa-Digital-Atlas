@@ -24,6 +24,8 @@ import {
 import type { TelemetryData } from '../components/cartography/OceanCurrentParticleCanvas';
 import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, ToponymConcordanceItem, useDetailedKingdomsLoaded, ensureDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
 import { ArchivalWorkbenchTabs } from '../components/cartography/ArchivalWorkbenchTabs';
+import { PreColonialKingdomsGrid } from '../components/cartography/PreColonialKingdomsGrid';
+import { StreamlineInfoDrawers } from '../components/cartography/StreamlineInfoDrawers';
 
 const HistoricalMapCurtainViewer = lazyWithRetry(
   () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer })),
@@ -710,283 +712,12 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               </div>
 
               {/* Expandable Info Drawers (High-Contrast, Explicit theme text, Editorial Corridors typography) */}
-              <AnimatePresence mode="wait">
-                {streamlineDrawer === 'diagnostics' && (
-                  <m.div
-                    key="panel-diagnostics"
-                    initial={{ opacity: 0, height: 0, y: -6 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -6 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`overflow-hidden pt-2.5 border-t text-xs font-sans ${streamlinesTheme === 'light' ? 'border-stone-300' : 'border-slate-800'}`}
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-sans">
-                      {/* 1. Wind Field */}
-                      <div className={`p-3.5 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-cyan-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-cyan-400 text-white shadow-sm'
-                      }`}>
-                        <div>
-                          <div className={`text-xs uppercase tracking-wider font-black flex items-center gap-1.5 font-sans ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-cyan-300'
-                          }`}>
-                            <Wind className={`w-4 h-4 ${streamlinesTheme === 'light' ? 'text-cyan-700' : 'text-cyan-400'}`} />
-                            Wind Field &amp; Regime
-                          </div>
-                          <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-white'
-                          }`}>{activeHydroMetrics.tastCorrelations.windSpeedDisplay}</div>
-                        </div>
-                        <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
-                          streamlinesTheme === 'light' ? 'text-stone-900' : 'text-slate-200'
-                        }`}>{activeHydroMetrics.tastCorrelations.windName}</div>
-                      </div>
-
-                      {/* 2. Hold Microclimate */}
-                      <div className={`p-3.5 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-amber-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-amber-400 text-white shadow-sm'
-                      }`}>
-                        <div>
-                          <div className={`text-xs uppercase tracking-wider font-black flex items-center gap-1.5 font-sans ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-amber-300'
-                          }`}>
-                            <Thermometer className={`w-4 h-4 ${streamlinesTheme === 'light' ? 'text-amber-700' : 'text-amber-400'}`} />
-                            Hold Microclimate &amp; Temp
-                          </div>
-                          <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-white'
-                          }`}>{activeHydroMetrics.tastCorrelations.holdTemperature}</div>
-                        </div>
-                        <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
-                          streamlinesTheme === 'light' ? 'text-stone-900' : 'text-slate-200'
-                        }`}>Severe below-deck thermal stress</div>
-                      </div>
-
-                      {/* 3. Middle Passage Mortality Rate (Full Text Visible, No Truncation) */}
-                      <div className={`p-3.5 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-rose-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-rose-400 text-white shadow-sm'
-                      }`}>
-                        <div>
-                          <div className={`text-xs uppercase tracking-wider font-black flex items-center gap-1.5 font-sans ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-rose-300'
-                          }`}>
-                            <Skull className={`w-4 h-4 ${streamlinesTheme === 'light' ? 'text-rose-700' : 'text-rose-400'}`} />
-                            Middle Passage Mortality Rate
-                          </div>
-                          <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-white'
-                          }`}>{activeHydroMetrics.tastCorrelations.mortalityRate}</div>
-                        </div>
-                        <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
-                          streamlinesTheme === 'light' ? 'text-stone-900' : 'text-slate-200'
-                        }`}>Share of departures: {activeHydroMetrics.tastCorrelations.departureShare}</div>
-                      </div>
-
-                      {/* 4. Epidemiological Determinism (Full Text Visible, No Clipping) */}
-                      <div className={`p-3.5 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-stone-400 text-stone-950 shadow-sm' : 'bg-slate-900 border-slate-600 text-white shadow-sm'
-                      }`}>
-                        <div>
-                          <div className={`text-xs uppercase tracking-wider font-black flex items-center gap-1.5 font-sans ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-cyan-300'
-                          }`}>
-                            <Info className={`w-4 h-4 ${streamlinesTheme === 'light' ? 'text-cyan-700' : 'text-cyan-400'}`} />
-                            Epidemiological Determinism
-                          </div>
-                        </div>
-                        <p className={`text-xs leading-relaxed mt-1.5 font-sans font-semibold ${
-                          streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-100'
-                        }`}>
-                          {activeHydroMetrics.tastCorrelations.climateImpactNote}
-                        </p>
-                      </div>
-                    </div>
-                  </m.div>
-                )}
-
-                {streamlineDrawer === 'corridors' && (
-                  <m.div
-                    key="panel-corridors"
-                    initial={{ opacity: 0, height: 0, y: -6 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -6 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`overflow-hidden pt-2.5 border-t text-xs font-sans ${streamlinesTheme === 'light' ? 'border-stone-300' : 'border-slate-800'}`}
-                  >
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-sans">
-                      {/* Corridor 1 */}
-                      <div className={`p-4 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-cyan-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-cyan-400 text-white shadow-sm'
-                      }`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-xs font-sans uppercase font-black tracking-wide ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-cyan-300'
-                          }`}>Senegambia ➔ Caribbean</span>
-                          <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
-                            streamlinesTheme === 'light' ? 'text-stone-400' : 'text-slate-500'
-                          }`}>01</span>
-                        </div>
-                        <div className={`text-3xl sm:text-4xl font-serif font-black my-2 tracking-tight ${
-                          streamlinesTheme === 'light' ? 'text-cyan-950' : 'text-cyan-200'
-                        }`}>
-                          {activeSeason.transatlanticPassageDurationDays.senegambiaToCaribbean} <span className={`text-xs font-sans font-black uppercase tracking-wider ${
-                            streamlinesTheme === 'light' ? 'text-stone-700' : 'text-cyan-400'
-                          }`}>days transit</span>
-                        </div>
-                        <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
-                          streamlinesTheme === 'light' ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-                        }`}>Canary Current + NE Trades</div>
-                      </div>
-
-                      {/* Corridor 2 */}
-                      <div className={`p-4 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-amber-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-amber-400 text-white shadow-sm'
-                      }`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-xs font-sans uppercase font-black tracking-wide ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-amber-300'
-                          }`}>Benin ➔ Bahia</span>
-                          <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
-                            streamlinesTheme === 'light' ? 'text-stone-400' : 'text-slate-500'
-                          }`}>02</span>
-                        </div>
-                        <div className={`text-3xl sm:text-4xl font-serif font-black my-2 tracking-tight ${
-                          streamlinesTheme === 'light' ? 'text-amber-950' : 'text-amber-200'
-                        }`}>
-                          {activeSeason.transatlanticPassageDurationDays.bightOfBeninToBahia} <span className={`text-xs font-sans font-black uppercase tracking-wider ${
-                            streamlinesTheme === 'light' ? 'text-stone-700' : 'text-amber-400'
-                          }`}>days transit</span>
-                        </div>
-                        <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
-                          streamlinesTheme === 'light' ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-                        }`}>Equatorial Flow Vector</div>
-                      </div>
-
-                      {/* Corridor 3 */}
-                      <div className={`p-4 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-emerald-600 text-stone-950 shadow-sm' : 'bg-slate-900 border-emerald-400 text-white shadow-sm'
-                      }`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-xs font-sans uppercase font-black tracking-wide ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-emerald-300'
-                          }`}>Angola ➔ Rio (Fastest)</span>
-                          <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
-                            streamlinesTheme === 'light' ? 'text-stone-400' : 'text-slate-500'
-                          }`}>03</span>
-                        </div>
-                        <div className={`text-3xl sm:text-4xl font-serif font-black my-2 tracking-tight ${
-                          streamlinesTheme === 'light' ? 'text-emerald-950' : 'text-emerald-200'
-                        }`}>
-                          {activeSeason.transatlanticPassageDurationDays.angolaToRioDeJaneiro} <span className={`text-xs font-sans font-black uppercase tracking-wider ${
-                            streamlinesTheme === 'light' ? 'text-stone-700' : 'text-emerald-400'
-                          }`}>days transit</span>
-                        </div>
-                        <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
-                          streamlinesTheme === 'light' ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-                        }`}>South Atlantic Gyre Conveyor</div>
-                      </div>
-
-                      {/* Corridor 4 */}
-                      <div className={`p-4 rounded-xl border-2 flex flex-col justify-between ${
-                        streamlinesTheme === 'light' ? 'bg-white border-rose-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-rose-400 text-white shadow-sm'
-                      }`}>
-                        <div className="flex items-start justify-between gap-2">
-                          <span className={`text-xs font-sans uppercase font-black tracking-wide ${
-                            streamlinesTheme === 'light' ? 'text-stone-950' : 'text-rose-300'
-                          }`}>Mozambique ➔ Brazil</span>
-                          <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
-                            streamlinesTheme === 'light' ? 'text-stone-400' : 'text-slate-500'
-                          }`}>04</span>
-                        </div>
-                        <div className={`text-3xl sm:text-4xl font-serif font-black my-2 tracking-tight ${
-                          streamlinesTheme === 'light' ? 'text-rose-950' : 'text-rose-200'
-                        }`}>
-                          {activeSeason.transatlanticPassageDurationDays.mozambiqueToBrazil} <span className={`text-xs font-sans font-black uppercase tracking-wider ${
-                            streamlinesTheme === 'light' ? 'text-stone-700' : 'text-rose-400'
-                          }`}>days transit</span>
-                        </div>
-                        <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
-                          streamlinesTheme === 'light' ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-                        }`}>Indian Ocean Cape Rounding</div>
-                      </div>
-                    </div>
-                  </m.div>
-                )}
-
-                {streamlineDrawer === 'commentary' && (
-                  <m.div
-                    key="panel-commentary"
-                    initial={{ opacity: 0, height: 0, y: -6 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -6 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`overflow-hidden pt-2.5 border-t text-xs font-sans ${streamlinesTheme === 'light' ? 'border-stone-300' : 'border-slate-800'}`}
-                  >
-                    <div className={`p-4 rounded-xl border-2 flex flex-col md:flex-row items-start md:items-center justify-between gap-3.5 ${
-                      streamlinesTheme === 'light' ? 'bg-white border-stone-400 text-stone-950 shadow-sm' : 'bg-slate-900 border-cyan-400 text-white shadow-sm'
-                    }`}>
-                      <div className="space-y-1">
-                        <div className={`text-xs sm:text-sm uppercase font-black flex items-center gap-2 font-sans ${
-                          streamlinesTheme === 'light' ? 'text-stone-950' : 'text-cyan-300'
-                        }`}>
-                          <Activity className={`w-4 h-4 ${streamlinesTheme === 'light' ? 'text-cyan-700' : 'text-cyan-400'}`} />
-                          Prevailing Circulation Dynamics &amp; Hydrodynamic Determinism
-                        </div>
-                        <p className={`text-xs sm:text-sm leading-relaxed max-w-4xl font-semibold font-sans ${
-                          streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-100'
-                        }`}>
-                          {activeHydroMetrics.dominantVectorNote}
-                        </p>
-                      </div>
-                      <div className="shrink-0 text-right">
-                        <span className={`text-xs font-mono font-black uppercase tracking-wide ${
-                          streamlinesTheme === 'light' ? 'text-stone-900' : 'text-cyan-300'
-                        }`}>
-                          Harmattan: {activeSeason.harmattanIntensity}
-                        </span>
-                      </div>
-                    </div>
-                  </m.div>
-                )}
-
-                {streamlineDrawer === 'legend' && (
-                  <m.div
-                    key="panel-legend"
-                    initial={{ opacity: 0, height: 0, y: -6 }}
-                    animate={{ opacity: 1, height: 'auto', y: 0 }}
-                    exit={{ opacity: 0, height: 0, y: -6 }}
-                    transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-                    className={`overflow-hidden pt-2.5 border-t text-xs font-sans ${streamlinesTheme === 'light' ? 'border-stone-300' : 'border-slate-800'}`}
-                  >
-                    <div className={`flex flex-col md:flex-row items-start md:items-center justify-between gap-3 p-3.5 rounded-xl border-2 ${
-                      streamlinesTheme === 'light' ? 'bg-white border-stone-400 text-stone-950 shadow-sm' : 'bg-slate-900 border-slate-600 text-white shadow-sm'
-                    }`}>
-                      <div className="flex flex-wrap items-center gap-4 text-xs font-sans">
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-3.5 h-3.5 rounded-full border-2 ${streamlinesTheme === 'light' ? 'bg-white border-stone-900 shadow-sm' : 'bg-white border-slate-400 shadow-[0_0_8px_rgba(255,255,255,0.9)]'}`} />
-                          <strong className={streamlinesTheme === 'light' ? "text-stone-950 font-black" : "text-white font-black"}>Trade Winds (White Arrows):</strong> 
-                          <span className={streamlinesTheme === 'light' ? "text-stone-900 font-bold" : "text-slate-200 font-bold"}>Atmospheric Vectors</span>
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-3.5 h-3.5 rounded-full ${streamlinesTheme === 'light' ? 'bg-cyan-600' : 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]'}`} />
-                          <strong className={streamlinesTheme === 'light' ? "text-stone-950 font-black" : "text-white font-black"}>Cold Upwelling Swell:</strong> 
-                          <span className={streamlinesTheme === 'light' ? "text-stone-900 font-bold" : "text-slate-200 font-bold"}>Canary &amp; Benguela (Swimming)</span>
-                        </span>
-                        <span className="flex items-center gap-1.5">
-                          <span className={`w-3.5 h-3.5 rounded-full ${streamlinesTheme === 'light' ? 'bg-amber-600' : 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]'}`} />
-                          <strong className={streamlinesTheme === 'light' ? "text-stone-950 font-black" : "text-white font-black"}>Warm Equatorial Currents:</strong> 
-                          <span className={streamlinesTheme === 'light' ? "text-stone-900 font-bold" : "text-slate-200 font-bold"}>Guinea &amp; South Eq.</span>
-                        </span>
-                      </div>
-
-                      <div className="flex flex-wrap items-center gap-3 text-xs font-bold font-sans">
-                        <span className={streamlinesTheme === 'light' ? "text-stone-900" : "text-slate-200"}>ITCZ: <strong className={streamlinesTheme === 'light' ? "text-cyan-950 font-black" : "text-cyan-300 font-black"}>{activeSeason.itczPosition}</strong></span>
-                        <span>•</span>
-                        <span className={streamlinesTheme === 'light' ? "text-stone-900" : "text-slate-200"}>Harmattan: <strong className={streamlinesTheme === 'light' ? "text-amber-950 font-black" : "text-amber-300 font-black"}>{activeSeason.harmattanIntensity}</strong></span>
-                      </div>
-                    </div>
-                  </m.div>
-                )}
-              </AnimatePresence>
+              <StreamlineInfoDrawers
+                streamlineDrawer={streamlineDrawer}
+                streamlinesTheme={streamlinesTheme}
+                activeSeason={activeSeason}
+                activeHydroMetrics={activeHydroMetrics}
+              />
             </m.div>
           </div>
 
@@ -1070,136 +801,36 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               </p>
             </div>
 
-            <StaggerGrid 
-              role="region" 
-              aria-label="Pre-Colonial Kingdoms and Polities Grid" 
-              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 text-left"
-            >
-              {PRE_COLONIAL_ENTITIES.map(entity => (
-                <m.div
-                  key={entity.id}
-                  layout="position"
-                  whileHover={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          y: -4,
-                          boxShadow: `0 12px 28px -6px ${entity.color}35`,
-                          borderColor: `${entity.color}70`,
-                          transition: SPRING_SNAPPY
-                        }
-                  }
-                  whileTap={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          scale: 0.985,
-                          transition: SPRING_TACTILE
-                        }
-                  }
-                  className={`p-5 rounded-3xl bg-white dark:bg-stone-900 border shadow-xs transition-colors flex flex-col justify-between space-y-4 group select-none ${
-                    highlightedKingdomId === entity.id
-                      ? 'border-purple-500 ring-2 ring-purple-500/60 dark:border-purple-400'
-                      : 'border-stone-200 dark:border-stone-800'
-                  }`}
-                >
-                  <div className="space-y-3.5">
-                    <div className="flex items-center justify-between gap-2 text-2xs">
-                      <span className="inline-flex items-center gap-1.5 font-sans font-bold text-stone-800 dark:text-stone-200">
-                        <svg viewBox="0 0 8 8" className="w-2 h-2 shrink-0" aria-hidden="true">
-                          <circle cx="4" cy="4" r="4" fill={entity.color} />
-                        </svg>
-                        <span className="truncate max-w-[140px]">{entity.regionBadge}</span>
-                      </span>
-
-                      <span className="text-3xs font-mono font-bold text-stone-600 dark:text-stone-400 shrink-0 text-right">
-                        {entity.period}
-                      </span>
-                    </div>
-
-                    <div>
-                      <h3 className="font-serif font-bold text-lg text-stone-900 dark:text-stone-100 group-hover:text-purple-700 dark:group-hover:text-purple-400 transition-colors leading-snug">
-                        {entity.name}
-                      </h3>
-                    </div>
-
-                    <p className="font-sans text-xs sm:text-[13px] leading-relaxed text-stone-700 dark:text-stone-300 font-normal">
-                      {entity.significance}
-                    </p>
-                  </div>
-
-                  <div className="space-y-2.5 pt-3.5 border-t border-stone-100 dark:border-stone-800 font-sans text-xs">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">Historical Capital:</span>
-                      <span className="font-semibold text-stone-900 dark:text-stone-100 text-right truncate">{entity.capital}</span>
-                    </div>
-                    <div className="flex items-baseline justify-between gap-2">
-                      <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">Trade Specialties:</span>
-                      <span className="font-semibold text-stone-900 dark:text-stone-100 text-right truncate">{entity.tradeSpecialty}</span>
-                    </div>
-                    <div className="pt-1">
-                      <span className="text-stone-500 dark:text-stone-400 block text-3xs uppercase font-mono font-bold">Modern Territorial Footprint:</span>
-                      <span className="text-purple-700 dark:text-purple-300 font-semibold leading-tight block mt-0.5">{entity.modernCountries.join(', ')}</span>
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 mt-2">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const rec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['benin-kingdom'];
-                          if (rec) {
-                            setSelectedArtifactKingdom(rec);
-                          } else {
-                            ensureDetailedKingdomsLoaded().then(() => {
-                              const loadedRec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['benin-kingdom'];
-                              if (loadedRec) setSelectedArtifactKingdom(loadedRec);
-                            });
-                          }
-                        }}
-                        className="py-2 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                        title={`Inspect ${entity.name} 3D Material Culture Artifacts`}
-                      >
-                        <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                        <span>3D Artifact</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          const rec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['kongo-kingdom'];
-                          if (rec) {
-                            setSelectedDynastyKingdom(rec);
-                          } else {
-                            ensureDetailedKingdomsLoaded().then(() => {
-                              const loadedRec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['kongo-kingdom'];
-                              if (loadedRec) setSelectedDynastyKingdom(loadedRec);
-                            });
-                          }
-                        }}
-                        className="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                        title={`Inspect ${entity.name} Dynastic Succession & Queen Mothers`}
-                      >
-                        <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>Dynasty</span>
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFocusedEntity(entity);
-                          handleSelectWorkbenchTab('curtain');
-                        }}
-                        className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-3xs font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                        title={`View ${entity.name} on Map Curtain`}
-                      >
-                        <span>Curtain</span>
-                        <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-                      </button>
-                    </div>
-                  </div>
-                </m.div>
-              ))}
-            </StaggerGrid>
+            <PreColonialKingdomsGrid
+              highlightedKingdomId={highlightedKingdomId}
+              reducedMotion={reducedMotion}
+              onOpenArtifact={(entity) => {
+                const rec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['benin-kingdom'];
+                if (rec) {
+                  setSelectedArtifactKingdom(rec);
+                } else {
+                  ensureDetailedKingdomsLoaded().then(() => {
+                    const loadedRec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['benin-kingdom'];
+                    if (loadedRec) setSelectedArtifactKingdom(loadedRec);
+                  });
+                }
+              }}
+              onOpenDynasty={(entity) => {
+                const rec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['kongo-kingdom'];
+                if (rec) {
+                  setSelectedDynastyKingdom(rec);
+                } else {
+                  ensureDetailedKingdomsLoaded().then(() => {
+                    const loadedRec = DETAILED_KINGDOMS_DATA[entity.id] || DETAILED_KINGDOMS_DATA['kongo-kingdom'];
+                    if (loadedRec) setSelectedDynastyKingdom(loadedRec);
+                  });
+                }
+              }}
+              onOpenOnCurtain={(entity) => {
+                setFocusedEntity(entity);
+                handleSelectWorkbenchTab('curtain');
+              }}
+            />
           </div>
 
           <Suspense fallback={null}>

@@ -274,14 +274,14 @@ describe('Voice Engine, Offline Archive Pinning & AtlasSelect', () => {
 
       fireEvent.click(trigger);
       expect(trigger.getAttribute('aria-expanded')).toBe('true');
-      expect(screen.getByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
+      expect(await screen.findByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
 
       fireEvent.keyDown(document, { key: 'Escape' });
       expect(trigger.getAttribute('aria-expanded')).toBe('false');
       expect(screen.queryByRole('status', { name: 'Active welcome voice greeting' })).toBeNull();
 
       fireEvent.click(trigger);
-      expect(screen.getByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
+      expect(await screen.findByRole('status', { name: 'Active welcome voice greeting' })).toBeTruthy();
 
       fireEvent.mouseDown(screen.getByRole('button', { name: 'Outside Target' }));
       expect(trigger.getAttribute('aria-expanded')).toBe('false');

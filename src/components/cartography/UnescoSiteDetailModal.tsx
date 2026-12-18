@@ -2,6 +2,7 @@ import React from 'react';
 import { AnimatePresence } from 'motion/react';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { AtlasDialog } from '../common/AtlasDialog';
+import { ProgressiveImage } from '../common/ProgressiveImage';
 import { CountryFlag } from '../CountryFlag';
 import { atlas } from '../../data/atlas-store';
 import {
@@ -131,20 +132,15 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
           <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
             {/* Visual Header / Photo Preview */}
             <div className="relative aspect-video w-full rounded-2xl overflow-hidden bg-stone-200 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800/80 shadow-inner group">
-              <img
+              <ProgressiveImage
                 src={displayImage}
+                fallbackSrc={`https://whc.unesco.org/uploads/sites/site_${site.idNumber}.jpg`}
                 alt={site.site}
                 width={640}
                 height={360}
-                decoding="async"
-                className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-                onError={e => {
-                  // Fallback to official UNESCO pattern if custom fails
-                  const img = e.currentTarget;
-                  if (!img.src.includes(`site_${site.idNumber}`)) {
-                    img.src = `https://whc.unesco.org/uploads/sites/site_${site.idNumber}.jpg`;
-                  }
-                }}
+                priority
+                containerClassName="w-full h-full"
+                className="w-full h-full object-cover transition-[opacity,transform] duration-700 group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-stone-950/85 via-stone-950/25 to-transparent pointer-events-none" />
 

@@ -11,10 +11,9 @@ import {
   CY,
   AFRIATA_COUNTRY_CONDUITS,
 } from '../../data/afriataMasterTreeData';
-import { AFRIATA_REGIONS } from '../../data/afriataSourceData';
 import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
-import { findWikipediaEntry, WIKIPEDIA_TABLE_ENTRIES, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
-import { ALL_ADMIN1_SUBDIVISIONS, useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
+import { findWikipediaEntry, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
+import { useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { useFocalCanvasPanZoom } from '../../hooks/usePanZoomViewport';
 import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
 import type { WorkerSearchRequest, WorkerSearchResponse } from '../../workers/ethnicAtlasWorker';
@@ -26,9 +25,20 @@ import {
   getCachedEthnicTreeSvg,
   loadSharedEthnicTreeSvg,
   normalizeCountrySlug,
-  findConduitForCountry,
 } from './afriataExplorerMaps';
+import {
+  DisplacedGeoElement,
+  resetDisplacedTerritories,
+  alignCountryGeometryToLabel,
+} from './afriataTerritoryAlignment';
+import { computeCountryRegionBounds } from './afriataCountryZoom';
+import {
+  AfriataWorkerSearchItem,
+  buildAfriataSearchIndex,
+  filterAfriataSearchResults,
+} from './afriataSearchIndex';
 import { resolveEntityFromSvgElementData } from './afriataExplorerResolver';
+import { resolveSvgClickEntity } from './afriataSvgClick';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
 import { AfriataCanvasVectorOverlays, AfriataStageScreenOverlays } from './AfriataCanvasOverlays';
 import { AfriataExplorerDossierHost } from './AfriataExplorerDossierHost';
@@ -225,80 +235,20 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   // Independent Country Geography Alignment Engine
   // Transforms the SVG geography polygon directly under the radial country/ethnic label upon zoom
   const [isTerritoryAlignmentEnabled, setIsTerritoryAlignmentEnabled] = useState<boolean>(true);
-  const displacedGeoElementsRef = useRef<Array<{ element: SVGGraphicsElement; originalTransform: string }>>([]);
+  const displacedGeoElementsRef = useRef<DisplacedGeoElement[]>([]);
 
   const resetTerritoryDisplacements = useCallback(() => {
-    if (displacedGeoElementsRef.current.length > 0) {
-      displacedGeoElementsRef.current.forEach(({ element, originalTransform }) => {
-        if (originalTransform) {
-          element.setAttribute('transform', originalTransform);
-        } else {
-          element.removeAttribute('transform');
-        }
-        element.removeAttribute('data-displaced-territory');
-      });
-      displacedGeoElementsRef.current = [];
-    }
+    displacedGeoElementsRef.current = resetDisplacedTerritories(displacedGeoElementsRef.current);
   }, []);
 
   const alignCountryGeometryUnderLabel = useCallback((countryName: string) => {
-    if (!containerRef.current || !isTerritoryAlignmentEnabled || !countryName) return;
-
-    resetTerritoryDisplacements();
-
-    const cleanSlug = normalizeCountrySlug(countryName);
-    const conduit = findConduitForCountry(countryName);
-
-    if (!conduit) return;
-
-    // Direct curated lookup of the country polygon group in #geo--Africa--un-geoscheme
-    const targetGeoId = getGeoCountryId(countryName) || getGeoCountryId(conduit.name);
-    
-    let targetEl: SVGGraphicsElement | null = null;
-    if (targetGeoId) {
-      targetEl = containerRef.current.querySelector<SVGGraphicsElement>(`#${targetGeoId}`);
-    }
-    if (!targetEl) {
-      const slugVariants = [
-        cleanSlug,
-        cleanSlug === 'cabo-verde' ? 'cape-verde' : '',
-        cleanSlug === 'cape-verde' ? 'cabo-verde' : '',
-        cleanSlug === 'cote-d-ivoire' ? 'ivory-coast' : '',
-        cleanSlug === 'ivory-coast' ? 'cote-d-ivoire' : '',
-        cleanSlug === 'dr-congo' ? 'democratic-republic-of-the-congo' : '',
-        cleanSlug === 'republic-of-the-congo' ? 'congo' : ''
-      ].filter(Boolean);
-
-      for (const v of slugVariants) {
-        targetEl = containerRef.current.querySelector<SVGGraphicsElement>(`#geo--Africa--un-geoscheme g[id*="${v}" i]`) ||
-                   containerRef.current.querySelector<SVGGraphicsElement>(`g[id*="geo--country--${v}" i]`);
-        if (targetEl) break;
-      }
-    }
-
-    if (!targetEl || typeof targetEl.getBBox !== 'function') return;
-
-    try {
-      const bbox = targetEl.getBBox();
-      if (bbox && bbox.width > 5 && bbox.height > 5) {
-        const geoCenterX = bbox.x + bbox.width / 2;
-        const geoCenterY = bbox.y + bbox.height / 2;
-
-        const deltaX = Math.round(conduit.labelX - geoCenterX);
-        const deltaY = Math.round(conduit.labelY - geoCenterY);
-
-        displacedGeoElementsRef.current.push({
-          element: targetEl,
-          originalTransform: targetEl.getAttribute('transform') || '',
-        });
-
-        targetEl.setAttribute('transform', `translate(${deltaX} ${deltaY})`);
-        targetEl.setAttribute('data-displaced-territory', 'true');
-      }
-    } catch {
-      // ignore getBBox calculation errors
-    }
-  }, [containerRef, isTerritoryAlignmentEnabled, resetTerritoryDisplacements]);
+    displacedGeoElementsRef.current = alignCountryGeometryToLabel({
+      containerEl: containerRef.current,
+      countryName,
+      isEnabled: isTerritoryAlignmentEnabled,
+      displacedElements: displacedGeoElementsRef.current,
+    });
+  }, [containerRef, isTerritoryAlignmentEnabled]);
 
   // Unified Floating Pill & Draggable Panel States (User requested: Unified Collapsed Pill default)
   const [isUnifiedPanelOpen, setIsUnifiedPanelOpen] = useState<boolean>(false);
@@ -324,7 +274,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   });
   
   // Web Worker for asynchronous background ethnic search and indexation
-  const [workerSearchResults, setWorkerSearchResults] = useState<{ id: string; name: string; type: 'ethnic' | 'country'; region: string; country?: string; languages?: string; x?: number; y?: number }[] | null>(null);
+  const [workerSearchResults, setWorkerSearchResults] = useState<AfriataWorkerSearchItem[] | null>(null);
   const ethnicWorkerRef = useRef<Worker | null>(null);
 
   // Transient Pinch-to-Zoom feedback badge state
@@ -541,128 +491,16 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     // 1. Center SVG Country Territory polygon under lineage label on zoom
     alignCountryGeometryUnderLabel(canonicalCountry);
 
-    let minX = Infinity;
-    let minY = Infinity;
-    let maxX = -Infinity;
-    let maxY = -Infinity;
-    let foundPoints = 0;
-
-    // 2. Gather all conduit geometric coordinates from AFRIATA_COUNTRY_CONDUITS
-    const conduit = findConduitForCountry(canonicalCountry);
-
-    if (conduit) {
-      // Include country label
-      minX = Math.min(minX, conduit.labelX - 100);
-      maxX = Math.max(maxX, conduit.labelX + 100);
-      minY = Math.min(minY, conduit.labelY - 50);
-      maxY = Math.max(maxY, conduit.labelY + 50);
-
-      // Include trunk start and end
-      minX = Math.min(minX, conduit.trunkEndX - 40, conduit.trunkStartX - 40);
-      maxX = Math.max(maxX, conduit.trunkEndX + 40, conduit.trunkStartX + 40);
-      minY = Math.min(minY, conduit.trunkEndY - 40, conduit.trunkStartY - 40);
-      maxY = Math.max(maxY, conduit.trunkEndY + 40, conduit.trunkStartY + 40);
-
-      // Include all ethnic group coordinates
-      if (conduit.ethnicGroups && conduit.ethnicGroups.length > 0) {
-        conduit.ethnicGroups.forEach(eg => {
-          minX = Math.min(minX, eg.nodeX - 70);
-          maxX = Math.max(maxX, eg.nodeX + 70);
-          minY = Math.min(minY, eg.nodeY - 40);
-          maxY = Math.max(maxY, eg.nodeY + 40);
-        });
-      }
-      foundPoints += 1;
-    }
-
-    // 3. Include entity fallback coordinates if valid in root SVG coordinates
-    if (entityFallbackCoords && entityFallbackCoords.x > 100 && entityFallbackCoords.y > 100) {
-      minX = Math.min(minX, entityFallbackCoords.x - 70);
-      maxX = Math.max(maxX, entityFallbackCoords.x + 70);
-      minY = Math.min(minY, entityFallbackCoords.y - 40);
-      maxY = Math.max(maxY, entityFallbackCoords.y + 40);
-      foundPoints += 1;
-    }
-
-    // 4. Include the country's actual geographic silhouette from #geo--Africa--un-geoscheme
-    if (containerRef.current) {
-      const geoId = getGeoCountryId(canonicalCountry);
-      if (geoId) {
-        const geoEl = containerRef.current.querySelector<SVGGraphicsElement>(`#${geoId}`);
-        if (geoEl && typeof geoEl.getBBox === 'function') {
-          try {
-            const b = geoEl.getBBox();
-            if (b && b.width > 2 && b.height > 2 && b.width < 3800 && b.height < 3800) {
-              let dx = 0;
-              let dy = 0;
-              const transformAttr = geoEl.getAttribute('transform');
-              if (transformAttr) {
-                const transMatch = transformAttr.match(/translate\(\s*([-\d.]+)[,\s]+([-\d.]+)\s*\)/i);
-                if (transMatch) {
-                  dx = parseFloat(transMatch[1]) || 0;
-                  dy = parseFloat(transMatch[2]) || 0;
-                }
-              }
-              const gX = b.x + dx;
-              const gY = b.y + dy;
-              minX = Math.min(minX, gX);
-              minY = Math.min(minY, gY);
-              maxX = Math.max(maxX, gX + b.width);
-              maxY = Math.max(maxY, gY + b.height);
-              foundPoints += 1;
-            }
-          } catch {
-            // ignore getBBox error
-          }
-        }
-      }
-
-      // 5. Query branch and node elements in the SVG DOM belonging to this country
-      const slugVariants = [
-        cleanSlug,
-        cleanSlug === 'cabo-verde' ? 'cape-verde' : '',
-        cleanSlug === 'cape-verde' ? 'cabo-verde' : '',
-        cleanSlug === 'cote-d-ivoire' ? 'ivory-coast' : '',
-        cleanSlug === 'ivory-coast' ? 'cote-d-ivoire' : '',
-        cleanSlug === 'dr-congo' ? 'drc' : '',
-        cleanSlug === 'republic-of-the-congo' ? 'rc' : '',
-        cleanSlug === 'equatorial-guinea' ? 'guine-eq' : '',
-        cleanSlug === 'guinea-bissau' ? 'guine-bissau' : '',
-        cleanSlug === 'guinea' ? 'guinea-conacry' : '',
-        cleanSlug === 'south-sudan' ? 'nubia--south-sudan' : ''
-      ].filter(Boolean);
-
-      const branchSelectors = slugVariants.flatMap(v => [
-        `[id*="branch--ethnic--"][id*="${v}"]`,
-        `[id*="branch--country--${v}"]`,
-        `[id*="--country--${v}"]`,
-        `[id="branches--country--${v}"]`,
-        `[id="nodes--ethnic--country--${v}"]`
-      ]).join(',');
-
-      try {
-        const elements = containerRef.current.querySelectorAll(branchSelectors);
-        elements.forEach(node => {
-          const svgEl = node as SVGGraphicsElement;
-          if (typeof svgEl.getBBox === 'function') {
-            const b = svgEl.getBBox();
-            if (b && b.x > 100 && b.y > 100 && b.width > 2 && b.height > 2 && b.width < 3500 && b.height < 3500) {
-              minX = Math.min(minX, b.x);
-              minY = Math.min(minY, b.y);
-              maxX = Math.max(maxX, b.x + b.width);
-              maxY = Math.max(maxY, b.y + b.height);
-              foundPoints += 1;
-            }
-          }
-        });
-      } catch {
-        // querySelector error fallback
-      }
-    }
+    const { conduit, bounds } = computeCountryRegionBounds({
+      containerEl: containerRef.current,
+      canonicalCountry,
+      cleanSlug,
+      entityFallbackCoords,
+    });
 
     const drawerOffset = isDossierCollapsed ? 0 : 380;
-    if (foundPoints > 0 && isFinite(minX) && isFinite(minY) && isFinite(maxX) && isFinite(maxY) && (maxX - minX) > 20) {
-      fitToBounds({ minX, minY, maxX, maxY }, { padding: 90, maxZoom: 2.6, minZoom: 0.85, drawerWidth: drawerOffset });
+    if (bounds) {
+      fitToBounds(bounds, { padding: 90, maxZoom: 2.6, minZoom: 0.85, drawerWidth: drawerOffset });
       setLiveAnnouncement(`Framed sovereign country silhouette, lineage branches, and nodes for ${canonicalCountry}`);
       return;
     }
@@ -674,7 +512,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       panToCoordinates(entityFallbackCoords.x, entityFallbackCoords.y, 1.9, { xOffset: drawerOffset });
       setLiveAnnouncement(`Framed ${canonicalCountry} lineages`);
     }
-  }, [fitToBounds, panToCoordinates, isDossierCollapsed]);
+  }, [fitToBounds, panToCoordinates, isDossierCollapsed, alignCountryGeometryUnderLabel]);
 
   // Combined search dataset enriched with Wikipedia African Atlas
   // Initialize Web Worker for background search off-main-thread
@@ -763,111 +601,17 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
 
   // Combined search dataset enriched with Wikipedia African Atlas & Historical Regions
   const searchIndex = useMemo(() => {
-    const list: { 
-      id: string; 
-      name: string; 
-      type: 'country' | 'ethnic' | 'region' | 'admin1'; 
-      region: string; 
-      country?: string; 
-      languages?: string;
-      x?: number; 
-      y?: number 
-    }[] = [];
-    
-    const seenNamesLower = new Set<string>();
-
-    // Regions
-    AFRIATA_REGIONS.forEach(r => {
-      seenNamesLower.add(r.label.toLowerCase());
-      list.push({ id: `region-${r.value}`, name: r.label, type: 'region', region: r.label });
-    });
-
-    // Countries & Ethnic Groups from Conduits
-    AFRIATA_COUNTRY_CONDUITS.forEach(c => {
-      seenNamesLower.add(c.name.toLowerCase());
-      list.push({
-        id: c.id,
-        name: c.name,
-        type: 'country',
-        region: c.region,
-        x: c.labelX,
-        y: c.labelY
-      });
-      c.ethnicGroups.forEach(eg => {
-        const wiki = findWikipediaEntry(eg.name);
-        seenNamesLower.add(eg.name.toLowerCase());
-        list.push({
-          id: `${c.id}-${eg.name.toLowerCase().replace(/\s+/g, '-')}`,
-          name: eg.name,
-          type: 'ethnic',
-          region: c.region,
-          country: c.name,
-          languages: wiki?.languages,
-          x: eg.nodeX,
-          y: eg.nodeY
-        });
-      });
-    });
-
-    // Additional entries from Wikipedia Master Table (O(1) deduplication)
-    WIKIPEDIA_TABLE_ENTRIES.forEach(w => {
-      const lowerName = w.name.toLowerCase();
-      if (!seenNamesLower.has(lowerName)) {
-        seenNamesLower.add(lowerName);
-        list.push({
-          id: `wiki-${lowerName.replace(/\s+/g, '-')}`,
-          name: w.name,
-          type: 'ethnic',
-          region: 'African Continent',
-          country: w.homeland ? w.homeland.split('(')[0].trim() : undefined,
-          languages: w.languages
-        });
-      }
-    });
-
-    // UN M49 Level 1 Administrative Subdivisions (Admin-1, O(1) conduit lookup)
-    ALL_ADMIN1_SUBDIVISIONS.forEach(adm => {
-      const conduit = findConduitForCountry(adm.iso3) || findConduitForCountry(adm.countryName);
-      list.push({
-        id: adm.id,
-        name: `${adm.name} (${adm.admin1Code})`,
-        type: 'admin1',
-        region: adm.regionName || 'UN Geoscheme',
-        country: adm.countryName,
-        x: conduit?.labelX,
-        y: conduit?.labelY
-      });
-    });
-
-    return list;
+    void wikiAtlasLoaded;
+    void geographyLoaded;
+    return buildAfriataSearchIndex();
   }, [wikiAtlasLoaded, geographyLoaded]);
 
   const searchResults = useMemo(() => {
-    if (!searchQuery.trim()) return [];
-    
-    // If worker results are populated, prioritize enriched worker results
-    if (workerSearchResults && workerSearchResults.length > 0) {
-      return workerSearchResults.slice(0, 10);
-    }
-
-    const q = searchQuery.toLowerCase();
-    return searchIndex.filter(item => {
-      if (item.name.toLowerCase().includes(q) || item.region.toLowerCase().includes(q)) return true;
-      if (item.country && item.country.toLowerCase().includes(q)) return true;
-      if (item.languages && item.languages.toLowerCase().includes(q)) return true;
-      
-      // Match historical region names if applicable
-      for (const [histRegion, countryIds] of Object.entries(HISTORICAL_REGION_COUNTRY_MAP)) {
-        if (histRegion.toLowerCase().includes(q)) {
-          const conduit = AFRIATA_COUNTRY_CONDUITS.find(c => 
-            (item.type === 'country' && c.name.toLowerCase() === item.name.toLowerCase() && countryIds.includes(c.id)) ||
-            (item.type === 'ethnic' && c.name.toLowerCase() === item.country?.toLowerCase() && countryIds.includes(c.id))
-          );
-          if (conduit) return true;
-        }
-      }
-      return false;
-    }).slice(0, 10);
+    return filterAfriataSearchResults({
+      searchQuery,
+      searchIndex,
+      workerSearchResults,
+    });
   }, [searchQuery, searchIndex, workerSearchResults]);
 
   // Deep-link into specific ethnic group when initialEthnicGroupId is provided
@@ -1052,130 +796,19 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     const target = e.target as SVGElement;
     if (!target || !containerRef.current) return;
 
-    // 1. Direct SVG element identification (prefer clicked <text> over broad structural wrapper <g>)
-    const clickedText = target.closest('text') as SVGElement | null;
-    const nearestIdEl = target.closest('[id]') as SVGElement | null;
-    let identified: SVGElement | null = nearestIdEl;
-
-    if (clickedText) {
-      const nearestId = nearestIdEl?.id || '';
-      const isNearestContainer =
-        !nearestIdEl ||
-        CONTAINER_GROUP_IDS.has(nearestId) ||
-        nearestId.startsWith('assoc--ethnic--country--') ||
-        nearestId.startsWith('branches--') ||
-        nearestId.startsWith('nodes--') ||
-        nearestId.startsWith('label--region--');
-      if (clickedText.id || isNearestContainer) {
-        identified = clickedText;
-      }
-    }
-
-    let entity: SelectedEntityData | null = null;
-    if (identified) {
-      entity = resolveEntityFromSvgElement(identified.id || '', identified);
-    }
-
-    // 2. Generous proximity fallback if direct element was background or missed thin glyph outline
-    if (!entity) {
-      const rect = getContainerRect();
-      if (!rect) return;
-      const clickClientX = e.clientX - rect.left;
-      const clickClientY = e.clientY - rect.top;
-      const currentScale = fitScale * zoom;
-      const svgX = (clickClientX - pos.x) / currentScale;
-      const svgY = (clickClientY - pos.y) / currentScale;
-
-      // Check proximity to country conduits (label and trunk endpoints)
-      let closestConduit: typeof AFRIATA_COUNTRY_CONDUITS[0] | null = null;
-      let minConduitDist = 140; // 140px generous SVG space hit radius
-      for (const c of AFRIATA_COUNTRY_CONDUITS) {
-        const distLabel = Math.hypot(svgX - c.labelX, svgY - c.labelY);
-        const distTrunkEnd = Math.hypot(svgX - c.trunkEndX, svgY - c.trunkEndY);
-        const d = Math.min(distLabel, distTrunkEnd);
-        if (d < minConduitDist) {
-          minConduitDist = d;
-          closestConduit = c;
-        }
-      }
-
-      // Check proximity to ethnic nodes
-      let closestEthnicGroup: { name: string; conduit: typeof AFRIATA_COUNTRY_CONDUITS[0]; x: number; y: number } | null = null;
-      let minEthnicDist = 80; // 80px generous SVG space hit radius
-      for (const c of AFRIATA_COUNTRY_CONDUITS) {
-        for (const eg of c.ethnicGroups) {
-          const d = Math.hypot(svgX - eg.nodeX, svgY - eg.nodeY);
-          if (d < minEthnicDist) {
-            minEthnicDist = d;
-            closestEthnicGroup = { name: eg.name, conduit: c, x: eg.nodeX, y: eg.nodeY };
-          }
-        }
-      }
-
-      if (closestEthnicGroup) {
-        const wiki = findWikipediaEntry(closestEthnicGroup.name);
-        entity = {
-          id: `node--ethnic--${closestEthnicGroup.name.toLowerCase().replace(/\s+/g, '-')}`,
-          name: closestEthnicGroup.name,
-          type: 'ethnic',
-          country: closestEthnicGroup.conduit.name,
-          region: closestEthnicGroup.conduit.region,
-          tastVolumeShare: closestEthnicGroup.conduit.tastVolumeShare,
-          linguisticFamily: wiki?.languages,
-          description: wiki?.extract || `Documented historical ethnic lineage for ${closestEthnicGroup.name}.`,
-          coords: { x: closestEthnicGroup.x, y: closestEthnicGroup.y, r: 14 }
-        };
-      } else if (closestConduit) {
-        entity = {
-          id: `country--${closestConduit.id}`,
-          name: closestConduit.name,
-          type: 'country',
-          country: closestConduit.name,
-          region: closestConduit.region,
-          tastVolumeShare: closestConduit.tastVolumeShare,
-          color: closestConduit.color,
-          description: `Sovereign conduit for ${closestConduit.name} carrying documented ethnic lineages.`,
-          coords: { x: closestConduit.labelX, y: closestConduit.labelY, r: 18 }
-        };
-      }
-    }
+    const entity = resolveSvgClickEntity({
+      target,
+      containerEl: containerRef.current,
+      clientX: e.clientX,
+      clientY: e.clientY,
+      containerRect: getContainerRect(),
+      pos,
+      scale: fitScale * zoom,
+      containerGroupIds: CONTAINER_GROUP_IDS,
+      resolveEntityFromSvgElement,
+    });
 
     if (entity) {
-      // If entity doesn't have coordinates, calculate them in true root SVG coordinate space
-      if (!entity.coords && identified && containerRef.current) {
-        const svgRoot = containerRef.current.querySelector('svg');
-        if (svgRoot && typeof (identified as SVGGraphicsElement).getScreenCTM === 'function' && typeof (identified as SVGGraphicsElement).getBBox === 'function') {
-          try {
-            const ctm = (identified as SVGGraphicsElement).getScreenCTM();
-            const rootCtm = svgRoot.getScreenCTM();
-            if (ctm && rootCtm) {
-              const bbox = (identified as SVGGraphicsElement).getBBox();
-              const p = svgRoot.createSVGPoint();
-              p.x = bbox.x + bbox.width / 2;
-              p.y = bbox.y + bbox.height / 2;
-              const rootPoint = p.matrixTransform(rootCtm.inverse().multiply(ctm));
-              if (rootPoint.x > 100 && rootPoint.y > 100 && rootPoint.x < 4250 && rootPoint.y < 4250) {
-                entity.coords = {
-                  x: rootPoint.x,
-                  y: rootPoint.y,
-                  r: Math.max(bbox.width, bbox.height) / 2 + 10
-                };
-              }
-            }
-          } catch {
-            // ignore if inside container
-          }
-        }
-      }
-
-      // If coordinates still missing, fallback to conduit label coordinates
-      if (!entity.coords && entity.country) {
-        const cond = findConduitForCountry(entity.country);
-        if (cond) {
-          entity.coords = { x: cond.labelX, y: cond.labelY, r: 16 };
-        }
-      }
-
       // Open the rich editorial panel
       setSelectedEntity(entity);
 

@@ -59,6 +59,7 @@ import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
 import { useAfricaMapAnalytics } from './africaMap/useAfricaMapAnalytics';
 import { useFocalCanvasPanZoom } from '../hooks/usePanZoomViewport';
 import { LiveOverridesBanner } from './common/LiveOverridesBanner';
+import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
 const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
@@ -423,20 +424,12 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const [exportIncludeWatermark] = useState<boolean>(true);
   const exportMenuRef = useRef<HTMLDivElement>(null);
 
-  // Close export menu on outside click
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent) {
-      if (exportMenuRef.current && !exportMenuRef.current.contains(event.target as Node)) {
-        setIsExportMenuOpen(false);
-      }
-    }
-    if (isExportMenuOpen) {
-      document.addEventListener('mousedown', handleClickOutside);
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-    };
-  }, [isExportMenuOpen]);
+  useDismissibleLayer({
+    isOpen: isExportMenuOpen,
+    onDismiss: () => setIsExportMenuOpen(false),
+    refs: [exportMenuRef],
+    pointerEvent: 'mousedown',
+  });
 
   // Region visibility state for interactive legend
   const [visibleRegions, setVisibleRegions] = useState<Set<AfricanRegion>>(

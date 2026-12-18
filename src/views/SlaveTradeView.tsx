@@ -33,6 +33,7 @@ import {
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 // Lazy-load overview, heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const SlaveTradeOverviewSection = lazyWithRetry(
@@ -169,6 +170,9 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(
     initialSubTab || (initialPortId ? 'ports' : 'overview')
   );
@@ -268,6 +272,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
       className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-[#EFE7D5]/80 dark:bg-zinc-900/90 border border-parchment-sand dark:border-zinc-800"
       items={PRIMARY_SECTIONS.map(sec => {
         const Icon = sec.icon;
+        const secKey = sec.id === 'analytics-query' ? 'slave_trade.sec_analytics' : `slave_trade.sec_${sec.id}`;
+        const translatedLabel = tOr(secKey, sec.label);
         return {
           id: sec.id,
           tabId: `slavetrade-section-tab-${sec.id}`,
@@ -275,8 +281,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           label: (
             <>
               <Icon className="w-3.5 h-3.5 shrink-0" />
-              <span className="hidden sm:inline">{sec.label}</span>
-              <span className="sm:hidden">{sec.shortLabel}</span>
+              <span className="hidden sm:inline">{translatedLabel}</span>
+              <span className="sm:hidden">{i18n && i18n.language !== 'en' ? translatedLabel.replace(/^\d+\.\s*/, '') : sec.shortLabel}</span>
             </>
           ),
         };
@@ -393,7 +399,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 pt-1">
               <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-parchment-sand dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs">
-                  <span className="font-mono uppercase text-3xs font-bold">Documented Voyages</span>
+                  <span className="font-mono uppercase text-3xs font-bold">{tOr('slave_trade.kpi_voyages', 'Documented Voyages')}</span>
                   <Compass className="w-4 h-4 text-orange-700 dark:text-emerald-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-stone-900 dark:text-zinc-100">
@@ -406,7 +412,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
               <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-parchment-sand dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs">
-                  <span className="font-mono uppercase text-3xs font-bold">Captives Embarked</span>
+                  <span className="font-mono uppercase text-3xs font-bold">{tOr('slave_trade.kpi_embarked', 'Captives Embarked')}</span>
                   <Users className="w-4 h-4 text-[#D97706] dark:text-amber-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-[#B45309] dark:text-amber-400">
@@ -419,7 +425,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
               <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-parchment-sand dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs">
-                  <span className="font-mono uppercase text-3xs font-bold">Captives Disembarked</span>
+                  <span className="font-mono uppercase text-3xs font-bold">{tOr('slave_trade.kpi_disembarked', 'Captives Disembarked')}</span>
                   <Building2 className="w-4 h-4 text-[#059669] dark:text-emerald-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-[#047857] dark:text-emerald-400">
@@ -432,7 +438,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
               <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-parchment-sand dark:border-zinc-800 space-y-1 shadow-xs">
                 <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs">
-                  <span className="font-mono uppercase text-3xs font-bold">Shipboard Mortality</span>
+                  <span className="font-mono uppercase text-3xs font-bold">{tOr('slave_trade.kpi_mortality', 'Shipboard Mortality')}</span>
                   <Skull className="w-4 h-4 text-[#DC2626] dark:text-rose-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-[#B91C1C] dark:text-rose-400">
@@ -445,7 +451,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
               <div className="density-kpi p-4 rounded-2xl bg-white/85 dark:bg-zinc-900/80 border border-parchment-sand dark:border-zinc-800 space-y-1 col-span-2 sm:col-span-1 shadow-xs">
                 <div className="flex items-center justify-between text-stone-500 dark:text-zinc-400 text-xs">
-                  <span className="font-mono uppercase text-3xs font-bold">Temporal Scope</span>
+                  <span className="font-mono uppercase text-3xs font-bold">{tOr('slave_trade.kpi_scope', 'Temporal Scope')}</span>
                   <Calendar className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-stone-900 dark:text-zinc-100">

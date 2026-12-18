@@ -360,9 +360,9 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             value={activeTab}
             onChange={handleAnalyticsTabChange}
             items={[
-              { id: 'rankings', tabId: 'analytics-mode-tab-rankings', controlsId: 'analytics-mode-panel-rankings', label: 'Rankings', icon: <TrendingUp className="w-4 h-4 relative z-10" /> },
-              { id: 'timeseries', tabId: 'analytics-mode-tab-timeseries', controlsId: 'analytics-mode-panel-timeseries', label: 'Time Series', icon: <Layers className="w-4 h-4 relative z-10" /> },
-              { id: 'correlation', tabId: 'analytics-mode-tab-correlation', controlsId: 'analytics-mode-panel-correlation', label: 'Correlations', icon: <ScatterIcon className="w-4 h-4 relative z-10" /> },
+              { id: 'rankings', tabId: 'analytics-mode-tab-rankings', controlsId: 'analytics-mode-panel-rankings', label: tOr('analytics.tab_rankings', 'Rankings'), icon: <TrendingUp className="w-4 h-4 relative z-10" /> },
+              { id: 'timeseries', tabId: 'analytics-mode-tab-timeseries', controlsId: 'analytics-mode-panel-timeseries', label: tOr('analytics.tab_timeseries', 'Time Series'), icon: <Layers className="w-4 h-4 relative z-10" /> },
+              { id: 'correlation', tabId: 'analytics-mode-tab-correlation', controlsId: 'analytics-mode-panel-correlation', label: tOr('analytics.tab_correlation', 'Correlations'), icon: <ScatterIcon className="w-4 h-4 relative z-10" /> },
             ]}
             getTabClassName={(_item, isActive) =>
               `relative px-2.5 sm:px-3.5 py-2 rounded-xl text-xs md:text-sm font-semibold transition-colors duration-150 cursor-pointer select-none flex items-center gap-1.5 sm:gap-2 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -396,7 +396,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 font-mono uppercase tracking-wider">
               <ListFilter className="w-3.5 h-3.5 text-emerald-500" />
-              Select Domain
+              {tOr('analytics.select_domain', 'Select Domain')}
             </span>
             <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
               Active Domain: <strong className="text-zinc-900 dark:text-zinc-200">{selectedDomain}</strong>

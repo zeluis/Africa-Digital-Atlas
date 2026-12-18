@@ -32,7 +32,8 @@ const ArchivalLoupeModal = lazyWithRetry(
   'ArchivalLoupeModal'
 );
 import { DynamicIcon } from '../components/DynamicIcon';
-import { resolveAssetPath, getAssetCandidateUrls } from '../utils/assetPath';
+import { resolveAssetPath } from '../utils/assetPath';
+import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
 import { useAnimationActive } from '../hooks/useAnimationActive';
 
@@ -414,24 +415,14 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
               className="w-72 text-left bg-parchment/90 dark:bg-stone-900/90 backdrop-blur-md p-4 rounded-2xl border border-stone-300/80 dark:border-stone-700/80 shadow-md space-y-3 cursor-pointer hover:border-amber-500/50 hover:shadow-lg transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950">
-                <img 
-                  src={resolveAssetPath(heroState.url)} 
+                <ProgressiveImage
+                  src={heroState.url}
                   alt={heroState.title}
                   width={288}
                   height={216}
-                  loading="eager"
-                  decoding="async"
+                  priority
+                  containerClassName="w-full h-full"
                   className="w-full h-full object-cover grayscale contrast-110 group-hover:grayscale-0 group-hover:scale-105 transition-all duration-500"
-                  onError={(e) => {
-                    const el = e.currentTarget;
-                    const candidates = getAssetCandidateUrls(heroState.url);
-                    const currentIdx = parseInt(el.getAttribute('data-candidate-idx') || '0', 10);
-                    if (currentIdx + 1 < candidates.length) {
-                      const nextIdx = currentIdx + 1;
-                      el.setAttribute('data-candidate-idx', String(nextIdx));
-                      el.src = candidates[nextIdx];
-                    }
-                  }}
                 />
                 <div className="absolute top-2 right-2 px-2 py-0.5 rounded-md bg-stone-900/80 text-amber-400 text-4xs font-mono font-bold">
                   SI-OB-{heroState.id}

@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import { CANONICAL_VOYAGES } from '../../data/slaveVoyagesData';
 import { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
-import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
+import { ProgressiveImage } from '../common/ProgressiveImage';
 
 export interface StorySlide {
   id: string;
@@ -192,25 +192,14 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
         <div className="lg:col-span-7 p-6 md:p-8 flex flex-col justify-between bg-stone-100/50 dark:bg-stone-900/20 relative group border-b lg:border-b-0 lg:border-r border-stone-200 dark:border-stone-800 min-h-[300px] md:min-h-[420px]">
           {/* Background image container with smooth overlay */}
           <div className="absolute inset-0 z-0">
-            <img 
-              src={resolveAssetPath(activeStory.image)} 
+            <ProgressiveImage
+              src={activeStory.image}
               alt={activeStory.title}
               width={960}
               height={640}
-              loading="lazy"
-              decoding="async"
-              className="w-full h-full object-cover object-center transition-all duration-700 filter saturate-90 brightness-95"
               referrerPolicy="no-referrer"
-              onError={(e) => {
-                const el = e.currentTarget;
-                const candidates = getAssetCandidateUrls(activeStory.image);
-                const currentIdx = parseInt(el.getAttribute('data-candidate-idx') || '0', 10);
-                if (currentIdx + 1 < candidates.length) {
-                  const nextIdx = currentIdx + 1;
-                  el.setAttribute('data-candidate-idx', String(nextIdx));
-                  el.src = candidates[nextIdx];
-                }
-              }}
+              containerClassName="w-full h-full"
+              className="w-full h-full object-cover object-center transition-all duration-700 filter saturate-90 brightness-95"
             />
             {/* Measured Scrim for text overlay - compliant with 4.5:1 contrast ratio */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/50 to-black/30" />

@@ -8,7 +8,7 @@ import type { OverviewPerspective } from '../views/OverviewView';
 import type { AfricanRegion } from '../data/types';
 import { getPageInfo } from '../utils/navigationTitles';
 import { resolveAppBasePath } from '../utils/assetPath';
-import { parseAtlasHash, serializeAtlasRoute } from '../utils/urlRouting';
+import { parseAtlasHash, serializeAtlasRoute, type ParsedAtlasRoute } from '../utils/urlRouting';
 
 export interface AtlasRouteState {
   currentTab: CanonicalNavTab;
@@ -50,6 +50,247 @@ export interface AtlasRouteState {
   activeBlocId?: string;
 }
 
+type RouteApplyMode = 'url' | 'tab';
+
+interface RouteApplyContext {
+  parsed: ParsedAtlasRoute;
+  prev: AtlasRouteState;
+  mode: RouteApplyMode;
+  hasQuery: boolean;
+  hasIndParam: boolean;
+  isNoOp: boolean;
+  routeEntityOverride?: string;
+  routeRegionOverride?: AfricanRegion;
+}
+
+type RouteTabCodec = (ctx: RouteApplyContext) => Partial<AtlasRouteState>;
+
+const TAB_QUERY_CODECS: Record<string, RouteTabCodec> = {
+  overview: ({ parsed, mode }) => ({
+    overviewPerspective: parsed.overviewPerspective || 'mosaic',
+    ...(mode === 'tab' ? { activeArchivalTab: undefined } : {}),
+  }),
+  countries: ({ parsed }) => ({
+    countryActiveTab: parsed.countryTab || 'overview',
+  }),
+  pillars: ({ parsed, prev, mode, hasQuery }) => ({
+    activePillar: mode === 'url' || hasQuery ? parsed.pillarId || 'geography' : prev.activePillar,
+  }),
+  regions: ({ parsed, prev, mode, hasQuery, isNoOp, routeRegionOverride }) => ({
+    activeRegion:
+      mode === 'url'
+        ? parsed.region
+        : !isNoOp
+          ? routeRegionOverride ?? undefined
+          : prev.activeRegion,
+    regionalSection: mode === 'url' || hasQuery ? parsed.regionalSection : prev.regionalSection,
+    regionalMode: mode === 'url' || hasQuery ? parsed.regionalMode : undefined,
+  }),
+  analytics: ({ parsed, prev, mode, hasQuery, hasIndParam }) => ({
+    selectedIndicatorForAnalytics:
+      (mode === 'url' ? Boolean(parsed.indicator) : hasIndParam && Boolean(parsed.indicator))
+        ? parsed.indicator!
+        : prev.selectedIndicatorForAnalytics,
+    activeAnalyticsTab:
+      mode === 'url'
+        ? parsed.analyticsTab || 'rankings'
+        : hasQuery
+          ? parsed.analyticsTab || prev.activeAnalyticsTab
+          : prev.activeAnalyticsTab,
+    analyticsCorrX: (mode === 'url' || hasQuery) && parsed.corrX ? parsed.corrX : prev.analyticsCorrX,
+    analyticsCorrY: (mode === 'url' || hasQuery) && parsed.corrY ? parsed.corrY : prev.analyticsCorrY,
+  }),
+  map: ({ parsed, prev, mode, hasQuery }) => {
+    const apply = mode === 'url' || hasQuery;
+    return {
+      activeMapMetric: apply && parsed.indicator ? parsed.indicator : prev.activeMapMetric,
+      activeMapRegion:
+        mode === 'url'
+          ? parsed.mapRegion || 'All'
+          : hasQuery && parsed.mapRegion
+            ? parsed.mapRegion
+            : prev.activeMapRegion,
+      activeMapMode: apply ? parsed.mapMode : undefined,
+      activeMapCartographySource: apply ? parsed.mapCartographySource : undefined,
+      activeMapBlocId: apply ? parsed.mapBlocId : undefined,
+      activeMapYear: apply ? parsed.mapYear : undefined,
+      activeMapCorrX: apply ? parsed.corrX : undefined,
+      activeMapCorrY: apply ? parsed.corrY : undefined,
+      activeMapFocusCountryId: apply && parsed.mapFocusCountry ? parsed.entityId : undefined,
+      activeMapAdmin1Name: apply ? parsed.mapAdmin1 : undefined,
+      activeMapCriticalMinerals: apply ? Boolean(parsed.showCriticalMinerals) : false,
+      activeMapAkpCategory: apply ? parsed.akpCategory : undefined,
+    };
+  },
+  iconography: ({ parsed, prev, mode, hasQuery }) =>
+    mode === 'url'
+      ? {
+          activeIconographyPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeIconographyPlateId,
+          activeIconographySearchQuery:
+            parsed.searchQuery !== undefined ? parsed.searchQuery : prev.activeIconographySearchQuery,
+        }
+      : {
+          activeIconographyPlateId: hasQuery ? parsed.plateId : prev.activeIconographyPlateId,
+          activeIconographySearchQuery: hasQuery ? parsed.searchQuery : prev.activeIconographySearchQuery,
+        },
+  'archival-cartography': ({ parsed, prev, mode, hasQuery }) =>
+    mode === 'url'
+      ? {
+          activeArchivalPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeArchivalPlateId,
+          activeArchivalKingdomId: parsed.kingdomId !== undefined ? parsed.kingdomId : prev.activeArchivalKingdomId,
+          activeArchivalTab: parsed.archivalTab,
+          activeArchivalToponym: parsed.toponymQuery,
+        }
+      : {
+          activeArchivalPlateId: hasQuery ? parsed.plateId : undefined,
+          activeArchivalKingdomId: hasQuery ? parsed.kingdomId : undefined,
+          activeArchivalToponym: hasQuery ? parsed.toponymQuery : undefined,
+          activeArchivalTab: hasQuery ? parsed.archivalTab : 'curtain',
+        },
+  languages: ({ parsed, prev, mode, hasQuery }) => ({
+    activeLanguageId:
+      mode === 'url'
+        ? parsed.langId !== undefined
+          ? parsed.langId
+          : prev.activeLanguageId
+        : hasQuery
+          ? parsed.langId
+          : prev.activeLanguageId,
+  }),
+  heritage: ({ parsed, prev, mode, hasQuery }) => ({
+    selectedHeritageSiteId:
+      (mode === 'url' || hasQuery) && parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
+  }),
+  compare: ({ parsed, prev, mode, hasQuery }) => ({
+    compareInitialCountries:
+      (mode === 'url' || hasQuery) && parsed.compareCountries ? parsed.compareCountries : prev.compareInitialCountries,
+  }),
+  'slave-trade': ({ parsed, mode, hasQuery }) => ({
+    slaveTradeSubTab:
+      mode === 'url' || hasQuery ? parsed.slaveTradeSubTab || (parsed.portId ? 'ports' : 'overview') : 'overview',
+    activeSlaveTradePortId: mode === 'url' || hasQuery ? parsed.portId : undefined,
+  }),
+  'ethnic-tree': ({ parsed, mode, hasQuery }) => ({
+    activeEthnicGroupId: mode === 'url' || hasQuery ? parsed.ethnicGroupId : undefined,
+  }),
+  blocs: ({ parsed, mode, hasQuery }) => ({
+    activeBlocId: mode === 'url' || hasQuery ? parsed.blocId : undefined,
+  }),
+};
+
+/**
+ * Declarative state reducer shared symmetrically by browser hash/popstate
+ * navigation and programmatic `handleSelectTab` transitions.
+ */
+export function applyParsedRouteToState(
+  prev: AtlasRouteState,
+  parsed: ParsedAtlasRoute,
+  options?: {
+    mode?: RouteApplyMode;
+    queryString?: string;
+    isNoOp?: boolean;
+    routeEntityOverride?: string;
+    routeRegionOverride?: AfricanRegion;
+  }
+): AtlasRouteState {
+  const mode = options?.mode ?? 'url';
+  const queryString = options?.queryString ?? '';
+  const hasQuery = Boolean(queryString);
+  const hasIndParam = hasQuery && /(?:^|&)(?:ind|indicator)=/.test(queryString);
+  const isNoOp = options?.isNoOp ?? false;
+  const targetTab = parsed.tab;
+  const isRegional = targetTab === 'regions' || targetTab.startsWith('region-');
+  const codecKey = targetTab.startsWith('region-') ? 'regions' : targetTab;
+  const codec = TAB_QUERY_CODECS[codecKey];
+
+  const ctx: RouteApplyContext = {
+    parsed,
+    prev,
+    mode,
+    hasQuery,
+    hasIndParam,
+    isNoOp,
+    routeEntityOverride: options?.routeEntityOverride,
+    routeRegionOverride: options?.routeRegionOverride,
+  };
+
+  // Baseline resets for tab-scoped transient state when leaving a tab
+  const next: AtlasRouteState = {
+    ...prev,
+    currentTab: !isNoOp ? targetTab : prev.currentTab,
+    selectedEntityId:
+      mode === 'url'
+        ? parsed.entityId ?? prev.selectedEntityId
+        : !isNoOp && options?.routeEntityOverride
+          ? options.routeEntityOverride
+          : prev.selectedEntityId,
+    activeRegion:
+      mode === 'url'
+        ? parsed.region ?? prev.activeRegion
+        : !isNoOp
+          ? options?.routeRegionOverride ?? prev.activeRegion
+          : prev.activeRegion,
+    regionalSection: isRegional ? (mode === 'url' || hasQuery ? parsed.regionalSection : prev.regionalSection) : undefined,
+    regionalMode: targetTab === 'regions' ? (mode === 'url' || hasQuery ? parsed.regionalMode : undefined) : undefined,
+    activeMapMode: undefined,
+    activeMapCartographySource: undefined,
+    activeMapBlocId: undefined,
+    activeMapYear: undefined,
+    activeMapCorrX: undefined,
+    activeMapCorrY: undefined,
+    activeMapFocusCountryId: undefined,
+    activeMapAdmin1Name: undefined,
+    activeMapCriticalMinerals: false,
+    activeMapAkpCategory: undefined,
+    activeArchivalTab: undefined,
+    activeArchivalToponym: undefined,
+    activeSlaveTradePortId: undefined,
+    activeEthnicGroupId: undefined,
+    activeBlocId: undefined,
+    ...(mode === 'tab'
+      ? {
+          activeIconographyPlateId: undefined,
+          activeIconographySearchQuery: undefined,
+          activeArchivalPlateId: undefined,
+          activeArchivalKingdomId: undefined,
+          activeLanguageId: undefined,
+        }
+      : {
+          activeIconographyPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeIconographyPlateId,
+          activeIconographySearchQuery:
+            parsed.searchQuery !== undefined ? parsed.searchQuery : prev.activeIconographySearchQuery,
+          activeArchivalPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeArchivalPlateId,
+          activeArchivalKingdomId: parsed.kingdomId !== undefined ? parsed.kingdomId : prev.activeArchivalKingdomId,
+          activeLanguageId: parsed.langId !== undefined ? parsed.langId : prev.activeLanguageId,
+          selectedHeritageSiteId: parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
+          compareInitialCountries: parsed.compareCountries ?? prev.compareInitialCountries,
+        }),
+  };
+
+  if (targetTab.startsWith('region-') && parsed.region) {
+    next.activeRegion = !isNoOp ? parsed.region : prev.activeRegion;
+    next.regionalSection = mode === 'url' || hasQuery ? parsed.regionalSection : prev.regionalSection;
+    next.regionalMode = undefined;
+    return next;
+  }
+
+  return codec ? { ...next, ...codec(ctx) } : next;
+}
+
+const DEFAULT_ROUTE_STATE: AtlasRouteState = {
+  currentTab: 'overview',
+  selectedEntityId: 'NGA',
+  overviewPerspective: 'mosaic',
+  countryActiveTab: 'overview',
+  activePillar: 'geography',
+  selectedIndicatorForAnalytics: 'NY.GDP.MKTP.CD',
+  activeAnalyticsTab: 'rankings',
+  analyticsCorrX: 'NY.GDP.PCAP.CD',
+  analyticsCorrY: 'SP.DYN.LE00.IN',
+  activeMapCriticalMinerals: false,
+  slaveTradeSubTab: 'overview',
+};
+
 function resetViewportScroll(): void {
   if (typeof window !== 'undefined') {
     window.scrollTo({ top: 0, behavior: 'instant' });
@@ -63,46 +304,9 @@ export interface UseAtlasRouterOptions {
 export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
   const initialRoute = useMemo(() => parseAtlasHash(), []);
 
-  const [state, setState] = useState<AtlasRouteState>(() => ({
-    currentTab: initialRoute.tab || 'overview',
-    selectedEntityId: initialRoute.entityId || 'NGA',
-    overviewPerspective: initialRoute.overviewPerspective || 'mosaic',
-    countryActiveTab: initialRoute.countryTab || 'overview',
-    activePillar: initialRoute.pillarId || 'geography',
-    activeRegion: initialRoute.region,
-    regionalSection: initialRoute.regionalSection,
-    regionalMode: initialRoute.regionalMode,
-    selectedIndicatorForAnalytics: initialRoute.indicator || 'NY.GDP.MKTP.CD',
-    activeAnalyticsTab: initialRoute.analyticsTab || 'rankings',
-    analyticsCorrX: initialRoute.corrX || 'NY.GDP.PCAP.CD',
-    analyticsCorrY: initialRoute.corrY || 'SP.DYN.LE00.IN',
-    activeMapMetric: initialRoute.tab === 'map' ? initialRoute.indicator : undefined,
-    activeMapRegion: initialRoute.tab === 'map' ? initialRoute.mapRegion : undefined,
-    activeMapMode: initialRoute.tab === 'map' ? initialRoute.mapMode : undefined,
-    activeMapCartographySource: initialRoute.tab === 'map' ? initialRoute.mapCartographySource : undefined,
-    activeMapBlocId: initialRoute.tab === 'map' ? initialRoute.mapBlocId : undefined,
-    activeMapYear: initialRoute.tab === 'map' ? initialRoute.mapYear : undefined,
-    activeMapCorrX: initialRoute.tab === 'map' ? initialRoute.corrX : undefined,
-    activeMapCorrY: initialRoute.tab === 'map' ? initialRoute.corrY : undefined,
-    activeMapFocusCountryId:
-      initialRoute.tab === 'map' && initialRoute.mapFocusCountry ? initialRoute.entityId : undefined,
-    activeMapAdmin1Name: initialRoute.tab === 'map' ? initialRoute.mapAdmin1 : undefined,
-    activeMapCriticalMinerals: Boolean(initialRoute.tab === 'map' && initialRoute.showCriticalMinerals),
-    activeMapAkpCategory: initialRoute.tab === 'map' ? initialRoute.akpCategory : undefined,
-    activeIconographyPlateId: initialRoute.plateId,
-    activeArchivalPlateId: initialRoute.plateId,
-    activeArchivalKingdomId: initialRoute.kingdomId,
-    activeArchivalToponym: initialRoute.tab === 'archival-cartography' ? initialRoute.toponymQuery : undefined,
-    activeArchivalTab: initialRoute.archivalTab,
-    activeLanguageId: initialRoute.langId,
-    activeIconographySearchQuery: initialRoute.searchQuery,
-    compareInitialCountries: initialRoute.compareCountries,
-    selectedHeritageSiteId: initialRoute.siteId,
-    slaveTradeSubTab: initialRoute.slaveTradeSubTab || (initialRoute.portId ? 'ports' : 'overview'),
-    activeSlaveTradePortId: initialRoute.portId,
-    activeEthnicGroupId: initialRoute.ethnicGroupId,
-    activeBlocId: initialRoute.blocId,
-  }));
+  const [state, setState] = useState<AtlasRouteState>(() =>
+    applyParsedRouteToState(DEFAULT_ROUTE_STATE, initialRoute, { mode: 'url' })
+  );
 
   const [navHistory, setNavHistory] = useState<AtlasRouteState[]>([]);
   const shouldPushHistoryRef = useRef<boolean>(false);
@@ -171,62 +375,7 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
       const parsed = parseAtlasHash();
       preloadTabView(parsed.tab);
       React.startTransition(() => {
-        setState((prev) => {
-          const isMap = parsed.tab === 'map';
-          return {
-            ...prev,
-            currentTab: parsed.tab,
-            selectedEntityId: parsed.entityId ?? prev.selectedEntityId,
-            overviewPerspective:
-              parsed.tab === 'overview' ? parsed.overviewPerspective || 'mosaic' : prev.overviewPerspective,
-            countryActiveTab:
-              parsed.tab === 'countries' ? parsed.countryTab || 'overview' : prev.countryActiveTab,
-            activePillar: parsed.tab === 'pillars' ? parsed.pillarId || 'geography' : prev.activePillar,
-            activeRegion: parsed.region ?? (parsed.tab === 'regions' ? undefined : prev.activeRegion),
-            regionalSection:
-              parsed.tab === 'regions' || parsed.tab.startsWith('region-')
-                ? parsed.regionalSection
-                : undefined,
-            regionalMode: parsed.tab === 'regions' ? parsed.regionalMode : undefined,
-            selectedIndicatorForAnalytics:
-              parsed.indicator && !isMap ? parsed.indicator : prev.selectedIndicatorForAnalytics,
-            activeAnalyticsTab:
-              parsed.tab === 'analytics' ? parsed.analyticsTab || 'rankings' : prev.activeAnalyticsTab,
-            analyticsCorrX:
-              parsed.tab === 'analytics' && parsed.corrX ? parsed.corrX : prev.analyticsCorrX,
-            analyticsCorrY:
-              parsed.tab === 'analytics' && parsed.corrY ? parsed.corrY : prev.analyticsCorrY,
-            activeMapMetric: parsed.indicator && isMap ? parsed.indicator : prev.activeMapMetric,
-            activeMapRegion: isMap ? parsed.mapRegion || 'All' : prev.activeMapRegion,
-            activeMapMode: isMap ? parsed.mapMode : undefined,
-            activeMapCartographySource: isMap ? parsed.mapCartographySource : undefined,
-            activeMapBlocId: isMap ? parsed.mapBlocId : undefined,
-            activeMapYear: isMap ? parsed.mapYear : undefined,
-            activeMapCorrX: isMap ? parsed.corrX : undefined,
-            activeMapCorrY: isMap ? parsed.corrY : undefined,
-            activeMapFocusCountryId: isMap && parsed.mapFocusCountry ? parsed.entityId : undefined,
-            activeMapAdmin1Name: isMap ? parsed.mapAdmin1 : undefined,
-            activeMapCriticalMinerals: isMap ? Boolean(parsed.showCriticalMinerals) : false,
-            activeMapAkpCategory: isMap ? parsed.akpCategory : undefined,
-            activeIconographyPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeIconographyPlateId,
-            activeArchivalPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeArchivalPlateId,
-            activeArchivalKingdomId: parsed.kingdomId !== undefined ? parsed.kingdomId : prev.activeArchivalKingdomId,
-            activeArchivalTab: parsed.tab === 'archival-cartography' ? parsed.archivalTab : undefined,
-            activeArchivalToponym: parsed.tab === 'archival-cartography' ? parsed.toponymQuery : undefined,
-            activeLanguageId: parsed.langId !== undefined ? parsed.langId : prev.activeLanguageId,
-            activeIconographySearchQuery:
-              parsed.searchQuery !== undefined ? parsed.searchQuery : prev.activeIconographySearchQuery,
-            selectedHeritageSiteId: parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
-            compareInitialCountries: parsed.compareCountries ?? prev.compareInitialCountries,
-            slaveTradeSubTab:
-              parsed.tab === 'slave-trade'
-                ? parsed.slaveTradeSubTab || (parsed.portId ? 'ports' : 'overview')
-                : prev.slaveTradeSubTab,
-            activeSlaveTradePortId: parsed.tab === 'slave-trade' ? parsed.portId : undefined,
-            activeEthnicGroupId: parsed.tab === 'ethnic-tree' ? parsed.ethnicGroupId : undefined,
-            activeBlocId: parsed.tab === 'blocs' ? parsed.blocId : undefined,
-          };
-        });
+        setState((prev) => applyParsedRouteToState(prev, parsed, { mode: 'url' }));
       });
     };
     window.addEventListener('hashchange', handleUrlNavigation);
@@ -272,93 +421,15 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
       preloadTabView(targetTab);
 
       React.startTransition(() => {
-        setState((prev) => {
-          const isMap = targetTab === 'map';
-          const isRegional = targetTab === 'regions' || targetTab.startsWith('region-');
-          const hasQuery = Boolean(queryString);
-          const hasIndParam = hasQuery && /(?:^|&)(?:ind|indicator)=/.test(queryString);
-
-          return {
-            ...prev,
-            currentTab: !isNoOp ? targetTab : prev.currentTab,
-            selectedEntityId: !isNoOp && routeEntityOverride ? routeEntityOverride : prev.selectedEntityId,
-            activeRegion: !isNoOp
-              ? routeRegionOverride ?? (targetTab === 'regions' ? undefined : prev.activeRegion)
-              : prev.activeRegion,
-            overviewPerspective:
-              targetTab === 'overview' ? parsed.overviewPerspective || 'mosaic' : prev.overviewPerspective,
-            countryActiveTab: targetTab === 'countries' ? parsed.countryTab || 'overview' : prev.countryActiveTab,
-            activePillar:
-              targetTab === 'pillars' && hasQuery ? parsed.pillarId || 'geography' : prev.activePillar,
-            regionalSection: isRegional
-              ? hasQuery
-                ? parsed.regionalSection
-                : prev.regionalSection
-              : undefined,
-            regionalMode: targetTab === 'regions' && hasQuery ? parsed.regionalMode : undefined,
-            selectedIndicatorForAnalytics:
-              targetTab === 'analytics' && hasIndParam && parsed.indicator
-                ? parsed.indicator
-                : prev.selectedIndicatorForAnalytics,
-            activeAnalyticsTab:
-              targetTab === 'analytics' && hasQuery
-                ? parsed.analyticsTab || prev.activeAnalyticsTab
-                : prev.activeAnalyticsTab,
-            analyticsCorrX:
-              targetTab === 'analytics' && hasQuery && parsed.corrX ? parsed.corrX : prev.analyticsCorrX,
-            analyticsCorrY:
-              targetTab === 'analytics' && hasQuery && parsed.corrY ? parsed.corrY : prev.analyticsCorrY,
-            activeIconographyPlateId:
-              targetTab === 'iconography'
-                ? hasQuery
-                  ? parsed.plateId
-                  : prev.activeIconographyPlateId
-                : undefined,
-            activeIconographySearchQuery:
-              targetTab === 'iconography'
-                ? hasQuery
-                  ? parsed.searchQuery
-                  : prev.activeIconographySearchQuery
-                : undefined,
-            activeArchivalPlateId: targetTab === 'archival-cartography' && hasQuery ? parsed.plateId : undefined,
-            activeArchivalKingdomId:
-              targetTab === 'archival-cartography' && hasQuery ? parsed.kingdomId : undefined,
-            activeArchivalToponym:
-              targetTab === 'archival-cartography' && hasQuery ? parsed.toponymQuery : undefined,
-            activeArchivalTab:
-              targetTab === 'archival-cartography' ? (hasQuery ? parsed.archivalTab : 'curtain') : undefined,
-            activeLanguageId:
-              targetTab === 'languages' ? (hasQuery ? parsed.langId : prev.activeLanguageId) : undefined,
-            selectedHeritageSiteId:
-              hasQuery && parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
-            compareInitialCountries:
-              targetTab === 'compare' && hasQuery && parsed.compareCountries
-                ? parsed.compareCountries
-                : prev.compareInitialCountries,
-            slaveTradeSubTab:
-              targetTab === 'slave-trade'
-                ? hasQuery
-                  ? parsed.slaveTradeSubTab || (parsed.portId ? 'ports' : 'overview')
-                  : 'overview'
-                : prev.slaveTradeSubTab,
-            activeSlaveTradePortId: targetTab === 'slave-trade' && hasQuery ? parsed.portId : undefined,
-            activeEthnicGroupId: targetTab === 'ethnic-tree' && hasQuery ? parsed.ethnicGroupId : undefined,
-            activeBlocId: targetTab === 'blocs' && hasQuery ? parsed.blocId : undefined,
-            activeMapMode: isMap && hasQuery ? parsed.mapMode : undefined,
-            activeMapCartographySource: isMap && hasQuery ? parsed.mapCartographySource : undefined,
-            activeMapBlocId: isMap && hasQuery ? parsed.mapBlocId : undefined,
-            activeMapYear: isMap && hasQuery ? parsed.mapYear : undefined,
-            activeMapCorrX: isMap && hasQuery ? parsed.corrX : undefined,
-            activeMapCorrY: isMap && hasQuery ? parsed.corrY : undefined,
-            activeMapFocusCountryId:
-              isMap && hasQuery && parsed.mapFocusCountry ? parsed.entityId : undefined,
-            activeMapAdmin1Name: isMap && hasQuery ? parsed.mapAdmin1 : undefined,
-            activeMapCriticalMinerals: isMap && hasQuery ? Boolean(parsed.showCriticalMinerals) : false,
-            activeMapAkpCategory: isMap && hasQuery ? parsed.akpCategory : undefined,
-            activeMapMetric: isMap && hasQuery && parsed.indicator ? parsed.indicator : prev.activeMapMetric,
-            activeMapRegion: isMap && hasQuery && parsed.mapRegion ? parsed.mapRegion : prev.activeMapRegion,
-          };
-        });
+        setState((prev) =>
+          applyParsedRouteToState(prev, parsed, {
+            mode: 'tab',
+            queryString,
+            isNoOp,
+            routeEntityOverride,
+            routeRegionOverride,
+          })
+        );
       });
 
       if (!isNoOp) {

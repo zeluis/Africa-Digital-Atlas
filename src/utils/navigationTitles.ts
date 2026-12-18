@@ -1,6 +1,6 @@
 import type { CanonicalNavTab } from '../components/NavigationDrawer';
 import { AfricanRegion } from '../data/types';
-import { COUNTRIES_DATA } from '../data/africaRegionsMeta';
+import { UN_REGIONS, COUNTRY_NAV_TITLES } from '../data/africaRegionsCore';
 import {
   Compass,
   Map as MapIcon,
@@ -108,15 +108,17 @@ export function getPageInfo(
 
   if (tab === 'countries') {
     const normalizedId = selectedEntityId?.toUpperCase();
-    const entity = normalizedId ? COUNTRIES_DATA[normalizedId] : null;
-    if (entity) {
+    const entry = normalizedId ? COUNTRY_NAV_TITLES[normalizedId] : null;
+    if (entry && normalizedId) {
+      const [name, regionIdx] = entry;
+      const region = UN_REGIONS[regionIdx];
       return {
-        title: entity.name,
-        shortTitle: entity.name,
-        fullTitle: `${entity.name} (${entity.id}) — Sovereign Country Dossier`,
-        category: `${entity.region} • ${entity.id}`,
+        title: name,
+        shortTitle: name,
+        fullTitle: `${name} (${normalizedId}) — Sovereign Country Dossier`,
+        category: `${region} • ${normalizedId}`,
         Icon: MapPin,
-        badge: entity.id,
+        badge: normalizedId,
       };
     }
     return {
