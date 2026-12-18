@@ -158,21 +158,21 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         initial={{ opacity: 0, y: -16, scale: 0.95 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: -16, scale: 0.95 }}
-        className="absolute top-4 right-4 sm:right-6 z-30 flex items-center gap-2 p-1.5 pr-3 rounded-full bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_12px_40px_rgba(0,0,0,0.25)] dark:shadow-[0_12px_40px_rgba(0,0,0,0.6)] no-drag"
+        className="absolute top-3.5 right-3.5 z-30 flex items-center gap-2 p-1.5 pr-3 rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-300 dark:border-stone-700 shadow-md no-drag"
         id="wikipedia-ethnic-dossier-collapsed"
       >
         <button
           type="button"
           onClick={onToggleCollapse}
-          className="flex items-center gap-2 pl-2 text-left cursor-pointer hover:opacity-80 transition-opacity"
+          className="flex items-center gap-2 pl-1.5 text-left cursor-pointer hover:opacity-80 transition-opacity"
         >
-          <div className="w-7 h-7 rounded-full bg-ochre/20 text-ochre-rust dark:text-amber-soft grid place-items-center">
-            <BookOpen className="w-3.5 h-3.5" />
+          <div className="w-7 h-7 rounded-xl bg-amber-500/15 text-amber-800 dark:text-amber-300 grid place-items-center">
+            <BookOpen className="w-3.5 h-3.5" aria-hidden="true" />
           </div>
           <div className="flex flex-col">
-            <span className="text-xs font-bold text-ink-warm dark:text-ink-warm-light leading-tight flex items-center gap-1.5">
+            <span className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight flex items-center gap-1.5">
               {ethnicName}
-              {countryName && <span className="text-3xs text-sepia-muted dark:text-bronze-light font-normal">({countryName})</span>}
+              {countryName && <span className="text-3xs font-mono text-stone-600 dark:text-stone-400 font-normal">({countryName})</span>}
             </span>
             {hasPagination && (
               <span className="text-4xs font-mono text-ochre font-semibold">
@@ -226,32 +226,32 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
   }
 
   return (
-    <m.aside 
-      initial={{ opacity: 0, x: 28, scale: 0.98 }}
-      animate={{ opacity: 1, x: 0, scale: 1 }}
-      exit={{ opacity: 0, x: 20, scale: 0.98 }}
-      transition={{ type: "spring", damping: 27, stiffness: 330 }}
-      className="@container dossier-container absolute top-4 right-4 z-30 w-80 sm:w-96 max-h-[calc(100vh-32px)] flex flex-col rounded-3xl bg-parchment-cream dark:bg-parchment-dark border border-parchment-border dark:border-parchment-border-dark shadow-[0_16px_50px_rgba(75,55,35,0.18)] dark:shadow-[0_16px_50px_rgba(0,0,0,0.6)] overflow-hidden no-drag"
-      id="wikipedia-ethnic-dossier"
-      aria-label={`Encyclopedic dossier for ${ethnicName}`}
-    >
+      <m.aside 
+        initial={{ opacity: 0, x: 28, scale: 0.98 }}
+        animate={{ opacity: 1, x: 0, scale: 1 }}
+        exit={{ opacity: 0, x: 20, scale: 0.98 }}
+        transition={{ type: "spring", damping: 27, stiffness: 330 }}
+        className="@container dossier-container absolute top-3.5 right-3.5 bottom-3.5 z-30 w-80 sm:w-96 max-w-[calc(100vw-28px)] flex flex-col rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden no-drag"
+        id="wikipedia-ethnic-dossier"
+        aria-label={`Encyclopedic dossier for ${ethnicName}`}
+      >
       {/* 1. Header Bar with Linear Traversal & Collapse */}
-      <div className="flex items-center justify-between px-4 py-3 border-b border-parchment-border dark:border-parchment-border-dark bg-parchment-sepia/50 dark:bg-[#161412]/50">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200 dark:border-stone-800 bg-parchment/80 dark:bg-stone-950/80 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
-          <div className="w-7 h-7 rounded-xl bg-ochre/15 border border-ochre/30 text-ochre-rust dark:text-amber-soft grid place-items-center shrink-0">
-            <BookOpen className="w-4 h-4" />
+          <div className="w-7 h-7 rounded-xl bg-amber-900/10 dark:bg-amber-400/10 border border-amber-900/15 dark:border-amber-400/20 text-amber-800 dark:text-amber-400 grid place-items-center shrink-0">
+            <BookOpen className="w-4 h-4" aria-hidden="true" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h2 className="text-xs font-bold text-ink-warm dark:text-ink-warm-light leading-tight truncate">
+              <h2 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight truncate">
                 Wikipedia Cultural Dossier
               </h2>
-              <span className="inline-flex items-center px-1.5 py-0.5 text-4xs font-semibold rounded-md bg-[#1A73E8]/15 text-[#1A73E8] dark:text-[#8AB4F8] border border-[#1A73E8]/30 shrink-0">
-                <ShieldCheck className="w-2.5 h-2.5 mr-0.5" />
+              <span className="inline-flex items-center px-1.5 py-0.5 text-4xs font-mono font-semibold rounded-md bg-[#1A73E8]/15 text-[#1A73E8] dark:text-[#8AB4F8] border border-[#1A73E8]/30 shrink-0">
+                <ShieldCheck className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
                 Verified
               </span>
             </div>
-            <p className="text-3xs text-sepia-muted dark:text-bronze-light truncate">
+            <p className="text-3xs font-mono text-stone-600 dark:text-stone-400 truncate">
               {countryName ? `${countryName} Lineage Corpus` : 'Ethno-Historical Monograph'}
             </p>
           </div>
@@ -313,7 +313,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         <div className="flex-1 overflow-y-auto stable-gutter sleek-scrollbar-amber p-4 space-y-4 text-xs pb-10">
         {/* Visual Hero Image Banner (if available from Wikipedia) */}
         {dossier?.thumbnail && !imageFailed ? (
-          <div className="relative w-full rounded-2xl overflow-hidden border border-parchment-border dark:border-parchment-border-dark shadow-inner bg-black/10">
+          <div className="relative w-full rounded-2xl overflow-hidden border border-stone-200 dark:border-stone-800 shadow-inner bg-stone-900/5">
             <img 
               src={dossier.thumbnail} 
               alt={dossier.name}
@@ -343,44 +343,44 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             </div>
           </div>
         ) : (
-          <div className="relative w-full p-4 rounded-2xl border border-ochre/30 bg-gradient-to-br from-ochre/10 to-[#BF4342]/10 dark:from-ochre/15 dark:to-[#BF4342]/15">
+          <div className="relative w-full p-4 rounded-2xl border border-amber-500/25 bg-amber-500/10">
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-3xs uppercase tracking-wider font-mono text-ochre font-bold">
+                <span className="text-3xs uppercase tracking-wider font-mono text-amber-800 dark:text-amber-300 font-bold">
                   SOVEREIGN ETHNIC LINEAGE
                 </span>
-                <h3 className="text-lg font-serif font-bold text-ink-warm dark:text-ink-warm-light mt-0.5">
+                <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100 mt-0.5">
                   {dossier?.canonicalTitle || dossier?.article || `${ethnicName} people`}
                 </h3>
-                <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs text-sepia-muted dark:text-bronze-light">
-                  <span className="font-mono bg-ochre/15 text-ochre-rust dark:text-amber-soft px-2 py-0.5 rounded-md text-3xs font-semibold">
+                <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs text-stone-600 dark:text-stone-400">
+                  <span className="font-mono bg-amber-500/15 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded-md text-3xs font-semibold">
                     Tree Node: {ethnicName}
                   </span>
                   {(countryName || regionName) && (
                     <span className="flex items-center gap-1 text-2xs">
-                      <MapPin className="w-3 h-3 text-ochre" />
+                      <MapPin className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                       <span>{countryName ? `${countryName}` : ''}{regionName ? ` (${regionName})` : ''}</span>
                     </span>
                   )}
                 </div>
               </div>
-              <Sparkles className="w-5 h-5 text-ochre/60 shrink-0" />
+              <Sparkles className="w-5 h-5 text-amber-700/60 dark:text-amber-400/60 shrink-0" aria-hidden="true" />
             </div>
           </div>
         )}
 
         {/* Slave Voyages (TAST) Quantitative Context Banner */}
         {(tastVolumeShare !== undefined || cohortLabel) && (
-          <div className="p-3 rounded-2xl bg-parchment-sepia/80 dark:bg-[#161412]/80 border border-parchment-border dark:border-parchment-border-dark">
+          <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
-                <Flame className="w-3.5 h-3.5 text-[#BF4342]" />
-                <span className="font-semibold text-2xs text-ink-warm dark:text-ink-warm-light">
+                <Flame className="w-3.5 h-3.5 text-[#BF4342]" aria-hidden="true" />
+                <span className="font-semibold text-2xs text-stone-900 dark:text-stone-100">
                   Trans-Atlantic Slave Trade (TAST) Cohort
                 </span>
               </div>
               {tastVolumeShare !== undefined && (
-                <span className="inline-flex items-center gap-1.5 text-3xs font-mono font-bold text-ink-warm dark:text-ink-warm-light tabular-nums">
+                <span className="inline-flex items-center gap-1.5 text-3xs font-mono font-bold text-stone-900 dark:text-stone-100 tabular-nums">
                   <svg width="8" height="8" viewBox="0 0 8 8" className="shrink-0" aria-hidden="true">
                     <circle cx="4" cy="4" r="4" fill={cohortColor || '#049B4D'} />
                   </svg>
@@ -388,7 +388,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 </span>
               )}
             </div>
-            <p className="mt-1 text-2xs text-sepia-muted dark:text-bronze-light leading-relaxed">
+            <p className="mt-1 text-2xs text-stone-600 dark:text-stone-400 leading-relaxed">
               {cohortLabel 
                 ? `Mapped within the sovereign embarkation corridor: ${cohortLabel}.`
                 : `Documented demographic departure records cross-referenced in the Du Bois / Emory Trans-Atlantic Slave Trade (TAST) archives.`
@@ -400,7 +400,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         {/* Encyclopedic Summary Lead */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-3xs font-bold uppercase tracking-wider font-mono text-sepia-muted dark:text-bronze-light">
+            <span className="text-3xs font-bold uppercase tracking-wider font-mono text-stone-600 dark:text-stone-400">
               ENCYCLOPEDIC SUMMARY
             </span>
             {dossier?.url && (
@@ -408,24 +408,24 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 href={dossier.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-3xs text-ochre hover:underline flex items-center gap-1 shrink-0 font-medium"
+                className="text-3xs font-mono text-amber-700 dark:text-amber-400 hover:underline flex items-center gap-1 shrink-0 font-bold"
               >
                 <span>en.wikipedia.org</span>
-                <ExternalLink className="w-3 h-3" />
+                <ExternalLink className="w-3 h-3" aria-hidden="true" />
               </a>
             )}
           </div>
 
           <div 
             id="wikipedia-dossier-summary-card"
-            className="p-4 rounded-2xl bg-white/70 dark:bg-black/35 backdrop-blur-xs border border-parchment-border dark:border-parchment-border-dark shadow-xs hover:border-ochre/40 dark:hover:border-ochre/40 transition-colors space-y-2.5"
+            className="p-4 rounded-2xl bg-stone-50/90 dark:bg-stone-800/40 border border-stone-200 dark:border-stone-800 shadow-2xs hover:border-amber-500/40 transition-colors space-y-2.5"
           >
             {/* Prominent Canonical Wikipedia Title */}
-            <div className="flex items-baseline justify-between gap-2 border-b border-parchment-border/60 dark:border-parchment-border-dark/60 pb-2">
-              <h4 className="text-sm font-serif font-bold text-ink-warm dark:text-ink-warm-light">
+            <div className="flex items-baseline justify-between gap-2 border-b border-stone-200 dark:border-stone-800 pb-2">
+              <h4 className="text-sm font-serif font-bold text-stone-900 dark:text-stone-100">
                 {dossier?.canonicalTitle || dossier?.article || `${ethnicName} people`}
               </h4>
-              <span className="text-3xs text-sepia-muted dark:text-bronze-light font-mono">
+              <span className="text-3xs text-stone-600 dark:text-stone-400 font-mono">
                 Wikipedia Article
               </span>
             </div>
@@ -437,15 +437,15 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 aria-label="Loading summary paragraph"
                 role="status"
               >
-                <div className="h-3 bg-parchment-border/80 dark:bg-parchment-border-dark/80 rounded-md w-full motion-safe:animate-pulse" />
-                <div className="h-3 bg-parchment-border/70 dark:bg-parchment-border-dark/70 rounded-md w-[95%] motion-safe:animate-pulse" />
-                <div className="h-3 bg-parchment-border/60 dark:bg-parchment-border-dark/60 rounded-md w-[88%] motion-safe:animate-pulse" />
-                <div className="h-3 bg-parchment-border/50 dark:bg-parchment-border-dark/50 rounded-md w-[60%] motion-safe:animate-pulse" />
+                <div className="h-3 bg-stone-200 dark:bg-stone-700 rounded-md w-full motion-safe:animate-pulse" />
+                <div className="h-3 bg-stone-200/80 dark:bg-stone-700/80 rounded-md w-[95%] motion-safe:animate-pulse" />
+                <div className="h-3 bg-stone-200/70 dark:bg-stone-700/70 rounded-md w-[88%] motion-safe:animate-pulse" />
+                <div className="h-3 bg-stone-200/60 dark:bg-stone-700/60 rounded-md w-[60%] motion-safe:animate-pulse" />
               </div>
             ) : (
               <p 
                 id="wikipedia-summary-paragraph"
-                className="text-ink-warm dark:text-[#E8DFD5] leading-relaxed text-[13px] font-sans antialiased min-h-[96px]"
+                className="text-stone-800 dark:text-stone-200 leading-relaxed text-[13px] font-serif antialiased min-h-[96px]"
               >
                 {dossier?.extract || 
                   `The ${dossier?.canonicalTitle || `${ethnicName} people`} are an indigenous African population with extensive documented cultural, linguistic, and historical presence in ${countryName || 'Africa'}.`
@@ -620,21 +620,21 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
 
         {/* Click-Through Bottom Fade Overlay */}
         <div 
-          className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-parchment-cream dark:from-parchment-dark to-transparent pointer-events-none z-10" 
+          className="absolute bottom-0 left-0 right-0 h-10 bg-gradient-to-t from-white dark:from-stone-900 to-transparent pointer-events-none z-10" 
           aria-hidden="true"
         />
       </div>
 
       {/* 3. Bottom Action Footer */}
-      <div className="p-3 border-t border-parchment-border dark:border-parchment-border-dark bg-parchment-sepia/50 dark:bg-[#161412]/50 flex items-center gap-2">
+      <div className="p-3 border-t border-stone-200 dark:border-stone-800 bg-parchment/80 dark:bg-stone-950/80 flex items-center gap-2 shrink-0">
         {onFocusCoordinates && (
           <button
             type="button"
             onClick={onFocusCoordinates}
-            className="px-3 py-2 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-black/5 dark:bg-white/10 hover:bg-black/10 dark:hover:bg-white/15 text-ink-warm dark:text-ink-warm-light transition-all cursor-pointer"
+            className="px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-all cursor-pointer"
             title="Center tree camera on this ethnic branch"
           >
-            <Compass className="w-3.5 h-3.5 text-ochre" />
+            <Compass className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <span>Focus Node</span>
           </button>
         )}
@@ -644,10 +644,10 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             href={dossier.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex-1 px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-1.5 bg-ochre hover:bg-[#D66F3A] text-white shadow-sm transition-all cursor-pointer"
+            className="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 bg-amber-700 hover:bg-amber-800 text-white shadow-2xs transition-all cursor-pointer active:scale-95"
           >
             <span>Wikipedia Monograph</span>
-            <ExternalLink className="w-3.5 h-3.5" />
+            <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         )}
       </div>

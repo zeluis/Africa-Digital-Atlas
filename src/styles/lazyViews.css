@@ -1,18 +1,1 @@
-@reference "../index.css";
-@import "tailwindcss/utilities" source(none);
-@custom-variant dark (.dark &);
-
-@source "../views/ArchivalCartographyView.tsx";
-@source "../views/EthnicTreeOfLifeView.tsx";
-@source "../views/IconographyView.tsx";
-@source "../views/SlaveTradeView.tsx";
-@source "../views/MolecularLegaciesArticleView.tsx";
-@source "../views/ResearchReportArticleView.tsx";
-@source "../views/AfricanDevelopmentMasterReportView.tsx";
-@source "../views/ProvenanceQualityView.tsx";
-@source "../views/UniversalStyleGuideView.tsx";
-@source "../views/PrivacySectionView.tsx";
-@source "../views/HeritageView.tsx";
-@source "../components/cartography";
-@source "../components/slaveVoyages";
-@source "../components/ethnicTree";
+/* Consolidated into src/index.css so Tailwind v4 utility and responsive variant cascade order stays intact across all lazy chunks. */

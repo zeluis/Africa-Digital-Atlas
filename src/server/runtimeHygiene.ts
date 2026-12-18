@@ -342,6 +342,31 @@ export function createCompressionMiddleware({
     let bufferedBytes = 0;
     let mode: 'pending' | 'passthrough' | 'compress' = 'pending';
     let compressStream: zlib.BrotliCompress | zlib.Gzip | null = null;
+    let needUpstreamDrain = false;
+    let socketBackpressured = false;
+
+    const onSocketDrain = () => {
+      if (socketBackpressured) {
+        socketBackpressured = false;
+        if (needUpstreamDrain && compressStream && !compressStream.writableNeedDrain) {
+          needUpstreamDrain = false;
+        }
+        compressStream?.resume();
+      }
+    };
+    res.on('drain', onSocketDrain);
+
+    const cleanupListeners = () => {
+      res.off('drain', onSocketDrain);
+      if (compressStream && !res.writableFinished) {
+        compressStream.destroy();
+      }
+    };
+    res.once('close', cleanupListeners);
+    res.once('finish', () => {
+      res.off('drain', onSocketDrain);
+      res.off('close', cleanupListeners);
+    });
 
     const canCompressAtHeaders = (totalBytesHint?: number): boolean => {
       if (res.headersSent) return false;
@@ -361,7 +386,7 @@ export function createCompressionMiddleware({
       return true;
     };
 
-    const startCompressor = () => {
+    const startCompressor = (): boolean => {
       mode = 'compress';
       res.removeHeader('Content-Length');
       res.setHeader('Content-Encoding', negotiated);
@@ -369,32 +394,52 @@ export function createCompressionMiddleware({
       if (typeof etag === 'string' && !etag.startsWith('W/')) {
         res.setHeader('ETag', `W/${etag}`);
       }
-      compressStream =
+      const stream =
         negotiated === 'br'
           ? zlib.createBrotliCompress({
               params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 4 },
             })
           : zlib.createGzip({ level: 6 });
+      compressStream = stream;
 
-      compressStream.on('data', (chunk: Buffer) => {
-        origWrite(chunk);
+      stream.on('data', (chunk: Buffer) => {
+        if (origWrite(chunk) === false) {
+          socketBackpressured = true;
+          stream.pause();
+        }
       });
-      compressStream.on('end', () => {
+      stream.on('drain', () => {
+        if (!socketBackpressured && needUpstreamDrain) {
+          needUpstreamDrain = false;
+          res.emit('drain');
+        }
+      });
+      stream.on('end', () => {
         origEnd();
       });
-      compressStream.on('error', () => {
-        origEnd();
+      stream.on('error', () => {
+        if (!res.writableEnded) {
+          origEnd();
+        }
       });
 
+      let writeOk = true;
       for (const c of bufferedChunks) {
-        compressStream.write(c);
+        if (!stream.write(c)) {
+          writeOk = false;
+        }
       }
       bufferedChunks.length = 0;
       bufferedBytes = 0;
+      if (!writeOk) {
+        needUpstreamDrain = true;
+      }
+      return writeOk;
     };
 
     const switchToPassthrough = () => {
       mode = 'passthrough';
+      res.off('drain', onSocketDrain);
       res.write = origWrite as express.Response['write'];
       res.end = origEnd as express.Response['end'];
       for (const c of bufferedChunks) {
@@ -414,27 +459,34 @@ export function createCompressionMiddleware({
 
     res.write = ((chunk: unknown, encodingOrCb?: BufferEncoding | (() => void), cb?: () => void) => {
       const encoding = typeof encodingOrCb === 'string' ? encodingOrCb : undefined;
+      const doneCb = typeof encodingOrCb === 'function' ? encodingOrCb : cb;
       const buf = toBuffer(chunk, encoding);
       if (mode === 'passthrough') {
         return origWrite(chunk, encodingOrCb, cb);
       }
       if (mode === 'compress' && compressStream) {
-        return buf ? compressStream.write(buf, cb) : true;
+        if (!buf) {
+          if (doneCb) doneCb();
+          return true;
+        }
+        const ok = compressStream.write(buf, doneCb);
+        if (!ok) needUpstreamDrain = true;
+        return ok;
       }
       if (buf) {
         bufferedChunks.push(buf);
         bufferedBytes += buf.byteLength;
       }
+      let canContinue = true;
       if (bufferedBytes >= thresholdBytes) {
         if (canCompressAtHeaders()) {
-          startCompressor();
+          canContinue = startCompressor();
         } else {
           switchToPassthrough();
         }
       }
-      if (typeof encodingOrCb === 'function') encodingOrCb();
-      else if (typeof cb === 'function') cb();
-      return true;
+      if (doneCb) doneCb();
+      return canContinue;
     }) as express.Response['write'];
 
     res.end = ((chunk?: unknown, encodingOrCb?: BufferEncoding | (() => void), cb?: () => void) => {

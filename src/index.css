@@ -8,71 +8,8 @@
 @source "./data/unGeoschemeColors.ts";
 @source "./data/africaData.ts";
 @source "./utils/categoryTheme.ts";
-@source not "./components/slaveVoyages";
-@source not "./components/cartography";
-@source not "./components/ethnicTree";
-@source not "./views/ArchivalCartographyView.tsx";
-@source not "./views/EthnicTreeOfLifeView.tsx";
-@source not "./views/IconographyView.tsx";
-@source not "./views/SlaveTradeView.tsx";
-@source not "./views/MolecularLegaciesArticleView.tsx";
-@source not "./views/ResearchReportArticleView.tsx";
-@source not "./views/AfricanDevelopmentMasterReportView.tsx";
-@source not "./views/ProvenanceQualityView.tsx";
-@source not "./views/UniversalStyleGuideView.tsx";
-@source not "./views/PrivacySectionView.tsx";
-@source not "./views/HeritageView.tsx";
-@source not "./components/africaMap/africaMapPresets.ts";
-@source not "./components/africaMap/africaMapExport.ts";
-@source not "./components/search/searchIndexBuilder.ts";
-@source not "./components/navigation/navigationDrawerConfig.ts";
-@source not "./components/africaMap/useAfricaMapAnalytics.ts";
 
-@custom-variant dark (.dark &);
-
-@theme {
-  --text-2xs: 0.6875rem;
-  --text-2xs--line-height: 1.4;
-  --text-3xs: 0.625rem;
-  --text-3xs--line-height: 1.4;
-  --text-4xs: 0.5625rem;
-  --text-4xs--line-height: 1.35;
-
-  --color-parchment: #FAF8F5;
-  --color-parchment-cream: #FAF7F2;
-  --color-parchment-warm: #FAF6EE;
-  --color-parchment-muted: #F4EFE6;
-  --color-parchment-sepia: #F4EDE2;
-  --color-parchment-sand: #DCD3C1;
-  --color-parchment-tan: #DFCBB0;
-  --color-parchment-border: #E5DDD0;
-  --color-parchment-dark: #1E1B18;
-  --color-parchment-border-dark: #38322B;
-  --color-ochre: #E67E48;
-  --color-ochre-ink: #9A4312;
-  --color-ochre-rust: #B8571A;
-  --color-ochre-deep: #B85220;
-  --color-amber-soft: #FFA573;
-  --color-bronze-light: #B5A492;
-  --color-bronze-mid: #A79888;
-  --color-bronze-dark: #5E4F41;
-  --color-bronze-deep: #52463B;
-  --color-sepia-muted: #7D6B5A;
-  --color-sepia-light: #C4B7A6;
-  --color-plum-archive: #724E5B;
-  --color-plum-ink: #5F3B4A;
-  --color-plum-light: #E2B2C6;
-  --color-ink-warm: #2B241E;
-  --color-ink-warm-light: #F5EFE6;
-  --color-report-paper: #F6F4ED;
-  --color-report-border: #DCD9CE;
-  --color-report-border-dark: #2C2E2A;
-  --color-report-dark: #1B1D19;
-  --color-report-ink: #181816;
-  --color-report-muted: #55554E;
-  --color-report-ink-dark: #E6E3DB;
-  --color-report-muted-dark: #A8A499;
-}
+@import "./styles/theme.css";
 
 @layer base {
   :root {

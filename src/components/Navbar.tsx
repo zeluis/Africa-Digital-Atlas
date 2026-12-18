@@ -160,7 +160,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   {activePageInfo.title}
                 </span>
                 {activePageInfo.category && (
-                  <span className="font-mono text-4xs text-zinc-500 dark:text-zinc-400 truncate leading-none mt-0.5">
+                  <span className="font-mono text-4xs text-zinc-600 dark:text-zinc-400 truncate leading-none mt-0.5">
                     {activePageInfo.category}
                   </span>
                 )}
@@ -179,12 +179,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Search className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
-                <span className="hidden sm:inline font-sans text-xs text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 truncate">
+                <span className="hidden sm:inline font-sans text-xs text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 truncate">
                   Search 54 countries, indicators, or jump...
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 pl-2">
-                <kbd className="inline-flex items-center gap-0.5 bg-white dark:bg-zinc-950 border border-zinc-300/80 dark:border-zinc-700/80 px-1.5 py-0.5 rounded text-3xs font-mono text-zinc-500 dark:text-zinc-400 font-semibold shadow-2xs">
+                <kbd className="inline-flex items-center gap-0.5 bg-white dark:bg-zinc-950 border border-zinc-300/80 dark:border-zinc-700/80 px-1.5 py-0.5 rounded text-3xs font-mono text-zinc-600 dark:text-zinc-400 font-semibold shadow-2xs">
                   ⌘K
                 </kbd>
               </div>

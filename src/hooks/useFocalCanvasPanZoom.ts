@@ -92,6 +92,7 @@ export function useFocalCanvasPanZoom(
   const momentumAnimId = useRef<number | null>(null);
   const mouseMoveRafId = useRef<number | null>(null);
   const pendingMousePosRef = useRef<ViewportPosition | null>(null);
+  const capturedPointerIdRef = useRef<number | null>(null);
 
   const cachedRectRef = useRef<{ left: number; top: number; width: number; height: number } | null>(null);
   const onPinchStartRef = useRef(onPinchStart);
@@ -351,7 +352,6 @@ export function useFocalCanvasPanZoom(
           lastY: touch.clientY,
         };
         isDragging.current = true;
-        setIsDraggingState(true);
       }
     };
 
@@ -374,6 +374,9 @@ export function useFocalCanvasPanZoom(
         const dx = touch.clientX - dragStart.current.x;
         const dy = touch.clientY - dragStart.current.y;
         if (Math.hypot(dx, dy) > 8) {
+          if (!touchMoved) {
+            setIsDraggingState(true);
+          }
           touchMoved = true;
           dragStart.current.moved = true;
           e.preventDefault();
@@ -504,7 +507,6 @@ export function useFocalCanvasPanZoom(
       activePointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (activePointers.current.size === 1) {
         isDragging.current = true;
-        setIsDraggingState(true);
         dragStart.current = {
           x: e.clientX,
           y: e.clientY,
@@ -519,7 +521,6 @@ export function useFocalCanvasPanZoom(
           lastX: e.clientX,
           lastY: e.clientY,
         };
-        (e.target as HTMLElement).setPointerCapture?.(e.pointerId);
       }
     },
     [cancelMomentum, ignoreDragSelector, refreshContainerRect]
@@ -546,6 +547,17 @@ export function useFocalCanvasPanZoom(
     };
 
     if (Math.hypot(dx, dy) > 8) {
+      if (!dragStart.current.moved) {
+        setIsDraggingState(true);
+        if (capturedPointerIdRef.current === null) {
+          try {
+            containerRef.current?.setPointerCapture?.(e.pointerId);
+            capturedPointerIdRef.current = e.pointerId;
+          } catch {
+            // ignore unsupported pointer capture
+          }
+        }
+      }
       dragStart.current.moved = true;
     }
 
@@ -562,12 +574,20 @@ export function useFocalCanvasPanZoom(
         }
       });
     }
-  }, []);
+  }, [containerRef]);
 
   const handlePointerUp = useCallback(
     (e: React.PointerEvent) => {
       if (e.pointerType === 'touch') return;
       activePointers.current.delete(e.pointerId);
+      if (capturedPointerIdRef.current === e.pointerId) {
+        try {
+          containerRef.current?.releasePointerCapture?.(e.pointerId);
+        } catch {
+          // ignore
+        }
+        capturedPointerIdRef.current = null;
+      }
       if (mouseMoveRafId.current !== null) {
         cancelAnimationFrame(mouseMoveRafId.current);
         mouseMoveRafId.current = null;
@@ -580,10 +600,12 @@ export function useFocalCanvasPanZoom(
       if (activePointers.current.size === 0) {
         isDragging.current = false;
         setIsDraggingState(false);
-        startKineticGlide();
+        if (dragStart.current.moved) {
+          startKineticGlide();
+        }
       }
     },
-    [startKineticGlide]
+    [containerRef, startKineticGlide]
   );
 
   const handleMouseDown = useCallback(
@@ -592,7 +614,6 @@ export function useFocalCanvasPanZoom(
       cancelMomentum();
       refreshContainerRect();
       isDragging.current = true;
-      setIsDraggingState(true);
       dragStart.current = {
         x: e.clientX,
         y: e.clientY,
@@ -609,6 +630,9 @@ export function useFocalCanvasPanZoom(
     const dx = e.clientX - dragStart.current.x;
     const dy = e.clientY - dragStart.current.y;
     if (Math.hypot(dx, dy) > 8) {
+      if (!dragStart.current.moved) {
+        setIsDraggingState(true);
+      }
       dragStart.current.moved = true;
     }
     pendingMousePosRef.current = {

@@ -47,43 +47,46 @@ export function resolveEntityFromSvgElementData(
     };
   }
 
-  // 2. Country match: e.g. branch--country--niger or node--country--mali or label--country--cameroon
-  const countryMatch = id.match(/(?:branch|node|label)--country--([a-z0-9-]+)/);
-  if (countryMatch) {
-    const countryRawSlug = countryMatch[1];
-    const countrySlug = countryRawSlug.replace(/-\d+$/, ''); // strip trailing numeric suffix like -2
-    const conduit = AFRIATA_COUNTRY_CONDUITS.find(c =>
-      c.id.toLowerCase() === countrySlug ||
-      c.id.toLowerCase() === countryRawSlug ||
-      c.name.toLowerCase().replace(/\s+/g, '-') === countrySlug ||
-      (countrySlug === 'guinea-conacry' && c.id === 'guinea') ||
-      (countrySlug === 'guinea-eq' && c.id === 'equatorial-guinea') ||
-      (countrySlug === 'drc' && c.id === 'dr-congo') ||
-      (countrySlug === 'rc' && c.id === 'republic-of-the-congo') ||
-      (countrySlug === 'south-namibia' && c.id === 'namibia') ||
-      (countrySlug === 'cape-verde' && c.name.toLowerCase().includes('verde'))
-    );
-    if (conduit) {
-      return {
-        id,
-        name: conduit.name,
-        type: 'country',
-        country: conduit.name,
-        region: conduit.region,
-        tastVolumeShare: conduit.tastVolumeShare,
-        color: conduit.color,
-        description: `Sovereign conduit for ${conduit.name} carrying documented ethnic lineages and embarkation flows.`,
-        coords: { x: conduit.labelX, y: conduit.labelY, r: 16 }
-      };
+  // 2. Pure Country match: e.g. branch--country--niger or node--country--mali or label--country--cameroon
+  if (!id.includes('--ethnic--') && !id.startsWith('ethnic--')) {
+    const countryMatch = id.match(/(?:branch|node|label)--country--([a-z0-9-]+)/);
+    if (countryMatch) {
+      const countryRawSlug = countryMatch[1];
+      const countrySlug = countryRawSlug.replace(/-\d+$/, ''); // strip trailing numeric suffix like -2
+      const conduit = AFRIATA_COUNTRY_CONDUITS.find(c =>
+        c.id.toLowerCase() === countrySlug ||
+        c.id.toLowerCase() === countryRawSlug ||
+        c.name.toLowerCase().replace(/\s+/g, '-') === countrySlug ||
+        (countrySlug === 'guinea-conacry' && c.id === 'guinea') ||
+        (countrySlug === 'guinea-eq' && c.id === 'equatorial-guinea') ||
+        (countrySlug === 'drc' && c.id === 'dr-congo') ||
+        (countrySlug === 'rc' && c.id === 'republic-of-the-congo') ||
+        (countrySlug === 'south-namibia' && c.id === 'namibia') ||
+        (countrySlug === 'cape-verde' && c.name.toLowerCase().includes('verde'))
+      );
+      if (conduit) {
+        return {
+          id,
+          name: conduit.name,
+          type: 'country',
+          country: conduit.name,
+          region: conduit.region,
+          tastVolumeShare: conduit.tastVolumeShare,
+          color: conduit.color,
+          description: `Sovereign conduit for ${conduit.name} carrying documented ethnic lineages and embarkation flows.`,
+          coords: { x: conduit.labelX, y: conduit.labelY, r: 16 }
+        };
+      }
     }
   }
 
-  // 3. Ethnic match: e.g. branch--ethnic--tuareg--country--niger or label--ethnic--mafa or assoc--ethnic--baga--country--cabo-verde
-  const ethnicPattern = /(?:branch|node|label|assoc)--ethnic--([a-z0-9-]+)(?:--country--([a-z0-9-]+))?/;
-  const ethnicMatch = id.match(ethnicPattern);
+  // 3. Ethnic match: handles branch--ethnic--tuareg--country--niger, node--ethnic--dogon--country--mali,
+  // branch--country--cameroon--ethnic--mafa, label--ethnic--mafa, assoc--ethnic--baga--country--cabo-verde, or ethnic--dogon
+  const ethnicMatch = id.match(/(?:^|--)ethnic--([a-z0-9-]+?)(?=--|$)/);
   if (ethnicMatch) {
     const ethnicSlug = ethnicMatch[1];
-    let countrySlug = ethnicMatch[2]?.replace(/-\d+$/, '');
+    const countryInIdMatch = id.match(/(?:^|--)country--([a-z0-9-]+?)(?=--ethnic--|--|$)/);
+    let countrySlug = countryInIdMatch?.[1]?.replace(/-\d+$/, '');
 
     const textContent = element?.textContent?.trim();
     const rawName = textContent || ethnicSlug.charAt(0).toUpperCase() + ethnicSlug.slice(1).replace(/-/g, ' ');

@@ -73,21 +73,21 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
   return (
     <section 
       aria-label={`Historical Development & TAST Legacies: ${dossier.countryName}`}
-      className="rounded-2xl bg-[#F7F2E8]/90 dark:bg-[#1E1915]/90 border border-parchment-border dark:border-[#3D342C] p-3.5 sm:p-4 space-y-3.5 shadow-xs transition-colors"
+      className="rounded-2xl bg-parchment/70 dark:bg-stone-950/70 border border-stone-200 dark:border-stone-800 p-3.5 sm:p-4 space-y-3.5 shadow-2xs transition-colors"
     >
       {/* 1. Header Section */}
       <div className="flex items-start justify-between gap-2">
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap text-3xs font-mono font-bold uppercase tracking-wider">
-            <span className="text-ochre-rust dark:text-amber-soft">
+            <span className="text-amber-800 dark:text-amber-400">
               HISTORICAL FOUNDATIONS & TAST
             </span>
-            <span className="text-sepia-muted dark:text-bronze-light" aria-hidden="true">·</span>
+            <span className="text-stone-400" aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400">
               {dossier.countryCode}
             </span>
           </div>
-          <h4 className="text-sm sm:text-base font-serif font-bold text-ink-warm dark:text-ink-warm-light leading-tight">
+          <h4 className="text-sm sm:text-base font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">
             Transatlantic Extraction & Sovereign Foundations
           </h4>
         </div>
@@ -96,7 +96,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
           <button
             type="button"
             onClick={() => setIsExpanded(prev => !prev)}
-            className="p-1 rounded-lg text-sepia-muted hover:text-ink-warm dark:hover:text-ink-warm-light hover:bg-black/5 dark:hover:bg-white/5 transition-colors cursor-pointer shrink-0"
+            className="p-1 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
             title={isExpanded ? 'Collapse section' : 'Expand section'}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -104,19 +104,19 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
         )}
       </div>
 
-      {/* 2. Key Indicative Pills Grid (Tonal, Colorful, No heavy borders) */}
+      {/* 2. Key Indicative Cards Grid */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
         {/* TAST Extraction Zone */}
-        <div className="p-2.5 rounded-xl bg-amber-500/10 dark:bg-amber-500/10 border border-amber-500/20 flex items-start gap-2">
-          <Anchor className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/25 flex items-start gap-2">
+          <Anchor className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="block text-4xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+            <span className="block text-4xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
               TAST Region & Ports
             </span>
-            <p className="text-2xs font-semibold text-ink-warm dark:text-ink-warm-light truncate" title={dossier.historicalTastRegion}>
+            <p className="text-2xs font-semibold text-stone-900 dark:text-stone-100 truncate" title={dossier.historicalTastRegion}>
               {dossier.historicalTastRegion}
             </p>
-            <p className="text-3xs text-sepia-muted dark:text-bronze-light truncate mt-0.5" title={dossier.portsOfEmbarkation.join(', ')}>
+            <p className="text-3xs text-stone-600 dark:text-stone-400 truncate mt-0.5" title={dossier.portsOfEmbarkation.join(', ')}>
               Ports: {dossier.portsOfEmbarkation.slice(0, 3).join(', ')}
               {dossier.portsOfEmbarkation.length > 3 ? ` +${dossier.portsOfEmbarkation.length - 3}` : ''}
             </p>
@@ -124,16 +124,16 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
         </div>
 
         {/* Colonial Power & Monopoly Regime */}
-        <div className="p-2.5 rounded-xl bg-purple-500/10 dark:bg-purple-500/10 border border-purple-500/20 flex items-start gap-2">
-          <Landmark className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
+        <div className="p-2.5 rounded-xl bg-purple-500/10 border border-purple-500/25 flex items-start gap-2">
+          <Landmark className="w-4 h-4 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
-            <span className="block text-4xs font-bold uppercase tracking-wider text-purple-800 dark:text-purple-300">
+            <span className="block text-4xs font-mono font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300">
               Colonial Power & Partition
             </span>
-            <p className="text-2xs font-semibold text-ink-warm dark:text-ink-warm-light truncate" title={dossier.colonialPower}>
+            <p className="text-2xs font-semibold text-stone-900 dark:text-stone-100 truncate" title={dossier.colonialPower}>
               {dossier.colonialPower.split('(')[0].trim()}
             </p>
-            <p className="text-3xs text-sepia-muted dark:text-bronze-light truncate mt-0.5">
+            <p className="text-3xs text-stone-600 dark:text-stone-400 truncate mt-0.5">
               {dossier.tastVolumeEstimate.split('(')[0].trim()}
             </p>
           </div>
@@ -143,32 +143,32 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
       {/* 3. Curated Editorial Lead Paragraph */}
       {isExpanded && (
         <div className="space-y-3 pt-1">
-          <div className="p-3 rounded-xl bg-white/70 dark:bg-black/30 border border-parchment-border/70 dark:border-parchment-border-dark/70 shadow-2xs">
-            <p className="text-xs sm:text-[13px] leading-relaxed text-ink-warm dark:text-[#F0EAE1] font-normal">
+          <div className="p-3 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xs">
+            <p className="text-xs sm:text-[13px] font-serif leading-relaxed text-stone-800 dark:text-stone-200 font-normal">
               {dossier.editorialLead}
             </p>
           </div>
 
           {/* Epochal Progression: Pre-Colonial -> Extraction -> Modern Legacy */}
-          <div className="space-y-1.5 p-2.5 rounded-xl bg-black/5 dark:bg-white/5 border border-parchment-border/50 dark:border-parchment-border-dark/50 text-2xs">
+          <div className="space-y-1.5 p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/50 border border-stone-200 dark:border-stone-800 text-2xs">
             <div className="flex items-start gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0 mt-1.5" />
-              <p className="text-bronze-deep dark:text-sepia-light">
-                <strong className="text-ink-warm dark:text-ink-warm-light">Pre-Colonial Foundation:</strong>{' '}
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
+              <p className="text-stone-700 dark:text-stone-300">
+                <strong className="text-stone-900 dark:text-stone-100">Pre-Colonial Foundation:</strong>{' '}
                 {dossier.foundationsSummary.preColonialEpoch}
               </p>
             </div>
             <div className="flex items-start gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-ochre shrink-0 mt-1.5" />
-              <p className="text-bronze-deep dark:text-sepia-light">
-                <strong className="text-ink-warm dark:text-ink-warm-light">Extractive Mechanism:</strong>{' '}
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0 mt-1.5" />
+              <p className="text-stone-700 dark:text-stone-300">
+                <strong className="text-stone-900 dark:text-stone-100">Extractive Mechanism:</strong>{' '}
                 {dossier.foundationsSummary.colonialExtractionMethod}
               </p>
             </div>
             <div className="flex items-start gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-blue-500 shrink-0 mt-1.5" />
-              <p className="text-bronze-deep dark:text-sepia-light">
-                <strong className="text-ink-warm dark:text-ink-warm-light">Modern Trajectory:</strong>{' '}
+              <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1.5" />
+              <p className="text-stone-700 dark:text-stone-300">
+                <strong className="text-stone-900 dark:text-stone-100">Modern Trajectory:</strong>{' '}
                 {dossier.foundationsSummary.modernInstitutionalLegacy}
               </p>
             </div>
