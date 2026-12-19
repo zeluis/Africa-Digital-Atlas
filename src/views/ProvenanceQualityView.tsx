@@ -207,19 +207,19 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   const { density } = useDensity();
 
   return (
-    <section aria-label="Data Pipeline Provenance and Methodology Subsystem" className="density-section space-y-8 animate-in fade-in duration-200" data-density={density}>
+    <section aria-label={tOr('quality.aria_label', 'Data Pipeline Provenance and Methodology Subsystem')} className="density-section space-y-8 animate-in fade-in duration-200" data-density={density}>
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
-              <ShieldCheck className="w-3.5 h-3.5" /> Provenance &amp; Quality Assurance Subsystem
+              <ShieldCheck className="w-3.5 h-3.5" /> {tOr('quality.eyebrow', 'Provenance & Quality Assurance Subsystem')}
             </div>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display">
               {tOr('quality.title', 'Data Pipeline & Geography System')}
             </h1>
             <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-              Inspection console for ingestion pipelines, build-phase SVG geography systems, conflict resolution flags, and raw canonical artifacts.
+              {tOr('quality.subtitle', 'Inspection console for ingestion pipelines, build-phase SVG geography systems, conflict resolution flags, and raw canonical artifacts.')}
             </p>
           </div>
 
@@ -230,7 +230,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 border border-amber-500/30 text-xs md:text-sm font-semibold transition-colors cursor-pointer"
             >
               <Scale className="w-4 h-4 text-amber-600" />
-              <span>Harmonization &amp; Audit Dossier</span>
+              <span>{tOr('quality.audit_dossier', 'Harmonization & Audit Dossier')}</span>
             </button>
             <button
               type="button"
@@ -238,7 +238,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs md:text-sm font-semibold border border-stone-200 dark:border-stone-700 transition-colors cursor-pointer"
             >
               <Award className="w-4 h-4 text-amber-600" />
-              <span>Colophon</span>
+              <span>{tOr('quality.colophon', 'Colophon')}</span>
             </button>
             <button
               type="button"
@@ -251,13 +251,13 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs md:text-sm font-bold transition-all shadow-xs cursor-pointer"
             >
               <Quote className="w-4 h-4" />
-              <span>Cite (DOI)</span>
+              <span>{tOr('quality.cite_doi', 'Cite (DOI)')}</span>
             </button>
             <button
               onClick={handleDownloadCanonicalJson}
               className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs md:text-sm font-semibold border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
             >
-              <Download className="w-4 h-4" /> JSON Artifact
+              <Download className="w-4 h-4" /> {tOr('quality.json_artifact', 'JSON Artifact')}
             </button>
             <button
               onClick={handleExecutePipeline}
@@ -266,11 +266,11 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
             >
               {isRunningPipeline ? (
                 <>
-                  <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> Ingesting...
+                  <RefreshCw className="w-4 h-4 motion-safe:animate-spin" /> {tOr('quality.ingesting', 'Ingesting...')}
                 </>
               ) : (
                 <>
-                  <Play className="w-4 h-4" /> Run Ingestion Engine
+                  <Play className="w-4 h-4" /> {tOr('quality.run_engine', 'Run Ingestion Engine')}
                 </>
               )}
             </button>
@@ -285,16 +285,16 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
             <div className="flex items-center gap-2">
               <Crosshair className="w-5 h-5 text-emerald-500" />
               <h2 className="text-xl font-bold text-zinc-900 dark:text-zinc-100">
-                The SVG Geography System Pipeline
+                {tOr('quality.svg_pipeline_title', 'The SVG Geography System Pipeline')}
               </h2>
             </div>
             <p className="density-prose text-xs text-zinc-500 dark:text-zinc-400">
-              Build-phase generation architecture: Geography is compiled at build time rather than assembled dynamically in the browser.
+              {tOr('quality.svg_pipeline_desc', 'Build-phase generation architecture: Geography is compiled at build time rather than assembled dynamically in the browser.')}
             </p>
           </div>
 
           <div className="flex items-center gap-2 font-mono text-xs text-emerald-700 dark:text-emerald-400 font-semibold">
-            <span>54 Sovereign States + 4 Territories Verified</span>
+            <span>{tOr('quality.states_verified', '54 Sovereign States + 4 Territories Verified')}</span>
           </div>
         </div>
 
@@ -329,7 +329,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
         {/* 9-Stage Pipeline Flow */}
         <div className="space-y-3 pt-2">
           <h3 className="font-bold text-xs text-zinc-500 uppercase tracking-wider font-mono">
-            9-Stage Build-Phase Compilation Pipeline
+            {tOr('quality.stage_heading', '9-Stage Build-Phase Compilation Pipeline')}
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {geoPipelineStages.map((st, idx) => (
@@ -357,52 +357,52 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
           className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Entities Monitored</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_entities', 'Entities Monitored')}</span>
             <Database className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100 font-mono">
             {auditResult.totalEntitiesChecked}
           </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">54 sovereign nations + territories</p>
+          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_entities_sub', '54 sovereign nations + territories')}</p>
         </div>
 
         <div 
           className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Statistical Observations</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_obs', 'Statistical Observations')}</span>
             <Layers className="w-4 h-4 text-cyan-500" />
           </div>
           <div className="text-2xl font-extrabold text-cyan-700 dark:text-cyan-400 font-mono">
             {(auditResult?.totalObservationsChecked ?? 0).toLocaleString()}
           </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">Canonical data points ingested</p>
+          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_obs_sub', 'Canonical data points ingested')}</p>
         </div>
 
         <div 
           className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Curated Sources</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_sources', 'Curated Sources')}</span>
             <FileCode className="w-4 h-4 text-amber-500" />
           </div>
           <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-400 font-mono">
             {sources.length}
           </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">World Bank, IMF, UN DESA, UNESCO</p>
+          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_sources_sub', 'World Bank, IMF, UN DESA, UNESCO')}</p>
         </div>
 
         <div 
           className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
         >
           <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Integrity Score</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_integrity', 'Integrity Score')}</span>
             <CheckCircle2 className="w-4 h-4 text-emerald-500" />
           </div>
           <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 font-mono">
             {auditResult.coveragePercentage}%
           </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">Zero orphaned observations</p>
+          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_integrity_sub', 'Zero orphaned observations')}</p>
         </div>
       </div>
 
@@ -410,9 +410,9 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            <Cpu className="w-5 h-5 text-cyan-500" /> Data Ingestion Pipeline Execution
+            <Cpu className="w-5 h-5 text-cyan-500" /> {tOr('quality.execution_heading', 'Data Ingestion Pipeline Execution')}
           </h3>
-          <span className="text-xs font-mono text-zinc-500">{pipelineSteps.length} Stages</span>
+          <span className="text-xs font-mono text-zinc-500">{pipelineSteps.length} {tOr('quality.stages_suffix', 'Stages')}</span>
         </div>
 
         <div className="space-y-3">

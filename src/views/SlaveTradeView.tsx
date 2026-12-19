@@ -223,10 +223,10 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
       voyagesCount,
       voyagesLabel:
         db === 'intra_american'
-          ? 'Intra-American Registry'
+          ? tOr('slave_trade.reg_intra', 'Intra-American Registry')
           : db === 'consolidated'
-            ? 'Trans-Atlantic + Intra-American'
-            : `${meta.years} Trans-Atlantic Registry`,
+            ? tOr('slave_trade.reg_consolidated', 'Trans-Atlantic + Intra-American')
+            : `${meta.years} ${tOr('slave_trade.reg_transatlantic', 'Trans-Atlantic Registry')}`,
       embarked: meta.embarked,
       disembarked: meta.disembarked,
       mortalityRate: meta.mortalityRate,
@@ -242,7 +242,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
   const renderPrimaryTablist = () => (
     <AtlasTabList
-      ariaLabel="Slave voyages research sections"
+      ariaLabel={tOr('slave_trade.tablist_aria', 'Slave voyages research sections')}
       value={activeSection}
       onChange={selectPrimarySection}
       className="flex items-center gap-1.5 overflow-x-auto no-scrollbar p-1.5 rounded-2xl bg-[#EFE7D5]/80 dark:bg-zinc-900/90 border border-parchment-sand dark:border-zinc-800"
@@ -322,13 +322,13 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   ];
 
   const analyticsTabs: Array<{ id: 'analytics' | 'query'; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'analytics', label: 'Comparative Charts', icon: BarChart3 },
-    { id: 'query', label: 'Query Builder & Citations', icon: SlidersHorizontal }
+    { id: 'analytics', label: tOr('slave_trade.tab_charts', 'Comparative Charts'), icon: BarChart3 },
+    { id: 'query', label: tOr('slave_trade.tab_query', 'Query Builder & Citations'), icon: SlidersHorizontal }
   ];
 
   const scholarshipTabs: Array<{ id: 'essays' | 'methodology'; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'essays', label: 'Essays & Case Studies', icon: BookOpen },
-    { id: 'methodology', label: 'Methodology & API', icon: SlidersHorizontal }
+    { id: 'essays', label: tOr('slave_trade.tab_essays', 'Essays & Case Studies'), icon: BookOpen },
+    { id: 'methodology', label: tOr('slave_trade.tab_methodology', 'Methodology & API'), icon: SlidersHorizontal }
   ];
 
   return (

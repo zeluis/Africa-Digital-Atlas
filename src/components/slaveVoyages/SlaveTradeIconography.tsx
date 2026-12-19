@@ -3,7 +3,6 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
-  SPRING_SNAPPY, 
   SlidingPill, 
   StaggerGrid, 
   usePrefersReducedMotion 
@@ -19,19 +18,13 @@ import {
   ExternalLink, 
   Languages, 
   User, 
-  Calendar, 
   MapPin, 
   Grid, 
   List, 
   HelpCircle,
-  Eye,
   Info,
   ChevronDown,
   ChevronUp,
-  ChevronLeft,
-  ChevronRight,
-  ChevronsLeft,
-  ChevronsRight,
   Tag,
   Check,
   X,
@@ -52,7 +45,11 @@ const ArchivalLoupeModal = lazyWithRetry(
   'ArchivalLoupeModal'
 );
 import { DynamicIcon } from '../DynamicIcon';
-import { ProgressiveImage } from '../common/ProgressiveImage';
+import {
+  IconographyListView,
+  IconographyPaginationControls,
+} from './IconographyListAndPagination';
+import { IconographyGridCard } from './IconographyGridCard';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
 
 interface SlaveTradeIconographyProps {
@@ -660,295 +657,38 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
           >
             {visibleIllustrations.map((item, idx) => (
-              <m.div
+              <IconographyGridCard
                 key={item.objectId}
-                layout="position"
-                tabIndex={0}
-                role="button"
-                aria-label={`Inspect ${item.title} plate details`}
-                onKeyDown={e => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    setActiveIllustration(item);
-                  }
-                }}
-                onClick={() => setActiveIllustration(item)}
-                whileHover={
-                  reducedMotion
-                    ? undefined
-                    : {
-                        y: -4,
-                        boxShadow: '0 12px 28px -6px rgba(180, 83, 9, 0.22)',
-                        borderColor: 'rgba(217, 119, 6, 0.6)',
-                        transition: SPRING_SNAPPY
-                      }
-                }
-                whileTap={
-                  reducedMotion
-                    ? undefined
-                    : {
-                        scale: 0.985,
-                        transition: SPRING_TACTILE
-                      }
-                }
-                className="bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden hover:shadow-md transition-colors flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 select-none"
-              >
-                {/* Graphic container with high contrast scrim and LQIP blur-up */}
-                <div className="aspect-video w-full relative bg-stone-100 dark:bg-stone-950 overflow-hidden">
-                  {item.imageUrls && item.imageUrls[0] ? (
-                    <ProgressiveImage
-                      src={item.imageUrls[0]}
-                      alt={item.title}
-                      priority={idx < 9}
-                      className="w-full h-full object-cover object-center group-hover:scale-[1.02] transition-transform duration-300 filter saturate-90 dark:brightness-90"
-                      containerClassName="w-full h-full"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center bg-stone-200 dark:bg-stone-950">
-                      <BookOpen className="w-8 h-8 text-stone-400" />
-                    </div>
-                  )}
-                  {/* ID badge overlay */}
-                  <div className="absolute top-3 left-3 z-20 bg-black/70 text-white font-mono text-4xs font-bold px-2 py-0.5 rounded-md backdrop-blur-xs">
-                    {item.regId}
-                  </div>
-                  {/* View Action overlay on hover */}
-                  <div className="absolute inset-0 z-20 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition-opacity">
-                    <div className="p-3 rounded-full bg-white/20 backdrop-blur-md text-white border border-white/20">
-                      <Eye className="w-5 h-5" />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Text Meta Fields */}
-                <div className="p-5 flex-1 flex flex-col justify-between space-y-4">
-                  <div className="space-y-2">
-                    <div className="flex items-center gap-1.5 flex-wrap">
-                      {item.collectionNames.slice(0, 1).map((name) => (
-                        <span
-                          key={name}
-                          className="text-4xs font-sans font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-400 bg-amber-50 dark:bg-amber-950/20 px-2 py-0.5 rounded-md border border-amber-200/40 dark:border-amber-900/40"
-                        >
-                          {name}
-                        </span>
-                      ))}
-                      {item.date && (
-                        <span className="text-3xs font-mono font-bold text-stone-600 dark:text-stone-400 flex items-center gap-1">
-                          <Calendar className="w-3 h-3 shrink-0" />
-                          <span>{item.date}</span>
-                        </span>
-                      )}
-                    </div>
-
-                    <h3 className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 leading-snug line-clamp-2">
-                      {item.title}
-                    </h3>
-
-                    <p className="text-2xs font-sans text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
-                      Source: {item.source}
-                    </p>
-                  </div>
-
-                  {/* Bottom Footer Controls */}
-                  <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-2xs font-mono text-stone-600 dark:text-stone-400">
-                    <span>Ref: {item.identifier || 'N/A'}</span>
-                    <span className="text-amber-800 dark:text-amber-500 font-sans font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                      <span>Inspect Details</span>
-                      <span>→</span>
-                    </span>
-                  </div>
-                </div>
-              </m.div>
+                item={item}
+                priority={idx < 9}
+                reducedMotion={Boolean(reducedMotion)}
+                onSelect={setActiveIllustration}
+              />
             ))}
           </StaggerGrid>
         ) : (
-          /* List View Mode */
-          <div className="border border-stone-200 dark:border-stone-800 rounded-2xl overflow-hidden bg-white dark:bg-stone-950/20 shadow-xs divide-y divide-stone-200 dark:divide-stone-800">
-            {visibleIllustrations.map((item, idx) => (
-              <div
-                key={item.objectId}
-                onClick={() => setActiveIllustration(item)}
-                className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-stone-50/50 dark:hover:bg-stone-900/30 transition-colors cursor-pointer group"
-              >
-                <div className="flex items-center gap-4 flex-1">
-                  {/* Tiny Image Thumbnail with Progressive LQIP */}
-                  <div className="w-16 h-12 bg-stone-100 dark:bg-stone-950 rounded-lg overflow-hidden shrink-0 border border-stone-200/60 dark:border-stone-800 relative">
-                    {item.imageUrls && item.imageUrls[0] ? (
-                      <ProgressiveImage
-                        src={item.imageUrls[0]}
-                        alt={item.title}
-                        priority={idx < 9}
-                        className="w-full h-full object-cover object-center"
-                        containerClassName="w-full h-full"
-                      />
-                    ) : (
-                      <div className="w-full h-full flex items-center justify-center">
-                        <BookOpen className="w-5 h-5 text-stone-400" />
-                      </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-0.5">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="font-mono text-3xs font-bold text-stone-500 dark:text-stone-400">
-                        {item.regId}
-                      </span>
-                      <span className="text-stone-300 dark:text-stone-700">·</span>
-                      <span className="text-3xs text-amber-800 dark:text-amber-400 font-bold">
-                        {item.collectionNames[0]}
-                      </span>
-                    </div>
-                    <h3 className="font-serif font-bold text-xs sm:text-sm text-stone-900 dark:text-stone-100 line-clamp-1">
-                      {item.title}
-                    </h3>
-                    <p className="text-3xs text-stone-600 dark:text-stone-400 line-clamp-1">
-                      {item.source}
-                    </p>
-                  </div>
-                </div>
-
-                <div className="flex items-center gap-4 shrink-0 text-xs font-sans text-stone-600 dark:text-stone-400">
-                  {item.date && <span className="font-mono">{item.date}</span>}
-                  <span className="text-amber-800 dark:text-amber-500 font-bold group-hover:translate-x-0.5 transition-transform flex items-center gap-0.5">
-                    <span>Inspect</span>
-                    <span>→</span>
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
+          <IconographyListView
+            illustrations={visibleIllustrations}
+            onSelectIllustration={setActiveIllustration}
+          />
         )}
       </div>
 
-      {/* High-Performance Pagination & Virtualization Bar */}
-      {filteredIllustrations.length > 0 && paginationMode === 'windowed' && totalPages > 1 && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-sm flex flex-col md:flex-row items-center justify-between gap-4">
-          {/* Summary Label */}
-          <div className="text-xs font-mono text-stone-500 dark:text-stone-400">
-            Showing <strong className="text-stone-900 dark:text-stone-100">{((currentPage - 1) * pageSize) + 1}–{Math.min(currentPage * pageSize, filteredIllustrations.length)}</strong> of <strong className="text-stone-900 dark:text-stone-100">{filteredIllustrations.length}</strong> cataloged plates (Page {currentPage} of {totalPages})
-          </div>
-
-          {/* Navigation Controls */}
-          <div className="flex flex-wrap items-center justify-center gap-1 sm:gap-1.5">
-            {/* First Page */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(1)}
-              disabled={currentPage === 1}
-              className="p-1.5 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title="First Page"
-              aria-label="First page"
-            >
-              <ChevronsLeft className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </button>
-
-            {/* Previous Page */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage - 1)}
-              disabled={currentPage === 1}
-              className="p-1.5 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Previous Page"
-              aria-label="Previous page"
-            >
-              <ChevronLeft className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </button>
-
-            {/* Page Number Pills */}
-            <div className="flex items-center gap-1">
-              {pageNumbers.map((p, idx) => {
-                if (p === '...') {
-                  return (
-                    <span key={`ellipsis-${idx}`} aria-hidden="true" className="px-1.5 text-stone-600 dark:text-stone-400 font-mono text-xs select-none">
-                      …
-                    </span>
-                  );
-                }
-                const pageNum = p as number;
-                const isActive = pageNum === currentPage;
-                return (
-                  <button
-                    key={pageNum}
-                    type="button"
-                    onClick={() => handlePageChange(pageNum)}
-                    className={`min-w-8 h-8 px-2 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
-                      isActive
-                        ? 'bg-amber-800 text-white shadow-xs'
-                        : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-200 dark:hover:bg-stone-700'
-                    }`}
-                  >
-                    {pageNum}
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Next Page */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(currentPage + 1)}
-              disabled={currentPage === totalPages}
-              className="p-1.5 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Next Page"
-              aria-label="Next page"
-            >
-              <ChevronRight className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </button>
-
-            {/* Last Page */}
-            <button
-              type="button"
-              onClick={() => handlePageChange(totalPages)}
-              disabled={currentPage === totalPages}
-              className="p-1.5 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-100 dark:hover:bg-stone-800 disabled:opacity-40 disabled:pointer-events-none transition-all cursor-pointer"
-              title="Last Page"
-              aria-label="Last page"
-            >
-              <ChevronsRight className="w-4 h-4 text-stone-600 dark:text-stone-300" />
-            </button>
-          </div>
-
-          {/* Jump To Page Input */}
-          <form onSubmit={handleJumpSubmit} className="flex items-center gap-1.5 text-xs font-mono">
-            <span className="text-stone-500 dark:text-stone-400">Go to:</span>
-            <input
-              type="number"
-              min="1"
-              max={totalPages}
-              aria-label="Page number to jump to"
-              value={jumpInput}
-              onChange={(e) => setJumpInput(e.target.value)}
-              placeholder={String(currentPage)}
-              className="w-14 px-2 py-1 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-950 text-center font-bold text-stone-900 dark:text-stone-100 focus:outline-none focus:ring-1 focus:ring-amber-500"
-            />
-            <button
-              type="submit"
-              className="px-2.5 py-1 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-bold transition-colors cursor-pointer"
-            >
-              Go
-            </button>
-          </form>
-        </div>
-      )}
-
-      {/* Stream Mode Load More Controls */}
-      {paginationMode === 'stream' && visibleStreamCount < filteredIllustrations.length && (
-        <div className="flex flex-col items-center justify-center gap-2 pt-6">
-          <button
-            onClick={() => setVisibleStreamCount(prev => prev + 36)}
-            className="px-6 py-3 rounded-xl bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-800 text-white font-sans font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
-          >
-            <BookOpen className="w-3.5 h-3.5 motion-safe:animate-pulse" />
-            <span>Load More Historical Records (+36 of {filteredIllustrations.length - visibleStreamCount} remaining)</span>
-          </button>
-          <button
-            onClick={() => setPaginationMode('windowed')}
-            className="text-2xs font-mono text-amber-800 dark:text-amber-400 hover:underline cursor-pointer"
-          >
-            Switch to Windowed Pages (60fps browsing)
-          </button>
-        </div>
-      )}
+      <IconographyPaginationControls
+        totalFiltered={filteredIllustrations.length}
+        paginationMode={paginationMode}
+        currentPage={currentPage}
+        pageSize={pageSize}
+        totalPages={totalPages}
+        pageNumbers={pageNumbers}
+        jumpInput={jumpInput}
+        onJumpInputChange={setJumpInput}
+        onPageChange={handlePageChange}
+        onJumpSubmit={handleJumpSubmit}
+        visibleStreamCount={visibleStreamCount}
+        onLoadMoreStream={() => setVisibleStreamCount((prev) => prev + 36)}
+        onSwitchToWindowed={() => setPaginationMode('windowed')}
+      />
 
       {/* Archival Deep Zoom & Citation Loupe Modal */}
       {activeIllustration && (
@@ -965,3 +705,5 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
     </div>
   );
 };
+
+export default SlaveTradeIconography;

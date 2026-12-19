@@ -508,7 +508,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
       {/* Compare View Switcher Tabs with SlidingPill */}
       <AtlasTabList<'matrix' | 'afcfta'>
-        ariaLabel="Comparative analysis perspective"
+        ariaLabel={tOr('compare.perspective_aria', 'Comparative analysis perspective')}
         className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-fit max-w-full overflow-x-auto scroll-shadow-x no-scrollbar"
         value={activeCompareTab}
         onChange={setActiveCompareTab}
@@ -518,14 +518,14 @@ export const CompareView: React.FC<CompareViewProps> = ({
             tabId: 'compare-perspective-tab-matrix',
             controlsId: 'compare-perspective-panel-matrix',
             icon: <GitCompare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-            label: 'Macroeconomic & Indicator Matrix',
+            label: tOr('compare.tab_matrix', 'Macroeconomic & Indicator Matrix'),
           },
           {
             id: 'afcfta',
             tabId: 'compare-perspective-tab-afcfta',
             controlsId: 'compare-perspective-panel-afcfta',
             icon: <ArrowRightLeft className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-            label: 'AfCFTA & Bilateral Trade Complementarity',
+            label: tOr('compare.tab_afcfta', 'AfCFTA & Bilateral Trade Complementarity'),
           },
         ]}
         getTabClassName={(_item, isActive) =>
@@ -555,7 +555,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           role="tabpanel"
           aria-labelledby="compare-perspective-tab-afcfta"
         >
-          <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading AfCFTA Bilateral Trade Matrix...</div>}>
+          <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('compare.loading_afcfta', 'Loading AfCFTA Bilateral Trade Matrix...')}</div>}>
             <BilateralTradeComplementaritySection
               countryIds={selectedIds}
               onSelectCountry={onSelectCountry}
@@ -574,9 +574,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between">
                 <h2 className="font-bold text-sm text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-emerald-500" /> Comparative SVG Geography & Vector Silhouettes
+                  <Layers className="w-4 h-4 text-emerald-500" /> {tOr('compare.svg_geography_heading', 'Comparative SVG Geography & Vector Silhouettes')}
                 </h2>
-                <span className="text-2xs font-mono text-zinc-500">Build-phase deterministic coordinates</span>
+                <span className="text-2xs font-mono text-zinc-500">{tOr('compare.deterministic_coords', 'Build-phase deterministic coordinates')}</span>
               </div>
 
               <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

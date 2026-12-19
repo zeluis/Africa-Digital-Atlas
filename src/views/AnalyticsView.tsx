@@ -349,7 +349,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
           {/* Mode Switcher */}
           <AtlasTabList<'rankings' | 'timeseries' | 'correlation'>
-            ariaLabel="Analytical mode switcher"
+            ariaLabel={tOr('analytics.mode_switcher_aria', 'Analytical mode switcher')}
             className="relative flex bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-1 sm:p-1.5 rounded-2xl shrink-0 max-w-full overflow-x-auto no-scrollbar"
             value={activeTab}
             onChange={handleAnalyticsTabChange}
@@ -398,7 +398,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
           </div>
 
           <AtlasTabList<string>
-            ariaLabel="Select indicator domain"
+            ariaLabel={tOr('analytics.domain_selector_aria', 'Select indicator domain')}
             className="flex flex-wrap items-center gap-2 pt-1"
             value={selectedDomain}
             onChange={handleDomainChange}
@@ -499,7 +499,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <strong className="font-semibold">{tOr('analytics.override_active', 'Live API Override Active')} ({activeOverrides.length}):</strong>{' '}
             <span className="font-mono tabular-nums text-2xs">
               {activeOverrides.slice(0, 3).map((o) => `${o.entityId} ${o.indicatorId} (${o.period})`).join(' · ')}
-              {activeOverrides.length > 3 ? ` · +${activeOverrides.length - 3} more` : ''}
+              {activeOverrides.length > 3 ? ` · +${activeOverrides.length - 3} ${tOr('analytics.more_suffix', 'more')}` : ''}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -519,7 +519,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               onClick={() => atlasModalStore.openApiHub()}
               className="text-amber-900 dark:text-amber-300 font-semibold hover:underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
-              API Hub
+              {tOr('analytics.api_hub', 'API Hub')}
             </button>
             <button
               type="button"

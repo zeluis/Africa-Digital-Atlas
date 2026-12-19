@@ -61,6 +61,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   onNavigateTab
 }) => {
   const { t, language } = useTranslation();
+  const tOr = (key: string, enExact: string) => (language !== 'en' ? t(key, enExact) : enExact);
   const { density } = useDensity();
   const { resetSavedEntities } = useOptionalSavedEntities();
   const [activeTab, setActiveTab] = useState<PillarTab>('privacy');
@@ -183,32 +184,32 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   const TAB_ITEMS: { id: PillarTab; label: string; subtitle: string; icon: React.FC<{ className?: string }> }[] = [
     {
       id: 'privacy',
-      label: '1. GDPR & Privacy',
-      subtitle: 'Zero-Tracker & Local Storage',
+      label: tOr('privacy.tab_privacy', '1. GDPR & Privacy'),
+      subtitle: tOr('privacy.tab_privacy_sub', 'Zero-Tracker & Local Storage'),
       icon: Lock
     },
     {
       id: 'independence',
-      label: '2. Academic Independence',
-      subtitle: 'Non-Affiliation & Epistemology',
+      label: tOr('privacy.tab_independence', '2. Academic Independence'),
+      subtitle: tOr('privacy.tab_independence_sub', 'Non-Affiliation & Epistemology'),
       icon: Users
     },
     {
       id: 'licensing',
-      label: '3. Open Access & Provenance',
-      subtitle: 'CC BY 4.0 • MIT • 17 APIs',
+      label: tOr('privacy.tab_licensing', '3. Open Access & Provenance'),
+      subtitle: tOr('privacy.tab_licensing_sub', 'CC BY 4.0 · MIT · 17 APIs'),
       icon: BookOpen
     },
     {
       id: 'sensitivities',
-      label: '4. Ethical Representation',
-      subtitle: 'UNESCO Memory of the World',
+      label: tOr('privacy.tab_sensitivities', '4. Ethical Representation'),
+      subtitle: tOr('privacy.tab_sensitivities_sub', 'UNESCO Memory of the World'),
       icon: AlertTriangle
     }
   ];
 
   return (
-    <section aria-label="Legal Governance Privacy and Academic Protocol" className="density-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 animate-in fade-in duration-300" id="privacy-section-view" data-density={density}>
+    <section aria-label={tOr('privacy.aria_label', 'Legal Governance Privacy and Academic Protocol')} className="density-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 animate-in fade-in duration-300" id="privacy-section-view" data-density={density}>
       
       {/* Breadcrumb & Context Navigation */}
       <div className="flex items-center justify-between gap-4 text-xs font-mono text-zinc-500 dark:text-zinc-400">
@@ -219,11 +220,11 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
             className="hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>Back to Atlas Overview</span>
+            <span>{tOr('privacy.back_overview', 'Back to Atlas Overview')}</span>
           </button>
           <span>/</span>
           <span className="text-amber-700 dark:text-amber-400 font-bold uppercase tracking-wider">
-            Legal, Governance & Academic Protocol
+            {tOr('privacy.breadcrumb_legal', 'Legal, Governance & Academic Protocol')}
           </span>
         </div>
 
@@ -235,7 +236,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
             className="inline-flex items-center gap-1.5 text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
           >
             <FileCode className="w-3.5 h-3.5" />
-            <span>GitHub Repository</span>
+            <span>{tOr('privacy.github_repo', 'GitHub Repository')}</span>
             <ExternalLink className="w-3 h-3 opacity-70" />
           </a>
         </div>
@@ -248,15 +249,15 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
         <div className="relative space-y-3 max-w-3xl">
           <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-amber-900 dark:text-amber-300">
             <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>Sovereign Data Governance · EU GDPR &amp; African Union Malabo Protocol</span>
+            <span>{tOr('privacy.eyebrow', 'Sovereign Data Governance · EU GDPR & African Union Malabo Protocol')}</span>
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-serif font-bold text-zinc-900 dark:text-white tracking-tight">
-            Privacy, Data Governance & Scholarly Charter
+            {tOr('privacy.title', 'Privacy, Data Governance & Scholarly Charter')}
           </h1>
 
           <p className="density-prose text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
-            The Africa Digital Atlas harmonizes strict data minimization with academic rigor. Here you can inspect client-side state, review verified multilateral data sources, verify institutional decoupling, and generate standardized academic citations.
+            {tOr('privacy.subtitle', 'The Africa Digital Atlas harmonizes strict data minimization with academic rigor. Here you can inspect client-side state, review verified multilateral data sources, verify institutional decoupling, and generate standardized academic citations.')}
           </p>
         </div>
 
@@ -264,7 +265,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
         <div className="pt-4 border-t border-zinc-200/80 dark:border-zinc-800/80">
           <nav 
             className="flex p-1.5 rounded-2xl bg-zinc-100/90 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/60 overflow-x-auto no-scrollbar gap-1.5"
-            aria-label="Privacy Protocol Navigation Tabs"
+            aria-label={tOr('privacy.tabs_aria', 'Privacy Protocol Navigation Tabs')}
           >
             {TAB_ITEMS.map(tab => {
               const Icon = tab.icon;
@@ -338,23 +339,23 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <Lock className="w-5 h-5" />
                   </div>
                   <h2 className="text-xl font-serif font-bold text-zinc-900 dark:text-white">
-                    Zero-Surveillance & Client-Side Isolation
+                    {tOr('privacy.zero_surv_title', 'Zero-Surveillance & Client-Side Isolation')}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Afriata complies with Articles 12–22 of the EU GDPR, the EU ePrivacy Directive, CCPA/CPRA, and the African Union Malabo Convention on Personal Data Protection. We do not deploy advertising trackers, behavioral fingerprinting scripts, third-party pixel beacons, or cross-site tracking telemetry.
+                    {tOr('privacy.zero_surv_body', 'Afriata complies with Articles 12–22 of the EU GDPR, the EU ePrivacy Directive, CCPA/CPRA, and the African Union Malabo Convention on Personal Data Protection. We do not deploy advertising trackers, behavioral fingerprinting scripts, third-party pixel beacons, or cross-site tracking telemetry.')}
                   </p>
                   <ul className="space-y-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      <span>Zero commercial advertising cookies</span>
+                      <span>{tOr('privacy.zero_surv_b1', 'Zero commercial advertising cookies')}</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      <span>No IP address logging, profiling, or data monetization</span>
+                      <span>{tOr('privacy.zero_surv_b2', 'No IP address logging, profiling, or data monetization')}</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                      <span>Client-only offline-ready PWA service worker caching</span>
+                      <span>{tOr('privacy.zero_surv_b3', 'Client-only offline-ready PWA service worker caching')}</span>
                     </li>
                   </ul>
                 </div>
@@ -365,19 +366,19 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <Key className="w-5 h-5" />
                   </div>
                   <h2 className="text-xl font-serif font-bold text-zinc-900 dark:text-white">
-                    Serverless Audio Narration Protocol
+                    {tOr('privacy.audio_title', 'Serverless Audio Narration Protocol')}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    Our multilingual text-to-speech audio engine prioritizes your browser’s native operating system Web Speech API, running 100% locally on your device without transmitting data. Any server-side neural speech synthesis requests execute as transient, stateless in-memory streams:
+                    {tOr('privacy.audio_body', 'Our multilingual text-to-speech audio engine prioritizes your browser’s native operating system Web Speech API, running 100% locally on your device without transmitting data. Any server-side neural speech synthesis requests execute as transient, stateless in-memory streams:')}
                   </p>
                   <ul className="space-y-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-indigo-500" />
-                      <span>No biometric vocal fingerprinting or recording</span>
+                      <span>{tOr('privacy.audio_b1', 'No biometric vocal fingerprinting or recording')}</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <CheckCircle2 className="w-4 h-4 text-indigo-500" />
-                      <span>Zero speech audio retention on cloud disks</span>
+                      <span>{tOr('privacy.audio_b2', 'Zero speech audio retention on cloud disks')}</span>
                     </li>
                   </ul>
                 </div>
@@ -391,11 +392,11 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <div className="flex items-center gap-2">
                       <Terminal className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                       <h3 className="text-lg font-serif font-bold text-zinc-900 dark:text-white">
-                        Live Client Storage Inspector (GDPR Right to Erasure)
+                        {tOr('privacy.inspector_title', 'Live Client Storage Inspector (GDPR Right to Erasure)')}
                       </h3>
                     </div>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      Transparency utility showing all local keys stored on your device. You have the right to inspect and erase this state.
+                      {tOr('privacy.inspector_desc', 'Transparency utility showing all local keys stored on your device. You have the right to inspect and erase this state.')}
                     </p>
                   </div>
 
@@ -404,10 +405,10 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                       type="button"
                       onClick={refreshStorageInspector}
                       className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-700 transition-colors flex items-center gap-1.5 cursor-pointer"
-                      title="Refresh current local storage keys"
+                      title={tOr('privacy.refresh_btn', 'Refresh')}
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Refresh</span>
+                      <span>{tOr('privacy.refresh_btn', 'Refresh')}</span>
                     </button>
 
                     <button
@@ -416,7 +417,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                       className="px-4 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-xs font-mono font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
-                      <span>{localCacheCleared ? 'Cleared!' : 'Clear All Local State'}</span>
+                      <span>{localCacheCleared ? tOr('privacy.cleared_label', 'Cleared!') : tOr('privacy.clear_all_btn', 'Clear All Local State')}</span>
                     </button>
                   </div>
                 </div>
@@ -425,10 +426,10 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                   <div className="p-6 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 text-center space-y-1">
                     <CheckCheck className="w-6 h-6 text-emerald-500 mx-auto" />
                     <p className="text-xs font-mono font-medium text-zinc-700 dark:text-zinc-300">
-                      Zero Client State Detected
+                      {tOr('privacy.empty_title', 'Zero Client State Detected')}
                     </p>
                     <p className="text-2xs text-zinc-500">
-                      Your local storage is completely clean and empty.
+                      {tOr('privacy.empty_desc', 'Your local storage is completely clean and empty.')}
                     </p>
                   </div>
                 ) : (
@@ -436,11 +437,11 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     <table className="w-full text-left text-xs font-mono">
                       <thead className="bg-zinc-50 dark:bg-zinc-800/80 text-zinc-500 border-b border-zinc-200 dark:border-zinc-800">
                         <tr>
-                          <th className="p-3">Key Identifier</th>
-                          <th className="p-3">Category</th>
-                          <th className="p-3">Stored Value</th>
-                          <th className="p-3">Description</th>
-                          <th className="p-3 text-right">Action</th>
+                          <th className="p-3">{tOr('privacy.col_key', 'Key Identifier')}</th>
+                          <th className="p-3">{tOr('privacy.col_category', 'Category')}</th>
+                          <th className="p-3">{tOr('privacy.col_value', 'Stored Value')}</th>
+                          <th className="p-3">{tOr('privacy.col_desc', 'Description')}</th>
+                          <th className="p-3 text-right">{tOr('privacy.col_action', 'Action')}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -610,10 +611,10 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                 <div className="space-y-4 pt-6 border-t border-zinc-100 dark:border-zinc-800">
                   <div className="flex items-center justify-between">
                     <h3 className="text-xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-bold">
-                      Standardized Academic Citation Generator
+                      {tOr('privacy.citation_heading', 'Standardized Academic Citation Generator')}
                     </h3>
                     <span className="text-2xs font-mono text-emerald-600 dark:text-emerald-400">
-                      Persistent DOI Ready
+                      {tOr('privacy.doi_ready', 'Persistent DOI Ready')}
                     </span>
                   </div>
 
@@ -678,7 +679,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
           className="px-5 py-2.5 rounded-xl bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-medium text-xs transition-colors shadow-xs cursor-pointer flex items-center gap-2"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>Return to Atlas Overview</span>
+          <span>{tOr('privacy.return_overview', 'Return to Atlas Overview')}</span>
         </button>
 
         <div className="flex items-center gap-3">
@@ -687,7 +688,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
             onClick={() => onNavigateTab('provenance')}
             className="px-4 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-medium text-xs transition-colors hover:bg-zinc-200 dark:hover:bg-zinc-700 cursor-pointer flex items-center gap-2"
           >
-            <span>Provenance Audit Console</span>
+            <span>{tOr('privacy.provenance_console', 'Provenance Audit Console')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </button>
         </div>
