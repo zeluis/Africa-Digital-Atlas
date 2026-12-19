@@ -205,7 +205,23 @@ const xhDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Ukwabiwa Ngokweendawo",
   "languages.theoretical_significance": "Ukubaluleka Kweelwimi Nenkcubeko",
   "languages.listen": "Mamela",
-  "languages.waveform": "Iliza Lesandi"
+  "languages.waveform": "Iliza Lesandi",
+  "map.aria_label": "Iziko Lemephu Esebeyisana",
+  "map.sr_title": "Iziko Lemephu Ye-Afrika",
+  "cartography.aria_label": "Iziko Leemephu Zembali Nemisinga Yolwandle",
+  "cartography.sr_title": "Iimaphu Zembali, Imisinga Yolwandle Nezikumkani Zangaphambili",
+  "cartography.loading_curtain": "Ilayisha isixhobo sokuthelekisa iimaphu zembali",
+  "cartography.drawer_indices": "Izalathiso ze-TAST",
+  "cartography.drawer_corridors": "Iindlela Zolwandle",
+  "cartography.drawer_circulation": "Ukujikeleza Kwamanzi",
+  "cartography.drawer_legend": "Inkcazelo Yeempawu",
+  "ethnic_tree.aria_label": "Umhloli Womthi Wezizwe ze-Afriata",
+  "ethnic_tree.sr_title": "Umhloli Womthi Wezizwe ze-Afriata",
+  "iconography.aria_label": "Uvimba Wemifanekiso Yorhwebo Ngamakhoboka e-Atlantic",
+  "iconography.castas_aria_label": "Uvimba Wemifanekiso ye-Castas",
+  "iconography.tab_plates": "Igridi Yamacwecwe",
+  "iconography.tab_castas": "Uchungechunge lwe-Castas",
+  "iconography.next_plate": "Icwecwe Elilandelayo"
 };
 
 export default xhDictionary;

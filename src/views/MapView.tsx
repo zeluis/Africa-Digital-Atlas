@@ -4,6 +4,7 @@ import { AfricanRegion } from '../data/types';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 const MobileCountryPeekSheet = lazyWithRetry(
   () => import('../components/MobileCountryPeekSheet').then(m => ({ default: m.MobileCountryPeekSheet })),
@@ -144,9 +145,16 @@ export const MapView: React.FC<MapViewProps> = ({
     setIsPeekOpen(true);
   };
 
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
+
   return (
-    <section aria-label="Interactive Cartographic Map Observatory" className="w-full min-h-[100dvh] flex-1 flex flex-col select-none relative bg-zinc-50 dark:bg-zinc-950">
-      <h1 className="sr-only">Interactive African Cartographic Observatory</h1>
+    <section aria-label={tOr('map.aria_label', 'Interactive Cartographic Map Observatory')} className="w-full min-h-[100dvh] flex-1 flex flex-col select-none relative bg-zinc-50 dark:bg-zinc-950">
+      <h1 className="sr-only">{tOr('map.sr_title', 'Interactive African Cartographic Observatory')}</h1>
       {/* Main Full-Screen Map Viewport */}
       <div id="map-viewport-container" className="relative w-full flex-1 flex flex-col">
         <AfricaMap

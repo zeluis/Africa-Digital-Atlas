@@ -9,9 +9,6 @@ import {
   ChevronUp,
   Maximize2,
   Minimize2,
-  RotateCw,
-  ZoomIn,
-  ZoomOut,
   Layers,
   Contrast,
   X,
@@ -22,6 +19,7 @@ import {
   Pause,
 } from 'lucide-react';
 import { AfricanEmbarkationPort } from '../../data/slaveVoyagesPorts';
+import { ViewportZoomControls } from '../common/ViewportZoomControls';
 import type { ViewBoxRect } from '../../hooks/usePanZoomViewport';
 import { PortsMiniMap } from './PortsMiniMap';
 
@@ -164,39 +162,18 @@ export const PortsMapToolbar: React.FC<PortsMapToolbarProps> = ({
         {/* Right Toolbar Controls */}
         <div role="toolbar" aria-label="Cartographic viewer controls" className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div className="flex items-center bg-stone-200/70 dark:bg-stone-800 border border-stone-300/80 dark:border-stone-700/80 rounded-xl p-0.5 gap-0.5">
-            <button
-              type="button"
-              onClick={onZoomIn}
-              className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-              title="Zoom In (+)"
-              aria-label="Zoom In"
-            >
-              <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <span className="text-2xs font-mono px-1.5 text-stone-700 dark:text-stone-300 select-none font-semibold tabular-nums min-w-[38px] text-center">
-              {zoomPercent}%
-            </span>
-            <button
-              type="button"
-              onClick={onZoomOut}
-              className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-              title="Zoom Out (-)"
-              aria-label="Zoom Out"
-            >
-              <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-
-            <div className="w-px h-3.5 bg-stone-300 dark:bg-stone-700 mx-0.5" />
-
-            <button
-              type="button"
-              onClick={onResetZoom}
-              className="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-              title="Reset View to 111% Full Continent (0)"
-              aria-label="Reset View"
-            >
-              <RotateCw className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
+            <ViewportZoomControls
+              zoomPercent={zoomPercent}
+              onZoomIn={onZoomIn}
+              onZoomOut={onZoomOut}
+              onResetZoom={onResetZoom}
+              resetTitle="Reset View to 111% Full Continent (0)"
+              resetAriaLabel="Reset View"
+              resetIcon="rotate-cw"
+              buttonClassName="p-1.5 rounded-lg hover:bg-stone-300/80 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
+              percentClassName="text-2xs font-mono px-1.5 text-stone-700 dark:text-stone-300 select-none font-semibold tabular-nums min-w-[38px] text-center"
+              dividerClassName="w-px h-3.5 bg-stone-300 dark:bg-stone-700 mx-0.5"
+            />
 
             <button
               type="button"

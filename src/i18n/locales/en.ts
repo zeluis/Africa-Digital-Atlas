@@ -205,7 +205,23 @@ const enDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Phylogenetic & Spatial Distribution",
   "languages.theoretical_significance": "Theoretical Linguistic & Anthropological Significance",
   "languages.listen": "Listen",
-  "languages.waveform": "Waveform"
+  "languages.waveform": "Waveform",
+  "map.aria_label": "Interactive Cartographic Map Observatory",
+  "map.sr_title": "Interactive African Cartographic Observatory",
+  "cartography.aria_label": "Archival Cartography and Oceanic Streamlines Observatory",
+  "cartography.sr_title": "Archival Cartography, Oceanic Streamlines and Pre-Colonial Polities Observatory",
+  "cartography.loading_curtain": "Loading archival map curtain workbench",
+  "cartography.drawer_indices": "TAST Indices",
+  "cartography.drawer_corridors": "Corridors",
+  "cartography.drawer_circulation": "Circulation",
+  "cartography.drawer_legend": "Legend",
+  "ethnic_tree.aria_label": "Afriata Ethnic Tree of Life Cartographic Explorer",
+  "ethnic_tree.sr_title": "Afriata Sovereign Ethnic Tree of Life Explorer",
+  "iconography.aria_label": "Trans-Atlantic Slave Trade Iconography and Visual Culture Archive",
+  "iconography.castas_aria_label": "Castas and Colonial Visual Archive",
+  "iconography.tab_plates": "Archival Plates Grid",
+  "iconography.tab_castas": "Castas Series",
+  "iconography.next_plate": "Next Plate"
 };
 
 export default enDictionary;

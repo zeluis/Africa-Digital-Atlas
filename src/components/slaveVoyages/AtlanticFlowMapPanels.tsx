@@ -4,16 +4,14 @@ import {
   Compass,
   MapPin,
   Navigation,
-  RotateCcw,
   Snowflake,
   Sprout,
   Sun,
   Waves,
   Wind,
   X,
-  ZoomIn,
-  ZoomOut,
 } from 'lucide-react';
+import { ViewportZoomControls } from '../common/ViewportZoomControls';
 import type { RegionalRouteFlow } from '../../data/slaveVoyagesTypes';
 import {
   mapCalendarSeasonToHydro,
@@ -56,37 +54,18 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
         isSeasonalityActive ? 'right-4 sm:right-[406px] md:right-[436px]' : 'right-4'
       }`}
     >
-      <button
-        type="button"
-        onClick={() => stepZoom(0.75)}
-        aria-label="Zoom In"
-        title="Zoom In (+)"
-        className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-      >
-        <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
-      </button>
-      <span className="text-2xs font-mono font-bold px-1.5 text-stone-600 dark:text-zinc-300 tabular-nums min-w-[40px] text-center">
-        {zoomPercent}%
-      </span>
-      <button
-        type="button"
-        onClick={() => stepZoom(1.33)}
-        aria-label="Zoom Out"
-        title="Zoom Out (-)"
-        className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-      >
-        <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
-      </button>
-      <div className="w-px h-3.5 bg-parchment-sand dark:bg-zinc-700 mx-0.5" />
-      <button
-        type="button"
-        onClick={() => resetViewBox()}
-        aria-label="Reset Flow Map View"
-        title="Reset View (0)"
-        className="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-      >
-        <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-      </button>
+      <ViewportZoomControls
+        zoomPercent={zoomPercent}
+        onZoomIn={() => stepZoom(0.75)}
+        onZoomOut={() => stepZoom(1.33)}
+        onResetZoom={() => resetViewBox()}
+        resetTitle="Reset View (0)"
+        resetAriaLabel="Reset Flow Map View"
+        resetIcon="rotate-ccw"
+        buttonClassName="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
+        percentClassName="text-2xs font-mono font-bold px-1.5 text-stone-600 dark:text-zinc-300 tabular-nums min-w-[40px] text-center"
+        dividerClassName="w-px h-3.5 bg-parchment-sand dark:bg-zinc-700 mx-0.5"
+      />
     </div>
 
     <div className="sr-only" aria-live="polite">

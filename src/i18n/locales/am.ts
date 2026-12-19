@@ -205,7 +205,23 @@ const amDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "የቋንቋ እና የቦታ ስርጭት",
   "languages.theoretical_significance": "የቋንቋ እና ማህበራዊ ጠቀሜታ",
   "languages.listen": "ያዳምጡ",
-  "languages.waveform": "የድምፅ ሞገድ"
+  "languages.waveform": "የድምፅ ሞገድ",
+  "map.aria_label": "በይነተገናኝ የካርታ ምርመራ ማዕከል",
+  "map.sr_title": "በይነተገናኝ የአፍሪካ ካርታ ማዕከል",
+  "cartography.aria_label": "ታሪካዊ ካርታና የውቅያኖስ ሞገድ ማዕከል",
+  "cartography.sr_title": "ታሪካዊ ካርታ፣ የውቅያኖስ ሞገዶች እና ቅድመ-ቅኝ ግዛት መንግስታት",
+  "cartography.loading_curtain": "የታሪካዊ ካርታ ማነፃፀሪያ በመጫን ላይ",
+  "cartography.drawer_indices": "የTAST አመላካቾች",
+  "cartography.drawer_corridors": "ኮሪደሮች",
+  "cartography.drawer_circulation": "ዝውውር",
+  "cartography.drawer_legend": "መግለጫ",
+  "ethnic_tree.aria_label": "የአፍሪያታ የብሔሮች ዛፍ ካርታ አሳሽ",
+  "ethnic_tree.sr_title": "የአፍሪያታ የብሔሮች ዛፍ አሳሽ",
+  "iconography.aria_label": "የትራንስ-አትላንቲክ ምስላዊ መዝገብ",
+  "iconography.castas_aria_label": "የካስታስና ቅኝ ግዛት ምስላዊ መዝገብ",
+  "iconography.tab_plates": "የሰሌዳዎች ፍርግርግ",
+  "iconography.tab_castas": "የካስታስ ተከታታይ",
+  "iconography.next_plate": "ቀጣይ ሰሌዳ"
 };
 
 export default amDictionary;

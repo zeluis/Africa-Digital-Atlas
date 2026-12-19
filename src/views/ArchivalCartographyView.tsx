@@ -1,6 +1,7 @@
 import React, { useState, useCallback, Suspense } from 'react';
 import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -202,10 +203,17 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
     navigateToAtlasRoute(tab, onNavigateTab);
   };
 
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
+
   if (!archivalLoaded || !selectedPlate || HISTORICAL_MAP_PLATES.length === 0) {
     return (
       <section
-        aria-label="Archival Cartography and Oceanic Streamlines Observatory"
+        aria-label={tOr('cartography.aria_label', 'Archival Cartography and Oceanic Streamlines Observatory')}
         aria-busy={!archivalError}
         className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex flex-col relative bg-parchment dark:bg-stone-950 p-4 sm:p-6 gap-4 overflow-hidden"
       >
@@ -247,7 +255,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   }
 
   return (
-    <section aria-label="Archival Cartography and Oceanic Streamlines Observatory" className={`w-full ${activeTab === 'curtain' || activeTab === 'streamlines' ? 'h-[calc(100dvh-64px)] min-h-[600px] overflow-hidden' : 'min-h-[calc(100dvh-64px)]'} flex flex-col relative bg-parchment dark:bg-stone-950 select-none`}>
+    <section aria-label={tOr('cartography.aria_label', 'Archival Cartography and Oceanic Streamlines Observatory')} className={`w-full ${activeTab === 'curtain' || activeTab === 'streamlines' ? 'h-[calc(100dvh-64px)] min-h-[600px] overflow-hidden' : 'min-h-[calc(100dvh-64px)]'} flex flex-col relative bg-parchment dark:bg-stone-950 select-none`}>
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       
       {/* =========================================================================
@@ -266,7 +274,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             <div
               className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 motion-safe:animate-pulse"
               role="status"
-              aria-label="Loading archival map curtain workbench"
+              aria-label={tOr('cartography.loading_curtain', 'Loading archival map curtain workbench')}
             >
               <div className="w-72 h-24 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex flex-col items-center justify-center gap-2 p-4">
                 <div className="h-3 w-40 rounded bg-stone-200 dark:bg-stone-800" />
@@ -292,7 +300,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
       {activeTab !== 'curtain' && (
         <h1 className="sr-only">
-          Archival Cartography, Oceanic Streamlines and Pre-Colonial Polities Observatory
+          {tOr('cartography.sr_title', 'Archival Cartography, Oceanic Streamlines and Pre-Colonial Polities Observatory')}
         </h1>
       )}
 
@@ -418,7 +426,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                           ? (streamlinesTheme === 'light' ? 'text-amber-200' : 'text-slate-950')
                           : (streamlinesTheme === 'light' ? 'text-cyan-700' : 'text-cyan-300')
                       }`} />
-                      <span>TAST Indices</span>
+                      <span>{tOr('cartography.drawer_indices', 'TAST Indices')}</span>
                     </button>
 
                     <button
@@ -440,7 +448,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                           ? (streamlinesTheme === 'light' ? 'text-amber-200' : 'text-slate-950')
                           : (streamlinesTheme === 'light' ? 'text-emerald-700' : 'text-emerald-300')
                       }`} />
-                      <span>Corridors</span>
+                      <span>{tOr('cartography.drawer_corridors', 'Corridors')}</span>
                     </button>
 
                     <button
@@ -462,7 +470,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                           ? (streamlinesTheme === 'light' ? 'text-amber-200' : 'text-slate-950')
                           : (streamlinesTheme === 'light' ? 'text-indigo-700' : 'text-cyan-300')
                       }`} />
-                      <span>Circulation</span>
+                      <span>{tOr('cartography.drawer_circulation', 'Circulation')}</span>
                     </button>
 
                     <button
@@ -484,7 +492,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                           ? (streamlinesTheme === 'light' ? 'text-amber-200' : 'text-slate-950')
                           : (streamlinesTheme === 'light' ? 'text-amber-700' : 'text-amber-300')
                       }`} />
-                      <span>Legend</span>
+                      <span>{tOr('cartography.drawer_legend', 'Legend')}</span>
                     </button>
                   </div>
                 </div>

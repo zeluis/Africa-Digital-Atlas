@@ -205,7 +205,23 @@ const itDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Distribuzione filogenetica e spaziale",
   "languages.theoretical_significance": "Significato linguistico e antropologico",
   "languages.listen": "Ascolta",
-  "languages.waveform": "Forma d’onda"
+  "languages.waveform": "Forma d’onda",
+  "map.aria_label": "Osservatorio cartografico interattivo",
+  "map.sr_title": "Osservatorio cartografico africano interattivo",
+  "cartography.aria_label": "Osservatorio di cartografia storica e correnti oceaniche",
+  "cartography.sr_title": "Osservatorio di cartografia storica, correnti oceaniche e polities precoloniali",
+  "cartography.loading_curtain": "Caricamento del comparatore di mappe storiche",
+  "cartography.drawer_indices": "Indici TAST",
+  "cartography.drawer_corridors": "Corridoi",
+  "cartography.drawer_circulation": "Circolazione",
+  "cartography.drawer_legend": "Legenda",
+  "ethnic_tree.aria_label": "Esploratore cartografico dell’albero etnico Afriata",
+  "ethnic_tree.sr_title": "Esploratore sovrano dell’albero etnico Afriata",
+  "iconography.aria_label": "Archivio iconografico della tratta transatlantica",
+  "iconography.castas_aria_label": "Archivio visivo delle Castas e coloniale",
+  "iconography.tab_plates": "Griglia delle tavole",
+  "iconography.tab_castas": "Serie Castas",
+  "iconography.next_plate": "Tavola successiva"
 };
 
 export default itDictionary;

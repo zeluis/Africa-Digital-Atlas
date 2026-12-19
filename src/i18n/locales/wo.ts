@@ -205,7 +205,23 @@ const woDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Séddale ci Àdduna ak Làkk",
   "languages.theoretical_significance": "Solo si ci Làkk ak Àada",
   "languages.listen": "Déglu",
-  "languages.waveform": "Nataalu Baat"
+  "languages.waveform": "Nataalu Baat",
+  "map.aria_label": "Kër Xayma Kaart bu Dëggu",
+  "map.sr_title": "Kër Xayma Kaartu Afrig",
+  "cartography.aria_label": "Kër Kaarti Taariix ak Dawaanu Géej",
+  "cartography.sr_title": "Kaarti Taariix, Dawaanu Géej ak Nguur yi ci Ndaw",
+  "cartography.loading_curtain": "Mi ngi yeb jumtukaayu méngale kaarti taariix",
+  "cartography.drawer_indices": "Màndarga TAST",
+  "cartography.drawer_corridors": "Yooni Géej",
+  "cartography.drawer_circulation": "Dawaanu Ndox",
+  "cartography.drawer_legend": "Firi Màndarga",
+  "ethnic_tree.aria_label": "Gëstukaayu Garabu Xeetu Afriata",
+  "ethnic_tree.sr_title": "Gëstukaayu Garabu Xeetu Afriata",
+  "iconography.aria_label": "Dencukaayu Nataali Njaayum Jaam ci Atlantik",
+  "iconography.castas_aria_label": "Dencukaayu Nataali Castas",
+  "iconography.tab_plates": "Liggéeyukaayu Nataal",
+  "iconography.tab_castas": "Tëggu Castas",
+  "iconography.next_plate": "Nataal bi ci Topp"
 };
 
 export default woDictionary;

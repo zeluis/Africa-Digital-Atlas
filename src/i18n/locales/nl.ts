@@ -205,7 +205,23 @@ const nlDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Fylogenetische & ruimtelijke spreiding",
   "languages.theoretical_significance": "Taalkundig & antropologisch belang",
   "languages.listen": "Luister",
-  "languages.waveform": "Golfvorm"
+  "languages.waveform": "Golfvorm",
+  "map.aria_label": "Interactief cartografisch observatorium",
+  "map.sr_title": "Interactief Afrikaans cartografisch observatorium",
+  "cartography.aria_label": "Observatorium voor historische cartografie en oceaanstromingen",
+  "cartography.sr_title": "Observatorium voor historische cartografie, oceaanstromingen en prekoloniale staten",
+  "cartography.loading_curtain": "Historische kaartvergelijker wordt geladen",
+  "cartography.drawer_indices": "TAST-indexen",
+  "cartography.drawer_corridors": "Corridors",
+  "cartography.drawer_circulation": "Circulatie",
+  "cartography.drawer_legend": "Legenda",
+  "ethnic_tree.aria_label": "Afriata cartografische verkenner van de etnische stamboom",
+  "ethnic_tree.sr_title": "Afriata etnische stamboomverkenner",
+  "iconography.aria_label": "Iconografisch archief van de trans-Atlantische slavenhandel",
+  "iconography.castas_aria_label": "Castas- en koloniaal beeldarchief",
+  "iconography.tab_plates": "Platenoverzicht",
+  "iconography.tab_castas": "Castas-reeks",
+  "iconography.next_plate": "Volgende plaat"
 };
 
 export default nlDictionary;

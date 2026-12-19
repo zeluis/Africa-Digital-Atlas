@@ -205,7 +205,23 @@ const esDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Distribución filogenética y espacial",
   "languages.theoretical_significance": "Significado lingüístico y antropológico",
   "languages.listen": "Escuchar",
-  "languages.waveform": "Forma de onda"
+  "languages.waveform": "Forma de onda",
+  "map.aria_label": "Observatorio cartográfico interactivo",
+  "map.sr_title": "Observatorio cartográfico africano interactivo",
+  "cartography.aria_label": "Observatorio de cartografía histórica y corrientes oceánicas",
+  "cartography.sr_title": "Observatorio de cartografía histórica, corrientes oceânicas y polities precoloniales",
+  "cartography.loading_curtain": "Cargando mesa comparadora de mapas históricos",
+  "cartography.drawer_indices": "Índices TAST",
+  "cartography.drawer_corridors": "Corredores",
+  "cartography.drawer_circulation": "Circulación",
+  "cartography.drawer_legend": "Leyenda",
+  "ethnic_tree.aria_label": "Explorador cartográfico del árbol étnico Afriata",
+  "ethnic_tree.sr_title": "Explorador soberano del árbol étnico Afriata",
+  "iconography.aria_label": "Archivo iconográfico del comercio transatlántico",
+  "iconography.castas_aria_label": "Archivo visual de Castas y colonial",
+  "iconography.tab_plates": "Cuadrícula de láminas",
+  "iconography.tab_castas": "Serie Castas",
+  "iconography.next_plate": "Siguiente lámina"
 };
 
 export default esDictionary;

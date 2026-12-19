@@ -205,7 +205,23 @@ const igDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Nkesa Asụsụ na Mpaghara",
   "languages.theoretical_significance": "Mkpa Asụsụ na Omenala",
   "languages.listen": "Gee ntị",
-  "languages.waveform": "Ụdị Ụda"
+  "languages.waveform": "Ụdị Ụda",
+  "map.aria_label": "Ụlọ Nyocha Maapụ Mmekọrịta",
+  "map.sr_title": "Ụlọ Nyocha Maapụ Afrịka",
+  "cartography.aria_label": "Ụlọ Nyocha Maapụ Akụkọ Ihe Mere Eme na Mmụba Oke Osimiri",
+  "cartography.sr_title": "Maapụ Akụkọ Ihe Mere Eme, Mmụba Osimiri na Alaeze Tupu Ọchịchị Ndị Ọcha",
+  "cartography.loading_curtain": "Na-ebunye ngwá ọrụ ntụnyere maapụ",
+  "cartography.drawer_indices": "Ngosipụta TAST",
+  "cartography.drawer_corridors": "Ụzọ Osimiri",
+  "cartography.drawer_circulation": "Mgbagharị Mmiri",
+  "cartography.drawer_legend": "Nkọwa Akara",
+  "ethnic_tree.aria_label": "Onyenyocha Osisi Agbụrụ Afriata",
+  "ethnic_tree.sr_title": "Onyenyocha Osisi Agbụrụ Afriata",
+  "iconography.aria_label": "Ebe Nchekwa Foto Azụmahịa Ohu Atlantiki",
+  "iconography.castas_aria_label": "Ebe Nchekwa Foto Castas na Ọchịchị Ndị Ọcha",
+  "iconography.tab_plates": "Okpokoro Foto",
+  "iconography.tab_castas": "Usoro Castas",
+  "iconography.next_plate": "Foto Ọzọ"
 };
 
 export default igDictionary;

@@ -26,7 +26,10 @@ const startup = [entry, ...preloads].filter(Boolean).map(rel);
 
 function* walk(d) { for (const f of fs.readdirSync(d)) { const p = path.join(d, f); fs.statSync(p).isDirectory() ? yield* walk(p) : yield p; } }
 const all = [...walk(DIST)];
-const js = all.filter((f) => f.endsWith('.js') && !f.endsWith('sw.js') && !f.includes('workbox'));
+const docsPrefix = path.join(DIST, 'docs') + path.sep;
+const allJs = all.filter((f) => f.endsWith('.js') && !f.endsWith('sw.js') && !f.includes('workbox'));
+const js = allJs.filter((f) => !f.startsWith(docsPrefix));
+const docsJs = allJs.filter((f) => f.startsWith(docsPrefix));
 const imgs = all.filter((f) => /\.(jpe?g|png|webp|avif|gif|svg)$/i.test(f));
 let precacheStorageMB = null, precacheTransferMB = null;
 if (fs.existsSync(path.join(DIST, 'sw.js'))) {
@@ -66,5 +69,8 @@ for (const [k, v] of Object.entries(m)) {
   console.log(`${k.padEnd(22)} ${String(v).padEnd(8)} ${String(c ?? '-').padEnd(9)} ${String(t ?? '-').padEnd(7)} ${over ? 'OVER CEILING' : ''}`);
 }
 console.log(`\nlargest image: ${biggestImg[0]}`);
+if (docsJs.length > 0) {
+  console.log(`static docs JS (excluded from app totalJsRawMB): ${(docsJs.reduce((s, f) => s + size(f), 0) / 1048576).toFixed(2)} MB across ${docsJs.length} file(s)`);
+}
 console.log('startup chunks:\n  ' + startup.map((f) => `${path.basename(f)} (${kb(gz(f))} KB gz)`).join('\n  '));
 if (fail) { console.error(`\n${fail} metric(s) over ceiling. Fix the regression, or justify it and update perf/budget.json in the same PR.`); process.exit(1); }

@@ -205,7 +205,23 @@ const deDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Phylogenetische & räumliche Verteilung",
   "languages.theoretical_significance": "Linguistische & anthropologische Bedeutung",
   "languages.listen": "Anhören",
-  "languages.waveform": "Wellenform"
+  "languages.waveform": "Wellenform",
+  "map.aria_label": "Interaktives kartografisches Observatorium",
+  "map.sr_title": "Interaktives afrikanisches kartografisches Observatorium",
+  "cartography.aria_label": "Observatorium für historische Kartografie und Meeresströmungen",
+  "cartography.sr_title": "Observatorium für historische Kartografie, Meeresströmungen und vorkoloniale Staaten",
+  "cartography.loading_curtain": "Kartenvergleichs-Workbench wird geladen",
+  "cartography.drawer_indices": "TAST-Indizes",
+  "cartography.drawer_corridors": "Korridore",
+  "cartography.drawer_circulation": "Zirkulation",
+  "cartography.drawer_legend": "Legende",
+  "ethnic_tree.aria_label": "Afriata-Explorer des ethnischen Stammbaums",
+  "ethnic_tree.sr_title": "Afriata-Stammbaum-Observatorium",
+  "iconography.aria_label": "Ikonografisches Archiv des transatlantischen Sklavenhandels",
+  "iconography.castas_aria_label": "Castas- und koloniales Bildarchiv",
+  "iconography.tab_plates": "Bildtafeln-Raster",
+  "iconography.tab_castas": "Castas-Serie",
+  "iconography.next_plate": "Nächste Tafel"
 };
 
 export default deDictionary;

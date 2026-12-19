@@ -36,6 +36,7 @@ import { resolveAssetPath } from '../utils/assetPath';
 import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
 import { useAnimationActive } from '../hooks/useAnimationActive';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 // Curated selection of locally archived, visually striking, high-detail plates
 const HERO_IMAGE_CANDIDATES = [17, 18, 19, 20, 21, 22, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
@@ -80,6 +81,12 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   const [inspectedIllustration, setInspectedIllustration] = useState<SlaveTradeIllustration | null>(null);
   const [illustrationsVersion, setIllustrationsVersion] = useState(0);
   const { density } = useDensity();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   useEffect(() => {
     const unsub = subscribeSlaveTradeIllustrations(() => {
@@ -177,7 +184,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
     if (!currentCastasItem) {
       return (
         <section
-          aria-label="Castas and Colonial Visual Archive"
+          aria-label={tOr('iconography.castas_aria_label', 'Castas and Colonial Visual Archive')}
           aria-busy="true"
           className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 p-6 gap-4"
         >
@@ -190,7 +197,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       );
     }
     return (
-      <section aria-label="Castas and Colonial Visual Archive" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
+      <section aria-label={tOr('iconography.castas_aria_label', 'Castas and Colonial Visual Archive')} className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
         {/* Full-Bleed Workbench Top Integrated Controls Bar (in the vein of HistoricalMapCurtainViewer) */}
         <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 z-20 shadow-xs">
           
@@ -228,14 +235,14 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 id: 'registry',
                 tabId: 'iconography-tab-registry',
                 controlsId: 'iconography-panel-registry',
-                label: 'Archival Plates Grid',
+                label: tOr('iconography.tab_plates', 'Archival Plates Grid'),
                 badge: SLAVE_TRADE_ILLUSTRATIONS.length,
               },
               {
                 id: 'ingestion',
                 tabId: 'iconography-tab-ingestion',
                 controlsId: 'iconography-panel-ingestion',
-                label: 'Castas Series',
+                label: tOr('iconography.tab_castas', 'Castas Series'),
                 badge: castasIllustrations.length,
               },
             ]}
@@ -318,7 +325,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
 
   return (
     <section
-      aria-label="Trans-Atlantic Slave Trade Iconography and Visual Culture Archive"
+      aria-label={tOr('iconography.aria_label', 'Trans-Atlantic Slave Trade Iconography and Visual Culture Archive')}
       data-density={density}
       className="density-section pb-16"
     >
@@ -368,7 +375,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 title="Cross-fade to another archival engraving"
               >
                 <RefreshCw className="w-3 h-3 text-amber-800 dark:text-amber-400" />
-                <span>Next Plate</span>
+                <span>{tOr('iconography.next_plate', 'Next Plate')}</span>
               </button>
             </div>
 

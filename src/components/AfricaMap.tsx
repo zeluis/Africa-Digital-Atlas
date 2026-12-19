@@ -57,6 +57,12 @@ import { exportAfricaMapPng, exportAfricaMapSvg } from './africaMap/africaMapExp
 import { AfricaMapHeaderToolbar } from './africaMap/AfricaMapHeaderToolbar';
 import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
 import { useAfricaMapAnalytics } from './africaMap/useAfricaMapAnalytics';
+import {
+  computeFitToElementTransform,
+  computeCountryZoomTransform,
+  computeGeoCoordinatesFromPoint,
+} from './africaMap/africaMapViewport';
+import { useAfricaMapTooltip } from './africaMap/useAfricaMapTooltip';
 import { useFocalCanvasPanZoom } from '../hooks/usePanZoomViewport';
 import { LiveOverridesBanner } from './common/LiveOverridesBanner';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
@@ -411,10 +417,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     }
   };
 
-  const [hoveredEntityId, setHoveredEntityId] = useState<string | null>(null);
   const [hoveredAdmin1, setHoveredAdmin1] = useState<{ id: string; name: string; countryId: string } | null>(null);
   const [activeRegionHover, setActiveRegionHover] = useState<AfricanRegion | null>(null);
-  const [cursorPos, setCursorPos] = useState<{ x: number; y: number }>({ x: 0, y: 0 });
   const [isExporting, setIsExporting] = useState<boolean>(false);
   const [exportSuccess, setExportSuccess] = useState<boolean>(false);
   const [isExportingSvg, setIsExportingSvg] = useState<boolean>(false);
@@ -605,26 +609,11 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   // Automated Smooth Bounding-Box Zoom-to-Fit for SVGs (5796x5867 coordinate space)
   const fitToElement = useCallback((element: SVGGraphicsElement | null, options: { padding?: number; maxZoom?: number; minZoom?: number } = {}) => {
     if (!element || !svgRef.current) return;
-    const { padding = 200, maxZoom = 3.5, minZoom = 0.9 } = options;
-
     try {
-      const bbox = element.getBBox();
-      if (bbox.width === 0 || bbox.height === 0) return;
-
-      const svgViewBox = { width: 5796, height: 5867, cx: 2898, cy: 2933 };
-
-      const elemCenterX = bbox.x + bbox.width / 2;
-      const elemCenterY = bbox.y + bbox.height / 2;
-
-      const scaleX = (svgViewBox.width - padding * 2) / bbox.width;
-      const scaleY = (svgViewBox.height - padding * 2) / bbox.height;
-      const targetZoom = Math.max(minZoom, Math.min(maxZoom, Math.min(scaleX, scaleY) * 0.85));
-
-      const offsetX = (svgViewBox.cx - elemCenterX) * (targetZoom / 2.5);
-      const offsetY = (svgViewBox.cy - elemCenterY) * (targetZoom / 2.5);
-
-      setZoomLevel(targetZoom);
-      setPanOffset({ x: offsetX, y: offsetY });
+      const next = computeFitToElementTransform(element.getBBox(), options);
+      if (!next) return;
+      setZoomLevel(next.zoom);
+      setPanOffset({ x: next.x, y: next.y });
     } catch (e) {
       console.warn('Could not compute SVG bounding box for zoom', e);
     }
@@ -675,31 +664,27 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     const svgCountry = AFRICA_SVG_MAP[countryId];
     const bbox = finalCountry?.bbox ?? svgCountry?.boundingBox;
     if (!bbox) return;
-
-    const svgViewBox = { width: 5796, height: 5867, cx: 2898, cy: 2933 };
-    const boxWidth = Math.max(120, bbox.maxX - bbox.minX);
-    const boxHeight = Math.max(120, bbox.maxY - bbox.minY);
-    const elemCenterX = (bbox.minX + bbox.maxX) / 2;
-    const elemCenterY = (bbox.minY + bbox.maxY) / 2;
-
-    const padding = 220;
-    const scaleX = (svgViewBox.width - padding * 2) / boxWidth;
-    const scaleY = (svgViewBox.height - padding * 2) / boxHeight;
-    const targetZoom = Math.max(1.3, Math.min(4.2, Math.min(scaleX, scaleY) * 0.78));
-
-    const offsetX = (svgViewBox.cx - elemCenterX) * targetZoom;
-    const offsetY = (svgViewBox.cy - elemCenterY) * targetZoom;
-
-    setZoomLevel(targetZoom);
-    setPanOffset({ x: offsetX, y: offsetY });
+    const next = computeCountryZoomTransform(bbox);
+    setZoomLevel(next.zoom);
+    setPanOffset({ x: next.x, y: next.y });
   }, []);
 
-
-
-  const [activeTooltipEntityId, setActiveTooltipEntityId] = useState<string | null>(null);
-  const [fixedTooltipCoords, setFixedTooltipCoords] = useState<{ x: number; y: number } | null>(null);
-  const isInteractingWithTooltipRef = useRef<boolean>(false);
-  const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const {
+    hoveredEntityId,
+    setHoveredEntityId,
+    activeTooltipEntityId,
+    setActiveTooltipEntityId,
+    setFixedTooltipCoords,
+    cursorPos,
+    setCursorPos,
+    handleCountryHover,
+    handleCountryLeave,
+    handleCountryClick,
+    handleTooltipMouseEnter,
+    handleTooltipMouseLeave,
+    handleDismissTooltip,
+    getTooltipPosition,
+  } = useAfricaMapTooltip({ containerRef, zoomToCountry });
 
   useEffect(() => {
     if (!focusCountryId && !initialAdmin1Name) return;
@@ -744,84 +729,7 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     : null;
   const hoveredEntity = displayEntityId ? atlas.getEntity(displayEntityId) : null;
 
-  useEffect(() => {
-    return () => {
-      if (hoverTimeoutRef.current) {
-        clearTimeout(hoverTimeoutRef.current);
-      }
-    };
-  }, []);
 
-  const resolveEventTooltipCoords = useCallback((e?: React.SyntheticEvent): { x: number; y: number } | null => {
-    if (!containerRef.current) return null;
-    const rect = containerRef.current.getBoundingClientRect();
-    if (e && 'clientX' in e && typeof (e as React.MouseEvent).clientX === 'number') {
-      const me = e as React.MouseEvent;
-      if (!Number.isNaN(me.clientX) && !Number.isNaN(me.clientY) && (me.clientX !== 0 || me.clientY !== 0)) {
-        return { x: me.clientX - rect.left, y: me.clientY - rect.top };
-      }
-    }
-    const targetEl =
-      e?.currentTarget instanceof Element
-        ? e.currentTarget
-        : e?.target instanceof Element
-          ? e.target
-          : null;
-    if (targetEl) {
-      const targetRect = targetEl.getBoundingClientRect();
-      if (targetRect.width > 0 || targetRect.height > 0) {
-        return {
-          x: targetRect.left + targetRect.width / 2 - rect.left,
-          y: targetRect.top + targetRect.height / 2 - rect.top,
-        };
-      }
-    }
-    return {
-      x: Math.round(rect.width / 2),
-      y: Math.round(rect.height / 2),
-    };
-  }, []);
-
-  const handleCountryHover = useCallback((countryId: string, e?: React.SyntheticEvent) => {
-    if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
-      return;
-    }
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
-    }
-    setHoveredEntityId(countryId);
-    const coords = resolveEventTooltipCoords(e);
-    if (coords) {
-      setCursorPos(coords);
-    }
-  }, [activeTooltipEntityId, resolveEventTooltipCoords]);
-
-  const handleCountryLeave = useCallback(() => {
-    if (activeTooltipEntityId || isInteractingWithTooltipRef.current) {
-      return;
-    }
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-    }
-    hoverTimeoutRef.current = setTimeout(() => {
-      if (!isInteractingWithTooltipRef.current && !activeTooltipEntityId) {
-        setHoveredEntityId(null);
-      }
-    }, 600);
-  }, [activeTooltipEntityId]);
-
-  const handleCountryClick = useCallback((countryId: string, e?: React.SyntheticEvent) => {
-    e?.stopPropagation();
-    triggerHaptic('selection');
-    const coords = resolveEventTooltipCoords(e);
-    if (coords) {
-      setFixedTooltipCoords(coords);
-    }
-    setActiveTooltipEntityId(countryId);
-    setHoveredEntityId(countryId);
-    zoomToCountry(countryId);
-  }, [resolveEventTooltipCoords, zoomToCountry]);
 
   const handleAdmin1Focus = (admin1: AfriataAdmin1) => {
     setSelectedAdmin1(admin1);
@@ -862,59 +770,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     atlasModalStore.openColophon();
   }, []);
 
-  const handleTooltipMouseEnter = () => {
-    isInteractingWithTooltipRef.current = true;
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-      hoverTimeoutRef.current = null;
-    }
-  };
-
-  const handleTooltipMouseLeave = () => {
-    isInteractingWithTooltipRef.current = false;
-    if (activeTooltipEntityId) return;
-    if (hoverTimeoutRef.current) {
-      clearTimeout(hoverTimeoutRef.current);
-    }
-    hoverTimeoutRef.current = setTimeout(() => {
-      if (!isInteractingWithTooltipRef.current && !activeTooltipEntityId) {
-        setHoveredEntityId(null);
-      }
-    }, 400);
-  };
-
-  const handleDismissTooltip = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    isInteractingWithTooltipRef.current = false;
-    setActiveTooltipEntityId(null);
-    setFixedTooltipCoords(null);
-    setHoveredEntityId(null);
-  };
-
-  const getTooltipPosition = () => {
-    const pos = fixedTooltipCoords || cursorPos;
-    if (!containerRef.current) return { left: pos.x + 14, top: pos.y - 24 };
-
-    const cWidth = containerRef.current.clientWidth;
-    const cHeight = containerRef.current.clientHeight;
-    const tooltipWidth = 320;
-    const tooltipHeight = 220;
-
-    let left = pos.x + 14;
-    if (left + tooltipWidth > cWidth - 12) {
-      left = pos.x - tooltipWidth - 14;
-    }
-    left = Math.max(12, Math.min(left, cWidth - tooltipWidth - 12));
-
-    let top = pos.y - 24;
-    if (top + tooltipHeight > cHeight - 12) {
-      top = cHeight - tooltipHeight - 12;
-    }
-    top = Math.max(12, top);
-
-    return { left, top };
-  };
-
   const handleMouseMove = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
     handlePanMouseMove(e);
     pendingHudClientRef.current = { x: e.clientX, y: e.clientY };
@@ -927,32 +782,12 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         const clientX = client.x - rect.left;
         const clientY = client.y - rect.top;
         setCursorPos({ x: clientX, y: clientY });
-
-        const svgW = rect.width;
-        const svgH = rect.height;
-        if (svgW > 0 && svgH > 0) {
-          const scaleX = 5796 / svgW;
-          const scaleY = 5867 / svgH;
-          const svgX = clientX * scaleX;
-          const svgY = clientY * scaleY;
-
-          const mapX = (svgX - panOffset.x - 2898) / zoomLevel + 2898;
-          const mapY = (svgY - panOffset.y - 2933) / zoomLevel + 2933;
-
-          const latDeg = (3280 - mapY) / 69.6;
-          const lonDeg = (mapX - 1500) / 65.0;
-
-          if (latDeg >= -42 && latDeg <= 42 && lonDeg >= -28 && lonDeg <= 60) {
-            const latStr = `${Math.abs(latDeg).toFixed(2)}°${latDeg >= 0 ? 'N' : 'S'}`;
-            const lonStr = `${Math.abs(lonDeg).toFixed(2)}°${lonDeg >= 0 ? 'E' : 'W'}`;
-            setGeoCoordinatesHud({ lat: latStr, lon: lonStr });
-          } else {
-            setGeoCoordinatesHud(null);
-          }
-        }
+        setGeoCoordinatesHud(
+          computeGeoCoordinatesFromPoint(clientX, clientY, rect.width, rect.height, panOffset, zoomLevel)
+        );
       });
     }
-  }, [getContainerRect, handlePanMouseMove, panOffset.x, panOffset.y, zoomLevel]);
+  }, [getContainerRect, handlePanMouseMove, panOffset.x, panOffset.y, setCursorPos, zoomLevel]);
 
   // High-Resolution PNG Export Handler
   const handleDownloadPng = async (customBg?: 'white' | 'dark' | 'transparent') => {

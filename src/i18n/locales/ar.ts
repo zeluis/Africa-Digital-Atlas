@@ -205,7 +205,23 @@ const arDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "التوزيع المكاني واللغوي",
   "languages.theoretical_significance": "الأهمية اللغوية والأنثروبولوجية",
   "languages.listen": "استمع",
-  "languages.waveform": "موجة صوتية"
+  "languages.waveform": "موجة صوتية",
+  "map.aria_label": "مرصد الخرائط التفاعلي",
+  "map.sr_title": "المرصد الأفريقي التفاعلي للخرائط",
+  "cartography.aria_label": "مرصد الخرائط التاريخية والتيارات المحيطية",
+  "cartography.sr_title": "مرصد الخرائط التاريخية والتيارات المحيطية والكيانات ما قبل الاستعمارية",
+  "cartography.loading_curtain": "جارٍ تحميل منصة مقارنة الخرائط التاريخية",
+  "cartography.drawer_indices": "مؤشرات TAST",
+  "cartography.drawer_corridors": "الممرات",
+  "cartography.drawer_circulation": "الدوران",
+  "cartography.drawer_legend": "وسيلة الإيضاح",
+  "ethnic_tree.aria_label": "مستكشف خريطة شجرة الإثنيات الأفريقية",
+  "ethnic_tree.sr_title": "مستكشف شجرة الإثنيات أفرياتا",
+  "iconography.aria_label": "أرشيف الأيقونات والثقافة البصرية لتجارة الرقيق عبر الأطلسي",
+  "iconography.castas_aria_label": "أرشيف كاستاس البصري والاستعماري",
+  "iconography.tab_plates": "شبكة اللوحات الأرشيفية",
+  "iconography.tab_castas": "سلسلة كاستاس",
+  "iconography.next_plate": "اللوحة التالية"
 };
 
 export default arDictionary;

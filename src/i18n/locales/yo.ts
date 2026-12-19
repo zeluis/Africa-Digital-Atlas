@@ -205,7 +205,23 @@ const yoDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Ìpínkiri Èdè àti Àgbègbè",
   "languages.theoretical_significance": "Pàtàkì Ìmọ̀ Èdè àti Àṣà",
   "languages.listen": "Gbọ́",
-  "languages.waveform": "Ìgbì Ohùn"
+  "languages.waveform": "Ìgbì Ohùn",
+  "map.aria_label": "Ibùdó Àwòrán Ilẹ̀ Alábàáṣepọ̀",
+  "map.sr_title": "Ibùdó Àwòrán Ilẹ̀ Áfíríkà",
+  "cartography.aria_label": "Ibùdó Àwòrán Ìtàn àti Ìṣàn Òkun",
+  "cartography.sr_title": "Àwòrán Ìtàn, Ìṣàn Òkun àti Àwọn Ìjọba Ìṣáájú",
+  "cartography.loading_curtain": "Ń gbé ibi ìfiwéra àwòrán ìtàn jáde",
+  "cartography.drawer_indices": "Àwọn Àtọ́ka TAST",
+  "cartography.drawer_corridors": "Àwọn Ọ̀nà Òkun",
+  "cartography.drawer_circulation": "Ìṣàn Omi",
+  "cartography.drawer_legend": "Ìtumọ̀ Àmì",
+  "ethnic_tree.aria_label": "Olùwádìí Igi Ìran Afriata",
+  "ethnic_tree.sr_title": "Olùwádìí Igi Ìran Afriata",
+  "iconography.aria_label": "Ìpamọ́ Àwòrán Òwò Ẹrú Àtìláńtíìkì",
+  "iconography.castas_aria_label": "Ìpamọ́ Àwòrán Castas àti Ìṣèjọba",
+  "iconography.tab_plates": "Àtòjọ Àwòrán",
+  "iconography.tab_castas": "Àwọn Castas",
+  "iconography.next_plate": "Àwòrán Tókàn"
 };
 
 export default yoDictionary;

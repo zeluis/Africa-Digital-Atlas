@@ -205,7 +205,23 @@ const zuDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Ukusabalala Ngezindawo",
   "languages.theoretical_significance": "Ukubaluleka Kwezilimi Namasiko",
   "languages.listen": "Lalela",
-  "languages.waveform": "Igagasi Lomsindo"
+  "languages.waveform": "Igagasi Lomsindo",
+  "map.aria_label": "Isikhungo Semephu Eseyebenzisanayo",
+  "map.sr_title": "Isikhungo Semephu Ye-Afrika",
+  "cartography.aria_label": "Isikhungo Samamephu Omlando Nemisinga Yolwandle",
+  "cartography.sr_title": "Amamephu Omlando, Imisinga Yolwandle Nemibuso Yaphambilini",
+  "cartography.loading_curtain": "Ilayisha ithuluzi lokuqhathanisa amamephu omlando",
+  "cartography.drawer_indices": "Izinkomba ze-TAST",
+  "cartography.drawer_corridors": "Imigudu Yolwandle",
+  "cartography.drawer_circulation": "Ukujikeleza Kwamanzi",
+  "cartography.drawer_legend": "Incazelo Yezimpawu",
+  "ethnic_tree.aria_label": "Umhloli Wesihlahla Sezizwe ze-Afriata",
+  "ethnic_tree.sr_title": "Umhloli Wesihlahla Sezizwe ze-Afriata",
+  "iconography.aria_label": "Ingobo Yezithombe Zokuhweba Ngezigqila e-Atlantic",
+  "iconography.castas_aria_label": "Ingobo Yezithombe ze-Castas",
+  "iconography.tab_plates": "Igridi Yamapuleti",
+  "iconography.tab_castas": "Uchungechunge lwe-Castas",
+  "iconography.next_plate": "Ipuleti Elilandelayo"
 };
 
 export default zuDictionary;

@@ -205,7 +205,23 @@ const haDictionary: TranslationDictionary = {
   "languages.spatial_distribution": "Rarraba Tsakanin Yankuna",
   "languages.theoretical_significance": "Muhimmancin Harshe da Al’ada",
   "languages.listen": "Saurara",
-  "languages.waveform": "Siffar Sauti"
+  "languages.waveform": "Siffar Sauti",
+  "map.aria_label": "Cibiyar Taswira Mai Mu’amala",
+  "map.sr_title": "Cibiyar Taswirar Afirka Mai Mu’amala",
+  "cartography.aria_label": "Cibiyar Taswirorin Tarihi da Magudanar Teku",
+  "cartography.sr_title": "Cibiyar Taswirorin Tarihi, Magudanar Teku da Masarautun Kafin Mulkin Mallaka",
+  "cartography.loading_curtain": "Ana loda teburin kwatanta taswirorin tarihi",
+  "cartography.drawer_indices": "Alamu TAST",
+  "cartography.drawer_corridors": "Hanyoyin Teku",
+  "cartography.drawer_circulation": "Zaman Ruwa",
+  "cartography.drawer_legend": "Ma’anar Alamu",
+  "ethnic_tree.aria_label": "Mai Binciken Bishiyar Ƙabilu ta Afriata",
+  "ethnic_tree.sr_title": "Mai Binciken Bishiyar Ƙabilu ta Afriata",
+  "iconography.aria_label": "Taskar Hotunan Cinikin Bayin Atlantika",
+  "iconography.castas_aria_label": "Taskar Hotunan Castas da Mulkin Mallaka",
+  "iconography.tab_plates": "Jerin Allunan Tarihi",
+  "iconography.tab_castas": "Jerin Castas",
+  "iconography.next_plate": "Allo na Gaba"
 };
 
 export default haDictionary;
