@@ -7,6 +7,7 @@ import {
 } from '../../data/unescoHeritageRegistry';
 import type { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { removeStorageKey } from '../../utils/storageCache';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface XmlImportStatus {
   type: 'success' | 'error';
@@ -40,6 +41,10 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
   onResetComplete,
   sitesCount,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   if (!isOpen) return null;
 
   return (
@@ -60,10 +65,10 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
               id="unesco-xml-modal-title"
               className="font-serif font-bold text-base text-stone-900 dark:text-stone-100"
             >
-              Ingest Official UNESCO World Heritage XML
+              {tOr('heritage.xml_title', 'Ingest Official UNESCO World Heritage XML')}
             </h2>
             <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
-              Automatically extracts all &lt;row&gt; entries for Africa &amp; Arab States with full metadata and image URLs
+              {tOr('heritage.xml_subtitle', 'Automatically extracts all <row> entries for Africa & Arab States with full metadata and image URLs')}
             </p>
           </div>
         </div>
@@ -80,11 +85,11 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
       <div className="space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
           <span className="text-xs font-mono text-stone-700 dark:text-stone-300">
-            Upload your UNESCO <code className="font-bold">.xml</code> file or paste the XML rows below:
+            {tOr('heritage.xml_upload_prompt', 'Upload your UNESCO .xml file or paste the XML rows below:')}
           </span>
           <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer shrink-0">
             <Upload className="w-3.5 h-3.5" />
-            <span>Choose XML File</span>
+            <span>{tOr('heritage.xml_choose_file', 'Choose XML File')}</span>
             <input
               type="file"
               accept=".xml,text/xml"
@@ -122,33 +127,33 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
 
       <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800">
         <button
-          onClick={async () => {
-            removeStorageKey(storageKey, 'africalia_unesco_xml_sites_v1');
-            const defaultSites = await ensureUnescoHeritageSitesLoaded();
-            onResetComplete([...defaultSites]);
-            onXmlImportStatusChange({
-              type: 'success',
-              message: 'Restored default curated Africa & Arab States registry.',
-            });
-          }}
-          className="text-xs font-mono text-stone-500 hover:text-stone-800 dark:hover:text-stone-300 underline cursor-pointer"
-        >
-          Reset to Default Registry ({sitesCount || INITIAL_UNESCO_HERITAGE_SITES.length} sites)
-        </button>
+            onClick={async () => {
+              removeStorageKey(storageKey, 'africalia_unesco_xml_sites_v1');
+              const defaultSites = await ensureUnescoHeritageSitesLoaded();
+              onResetComplete([...defaultSites]);
+              onXmlImportStatusChange({
+                type: 'success',
+                message: tOr('heritage.xml_restored_default', 'Restored default curated Africa & Arab States registry.'),
+              });
+            }}
+            className="text-xs font-mono text-stone-500 hover:text-stone-800 dark:hover:text-stone-300 underline cursor-pointer"
+          >
+            {tOr('heritage.xml_reset_registry', 'Reset to Default Registry')} ({sitesCount || INITIAL_UNESCO_HERITAGE_SITES.length})
+          </button>
 
         <div className="flex items-center gap-2">
           <button
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-mono font-bold cursor-pointer"
           >
-            Cancel
+            {tOr('heritage.xml_cancel', 'Cancel')}
           </button>
           <button
             onClick={onParseSubmit}
             disabled={!xmlInputText.trim()}
             className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 disabled:opacity-40 text-white text-xs font-mono font-bold cursor-pointer"
           >
-            Extract Africa &amp; Arab States Rows
+            {tOr('heritage.xml_extract', 'Extract Africa & Arab States Rows')}
           </button>
         </div>
       </div>

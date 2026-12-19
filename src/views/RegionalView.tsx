@@ -112,16 +112,18 @@ const GROUP_FOR_SECTION: Record<RegionSectionId, RegionalPrimaryGroup> = {
 
 const PRIMARY_REGION_GROUPS: Array<{
   id: RegionalPrimaryGroup;
+  labelKey: string;
   label: string;
+  shortKey: string;
   shortLabel: string;
   defaultSection: RegionSectionId;
   icon: React.ComponentType<{ className?: string }>;
 }> = [
-  { id: 'overview', label: '01. Overview & Nations', shortLabel: 'Overview', defaultSection: 'overview', icon: Globe2 },
-  { id: 'economy-infra', label: '02. Economy & Grids', shortLabel: 'Economy', defaultSection: 'economy', icon: DollarSign },
-  { id: 'people-politics', label: '03. People & RECs', shortLabel: 'Society', defaultSection: 'demographics', icon: Users },
-  { id: 'ecology-climate', label: '04. Ecology & Climate', shortLabel: 'Ecology', defaultSection: 'ecology', icon: Trees },
-  { id: 'historical', label: '05. Trade & History', shortLabel: 'History', defaultSection: 'historic-routes', icon: Compass }
+  { id: 'overview', labelKey: 'regional.group_overview', label: '01. Overview & Nations', shortKey: 'regional.group_overview_short', shortLabel: 'Overview', defaultSection: 'overview', icon: Globe2 },
+  { id: 'economy-infra', labelKey: 'regional.group_economy', label: '02. Economy & Grids', shortKey: 'regional.group_economy_short', shortLabel: 'Economy', defaultSection: 'economy', icon: DollarSign },
+  { id: 'people-politics', labelKey: 'regional.group_people', label: '03. People & RECs', shortKey: 'regional.group_people_short', shortLabel: 'Society', defaultSection: 'demographics', icon: Users },
+  { id: 'ecology-climate', labelKey: 'regional.group_ecology', label: '04. Ecology & Climate', shortKey: 'regional.group_ecology_short', shortLabel: 'Ecology', defaultSection: 'ecology', icon: Trees },
+  { id: 'historical', labelKey: 'regional.group_historical', label: '05. Trade & History', shortKey: 'regional.group_historical_short', shortLabel: 'History', defaultSection: 'historic-routes', icon: Compass }
 ];
 
 const resolveValidSection = (section?: string): RegionSectionId =>
@@ -268,22 +270,22 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
   const subGroupTabs: Record<Exclude<RegionalPrimaryGroup, 'overview'>, Array<{ id: RegionSectionId; label: string; icon: React.ComponentType<{ className?: string }> }>> = {
     'economy-infra': [
-      { id: 'economy', label: 'Economy & GDP', icon: DollarSign },
-      { id: 'afcfta', label: 'AfCFTA & Trade Corridors', icon: TrendingUp },
-      { id: 'power-pools', label: 'Power Pools & Grids', icon: Zap }
+      { id: 'economy', label: tOr('regional.sub_economy', 'Economy & GDP'), icon: DollarSign },
+      { id: 'afcfta', label: tOr('regional.sub_afcfta', 'AfCFTA & Trade Corridors'), icon: TrendingUp },
+      { id: 'power-pools', label: tOr('regional.sub_power_pools', 'Power Pools & Grids'), icon: Zap }
     ],
     'people-politics': [
-      { id: 'demographics', label: 'Demographics', icon: Users },
-      { id: 'politics', label: 'Politics & RECs', icon: Building2 },
-      { id: 'languages', label: 'Languages & Scripts', icon: Languages }
+      { id: 'demographics', label: tOr('regional.sub_demographics', 'Demographics'), icon: Users },
+      { id: 'politics', label: tOr('regional.sub_politics', 'Politics & RECs'), icon: Building2 },
+      { id: 'languages', label: tOr('regional.sub_languages', 'Languages & Scripts'), icon: Languages }
     ],
     'ecology-climate': [
-      { id: 'ecology', label: 'Cross-Border Ecology', icon: Trees },
-      { id: 'climate', label: 'Climate & Biomes', icon: CloudSun }
+      { id: 'ecology', label: tOr('regional.sub_ecology', 'Cross-Border Ecology'), icon: Trees },
+      { id: 'climate', label: tOr('regional.sub_climate', 'Climate & Biomes'), icon: CloudSun }
     ],
     historical: [
-      { id: 'historic-routes', label: 'Historic Trade Corridors', icon: Compass },
-      { id: 'tast', label: 'TAST & History', icon: Anchor }
+      { id: 'historic-routes', label: tOr('regional.sub_historic_routes', 'Historic Trade Corridors'), icon: Compass },
+      { id: 'tast', label: tOr('regional.sub_tast', 'TAST & History'), icon: Anchor }
     ]
   };
 
@@ -313,14 +315,14 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           {wikiAtlasError ? (
             <div className="py-16 text-center space-y-3">
               <p className="text-sm font-mono text-zinc-600 dark:text-zinc-300">
-                Unable to load UN M49 regional encyclopedia dossiers ({wikiAtlasError.message}).
+                {tOr('regional.load_error', 'Unable to load UN M49 regional encyclopedia dossiers')} ({wikiAtlasError.message}).
               </p>
               <button
                 type="button"
                 onClick={() => void retryWikiAtlas()}
                 className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer"
               >
-                Retry Loading Regional Dossiers
+                {tOr('regional.retry_loading', 'Retry Loading Regional Dossiers')}
               </button>
             </div>
           ) : (
@@ -369,7 +371,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
               {tOr('nav.regions', 'African Regional Portal')} · UN Geoscheme M49
             </span>
             <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
-              Select an African Region or Comparative Matrix:
+              {tOr('regional.select_prompt', 'Select an African Region or Comparative Matrix:')}
             </div>
           </div>
 
@@ -413,7 +415,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 label: (
                   <>
                     <TableProperties className="relative z-10 w-3.5 h-3.5 text-emerald-500" />
-                    <span className="relative z-10">Comparative Matrix (All Regions &amp; Blocs)</span>
+                    <span className="relative z-10">{tOr('regional.matrix_tab', 'Comparative Matrix (All Regions & Blocs)')}</span>
                   </>
                 ),
               },
@@ -495,15 +497,15 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     <span aria-hidden="true">·</span>
                     <span>{wikiDossier.auRegion}</span>
                     <span aria-hidden="true">·</span>
-                    <span>{currentRegionSummary.countryCount} Member States &amp; Territories</span>
+                    <span>{currentRegionSummary.countryCount} {tOr('regional.member_states_suffix', 'Member States & Territories')}</span>
                   </div>
 
                   <div>
                     <h1 className="text-3xl md:text-5xl font-black text-zinc-900 dark:text-zinc-100 font-display tracking-tight">
-                      {selectedRegion}
+                      {tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}
                     </h1>
                     <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 mt-1 font-medium">
-                      Geographic, Economic, and Demographic Division of the African Continent
+                      {tOr('regional.hero_subtitle', 'Geographic, Economic, and Demographic Division of the African Continent')}
                     </p>
                   </div>
 
@@ -513,7 +515,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     <div className="flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
                       <span className="flex items-center gap-1.5 font-bold uppercase tracking-wider text-3xs">
                         <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        Wikipedia Encyclopedic Overview
+                        {tOr('regional.wiki_overview', 'Wikipedia Encyclopedic Overview')}
                       </span>
                       <a
                         href={wikiDossier.url}
@@ -607,8 +609,8 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   label: (
                     <>
                       <Icon className="w-3.5 h-3.5 shrink-0" />
-                      <span className="hidden sm:inline">{grp.label}</span>
-                      <span className="sm:hidden">{grp.shortLabel}</span>
+                      <span className="hidden sm:inline">{tOr(grp.labelKey, grp.label)}</span>
+                      <span className="sm:hidden">{tOr(grp.shortKey, grp.shortLabel)}</span>
                     </>
                   ),
                 };
@@ -768,7 +770,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
       {/* 3. CONTINENTAL COMPARATIVE MATRIX MODE (Across All 5 Regions & 8 RECs) */}
       {viewMode === 'matrix' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Continental Comparative Matrix...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('regional.loading_matrix', 'Loading Continental Comparative Matrix...')}</div>}>
           <RegionalMatrixSection
             regionalSummaries={regionalSummaries}
             blocSummaries={blocSummaries}

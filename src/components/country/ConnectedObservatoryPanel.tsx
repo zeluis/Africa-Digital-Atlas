@@ -12,6 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import type { HeritageSite } from '../../data/types';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface ConnectedObservatorySummary {
   unescoMatches: Array<{ id: number; name: string; category: string; danger: boolean }>;
@@ -50,6 +51,10 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
   onNavigateObservatory,
   onOpenCiteDossier,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <div className="lg:col-span-12">
       <div
@@ -59,10 +64,10 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
           <div>
             <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
               <Compass className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Connected Observatory Records</span>
+              <span>{tOr('country.observatory_title', 'Connected Observatory Records')}</span>
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-              Cross-module historical, heritage, maritime, and linguistic records linked to {entity.name}
+              {tOr('country.observatory_desc_prefix', 'Cross-module historical, heritage, maritime, and linguistic records linked to')} {entity.name}
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -72,7 +77,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <GitCompare className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Compare with {connectedObservatory.peerName}</span>
+              <span>{tOr('country.compare_with', 'Compare with')} {connectedObservatory.peerName}</span>
             </button>
             <button
               type="button"
@@ -80,7 +85,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Cite / Export Dossier</span>
+              <span>{tOr('country.cite_export', 'Cite / Export Dossier')}</span>
             </button>
           </div>
         </div>
@@ -91,12 +96,12 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
                 <Landmark className="w-3.5 h-3.5" />
-                <span>UNESCO Heritage</span>
+                <span>{tOr('tab.heritage', 'UNESCO Heritage')}</span>
               </div>
               {connectedObservatory.unescoMatches.length > 0 ? (
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {connectedObservatory.unescoMatches.length} documented property{connectedObservatory.unescoMatches.length === 1 ? '' : 'ies'}
+                    {connectedObservatory.unescoMatches.length} {connectedObservatory.unescoMatches.length === 1 ? tOr('country.documented_property_sg', 'documented property') : tOr('country.documented_property_pl', 'documented properties')}
                   </div>
                   <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {connectedObservatory.unescoMatches.slice(0, 2).map(s => s.name).join(' · ')}
@@ -105,7 +110,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               ) : heritageSites.length > 0 ? (
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {heritageSites.length} curated heritage site{heritageSites.length === 1 ? '' : 's'}
+                    {heritageSites.length} {heritageSites.length === 1 ? tOr('country.curated_site_sg', 'curated heritage site') : tOr('country.curated_site_pl', 'curated heritage sites')}
                   </div>
                   <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {heritageSites.slice(0, 2).map(s => s.name).join(' · ')}
@@ -113,7 +118,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                 </div>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Explore continental UNESCO Cultural &amp; Natural inscriptions archive.
+                  {tOr('country.heritage_explore_desc', 'Explore continental UNESCO Cultural & Natural inscriptions archive.')}
                 </p>
               )}
             </div>
@@ -125,7 +130,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               }}
               className="inline-flex items-center justify-between text-xs font-semibold text-purple-700 dark:text-purple-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
             >
-              <span>Open Heritage Archive</span>
+              <span>{tOr('country.open_heritage', 'Open Heritage Archive')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -135,7 +140,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
                 <Crown className="w-3.5 h-3.5" />
-                <span>Pre-Colonial Polities</span>
+                <span>{tOr('country.polities_title', 'Pre-Colonial Polities')}</span>
               </div>
               {connectedObservatory.kingdoms.length > 0 ? (
                 <div className="space-y-1.5">
@@ -152,19 +157,19 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                     ))}
                   </div>
                   <div className="text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                    {connectedObservatory.kingdoms[0].period} · Capital {connectedObservatory.kingdoms[0].capital}
+                    {connectedObservatory.kingdoms[0].period} · {tOr('country.capital_prefix', 'Capital')} {connectedObservatory.kingdoms[0].capital}
                   </div>
                 </div>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Inspect 1688–1851 copperplate cartography &amp; pre-colonial state matrices.
+                  {tOr('country.polities_desc', 'Inspect 1688–1851 copperplate cartography & pre-colonial state matrices.')}
                 </p>
               )}
               {connectedObservatory.toponyms && connectedObservatory.toponyms.length > 0 && (
                 <div className="pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800 space-y-1">
                   <div className="text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                     <MapPin className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                    <span>Archival Toponyms</span>
+                    <span>{tOr('country.archival_toponyms', 'Archival Toponyms')}</span>
                   </div>
                   <div className="flex flex-wrap gap-x-2 gap-y-1">
                     {connectedObservatory.toponyms.slice(0, 2).map((topo) => (
@@ -201,7 +206,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               }}
               className="inline-flex items-center justify-between text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
             >
-              <span>Open Archival Cartography</span>
+              <span>{tOr('country.open_cartography', 'Open Archival Cartography')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -211,23 +216,23 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-sky-700 dark:text-sky-400">
                 <Anchor className="w-3.5 h-3.5" />
-                <span>Middle Passage Ports</span>
+                <span>{tOr('country.ports_title', 'Middle Passage Ports')}</span>
               </div>
               {connectedObservatory.ports.length > 0 ? (
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {connectedObservatory.ports.length} coastal enclave{connectedObservatory.ports.length === 1 ? '' : 's'} · {connectedObservatory.portRegions.join(' / ')}
+                    {connectedObservatory.ports.length} {connectedObservatory.ports.length === 1 ? tOr('country.coastal_enclave_sg', 'coastal enclave') : tOr('country.coastal_enclave_pl', 'coastal enclaves')} · {connectedObservatory.portRegions.join(' / ')}
                   </div>
                   <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {connectedObservatory.ports.slice(0, 3).map(p => p.name).join(' · ')}
                     {connectedObservatory.totalPortEmbarkations > 0
-                      ? ` · ~${connectedObservatory.totalPortEmbarkations.toLocaleString()} est. embarkations`
+                      ? ` · ~${connectedObservatory.totalPortEmbarkations.toLocaleString()} ${tOr('country.est_embarkations', 'est. embarkations')}`
                       : ''}
                   </div>
                 </div>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Explore 36,108 documented voyages &amp; 47 African coastal embarkation enclaves.
+                  {tOr('country.ports_desc', 'Explore 36,108 documented voyages & 47 African coastal embarkation enclaves.')}
                 </p>
               )}
             </div>
@@ -241,7 +246,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               }}
               className="inline-flex items-center justify-between text-xs font-semibold text-sky-700 dark:text-sky-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
             >
-              <span>Open Voyages Observatory</span>
+              <span>{tOr('country.open_voyages', 'Open Voyages Observatory')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -251,7 +256,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-teal-700 dark:text-teal-400">
                 <Volume2 className="w-3.5 h-3.5" />
-                <span>Mother Tongue Audio</span>
+                <span>{tOr('country.mother_tongue_title', 'Mother Tongue Audio')}</span>
               </div>
               {connectedObservatory.motherTongues.length > 0 ? (
                 <div className="space-y-1">
@@ -264,7 +269,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                 </div>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Listen to 18 documented African mother-tongue waveforms &amp; phonetic typologies.
+                  {tOr('country.mother_tongue_desc', 'Listen to 18 documented African mother-tongue waveforms & phonetic typologies.')}
                 </p>
               )}
             </div>
@@ -276,7 +281,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               }}
               className="inline-flex items-center justify-between text-xs font-semibold text-teal-700 dark:text-teal-400 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
             >
-              <span>Open Languages &amp; Audio</span>
+              <span>{tOr('country.open_languages', 'Open Languages & Audio')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -286,12 +291,12 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
             <div className="space-y-1.5">
               <div className="flex items-center gap-1.5 text-2xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                 <Dna className="w-3.5 h-3.5" />
-                <span>Ethnic Lineages</span>
+                <span>{tOr('country.ethnic_lineages', 'Ethnic Lineages')}</span>
               </div>
               {connectedObservatory.ethnicGroups.length > 0 ? (
                 <div className="space-y-1">
                   <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                    {connectedObservatory.ethnicGroups.length} mapped group{connectedObservatory.ethnicGroups.length === 1 ? '' : 's'}
+                    {connectedObservatory.ethnicGroups.length} {connectedObservatory.ethnicGroups.length === 1 ? tOr('country.mapped_group_sg', 'mapped group') : tOr('country.mapped_group_pl', 'mapped groups')}
                   </div>
                   <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {connectedObservatory.ethnicGroups.slice(0, 4).join(' · ')}
@@ -299,7 +304,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                 </div>
               ) : (
                 <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                  Inspect 310+ documented African ethnic groups &amp; phylogenetic cladograms.
+                  {tOr('country.ethnic_desc', 'Inspect 310+ documented African ethnic groups & phylogenetic cladograms.')}
                 </p>
               )}
             </div>
@@ -313,7 +318,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
               }}
               className="inline-flex items-center justify-between text-xs font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
             >
-              <span>Open Ethnic Tree</span>
+              <span>{tOr('country.open_ethnic_tree', 'Open Ethnic Tree')}</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
             </button>
           </div>

@@ -25,6 +25,7 @@ import {
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { AtlasTabItem, AtlasTabList } from './common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { 
   Search, 
   ArrowUpDown, 
@@ -111,6 +112,9 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
   const { density } = useDensity();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   // Pre-compute normalized data for all 54 sovereign nations from the atlas store
   const allCountriesData = useMemo<CountryMosaicItem[]>(() => {
@@ -241,13 +245,16 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
       <div className="density-card-sm flex flex-col xl:flex-row xl:items-center justify-between gap-3 p-3 sm:p-4 rounded-2xl bg-white/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs backdrop-blur-md">
         {/* 1. Interactive UN Geoscheme Filters with Snappy Sliding Pill */}
         <AtlasTabList<AfricanRegion | 'All'>
-          items={REGION_TABS}
+          items={REGION_TABS.map(tab => ({
+            ...tab,
+            label: tOr(`mosaic.region_${tab.id.toLowerCase().replace(/\s+/g, '_')}`, tab.label),
+          }))}
           value={selectedRegion}
           onChange={(tabId) => {
             triggerHaptic('light');
             setSelectedRegion(tabId);
           }}
-          ariaLabel="Filter mosaic by region"
+          ariaLabel={tOr('mosaic.filter_region_aria', 'Filter mosaic by region')}
           className="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 scrollbar-none"
           getTabClassName={(_item, isSelected) =>
             `relative px-3 py-1.5 rounded-xl text-xs font-semibold shrink-0 cursor-pointer flex items-center gap-1.5 select-none transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -293,7 +300,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
           <div 
             className="flex items-center rounded-xl bg-zinc-100 dark:bg-zinc-800/80 p-0.5 border border-zinc-200/60 dark:border-zinc-700/60 text-xs"
             role="group"
-            aria-label="Select metric display"
+            aria-label={tOr('mosaic.metric_display_aria', 'Select metric display')}
           >
             {METRIC_CONFIG.map(metric => {
               const isActive = activeMetric === metric.id;
@@ -315,7 +322,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                       transition={SPRING_TACTILE}
                     />
                   )}
-                  <span className="relative z-10">{metric.label}</span>
+                  <span className="relative z-10">{tOr(`mosaic.metric_${metric.id}`, metric.label)}</span>
                 </button>
               );
             })}
@@ -325,11 +332,12 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
           <div 
             className="flex items-center rounded-xl bg-zinc-100 dark:bg-zinc-800/80 p-0.5 border border-zinc-200/60 dark:border-zinc-700/60 text-xs"
             role="group"
-            aria-label="Select sort ordering"
+            aria-label={tOr('mosaic.sort_aria', 'Select sort ordering')}
           >
             {SORT_OPTIONS.map(opt => {
               const isSelected = sortOrder === opt.id;
               const Icon = opt.icon;
+              const sortLabel = tOr(`mosaic.sort_${opt.id}`, opt.label);
               return (
                 <button
                   key={opt.id}
@@ -339,7 +347,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                       ? 'text-zinc-900 dark:text-zinc-100 font-bold shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
-                  title={`Sort by ${opt.label}`}
+                  title={sortLabel}
                 >
                   {isSelected && (
                     <m.div
@@ -350,7 +358,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                   )}
                   <span className="relative z-10 flex items-center gap-1">
                     <Icon className="w-3.5 h-3.5 text-zinc-400" />
-                    <span className="hidden sm:inline text-2xs">{opt.label}</span>
+                    <span className="hidden sm:inline text-2xs">{sortLabel}</span>
                   </span>
                 </button>
               );
@@ -364,8 +372,8 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Filter 54 nations..."
-              aria-label="Filter 54 sovereign nations"
+              placeholder={tOr('mosaic.search_ph', 'Filter 54 nations...')}
+              aria-label={tOr('mosaic.search_aria', 'Filter 54 sovereign nations')}
               className="w-full pl-8 pr-7 py-1.5 text-xs rounded-xl bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/60 dark:border-zinc-700/60 text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 transition-all"
             />
             {searchQuery && (
@@ -373,8 +381,8 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 text-3xs font-bold p-0.5 rounded cursor-pointer"
-                title="Clear filter"
-                aria-label="Clear filter"
+                title={tOr('mosaic.clear_filter', 'Clear filter')}
+                aria-label={tOr('mosaic.clear_filter', 'Clear filter')}
               >
                 ✕
               </button>
@@ -393,7 +401,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               : 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 xl:grid-cols-9 gap-2.5'
         }`}
         role="region"
-        aria-label="54 Sovereign Nations Mosaic Grid"
+        aria-label={tOr('mosaic.grid_aria', '54 Sovereign Nations Mosaic Grid')}
       >
         {filteredCountries.map(item => {
           const tonal = getRegionCardTonalStyle(item.region);
@@ -480,7 +488,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
       {filteredCountries.length === 0 && (
         <div className="p-8 text-center rounded-2xl border border-dashed border-zinc-200 dark:border-zinc-800 bg-white/50 dark:bg-zinc-900/50">
           <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-2">
-            No sovereign nations match &ldquo;{searchQuery}&rdquo; in {selectedRegion}.
+            {tOr('mosaic.empty_prefix', 'No sovereign nations match')} &ldquo;{searchQuery}&rdquo; {tOr('explore.in_prefix', 'in')} {selectedRegion}.
           </p>
           <button
             type="button"
@@ -490,7 +498,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
             }}
             className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
           >
-            Reset Filters
+            {tOr('heritage.reset_filters', 'Reset Filters')}
           </button>
         </div>
       )}
@@ -499,19 +507,19 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl bg-zinc-100/70 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-800/60 text-xs text-zinc-600 dark:text-zinc-400">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-mono">
           <span>
-            <strong className="text-zinc-900 dark:text-zinc-100">{filteredCountries.length}</strong> of 54 Sovereign States
+            <strong className="text-zinc-900 dark:text-zinc-100">{filteredCountries.length}</strong> {tOr('mosaic.of_54_states', 'of 54 Sovereign States')}
           </span>
           <span>·</span>
           <span>
-            Combined GDP: <strong className="text-cyan-700 dark:text-cyan-300">${summary.totalGdp.toFixed(1)}B</strong>
+            {tOr('overview.kpi_gdp', 'Combined GDP')}: <strong className="text-cyan-700 dark:text-cyan-300">${summary.totalGdp.toFixed(1)}B</strong>
           </span>
           <span>·</span>
           <span>
-            Population: <strong className="text-emerald-700 dark:text-emerald-300">{summary.totalPop.toFixed(1)}M</strong>
+            {tOr('overview.kpi_population', 'Population')}: <strong className="text-emerald-700 dark:text-emerald-300">{summary.totalPop.toFixed(1)}M</strong>
           </span>
           <span>·</span>
           <span>
-            Avg Real Growth: <strong className="text-amber-700 dark:text-amber-300">+{summary.avgGrowth.toFixed(1)}%</strong>
+            {tOr('mosaic.avg_real_growth', 'Avg Real Growth')}: <strong className="text-amber-700 dark:text-amber-300">+{summary.avgGrowth.toFixed(1)}%</strong>
           </span>
         </div>
 
@@ -521,7 +529,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
             onClick={() => onNavigateTab?.('explore')}
             className="font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 flex items-center gap-1 transition-colors cursor-pointer"
           >
-            <span>Explore 54 Country Dossiers</span>
+            <span>{tOr('mosaic.explore_54_cta', 'Explore 54 Country Dossiers')}</span>
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
         </div>

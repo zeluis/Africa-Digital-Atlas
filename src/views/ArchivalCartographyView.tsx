@@ -383,7 +383,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   streamlinesTheme === 'dark' ? 'bg-[#040914]' : 'bg-parchment-cream'
                 } motion-safe:animate-pulse`}
                 role="status"
-                aria-label="Loading oceanic streamlines simulation"
+                aria-label={tOr('cartography.loading_streamlines', 'Loading oceanic streamlines simulation')}
               />
             }
           >
@@ -437,7 +437,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   title="Open Toponymic Concordance Index Table"
                 >
                   <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                  <span>Concordance</span>
+                  <span>{tOr('cartography.concordance', 'Concordance')}</span>
                 </button>
               </m.div>
             </div>
@@ -445,14 +445,14 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-5 rounded-3xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-xs">
               <div className="space-y-1 text-left">
                 <span className="text-3xs font-mono uppercase font-bold tracking-wider text-purple-700 dark:text-purple-400">
-                  Pre-Colonial State Formations &amp; Polities Matrix
+                  {tOr('cartography.polities_eyebrow', 'Pre-Colonial State Formations & Polities Matrix')}
                 </span>
                 <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-stone-100">
-                  Curated Civilizations ({PRE_COLONIAL_ENTITIES.length} Historical Kingdoms)
+                  {tOr('cartography.curated_civilizations', 'Curated Civilizations')} ({PRE_COLONIAL_ENTITIES.length} {tOr('cartography.historical_kingdoms', 'Historical Kingdoms')})
                 </h2>
               </div>
               <p className="text-xs font-sans text-stone-600 dark:text-stone-400 max-w-md text-left sm:text-right leading-relaxed">
-                Explore dynastic capitals, commercial trade routes, and spatial footprints overlaid directly on 2026 sovereign borders.
+                {tOr('cartography.polities_subtitle', 'Explore dynastic capitals, commercial trade routes, and spatial footprints overlaid directly on 2026 sovereign borders.')}
               </p>
             </div>
 

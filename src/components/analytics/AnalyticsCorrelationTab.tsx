@@ -23,6 +23,7 @@ import {
 } from '../../utils/exportUtils';
 import { buildRegressionTrendline, type LinearRegressionResult } from '../../utils/statistics';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface CorrelationPoint {
   entityId: string;
@@ -48,13 +49,13 @@ export interface AnalyticsCorrelationTabProps {
 }
 
 const CORRELATION_PRESETS = [
-  { label: 'GDP vs. Life Expectancy', x: 'NY.GDP.PCAP.CD', y: 'SP.DYN.LE00.IN' },
-  { label: 'Electricity Access vs. Urbanization', x: 'EG.ELC.ACCS.ZS', y: 'SP.URB.TOTL.IN.ZS' },
-  { label: 'Renewable Energy % vs. CO2 Emissions', x: 'EG.FEC.RNEW.ZS', y: 'EN.ATM.CO2E.PC' },
-  { label: 'Trade Openness vs. GDP Growth', x: 'NE.TRD.GNFS.ZS', y: 'NY.GDP.MKTP.KD.ZG' },
-  { label: 'Health Spend % vs. Maternal Health', x: 'SH.XPD.GHED.GD.ZS', y: 'SH.STA.MMRT' },
-  { label: 'Primary Enrollment vs. Adult Literacy', x: 'SE.PRM.ENRR', y: 'SE.ADT.LITR.ZS' },
-  { label: 'Corruption Perception vs. Governance Score', x: 'TI.CPI.SCORE', y: 'MO.IIAG.SCORE' },
+  { key: 'analytics.preset_gdp_le', label: 'GDP vs. Life Expectancy', x: 'NY.GDP.PCAP.CD', y: 'SP.DYN.LE00.IN' },
+  { key: 'analytics.preset_elec_urb', label: 'Electricity Access vs. Urbanization', x: 'EG.ELC.ACCS.ZS', y: 'SP.URB.TOTL.IN.ZS' },
+  { key: 'analytics.preset_renew_co2', label: 'Renewable Energy % vs. CO2 Emissions', x: 'EG.FEC.RNEW.ZS', y: 'EN.ATM.CO2E.PC' },
+  { key: 'analytics.preset_trade_growth', label: 'Trade Openness vs. GDP Growth', x: 'NE.TRD.GNFS.ZS', y: 'NY.GDP.MKTP.KD.ZG' },
+  { key: 'analytics.preset_health_maternal', label: 'Health Spend % vs. Maternal Health', x: 'SH.XPD.GHED.GD.ZS', y: 'SH.STA.MMRT' },
+  { key: 'analytics.preset_school_lit', label: 'Primary Enrollment vs. Adult Literacy', x: 'SE.PRM.ENRR', y: 'SE.ADT.LITR.ZS' },
+  { key: 'analytics.preset_cpi_gov', label: 'Corruption Perception vs. Governance Score', x: 'TI.CPI.SCORE', y: 'MO.IIAG.SCORE' },
 ] as const;
 
 export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = ({
@@ -70,6 +71,9 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
   onVisualizeBivariateOnMap,
   onNavigateTab,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const [bubbleSizing, setBubbleSizing] = useState<'population' | 'uniform'>('population');
   const [showRegressionLine, setShowRegressionLine] = useState<boolean>(true);
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -102,7 +106,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5 font-mono uppercase tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-            EMPIRICAL HYPOTHESIS &amp; CORRELATION PRESETS:
+            {tOr('analytics.corr_presets_heading', 'EMPIRICAL HYPOTHESIS & CORRELATION PRESETS:')}
           </span>
           <button
             type="button"
@@ -125,14 +129,14 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
             }}
             className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer self-start sm:self-auto"
           >
-            <Download className="w-3.5 h-3.5 text-emerald-500" /> Export Correlation Matrix (.csv)
+            <Download className="w-3.5 h-3.5 text-emerald-500" /> {tOr('analytics.export_corr_csv', 'Export Correlation Matrix (.csv)')}
           </button>
         </div>
 
         <div className="flex flex-wrap gap-2">
           {CORRELATION_PRESETS.map((preset) => (
             <button
-              key={preset.label}
+              key={preset.key}
               type="button"
               onClick={() => onUpdateCorrAxes(preset.x, preset.y)}
               className={`px-3.5 py-2 rounded-xl text-xs font-medium transition-all cursor-pointer border ${
@@ -141,7 +145,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                   : 'bg-zinc-50 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300 dark:hover:border-zinc-700'
               }`}
             >
-              {preset.label}
+              {tOr(preset.key, preset.label)}
             </button>
           ))}
         </div>
@@ -154,8 +158,8 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
             <IndicatorQuickSearch
               selectedIndicatorId={corrIndicatorX}
               onSelectIndicator={(id) => onUpdateCorrAxes(id, corrIndicatorY)}
-              label="X-Axis Independent Variable (Quick Search):"
-              placeholder="Type to search X-Axis indicator..."
+              label={tOr('analytics.x_axis_label', 'X-Axis Independent Variable (Quick Search):')}
+              placeholder={tOr('analytics.x_axis_ph', 'Type to search X-Axis indicator...')}
               compact
             />
           </div>
@@ -164,8 +168,8 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
             <IndicatorQuickSearch
               selectedIndicatorId={corrIndicatorY}
               onSelectIndicator={(id) => onUpdateCorrAxes(corrIndicatorX, id)}
-              label="Y-Axis Dependent Variable (Quick Search):"
-              placeholder="Type to search Y-Axis indicator..."
+              label={tOr('analytics.y_axis_label', 'Y-Axis Dependent Variable (Quick Search):')}
+              placeholder={tOr('analytics.y_axis_ph', 'Type to search Y-Axis indicator...')}
               compact
             />
           </div>
@@ -175,7 +179,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
       {/* Statistical Regression Readout Bar */}
       <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
         <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">Pearson Correlation (r)</p>
+          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">{tOr('analytics.pearson_r', 'Pearson Correlation (r)')}</p>
           <p className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-1">
             {correlationStats.r >= 0 ? `+${correlationStats.r.toFixed(3)}` : correlationStats.r.toFixed(3)}
           </p>
@@ -183,27 +187,27 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
         </div>
 
         <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">Determination (R²)</p>
+          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">{tOr('analytics.determination_r2', 'Determination (R²)')}</p>
           <p className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400 mt-1">
             {(correlationStats.r2 * 100).toFixed(1)}%
           </p>
-          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">Variance explained</p>
+          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{tOr('analytics.variance_explained', 'Variance explained')}</p>
         </div>
 
         <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">Linear Slope (m)</p>
+          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">{tOr('analytics.linear_slope', 'Linear Slope (m)')}</p>
           <p className="text-2xl font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
             {correlationStats.slope.toFixed(4)}
           </p>
-          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">ΔY per 1.0 unit of X</p>
+          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{tOr('analytics.delta_y_unit', 'ΔY per 1.0 unit of X')}</p>
         </div>
 
         <div className="density-kpi p-5 rounded-2xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-sm">
-          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">Sample Size</p>
+          <p className="text-2xs font-mono uppercase text-zinc-500 dark:text-zinc-400">{tOr('analytics.sample_size', 'Sample Size')}</p>
           <p className="text-2xl font-bold font-mono text-amber-600 dark:text-amber-400 mt-1">
             N = {correlationData.length}
           </p>
-          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">African Sovereign Nations</p>
+          <p className="density-compact-hide text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{tOr('analytics.sovereign_nations', 'African Sovereign Nations')}</p>
         </div>
       </div>
 
@@ -212,11 +216,11 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
           <div>
             <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">
-              Cross-Sectional African Scatter Matrix &amp; Regression
+              {tOr('analytics.scatter_title', 'Cross-Sectional African Scatter Matrix & Regression')}
             </h2>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-              Click any country bubble to inspect its national dossier ·{' '}
-              {bubbleSizing === 'population' ? 'Bubble size scaled to population' : 'Uniform dot mode'}
+              {tOr('analytics.scatter_click_hint', 'Click any country bubble to inspect its national dossier')} ·{' '}
+              {bubbleSizing === 'population' ? tOr('analytics.bubble_pop_scaled', 'Bubble size scaled to population') : tOr('analytics.bubble_uniform', 'Uniform dot mode')}
             </p>
             <p className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
               X: {corrIndicatorX} ({atlas.getIndicator(corrIndicatorX)?.preferredSource || 'Multilateral'}) · Y: {corrIndicatorY}{' '}
@@ -237,7 +241,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                     : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
-                Pop-Scaled
+                {tOr('analytics.pop_scaled', 'Pop-Scaled')}
               </button>
               <button
                 type="button"
@@ -248,7 +252,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                     : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
                 }`}
               >
-                Uniform
+                {tOr('analytics.uniform_mode', 'Uniform')}
               </button>
             </div>
 
@@ -261,10 +265,10 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                   ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-300'
                   : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-500'
               }`}
-              title="Toggle Ordinary Least Squares (OLS) Linear Regression Line"
+              title={tOr('analytics.ols_toggle_title', 'Toggle Ordinary Least Squares (OLS) Linear Regression Line')}
             >
               <TrendingUp className="w-3 h-3 text-amber-500" />
-              <span>OLS Line ({showRegressionLine ? 'ON' : 'OFF'})</span>
+              <span>{tOr('analytics.ols_line', 'OLS Line')} ({showRegressionLine ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')})</span>
             </button>
 
             {/* Map Bridge CTA */}
@@ -272,7 +276,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
               type="button"
               onClick={() => onVisualizeBivariateOnMap(corrIndicatorX, corrIndicatorY)}
               className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-2xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Inspect bivariate correlation (X × Y) spatially on the interactive African map"
+              title={tOr('analytics.bivariate_map_title', 'Inspect bivariate correlation (X × Y) spatially on the interactive African map')}
             >
               <Globe2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
               <span>{visualizeMapLabel}</span>
@@ -288,9 +292,9 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                   )
                 }
                 className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-2xs font-mono font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-                title="Compare top plotted nations side-by-side in the Comparative Matrix"
+                title={tOr('analytics.compare_top_title', 'Compare top plotted nations side-by-side in the Comparative Matrix')}
               >
-                <span>Compare Top Plotted →</span>
+                <span>{tOr('analytics.compare_top_plotted', 'Compare Top Plotted →')}</span>
               </button>
             )}
 
@@ -299,10 +303,10 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
               type="button"
               onClick={() => handleDownloadChartSvg('africa_cross_sectional_regression')}
               className="flex items-center gap-1 px-2.5 py-1 rounded-xl text-2xs font-mono font-semibold bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
-              title="Export Chart as Pure Vector SVG"
+              title={tOr('analytics.export_svg_title', 'Export Chart as Pure Vector SVG')}
             >
               <Download className="w-3 h-3 text-emerald-500" />
-              <span>Export SVG</span>
+              <span>{tOr('analytics.export_svg', 'Export SVG')}</span>
             </button>
           </div>
         </div>
@@ -345,7 +349,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
               />
               <Legend />
               <Scatter
-                name="African Nations"
+                name={tOr('analytics.african_nations_legend', 'African Nations')}
                 data={effectiveCorrelationData}
                 fill="#10b981"
                 onClick={(point: { payload?: CorrelationPoint }) => {
@@ -358,7 +362,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
               />
               {showRegressionLine && trendlineData.length > 0 && (
                 <Scatter
-                  name={`OLS Regression (r=${correlationStats.r >= 0 ? '+' : ''}${correlationStats.r.toFixed(2)}, R²=${(correlationStats.r2 * 100).toFixed(0)}%)`}
+                  name={`${tOr('analytics.ols_regression_legend', 'OLS Regression')} (r=${correlationStats.r >= 0 ? '+' : ''}${correlationStats.r.toFixed(2)}, R²=${(correlationStats.r2 * 100).toFixed(0)}%)`}
                   data={trendlineData}
                   line={{ stroke: '#f59e0b', strokeWidth: 2.5, strokeDasharray: '6 4' }}
                   shape={() => null}
@@ -370,10 +374,10 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
           </ResponsiveContainer>
         </div>
         <ChartAccessibleTable
-          caption="Cross-sectional bivariate correlation dataset across African nations"
+          caption={tOr('analytics.corr_table_caption', 'Cross-sectional bivariate correlation dataset across African nations')}
           headers={[
-            'Country',
-            'Region',
+            tOr('analytics.col_country', 'Country'),
+            tOr('analytics.col_region', 'Region'),
             atlas.getIndicator(corrIndicatorX)?.name || corrIndicatorX,
             atlas.getIndicator(corrIndicatorY)?.name || corrIndicatorY,
           ]}

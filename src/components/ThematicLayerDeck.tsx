@@ -16,6 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { LayerVisibilityState } from './ThematicOverlaysLayer';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 export interface ThematicLayerDeckProps {
   layerVisibility: LayerVisibilityState;
@@ -51,6 +52,9 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
   className = ''
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   const layerItems: LayerItemDef[] = [
     {
@@ -183,21 +187,21 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
           <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
             <div className="flex items-center gap-2">
               <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">Cartographic Overlays</h4>
+              <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">{tOr('map.overlays_heading', 'Cartographic Overlays')}</h4>
             </div>
             <div className="flex items-center gap-2">
               <button
                 onClick={() => onSetAllLayers(true)}
                 className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
               >
-                All On
+                {tOr('map.all_on', 'All On')}
               </button>
               <span className="text-zinc-300 dark:text-zinc-700">|</span>
               <button
                 onClick={() => onSetAllLayers(false)}
                 className="text-3xs font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
               >
-                All Off
+                {tOr('map.all_off', 'All Off')}
               </button>
             </div>
           </div>
@@ -267,7 +271,7 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
               onClick={() => setIsExpanded(false)}
               className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-3xs font-bold cursor-pointer"
             >
-              Done
+              {tOr('map.done', 'Done')}
             </button>
           </div>
         </div>

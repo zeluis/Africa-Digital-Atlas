@@ -335,13 +335,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div className="mt-3 pt-3 border-t border-zinc-100 dark:border-zinc-900/60 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0 max-w-full">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-mono flex items-center gap-1 me-1 shrink-0 whitespace-nowrap">
-              <Globe className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> Topology:
+              <Globe className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" /> {tOr('explore.topology_label', 'Topology:')}
             </span>
             {[
-              { id: 'all' as TopologyFilter, label: 'All (54)' },
-              { id: 'coastal' as TopologyFilter, label: 'Coastal States (33)' },
-              { id: 'landlocked' as TopologyFilter, label: 'Landlocked / LLDCs (15)' },
-              { id: 'sids' as TopologyFilter, label: 'Island States / SIDS (6)' },
+              { id: 'all' as TopologyFilter, label: tOr('explore.topology_all', 'All (54)') },
+              { id: 'coastal' as TopologyFilter, label: tOr('explore.topology_coastal', 'Coastal States (33)') },
+              { id: 'landlocked' as TopologyFilter, label: tOr('explore.topology_landlocked', 'Landlocked / LLDCs (15)') },
+              { id: 'sids' as TopologyFilter, label: tOr('explore.topology_sids', 'Island States / SIDS (6)') },
             ].map(tf => {
               const isSelected = topologyFilter === tf.id;
               return (
@@ -380,7 +380,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 title="Show only countries bookmarked in your saved dossier list"
               >
                 <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
-                <span>Saved ({savedCountries.length})</span>
+                <span>{tOr('explore.saved_label', 'Saved')} ({savedCountries.length})</span>
               </button>
             )}
 
@@ -397,7 +397,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               title="Toggle Multivariate Econometric Screener (Population, GDP, HDI, Intra-African Trade, RECs)"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>Multivariate Screener</span>
+              <span>{tOr('explore.screener_btn', 'Multivariate Screener')}</span>
               {activeScreenerCount > 0 && (
                 <span className="w-4 h-4 rounded-full bg-white text-purple-700 text-3xs flex items-center justify-center font-bold">
                   {activeScreenerCount}
@@ -406,7 +406,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             </m.button>
 
             <span className="text-xs font-mono text-zinc-600 dark:text-zinc-400 tabular-nums">
-              Showing {filteredAndSortedEntities.length} of 54 sovereign nations
+              {tOr('explore.showing_prefix', 'Showing')} {filteredAndSortedEntities.length} {tOr('explore.of_54_suffix', 'of 54 sovereign nations')}
             </span>
           </div>
         </div>
@@ -442,7 +442,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <div className="flex flex-wrap items-center gap-2 text-xs">
             <span className="inline-flex items-center gap-1.5 font-mono font-bold text-emerald-800 dark:text-emerald-300">
               <GitCompare className="w-4 h-4" />
-              Compare Queue ({compareQueue.length}/4):
+              {tOr('explore.compare_queue', 'Compare Queue')} ({compareQueue.length}/4):
             </span>
             {compareQueue.map((cId) => {
               const ent = atlas.getEntity(cId);
@@ -467,7 +467,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               onClick={() => setCompareQueue([])}
               className="px-2.5 py-1.5 rounded-xl text-xs font-semibold text-zinc-600 dark:text-zinc-300 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer"
             >
-              Clear
+              {tOr('explore.clear', 'Clear')}
             </button>
             {onNavigateTab && (
               <button
@@ -477,7 +477,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                 className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-bold transition-colors cursor-pointer"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
-                <span>{compareQueue.length < 2 ? 'Select at least 2 nations' : `Compare Selected (${compareQueue.length}/4)`}</span>
+                <span>{compareQueue.length < 2 ? tOr('explore.select_two', 'Select at least 2 nations') : `${tOr('explore.compare_selected', 'Compare Selected')} (${compareQueue.length}/4)`}</span>
               </button>
             )}
           </div>
@@ -488,8 +488,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1 text-xs text-zinc-500 dark:text-zinc-400 font-medium">
         <div className="flex flex-wrap items-center gap-2.5">
           <span>
-            Showing <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> nations
-            {regionFilter !== 'All' && ` in ${regionFilter}`}
+            {tOr('explore.showing_prefix', 'Showing')} <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> {tOr('explore.nations_unit', 'nations')}
+            {regionFilter !== 'All' && ` ${tOr('explore.in_prefix', 'in')} ${regionFilter}`}
           </span>
           {onNavigateTab && filteredAndSortedEntities.length >= 2 && (
             <button
@@ -505,13 +505,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/80 dark:border-emerald-800/60 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
               <ArrowRightLeft className="w-3 h-3" />
-              <span>Compare Top {Math.min(4, filteredAndSortedEntities.length)} Matches →</span>
+              <span>{tOr('explore.compare_top_prefix', 'Compare Top')} {Math.min(4, filteredAndSortedEntities.length)} {tOr('explore.matches_arrow', 'Matches →')}</span>
             </button>
           )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap max-w-full">
-          <span className="text-zinc-600 dark:text-zinc-400 font-medium me-0.5 shrink-0">Sort by:</span>
+          <span className="text-zinc-600 dark:text-zinc-400 font-medium me-0.5 shrink-0">{tOr('explore.sort_by', 'Sort by:')}</span>
           <div 
             className="flex items-center overflow-x-auto scroll-shadow-x no-scrollbar max-w-full bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs"
             role="group"
@@ -519,6 +519,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           >
             {(['population', 'gdp', 'hdi', 'area', 'name'] as SortField[]).map(field => {
               const isSelected = sortField === field;
+              const sortLabelMap: Record<SortField, string> = {
+                population: tOr('explore.sort_population', 'Population'),
+                gdp: tOr('explore.sort_gdp', 'GDP'),
+                hdi: tOr('explore.sort_hdi', 'HDI'),
+                area: tOr('explore.sort_area', 'Area'),
+                name: tOr('explore.sort_name', 'Name'),
+              };
               return (
                 <button
                   key={field}
@@ -536,7 +543,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       className="absolute inset-0 rounded-lg bg-emerald-50 dark:bg-emerald-950/80 border border-emerald-400/60 dark:border-emerald-600/60 shadow-2xs"
                     />
                   )}
-                  <span className="relative z-10 capitalize">{field}</span>
+                  <span className="relative z-10">{sortLabelMap[field]}</span>
                   {isSelected && (
                     <m.span
                       animate={{ rotate: sortOrder === 'asc' ? 180 : 0 }}
@@ -560,10 +567,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             <Search className="w-6 h-6" />
           </div>
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            No sovereign nations match your current filter and threshold parameters.
+            {tOr('explore.empty_title', 'No sovereign nations match your current filter and threshold parameters.')}
           </p>
           <p className="text-xs text-zinc-400 max-w-md mx-auto">
-            Try adjusting your search query, selecting another geographic region, or resetting econometric screener thresholds.
+            {tOr('explore.empty_desc', 'Try adjusting your search query, selecting another geographic region, or resetting econometric screener thresholds.')}
           </p>
           <button
             type="button"
@@ -577,7 +584,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
             className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors cursor-pointer select-none"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset All Filters</span>
+            <span>{tOr('explore.reset_all_filters', 'Reset All Filters')}</span>
           </button>
         </div>
       )}

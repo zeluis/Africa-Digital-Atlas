@@ -339,68 +339,68 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                triggerHaptic('light');
-                onResetZoom();
-              }}
-              className="p-1 ml-0.5 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all cursor-pointer border-l border-zinc-200/70 dark:border-zinc-800 active-tactile"
-              title="Reset View (100%)"
-              aria-label="Reset View"
-            >
-              <RotateCcw className="w-3 h-3" />
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={() => {
+                  triggerHaptic('light');
+                  onResetZoom();
+                }}
+                className="p-1 ml-0.5 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200 transition-all cursor-pointer border-l border-zinc-200/70 dark:border-zinc-800 active-tactile"
+                title={`${tOr('map.reset_view', 'Reset View')} (100%)`}
+                aria-label={tOr('map.reset_view', 'Reset View')}
+              >
+                <RotateCcw className="w-3 h-3" />
+              </button>
+            </div>
 
-          <div className="relative" ref={exportMenuRef}>
-            <button
-              type="button"
-              onClick={() => setIsExportMenuOpen(prev => !prev)}
-              disabled={isExporting || isExportingSvg}
-              className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-2xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
-              title="Export High-Resolution Vector/Raster Map"
-            >
-              {isExporting || isExportingSvg ? (
-                <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
-              ) : (
-                <Download className="w-3 h-3" />
+            <div className="relative" ref={exportMenuRef}>
+              <button
+                type="button"
+                onClick={() => setIsExportMenuOpen(prev => !prev)}
+                disabled={isExporting || isExportingSvg}
+                className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-2xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
+                title="Export High-Resolution Vector/Raster Map"
+              >
+                {isExporting || isExportingSvg ? (
+                  <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
+                ) : (
+                  <Download className="w-3 h-3" />
+                )}
+                <span>{exportSuccess || exportSvgSuccess ? tOr('map.exported', 'Exported!') : tOr('map.export', 'Export')}</span>
+                <ChevronDown className="w-3 h-3 opacity-70" />
+              </button>
+
+              {isExportMenuOpen && (
+                <div className="absolute right-0 top-full mt-1 z-50 w-48 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsExportMenuOpen(false);
+                      onDownloadPng();
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <FileImage className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                      {tOr('map.export_png', 'PNG Image (2x HD)')}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsExportMenuOpen(false);
+                      onDownloadSvg();
+                    }}
+                    className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
+                  >
+                    <span className="flex items-center gap-1.5">
+                      <FileCode className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+                      {tOr('map.export_svg', 'Scalable SVG Vector')}
+                    </span>
+                  </button>
+                </div>
               )}
-              <span>{exportSuccess || exportSvgSuccess ? 'Exported!' : 'Export'}</span>
-              <ChevronDown className="w-3 h-3 opacity-70" />
-            </button>
-
-            {isExportMenuOpen && (
-              <div className="absolute right-0 top-full mt-1 z-50 w-48 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl p-1.5 space-y-1 animate-in fade-in zoom-in-95 duration-150">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsExportMenuOpen(false);
-                    onDownloadPng();
-                  }}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <FileImage className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    PNG Image (2x HD)
-                  </span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsExportMenuOpen(false);
-                    onDownloadSvg();
-                  }}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors text-left cursor-pointer"
-                >
-                  <span className="flex items-center gap-1.5">
-                    <FileCode className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                    Scalable SVG Vector
-                  </span>
-                </button>
-              </div>
-            )}
           </div>
         </div>
       </div>
@@ -432,7 +432,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               />
             )}
             <Globe className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'regions' ? 'text-emerald-300 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
-            <span>Regions &amp; Blocs</span>
+            <span>{tOr('map.deck_regions_blocs', 'Regions & Blocs')}</span>
             <span className={`text-3xs font-mono font-bold tabular-nums ${
               isUnifiedDeckOpen && unifiedDeckTab === 'regions'
                 ? 'text-emerald-200 dark:text-emerald-100'
@@ -468,7 +468,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               />
             )}
             <Landmark className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'atlas' ? 'text-amber-200' : 'text-amber-600 dark:text-amber-400'}`} />
-            <span>Atlas &amp; Citations</span>
+            <span>{tOr('map.deck_atlas_citations', 'Atlas & Citations')}</span>
             <span className={`text-3xs font-mono font-bold tabular-nums ${
               isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
                 ? 'text-amber-100'
@@ -499,7 +499,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <Zap className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'flows' ? 'text-teal-200' : 'text-amber-500'}`} />
-              <span>Power &amp; Flows</span>
+              <span>{tOr('map.deck_power_flows', 'Power & Flows')}</span>
               <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && unifiedDeckTab === 'flows'
                   ? 'text-teal-100'
@@ -531,7 +531,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <MapPin className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}`} />
-              <span>Inspector</span>
+              <span>{tOr('map.deck_inspector', 'Inspector')}</span>
               <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
                   ? 'text-emerald-100'
@@ -563,7 +563,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 />
               )}
               <SlidersHorizontal className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') ? 'text-cyan-100' : 'text-cyan-600 dark:text-cyan-400'}`} />
-              <span>Layer Deck</span>
+              <span>{tOr('map.deck_layers', 'Layer Deck')}</span>
               <span className={`text-3xs font-mono font-bold tabular-nums ${
                 isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
                   ? 'text-cyan-100'
@@ -595,7 +595,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
               title="Clear active region or bloc filter and show all 54 nations"
             >
-              Reset Scope
+              {tOr('map.reset_scope', 'Reset Scope')}
             </button>
           )}
           {liveOverrideCount > 0 && (
@@ -631,7 +631,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-none border-b border-cyan-500/15 dark:border-cyan-800/25">
                   <span className="text-3xs font-bold uppercase tracking-wider text-cyan-800 dark:text-cyan-300 shrink-0 mr-1 flex items-center gap-1">
                     <Layers className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
-                    AKP Theme:
+                    {tOr('map.akp_theme', 'AKP Theme:')}
                   </span>
                   {AKP_CATEGORIES.map(cat => {
                     const CatIcon = cat.icon;
@@ -687,14 +687,14 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                     const s3 = isRev ? activePal.stops[0] : activePal.stops[3];
                     return (
                       <div className="flex items-center gap-2.5 shrink-0 text-2xs text-zinc-600 dark:text-zinc-400 pl-1">
-                        <span className="text-3xs font-medium text-zinc-400">{isRev ? 'High (Worst)' : 'Low'}</span>
+                        <span className="text-3xs font-medium text-zinc-400">{isRev ? `${tOr('map.scale_high', 'High')}` : tOr('map.scale_low', 'Low')}</span>
                         <div
                           className="h-2.5 w-24 sm:w-28 rounded-full border border-zinc-400/40 dark:border-zinc-600/50 shadow-inner"
                           style={{
                             background: `linear-gradient(to right, ${s0}, ${s1}, ${s2}, ${s3})`
                           }}
                         />
-                        <span className="text-3xs font-medium text-zinc-400">{isRev ? 'Low (Best)' : 'High'}</span>
+                        <span className="text-3xs font-medium text-zinc-400">{isRev ? `${tOr('map.scale_low', 'Low')}` : tOr('map.scale_high', 'High')}</span>
                         <span className="text-3xs font-mono font-semibold text-cyan-800 dark:text-cyan-200">
                           {currentMetricDef.unit} · {currentMetricDef.source || 'EC JRC AKP'}
                         </span>

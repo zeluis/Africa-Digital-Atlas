@@ -18,6 +18,7 @@ import {
   AFRICAN_LANDLOCKED_ISO3,
 } from '../../utils/countryClassification';
 import type { ExploreViewLayout } from '../../utils/urlRouting';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface ExploreResultsViewsProps {
   viewLayout: ExploreViewLayout;
@@ -42,6 +43,10 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
   toggleCompareQueue,
   onSelectCountry,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   if (entities.length === 0) return null;
 
   if (viewLayout === 'grid') {
@@ -147,19 +152,19 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
 
                 <div className="space-y-2 pt-3 border-t border-zinc-100 dark:border-zinc-800 text-xs tabular-nums">
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">Population</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">{tOr('country.population_label', 'Population')}</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono">
                       {formatPopulation(pop)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">Nominal GDP</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">{tOr('country.nominal_gdp_label', 'Nominal GDP')}</span>
                     <span className="font-bold text-zinc-900 dark:text-zinc-100 font-mono">
                       {formatGDP(gdp)}
                     </span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">HDI Score</span>
+                    <span className="text-zinc-500 dark:text-zinc-400 font-medium font-mono text-2xs uppercase tracking-wider">{tOr('explore.hdi_score', 'HDI Score')}</span>
                     <span className={`font-bold font-mono ${tonal.badge.text}`}>
                       {formatHDI(hdi)}
                     </span>
@@ -173,7 +178,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                   onClick={() => onSelectCountry(entity.id)}
                   className={`inline-flex items-center gap-1 text-xs font-semibold cursor-pointer hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg ${tonal.card.accentText}`}
                 >
-                  <span>View Full Dossier</span>
+                  <span>{tOr('explore.view_full_dossier', 'View Full Dossier')}</span>
                   <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                 </button>
 
@@ -222,14 +227,14 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
           <table className="w-full text-start text-xs border-collapse tabular-nums">
             <thead>
               <tr className="bg-zinc-50 dark:bg-zinc-900 border-b border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 font-mono uppercase text-3xs">
-                <th className="py-3.5 px-4 font-semibold">Country</th>
-                <th className="py-3.5 px-4 font-semibold">Region</th>
-                <th className="py-3.5 px-4 font-semibold">Capital</th>
-                <th className="py-3.5 px-4 font-semibold text-right">Population</th>
-                <th className="py-3.5 px-4 font-semibold text-right">Nominal GDP</th>
-                <th className="py-3.5 px-4 font-semibold text-right">HDI</th>
-                <th className="py-3.5 px-4 font-semibold text-right">Area</th>
-                <th className="py-3.5 px-4 font-semibold text-center">Action</th>
+                <th className="py-3.5 px-4 font-semibold">{tOr('explore.col_country', 'Country')}</th>
+                <th className="py-3.5 px-4 font-semibold">{tOr('explore.col_region', 'Region')}</th>
+                <th className="py-3.5 px-4 font-semibold">{tOr('explore.col_capital', 'Capital')}</th>
+                <th className="py-3.5 px-4 font-semibold text-right">{tOr('country.population_label', 'Population')}</th>
+                <th className="py-3.5 px-4 font-semibold text-right">{tOr('country.nominal_gdp_label', 'Nominal GDP')}</th>
+                <th className="py-3.5 px-4 font-semibold text-right">{tOr('country.hdi_short', 'HDI')}</th>
+                <th className="py-3.5 px-4 font-semibold text-right">{tOr('explore.col_area', 'Area')}</th>
+                <th className="py-3.5 px-4 font-semibold text-center">{tOr('explore.col_action', 'Action')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800">
@@ -304,7 +309,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                           onClick={() => onSelectCountry(entity.id)}
                           className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-600 hover:text-white text-zinc-700 dark:text-zinc-300 font-semibold transition-all cursor-pointer"
                         >
-                          Dossier →
+                          {tOr('explore.dossier_arrow', 'Dossier →')}
                         </button>
                       </div>
                     </td>
@@ -376,25 +381,25 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                     ? 'text-amber-700 dark:text-amber-300'
                     : 'text-emerald-700 dark:text-emerald-300'
                 }`}>
-                  {isSids ? 'SIDS' : isLandlocked ? 'Landlocked' : 'Coastal'}
+                  {isSids ? tOr('explore.topo_sids', 'SIDS') : isLandlocked ? tOr('explore.topo_landlocked', 'Landlocked') : tOr('explore.topo_coastal', 'Coastal')}
                 </span>
               </div>
 
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 text-3xs font-mono tabular-nums">
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">POPULATION</span>
+                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_pop', 'POPULATION')}</span>
                   <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatPopulation(pop)}</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">NOM. GDP</span>
+                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_gdp', 'NOM. GDP')}</span>
                   <span className="font-bold text-zinc-800 dark:text-zinc-200">{formatGDP(gdp)}</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">PER CAPITA</span>
+                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_per_capita', 'PER CAPITA')}</span>
                   <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${gdpPerCap.toLocaleString()}` : '—'}</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
-                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">HDI / ELEC</span>
+                  <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_hdi_elec', 'HDI / ELEC')}</span>
                   <span className="font-bold text-emerald-700 dark:text-emerald-400">{formatHDI(hdi)} · {elec ? `${Math.round(elec)}%` : '—'}</span>
                 </div>
               </div>
@@ -406,7 +411,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                 onClick={() => onSelectCountry(entity.id)}
                 className="inline-flex items-center gap-1 font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
               >
-                <span>Dossier</span>
+                <span>{tOr('explore.dossier_short', 'Dossier')}</span>
                 <ChevronRight className="w-3 h-3" />
               </button>
               <div className="flex items-center gap-1.5">

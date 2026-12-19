@@ -38,6 +38,7 @@ import {
   ConnectedObservatoryPanel,
   type ConnectedObservatorySummary,
 } from './ConnectedObservatoryPanel';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface CountryOverviewTabProps {
   entity: AtlasEntity;
@@ -80,6 +81,10 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
   onNavigateObservatory,
   onOpenCiteDossier,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
       {/* Left: General Facts Card */}
@@ -90,9 +95,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
         >
           <div className="flex items-center justify-between">
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" /> Macroeconomic &amp; Regional Role
+              <Sparkles className="w-3.5 h-3.5" /> {tOr('country.macro_role', 'Macroeconomic & Regional Role')}
             </span>
-            <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">Harmonized 2024</span>
+            <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{tOr('country.harmonized_2024', 'Harmonized 2024')}</span>
           </div>
           <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-display">
             Why {entity.name} Matters in Pan-African Growth
@@ -101,11 +106,11 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
             As a leading constituent of {entity.region}, {entity.name} accounts for an estimated {formatPopulation(pop)} population and {formatGDP(gdp)} in economic output. With membership in {entity.blocs.join(', ')}, the nation plays a central role in regional trade corridors, infrastructure harmonization, and continental workforce dynamics.
           </p>
           <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
-            <span>Capita: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
+            <span>{tOr('country.capita_short', 'Capita')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
             <span aria-hidden="true" className="text-zinc-400">·</span>
-            <span>HDI: <strong className="text-zinc-900 dark:text-zinc-100">{formatHDI(hdi)} ({hdiCatLabel.split(' ')[0]})</strong></span>
+            <span>{tOr('country.hdi_short', 'HDI')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatHDI(hdi)} ({hdiCatLabel.split(' ')[0]})</strong></span>
             <span aria-hidden="true" className="text-zinc-400">·</span>
-            <span>Grid: <strong className="text-zinc-900 dark:text-zinc-100">{formatPercentage(electricity)}</strong></span>
+            <span>{tOr('country.grid_short', 'Grid')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatPercentage(electricity)}</strong></span>
           </div>
         </div>
 
@@ -124,12 +129,12 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
                 {climateTeaserLabel}
               </h3>
               <p className="text-xs text-zinc-600 dark:text-zinc-300">
-                12-Month Cycles, Live Weather, Vulnerability Matrix &amp; Resilience
+                {tOr('country.climate_teaser_sub', '12-Month Cycles, Live Weather, Vulnerability Matrix & Resilience')}
               </p>
             </div>
           </div>
           <span className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:translate-x-1 transition-transform flex items-center gap-1 font-mono shrink-0">
-            Explore →
+            {tOr('country.explore_arrow', 'Explore →')}
           </span>
         </button>
 
@@ -137,45 +142,45 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
         >
           <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-            <Globe className="w-4 h-4 text-emerald-500" /> Geographic &amp; National Profile
+            <Globe className="w-4 h-4 text-emerald-500" /> {tOr('country.geo_profile', 'Geographic & National Profile')}
           </h2>
 
           <div className="grid grid-cols-2 gap-4 text-xs">
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Capital City</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.capital_city', 'Capital City')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.capital}</div>
             </div>
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Land Area</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.land_area', 'Land Area')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{formatArea(entity.landAreaKm2)}</div>
             </div>
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Currency</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.currency', 'Currency')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
                 {entity.currency.name} ({entity.currency.code}, {entity.currency.symbol})
               </div>
             </div>
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Income Classification</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.income_class', 'Income Classification')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
                 {entity.incomeLevel} • {entity.geographicType}
               </div>
             </div>
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Official Languages</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.official_langs', 'Official Languages')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
                 {entity.languages.official.join(', ')}
               </div>
             </div>
             <div>
-              <span className="text-zinc-600 dark:text-zinc-400 font-medium">Government Form</span>
+              <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.gov_form', 'Government Form')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.governmentType}</div>
             </div>
           </div>
 
           {/* Bordering Nations */}
           <div className="pt-3 border-t border-zinc-200/60 dark:border-zinc-800">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">Land Borders ({(entity.borders || []).length}):</span>
+            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.land_borders', 'Land Borders')} ({(entity.borders || []).length}):</span>
             <div className="flex flex-wrap gap-1.5 mt-2">
               {entity.borders && entity.borders.length > 0 ? (
                 entity.borders.map((borderId) => {
@@ -192,7 +197,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
                   );
                 })
               ) : (
-                <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">No land borders or regional insular state</span>
+                <span className="text-xs text-zinc-600 dark:text-zinc-400 italic">{tOr('country.no_land_borders', 'No land borders or regional insular state')}</span>
               )}
             </div>
           </div>
@@ -203,11 +208,11 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           className={`density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
         >
           <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2 border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
-            <Award className="w-4 h-4 text-amber-500" /> Strategic Commodities &amp; Exports
+            <Award className="w-4 h-4 text-amber-500" /> {tOr('country.strategic_exports', 'Strategic Commodities & Exports')}
           </h2>
           <div className="space-y-3">
             <div>
-              <span className="text-xs text-zinc-600 dark:text-zinc-400">Key Export Commodities</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.key_exports', 'Key Export Commodities')}</span>
               <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorExports)
                   ? entity.facts.majorExports.join(' · ')
@@ -215,7 +220,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               </div>
             </div>
             <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
-              <span className="text-xs text-zinc-600 dark:text-zinc-400">Major Trading Partners</span>
+              <span className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.trading_partners', 'Major Trading Partners')}</span>
               <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorTradingPartners)
                   ? entity.facts.majorTradingPartners.join(' · ')
@@ -234,9 +239,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
             <div>
               <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <TrendingUp className="w-4 h-4 text-cyan-500" /> Gross Domestic Product Trajectory
+                <TrendingUp className="w-4 h-4 text-cyan-500" /> {tOr('country.gdp_trajectory', 'Gross Domestic Product Trajectory')}
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Nominal GDP in USD Billions (2015-2024)</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{tOr('country.gdp_trajectory_sub', 'Nominal GDP in USD Billions (2015-2024)')}</p>
             </div>
             <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
           </div>
@@ -295,9 +300,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800 pb-3">
             <div>
               <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-500" /> Population Expansion
+                <Users className="w-4 h-4 text-emerald-500" /> {tOr('country.pop_expansion', 'Population Expansion')}
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Total Population in Millions (2015-2024)</p>
+              <p className="text-xs text-zinc-500 dark:text-zinc-400">{tOr('country.pop_expansion_sub', 'Total Population in Millions (2015-2024)')}</p>
             </div>
             <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
           </div>

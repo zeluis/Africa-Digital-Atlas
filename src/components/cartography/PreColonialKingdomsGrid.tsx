@@ -2,6 +2,7 @@ import React from 'react';
 import { m } from 'motion/react';
 import { ArrowRight, Crown, Sparkles } from 'lucide-react';
 import { StaggerGrid, SPRING_SNAPPY, SPRING_TACTILE } from '../../utils/motion';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import {
   PRE_COLONIAL_ENTITIES,
   type PreColonialEntity,
@@ -22,10 +23,14 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
   onOpenDynasty,
   onOpenOnCurtain,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <StaggerGrid
       role="region"
-      aria-label="Pre-Colonial Kingdoms and Polities Grid"
+      aria-label={tOr('cartography.kingdoms_grid_aria', 'Pre-Colonial Kingdoms and Polities Grid')}
       className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 text-left"
     >
       {PRE_COLONIAL_ENTITIES.map((entity) => (
@@ -83,20 +88,20 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
 
           <div className="space-y-2.5 pt-3.5 border-t border-stone-100 dark:border-stone-800 font-sans text-xs">
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">Historical Capital:</span>
+              <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">{tOr('cartography.historical_capital', 'Historical Capital:')}</span>
               <span className="font-semibold text-stone-900 dark:text-stone-100 text-right truncate">
                 {entity.capital}
               </span>
             </div>
             <div className="flex items-baseline justify-between gap-2">
-              <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">Trade Specialties:</span>
+              <span className="text-stone-500 dark:text-stone-400 shrink-0 font-medium">{tOr('cartography.trade_specialties', 'Trade Specialties:')}</span>
               <span className="font-semibold text-stone-900 dark:text-stone-100 text-right truncate">
                 {entity.tradeSpecialty}
               </span>
             </div>
             <div className="pt-1">
               <span className="text-stone-500 dark:text-stone-400 block text-3xs uppercase font-mono font-bold">
-                Modern Territorial Footprint:
+                {tOr('cartography.modern_footprint', 'Modern Territorial Footprint:')}
               </span>
               <span className="text-purple-700 dark:text-purple-300 font-semibold leading-tight block mt-0.5">
                 {entity.modernCountries.join(', ')}
@@ -111,7 +116,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 title={`Inspect ${entity.name} 3D Material Culture Artifacts`}
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                <span>3D Artifact</span>
+                <span>{tOr('cartography.btn_3d_artifact', '3D Artifact')}</span>
               </button>
 
               <button
@@ -121,7 +126,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 title={`Inspect ${entity.name} Dynastic Succession & Queen Mothers`}
               >
                 <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                <span>Dynasty</span>
+                <span>{tOr('cartography.btn_dynasty', 'Dynasty')}</span>
               </button>
 
               <button
@@ -130,7 +135,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-3xs font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
                 title={`View ${entity.name} on Map Curtain`}
               >
-                <span>Curtain</span>
+                <span>{tOr('cartography.btn_curtain', 'Curtain')}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             </div>

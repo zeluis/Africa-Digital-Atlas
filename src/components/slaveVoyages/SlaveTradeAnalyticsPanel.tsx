@@ -21,6 +21,7 @@ import {
 } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { usePrefersReducedMotion } from '../../utils/motion';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface SlaveTradeAnalyticsPanelProps {
   epistemicMode: EpistemicMode;
@@ -32,6 +33,13 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
   onNavigateTab,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  const captivesLabel = tOr('slave_trade.unit_captives', 'Captives');
+  const embarkedLabel = tOr('slave_trade.col_embarked', 'Captives Embarked');
+  const shareLabel = tOr('slave_trade.col_share', 'Share (%)');
 
   return (
     <div
@@ -43,10 +51,10 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
       <div className="density-grid grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
           <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-            Captives Embarked by National Carrier (1501–1866)
+            {tOr('slave_trade.chart_carrier_title', 'Captives Embarked by National Carrier (1501–1866)')}
           </h2>
           <p className="text-xs text-zinc-500">
-            Portugal &amp; Brazil carried over 46% of all transatlantic captives, followed by Great Britain (26%).
+            {tOr('slave_trade.chart_carrier_sub', 'Portugal & Brazil carried over 46% of all transatlantic captives, followed by Great Britain (26%).')}
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -63,7 +71,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
                   width={110}
                   {...ATLAS_CHART_AXIS_PROPS}
                 />
-                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), 'Captives']} />} />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), captivesLabel]} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#10b981"
@@ -75,7 +83,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
           </div>
           <ChartAccessibleTable
             caption="Captives embarked by national carrier between 1501 and 1866"
-            headers={['Carrier', 'Captives Embarked', 'Share (%)']}
+            headers={[tOr('slave_trade.col_carrier', 'Carrier'), embarkedLabel, shareLabel]}
             rows={CARRIER_BREAKDOWN.map(c => [
               c.carrier,
               c.embarkedImputed.toLocaleString(),
@@ -86,10 +94,10 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
 
         <div className="p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
           <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-            Embarkation Distribution by African Coast
+            {tOr('slave_trade.chart_coast_title', 'Embarkation Distribution by African Coast')}
           </h2>
           <p className="text-xs text-zinc-500">
-            West Central Africa (Angola/Kongo) was the primary embarkation zone (5.69M captives).
+            {tOr('slave_trade.chart_coast_sub', 'West Central Africa (Angola/Kongo) was the primary embarkation zone (5.69M captives).')}
           </p>
           <div className="h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
@@ -107,7 +115,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
                   {...ATLAS_CHART_AXIS_PROPS}
                   fontSize={10}
                 />
-                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), 'Captives']} />} />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), captivesLabel]} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#6366f1"
@@ -119,7 +127,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
           </div>
           <ChartAccessibleTable
             caption="Embarkation distribution by African coastal region"
-            headers={['Region', 'Captives Embarked', 'Share (%)']}
+            headers={[tOr('slave_trade.col_region', 'Region'), embarkedLabel, shareLabel]}
             rows={EMBARKATION_REGION_TOTALS.map(r => [
               r.region,
               r.embarkedImputed.toLocaleString(),
@@ -127,27 +135,27 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
             ])}
           />
           <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center gap-2 text-2xs font-mono">
-            <span className="text-zinc-500 uppercase font-bold">Cross-Archives:</span>
+            <span className="text-zinc-500 uppercase font-bold">{tOr('slave_trade.cross_archives', 'Cross-Archives:')}</span>
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('archival-cartography?tab=streamlines', onNavigateTab)}
               className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
             >
-              Atlantic Wind &amp; Current Streamlines →
+              {tOr('slave_trade.link_streamlines', 'Atlantic Wind & Current Streamlines →')}
             </button>
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('archival-cartography?tab=kingdoms', onNavigateTab)}
               className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
             >
-              Pre-Colonial Polities →
+              {tOr('slave_trade.link_polities', 'Pre-Colonial Polities →')}
             </button>
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('ethnic-tree', onNavigateTab)}
               className="px-2.5 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 text-zinc-800 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 border border-zinc-200 dark:border-zinc-700 font-semibold cursor-pointer transition-colors"
             >
-              Ethnic Lineage Tree →
+              {tOr('slave_trade.link_ethnic_tree', 'Ethnic Lineage Tree →')}
             </button>
           </div>
         </div>

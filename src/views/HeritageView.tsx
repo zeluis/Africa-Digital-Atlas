@@ -260,7 +260,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     if (extracted.length === 0) {
       setXmlImportStatus({
         type: 'error',
-        message: 'No <row> entries with region "Africa" or "Arab States" were found in the provided XML.'
+        message: tOr('heritage.xml_err_no_rows', 'No <row> entries with region "Africa" or "Arab States" were found in the provided XML.')
       });
       return;
     }
@@ -268,7 +268,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     writeStorageJson(UNESCO_CUSTOM_XML_STORAGE_KEY, extracted);
     setXmlImportStatus({
       type: 'success',
-      message: `Extracted ${extracted.length} UNESCO World Heritage sites across Africa and the Arab States.`
+      message: `${tOr('heritage.xml_success_prefix', 'Extracted UNESCO World Heritage sites across Africa & Arab States:')} ${extracted.length}`
     });
     if (xmlModalTimerRef.current !== null) {
       window.clearTimeout(xmlModalTimerRef.current);
@@ -291,20 +291,22 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
       if (extracted.length > 0) {
         setUnescoSites(extracted);
         writeStorageJson(UNESCO_CUSTOM_XML_STORAGE_KEY, extracted);
+        const africaN = extracted.filter(s => s.region === 'Africa').length;
+        const arabN = extracted.filter(s => s.region === 'Arab States').length;
         setXmlImportStatus({
           type: 'success',
-          message: `Extracted ${extracted.length} UNESCO World Heritage sites (${extracted.filter(s => s.region === 'Africa').length} Africa, ${extracted.filter(s => s.region === 'Arab States').length} Arab States).`
+          message: `${tOr('heritage.xml_success_prefix', 'Extracted UNESCO World Heritage sites across Africa & Arab States:')} ${extracted.length} (${tOr('heritage.africa_label', 'Africa')}: ${africaN}, ${tOr('heritage.arab_states_label', 'Arab States')}: ${arabN})`
         });
       } else {
         setXmlImportStatus({
           type: 'error',
-          message: 'Could not find Africa or Arab States <row> entries in this XML file.'
+          message: tOr('heritage.xml_err_file_rows', 'Could not find Africa or Arab States <row> entries in this XML file.')
         });
       }
     } catch (err) {
       setXmlImportStatus({
         type: 'error',
-        message: err instanceof Error ? err.message : 'Failed to read XML file.'
+        message: err instanceof Error ? err.message : tOr('heritage.xml_err_read', 'Failed to read XML file.')
       });
     }
   };
@@ -557,12 +559,12 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             title="Import Official UNESCO World Heritage XML (<query><row>...)"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">UNESCO XML</span>
+            <span className="hidden sm:inline">{tOr('heritage.xml_button', 'UNESCO XML')}</span>
           </button>
 
           {/* Segmented Switchboard: Plate Viewer vs Directory Grid */}
           <AtlasTabList<'viewer' | 'directory'>
-            ariaLabel="Switch heritage view format"
+            ariaLabel={tOr('heritage.view_format_aria', 'Switch heritage view format')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shrink-0 shadow-inner"
             value={viewMode}
             onChange={setViewMode}
@@ -598,7 +600,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           />
         </div>
         <div role="status" aria-live="polite" className="sr-only">
-          Showing {illustrationsList.length} UNESCO World Heritage {illustrationsList.length === 1 ? 'property' : 'properties'}.
+          {tOr('heritage.status_showing', 'Showing UNESCO World Heritage properties:')} {illustrationsList.length}.
           {xmlImportStatus?.message ? ` ${xmlImportStatus.message}` : ''}
         </div>
       </header>

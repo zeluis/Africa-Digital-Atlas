@@ -17,6 +17,7 @@ import { CountryFlag } from '../CountryFlag';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 const COUNTRY_COLORS = [
   '#10b981',
@@ -53,6 +54,10 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
   loadSavedLabel,
   onNavigateTab,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <div className="density-section space-y-6 animate-in fade-in duration-150">
       {/* Country Selection Card */}
@@ -60,7 +65,7 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider font-mono flex items-center gap-1.5">
             <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
-            Select Nations to Compare (Historical Trajectory 2015–2024):
+            {tOr('analytics.ts_select_nations', 'Select Nations to Compare (Historical Trajectory 2015–2024):')}
           </span>
           <div className="flex flex-wrap items-center gap-2">
             {validSavedCountries.length > 0 && (
@@ -80,10 +85,10 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
               onClick={() => onChangeSelectedCountries(['NGA', 'ZAF', 'EGY', 'KEN', 'GHA'])}
               className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer"
             >
-              Reset Top 5
+              {tOr('analytics.reset_top5', 'Reset Top 5')}
             </button>
             <span className="text-zinc-300 dark:text-zinc-700">•</span>
-            <span className="text-2xs font-mono text-zinc-400">{selectedCountries.length} countries selected</span>
+            <span className="text-2xs font-mono text-zinc-400">{selectedCountries.length} {tOr('analytics.countries_selected', 'countries selected')}</span>
             {selectedCountries.length >= 2 && (
               <>
                 <span className="text-zinc-300 dark:text-zinc-700">•</span>
@@ -97,7 +102,7 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
                   }
                   className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
                 >
-                  Compare {Math.min(4, selectedCountries.length)} in Matrix →
+                  {tOr('analytics.compare_verb', 'Compare')} {Math.min(4, selectedCountries.length)} {tOr('analytics.in_matrix_arrow', 'in Matrix →')}
                 </button>
               </>
             )}
@@ -145,12 +150,12 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
               </span>
               <span aria-hidden="true" className="text-zinc-400">·</span>
               <h2 className="font-bold text-base md:text-lg text-zinc-900 dark:text-zinc-100">
-                {currentIndicator.name} Trajectory (2015–2024)
+                {currentIndicator.name} {tOr('analytics.trajectory_suffix', 'Trajectory (2015–2024)')}
               </h2>
             </div>
             <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1 font-mono">
-              Code: <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.id}</strong> · Unit:{' '}
-              <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.unit}</strong> · Source:{' '}
+              {tOr('analytics.code_label', 'Code:')} <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.id}</strong> · {tOr('analytics.unit_colon', 'Unit:')}{' '}
+              <strong className="text-zinc-800 dark:text-zinc-200">{currentIndicator.unit}</strong> · {tOr('analytics.source_label', 'Source:')}{' '}
               {currentIndicator.preferredSource || 'World Bank / Multilateral'}
               {currentIndicator.sourceDataset ? ` (${currentIndicator.sourceDataset})` : ''}
             </p>
@@ -193,7 +198,7 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
         </div>
         <ChartAccessibleTable
           caption={`${currentIndicator.name} multi-country trajectory from 2015 to 2024`}
-          headers={['Year', ...selectedCountries.map((id) => atlas.getEntity(id)?.name || id)]}
+          headers={[tOr('analytics.year_col', 'Year'), ...selectedCountries.map((id) => atlas.getEntity(id)?.name || id)]}
           rows={timeSeriesData.map((pt) => [
             pt.year ?? '',
             ...selectedCountries.map((id) =>

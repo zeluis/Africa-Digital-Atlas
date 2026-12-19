@@ -402,7 +402,10 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             className="flex flex-wrap items-center gap-2 pt-1"
             value={selectedDomain}
             onChange={handleDomainChange}
-            items={DOMAIN_CONFIGS.map((d) => ({ id: d.id, label: d.label }))}
+            items={DOMAIN_CONFIGS.map((d) => ({
+              id: d.id,
+              label: tOr(`analytics.domain_${d.id.toLowerCase()}`, d.label),
+            }))}
             getTabClassName={(_item, isSelected) =>
               `relative px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer select-none whitespace-nowrap flex items-center gap-1.5 border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 isSelected

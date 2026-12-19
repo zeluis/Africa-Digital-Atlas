@@ -59,13 +59,17 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T } | T | any>,
   componentName: string = 'Component'
 ): React.LazyExoticComponent<T> & { preload: () => Promise<any> } {
-  let cachedPromise: Promise<{ default: T }> | null = null;
+  let resolvedModule: { default: T } | null = null;
+  let activeLoadPromise: Promise<{ default: T }> | null = null;
+  let activePreloadPromise: Promise<{ default: T }> | null = null;
 
-  const load = (retriesLeft = 5, delay = 300, isPreload = false): Promise<{ default: T }> => {
-    if (cachedPromise) return cachedPromise;
-
-    cachedPromise = factory()
-      .then(module => {
+  const attemptImport = (
+    retriesLeft: number,
+    delay: number,
+    isPreload: boolean
+  ): Promise<{ default: T }> =>
+    factory()
+      .then((module) => {
         // Robust component extraction supporting default export, named export matching componentName, or single functional export
         const modObj = typeof module === 'object' && module !== null ? (module as Record<string, unknown>) : null;
         let comp: unknown = modObj?.default;
@@ -73,7 +77,7 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
           comp = modObj[componentName];
         }
         if (!comp && modObj) {
-          const matchedKey = Object.keys(modObj).find(k => k.toLowerCase() === componentName.toLowerCase());
+          const matchedKey = Object.keys(modObj).find((k) => k.toLowerCase() === componentName.toLowerCase());
           if (matchedKey && modObj[matchedKey]) {
             comp = modObj[matchedKey];
           }
@@ -83,7 +87,7 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
         }
         if (!comp && modObj) {
           const exportValues = Object.values(modObj).filter(
-            v => typeof v === 'function' || (typeof v === 'object' && v !== null && '$$typeof' in v)
+            (v) => typeof v === 'function' || (typeof v === 'object' && v !== null && '$$typeof' in v)
           );
           if (exportValues.length === 1) {
             comp = exportValues[0];
@@ -93,16 +97,17 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
         if (!comp) {
           throw new Error(`Module "${componentName}" did not provide a valid React component export.`);
         }
-        return { default: comp as T };
+        const wrapped = { default: comp as T };
+        resolvedModule = wrapped;
+        return wrapped;
       })
-      .catch(error => {
-        cachedPromise = null;
+      .catch((error) => {
         if (retriesLeft > 0) {
           if (!isPreload) {
             console.warn(`[Module Loader] Retrying dynamic import for "${componentName}" (${retriesLeft} retries left)...`);
           }
-          return new Promise(resolve => setTimeout(resolve, delay)).then(() =>
-            load(retriesLeft - 1, Math.min(delay * 1.5, 1500), isPreload)
+          return new Promise<void>((resolve) => setTimeout(resolve, delay)).then(() =>
+            attemptImport(retriesLeft - 1, Math.min(delay * 1.5, 1500), isPreload)
           );
         }
         if (!isPreload) {
@@ -129,28 +134,49 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
         throw error;
       });
 
-    return cachedPromise;
+  const loadForRender = (): Promise<{ default: T }> => {
+    if (resolvedModule) return Promise.resolve(resolvedModule);
+    if (activeLoadPromise) return activeLoadPromise;
+
+    const basePromise = activePreloadPromise
+      ? activePreloadPromise.catch(() => attemptImport(5, 300, false))
+      : attemptImport(5, 300, false);
+
+    activeLoadPromise = basePromise.finally(() => {
+      activeLoadPromise = null;
+    });
+    return activeLoadPromise;
   };
 
   let lazyEpoch = 0;
-  let currentLazy = React.lazy(() => load());
+  let currentLazy = React.lazy(() => loadForRender());
 
   const RetryableLazy: any = (props: React.ComponentProps<T>) => {
     const epoch = React.useContext(LazyRetryEpochContext);
     if (lazyEpoch !== epoch) {
       lazyEpoch = epoch;
-      cachedPromise = null;
-      currentLazy = React.lazy(() => load());
+      resolvedModule = null;
+      activeLoadPromise = null;
+      activePreloadPromise = null;
+      currentLazy = React.lazy(() => loadForRender());
     }
     const ActiveLazy = currentLazy;
     return <ActiveLazy {...props} />;
   };
   RetryableLazy.displayName = `LazyWithRetry(${componentName})`;
-  RetryableLazy.preload = () =>
-    load(2, 300, true).catch((err) => {
+  RetryableLazy.preload = () => {
+    if (resolvedModule) return Promise.resolve(resolvedModule);
+    if (activeLoadPromise) return activeLoadPromise.catch(() => undefined);
+    if (!activePreloadPromise) {
+      activePreloadPromise = attemptImport(2, 300, true).finally(() => {
+        activePreloadPromise = null;
+      });
+    }
+    return activePreloadPromise.catch((err) => {
       // Safe preload suppression - errors will be handled gracefully if/when view is actually rendered
       console.debug(`[Module Preload] Idle preload completed for "${componentName}" with fallback:`, err?.message || err);
     });
+  };
   return RetryableLazy;
 }
 

@@ -9,6 +9,7 @@ import {
 import type { AtlasEntity, IndicatorDefinition } from '../../data/types';
 import { CountryFlag } from '../CountryFlag';
 import { DataSourceBadge } from '../DataSourceBadge';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface AnalyticsRankingRow {
   rank: number;
@@ -44,7 +45,12 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
   playSpeed,
   setPlaySpeed,
   onSelectCountry,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  return (
   <>
     {/* Interactive Historical Playback Scrubber (2015–2024) */}
     <div className="rounded-2xl border border-emerald-500/30 bg-emerald-50/60 dark:bg-emerald-950/30 p-3 sm:p-4 backdrop-blur-md flex flex-col md:flex-row items-center justify-between gap-3 shadow-xs">
@@ -57,8 +63,8 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
               ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-amber-700/30'
               : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
           }`}
-          title={isPlayingTimeline ? 'Pause temporal playback' : 'Play 2015–2024 temporal progression'}
-          aria-label={isPlayingTimeline ? 'Pause playback' : 'Play progression'}
+          title={isPlayingTimeline ? tOr('analytics.pause_playback', 'Pause temporal playback') : tOr('analytics.play_playback', 'Play 2015–2024 temporal progression')}
+          aria-label={isPlayingTimeline ? tOr('analytics.pause_aria', 'Pause playback') : tOr('analytics.play_aria', 'Play progression')}
         >
           {isPlayingTimeline ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
         </button>
@@ -121,7 +127,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
               {timelineYear}
             </span>
             <span className="text-3xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-              {timelineYear === 2024 ? 'Baseline' : `${2024 - timelineYear}y ago`}
+              {timelineYear === 2024 ? tOr('analytics.baseline', 'Baseline') : `${2024 - timelineYear}${tOr('analytics.yrs_ago_suffix', 'y ago')}`}
             </span>
           </div>
         </div>
@@ -137,7 +143,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
           value={timelineYear}
           onChange={(e) => setTimelineYear(Number(e.target.value))}
           className="w-full h-1.5 bg-emerald-200 dark:bg-emerald-900/60 rounded-lg appearance-none cursor-pointer accent-emerald-700"
-          aria-label="Select Observation Year"
+          aria-label={tOr('analytics.select_obs_year', 'Select Observation Year')}
         />
         <span className="text-3xs font-mono font-bold text-zinc-600 dark:text-zinc-400">2024</span>
       </div>
@@ -148,12 +154,12 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
       <table className="w-full text-left text-xs">
         <thead className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/90 font-mono text-zinc-600 dark:text-zinc-400">
           <tr>
-            <th className="py-3.5 px-4 w-16 text-center">Rank</th>
-            <th className="py-3.5 px-4">Country / Sovereign State</th>
-            <th className="py-3.5 px-4">UN Region</th>
-            <th className="py-3.5 px-4 text-right">Observation Value ({currentIndicator.unit})</th>
-            <th className="py-3.5 px-4 text-right">Reference Year</th>
-            <th className="py-3.5 px-4 text-center">Data Source &amp; Provenance</th>
+            <th className="py-3.5 px-4 w-16 text-center">{tOr('analytics.col_rank', 'Rank')}</th>
+            <th className="py-3.5 px-4">{tOr('analytics.col_country_state', 'Country / Sovereign State')}</th>
+            <th className="py-3.5 px-4">{tOr('analytics.col_un_region', 'UN Region')}</th>
+            <th className="py-3.5 px-4 text-right">{tOr('analytics.col_obs_value', 'Observation Value')} ({currentIndicator.unit})</th>
+            <th className="py-3.5 px-4 text-right">{tOr('analytics.col_ref_year', 'Reference Year')}</th>
+            <th className="py-3.5 px-4 text-center">{tOr('analytics.col_source_prov', 'Data Source & Provenance')}</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
@@ -193,6 +199,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
       </table>
     </div>
   </>
-);
+  );
+};
 
 export default AnalyticsRankingsTable;

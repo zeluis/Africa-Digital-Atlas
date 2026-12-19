@@ -28,6 +28,7 @@ import {
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../../utils/motion';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export type RegistrySubTab = 'voyages' | 'routes' | 'people' | 'enslavers';
 
@@ -41,11 +42,11 @@ export interface SlaveTradeRegistriesSectionProps {
   onSelectVoyage: (voyage: CanonicalVoyage) => void;
 }
 
-const REGISTRY_TABS: Array<{ id: RegistrySubTab; label: string; icon: React.ComponentType<{ className?: string }> }> = [
-  { id: 'voyages', label: 'Voyage Logs', icon: Compass },
-  { id: 'routes', label: 'Oceanic Corridors', icon: Layers },
-  { id: 'people', label: 'African Origins & Names', icon: Users },
-  { id: 'enslavers', label: 'Enslavers & Financiers', icon: Building2 },
+const REGISTRY_TABS: Array<{ id: RegistrySubTab; key: string; label: string; icon: React.ComponentType<{ className?: string }> }> = [
+  { id: 'voyages', key: 'slave_trade.reg_voyages', label: 'Voyage Logs', icon: Compass },
+  { id: 'routes', key: 'slave_trade.reg_routes', label: 'Oceanic Corridors', icon: Layers },
+  { id: 'people', key: 'slave_trade.reg_people', label: 'African Origins & Names', icon: Users },
+  { id: 'enslavers', key: 'slave_trade.reg_enslavers', label: 'Enslavers & Financiers', icon: Building2 },
 ];
 
 export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionProps> = ({
@@ -58,6 +59,9 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
   onSelectVoyage,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const [peopleSearch, setPeopleSearch] = useState('');
   const [enslaverSearch, setEnslaverSearch] = useState('');
   const [showMobileVoyageFilters, setShowMobileVoyageFilters] = useState(false);
@@ -107,7 +111,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
               tabId: `slavetrade-reg-tab-${tab.id}`,
               controlsId: `slavetrade-reg-panel-${tab.id}`,
               icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
-              label: tab.label,
+              label: tOr(tab.key, tab.label),
             };
           })}
           getTabClassName={(_item, isActive) =>
@@ -120,7 +124,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
         />
 
         <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-          Epistemic view: {filters.epistemicMode === 'observed' ? 'Observed logbook entries' : 'Observed + Imputed values'}
+          {tOr('slave_trade.epistemic_view', 'Epistemic view:')} {filters.epistemicMode === 'observed' ? tOr('slave_trade.observed_entries', 'Observed logbook entries') : tOr('slave_trade.imputed_values', 'Observed + Imputed values')}
         </span>
       </div>
 
@@ -138,7 +142,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
               <div className="flex items-center gap-2">
                 <Filter className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                  Voyage Filter &amp; Search Engine
+                  {tOr('slave_trade.filter_engine', 'Voyage Filter & Search Engine')}
                 </h2>
               </div>
               <div className="flex items-center gap-3">
@@ -147,7 +151,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   onClick={() => setShowMobileVoyageFilters(prev => !prev)}
                   className="md:hidden inline-flex items-center gap-1 text-xs font-semibold text-zinc-700 dark:text-zinc-300 px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 cursor-pointer"
                 >
-                  <span>{showMobileVoyageFilters ? 'Hide Filters' : 'Filters'}</span>
+                  <span>{showMobileVoyageFilters ? tOr('slave_trade.hide_filters', 'Hide Filters') : tOr('slave_trade.show_filters', 'Filters')}</span>
                   {showMobileVoyageFilters ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                 </button>
                 <button
@@ -158,7 +162,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   }}
                   className="text-xs text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 font-mono font-bold transition-colors cursor-pointer"
                 >
-                  Reset Filters
+                  {tOr('heritage.reset_filters', 'Reset Filters')}
                 </button>
               </div>
             </div>
@@ -166,12 +170,12 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             {/* Unified Database Selectors */}
             <div className="flex flex-wrap items-center justify-between gap-3 p-3 rounded-xl bg-ink-warm-light dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-mono text-stone-500 dark:text-zinc-400 font-bold uppercase">Database:</span>
+                <span className="text-xs font-mono text-stone-500 dark:text-zinc-400 font-bold uppercase">{tOr('slave_trade.database_label', 'Database:')}</span>
                 <div className="inline-flex flex-wrap p-1 rounded-xl bg-[#E8DFCE] dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-xs font-medium">
                   {[
-                    { id: 'consolidated', label: 'Consolidated' },
-                    { id: 'transatlantic', label: 'Trans-Atlantic (36,108)' },
-                    { id: 'intra_american', label: 'Intra-American (11,432)' }
+                    { id: 'consolidated', label: tOr('slave_trade.db_consolidated', 'Consolidated') },
+                    { id: 'transatlantic', label: tOr('slave_trade.db_transatlantic', 'Trans-Atlantic (36,108)') },
+                    { id: 'intra_american', label: tOr('slave_trade.db_intra', 'Intra-American (11,432)') }
                   ].map(db => {
                     const isActive = filters.database === db.id;
                     return (
@@ -208,7 +212,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 aria-live="polite"
                 className="text-xs font-mono tabular-nums text-stone-500 dark:text-zinc-400"
               >
-                Matches: <strong className="text-orange-700 dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> curated voyages
+                {tOr('slave_trade.matches_label', 'Matches:')} <strong className="text-orange-700 dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> {tOr('slave_trade.curated_voyages', 'curated voyages')}
               </div>
             </div>
 
@@ -217,14 +221,14 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                 <div className="space-y-1.5">
                   <label htmlFor="sv-vessel-search" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    Vessel / Captain / Port
+                    {tOr('slave_trade.vessel_captain_port', 'Vessel / Captain / Port')}
                   </label>
                   <div className="relative">
                     <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
                     <input
                       id="sv-vessel-search"
                       type="text"
-                      placeholder="Search Brooks, Amistad, Luanda..."
+                      placeholder={tOr('slave_trade.vessel_search_ph', 'Search Brooks, Amistad, Luanda...')}
                       value={filters.vesselSearch}
                       onChange={(e) => onUpdateFilters({ vesselSearch: e.target.value })}
                       className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -234,7 +238,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                 <div className="space-y-1.5">
                   <label htmlFor="sv-embark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    African Embarkation
+                    {tOr('slave_trade.african_embarkation', 'African Embarkation')}
                   </label>
                   <AtlasSelect
                     id="sv-embark-region"
@@ -245,7 +249,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     size="sm"
                     className="w-full font-medium"
                   >
-                    <option value="">All African Coasts</option>
+                    <option value="">{tOr('slave_trade.all_coasts', 'All African Coasts')}</option>
                     <option value="West Central Africa">West Central Africa</option>
                     <option value="Bight of Benin">Bight of Benin</option>
                     <option value="Bight of Biafra">Bight of Biafra</option>
@@ -258,7 +262,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                 <div className="space-y-1.5">
                   <label htmlFor="sv-disembark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    American Landing Zone
+                    {tOr('slave_trade.american_landing', 'American Landing Zone')}
                   </label>
                   <AtlasSelect
                     id="sv-disembark-region"
@@ -269,7 +273,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     size="sm"
                     className="w-full font-medium"
                   >
-                    <option value="">All American Landing Zones</option>
+                    <option value="">{tOr('slave_trade.all_landings', 'All American Landing Zones')}</option>
                     <option value="Brazil">Brazil</option>
                     <option value="British Caribbean">British Caribbean</option>
                     <option value="French Caribbean">French Caribbean</option>
@@ -282,7 +286,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                 <div className="space-y-1.5">
                   <label htmlFor="sv-carrier" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    Carrier Nationality
+                    {tOr('slave_trade.carrier_nat', 'Carrier Nationality')}
                   </label>
                   <AtlasSelect
                     id="sv-carrier"
@@ -293,7 +297,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     size="sm"
                     className="w-full font-medium"
                   >
-                    <option value="">All Imperial Carriers</option>
+                    <option value="">{tOr('slave_trade.all_carriers', 'All Imperial Carriers')}</option>
                     <option value="Portugal / Brazil">Portugal / Brazil</option>
                     <option value="Great Britain">Great Britain</option>
                     <option value="France">France</option>
@@ -315,7 +319,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       onChange={(e) => onUpdateFilters({ onlyResistanceRebellions: e.target.checked })}
                       className="accent-emerald-500 rounded"
                     />
-                    <span>Rebellions / Insurrections Only</span>
+                    <span>{tOr('slave_trade.rebellions_only', 'Rebellions / Insurrections Only')}</span>
                   </label>
 
                   <label className="flex items-center gap-1.5 cursor-pointer">
@@ -325,13 +329,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       onChange={(e) => onUpdateFilters({ post1808IllicitOnly: e.target.checked })}
                       className="accent-emerald-500 rounded"
                     />
-                    <span>Post-1808 Illicit Trade Only</span>
+                    <span>{tOr('slave_trade.illicit_only', 'Post-1808 Illicit Trade Only')}</span>
                   </label>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
                   <label className="flex items-center gap-1.5">
-                    <span>From</span>
+                    <span>{tOr('slave_trade.year_from', 'From')}</span>
                     <input
                       type="number"
                       min={1514}
@@ -346,7 +350,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     />
                   </label>
                   <label className="flex items-center gap-1.5">
-                    <span>To</span>
+                    <span>{tOr('slave_trade.year_to', 'To')}</span>
                     <input
                       type="number"
                       min={filters.yearRange[0]}
@@ -361,7 +365,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     />
                   </label>
                   <label className="flex items-center gap-1.5">
-                    <span>Min Mort. %</span>
+                    <span>{tOr('slave_trade.min_mort', 'Min Mort. %')}</span>
                     <input
                       type="number"
                       min={0}
@@ -381,10 +385,10 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
           <div className="rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 bg-zinc-50/50 dark:bg-zinc-950/50">
               <span className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
-                Matching Voyages ({filterResult.totalMatches} records)
+                {tOr('slave_trade.matching_voyages', 'Matching Voyages')} ({filterResult.totalMatches} {tOr('slave_trade.records_unit', 'records')})
               </span>
               <span className="text-xs text-zinc-500">
-                Select any voyage to inspect the full academic dossier
+                {tOr('slave_trade.select_voyage_hint', 'Select any voyage to inspect the full academic dossier')}
               </span>
             </div>
 
@@ -392,7 +396,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
               {filterResult.voyages.map((v) => {
                 const embarkedVal = filters.epistemicMode === 'observed'
-                  ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : 'Unrecorded')
+                  ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : tOr('slave_trade.unrecorded', 'Unrecorded'))
                   : v.enslaved.embarkedImputed.toLocaleString();
                 const mortalityVal = filters.epistemicMode === 'observed'
                   ? (v.enslaved.mortalityObserved != null ? `${v.enslaved.mortalityObserved}%` : '—')
@@ -414,13 +418,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       {v.itinerary.principalPlaceOfSlavePurchase.name} → {v.itinerary.principalPlaceOfSlaveLanding.name}
                     </div>
                     <div className="flex flex-wrap items-center gap-3 text-2xs font-mono tabular-nums text-zinc-500">
-                      <span>Embarked: <strong className="text-zinc-900 dark:text-zinc-100">{embarkedVal}</strong></span>
+                      <span>{tOr('slave_trade.col_embarked_short', 'Embarked')}: <strong className="text-zinc-900 dark:text-zinc-100">{embarkedVal}</strong></span>
                       <span aria-hidden="true">·</span>
-                      <span>Mortality: <strong className={v.enslaved.mortalityRateImputed > 15 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>{mortalityVal}</strong></span>
+                      <span>{tOr('slave_trade.col_mortality_short', 'Mortality')}: <strong className={v.enslaved.mortalityRateImputed > 15 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}>{mortalityVal}</strong></span>
                       {v.resistance.hasRebellion && (
                         <>
                           <span aria-hidden="true">·</span>
-                          <span className="text-rose-600 dark:text-rose-400 font-bold">Revolt documented</span>
+                          <span className="text-rose-600 dark:text-rose-400 font-bold">{tOr('slave_trade.revolt_documented', 'Revolt documented')}</span>
                         </>
                       )}
                     </div>
@@ -434,15 +438,15 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
               <table className="w-full text-left text-xs">
                 <thead className="bg-zinc-100/70 dark:bg-zinc-950 font-mono uppercase text-3xs text-zinc-500 dark:text-zinc-400 border-b border-zinc-200 dark:border-zinc-800">
                   <tr>
-                    <th className="py-3 px-4">Year</th>
-                    <th className="py-3 px-4">Vessel &amp; Rig</th>
-                    <th className="py-3 px-4">Carrier</th>
-                    <th className="py-3 px-4">Purchase Place (Africa)</th>
-                    <th className="py-3 px-4">Landing Place (Americas)</th>
-                    <th className="py-3 px-4 text-right">Embarked</th>
-                    <th className="py-3 px-4 text-right">Disembarked</th>
-                    <th className="py-3 px-4 text-right">Mortality</th>
-                    <th className="py-3 px-4 text-center">Resistance</th>
+                    <th className="py-3 px-4">{tOr('slave_trade.col_year', 'Year')}</th>
+                    <th className="py-3 px-4">{tOr('slave_trade.col_vessel_rig', 'Vessel & Rig')}</th>
+                    <th className="py-3 px-4">{tOr('slave_trade.col_carrier', 'Carrier')}</th>
+                    <th className="py-3 px-4">{tOr('slave_trade.col_purchase_africa', 'Purchase Place (Africa)')}</th>
+                    <th className="py-3 px-4">{tOr('slave_trade.col_landing_americas', 'Landing Place (Americas)')}</th>
+                    <th className="py-3 px-4 text-right">{tOr('slave_trade.col_embarked_short', 'Embarked')}</th>
+                    <th className="py-3 px-4 text-right">{tOr('slave_trade.col_disembarked_short', 'Disembarked')}</th>
+                    <th className="py-3 px-4 text-right">{tOr('slave_trade.col_mortality_short', 'Mortality')}</th>
+                    <th className="py-3 px-4 text-center">{tOr('slave_trade.col_resistance', 'Resistance')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800 text-zinc-800 dark:text-zinc-200">
@@ -520,7 +524,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                           {v.resistance.hasRebellion ? (
                             <span className="inline-flex items-center gap-1 text-2xs font-bold text-rose-700 dark:text-rose-300">
                               <ShieldAlert className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                              <span>Revolt</span>
+                              <span>{tOr('slave_trade.revolt_short', 'Revolt')}</span>
                             </span>
                           ) : (
                             <span className="text-zinc-400 font-mono text-2xs">—</span>
@@ -546,10 +550,10 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
         >
           <div className="density-card p-6 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-4">
             <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Primary Atlantic Oceanic Corridors &amp; Transport Volumes
+              {tOr('slave_trade.corridors_title', 'Primary Atlantic Oceanic Corridors & Transport Volumes')}
             </h2>
             <p className="text-xs text-zinc-500 leading-relaxed">
-              Synthesized from regional embarkation and disembarkation matrices. West Central Africa to Brazil represents the single largest demographic corridor of the transatlantic trade.
+              {tOr('slave_trade.corridors_desc', 'Synthesized from regional embarkation and disembarkation matrices. West Central Africa to Brazil represents the single largest demographic corridor of the transatlantic trade.')}
             </p>
 
             <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
@@ -563,7 +567,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       {route.peakCentury}
                     </span>
                     <span className="text-xs font-mono tabular-nums text-zinc-500">
-                      {route.voyagesCount.toLocaleString()} voyages
+                      {route.voyagesCount.toLocaleString()} {tOr('slave_trade.voyages_unit', 'voyages')}
                     </span>
                   </div>
 
@@ -575,13 +579,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <p className="text-3xs text-zinc-400 uppercase font-mono">Captives Embarked</p>
+                      <p className="text-3xs text-zinc-400 uppercase font-mono">{tOr('slave_trade.kpi_embarked', 'Captives Embarked')}</p>
                       <p className="text-base font-black font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
                         {route.embarkedCount.toLocaleString()}
                       </p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-                      <p className="text-3xs text-zinc-400 uppercase font-mono">Middle Passage Mortality</p>
+                      <p className="text-3xs text-zinc-400 uppercase font-mono">{tOr('slave_trade.kpi_mortality', 'Middle Passage Mortality')}</p>
                       <p className={`text-base font-black font-mono tabular-nums ${route.avgMortalityRate > 15 ? 'text-rose-500' : 'text-amber-500'}`}>
                         {route.avgMortalityRate}%
                       </p>
@@ -589,7 +593,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </div>
 
                   <div className="text-xs text-zinc-600 dark:text-zinc-400">
-                    <strong className="text-zinc-800 dark:text-zinc-200">Dominant Carriers:</strong>{' '}
+                    <strong className="text-zinc-800 dark:text-zinc-200">{tOr('slave_trade.dominant_carriers', 'Dominant Carriers:')}</strong>{' '}
                     {route.primaryCarriers.map(c => `${c.carrier} (${c.percentage}%)`).join(', ')}
                   </div>
                 </div>
@@ -611,10 +615,10 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div>
                 <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                  African Origins / Liberated Africans Names Database
+                  {tOr('slave_trade.origins_title', 'African Origins / Liberated Africans Names Database')}
                 </h2>
                 <p className="text-xs text-zinc-500">
-                  Recovered personal biographies recorded at Vice-Admiralty and Mixed Commission courts (Freetown, Havana, Rio de Janeiro).
+                  {tOr('slave_trade.origins_desc', 'Recovered personal biographies recorded at Vice-Admiralty and Mixed Commission courts (Freetown, Havana, Rio de Janeiro).')}
                 </p>
               </div>
 
@@ -623,7 +627,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 <input
                   type="text"
                   aria-label="Search liberated Africans database"
-                  placeholder="Search by African name, language, vessel..."
+                  placeholder={tOr('slave_trade.origins_search_ph', 'Search by African name, language, vessel...')}
                   value={peopleSearch}
                   onChange={(e) => setPeopleSearch(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -655,25 +659,25 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Linguistic Group</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.linguistic_group', 'Linguistic Group')}</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.linguisticGroup} ({person.languageFamily})</p>
                     </div>
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Age / Stature</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.age_stature', 'Age / Stature')}</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.age} yrs · {person.statureInches} in ({person.statureCm} cm)</p>
                     </div>
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Vessel of Interception</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.vessel_interception', 'Vessel of Interception')}</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.vesselName}</p>
                     </div>
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Probable Origin</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.probable_origin', 'Probable Origin')}</p>
                       <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.countryOfOrigin}</p>
                     </div>
                   </div>
 
                   <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">
-                    <strong>Court Record:</strong> {person.registerName} ({person.courtLocation})
+                    <strong>{tOr('slave_trade.court_record', 'Court Record:')}</strong> {person.registerName} ({person.courtLocation})
                   </div>
                 </div>
               ))}
@@ -694,10 +698,10 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-100 dark:border-zinc-800 pb-4">
               <div>
                 <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                  Enslavers, Voyage Financiers &amp; Captains Registry
+                  {tOr('slave_trade.enslavers_title', 'Enslavers, Voyage Financiers & Captains Registry')}
                 </h2>
                 <p className="text-xs text-zinc-500">
-                  Documenting merchants, syndicates, and investors who financed and commanded slave trading vessels.
+                  {tOr('slave_trade.enslavers_desc', 'Documenting merchants, syndicates, and investors who financed and commanded slave trading vessels.')}
                 </p>
               </div>
 
@@ -706,7 +710,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 <input
                   type="text"
                   aria-label="Search enslavers registry"
-                  placeholder="Search enslaver, port, nation..."
+                  placeholder={tOr('slave_trade.enslavers_search_ph', 'Search enslaver, port, nation...')}
                   value={enslaverSearch}
                   onChange={(e) => setEnslaverSearch(e.target.value)}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-emerald-500"
@@ -737,12 +741,12 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Voyages Financed</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.voyagesCount} transatlantic voyages</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.voyages_financed', 'Voyages Financed')}</p>
+                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.voyagesCount} {tOr('slave_trade.transatlantic_voyages_unit', 'transatlantic voyages')}</p>
                     </div>
                     <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">Captives Trafficked</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.totalCaptivesHandled.toLocaleString()} souls</p>
+                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.captives_trafficked', 'Captives Trafficked')}</p>
+                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.totalCaptivesHandled.toLocaleString()} {tOr('slave_trade.souls_unit', 'souls')}</p>
                     </div>
                   </div>
 
@@ -751,7 +755,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </p>
 
                   <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">
-                    <strong>Source:</strong> {ens.biographicalSource}
+                    <strong>{tOr('slave_trade.source_label', 'Source:')}</strong> {ens.biographicalSource}
                   </div>
                 </div>
               ))}

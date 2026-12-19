@@ -15,6 +15,7 @@ import { atlas } from '../../data/atlas-store';
 import type { AtlasEntity } from '../../data/types';
 import { SPRING_TACTILE } from '../../utils/motion';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import { AtlasTabList } from '../common/AtlasTabList';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { AtlasChartTooltip, ATLAS_CHART_GRID_PROPS, ATLAS_CHART_AXIS_PROPS } from '../common/AtlasChartTooltip';
@@ -52,24 +53,29 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
   reducedMotion,
   countryChartColors,
   onNavigateTab,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  return (
   <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
     <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
       <div>
         <div className="flex items-center gap-2">
           <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
           <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 font-display">
-            Historical Convergence Trajectory ({convergenceYearSpan})
+            {tOr('compare.conv_title', 'Historical Convergence Trajectory')} ({convergenceYearSpan})
           </h2>
         </div>
         <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-          Multi-year trajectory comparison tracking structural convergence between selected nations
+          {tOr('compare.conv_subtitle', 'Multi-year trajectory comparison tracking structural convergence between selected nations')}
         </p>
         {(() => {
           const activeInd = atlas.getIndicator(convergenceMetricId);
           return (
             <p className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 mt-1">
-              Code: <strong className="text-zinc-800 dark:text-zinc-200">{convergenceMetricId}</strong> · Source: {activeInd?.preferredSource || 'World Bank / Multilateral'}{activeInd?.sourceDataset ? ` (${activeInd.sourceDataset})` : ''}
+              {tOr('analytics.code_label', 'Code:')} <strong className="text-zinc-800 dark:text-zinc-200">{convergenceMetricId}</strong> · {tOr('analytics.source_label', 'Source:')} {activeInd?.preferredSource || 'World Bank / Multilateral'}{activeInd?.sourceDataset ? ` (${activeInd.sourceDataset})` : ''}
             </p>
           );
         })()}
@@ -77,7 +83,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
 
       <div className="flex flex-col sm:flex-row sm:items-center gap-2 max-w-full">
         <AtlasTabList<string>
-          ariaLabel="Convergence trajectory quick presets"
+          ariaLabel={tOr('compare.conv_presets_aria', 'Convergence trajectory quick presets')}
           className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0 max-w-full"
           value={convergenceMetricId}
           onChange={onChangeConvergenceMetricId}
@@ -135,7 +141,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
           title="Inspect selected convergence metric spatially on the interactive African map"
         >
           <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-          <span>Visualize Metric on Map ↗</span>
+          <span>{tOr('compare.visualize_metric_map', 'Visualize Metric on Map ↗')}</span>
         </button>
 
         <button
@@ -148,10 +154,10 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
             );
           }}
           className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl text-2xs font-mono font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-          title="Plot this indicator against structural benchmarks in Correlation Analytics"
+          title={tOr('compare.plot_corr_title', 'Plot this indicator against structural benchmarks in Correlation Analytics')}
         >
           <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-          <span>Plot in Correlation Analytics →</span>
+          <span>{tOr('compare.plot_corr_btn', 'Plot in Correlation Analytics →')}</span>
         </button>
       </div>
     </div>
@@ -196,8 +202,8 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
       Comparing {countries.map(c => c.name).join(', ')} on {activeConvergenceTitle} ({valuationMode.toUpperCase()}, {normalizationScale}).
     </div>
     <ChartAccessibleTable
-      caption={`Multi-country convergence trajectory: ${activeConvergenceTitle}`}
-      headers={['Year', ...countries.map(c => c.name)]}
+      caption={`${tOr('compare.conv_table_caption', 'Multi-country convergence trajectory:')} ${activeConvergenceTitle}`}
+      headers={[tOr('analytics.year_col', 'Year'), ...countries.map(c => c.name)]}
       rows={convergenceData.map((pt: Record<string, string | number | undefined>) => [
         pt.year ?? '—',
         ...selectedIds.map(id => {
@@ -205,9 +211,10 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
           return typeof val === 'number' ? Number(val.toFixed(2)) : (val ?? '—');
         })
       ])}
-      summaryLabel="Inspect multi-country trajectory table"
+      summaryLabel={tOr('compare.inspect_trajectory_table', 'Inspect multi-country trajectory table')}
     />
   </div>
-);
+  );
+};
 
 export default CompareConvergenceCard;

@@ -262,9 +262,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
 
   const primaryGroups: { id: PrimaryGroup; label: string; icon: React.ReactNode }[] = [
     { id: 'overview', label: t('tab.overview', 'Overview'), icon: <Globe className="w-4 h-4" /> },
-    { id: 'economy-infra', label: 'Economy & Infra', icon: <DollarSign className="w-4 h-4" /> },
-    { id: 'people-society', label: 'People & Policy', icon: <Users className="w-4 h-4" /> },
-    { id: 'territory-heritage', label: 'Climate & Territory', icon: <Trees className="w-4 h-4 text-emerald-500" /> },
+    { id: 'economy-infra', label: tOr('country.group_economy_infra', 'Economy & Infra'), icon: <DollarSign className="w-4 h-4" /> },
+    { id: 'people-society', label: tOr('country.group_people_policy', 'People & Policy'), icon: <Users className="w-4 h-4" /> },
+    { id: 'territory-heritage', label: tOr('country.group_climate_territory', 'Climate & Territory'), icon: <Trees className="w-4 h-4 text-emerald-500" /> },
     { id: 'provenance', label: t('tab.provenance', 'Provenance'), icon: <BookOpen className="w-4 h-4" /> },
   ];
 
@@ -409,7 +409,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   </button>
                 </div>
                 <p className="text-2xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums truncate">
-                  {entity.id} / {entity.iso2} · {entity.region} · Pop {formatPopulation(pop)} · GDP {formatGDP(gdp)} · HDI {formatHDI(hdi)}
+                  {entity.id} / {entity.iso2} · {entity.region} · {tOr('country.pop_short', 'Pop')} {formatPopulation(pop)} · {tOr('country.gdp_short', 'GDP')} {formatGDP(gdp)} · {tOr('country.hdi_short', 'HDI')} {formatHDI(hdi)}
                 </p>
               </div>
             </div>
@@ -422,7 +422,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/70 text-amber-800 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
                   <AlertTriangle className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                  <span>Audit Note</span>
+                  <span>{tOr('country.audit_note_btn', 'Audit Note')}</span>
                 </button>
               )}
               <button
@@ -432,7 +432,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 title="Export 1-Page Executive Factsheet Brief"
               >
                 <FileText className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                <span>Factsheet</span>
+                <span>{tOr('country.factsheet_short', 'Factsheet')}</span>
               </button>
               <button
                 type="button"
@@ -465,7 +465,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
               >
                 <ArrowLeft className="w-3 h-3" />
-                <span>Overview</span>
+                <span>{tOr('country.overview_short', 'Overview')}</span>
               </button>
             </div>
           </div>
@@ -719,7 +719,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
           <Suspense
             fallback={
               <div className="py-12 text-center text-xs font-mono text-zinc-500 motion-safe:animate-pulse">
-                Loading {entity.name} dossier section…
+                {tOr('country.loading_prefix', 'Loading')} {entity.name} {tOr('country.loading_suffix', 'dossier section…')}
               </div>
             }
           >

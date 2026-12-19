@@ -25,6 +25,7 @@ import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/cri
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../../hooks/useAtlasExtendedLoaded';
 import { resolveRegionCalmSurfaceClass } from '../../data/unGeoschemeColors';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export type CountrySecondaryTabType =
   | 'economy'
@@ -90,6 +91,9 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 }) => {
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const countryCalmClass = resolveRegionCalmSurfaceClass(countryCalmBg);
 
   const navigateToHeritageSite = (unescoId: number) => {
@@ -120,7 +124,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <div
               className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
-              <span className="text-xs text-zinc-500 font-medium">Real GDP Growth</span>
+              <span className="text-xs text-zinc-500 font-medium">{tOr('country.real_gdp_growth', 'Real GDP Growth')}</span>
               <div
                 className={`text-xl font-bold font-mono tabular-nums ${
                   gdpGrowth === null || gdpGrowth === undefined || Number.isNaN(gdpGrowth)
@@ -141,14 +145,14 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   onClick={() => drillToIndicator('NY.GDP.MKTP.KD.ZG')}
                   className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                 >
-                  Rankings ↗
+                  {tOr('country.rankings_link', 'Rankings ↗')}
                 </button>
               </div>
             </div>
             <div
               className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
-              <span className="text-xs text-zinc-500 font-medium">Annual Inflation (CPI)</span>
+              <span className="text-xs text-zinc-500 font-medium">{tOr('country.annual_inflation', 'Annual Inflation (CPI)')}</span>
               <div className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">{formatPercentage(inflation)}</div>
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <DataSourceBadge entityId={entity.id} indicatorId="FP.CPI.TOTL.ZG" />
@@ -157,14 +161,14 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   onClick={() => drillToIndicator('FP.CPI.TOTL.ZG')}
                   className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                 >
-                  Rankings ↗
+                  {tOr('country.rankings_link', 'Rankings ↗')}
                 </button>
               </div>
             </div>
             <div
               className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
-              <span className="text-xs text-zinc-500 font-medium">General Govt Debt / GDP</span>
+              <span className="text-xs text-zinc-500 font-medium">{tOr('country.govt_debt_gdp', 'General Govt Debt / GDP')}</span>
               <div className="text-xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">{formatPercentage(debtGdp)}</div>
               <div className="flex items-center justify-between gap-2 pt-0.5">
                 <DataSourceBadge entityId={entity.id} indicatorId="GC.DOD.TOTL.GD.ZS" />
@@ -173,14 +177,14 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   onClick={() => drillToIndicator('GC.DOD.TOTL.GD.ZS')}
                   className="text-3xs font-mono font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
                 >
-                  Rankings ↗
+                  {tOr('country.rankings_link', 'Rankings ↗')}
                 </button>
               </div>
             </div>
             <div
               className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
             >
-              <span className="text-xs text-zinc-500 font-medium">Trade Openness (% GDP)</span>
+              <span className="text-xs text-zinc-500 font-medium">{tOr('country.trade_openness', 'Trade Openness (% GDP)')}</span>
               <div className="text-xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
                 {formatPercentage(atlas.getIndicatorValue(entity.id, 'NE.TRD.GNFS.ZS'))}
               </div>
@@ -191,7 +195,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   onClick={() => drillToIndicator('NE.TRD.GNFS.ZS')}
                   className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
                 >
-                  Rankings ↗
+                  {tOr('country.rankings_link', 'Rankings ↗')}
                 </button>
               </div>
             </div>
@@ -202,7 +206,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${countryCalmClass}`}
           >
             <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <DollarSign className="w-4 h-4 text-cyan-500" /> Multi-Year Real GDP Growth Rate (%)
+              <DollarSign className="w-4 h-4 text-cyan-500" /> {tOr('country.multiyear_gdp_growth', 'Multi-Year Real GDP Growth Rate (%)')}
             </h2>
             <div className="h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
@@ -243,10 +247,10 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 </div>
                 <div>
                   <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                    Critical Energy Transition Minerals &amp; Geological Assets
+                    {tOr('country.critical_minerals_title', 'Critical Energy Transition Minerals & Geological Assets')}
                   </h2>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Geological reserves, global production rank, and clean technology value addition
+                    {tOr('country.critical_minerals_sub', 'Geological reserves, global production rank, and clean technology value addition')}
                   </p>
                 </div>
               </div>
@@ -264,7 +268,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                   }
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-2xs font-semibold transition-colors cursor-pointer"
                 >
-                  <span>View on Minerals Map</span>
+                  <span>{tOr('country.view_minerals_map', 'View on Minerals Map')}</span>
                   <ArrowUpRight className="w-3 h-3" />
                 </button>
               </div>
@@ -302,20 +306,20 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                           {item.globalSharePct}%
                         </span>
                         <span className="text-4xs block font-mono text-zinc-400">
-                          Global Share
+                          {tOr('country.global_share', 'Global Share')}
                         </span>
                       </div>
                     )}
                   </div>
 
                   <div className="text-2xs text-zinc-600 dark:text-zinc-400">
-                    <span className="text-zinc-500 font-medium">Application: </span>
+                    <span className="text-zinc-500 font-medium">{tOr('country.application_label', 'Application')}: </span>
                     {item.strategicApplication}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50 text-3xs">
                     <span className="text-zinc-500 font-medium">
-                      Mining Basin: <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">{item.primaryLocations.join(', ')}</strong>
+                      {tOr('country.mining_basin', 'Mining Basin')}: <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">{item.primaryLocations.join(', ')}</strong>
                     </span>
                     <span className="font-mono text-3xs text-cyan-700 dark:text-cyan-400 font-semibold">
                       {item.refiningStatus}
@@ -329,7 +333,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             <div className="p-3.5 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs text-amber-950 dark:text-amber-200 space-y-1">
               <div className="font-bold flex items-center gap-1.5 text-amber-900 dark:text-amber-300">
                 <BatteryCharging className="w-3.5 h-3.5" />
-                <span>Domestic Beneficiation &amp; Value Addition Strategy</span>
+                <span>{tOr('country.beneficiation_strategy', 'Domestic Beneficiation & Value Addition Strategy')}</span>
               </div>
               <p className="leading-relaxed text-2xs opacity-90">
                 {mineralsProfile.refiningAmbition}
@@ -348,10 +352,10 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 </div>
                 <div>
                   <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-                    Trade Destination Distribution &amp; AfCFTA Integration
+                    {tOr('country.trade_dist_title', 'Trade Destination Distribution & AfCFTA Integration')}
                   </h2>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                    Export market shares and intra-continental economic exchange
+                    {tOr('country.trade_dist_sub', 'Export market shares and intra-continental economic exchange')}
                   </p>
                 </div>
               </div>
@@ -363,9 +367,9 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             {/* Visual Multi-Segment Distribution Bar */}
             <div className="space-y-2">
               <div className="flex items-center justify-between text-xs font-medium text-zinc-600 dark:text-zinc-400">
-                <span>Export Markets Distribution (%)</span>
+                <span>{tOr('country.export_markets_pct', 'Export Markets Distribution (%)')}</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400 font-bold">
-                  AfCFTA Intra-African Share: {tradeProfile.intraAfricanSharePct}%
+                  {tOr('country.afcfta_share', 'AfCFTA Intra-African Share')}: {tradeProfile.intraAfricanSharePct}%
                 </span>
               </div>
               {(() => {
@@ -432,31 +436,31 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Fertility Rate</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.fertility_rate', 'Fertility Rate')}</span>
             <div className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
               {(atlas.getIndicatorValue(entity.id, 'SP.DYN.TFRT.IN') || 4.2).toFixed(2)}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Births per woman (UN Population Division)</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.fertility_sub', 'Births per woman (UN Population Division)')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.TFRT.IN" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Urban Population Share</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.urban_pop_share', 'Urban Population Share')}</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
               {formatPercentage(atlas.getIndicatorValue(entity.id, 'SP.URB.TOTL.IN.ZS'))}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Metropolitan and urban agglomerations</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.urban_sub', 'Metropolitan and urban agglomerations')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="SP.URB.TOTL.IN.ZS" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Net Migration Rate</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.net_migration_rate', 'Net Migration Rate')}</span>
             <div className="text-2xl font-bold font-mono text-zinc-800 dark:text-zinc-200">
               {(atlas.getIndicatorValue(entity.id, 'SM.POP.NETM') || -0.8).toFixed(1)} / 1k
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Annual net migrants per 1,000 population</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.migration_sub', 'Annual net migrants per 1,000 population')}</p>
           </div>
         </div>
       )}
@@ -467,31 +471,31 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Life Expectancy at Birth</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.life_expectancy', 'Life Expectancy at Birth')}</span>
             <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              {(life || 63).toFixed(1)} Years
+              {(life || 63).toFixed(1)} {tOr('country.years_unit', 'Years')}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">WHO & UN DESA 2024 Estimates</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.life_sub', 'WHO & UN DESA 2024 Estimates')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.LE00.IN" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Adult Literacy Rate</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.adult_literacy', 'Adult Literacy Rate')}</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
               {formatPercentage(literacy)}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Population aged 15 and above (UNESCO UIS)</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.literacy_sub', 'Population aged 15 and above (UNESCO UIS)')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="SE.ADT.LITR.ZS" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Infant Mortality Rate</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.infant_mortality', 'Infant Mortality Rate')}</span>
             <div className="text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
               {(atlas.getIndicatorValue(entity.id, 'SP.DYN.IMRT.IN') || 38.5).toFixed(1)}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Deaths per 1,000 live births</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.infant_sub', 'Deaths per 1,000 live births')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.IMRT.IN" />
           </div>
         </div>
@@ -503,31 +507,31 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Electricity Access Rate</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.electricity_access', 'Electricity Access Rate')}</span>
             <div className="text-2xl font-bold font-mono text-yellow-600 dark:text-yellow-400">
               {formatPercentage(electricity)}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Electrification across grid and mini-grid</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.electricity_sub', 'Electrification across grid and mini-grid')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="EG.ELC.ACCS.ZS" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Renewable Energy Share</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.renewable_energy_share', 'Renewable Energy Share')}</span>
             <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
               {formatPercentage(atlas.getIndicatorValue(entity.id, 'EG.FEC.RNEW.ZS'))}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Hydro, solar, wind, and geothermal share</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.renewable_sub', 'Hydro, solar, wind, and geothermal share')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="EG.FEC.RNEW.ZS" />
           </div>
           <div
             className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
           >
-            <span className="text-xs text-zinc-500 font-medium">Mobile Subscriptions</span>
+            <span className="text-xs text-zinc-500 font-medium">{tOr('country.mobile_subscriptions', 'Mobile Subscriptions')}</span>
             <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
               {(atlas.getIndicatorValue(entity.id, 'IT.CEL.SETS.P2') || 98.4).toFixed(1)} / 100
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">Active cellular subscriptions per 100 people</p>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.mobile_sub', 'Active cellular subscriptions per 100 people')}</p>
             <DataSourceBadge entityId={entity.id} indicatorId="IT.CEL.SETS.P2" />
           </div>
         </div>

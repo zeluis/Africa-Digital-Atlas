@@ -12,6 +12,7 @@ import { AfriataAdmin1 } from '../../data/types';
 import { AFRICA_FINAL_MAP } from '../../data/africaFinalGeometry';
 import { CountryFlag } from '../CountryFlag';
 import { LayerVisibilityState } from '../ThematicOverlaysLayer';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import type { ThematicDeckItemOption } from '../CartographicIntelligenceDeckPanel';
 
 export interface DeckInspectorTabProps {
@@ -36,7 +37,11 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
   setHoveredAdmin1,
   setHoveredEntityId,
   handleAdmin1Focus,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  return (
   <div
     role="tabpanel"
     id="deck-panel-inspector"
@@ -48,7 +53,7 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
         <Search className="absolute left-2.5 w-3.5 h-3.5 text-zinc-400" />
         <input
           type="text"
-          placeholder="Search state, province, or region..."
+          placeholder={tOr('map.search_admin1', 'Search state, province, or region...')}
           value={admin1SearchQuery}
           onChange={(e) => setAdmin1SearchQuery(e.target.value)}
           className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/90 text-xs font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
@@ -65,10 +70,10 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
       </div>
       <div className="flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400 px-1">
         <span className="truncate mr-2">
-          {selectedEntityId ? (AFRICA_FINAL_MAP[selectedEntityId]?.name || selectedEntityId) : 'All African Territories'}
+          {selectedEntityId ? (AFRICA_FINAL_MAP[selectedEntityId]?.name || selectedEntityId) : tOr('map.all_territories', 'All African Territories')}
         </span>
         <span className="font-semibold text-emerald-600 dark:text-emerald-400 shrink-0">
-          {filteredAdmin1List.length} subdivision{filteredAdmin1List.length === 1 ? '' : 's'}
+          {filteredAdmin1List.length} {filteredAdmin1List.length === 1 ? tOr('map.subdivision_singular', 'subdivision') : tOr('map.subdivisions_plural', 'subdivisions')}
         </span>
       </div>
     </div>
@@ -76,7 +81,7 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
     <div className="overflow-y-auto p-2 space-y-1.5 max-h-[50vh]">
       {filteredAdmin1List.length === 0 ? (
         <div className="p-6 text-center text-xs text-zinc-500 dark:text-zinc-400 font-medium">
-          No subdivisions match &ldquo;{admin1SearchQuery}&rdquo;.
+          {tOr('map.no_subdivisions', 'No subdivisions match')} &ldquo;{admin1SearchQuery}&rdquo;.
         </div>
       ) : (
         filteredAdmin1List.map((adm) => {
@@ -124,7 +129,8 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
       )}
     </div>
   </div>
-);
+  );
+};
 
 const LAYER_COLOR_CLASS: Record<string, string> = {
   '#0284c7': 'bg-sky-500/10 border-sky-500/25 text-sky-600 dark:text-sky-400',
@@ -156,7 +162,11 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
   handleToggleLayer,
   setIsCatalogueModalOpen,
   onCloseDeck,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  return (
   <div
     role="tabpanel"
     id="deck-panel-deck"
@@ -167,7 +177,7 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
       <div className="flex items-center gap-2">
         <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
         <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-          Cartographic Overlays
+          {tOr('map.overlays_heading', 'Cartographic Overlays')}
         </h4>
       </div>
       <div className="flex items-center gap-2">
@@ -180,7 +190,7 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
           }}
           className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-900 dark:hover:text-emerald-300 underline cursor-pointer"
         >
-          All On
+          {tOr('map.all_on', 'All On')}
         </button>
         <span className="text-zinc-300 dark:text-zinc-700">|</span>
         <button
@@ -192,7 +202,7 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
           }}
           className="text-3xs font-mono font-semibold text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 underline cursor-pointer"
         >
-          All Off
+          {tOr('map.all_off', 'All Off')}
         </button>
       </div>
     </div>
@@ -252,18 +262,19 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
         className="text-3xs font-bold text-cyan-700 dark:text-cyan-400 hover:underline flex items-center gap-1 cursor-pointer"
       >
         <Database className="w-3 h-3" />
-        <span>AKP Registry Modal</span>
+        <span>{tOr('map.akp_registry_modal', 'AKP Registry Modal')}</span>
       </button>
       <button
         type="button"
         onClick={onCloseDeck}
         className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-3xs font-bold cursor-pointer"
       >
-        Done
+        {tOr('map.done', 'Done')}
       </button>
     </div>
   </div>
-);
+  );
+};
 
 export const DeckInspectorAndLayersTabs = { DeckInspectorTab, DeckLayersTab };
 export default DeckInspectorAndLayersTabs;

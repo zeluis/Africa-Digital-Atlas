@@ -196,11 +196,11 @@ export const CompareView: React.FC<CompareViewProps> = ({
     validSavedCountries.every((id, idx) => selectedIds[idx] === id);
 
   const convergenceMetrics = [
-    { id: 'NY.GDP.MKTP.CD', label: 'Nominal GDP ($B)', unit: '$B' },
-    { id: 'NY.GDP.MKTP.KD.ZG', label: 'Real GDP Growth (%)', unit: '%' },
-    { id: 'SP.DYN.LE00.IN', label: 'Life Expectancy (Years)', unit: 'yrs' },
-    { id: 'EG.ELC.ACCS.ZS', label: 'Electricity Access (%)', unit: '%' },
-    { id: 'SE.PRM.ENRR', label: 'Primary School Enrollment (%)', unit: '%' },
+    { id: 'NY.GDP.MKTP.CD', label: tOr('compare.conv_nominal_gdp', 'Nominal GDP ($B)'), unit: '$B' },
+    { id: 'NY.GDP.MKTP.KD.ZG', label: tOr('compare.conv_real_growth', 'Real GDP Growth (%)'), unit: '%' },
+    { id: 'SP.DYN.LE00.IN', label: tOr('compare.conv_life_exp', 'Life Expectancy (Years)'), unit: 'yrs' },
+    { id: 'EG.ELC.ACCS.ZS', label: tOr('compare.conv_elec', 'Electricity Access (%)'), unit: '%' },
+    { id: 'SE.PRM.ENRR', label: tOr('compare.conv_school', 'Primary School Enrollment (%)'), unit: '%' },
   ];
 
   const availableSeriesByDomain = useMemo(() => {

@@ -4,6 +4,7 @@ import { SlidersHorizontal, RotateCcw, ArrowRightLeft } from 'lucide-react';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { SPRING_SNAPPY } from '../../utils/motion';
 import type { AtlasEntity } from '../../data/types';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface ExploreScreenerPanelProps {
   isOpen: boolean;
@@ -41,7 +42,12 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
   handleResetScreener,
   filteredEntities,
   onNavigateTab,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  return (
   <AnimatePresence>
     {isOpen && (
       <m.div
@@ -56,7 +62,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
             <div className="flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               <h2 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
-                Multivariate Econometric Screener &amp; Threshold Filters
+                {tOr('explore.screener_title', 'Multivariate Econometric Screener & Threshold Filters')}
               </h2>
             </div>
             <div className="flex items-center gap-3 tabular-nums">
@@ -66,11 +72,11 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
                   onClick={handleResetScreener}
                   className="flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline cursor-pointer"
                 >
-                  <RotateCcw className="w-3 h-3" /> Reset Thresholds
+                  <RotateCcw className="w-3 h-3" /> {tOr('explore.reset_thresholds', 'Reset Thresholds')}
                 </button>
               )}
               <span className="text-xs font-mono font-bold text-purple-700 dark:text-purple-300">
-                {filteredEntities.length} of 54 nations match
+                {filteredEntities.length} {tOr('explore.nations_match_suffix', 'of 54 nations match')}
               </span>
             </div>
           </div>
@@ -78,8 +84,8 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
               <div className="flex justify-between text-zinc-500 font-mono text-2xs">
-                <span>Min Population</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minPopulation === 0 ? 'Any' : `${minPopulation}M+`}</span>
+                <span>{tOr('explore.min_pop', 'Min Population')}</span>
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minPopulation === 0 ? tOr('explore.any', 'Any') : `${minPopulation}M+`}</span>
               </div>
               <input
                 type="range"
@@ -94,8 +100,8 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
 
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
               <div className="flex justify-between text-zinc-500 font-mono text-2xs">
-                <span>Min Nominal GDP</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minGdp === 0 ? 'Any' : `$${minGdp}B+`}</span>
+                <span>{tOr('explore.min_gdp', 'Min Nominal GDP')}</span>
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minGdp === 0 ? tOr('explore.any', 'Any') : `$${minGdp}B+`}</span>
               </div>
               <input
                 type="range"
@@ -110,8 +116,8 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
 
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
               <div className="flex justify-between text-zinc-500 font-mono text-2xs">
-                <span>Min Human Dev. (HDI)</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minHdi === 0 ? 'Any' : minHdi.toFixed(2)}</span>
+                <span>{tOr('explore.min_hdi', 'Min Human Dev. (HDI)')}</span>
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minHdi === 0 ? tOr('explore.any', 'Any') : minHdi.toFixed(2)}</span>
               </div>
               <input
                 type="range"
@@ -126,8 +132,8 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
 
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
               <div className="flex justify-between text-zinc-500 font-mono text-2xs">
-                <span>Min Intra-Africa Trade</span>
-                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minIntraTrade === 0 ? 'Any' : `${minIntraTrade}%+`}</span>
+                <span>{tOr('explore.min_intra_trade', 'Min Intra-Africa Trade')}</span>
+                <span className="font-bold text-zinc-900 dark:text-zinc-100">{minIntraTrade === 0 ? tOr('explore.any', 'Any') : `${minIntraTrade}%+`}</span>
               </div>
               <input
                 type="range"
@@ -141,7 +147,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
             </div>
 
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-              <div className="text-zinc-500 font-mono text-2xs">Regional Bloc (REC)</div>
+              <div className="text-zinc-500 font-mono text-2xs">{tOr('explore.rec_label', 'Regional Bloc (REC)')}</div>
               <AtlasSelect
                 aria-label="Filter nations by Regional Economic Community"
                 value={recFilter}
@@ -150,7 +156,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
                 size="xs"
                 className="w-full font-bold py-1.5"
               >
-                <option value="ALL">All RECs (Continental)</option>
+                <option value="ALL">{tOr('explore.all_recs', 'All RECs (Continental)')}</option>
                 <option value="ECOWAS">ECOWAS (West Africa)</option>
                 <option value="SADC">SADC (Southern Africa)</option>
                 <option value="EAC">EAC (East Africa)</option>
@@ -164,7 +170,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
           {onNavigateTab && filteredEntities.length >= 2 && (
             <div className="flex items-center justify-between pt-2 text-xs">
               <span className="text-zinc-500">
-                Cohort ready for comparative econometric benchmarking (top {Math.min(4, filteredEntities.length)} matches):
+                {tOr('explore.cohort_ready_prefix', 'Cohort ready for comparative econometric benchmarking (top')} {Math.min(4, filteredEntities.length)} {tOr('explore.cohort_ready_suffix', 'matches):')}
               </span>
               <button
                 type="button"
@@ -175,7 +181,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold transition-colors cursor-pointer"
               >
                 <ArrowRightLeft className="w-3.5 h-3.5" />
-                <span>Benchmark Filtered Cohort in Bilateral Lab</span>
+                <span>{tOr('explore.benchmark_cta', 'Benchmark Filtered Cohort in Bilateral Lab')}</span>
               </button>
             </div>
           )}
@@ -183,6 +189,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
       </m.div>
     )}
   </AnimatePresence>
-);
+  );
+};
 
 export default ExploreScreenerPanel;

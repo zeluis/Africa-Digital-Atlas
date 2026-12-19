@@ -124,7 +124,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
       setBatchSyncSummary(`${okCount}/${results.length} ok • ${appliedCount} applied`);
     } catch (e) {
       console.error(e);
-      setBatchSyncSummary('Sync failed');
+      setBatchSyncSummary(tOr('quality.sync_failed', 'Sync failed'));
     } finally {
       setIsSyncingBatchCors(false);
     }
@@ -301,28 +301,28 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
         {/* Benefits Grid */}
         <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Predictability</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">Deterministic</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_predictability', 'Predictability')}</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_deterministic', 'Deterministic')}</span>
           </div>
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Runtime Delay</span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">0ms Overhead</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_latency', 'Runtime Delay')}</span>
+            <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">{tOr('quality.benefit_overhead', '0ms Overhead')}</span>
           </div>
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Connectivity</span>
-            <span className="font-bold text-cyan-700 dark:text-cyan-400 text-xs">100% Offline</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_connectivity', 'Connectivity')}</span>
+            <span className="font-bold text-cyan-700 dark:text-cyan-400 text-xs">{tOr('quality.benefit_offline', '100% Offline')}</span>
           </div>
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Rendering</span>
-            <span className="font-bold text-amber-800 dark:text-amber-300 text-xs">Unified 1000px</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_rendering', 'Rendering')}</span>
+            <span className="font-bold text-amber-800 dark:text-amber-300 text-xs">{tOr('quality.benefit_unified', 'Unified 1000px')}</span>
           </div>
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Country Silhouettes</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">54 Reusable</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_countries', 'Country Silhouettes')}</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_reusable', '54 Reusable')}</span>
           </div>
           <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">Regional Silhouettes</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">5 UN Geoscheme</span>
+            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_regions', 'Regional Silhouettes')}</span>
+            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_geoscheme', '5 UN Geoscheme')}</span>
           </div>
         </div>
 
@@ -339,7 +339,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               >
                 <div className="flex items-center justify-between">
                   <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded border border-emerald-300 dark:border-emerald-800/40">
-                    STAGE 0{idx + 1}
+                    {tOr('quality.stage_badge', 'STAGE')} 0{idx + 1}
                   </span>
                   <span className="font-mono text-3xs text-zinc-600 dark:text-zinc-400">{st.tech}</span>
                 </div>
@@ -459,18 +459,18 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
       {/* Quality Flags & Reconciliation Table */}
       <div className="space-y-4">
         <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-          <AlertCircle className="w-5 h-5 text-amber-500" /> Quality Flags & Cross-Source Conflict Reconciliation
+          <AlertCircle className="w-5 h-5 text-amber-500" /> {tOr('quality.flags_heading', 'Quality Flags & Cross-Source Conflict Reconciliation')}
         </h3>
 
         <div className="overflow-x-auto rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-md transition-colors bg-[var(--region-pan-african-calm)]">
           <table className="w-full text-left text-xs">
             <thead className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/80 font-mono text-zinc-500 dark:text-zinc-400">
               <tr>
-                <th className="py-3 px-4">Entity</th>
-                <th className="py-3 px-4">Category</th>
-                <th className="py-3 px-4">Severity</th>
-                <th className="py-3 px-4">Description of Variance</th>
-                <th className="py-3 px-4">Canonical Resolution</th>
+                <th className="py-3 px-4">{tOr('quality.col_entity', 'Entity')}</th>
+                <th className="py-3 px-4">{tOr('quality.col_category', 'Category')}</th>
+                <th className="py-3 px-4">{tOr('quality.col_severity', 'Severity')}</th>
+                <th className="py-3 px-4">{tOr('quality.col_variance', 'Description of Variance')}</th>
+                <th className="py-3 px-4">{tOr('quality.col_resolution', 'Canonical Resolution')}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-zinc-200 dark:divide-zinc-800/60">
@@ -501,7 +501,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
                     </span>
                   </td>
                   <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400 max-w-xs">{flag.description}</td>
-                  <td className="py-3 px-4 text-emerald-800 dark:text-emerald-400 font-medium">{flag.resolution || 'Resolved'}</td>
+                  <td className="py-3 px-4 text-emerald-800 dark:text-emerald-400 font-medium">{flag.resolution || tOr('quality.resolved', 'Resolved')}</td>
                 </tr>
               ))}
             </tbody>

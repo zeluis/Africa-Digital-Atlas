@@ -23,6 +23,7 @@ import {
   useCountryHistoricalLoaded,
 } from '../../data/countryHistoricalDevelopmentData';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import { CountryFlag } from '../CountryFlag';
 import {
   DollarSign,
@@ -81,10 +82,14 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
   useAtlasObservationRevision();
   useM49EntitiesLoaded();
   useCountryHistoricalLoaded();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   const motionTransition = reducedMotion ? { duration: 0 } : SPRING_TACTILE;
 
   const metricGroups: Array<{
+    id?: string;
     group: string;
     items: Array<{
       label: string;
@@ -95,10 +100,10 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
     }>;
   }> = [
     {
-      group: 'Macroeconomic & Monetary Architecture',
+      group: tOr('compare.group_macro', 'Macroeconomic & Monetary Architecture'),
       items: [
         {
-          label: valuationMode === 'ppp' ? "GDP (PPP Int'l $, 2024)" : 'Nominal GDP (USD, 2024)',
+          label: valuationMode === 'ppp' ? tOr('compare.metric_gdp_ppp', "GDP (PPP Int'l $, 2024)") : tOr('compare.metric_gdp_nominal', 'Nominal GDP (USD, 2024)'),
           indicatorId: 'NY.GDP.MKTP.CD',
           format: (id: string) => {
             const nominal = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
@@ -125,7 +130,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           },
         },
         {
-          label: valuationMode === 'ppp' ? "GDP per Capita (PPP Int'l $)" : 'GDP per Capita (Nominal USD)',
+          label: valuationMode === 'ppp' ? tOr('compare.metric_gdp_pc_ppp', "GDP per Capita (PPP Int'l $)") : tOr('compare.metric_gdp_pc_nominal', 'GDP per Capita (Nominal USD)'),
           indicatorId: 'NY.GDP.MKTP.CD',
           format: (id: string) => {
             const gdp = atlas.getIndicatorValue(id, 'NY.GDP.MKTP.CD');
@@ -160,7 +165,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           },
         },
         {
-          label: 'Purchasing Power Multiplier (Derived — World Bank ICP 2021)',
+          label: tOr('compare.metric_ppp_multiplier', 'Purchasing Power Multiplier (Derived — World Bank ICP 2021)'),
           format: (id: string) => {
             const factor = PPP_PRICE_LEVEL_FACTORS[id];
             return factor !== undefined ? `${factor.toFixed(2)}× local purchasing power` : '—';
@@ -172,7 +177,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => PPP_PRICE_LEVEL_FACTORS[id] ?? null,
         },
         {
-          label: 'Real GDP Growth Rate',
+          label: tOr('compare.metric_real_growth', 'Real GDP Growth Rate'),
           indicatorId: 'NY.GDP.MKTP.KD.ZG',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG')),
           isLeader: (values) => {
@@ -182,7 +187,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'NY.GDP.MKTP.KD.ZG'),
         },
         {
-          label: 'Inflation Rate (CPI)',
+          label: tOr('compare.metric_inflation', 'Inflation Rate (CPI)'),
           indicatorId: 'FP.CPI.TOTL.ZG',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG')),
           isLeader: (values) => {
@@ -192,7 +197,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'FP.CPI.TOTL.ZG'),
         },
         {
-          label: 'Govt Debt to GDP %',
+          label: tOr('compare.metric_debt', 'Govt Debt to GDP %'),
           indicatorId: 'GC.DOD.TOTL.GD.ZS',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'GC.DOD.TOTL.GD.ZS')),
           isLeader: (values) => {
@@ -204,10 +209,10 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
       ],
     },
     {
-      group: 'Demographics, Human Capital & Quality of Life',
+      group: tOr('compare.group_demographics', 'Demographics, Human Capital & Quality of Life'),
       items: [
         {
-          label: normalizationScale === 'perCapita' ? 'Population Share of Africa %' : 'Total National Population',
+          label: normalizationScale === 'perCapita' ? tOr('compare.metric_pop_share', 'Population Share of Africa %') : tOr('compare.metric_pop_total', 'Total National Population'),
           indicatorId: 'SP.POP.TOTL',
           format: (id: string) => {
             const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
@@ -225,7 +230,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.POP.TOTL'),
         },
         {
-          label: 'Human Development (HDI)',
+          label: tOr('compare.metric_hdi', 'Human Development (HDI)'),
           indicatorId: 'UNDP.HDI.INDEX',
           format: (id: string) => formatHDI(atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX')),
           isLeader: (values) => {
@@ -235,7 +240,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'UNDP.HDI.INDEX'),
         },
         {
-          label: 'Life Expectancy at Birth',
+          label: tOr('compare.metric_life_exp', 'Life Expectancy at Birth'),
           indicatorId: 'SP.DYN.LE00.IN',
           format: (id: string) => {
             const le = atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN');
@@ -248,7 +253,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN'),
         },
         {
-          label: 'Adult Literacy Rate',
+          label: tOr('compare.metric_literacy', 'Adult Literacy Rate'),
           indicatorId: 'SE.ADT.LITR.ZS',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS')),
           isLeader: (values) => {
@@ -258,7 +263,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'SE.ADT.LITR.ZS'),
         },
         {
-          label: 'Urban Population Share',
+          label: tOr('compare.metric_urban', 'Urban Population Share'),
           indicatorId: 'SP.URB.TOTL.IN.ZS',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS')),
           isLeader: (values) => {
@@ -268,7 +273,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'SP.URB.TOTL.IN.ZS'),
         },
         {
-          label: 'CO2 Emissions (Metric Tons / Person)',
+          label: tOr('compare.metric_co2', 'CO2 Emissions (Metric Tons / Person)'),
           indicatorId: 'EN.ATM.CO2E.PC',
           format: (id: string) => {
             const co2 = atlas.getIndicatorValue(id, 'EN.ATM.CO2E.PC');
@@ -283,10 +288,10 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
       ],
     },
     {
-      group: 'Geography & Vector Morphology',
+      group: tOr('compare.group_geography', 'Geography & Vector Morphology'),
       items: [
         {
-          label: normalizationScale === 'perCapita' ? 'Land Area per Inhabitant' : 'Total Land Area (km²)',
+          label: normalizationScale === 'perCapita' ? tOr('compare.metric_land_pc', 'Land Area per Inhabitant') : tOr('compare.metric_land_total', 'Total Land Area (km²)'),
           format: (id: string) => {
             const area = atlas.getEntity(id)?.landAreaKm2;
             const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
@@ -303,20 +308,20 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getEntity(id)?.landAreaKm2 ?? null,
         },
         {
-          label: 'UN M49 Numeric ID',
+          label: tOr('compare.metric_m49', 'UN M49 Numeric ID'),
           format: (id: string) => UN_M49_NUMERIC_CODES[id] || '—',
           isLeader: () => null,
           getValue: (id: string) => Number(UN_M49_NUMERIC_CODES[id]) || null,
         },
         {
-          label: 'Shape Topology',
+          label: tOr('compare.metric_topology', 'Shape Topology'),
           format: (id: string) => getEntityGeographyMetadata(id)?.shapeType.toUpperCase() || 'CONTINENTAL',
           isLeader: () => null,
           getValue: () => null,
         },
         {
-          label: 'UNESCO Heritage Sites',
-          format: (id: string) => `${atlas.getHeritageSites(id).length} Sites`,
+          label: tOr('compare.metric_unesco', 'UNESCO Heritage Sites'),
+          format: (id: string) => `${atlas.getHeritageSites(id).length} ${tOr('overview.sites_unit', 'Sites')}`,
           isLeader: (values) => {
             const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
             return nums.length > 0 ? Math.max(...nums) : null;
@@ -324,7 +329,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getHeritageSites(id).length,
         },
         {
-          label: 'Electricity Access %',
+          label: tOr('compare.metric_elec', 'Electricity Access %'),
           indicatorId: 'EG.ELC.ACCS.ZS',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS')),
           isLeader: (values) => {
@@ -334,7 +339,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: (id: string) => atlas.getIndicatorValue(id, 'EG.ELC.ACCS.ZS'),
         },
         {
-          label: 'Renewable Energy Share %',
+          label: tOr('compare.metric_renew', 'Renewable Energy Share %'),
           indicatorId: 'EG.FEC.RNEW.ZS',
           format: (id: string) => formatPercentage(atlas.getIndicatorValue(id, 'EG.FEC.RNEW.ZS')),
           isLeader: (values) => {
@@ -346,10 +351,11 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
       ],
     },
     {
-      group: 'Transatlantic & Historical Development Heritage',
+      id: 'heritage',
+      group: tOr('compare.group_historical', 'Transatlantic & Historical Development Heritage'),
       items: [
         {
-          label: 'Historical TAST Zone',
+          label: tOr('compare.metric_tast_zone', 'Historical TAST Zone'),
           format: (id: string) => {
             const country = atlas.getEntity(id);
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
@@ -359,13 +365,13 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: () => null,
         },
         {
-          label: 'Archival Embarkation Ports',
+          label: tOr('compare.metric_ports', 'Archival Embarkation Ports'),
           format: (id: string) => {
             const country = atlas.getEntity(id);
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
             return dossier.portsOfEmbarkation.length > 0
-              ? `${dossier.portsOfEmbarkation.length} documented ports`
-              : 'None (Interior/Inland)';
+              ? `${dossier.portsOfEmbarkation.length} ${tOr('compare.documented_ports', 'documented ports')}`
+              : tOr('compare.none_inland', 'None (Interior/Inland)');
           },
           isLeader: (values) => {
             const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
@@ -377,7 +383,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           },
         },
         {
-          label: 'Historical Extraction Scope',
+          label: tOr('compare.metric_extraction', 'Historical Extraction Scope'),
           format: (id: string) => {
             const country = atlas.getEntity(id);
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
@@ -389,7 +395,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           getValue: () => null,
         },
         {
-          label: 'Colonial Power & Mandate',
+          label: tOr('compare.metric_colonial', 'Colonial Power & Mandate'),
           format: (id: string) => {
             const country = atlas.getEntity(id);
             const dossier = getCountryHistoricalDevelopmentDossier(country?.name || id);
@@ -410,7 +416,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
         <div className="flex flex-wrap items-center gap-2 max-w-full">
           <span className="text-xs font-mono font-bold text-zinc-500 uppercase flex items-center gap-1 shrink-0">
             <DollarSign className="w-3.5 h-3.5 text-emerald-600" />
-            Currency &amp; Valuation:
+            {tOr('compare.currency_valuation', 'Currency & Valuation:')}
           </span>
           <div className="relative flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1 border border-zinc-200 dark:border-zinc-700 overflow-x-auto scroll-shadow-x no-scrollbar max-w-full">
             <button
@@ -429,7 +435,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                   transition={motionTransition}
                 />
               )}
-              <span className="relative z-10">Nominal USD ($)</span>
+              <span className="relative z-10">{tOr('compare.nominal_usd', 'Nominal USD ($)')}</span>
             </button>
             <button
               type="button"
@@ -447,14 +453,14 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                   transition={motionTransition}
                 />
               )}
-              <span className="relative z-10">PPP Int'l $ (World Bank ICP)</span>
+              <span className="relative z-10">{tOr('compare.ppp_intl', "PPP Int'l $ (World Bank ICP)")}</span>
             </button>
           </div>
         </div>
 
         {/* Normalization Scale Switcher */}
         <div className="flex flex-wrap items-center gap-2 max-w-full">
-          <span className="text-xs font-mono font-bold text-zinc-500 uppercase shrink-0">Aggregation Scale:</span>
+          <span className="text-xs font-mono font-bold text-zinc-500 uppercase shrink-0">{tOr('compare.agg_scale', 'Aggregation Scale:')}</span>
           <div className="relative flex rounded-xl bg-zinc-100 dark:bg-zinc-800 p-1 border border-zinc-200 dark:border-zinc-700 overflow-x-auto scroll-shadow-x no-scrollbar max-w-full">
             <button
               type="button"
@@ -472,7 +478,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                   transition={motionTransition}
                 />
               )}
-              <span className="relative z-10">National Aggregate</span>
+              <span className="relative z-10">{tOr('compare.national_aggregate', 'National Aggregate')}</span>
             </button>
             <button
               type="button"
@@ -490,7 +496,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                   transition={motionTransition}
                 />
               )}
-              <span className="relative z-10">Per-Capita Normalized</span>
+              <span className="relative z-10">{tOr('compare.per_capita_norm', 'Per-Capita Normalized')}</span>
             </button>
           </div>
         </div>
@@ -499,11 +505,11 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
         <div className="w-full pt-2 border-t border-zinc-100 dark:border-zinc-800 text-2xs font-mono flex items-center justify-between gap-2 text-zinc-500 dark:text-zinc-400">
           <span>
             {valuationMode === 'ppp'
-              ? 'Derived (World Bank ICP 2021): Macro values adjusted via 2021/2024 price level parity multipliers to reflect real domestic consumer & capital purchasing volume.'
-              : 'Nominal USD Mode: Values converted using official market exchange rates.'}
+              ? tOr('compare.ppp_explain', 'Derived (World Bank ICP 2021): Macro values adjusted via 2021/2024 price level parity multipliers to reflect real domestic consumer & capital purchasing volume.')
+              : tOr('compare.nominal_explain', 'Nominal USD Mode: Values converted using official market exchange rates.')}
           </span>
           <span className="hidden md:inline text-3xs text-zinc-600 dark:text-zinc-400 shrink-0">
-            {normalizationScale === 'perCapita' ? 'Normalized per capita / per 1k residents' : 'Absolute national totals'}
+            {normalizationScale === 'perCapita' ? tOr('compare.scale_pc_explain', 'Normalized per capita / per 1k residents') : tOr('compare.scale_agg_explain', 'Absolute national totals')}
           </span>
         </div>
       </div>
@@ -523,7 +529,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
               }`}
             >
               <div className="density-matrix-cell sticky start-0 z-10 bg-zinc-50 dark:bg-zinc-950 p-3.5 sm:p-4 md:p-6 flex items-end font-bold text-xs text-zinc-500 dark:text-zinc-400 uppercase tracking-wider border-e border-zinc-200/80 dark:border-zinc-800">
-                Indicators &amp; Metrics
+                {tOr('compare.indicators_metrics', 'Indicators & Metrics')}
               </div>
 
               {countries.map((country, idx) => (
@@ -573,15 +579,15 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                       type="button"
                       onClick={() => onOpenFactsheet(country.id)}
                       className="inline-flex items-center gap-1 text-2xs font-bold font-mono text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
-                      title="Open printable 1-page executive factsheet brief"
+                      title={tOr('compare.factsheet_title', 'Open printable 1-page executive factsheet brief')}
                     >
-                      <FileText className="w-3 h-3" /> 1-Page Brief
+                      <FileText className="w-3 h-3" /> {tOr('compare.one_page_brief', '1-Page Brief')}
                     </button>
                     <button
                       onClick={() => onSelectCountry(country.id)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                     >
-                      Full Dossier <ArrowRight className="w-3 h-3" />
+                      {tOr('compare.full_dossier', 'Full Dossier')} <ArrowRight className="w-3 h-3" />
                     </button>
                   </div>
                 </div>
@@ -594,7 +600,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                 <div key={group.group}>
                   <div className="density-row bg-zinc-100 dark:bg-zinc-950/80 px-4 md:px-6 py-2.5 font-bold text-xs text-emerald-800 dark:text-emerald-400 uppercase tracking-wider font-mono flex flex-wrap items-center justify-between gap-2">
                     <span>{group.group}</span>
-                    {group.group === 'Transatlantic & Historical Development Heritage' && (
+                    {group.id === 'heritage' && (
                       <div className="flex flex-wrap items-center gap-2 text-3xs normal-case tracking-normal">
                         <button
                           type="button"
@@ -602,7 +608,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                           className="inline-flex items-center gap-1 text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
                         >
                           <Anchor className="w-3 h-3" />
-                          <span>Slave Trade Ports ↗</span>
+                          <span>{tOr('compare.link_ports', 'Slave Trade Ports ↗')}</span>
                         </button>
                         <button
                           type="button"
@@ -610,7 +616,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                           className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300 hover:underline cursor-pointer"
                         >
                           <Network className="w-3 h-3" />
-                          <span>Ethnic Tree ↗</span>
+                          <span>{tOr('compare.link_ethnic_tree', 'Ethnic Tree ↗')}</span>
                         </button>
                         <button
                           type="button"
@@ -618,7 +624,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                           className="inline-flex items-center gap-1 text-indigo-700 dark:text-indigo-300 hover:underline cursor-pointer"
                         >
                           <Compass className="w-3 h-3" />
-                          <span>Archival Cartography ↗</span>
+                          <span>{tOr('compare.link_cartography', 'Archival Cartography ↗')}</span>
                         </button>
                       </div>
                     )}
@@ -671,7 +677,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                                 </div>
                                 {isLeading && (
                                   <span className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300 inline-flex items-center gap-0.5 shrink-0">
-                                    <Check className="w-3 h-3" /> High
+                                    <Check className="w-3 h-3" /> {tOr('compare.high_badge', 'High')}
                                   </span>
                                 )}
                               </div>

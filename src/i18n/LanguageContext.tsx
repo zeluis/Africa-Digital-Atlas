@@ -1,7 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { SupportedLanguage, LanguageOption, TranslationDictionary } from './types';
 import { LANGUAGE_OPTIONS } from './languages';
-import EN_DICTIONARY from './locales/en';
 import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
 import { readStorageString, writeStorageString } from '../utils/storageCache';
 
@@ -29,9 +28,7 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     return 'en';
   });
 
-  const [loadedTranslations, setLoadedTranslations] = useState<Partial<Record<SupportedLanguage, TranslationDictionary>>>({
-    en: EN_DICTIONARY,
-  });
+  const [loadedTranslations, setLoadedTranslations] = useState<Partial<Record<SupportedLanguage, TranslationDictionary>>>({});
   const loadedTranslationsRef = useRef(loadedTranslations);
   loadedTranslationsRef.current = loadedTranslations;
 
@@ -44,20 +41,45 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
     }
   }, [language]);
 
-  // Dynamically load only the active non-English locale dictionary chunk on demand
+  // Dynamically load active locale dictionary (or warm en on idle so startup entry excludes en.ts)
   useEffect(() => {
-    if (language !== 'en' && !loadedTranslationsRef.current[language]) {
-      let cancelled = false;
+    let cancelled = false;
+    const hydrate = () => {
       import('./translations')
-        .then(m => m.loadLocaleTranslations(language))
-        .then(dict => {
+        .then(async (m) => {
+          const dict = await m.loadLocaleTranslations(language);
           if (!cancelled) {
             setLoadedTranslations(prev => (prev[language] ? prev : { ...prev, [language]: dict }));
           }
+          if (language !== 'en' && !loadedTranslationsRef.current.en) {
+            const enDict = await m.loadLocaleTranslations('en');
+            if (!cancelled) {
+              setLoadedTranslations(prev => (prev.en ? prev : { ...prev, en: enDict }));
+            }
+          }
         })
         .catch(() => {});
+    };
+
+    if (language !== 'en' && !loadedTranslationsRef.current[language]) {
+      hydrate();
       return () => {
         cancelled = true;
+      };
+    }
+
+    if (language === 'en' && !loadedTranslationsRef.current.en) {
+      if (typeof window !== 'undefined' && 'requestIdleCallback' in window) {
+        const idleId = window.requestIdleCallback(hydrate, { timeout: 2500 });
+        return () => {
+          cancelled = true;
+          window.cancelIdleCallback(idleId);
+        };
+      }
+      const timer = setTimeout(hydrate, 1200);
+      return () => {
+        cancelled = true;
+        clearTimeout(timer);
       };
     }
   }, [language]);
@@ -88,9 +110,12 @@ export const LanguageProvider: React.FC<{ children: ReactNode }> = ({ children }
         if (langDict && langDict[key]) {
           return langDict[key];
         }
+      } else if (fallback) {
+        return fallback;
       }
-      if (EN_DICTIONARY[key]) {
-        return EN_DICTIONARY[key];
+      const enDict = loadedTranslations.en;
+      if (enDict && enDict[key]) {
+        return enDict[key];
       }
       return fallback || key;
     },

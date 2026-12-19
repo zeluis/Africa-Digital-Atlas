@@ -520,7 +520,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 01: OVERVIEW */}
       {activeSection === 'overview' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading SlaveVoyages Overview &amp; Chronology...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_overview', 'Loading SlaveVoyages Overview & Chronology...')}</div>}>
           <SlaveTradeOverviewSection
             epistemicMode={filters.epistemicMode}
             companionLinks={companionLinks}
@@ -544,7 +544,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
                     <div className="flex flex-col items-center gap-3">
                       <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
-                      <p className="text-xs font-mono text-zinc-400">Loading Atlantic Geodesic Flow Map...</p>
+                      <p className="text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_flow_map', 'Loading Atlantic Geodesic Flow Map...')}</p>
                     </div>
                   </div>
                 }
@@ -569,7 +569,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
                   <div className="flex flex-col items-center gap-3">
                     <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
-                    <p className="text-xs font-mono text-zinc-400">Loading African Ports &amp; Forts GIS...</p>
+                    <p className="text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_ports_gis', 'Loading African Ports & Forts GIS...')}</p>
                   </div>
                 </div>
               }
@@ -588,7 +588,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 03: REGISTRIES (VOYAGES, CORRIDORS, AFRICAN ORIGINS, ENSLAVERS) */}
       {activeSection === 'registries' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading SlaveVoyages Archive Registries...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_registries', 'Loading SlaveVoyages Archive Registries...')}</div>}>
           <SlaveTradeRegistriesSection
             activeSubTab={
               activeSubTab === 'routes' || activeSubTab === 'people' || activeSubTab === 'enslavers'
@@ -640,7 +640,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           </div>
 
           {activeSubTab === 'analytics' && (
-            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Comparative Analytics...</div>}>
+            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_analytics', 'Loading Comparative Analytics...')}</div>}>
               <SlaveTradeAnalyticsPanel
                 epistemicMode={filters.epistemicMode}
                 onNavigateTab={onNavigateTab}
@@ -654,7 +654,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               id="slavetrade-aq-panel-query"
               aria-labelledby="slavetrade-aq-tab-query"
             >
-              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Academic Query Builder...</div>}>
+              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_query', 'Loading Academic Query Builder...')}</div>}>
                 <QueryBuilderPanel
                   filters={filters}
                   onUpdateFilters={updateFilters}

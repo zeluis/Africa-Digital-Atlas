@@ -17,6 +17,7 @@ import { AfricanRegion } from '../../data/types';
 import { SUBREGION_PILL_DEFS } from '../InteractiveMapLegend';
 import { triggerHaptic } from '../../utils/mobileHaptics';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import type { RegionalBlocOption } from '../CartographicIntelligenceDeckPanel';
 
 export interface DeckRegionsTabProps {
@@ -43,7 +44,11 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
   selectedBlocId,
   setSelectedBlocId,
   regionalBlocs,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  return (
   <div
     role="tabpanel"
     id="deck-panel-regions"
@@ -55,10 +60,10 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-            UN M49 Macro-Regions
+            {tOr('map.un_m49_macro_regions', 'UN M49 Macro-Regions')}
           </h4>
           <p className="text-2xs text-zinc-500 dark:text-zinc-400">
-            Click a region to focus &amp; zoom, or toggle its eye icon to layer visibility.
+            {tOr('map.un_m49_hint', 'Click a region to focus & zoom, or toggle its eye icon to layer visibility.')}
           </p>
         </div>
         <button
@@ -69,7 +74,7 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
           }}
           className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
         >
-          Show All 54
+          {tOr('map.show_all_54', 'Show All 54')}
         </button>
       </div>
 
@@ -130,7 +135,7 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
                       ? 'text-zinc-300 dark:text-zinc-600'
                       : 'text-zinc-500 dark:text-zinc-400'
                   }`}>
-                    {pill.count} sovereign states
+                    {pill.count} {tOr('map.sovereign_states', 'sovereign states')}
                   </div>
                 </div>
               </button>
@@ -164,10 +169,10 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-            Regional Economic Communities (RECs)
+            {tOr('map.recs_heading', 'Regional Economic Communities (RECs)')}
           </h4>
           <p className="text-2xs text-zinc-500 dark:text-zinc-400">
-            Highlight member states across African Union trade blocs.
+            {tOr('map.recs_subtitle', 'Highlight member states across African Union trade blocs.')}
           </p>
         </div>
         {selectedBlocId !== 'ALL' && (
@@ -176,7 +181,7 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
             onClick={() => setSelectedBlocId('ALL')}
             className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
           >
-            Clear Bloc
+            {tOr('map.clear_bloc', 'Clear Bloc')}
           </button>
         )}
       </div>
@@ -215,7 +220,8 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export interface DeckAtlasTabProps {
   isFinalMode: boolean;
@@ -257,7 +263,11 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
   setShowSolarTerminator,
   setIsCatalogueModalOpen,
   onNavigateToHeritage,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  return (
   <div
     role="tabpanel"
     id="deck-panel-atlas"
@@ -267,7 +277,7 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
     {/* Boundaries, Heritage & Minerals */}
     <div className="space-y-2.5">
       <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-        Sovereign Topology, Heritage &amp; Resources
+        {tOr('map.topology_heritage_heading', 'Sovereign Topology, Heritage & Resources')}
       </h4>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {isFinalMode && (
@@ -288,14 +298,14 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
                 <Landmark className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold truncate">UNESCO Heritage Sites</div>
+                <div className="text-xs font-bold truncate">{tOr('map.unesco_sites_title', 'UNESCO Heritage Sites')}</div>
                 <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
-                  {unescoSitesCount} inscribed properties
+                  {unescoSitesCount} {tOr('map.inscribed_properties', 'inscribed properties')}
                 </div>
               </div>
             </div>
             <span className={`text-3xs font-mono font-bold ${showUnescoSites ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-400'}`}>
-              {showUnescoSites ? 'ON' : 'OFF'}
+              {showUnescoSites ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
             </span>
           </button>
         )}
@@ -318,14 +328,14 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
                 <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold truncate">Admin-1 Subdivisions</div>
+                <div className="text-xs font-bold truncate">{tOr('map.admin1_subdivisions', 'Admin-1 Subdivisions')}</div>
                 <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
-                  1,017 internal boundaries
+                  {tOr('map.internal_boundaries_count', '1,017 internal boundaries')}
                 </div>
               </div>
             </div>
             <span className={`text-3xs font-mono font-bold ${showAdmin1Borders ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
-              {showAdmin1Borders ? 'ON' : 'OFF'}
+              {showAdmin1Borders ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
             </span>
           </button>
         )}
@@ -348,14 +358,14 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
                 <Zap className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-bold truncate">Critical Minerals Layer</div>
+                <div className="text-xs font-bold truncate">{tOr('map.critical_minerals_title', 'Critical Minerals Layer')}</div>
                 <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">
-                  Strategic beneficiation nodes
+                  {tOr('map.critical_minerals_sub', 'Strategic beneficiation nodes')}
                 </div>
               </div>
             </div>
             <span className={`text-3xs font-mono font-bold ${showCriticalMinerals ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'}`}>
-              {showCriticalMinerals ? 'ON' : 'OFF'}
+              {showCriticalMinerals ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
             </span>
           </button>
         )}
@@ -365,7 +375,7 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
     {/* Cartographic Framing & Geodesy */}
     <div className="space-y-2.5 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
       <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-        Cartographic Grid &amp; Geodesy Overlays
+        {tOr('map.grid_geodesy_heading', 'Cartographic Grid & Geodesy Overlays')}
       </h4>
       <div className="grid grid-cols-2 gap-2">
         <button
@@ -379,9 +389,9 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
         >
           <span className="flex items-center gap-2 text-xs font-bold">
             <Grid className="w-3.5 h-3.5 text-sky-500" />
-            Graticule
+            {tOr('map.graticule', 'Graticule')}
           </span>
-          <span className="text-3xs font-mono font-bold">{showGraticuleAndCompass ? 'ON' : 'OFF'}</span>
+          <span className="text-3xs font-mono font-bold">{showGraticuleAndCompass ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}</span>
         </button>
 
         {isFinalMode && (
@@ -396,9 +406,9 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
           >
             <span className="flex items-center gap-2 text-xs font-bold">
               <Compass className="w-3.5 h-3.5 text-emerald-500" />
-              Cartouche Overlay
+              {tOr('map.cartouche_overlay', 'Cartouche Overlay')}
             </span>
-            <span className="text-3xs font-mono font-bold">{showCartouche ? 'ON' : 'OFF'}</span>
+            <span className="text-3xs font-mono font-bold">{showCartouche ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}</span>
           </button>
         )}
 
@@ -414,9 +424,9 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
           >
             <span className="flex items-center gap-2 text-xs font-bold">
               <Droplet className="w-3.5 h-3.5 text-cyan-500" />
-              ITCZ Monsoon
+              {tOr('map.itcz_monsoon', 'ITCZ Monsoon')}
             </span>
-            <span className="text-3xs font-mono font-bold">{showItcz ? 'ON' : 'OFF'}</span>
+            <span className="text-3xs font-mono font-bold">{showItcz ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}</span>
           </button>
         )}
 
@@ -432,9 +442,9 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
           >
             <span className="flex items-center gap-2 text-xs font-bold">
               <SunMedium className="w-3.5 h-3.5 text-amber-500" />
-              Solar Terminator
+              {tOr('map.solar_terminator', 'Solar Terminator')}
             </span>
-            <span className="text-3xs font-mono font-bold">{showSolarTerminator ? 'ON' : 'OFF'}</span>
+            <span className="text-3xs font-mono font-bold">{showSolarTerminator ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}</span>
           </button>
         )}
       </div>
@@ -443,7 +453,7 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
     {/* Catalogues, Colophon & Academic Citation */}
     <div className="space-y-2.5 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
       <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-        Registries, Colophon &amp; Citation
+        {tOr('map.registries_colophon_heading', 'Registries, Colophon & Citation')}
       </h4>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
         <button
@@ -453,8 +463,8 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
         >
           <Database className="w-4 h-4 text-cyan-600 dark:text-cyan-400 shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-bold truncate">AKP Registry</div>
-            <div className="text-3xs opacity-75 truncate">241-Dataset Index</div>
+            <div className="text-xs font-bold truncate">{tOr('map.akp_registry', 'AKP Registry')}</div>
+            <div className="text-3xs opacity-75 truncate">{tOr('map.dataset_index_241', '241-Dataset Index')}</div>
           </div>
         </button>
 
@@ -465,8 +475,8 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
         >
           <Compass className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-bold truncate">Colophon</div>
-            <div className="text-3xs opacity-75 truncate">Geodesy &amp; Specs</div>
+            <div className="text-xs font-bold truncate">{tOr('quality.colophon', 'Colophon')}</div>
+            <div className="text-3xs opacity-75 truncate">{tOr('map.geodesy_specs', 'Geodesy & Specs')}</div>
           </div>
         </button>
 
@@ -482,7 +492,7 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
         >
           <Quote className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
           <div className="min-w-0">
-            <div className="text-xs font-bold truncate">Cite (DOI)</div>
+            <div className="text-xs font-bold truncate">{tOr('quality.cite_doi', 'Cite (DOI)')}</div>
             <div className="text-3xs opacity-75 truncate">BibTeX · CFF · RIS</div>
           </div>
         </button>
@@ -494,13 +504,14 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
           onClick={() => onNavigateToHeritage(18)}
           className="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-900 hover:bg-amber-50 dark:hover:bg-amber-950/30 border border-stone-200/80 dark:border-stone-800 text-xs font-semibold text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
         >
-          <span>Open Full UNESCO World Heritage Archive</span>
+          <span>{tOr('map.open_unesco_archive', 'Open Full UNESCO World Heritage Archive')}</span>
           <ExternalLink className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
         </button>
       )}
     </div>
   </div>
-);
+  );
+};
 
 export const DeckRegionsAndAtlasTabs = { DeckRegionsTab, DeckAtlasTab };
 export default DeckRegionsAndAtlasTabs;

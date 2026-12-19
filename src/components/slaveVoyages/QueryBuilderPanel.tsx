@@ -24,6 +24,7 @@ import {
   Code, 
   RefreshCw 
 } from 'lucide-react';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 interface QueryBuilderPanelProps {
   filters: VoyageFilterState;
@@ -40,6 +41,9 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
 }) => {
   const [citationFormat, setCitationFormat] = useState<'apa' | 'chicago' | 'mla' | 'bibtex'>('apa');
   const { copiedKey: copiedField, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   const computedResult = useMemo(
     () => (filteredVoyagesProp && aggregateStatsProp ? null : filterVoyages(filters)),
@@ -102,11 +106,11 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           <div className="flex items-center gap-2">
             <SlidersHorizontal className="w-5 h-5 text-emerald-500" />
             <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Interactive Research Query Builder
+              {tOr('slave_trade.qb_title', 'Interactive Research Query Builder')}
             </h3>
           </div>
           <span className="text-xs font-mono font-bold text-zinc-500">
-            {filteredVoyages.length} Matches in View
+            {filteredVoyages.length} {tOr('slave_trade.qb_matches_suffix', 'Matches in View')}
           </span>
         </div>
 
@@ -153,7 +157,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
           >
             {copiedField === 'url' ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-            <span>{copiedField === 'url' ? 'Link Copied!' : 'Copy Query Link'}</span>
+            <span>{copiedField === 'url' ? tOr('slave_trade.qb_link_copied', 'Link Copied!') : tOr('slave_trade.qb_copy_link', 'Copy Query Link')}</span>
           </button>
         </div>
       </div>
@@ -164,7 +168,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           <div className="flex items-center gap-2">
             <Quote className="w-5 h-5 text-indigo-500" />
             <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Academic Citation Generator
+              {tOr('slave_trade.qb_citation_title', 'Academic Citation Generator')}
             </h3>
           </div>
           
@@ -198,7 +202,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             title="Copy formatted citation"
           >
             {copiedField === 'citation' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-            <span className="hidden sm:inline">{copiedField === 'citation' ? 'Copied' : 'Copy'}</span>
+            <span className="hidden sm:inline">{copiedField === 'citation' ? tOr('slave_trade.qb_copied', 'Copied') : tOr('slave_trade.qb_copy', 'Copy')}</span>
           </button>
         </div>
       </div>
@@ -209,11 +213,11 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           <div className="flex items-center gap-2">
             <Download className="w-5 h-5 text-emerald-500" />
             <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Download Filtered Research Dataset
+              {tOr('slave_trade.qb_download_title', 'Download Filtered Research Dataset')}
             </h3>
           </div>
           <span className="text-xs text-zinc-500">
-            Open-access academic export
+            {tOr('slave_trade.qb_open_export', 'Open-access academic export')}
           </span>
         </div>
 
@@ -227,7 +231,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             className="px-4 py-2.5 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
           >
             <Download className="w-4 h-4" />
-            <span>Download CSV Spreadsheet ({filteredVoyages.length} records)</span>
+            <span>{tOr('analytics.export_csv', 'Download CSV Spreadsheet')} ({filteredVoyages.length})</span>
           </button>
 
           <button
@@ -235,7 +239,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             className="px-4 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
           >
             <Code className="w-4 h-4" />
-            <span>Export Canonical JSON Format</span>
+            <span>{tOr('slave_trade.qb_export_json', 'Export Canonical JSON Format')}</span>
           </button>
 
           <button

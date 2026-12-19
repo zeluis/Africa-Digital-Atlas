@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { BiomeFilter, BIOME_OPTIONS } from '../../data/unescoHeritageRegistry';
 import { AtlasDialog } from '../common/AtlasDialog';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface EcologicalBiomeSlidePanelProps {
   isOpen: boolean;
@@ -202,6 +203,9 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
   totalSitesCount
 }) => {
   const headingId = useId();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   const activeMeta = BIOME_CATALOG.find(b => b.id === selectedBiome) || BIOME_CATALOG[0];
 
@@ -237,10 +241,10 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                       id={headingId}
                       className="font-serif font-bold text-base sm:text-lg text-stone-900 dark:text-stone-100 truncate"
                     >
-                      Ecological Biomes &amp; Habitats
+                      {tOr('heritage.biomes_catalog_title', 'Ecological Biomes & Habitats')}
                     </h2>
                     <p className="text-2xs font-mono text-stone-600 dark:text-stone-400 truncate">
-                      Curated classification across 7 major biosphere zones
+                      {tOr('heritage.biomes_subtitle', 'Curated classification across 7 major biosphere zones')}
                     </p>
                   </div>
                 </div>
@@ -253,7 +257,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                       title="Reset to All Biomes"
                     >
                       <RotateCcw className="w-3 h-3" />
-                      <span>Reset</span>
+                      <span>{tOr('heritage.biomes_reset', 'Reset')}</span>
                     </button>
                   )}
 
@@ -271,7 +275,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
               <div className="px-5 sm:px-6 py-2.5 bg-stone-100/90 dark:bg-stone-900/80 border-b border-stone-200/70 dark:border-stone-800/70 flex items-center justify-between text-xs font-mono shrink-0">
                 <div className="flex items-center gap-2 truncate">
                   <span className="text-stone-500 dark:text-stone-400 uppercase text-3xs tracking-wider font-semibold">
-                    Current Filter:
+                    {tOr('heritage.biomes_current_filter', 'Current Filter:')}
                   </span>
                   <span className="font-bold text-stone-900 dark:text-stone-100 truncate">
                     {activeMeta.title}
@@ -348,7 +352,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                       {/* Bottom Row: Representative Sites Snippets */}
                       <div className="pl-11 pt-1 flex items-center gap-1.5 flex-wrap text-3xs font-mono text-stone-500 dark:text-stone-400">
                         <span className="uppercase tracking-wider text-4xs font-semibold text-stone-400 dark:text-stone-500">
-                          Examples:
+                          {tOr('heritage.biomes_examples', 'Examples:')}
                         </span>
                         {biome.representativeSites.map((siteName, idx) => (
                           <React.Fragment key={siteName}>
@@ -379,7 +383,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                   onClick={onClose}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-950 text-xs font-mono font-bold shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >
-                  <span>Apply &amp; Inspect</span>
+                  <span>{tOr('heritage.biomes_apply', 'Apply & Inspect')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               </footer>

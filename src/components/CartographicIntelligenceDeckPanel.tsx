@@ -16,6 +16,7 @@ import {
 import { AfricanRegion, AfriataAdmin1 } from '../data/types';
 import { LayerVisibilityState } from './ThematicOverlaysLayer';
 import { triggerHaptic } from '../utils/mobileHaptics';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { DeckRegionsTab, DeckAtlasTab } from './cartography/DeckRegionsAndAtlasTabs';
 import { DeckInspectorTab, DeckLayersTab } from './cartography/DeckInspectorAndLayersTabs';
 
@@ -145,10 +146,14 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
   layerVisibility,
   handleToggleLayer,
 }) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
   return (
     <m.aside
       id="unified-cartographic-deck-panel"
-      aria-label="Cartographic Intelligence Deck"
+      aria-label={tOr('map.deck_title', 'Cartographic Intelligence Deck')}
       initial={{ opacity: 0, y: -12, scale: 0.985 }}
       animate={{ opacity: 1, y: 0, scale: 1 }}
       exit={{ opacity: 0, y: -10, scale: 0.985, transition: { duration: 0.14, ease: [0.4, 0, 1, 1] } }}
@@ -167,10 +172,10 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
           </div>
           <div className="min-w-0">
             <h3 className="font-extrabold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 font-serif tracking-tight truncate">
-              Cartographic Intelligence Deck
+              {tOr('map.deck_title', 'Cartographic Intelligence Deck')}
             </h3>
             <p className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono truncate">
-              Regions, Overlays, Admin-1 Topology &amp; Citations
+              {tOr('map.deck_subtitle', 'Regions, Overlays, Admin-1 Topology & Citations')}
             </p>
           </div>
         </div>
@@ -196,14 +201,14 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                 tabId: 'deck-tab-regions',
                 controlsId: 'deck-panel-regions',
                 icon: <Globe className="w-3 h-3 text-emerald-500" />,
-                label: 'Regions',
+                label: tOr('nav.regions', 'Regions'),
               },
               {
                 id: 'atlas' as const,
                 tabId: 'deck-tab-atlas',
                 controlsId: 'deck-panel-atlas',
                 icon: <Landmark className="w-3 h-3 text-amber-500" />,
-                label: 'Atlas',
+                label: tOr('map.deck_tab_atlas', 'Atlas'),
               },
               ...(isFinalMode
                 ? [
@@ -212,29 +217,29 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                       tabId: 'deck-tab-flows',
                       controlsId: 'deck-panel-flows',
                       icon: <Zap className="w-3 h-3 text-teal-500" />,
-                      label: 'Power & Flows',
+                      label: tOr('map.deck_power_flows', 'Power & Flows'),
                     },
                     {
                       id: 'inspector' as const,
                       tabId: 'deck-tab-inspector',
                       controlsId: 'deck-panel-inspector',
                       icon: <MapPin className="w-3 h-3 text-emerald-500" />,
-                      label: 'Inspector',
+                      label: tOr('map.deck_inspector', 'Inspector'),
                     },
                     {
                       id: 'deck' as const,
                       tabId: 'deck-tab-deck',
                       controlsId: 'deck-panel-deck',
                       icon: <Layers className="w-3 h-3 text-cyan-500" />,
-                      label: 'Layers',
+                      label: tOr('map.deck_tab_layers', 'Layers'),
                     },
                     {
                       id: 'both' as const,
                       tabId: 'deck-tab-both',
                       controlsId: 'deck-panel-both',
                       icon: <Columns className="w-3 h-3 text-amber-500" />,
-                      label: 'Split',
-                      title: '2-Column Split View (Inspector & Layers)',
+                      label: tOr('map.deck_tab_split', 'Split'),
+                      title: tOr('map.deck_split_title', '2-Column Split View (Inspector & Layers)'),
                     },
                   ]
                 : []),
@@ -267,8 +272,8 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
               setIsAdmin1InspectorOpen(false);
             }}
             className="p-1.5 rounded-xl hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
-            title="Close Deck"
-            aria-label="Close Cartographic Intelligence Deck"
+            title={tOr('map.close_deck', 'Close Deck')}
+            aria-label={tOr('map.close_deck_aria', 'Close Cartographic Intelligence Deck')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -334,10 +339,10 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
             <div className="flex items-center justify-between">
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
-                  Clean Power, Reserves &amp; Continental Flows
+                  {tOr('map.flows_heading', 'Clean Power, Reserves & Continental Flows')}
                 </h4>
                 <p className="text-2xs text-zinc-500 dark:text-zinc-400">
-                  Toggle EC AKP energy infrastructure, biosphere sanctuaries, and animated trade arteries.
+                  {tOr('map.flows_subtitle', 'Toggle EC AKP energy infrastructure, biosphere sanctuaries, and animated trade arteries.')}
                 </p>
               </div>
               <button
@@ -345,7 +350,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                 onClick={() => setUnifiedDeckTab('deck')}
                 className="text-2xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer shrink-0"
               >
-                9-Layer Deck →
+                {tOr('map.nine_layer_deck', '9-Layer Deck →')}
               </button>
             </div>
 
@@ -367,16 +372,16 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     <Zap className="w-4 h-4 text-amber-500" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold">Clean Power &amp; Hydroelectric Dams</div>
+                    <div className="text-xs font-bold">{tOr('map.power_plants_title', 'Clean Power & Hydroelectric Dams')}</div>
                     <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
-                      European Commission AKP renewable stations, solar complexes &amp; major dams
+                      {tOr('map.power_plants_sub', 'European Commission AKP renewable stations, solar complexes & major dams')}
                     </div>
                   </div>
                 </div>
                 <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showPowerPlants ? 'text-amber-700 dark:text-amber-400' : 'text-zinc-400'
                 }`}>
-                  {showPowerPlants ? 'ON' : 'OFF'}
+                  {showPowerPlants ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
                 </span>
               </button>
 
@@ -397,16 +402,16 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     <Trees className="w-4 h-4 text-emerald-500" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold">Protected Biosphere Reserves</div>
+                    <div className="text-xs font-bold">{tOr('map.biosphere_title', 'Protected Biosphere Reserves')}</div>
                     <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
-                      BIOPAMA ecological sanctuaries, national parks &amp; conservation corridors
+                      {tOr('map.biosphere_sub', 'BIOPAMA ecological sanctuaries, national parks & conservation corridors')}
                     </div>
                   </div>
                 </div>
                 <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showProtectedAreas ? 'text-emerald-700 dark:text-emerald-400' : 'text-zinc-400'
                 }`}>
-                  {showProtectedAreas ? 'ON' : 'OFF'}
+                  {showProtectedAreas ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
                 </span>
               </button>
 
@@ -427,16 +432,16 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
                     <Activity className="w-4 h-4 text-cyan-500" />
                   </div>
                   <div className="min-w-0">
-                    <div className="text-xs font-bold">Animated Continental Flows &amp; Corridors</div>
+                    <div className="text-xs font-bold">{tOr('map.continental_flows_title', 'Animated Continental Flows & Corridors')}</div>
                     <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
-                      Subsea fiber optics, power pool interconnects &amp; metropolitan pulse nodes
+                      {tOr('map.continental_flows_sub', 'Subsea fiber optics, power pool interconnects & metropolitan pulse nodes')}
                     </div>
                   </div>
                 </div>
                 <span className={`text-2xs font-mono font-bold ml-3 shrink-0 ${
                   showThematicOverlays ? 'text-cyan-700 dark:text-cyan-400' : 'text-zinc-400'
                 }`}>
-                  {showThematicOverlays ? 'ON' : 'OFF'}
+                  {showThematicOverlays ? tOr('map.on_label', 'ON') : tOr('map.off_label', 'OFF')}
                 </span>
               </button>
             </div>
