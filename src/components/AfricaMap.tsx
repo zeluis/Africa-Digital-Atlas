@@ -1,75 +1,53 @@
 import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
-import { AfricanRegion, AfriataAdmin1 } from '../data/types';
-import { ALL_AFRICAN_REGIONS } from '../utils/countryClassification';
+import { AfricanRegion } from '../data/types';
 import {
   AFRICA_SVG_MAP,
   useAfricaSvgMapLoaded,
 } from '../data/svgMaps';
 import {
   AFRICA_FINAL_MAP,
-  AFRICA_FINAL_VIEWBOX,
 } from '../data/africaFinalGeometry';
-import { readStorageJson } from '../utils/storageCache';
-import { RotateCcw, Compass } from 'lucide-react';
 import {
-  getAdmin1ForCountry,
-  searchAdmin1Subdivisions,
-  ALL_ADMIN1_SUBDIVISIONS,
   useAfriataGeographyLoaded,
 } from '../data/afriataGeographyData';
-import { AfricaMapFinalLayer } from './AfricaMapFinalLayer';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
-import { BivariateThresholds } from '../data/bivariateConstants';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import {
-  AnyThematicItem,
-  LayerVisibilityState,
-  DEFAULT_LAYER_VISIBILITY,
-} from './ThematicOverlaysLayer';
-import { UnescoSiteMetadata } from '../data/slaveTradeIllustrations';
-import { INITIAL_UNESCO_HERITAGE_SITES, ensureUnescoHeritageSitesLoaded } from '../data/unescoHeritageRegistry';
-import { triggerHaptic } from '../utils/mobileHaptics';
-import {
-  CriticalMineralsMapLayer,
   CriticalMineralsInspector,
-  SpatialMineralNode,
-  SPATIAL_MINERAL_NODES,
 } from './cartography/CriticalMineralsMapLayer';
 import {
   AKP_CHOROPLETH_METRICS,
-  AkpCategory,
-  AkpInfrastructurePoint,
-  AkpProtectedArea,
   useAkpDatasetsLoaded,
 } from '../data/akpDatasets';
 import {
   REGIONAL_BLOCS_LIST,
   DEFAULT_MAP_ZOOM,
   DEFAULT_PAN_OFFSET,
-  REGIONAL_ZOOM_PRESETS,
   THEMATIC_DECK_ITEMS,
 } from './africaMap/africaMapPresets';
-import { exportAfricaMapPng, exportAfricaMapSvg } from './africaMap/africaMapExport';
 import { AfricaMapHeaderToolbar } from './africaMap/AfricaMapHeaderToolbar';
 import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
 import { useAfricaMapAnalytics } from './africaMap/useAfricaMapAnalytics';
 import {
-  computeFitToElementTransform,
   computeCountryZoomTransform,
   computeGeoCoordinatesFromPoint,
 } from './africaMap/africaMapViewport';
 import { useAfricaMapTooltip } from './africaMap/useAfricaMapTooltip';
+import { useAfricaMapLayerState, type MapDisplayMode } from './africaMap/useAfricaMapLayerState';
+import { AfricaMapSvgCanvas } from './africaMap/AfricaMapSvgCanvas';
+import { useAfricaMapExport } from './africaMap/useAfricaMapExport';
+import { useAfricaMapRegionAndAdmin1 } from './africaMap/useAfricaMapRegionAndAdmin1';
+import { AfricaMapModals } from './africaMap/AfricaMapModals';
+import { AfricaMapMobileChrome } from './africaMap/AfricaMapMobileChrome';
+import { useAfricaMapFocusEffects } from './africaMap/useAfricaMapFocusEffects';
 import { useFocalCanvasPanZoom } from '../hooks/usePanZoomViewport';
 import { LiveOverridesBanner } from './common/LiveOverridesBanner';
-import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
-const AkpCatalogueModal = lazyWithRetry(() => import('./AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
-const UnescoSiteDetailModal = lazyWithRetry(() => import('./cartography/UnescoSiteDetailModal').then(m => ({ default: m.UnescoSiteDetailModal })), 'UnescoSiteDetailModal');
 
 export interface AfricaMapProps {
   onSelectCountry?: (entityId: string) => void;
@@ -105,7 +83,7 @@ export interface AfricaMapProps {
   onNavigateRoute?: (route: string) => void;
 }
 
-export type MapDisplayMode = 'authentic_palette' | 'un_geoscheme' | 'choropleth' | 'bivariate' | 'antique_parchment';
+export type { MapDisplayMode };
 
 export const CHOROPLETH_METRICS = AKP_CHOROPLETH_METRICS;
 export { REGIONAL_BLOCS_LIST };
@@ -160,291 +138,125 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   const svgRef = useRef<SVGSVGElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  // Cartography Vector Engine selection: default from prop
-  const [cartographySource, setCartographySourceState] = useState<'authentic_final' | 'schematic'>(initialCartographySource);
-  const setCartographySource = useCallback((source: 'authentic_final' | 'schematic') => {
-    setCartographySourceState(source);
-    onCartographySourceChange?.(source);
-  }, [onCartographySourceChange]);
-
-  useEffect(() => {
-    if (initialCartographySource) {
-      setCartographySourceState(initialCartographySource);
-    }
-  }, [initialCartographySource]);
-
-  const isFinalMode = cartographySource === 'authentic_final';
-
-  // Mode defaults to 'authentic_palette' in final mode or 'un_geoscheme' in schematic mode
-  const [internalMapMode, setInternalMapMode] = useState<MapDisplayMode>(
-    externalMapMode || (initialCartographySource === 'authentic_final' ? 'authentic_palette' : 'un_geoscheme')
-  );
-  const mapMode = externalMapMode !== undefined ? externalMapMode : internalMapMode;
-  const setMapMode = useCallback((newMode: MapDisplayMode) => {
-    setInternalMapMode(newMode);
-    onMapModeChange?.(newMode);
-  }, [onMapModeChange]);
-
-  const [internalMetric, setInternalMetric] = useState<string>('NY.GDP.MKTP.CD');
-  const activeMetric = externalMetric !== undefined ? externalMetric : internalMetric;
-  const setActiveMetric = useCallback((newMetric: string) => {
-    setInternalMetric(newMetric);
-    onActiveMetricChange?.(newMetric);
-  }, [onActiveMetricChange]);
-
-  // Regional Blocs filter
-  const [selectedBlocId, setSelectedBlocIdState] = useState<string>(initialBlocId || 'ALL');
-  const selectedBlocIdRef = useRef(selectedBlocId);
-  selectedBlocIdRef.current = selectedBlocId;
-  const setSelectedBlocId: React.Dispatch<React.SetStateAction<string>> = useCallback((updater) => {
-    const next = typeof updater === 'function' ? updater(selectedBlocIdRef.current) : updater;
-    selectedBlocIdRef.current = next;
-    setSelectedBlocIdState(next);
-    onBlocChange?.(next);
-  }, [onBlocChange]);
-
-  useEffect(() => {
-    setSelectedBlocIdState(initialBlocId || 'ALL');
-  }, [initialBlocId]);
-
-  const blocMemberSet = useMemo(() => {
-    if (selectedBlocId === 'ALL') return null;
-    const blocDef = REGIONAL_BLOCS_LIST.find(b => b.id === selectedBlocId);
-    return blocDef && blocDef.members ? new Set(blocDef.members) : null;
-  }, [selectedBlocId]);
-
-  // Bivariate 2D Choropleth State & Multi-Indicator Cross-Analysis
-  const [selectedBivariatePresetId, setSelectedBivariatePresetId] = useState<string>('gdp_vs_renewables');
-  const [customBivariateVars, setCustomBivariateVarsState] = useState<{ varX: string; varY: string } | null>(
-    initialBivariateVars || null
-  );
-
-  useEffect(() => {
-    if (initialBivariateVars?.varX && initialBivariateVars?.varY) {
-      setCustomBivariateVarsState(initialBivariateVars);
-    }
-  }, [initialBivariateVars?.varX, initialBivariateVars?.varY]);
-
-  const setCustomBivariateVars: React.Dispatch<React.SetStateAction<{ varX: string; varY: string } | null>> = useCallback(
-    (updater) => {
-      setCustomBivariateVarsState((prev) => {
-        const next = typeof updater === 'function' ? updater(prev) : updater;
-        if (next?.varX && next?.varY) {
-          onBivariateVarsChange?.(next.varX, next.varY);
-        }
-        return next;
-      });
-    },
-    [onBivariateVarsChange]
-  );
-
-  const [hoveredBivariateCell, setHoveredBivariateCell] = useState<{ x: number; y: number } | null>(null);
-  const [lockedBivariateCell, setLockedBivariateCell] = useState<{ x: number; y: number } | null>(null);
-  const [isolatedCountryId, setIsolatedCountryId] = useState<string | null>(null);
-  const [bivariateThresholds, setBivariateThresholds] = useState<BivariateThresholds>({
-    pX1: 33,
-    pX2: 66,
-    pY1: 33,
-    pY2: 66
-  });
-
-  // Time-Series Horizon Scrubbing State (1990 - 2024)
-  const [choroplethYear, setChoroplethYearState] = useState<number>(initialYear ?? 2024);
-  const choroplethYearRef = useRef(choroplethYear);
-  choroplethYearRef.current = choroplethYear;
-  const setChoroplethYear: React.Dispatch<React.SetStateAction<number>> = useCallback((updater) => {
-    const next = typeof updater === 'function' ? updater(choroplethYearRef.current) : updater;
-    choroplethYearRef.current = next;
-    setChoroplethYearState(next);
-    onYearChange?.(next);
-  }, [onYearChange]);
-
-  useEffect(() => {
-    setChoroplethYearState(initialYear ?? 2024);
-  }, [initialYear]);
-
-  const [isPlayingChoroplethTimeline, setIsPlayingChoroplethTimeline] = useState<boolean>(false);
-
-
-
-  // Overlays toggle state (Graticule lines & Compass Rose, AKP Infrastructure & Biospheres)
-  const [showGraticuleAndCompass, setShowGraticuleAndCompass] = useState<boolean>(true);
-  const [showCartouche, setShowCartouche] = useState<boolean>(true);
-  const [showAdmin1Borders, setShowAdmin1Borders] = useState<boolean>(true);
-  const [showPowerPlants, setShowPowerPlants] = useState<boolean>(false);
-  const [showProtectedAreas, setShowProtectedAreas] = useState<boolean>(false);
-  const [showThematicOverlays, setShowThematicOverlays] = useState<boolean>(true);
-  const [showItcz, setShowItcz] = useState<boolean>(false);
-  const [showSolarTerminator, setShowSolarTerminator] = useState<boolean>(false);
-  const [geoCoordinatesHud, setGeoCoordinatesHud] = useState<{ lat: string; lon: string } | null>(null);
-  const VALID_AKP_CATS: ReadonlySet<string> = new Set(['all', 'energy_infra', 'environment', 'agriculture', 'demographics', 'economic']);
-  const [activeAkpCategory, setActiveAkpCategoryState] = useState<AkpCategory>(
-    initialAkpCategory && VALID_AKP_CATS.has(initialAkpCategory)
-      ? (initialAkpCategory as AkpCategory)
-      : 'all'
-  );
-  const setActiveAkpCategory: React.Dispatch<React.SetStateAction<AkpCategory>> = useCallback((updater) => {
-    setActiveAkpCategoryState(prev => {
-      const next = typeof updater === 'function' ? updater(prev) : updater;
-      onAkpCategoryChange?.(next);
-      return next;
-    });
-  }, [onAkpCategoryChange]);
-
-  useEffect(() => {
-    if (initialAkpCategory && VALID_AKP_CATS.has(initialAkpCategory)) {
-      setActiveAkpCategoryState(initialAkpCategory as AkpCategory);
-    }
-  }, [initialAkpCategory]);
-  const [layerVisibility, setLayerVisibility] = useState<LayerVisibilityState>(DEFAULT_LAYER_VISIBILITY);
-  const [isCatalogueModalOpen, setIsCatalogueModalOpen] = useState<boolean>(false);
-  const [hoveredThematicItem, setHoveredThematicItem] = useState<AnyThematicItem | null>(null);
-  const [selectedThematicItem, setSelectedThematicItem] = useState<AnyThematicItem | null>(null);
-  const [hoveredAkpNode, setHoveredAkpNode] = useState<AkpInfrastructurePoint | AkpProtectedArea | null>(null);
-
-  // UNESCO Heritage Layer State (Togglable layer from JSON data)
-  const [internalShowUnescoSites, setInternalShowUnescoSites] = useState<boolean>(true);
-  const showUnescoSites = externalShowUnescoSites !== undefined ? externalShowUnescoSites : internalShowUnescoSites;
-  const handleToggleUnescoSites = onToggleUnescoSites || (() => setInternalShowUnescoSites(prev => !prev));
-
-  const [unescoSites, setUnescoSites] = useState<UnescoSiteMetadata[]>(() => {
-    const parsed = readStorageJson<UnescoSiteMetadata[] | null>(
-      'afriata_unesco_xml_sites_v1',
-      null,
-      { legacyKey: 'africalia_unesco_xml_sites_v1' }
-    );
-    if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    return INITIAL_UNESCO_HERITAGE_SITES;
-  });
-
-  useEffect(() => {
-    if (!showUnescoSites || unescoSites.length > 0) return;
-    let cancelled = false;
-    ensureUnescoHeritageSitesLoaded().then(loaded => {
-      if (!cancelled && loaded.length > 0) {
-        setUnescoSites(prev => (prev.length === 0 ? [...loaded] : prev));
-      }
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [showUnescoSites, unescoSites.length]);
-  const [selectedUnescoSite, setSelectedUnescoSite] = useState<UnescoSiteMetadata | null>(null);
-  const [hoveredUnescoSite, setHoveredUnescoSite] = useState<UnescoSiteMetadata | null>(null);
-
-  // Critical Energy Transition Minerals Layer State
-  const [internalShowCriticalMinerals, setInternalShowCriticalMinerals] = useState<boolean>(false);
-  const showCriticalMinerals = externalShowCriticalMinerals !== undefined ? externalShowCriticalMinerals : internalShowCriticalMinerals;
-  const handleToggleCriticalMinerals = onToggleCriticalMinerals || (() => setInternalShowCriticalMinerals(prev => !prev));
-  const [selectedMineralNode, setSelectedMineralNode] = useState<SpatialMineralNode | null>(null);
-
-  const handleToggleLayer = (key: keyof LayerVisibilityState) => {
-    setLayerVisibility(prev => ({
-      ...prev,
-      [key]: !prev[key]
-    }));
-  };
-
-  const handleSetAllLayers = (enabled: boolean) => {
-    setLayerVisibility({
-      subseaCables: enabled,
-      landingStations: enabled,
-      conflictBeacons: enabled,
-      hospitals: enabled,
-      schools: enabled,
-      culturalHeritage: enabled,
-      naturalSanctuaries: enabled,
-      powerCorridors: enabled,
-      growthNodes: enabled,
-      areaAuras: enabled
-    });
-  };
-
-  const [isAdmin1InspectorOpen, setIsAdmin1InspectorOpen] = useState<boolean>(false);
-  const [isUnifiedDeckOpen, setIsUnifiedDeckOpen] = useState<boolean>(false);
-  const [unifiedDeckTab, setUnifiedDeckTab] = useState<'both' | 'regions' | 'atlas' | 'flows' | 'inspector' | 'deck'>('regions');
-
-  const thematicActiveCount = useMemo(() => {
-    return (
-      Object.values(layerVisibility).filter(Boolean).length +
-      (showPowerPlants ? 1 : 0) +
-      (showProtectedAreas ? 1 : 0)
-    );
-  }, [layerVisibility, showPowerPlants, showProtectedAreas]);
-
-  const atlasActiveCount = useMemo(() => {
-    return (
-      (showUnescoSites ? 1 : 0) +
-      (showAdmin1Borders ? 1 : 0) +
-      (showCartouche ? 1 : 0) +
-      (showGraticuleAndCompass ? 1 : 0) +
-      (showItcz ? 1 : 0) +
-      (showSolarTerminator ? 1 : 0) +
-      (showCriticalMinerals ? 1 : 0)
-    );
-  }, [
-    showUnescoSites,
-    showAdmin1Borders,
-    showCartouche,
+  const {
+    cartographySource,
+    isFinalMode,
+    mapMode,
+    activeMetric,
+    setActiveMetric,
+    setInternalMetric,
+    selectedBlocId,
+    setSelectedBlocId,
+    blocMemberSet,
+    selectedBivariatePresetId,
+    setSelectedBivariatePresetId,
+    customBivariateVars,
+    setCustomBivariateVars,
+    hoveredBivariateCell,
+    setHoveredBivariateCell,
+    lockedBivariateCell,
+    setLockedBivariateCell,
+    isolatedCountryId,
+    setIsolatedCountryId,
+    bivariateThresholds,
+    setBivariateThresholds,
+    choroplethYear,
+    setChoroplethYear,
+    isPlayingChoroplethTimeline,
+    setIsPlayingChoroplethTimeline,
     showGraticuleAndCompass,
+    setShowGraticuleAndCompass,
+    showCartouche,
+    setShowCartouche,
+    showAdmin1Borders,
+    setShowAdmin1Borders,
+    showPowerPlants,
+    setShowPowerPlants,
+    showProtectedAreas,
+    setShowProtectedAreas,
+    showThematicOverlays,
+    setShowThematicOverlays,
     showItcz,
+    setShowItcz,
     showSolarTerminator,
-    showCriticalMinerals
-  ]);
-
-  const flowsPowerActiveCount = useMemo(() => {
-    return (
-      (showPowerPlants ? 1 : 0) +
-      (showProtectedAreas ? 1 : 0) +
-      (showThematicOverlays ? 1 : 0)
-    );
-  }, [showPowerPlants, showProtectedAreas, showThematicOverlays]);
-
-  const handleToggleUnifiedDeck = (tab: 'regions' | 'atlas' | 'flows' | 'inspector' | 'deck') => {
-    triggerHaptic('light');
-    if (isUnifiedDeckOpen) {
-      if (unifiedDeckTab === tab) {
-        setIsUnifiedDeckOpen(false);
-        setIsAdmin1InspectorOpen(false);
-      } else {
-        setUnifiedDeckTab(tab);
-        setIsAdmin1InspectorOpen(tab === 'inspector');
-      }
-    } else {
-      setUnifiedDeckTab(tab);
-      setIsAdmin1InspectorOpen(tab === 'inspector');
-      setIsUnifiedDeckOpen(true);
-    }
-  };
-
-  const [hoveredAdmin1, setHoveredAdmin1] = useState<{ id: string; name: string; countryId: string } | null>(null);
-  const [activeRegionHover, setActiveRegionHover] = useState<AfricanRegion | null>(null);
-  const [isExporting, setIsExporting] = useState<boolean>(false);
-  const [exportSuccess, setExportSuccess] = useState<boolean>(false);
-  const [isExportingSvg, setIsExportingSvg] = useState<boolean>(false);
-  const [exportSvgSuccess, setExportSvgSuccess] = useState<boolean>(false);
-  const [isExportMenuOpen, setIsExportMenuOpen] = useState<boolean>(false);
-  const [exportBg] = useState<'white' | 'dark' | 'transparent'>('white');
-  const [exportIncludeWatermark] = useState<boolean>(true);
-  const exportMenuRef = useRef<HTMLDivElement>(null);
-
-  useDismissibleLayer({
-    isOpen: isExportMenuOpen,
-    onDismiss: () => setIsExportMenuOpen(false),
-    refs: [exportMenuRef],
-    pointerEvent: 'mousedown',
+    setShowSolarTerminator,
+    geoCoordinatesHud,
+    setGeoCoordinatesHud,
+    activeAkpCategory,
+    setActiveAkpCategory,
+    layerVisibility,
+    handleToggleLayer,
+    handleSetAllLayers,
+    isCatalogueModalOpen,
+    setIsCatalogueModalOpen,
+    hoveredThematicItem,
+    setHoveredThematicItem,
+    selectedThematicItem,
+    setSelectedThematicItem,
+    hoveredAkpNode,
+    setHoveredAkpNode,
+    showUnescoSites,
+    handleToggleUnescoSites,
+    unescoSites,
+    selectedUnescoSite,
+    setSelectedUnescoSite,
+    hoveredUnescoSite,
+    setHoveredUnescoSite,
+    showCriticalMinerals,
+    handleToggleCriticalMinerals,
+    selectedMineralNode,
+    setSelectedMineralNode,
+    isAdmin1InspectorOpen,
+    setIsAdmin1InspectorOpen,
+    isUnifiedDeckOpen,
+    setIsUnifiedDeckOpen,
+    unifiedDeckTab,
+    setUnifiedDeckTab,
+    thematicActiveCount,
+    atlasActiveCount,
+    flowsPowerActiveCount,
+    handleToggleUnifiedDeck,
+    visibleRegions,
+    setVisibleRegions,
+    activeRegionHover,
+    setActiveRegionHover,
+    handleSelectMode,
+  } = useAfricaMapLayerState({
+    externalMapMode,
+    onMapModeChange,
+    externalMetric,
+    onActiveMetricChange,
+    initialBivariateVars,
+    onBivariateVarsChange,
+    initialCartographySource,
+    onCartographySourceChange,
+    initialBlocId,
+    onBlocChange,
+    initialYear,
+    onYearChange,
+    externalShowUnescoSites,
+    onToggleUnescoSites,
+    externalShowCriticalMinerals,
+    onToggleCriticalMinerals,
+    initialAkpCategory,
+    onAkpCategoryChange,
   });
 
-  // Region visibility state for interactive legend
-  const [visibleRegions, setVisibleRegions] = useState<Set<AfricanRegion>>(
-    () => new Set<AfricanRegion>(ALL_AFRICAN_REGIONS)
-  );
+  const {
+    isExporting,
+    exportSuccess,
+    isExportingSvg,
+    exportSvgSuccess,
+    isExportMenuOpen,
+    setIsExportMenuOpen,
+    exportMenuRef,
+    handleDownloadPng,
+    handleDownloadSvg,
+  } = useAfricaMapExport({ svgRef, cartographySource, mapMode });
 
-  // 2-Finger Touch HUD & Export notification timers + unmount cleanup
+  // 2-Finger Touch HUD timer + rAF cursor cleanup
   const [showTouchHud, setShowTouchHud] = useState<boolean>(false);
   const touchHudTimerRef = useRef<number | null>(null);
-  const exportSuccessTimerRef = useRef<number | null>(null);
-  const exportSvgSuccessTimerRef = useRef<number | null>(null);
   const cursorHudRafRef = useRef<number | null>(null);
   const pendingHudClientRef = useRef<{ x: number; y: number } | null>(null);
   const resetZoomRef = useRef<() => void>(() => {});
@@ -461,8 +273,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   useEffect(() => {
     return () => {
       if (touchHudTimerRef.current !== null) window.clearTimeout(touchHudTimerRef.current);
-      if (exportSuccessTimerRef.current !== null) window.clearTimeout(exportSuccessTimerRef.current);
-      if (exportSvgSuccessTimerRef.current !== null) window.clearTimeout(exportSvgSuccessTimerRef.current);
       if (cursorHudRafRef.current !== null) cancelAnimationFrame(cursorHudRafRef.current);
     };
   }, []);
@@ -505,56 +315,31 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
   }, [setPanOffset, setZoomLevel]);
   resetZoomRef.current = handleResetZoom;
 
-  const handleSelectMode = (mode: 'authentic' | 'choropleth' | 'schematic' | 'bivariate' | 'antique') => {
-    if (mode === 'authentic') {
-      setCartographySource('authentic_final');
-      setMapMode('authentic_palette');
-    } else if (mode === 'antique') {
-      setCartographySource('authentic_final');
-      setMapMode('antique_parchment');
-    } else if (mode === 'choropleth') {
-      setCartographySource('authentic_final');
-      setMapMode('choropleth');
-    } else if (mode === 'schematic') {
-      setCartographySource('schematic');
-      setMapMode('un_geoscheme');
-    } else if (mode === 'bivariate') {
-      setCartographySource('authentic_final');
-      setMapMode('bivariate');
-    }
-  };
 
-  const handleToggleCartography = (source: 'authentic_final' | 'schematic') => {
-    setCartographySource(source);
-    setZoomLevel(DEFAULT_MAP_ZOOM);
-    setPanOffset(DEFAULT_PAN_OFFSET);
-    if (source === 'schematic' && mapMode === 'authentic_palette') {
-      setMapMode('un_geoscheme');
-    } else if (source === 'authentic_final' && mapMode === 'un_geoscheme') {
-      setMapMode('authentic_palette');
-    }
-  };
-
-  // Admin-1 Subdivisions State & Query
-  const [admin1SearchQuery, setAdmin1SearchQuery] = useState<string>('');
-  const [selectedAdmin1, setSelectedAdmin1] = useState<AfriataAdmin1 | null>(null);
-
-  // Available Admin-1 subdivisions for the currently selected country
-  const currentCountryAdmin1 = useMemo(() => {
-    if (!selectedEntityId) return [];
-    return getAdmin1ForCountry(selectedEntityId);
-  }, [selectedEntityId, geographyLoaded]);
-
-  // Filtered Admin-1 list based on search query or selected country
-  const filteredAdmin1List = useMemo(() => {
-    if (admin1SearchQuery.trim()) {
-      return searchAdmin1Subdivisions(admin1SearchQuery.trim());
-    }
-    if (currentCountryAdmin1.length > 0) {
-      return currentCountryAdmin1;
-    }
-    return ALL_ADMIN1_SUBDIVISIONS.slice(0, 80);
-  }, [admin1SearchQuery, currentCountryAdmin1, geographyLoaded]);
+  const {
+    hoveredAdmin1,
+    setHoveredAdmin1,
+    admin1SearchQuery,
+    setAdmin1SearchQuery,
+    selectedAdmin1,
+    setSelectedAdmin1,
+    currentCountryAdmin1,
+    filteredAdmin1List,
+    handleToggleRegion,
+    handleShowAllRegions,
+    handleIsolateRegion,
+    handleFocusRegion,
+    resolveAdmin1Record,
+  } = useAfricaMapRegionAndAdmin1({
+    activeRegionFilter,
+    handleRegionTabSelect,
+    visibleRegions,
+    setVisibleRegions,
+    setZoomLevel,
+    setPanOffset,
+    selectedEntityId,
+    geographyLoaded,
+  });
 
   const {
     activeBivariateMeta,
@@ -581,80 +366,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     extendedCatalogLoaded,
     obsRevision,
   });
-
-  // Visibility toggle handlers
-  const handleToggleRegion = (region: AfricanRegion) => {
-    setVisibleRegions(prev => {
-      const next = new Set(prev);
-      if (next.has(region)) {
-        if (next.size > 1) {
-          next.delete(region);
-        }
-      } else {
-        next.add(region);
-      }
-      return next;
-    });
-  };
-
-  const handleShowAllRegions = () => {
-    setVisibleRegions(new Set<AfricanRegion>(ALL_AFRICAN_REGIONS));
-    handleRegionTabSelect('All');
-  };
-
-  const handleHideAllRegions = () => {
-    setVisibleRegions(new Set<AfricanRegion>());
-  };
-
-  // Automated Smooth Bounding-Box Zoom-to-Fit for SVGs (5796x5867 coordinate space)
-  const fitToElement = useCallback((element: SVGGraphicsElement | null, options: { padding?: number; maxZoom?: number; minZoom?: number } = {}) => {
-    if (!element || !svgRef.current) return;
-    try {
-      const next = computeFitToElementTransform(element.getBBox(), options);
-      if (!next) return;
-      setZoomLevel(next.zoom);
-      setPanOffset({ x: next.x, y: next.y });
-    } catch (e) {
-      console.warn('Could not compute SVG bounding box for zoom', e);
-    }
-  }, []);
-
-
-  // Synchronize zoom and regional centering when region selector changes from props or external events
-  useEffect(() => {
-    if (activeRegionFilter && activeRegionFilter !== 'All') {
-      const region = activeRegionFilter as AfricanRegion;
-      const preset = REGIONAL_ZOOM_PRESETS[region];
-      if (preset) {
-        setZoomLevel(preset.zoom);
-        setPanOffset({ x: preset.x, y: preset.y });
-      }
-      setVisibleRegions(new Set<AfricanRegion>([region]));
-    } else if (activeRegionFilter === 'All') {
-      setVisibleRegions(new Set<AfricanRegion>(ALL_AFRICAN_REGIONS));
-    }
-  }, [activeRegionFilter]);
-
-  const handleIsolateRegion = (region: AfricanRegion) => {
-    setVisibleRegions(new Set<AfricanRegion>([region]));
-    handleRegionTabSelect(region);
-    const preset = REGIONAL_ZOOM_PRESETS[region];
-    if (preset) {
-      setZoomLevel(preset.zoom);
-      setPanOffset({ x: preset.x, y: preset.y });
-    }
-  };
-
-  const handleFocusRegion = (region: AfricanRegion) => {
-    const preset = REGIONAL_ZOOM_PRESETS[region];
-    if (preset) {
-      setZoomLevel(preset.zoom);
-      setPanOffset({ x: preset.x, y: preset.y });
-    }
-    if (!visibleRegions.has(region)) {
-      handleToggleRegion(region);
-    }
-  };
 
   // Keyboard navigation & reset handled cleanly by useFocalCanvasPanZoom
 
@@ -686,85 +397,33 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     getTooltipPosition,
   } = useAfricaMapTooltip({ containerRef, zoomToCountry });
 
-  useEffect(() => {
-    if (!focusCountryId && !initialAdmin1Name) return;
-    const targetIso = focusCountryId?.toUpperCase();
-    if (targetIso && (AFRICA_FINAL_MAP[targetIso] || AFRICA_SVG_MAP[targetIso])) {
-      zoomToCountry(targetIso);
-      setActiveTooltipEntityId(targetIso);
-      setHoveredEntityId(targetIso);
-    }
-    if (initialAdmin1Name) {
-      setShowAdmin1Borders(true);
-      const qLower = initialAdmin1Name.trim().toLowerCase();
-      const match = ALL_ADMIN1_SUBDIVISIONS.find(
-        (a) => (!targetIso || a.iso3 === targetIso) && a.name.toLowerCase() === qLower
-      );
-      if (match) {
-        setSelectedAdmin1(match);
-        setHoveredAdmin1({ id: match.id, name: match.name, countryId: match.iso3 || targetIso || '' });
-      }
-    }
-  }, [focusCountryId, initialAdmin1Name, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
-
-  useEffect(() => {
-    if (!showCriticalMinerals || !focusCountryId) return;
-    const targetIso = focusCountryId.toUpperCase();
-    const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
-    if (mineralMatch) {
-      setSelectedMineralNode(mineralMatch);
-    }
-  }, [focusCountryId, showCriticalMinerals]);
-
-  useEffect(() => {
-    if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {
-      void atlas.ensureExtendedCatalogLoaded();
-    }
-  }, [mapMode, activeTooltipEntityId]);
+  const { handleAdmin1Focus, handleAdmin1Click } = useAfricaMapFocusEffects({
+    containerRef,
+    focusCountryId,
+    initialAdmin1Name,
+    finalMapData,
+    svgMapLoaded,
+    geographyLoaded,
+    showCriticalMinerals,
+    mapMode,
+    activeTooltipEntityId,
+    zoomToCountry,
+    setActiveTooltipEntityId,
+    setHoveredEntityId,
+    setShowAdmin1Borders,
+    setSelectedAdmin1,
+    setHoveredAdmin1,
+    setSelectedMineralNode,
+    setFixedTooltipCoords,
+    resolveAdmin1Record,
+  });
 
   // Target entity for tooltip: either pinned/active or hovered
   const displayEntityId = activeTooltipEntityId || hoveredEntityId;
-  const hoveredCountryData = displayEntityId 
-    ? (AFRICA_FINAL_MAP[displayEntityId] || AFRICA_SVG_MAP[displayEntityId]) 
+  const hoveredCountryData = displayEntityId
+    ? (AFRICA_FINAL_MAP[displayEntityId] || AFRICA_SVG_MAP[displayEntityId])
     : null;
   const hoveredEntity = displayEntityId ? atlas.getEntity(displayEntityId) : null;
-
-
-
-  const handleAdmin1Focus = (admin1: AfriataAdmin1) => {
-    setSelectedAdmin1(admin1);
-    if (admin1.iso3) {
-      zoomToCountry(admin1.iso3);
-      setActiveTooltipEntityId(admin1.iso3);
-      setHoveredEntityId(admin1.iso3);
-      setHoveredAdmin1({ id: admin1.id, name: admin1.name, countryId: admin1.iso3 });
-    }
-  };
-
-  const handleAdmin1Click = useCallback((sub: { id: string; name: string; countryId: string }, e: React.MouseEvent) => {
-    e.stopPropagation();
-    if (containerRef.current) {
-      const rect = containerRef.current.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      setFixedTooltipCoords({ x, y });
-    }
-    const matchingAdmin1 = ALL_ADMIN1_SUBDIVISIONS.find(a => a.id === sub.id || (a.name.toLowerCase() === sub.name.toLowerCase() && a.iso3 === sub.countryId)) || {
-      id: sub.id,
-      name: sub.name,
-      level: 'admin1',
-      parent: sub.countryId,
-      iso3: sub.countryId,
-      countryName: AFRICA_FINAL_MAP[sub.countryId]?.name || sub.countryId,
-      regionName: AFRICA_FINAL_MAP[sub.countryId]?.unRegion || 'Western Africa',
-      admin1Code: sub.id
-    };
-    setSelectedAdmin1(matchingAdmin1 as AfriataAdmin1);
-    setHoveredAdmin1({ id: sub.id, name: sub.name, countryId: sub.countryId });
-    setActiveTooltipEntityId(sub.countryId);
-    setHoveredEntityId(sub.countryId);
-    zoomToCountry(sub.countryId);
-  }, [zoomToCountry]);
 
   const handleOpenColophonModal = useCallback(() => {
     atlasModalStore.openColophon();
@@ -788,63 +447,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
       });
     }
   }, [getContainerRect, handlePanMouseMove, panOffset.x, panOffset.y, setCursorPos, zoomLevel]);
-
-  // High-Resolution PNG Export Handler
-  const handleDownloadPng = async (customBg?: 'white' | 'dark' | 'transparent') => {
-    const svgEl = svgRef.current;
-    if (!svgEl) return;
-
-    setIsExporting(true);
-    try {
-      await exportAfricaMapPng(svgEl, {
-        bgChoice: customBg || exportBg,
-        cartographySource,
-        includeWatermark: exportIncludeWatermark,
-        mapMode,
-      });
-      setExportSuccess(true);
-      if (exportSuccessTimerRef.current !== null) window.clearTimeout(exportSuccessTimerRef.current);
-      exportSuccessTimerRef.current = window.setTimeout(() => {
-        exportSuccessTimerRef.current = null;
-        setExportSuccess(false);
-      }, 3000);
-    } catch (err) {
-      console.error('Failed to export map PNG', err);
-    } finally {
-      setIsExporting(false);
-    }
-  };
-
-  // High-Precision Scalable SVG Export Handler
-  const handleDownloadSvg = async (customOptions?: {
-    bg?: 'white' | 'dark' | 'transparent';
-    includeWatermark?: boolean;
-  }) => {
-    const svgEl = svgRef.current;
-    if (!svgEl) return;
-
-    setIsExportingSvg(true);
-    try {
-      exportAfricaMapSvg(svgEl, {
-        bgChoice: customOptions?.bg || exportBg,
-        withWatermark:
-          customOptions?.includeWatermark !== undefined
-            ? customOptions.includeWatermark
-            : exportIncludeWatermark,
-        mapMode,
-      });
-      setExportSvgSuccess(true);
-      if (exportSvgSuccessTimerRef.current !== null) window.clearTimeout(exportSvgSuccessTimerRef.current);
-      exportSvgSuccessTimerRef.current = window.setTimeout(() => {
-        exportSvgSuccessTimerRef.current = null;
-        setExportSvgSuccess(false);
-      }, 3000);
-    } catch (err) {
-      console.error('Failed to export map SVG', err);
-    } finally {
-      setIsExportingSvg(false);
-    }
-  };
 
   return (
     <div
@@ -992,107 +594,62 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           )}
         </AnimatePresence>
 
-        <svg
-          ref={svgRef}
-          viewBox={AFRICA_FINAL_VIEWBOX}
-          width="100%"
-          height="100%"
-          preserveAspectRatio="xMidYMid meet"
-          xmlns="http://www.w3.org/2000/svg"
-          data-author="ZéLuis F. Correia"
-          data-curator="Afriata"
-          data-license="CC BY 4.0 (LICENSE-ASSETS)"
-          data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0."
-          data-doi="10.6084/m9.figshare.34065711"
-          role="region"
-          aria-label="Interactive Map of the African Continent"
-          className="w-full h-full cursor-grab active:cursor-grabbing select-none block touch-none"
+        <AfricaMapSvgCanvas
+          svgRef={svgRef}
+          mapMode={mapMode}
+          panOffset={panOffset}
+          zoomLevel={zoomLevel}
+          isDragging={isDragging}
           onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
-          onMouseLeave={handleMouseUp}
-        >
-          <defs>
-            <radialGradient id="oceanGlow" cx="50%" cy="50%" r="65%">
-              <stop offset="0%" stopColor={mapMode === 'antique_parchment' ? '#F9F5EB' : '#f8fafc'} stopOpacity="1" />
-              <stop offset="100%" stopColor={mapMode === 'antique_parchment' ? '#EFE5D3' : '#f1f5f9'} stopOpacity="1" />
-            </radialGradient>
-          </defs>
-
-          {/* Oceanic Backdrop */}
-          <rect 
-            x="-6000" 
-            y="-6000" 
-            width="18000" 
-            height="18000" 
-            fill="url(#oceanGlow)" 
-            rx="16" 
-            onClick={handleDismissTooltip}
-            className="cursor-grab active:cursor-grabbing"
-          />
-
-          {/* Zoomable & Pannable Layer with GPU optimization */}
-          <g
-            id="africa-map-viewport"
-            transform={`translate(${panOffset.x}, ${panOffset.y}) scale(${zoomLevel})`}
-            className={`origin-[2898px_2933px] [contain:paint] ${
-              isDragging
-                ? 'will-change-transform'
-                : 'transition-transform duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)]'
-            }`}
-          >
-            <AfricaMapFinalLayer
-                mapData={finalMapData}
-                selectedEntityId={selectedEntityId ?? null}
-                activeTooltipEntityId={activeTooltipEntityId}
-                hoveredEntityId={hoveredEntityId}
-                hoveredAdmin1={hoveredAdmin1}
-                selectedAdmin1={selectedAdmin1}
-                showAdmin1Borders={cartographySource === 'schematic' ? false : showAdmin1Borders}
-                showGraticuleAndCompass={showGraticuleAndCompass}
-                showCartouche={showCartouche}
-                activeMetricName={currentMetricDef?.label || activeMetric}
-                showPowerPlants={showPowerPlants}
-                showProtectedAreas={showProtectedAreas}
-                showThematicOverlays={showThematicOverlays}
-                showItcz={showItcz}
-                showSolarTerminator={showSolarTerminator}
-                activeThematicTheme={activeAkpCategory}
-                layerVisibility={layerVisibility}
-                hoveredThematicItem={hoveredThematicItem}
-                onHoverThematicItem={setHoveredThematicItem}
-                onClickThematicItem={setSelectedThematicItem}
-                hoveredAkpNode={hoveredAkpNode}
-                onHoverAkpNode={setHoveredAkpNode}
-                showUnescoSites={showUnescoSites}
-                unescoSites={unescoSites}
-                selectedUnescoSite={selectedUnescoSite}
-                hoveredUnescoSite={hoveredUnescoSite}
-                onHoverUnescoSite={setHoveredUnescoSite}
-                onSelectUnescoSite={setSelectedUnescoSite}
-                visibleRegions={visibleRegions}
-                activeRegionFilter={activeRegionFilter}
-                activeBlocFilter={selectedBlocId}
-                blocMemberSet={blocMemberSet}
-                getCountryFill={getCountryFill}
-                handleCountryHover={handleCountryHover}
-                handleCountryLeave={handleCountryLeave}
-                handleCountryClick={handleCountryClick}
-                handleAdmin1Click={handleAdmin1Click}
-                setHoveredAdmin1={setHoveredAdmin1}
-                onOpenColophonModal={handleOpenColophonModal}
-                isolatedCountryId={isolatedCountryId}
-              />
-
-              {showCriticalMinerals && (
-                <CriticalMineralsMapLayer
-                  activeMineralId={selectedMineralNode?.id}
-                  onSelectMineral={(node) => setSelectedMineralNode(node)}
-                  onSelectCountry={handleSelectCountry}
-                />
-              )}
-          </g>
-        </svg>
+          onDismissTooltip={handleDismissTooltip}
+          finalMapData={finalMapData}
+          selectedEntityId={selectedEntityId}
+          activeTooltipEntityId={activeTooltipEntityId}
+          hoveredEntityId={hoveredEntityId}
+          hoveredAdmin1={hoveredAdmin1}
+          selectedAdmin1={selectedAdmin1}
+          cartographySource={cartographySource}
+          showAdmin1Borders={showAdmin1Borders}
+          showGraticuleAndCompass={showGraticuleAndCompass}
+          showCartouche={showCartouche}
+          activeMetricName={currentMetricDef?.label || activeMetric}
+          showPowerPlants={showPowerPlants}
+          showProtectedAreas={showProtectedAreas}
+          showThematicOverlays={showThematicOverlays}
+          showItcz={showItcz}
+          showSolarTerminator={showSolarTerminator}
+          activeAkpCategory={activeAkpCategory}
+          layerVisibility={layerVisibility}
+          hoveredThematicItem={hoveredThematicItem}
+          onHoverThematicItem={setHoveredThematicItem}
+          onClickThematicItem={setSelectedThematicItem}
+          hoveredAkpNode={hoveredAkpNode}
+          onHoverAkpNode={setHoveredAkpNode}
+          showUnescoSites={showUnescoSites}
+          unescoSites={unescoSites}
+          selectedUnescoSite={selectedUnescoSite}
+          hoveredUnescoSite={hoveredUnescoSite}
+          onHoverUnescoSite={setHoveredUnescoSite}
+          onSelectUnescoSite={setSelectedUnescoSite}
+          visibleRegions={visibleRegions}
+          activeRegionFilter={activeRegionFilter}
+          activeBlocFilter={selectedBlocId}
+          blocMemberSet={blocMemberSet}
+          getCountryFill={getCountryFill}
+          handleCountryHover={handleCountryHover}
+          handleCountryLeave={handleCountryLeave}
+          handleCountryClick={handleCountryClick}
+          handleAdmin1Click={handleAdmin1Click}
+          setHoveredAdmin1={setHoveredAdmin1}
+          onOpenColophonModal={handleOpenColophonModal}
+          isolatedCountryId={isolatedCountryId}
+          showCriticalMinerals={showCriticalMinerals}
+          selectedMineralNode={selectedMineralNode}
+          onSelectMineral={setSelectedMineralNode}
+          onSelectCountry={handleSelectCountry}
+        />
 
         {/* Critical Energy Transition Minerals Inspector Panel */}
         <AnimatePresence>
@@ -1144,79 +701,27 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         />
       </div>
 
-      <Suspense fallback={null}>
-        {/* European Commission AKP 241-Dataset Catalogue Browser Modal */}
-        {isCatalogueModalOpen && (
-          <AkpCatalogueModal
-            isOpen={isCatalogueModalOpen}
-            onClose={() => setIsCatalogueModalOpen(false)}
-            onSelectMetric={(metricId: string) => {
-              if (onActiveMetricChange) {
-                onActiveMetricChange(metricId);
-              } else {
-                setInternalMetric(metricId);
-              }
-              handleSelectMode('choropleth');
-            }}
-            onNavigateRoute={onNavigateRoute}
-            currentChoroplethMetricId={activeMetric}
-          />
-        )}
+      <AfricaMapModals
+        isCatalogueModalOpen={isCatalogueModalOpen}
+        onCloseCatalogueModal={() => setIsCatalogueModalOpen(false)}
+        activeMetric={activeMetric}
+        onActiveMetricChange={onActiveMetricChange}
+        setInternalMetric={setInternalMetric}
+        onSelectMode={handleSelectMode}
+        onNavigateRoute={onNavigateRoute}
+        selectedUnescoSite={selectedUnescoSite}
+        onCloseUnescoSite={() => setSelectedUnescoSite(null)}
+        onSelectCountry={handleSelectCountry}
+        onNavigateToHeritage={onNavigateToHeritage}
+        mapMode={mapMode}
+      />
 
-        {/* UNESCO World Heritage Site Detail Modal */}
-        {selectedUnescoSite && (
-          <UnescoSiteDetailModal
-            site={selectedUnescoSite}
-            onClose={() => setSelectedUnescoSite(null)}
-            onSelectCountry={handleSelectCountry}
-            onNavigateToHeritage={onNavigateToHeritage}
-          />
-        )}
-      </Suspense>
-
-      {/* Accessible 2-Finger Touch HUD cue */}
-      <AnimatePresence>
-        {showTouchHud && (
-          <m.div
-            initial={{ opacity: 0, y: -12, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: -12, scale: 0.95 }}
-            transition={{ duration: 0.2 }}
-            className="fixed top-20 left-1/2 -translate-x-1/2 z-50 pointer-events-none px-4 py-2 rounded-full bg-zinc-900/95 dark:bg-zinc-100/95 text-white dark:text-zinc-900 text-xs font-mono font-bold shadow-2xl flex items-center gap-2 border border-zinc-700/50 dark:border-zinc-300/50"
-            role="status"
-            aria-live="polite"
-          >
-            <Compass className="w-4 h-4 text-amber-400 dark:text-amber-600 motion-safe:animate-spin" />
-            <span>Use 2 fingers to zoom &amp; pan</span>
-          </m.div>
-        )}
-      </AnimatePresence>
-
-      {/* Thumb-friendly Floating 1-Tap "Recenter / Reset View" Button pinned above mobile bottom nav */}
-      <div className="fixed bottom-20 right-4 z-30 lg:hidden">
-        <button
-          type="button"
-          onClick={() => {
-            triggerHaptic('medium');
-            handleResetZoom();
-          }}
-          className={`flex items-center gap-2 px-3.5 py-2.5 rounded-2xl shadow-xl transition-all active-tactile cursor-pointer ${
-            zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0
-              ? 'bg-amber-700 hover:bg-amber-800 text-white border border-amber-600/80 shadow-amber-600/25'
-              : 'bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-200 border border-zinc-200/90 dark:border-zinc-800/90'
-          }`}
-          title="Recenter and reset map view (100%)"
-          aria-label="Recenter / Reset Map View"
-        >
-          <RotateCcw className={`w-4 h-4 ${zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0 ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'}`} />
-          <span className="text-xs font-mono font-bold tracking-tight">Recenter</span>
-          {zoomLevel !== DEFAULT_MAP_ZOOM && (
-            <span className="text-3xs font-mono px-1.5 py-0.5 rounded-md bg-black/25 text-white font-bold">
-              {Math.round(zoomLevel * 100)}%
-            </span>
-          )}
-        </button>
-      </div>
+      <AfricaMapMobileChrome
+        showTouchHud={showTouchHud}
+        zoomLevel={zoomLevel}
+        panOffset={panOffset}
+        onResetZoom={handleResetZoom}
+      />
     </div>
   );
 };

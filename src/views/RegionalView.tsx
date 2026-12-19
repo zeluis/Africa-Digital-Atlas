@@ -8,11 +8,12 @@ import { getRegionalSummaries, getBlocSummaries } from '../data/atlas-selectors'
 import { AfricanRegion, UNRegionName } from '../data/types';
 import { CountryFlag } from '../components/CountryFlag';
 import { RegionalSilhouette } from '../components/RegionalSilhouette';
-import { RegionalLivingCanvas } from '../components/regional/RegionalLivingCanvas';
+import { RegionalQuickMetrics } from '../components/regional/RegionalQuickMetrics';
+import { RegionalOverviewSection } from '../components/regional/RegionalOverviewSection';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
-import { UN_M49_REGIONS, UN_M49_NUMERIC_CODES } from '../data/svgGeographySystem';
+import { UN_M49_REGIONS } from '../data/svgGeographySystem';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
@@ -530,86 +531,20 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                     </p>
                   </div>
 
-                  {/* Quick Indicators Capsule */}
-                  <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 font-mono text-xs tabular-nums">
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Total GDP</span>
-                      <span className="font-bold text-cyan-700 dark:text-cyan-400 text-sm">
-                        {formatGDP(currentRegionSummary.totalGdp)}
-                      </span>
-                    </div>
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Population</span>
-                      <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
-                        {formatPopulation(currentRegionSummary.totalPopulation)}
-                      </span>
-                    </div>
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">GDP Per Capita</span>
-                      <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
-                        ${wikiDossier.economy.gdpPerCapitaAvg.toLocaleString()}
-                      </span>
-                    </div>
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Avg HDI</span>
-                      <span className="font-bold text-amber-700 dark:text-amber-400 text-sm">
-                        {formatHDI(currentRegionSummary.averageHdi)}
-                      </span>
-                    </div>
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Land Area</span>
-                      <span className="font-bold text-zinc-800 dark:text-zinc-200 text-xs">
-                        {wikiDossier.geography.landAreaFormatted}
-                      </span>
-                    </div>
-                    <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-                      <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">Urbanization</span>
-                      <span className="font-bold text-indigo-600 dark:text-indigo-400 text-xs">
-                        {wikiDossier.demographics.urbanizationRate}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Quick Deep-Link Launchers to Compare & Regression Correlation */}
-                  <div className="flex flex-wrap items-center gap-2 pt-1">
-                    {sortedMemberCountries.length >= 2 && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          navigateToAtlasRoute(
-                            `compare?countries=${sortedMemberCountries.slice(0, 4).map(c => c.id).join(',')}`,
-                            onNavigateTab
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
-                      >
-                        <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                        <span>Compare Top {Math.min(4, sortedMemberCountries.length)} Regional Economies</span>
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() =>
-                        navigateToAtlasRoute('analytics?tab=correlation&x=NY.GDP.MKTP.CD&y=UNDP.HDI.INDEX', onNavigateTab)
-                      }
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-indigo-400 dark:hover:border-indigo-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer"
-                    >
-                      <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                      <span>GDP vs HDI Correlation</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void liveSync.syncCountries(sortedMemberCountries.slice(0, 4), selectedRegion, 2)
-                      }
-                      disabled={liveSync.status.state === 'syncing'}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer disabled:opacity-60"
-                      title={`Sync live direct CORS indicators across leading economies in ${selectedRegion}`}
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''}`} />
-                      <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live Data'}</span>
-                    </button>
-                  </div>
+                  <RegionalQuickMetrics
+                    selectedRegion={selectedRegion}
+                    wikiDossier={wikiDossier}
+                    totalGdp={currentRegionSummary.totalGdp}
+                    totalPopulation={currentRegionSummary.totalPopulation}
+                    averageHdi={currentRegionSummary.averageHdi}
+                    memberCountries={sortedMemberCountries}
+                    isSyncing={liveSync.status.state === 'syncing'}
+                    onSyncLive={() =>
+                      void liveSync.syncCountries(sortedMemberCountries.slice(0, 4), selectedRegion, 2)
+                    }
+                    onNavigateTab={onNavigateTab}
+                    tOr={tOr}
+                  />
 
                   <LiveOverridesBanner
                     diffs={regionDiffs}
@@ -650,7 +585,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 onClick={() => selectSubSection('overview')}
                 className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
               >
-                ← Full Regional Overview
+                {tOr('regional.full_overview', '← Full Regional Overview')}
               </button>
             </div>
           )}
@@ -740,86 +675,14 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
           {/* Section: Overview & Member Nations */}
           {activeSection === 'overview' && (
-            <div className="density-section space-y-6 animate-in fade-in duration-150">
-              {/* Narrative Pillars */}
-              <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-4">
-                {wikiDossier.summaryNarrative.map((para, idx) => (
-                  <div 
-                    key={idx} 
-                    className={`density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors ${selectedRegionCalmClass}`}
-                  >
-                    <div className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
-                      Pillar 0{idx + 1}
-                    </div>
-                    <p className="density-prose text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                      {para}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Master Regional Living Atlas Stage (Hardware-Accelerated 60 FPS Vector Canvas) */}
-              <RegionalLivingCanvas
-                region={selectedRegion}
-                onSelectCountry={onSelectCountry}
-              />
-
-              {/* Member Nations Grid */}
-              <div 
-                className={`density-card rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
-              >
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
-                  <div>
-                    <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display">
-                      Member Nations & Jurisdictions ({sortedMemberCountries.length})
-                    </h2>
-                    <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-                      Click any sovereign state to inspect its full national profile and economic indicators
-                    </p>
-                  </div>
-
-                  <span className="text-xs font-mono text-zinc-500">
-                    Sorted by GDP (Nominal)
-                  </span>
-                </div>
-
-                <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                  {sortedMemberCountries.map(country => {
-                    const countryM49 = UN_M49_NUMERIC_CODES[country.id] || '—';
-                    return (
-                      <button
-                        key={country.id}
-                        type="button"
-                        id={`member-card-${country.id.toLowerCase()}`}
-                        onClick={() => onSelectCountry(country.id)}
-                        className="p-3.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/90 hover:bg-zinc-50 dark:hover:bg-zinc-800 transition-all cursor-pointer group flex items-center justify-between text-left shadow-xs hover:border-emerald-500/50 dark:hover:border-emerald-500/40 hover:shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      >
-                        <div className="flex items-center gap-3">
-                          <CountryFlag entityId={country.id} size="md" />
-                          <div>
-                            <div className="font-bold text-sm text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors">
-                              {country.name}
-                            </div>
-                            <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                              Cap: {country.capital} · <span className="font-mono">M49: {countryM49}</span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="text-right font-mono tabular-nums text-xs">
-                          <div className="font-bold text-zinc-900 dark:text-zinc-100">
-                            {country.gdp !== null ? `$${country.gdp.toFixed(1)}B` : '—'}
-                          </div>
-                          <div className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
-                            {country.pop !== null ? `${country.pop.toFixed(1)}M pop` : '—'}
-                          </div>
-                        </div>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
+            <RegionalOverviewSection
+              selectedRegion={selectedRegion}
+              selectedRegionCalmClass={selectedRegionCalmClass}
+              wikiDossier={wikiDossier}
+              sortedMemberCountries={sortedMemberCountries}
+              onSelectCountry={onSelectCountry}
+              tOr={tOr}
+            />
           )}
 
           {/* Section: AfCFTA & Trade Corridors (Suggestion 1) */}

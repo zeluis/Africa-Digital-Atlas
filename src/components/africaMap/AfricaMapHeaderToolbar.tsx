@@ -181,7 +181,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             />
             <div className="hidden sm:flex items-baseline gap-1.5">
               <h2 className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 tracking-tight leading-tight whitespace-nowrap">
-                African Map
+                {tOr('map.heading', 'African Map')}
               </h2>
               <span className="text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400">
                 · {isFinalMode ? tOr('map.mode_authentic', 'Authentic') : 'UN M49'}
@@ -319,8 +319,8 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 setZoomLevel(prev => Math.max(0.7, Number((prev - 0.25).toFixed(2))));
               }}
               className="p-1 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer active-tactile"
-              title="Zoom Out (–)"
-              aria-label="Zoom Out"
+              title={`${tOr('map.zoom_out', 'Zoom Out')} (–)`}
+              aria-label={tOr('map.zoom_out', 'Zoom Out')}
             >
               <ZoomOut className="w-3.5 h-3.5" />
             </button>
@@ -334,8 +334,8 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 setZoomLevel(prev => Math.min(4.0, Number((prev + 0.25).toFixed(2))));
               }}
               className="p-1 rounded-lg hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-zinc-100 transition-all cursor-pointer active-tactile"
-              title="Zoom In (+)"
-              aria-label="Zoom In"
+              title={`${tOr('map.zoom_in', 'Zoom In')} (+)`}
+              aria-label={tOr('map.zoom_in', 'Zoom In')}
             >
               <ZoomIn className="w-3.5 h-3.5" />
             </button>

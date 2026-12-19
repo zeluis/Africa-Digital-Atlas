@@ -43,6 +43,7 @@ import { downloadFile } from '../utils/exportUtils';
 import { AFRIATA_SITE_URL } from '../utils/citationFormatter';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface ResearchReportArticleViewProps {
@@ -77,6 +78,12 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   const [crossrefStatus, setCrossrefStatus] = useState<DoiVerificationResult | null>(null);
   const readingProgress = useReadingProgress();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   const handleDownloadPdf = async () => {
     try {
@@ -196,7 +203,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               className="hover:text-zinc-900 dark:hover:text-zinc-100 flex items-center gap-1 font-medium transition-colors cursor-pointer min-h-[40px] px-1 -ms-1 rounded-lg shrink-0"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Research Reports</span>
+              <span>{tOr('report_article.back_to_directory', 'Research Reports')}</span>
             </button>
           )}
           <span aria-hidden="true">/</span>
@@ -227,7 +234,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                   : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
-              Default
+              {tOr('report_ui.font_default', 'Default')}
             </button>
             <button
               type="button"
@@ -238,7 +245,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                   : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
-              Large Type
+              {tOr('report_ui.font_large_type', 'Large Type')}
             </button>
           </div>
 
@@ -250,7 +257,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Verify DOIs against Crossref API or upload custom publication mapping JSON"
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span>DOI / Crossref Audit</span>
+            <span>{tOr('report_ui.doi_audit', 'DOI / Crossref Audit')}</span>
           </button>
 
           {/* Cite Monograph Button */}
@@ -261,7 +268,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Cite this monograph across 6 scholarly citation formats"
           >
             <Quote className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-            <span>Cite Publication</span>
+            <span>{tOr('report_article.cite_publication', 'Cite Publication')}</span>
           </button>
 
           {/* Download Publication PDF */}
@@ -273,7 +280,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Download publication-grade academic PDF"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
+            <span>{isGeneratingPdf ? 'Generating PDF...' : tOr('report_article.download_pdf', 'Download PDF')}</span>
           </button>
 
           {/* Export Machine-Readable JSON */}
@@ -284,7 +291,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Download canonical AfriataReport JSON format"
           >
             <FileText className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span className="hidden sm:inline">Export JSON</span>
+            <span className="hidden sm:inline">{tOr('report_ui.export_json', 'Export JSON')}</span>
           </button>
 
           {/* Print Monograph directly from browser */}
@@ -295,7 +302,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Print Monograph directly from browser"
           >
             <Printer className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-            <span className="hidden sm:inline">Print</span>
+            <span className="hidden sm:inline">{tOr('report_ui.print', 'Print')}</span>
           </button>
         </div>
       </div>
@@ -454,7 +461,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           <div className="hidden lg:block p-5 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm space-y-3">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 pb-2 border-b border-zinc-100 dark:border-zinc-800">
               <BookOpen className="w-4 h-4 text-amber-500" />
-              <span>Table of Contents</span>
+              <span>{tOr('report_article.toc', 'Table of Contents')}</span>
             </div>
 
             <nav className="space-y-1 text-xs">
@@ -462,7 +469,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 href="#sec-abstract"
                 className="block px-3 py-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium"
               >
-                Executive Abstract
+                {tOr('report_article.abstract', 'Executive Abstract')}
               </a>
               {report.sections.map(section => (
                 <a
@@ -535,7 +542,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <summary className="list-none cursor-pointer px-4 py-3.5 min-h-[44px] flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200 select-none">
               <span className="flex items-center gap-2">
                 <BookOpen className="w-4 h-4 text-amber-500" />
-                <span>Table of Contents</span>
+                <span>{tOr('report_article.toc', 'Table of Contents')}</span>
                 <span className="font-mono font-normal text-zinc-400 tabular-nums">({report.sections.length + 2})</span>
               </span>
               <ChevronDown className="w-4 h-4 text-zinc-400 atlas-details-chevron shrink-0" />
@@ -545,7 +552,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 href="#sec-abstract"
                 className="block px-3 py-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium"
               >
-                Executive Abstract
+                {tOr('report_article.abstract', 'Executive Abstract')}
               </a>
               {report.sections.map(section => (
                 <a
@@ -576,7 +583,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           >
             <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-2">
               <FileText className="w-4 h-4" />
-              <span>Executive Abstract</span>
+              <span>{tOr('report_article.abstract', 'Executive Abstract')}</span>
             </div>
             <p className={`editorial-reading-lane !mx-0 text-zinc-800 dark:text-zinc-200 font-serif-book leading-[1.75] ${
               fontSize === 'large' ? '!text-lg sm:!text-xl' : 'density-prose type-body-editorial'

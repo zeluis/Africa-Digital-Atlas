@@ -36,9 +36,10 @@ import {
 } from '../data/unescoHeritageRegistry';
 import { SlaveTradeIllustration, UnescoSiteMetadata } from '../data/slaveTradeIllustrations';
 import { EcologicalBiomeSlidePanel } from '../components/heritage/EcologicalBiomeSlidePanel';
-import { AtlasDialog } from '../components/common/AtlasDialog';
+import { HeritageDirectoryGrid } from '../components/heritage/HeritageDirectoryGrid';
+import { HeritageXmlModal } from '../components/heritage/HeritageXmlModal';
 import { readUploadedTextFile } from '../utils/fileUpload';
-import { readStorageJson, writeStorageJson, removeStorageKey } from '../utils/storageCache';
+import { readStorageJson, writeStorageJson } from '../utils/storageCache';
 import {
   Landmark,
   Search,
@@ -331,7 +332,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   );
 
   return (
-    <section aria-label="UNESCO World Heritage Archive and Interactive Visualizer" className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
+    <section aria-label={tOr('heritage.aria_label', 'UNESCO World Heritage Archive and Interactive Visualizer')} className="w-full h-[calc(100dvh-64px)] min-h-[640px] flex flex-col overflow-hidden bg-parchment dark:bg-stone-950 select-none">
       {/* Top Integrated Workbench Bar (matches Castas & Cartography Full-Bleed Header) */}
       <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md px-3 sm:px-6 py-2 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5 z-20 shadow-xs">
         
@@ -410,7 +411,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               )}
             </div>
             <p className="text-3xs font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
-              Africa ({africaCount}) &amp; Arab States ({arabStatesCount}) • 1972 UNESCO World Heritage Convention Registry
+              {tOr('heritage.africa_label', 'Africa')} ({africaCount}) &amp; {tOr('heritage.arab_states_label', 'Arab States')} ({arabStatesCount}) • {tOr('heritage.registry_subtitle', '1972 UNESCO World Heritage Convention Registry')}
             </p>
           </div>
         </div>
@@ -419,7 +420,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
         <div className="flex flex-wrap items-center gap-2">
           {/* Region Filter Pills */}
           <AtlasTabList<RegionFilter>
-            ariaLabel="Filter heritage sites by region"
+            ariaLabel={tOr('heritage.filter_region_aria', 'Filter heritage sites by region')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono"
             value={regionFilter}
             onChange={setRegionFilter}
@@ -427,10 +428,10 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               id: reg,
               label:
                 reg === 'All'
-                  ? `All (${unescoSites.length})`
+                  ? `${tOr('heritage.all_label', 'All')} (${unescoSites.length})`
                   : reg === 'Africa'
-                  ? `Africa (${africaCount})`
-                  : `Arab States (${arabStatesCount})`,
+                  ? `${tOr('heritage.africa_label', 'Africa')} (${africaCount})`
+                  : `${tOr('heritage.arab_states_label', 'Arab States')} (${arabStatesCount})`,
             }))}
             getTabClassName={(_item, isSelected) =>
               `relative px-2.5 py-1 rounded-lg font-bold transition-colors duration-150 cursor-pointer select-none whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500 ${
@@ -455,13 +456,22 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
 
           {/* Category Filter Pills */}
           <AtlasTabList<CategoryFilter>
-            ariaLabel="Filter heritage sites by category"
+            ariaLabel={tOr('heritage.filter_category_aria', 'Filter heritage sites by category')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono overflow-x-auto max-w-full"
             value={categoryFilter}
             onChange={setCategoryFilter}
             items={(['All', 'Cultural', 'Natural', 'Mixed', 'Danger'] as CategoryFilter[]).map((cat) => ({
               id: cat,
-              label: cat === 'Danger' ? `In Danger (${dangerCount})` : cat,
+              label:
+                cat === 'Danger'
+                  ? `${tOr('heritage.danger_label', 'In Danger')} (${dangerCount})`
+                  : cat === 'All'
+                  ? tOr('heritage.all_label', 'All')
+                  : cat === 'Cultural'
+                  ? tOr('heritage.cat_cultural', 'Cultural')
+                  : cat === 'Natural'
+                  ? tOr('heritage.cat_natural', 'Natural')
+                  : tOr('heritage.cat_mixed', 'Mixed'),
             }))}
             getTabClassName={(item, isActive) => {
               const isDanger = item.id === 'Danger';
@@ -505,7 +515,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           >
             <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="truncate max-w-[120px] sm:max-w-[150px]">
-              {biomeFilter === 'All Biomes' ? 'Biomes' : biomeFilter}
+              {biomeFilter === 'All Biomes' ? tOr('heritage.biomes_label', 'Biomes') : biomeFilter}
             </span>
             <span className="px-1.5 py-0.2 rounded-md text-4xs bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono font-bold">
               {biomeCounts[biomeFilter] ?? unescoSites.length}
@@ -619,7 +629,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
               <Globe2 className="w-10 h-10 text-stone-400" />
               <p className="text-sm font-serif font-bold text-stone-800 dark:text-stone-200">
-                No UNESCO World Heritage properties match your current filter.
+                {tOr('heritage.no_matches', 'No UNESCO World Heritage properties match your current filter.')}
               </p>
               <button
                 type="button"
@@ -631,188 +641,25 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                 }}
                 className="px-4 py-2 rounded-xl bg-amber-900 text-white text-xs font-mono font-bold cursor-pointer"
               >
-                Reset Filters
+                {tOr('heritage.reset_filters', 'Reset Filters')}
               </button>
             </div>
           )}
         </div>
       ) : (
-        <div
-          id="heritage-view-panel-directory"
-          role="tabpanel"
-          aria-labelledby="heritage-view-tab-directory"
-          className="flex-1 w-full min-h-0 overflow-y-auto p-4 sm:p-6 lg:p-8"
-        >
-          <StaggerGrid 
-            role="region" 
-            aria-label="UNESCO World Heritage Directory Grid" 
-            className={`density-grid max-w-[1440px] mx-auto grid ${
-              density === 'analytical'
-                ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
-                : density === 'editorial'
-                  ? 'grid-cols-1 md:grid-cols-2 gap-7'
-                  : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5'
-            } pb-12`}
-          >
-            {illustrationsList.map(item => {
-              const meta = item.unescoMeta!;
-              const country = meta.entityId ? atlas.getEntity(meta.entityId) : undefined;
-              const tonal = getCountryRegionTonalPalette(meta.entityId || 'EGY');
-              const regionTonal = country?.region ? getRegionCardTonalStyle(country.region) : getRegionCardTonalStyle('Northern Africa');
-
-              return (
-                <m.div
-                  key={item.objectId}
-                  layout="position"
-                  role="button"
-                  tabIndex={0}
-                  aria-label={`Inspect ${meta.site} in Heritage Viewer`}
-                  onKeyDown={e => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      setActiveIllustration(item);
-                      setViewMode('viewer');
-                      if (meta?.idNumber) onSelectSite?.(meta.idNumber);
-                    }
-                  }}
-                  onClick={() => {
-                    setActiveIllustration(item);
-                    setViewMode('viewer');
-                    if (meta?.idNumber) onSelectSite?.(meta.idNumber);
-                  }}
-                  whileHover={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          y: -4,
-                          boxShadow: regionTonal.hoverGlow,
-                          borderColor: regionTonal.hoverBorder,
-                          transition: SPRING_SNAPPY
-                        }
-                  }
-                  whileTap={
-                    reducedMotion
-                      ? undefined
-                      : {
-                          scale: 0.985,
-                          transition: SPRING_TACTILE
-                        }
-                  }
-                  className="rounded-3xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 overflow-hidden shadow-sm transition-colors flex flex-col justify-between cursor-pointer group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 select-none"
-                >
-                  {/* Thumbnail Preview */}
-                  <div className="aspect-video w-full relative bg-stone-100 dark:bg-stone-950 overflow-hidden">
-                    <ProgressiveImage
-                      src={item.imageUrls[0]}
-                      alt={item.title}
-                      width={640}
-                      height={360}
-                      containerClassName="w-full h-full"
-                      className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    />
-                    <div className="absolute top-3 left-3 px-2 py-0.5 rounded-md bg-black/75 text-amber-300 font-mono text-3xs font-bold backdrop-blur-xs">
-                      WHC #{meta.idNumber} · {meta.region}
-                    </div>
-                    {meta.danger && (
-                      <div className="absolute top-3 right-3 px-2 py-0.5 rounded-md bg-rose-600/90 text-white font-mono text-3xs font-bold flex items-center gap-1">
-                        <AlertTriangle className="w-3 h-3" />
-                        <span>{tOr('heritage.in_danger', 'In Danger')}</span>
-                      </div>
-                    )}
-                    {/* Photographer & License Attribution on Thumbnail */}
-                    <div className="absolute bottom-2.5 right-2.5 z-10 px-2.5 py-0.5 rounded-md bg-black/75 backdrop-blur-md text-amber-300 font-mono text-4xs font-bold flex items-center gap-1.5 border border-white/15 shadow-md">
-                      <Camera className="w-3 h-3 text-amber-400 shrink-0" />
-                      <span className="truncate max-w-[120px] sm:max-w-[160px] text-stone-200">
-                        {meta.photographer || 'UNESCO Photobank'}
-                      </span>
-                      <span aria-hidden="true">·</span>
-                      <span className="text-amber-300 font-bold text-[8.5px]">
-                        {meta.license || 'CC BY-SA 3.0 IGO'}
-                      </span>
-                    </div>
-                    <div className="absolute inset-0 bg-black/35 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                      <span className="px-3 py-1.5 rounded-xl bg-stone-900/90 text-amber-300 font-mono text-xs font-bold flex items-center gap-1.5 shadow-md">
-                        <Eye className="w-3.5 h-3.5" />
-                        <span>Open in Heritage Viewer</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="density-card-sm p-5 space-y-3 flex-1 flex flex-col justify-between">
-                    <div className="space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <span
-                          className={`text-3xs uppercase font-mono font-bold px-2.5 py-0.5 rounded-md border ${
-                            meta.category === 'Cultural'
-                              ? 'bg-amber-50 dark:bg-amber-950/80 border-amber-200 dark:border-amber-700 text-amber-800 dark:text-amber-300'
-                              : meta.category === 'Natural'
-                              ? 'bg-emerald-50 dark:bg-emerald-950/80 border-emerald-200 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300'
-                              : 'bg-cyan-50 dark:bg-cyan-950/80 border-cyan-200 dark:border-cyan-700 text-cyan-800 dark:text-cyan-300'
-                          }`}
-                        >
-                          {meta.category} • {meta.criteriaTxt}
-                        </span>
-                        <div className="flex items-center gap-1 font-mono text-xs text-stone-600 dark:text-stone-400">
-                          <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                          <span>{meta.dateInscribed}</span>
-                        </div>
-                      </div>
-
-                      {meta.danger && (
-                        <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-800 dark:text-rose-300 text-3xs font-mono font-bold">
-                          <AlertTriangle className="w-3 h-3 text-rose-600 dark:text-rose-400 shrink-0" />
-                          <span>In Danger {meta.dangerDates ? `(${meta.dangerDates})` : ''}</span>
-                        </div>
-                      )}
-
-                      <div className="flex items-center gap-1.5 text-3xs font-mono text-emerald-700 dark:text-emerald-400">
-                        <Globe2 className="w-3 h-3 shrink-0" />
-                        <span>{deriveSiteBiome(meta)}</span>
-                      </div>
-
-                      <h3 className="font-serif font-bold text-base text-stone-900 dark:text-stone-100 leading-snug group-hover:text-amber-800 dark:group-hover:text-amber-400 transition-colors">
-                        {meta.site}
-                      </h3>
-
-                      <p className="density-prose density-line-clamp text-xs font-serif text-stone-600 dark:text-stone-400 leading-relaxed line-clamp-3">
-                        {meta.shortDescription}
-                      </p>
-                    </div>
-
-                    <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2">
-                      {meta.entityId && country ? (
-                        <button
-                          onClick={e => {
-                            e.stopPropagation();
-                            onSelectCountry(meta.entityId!);
-                          }}
-                          className={`flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-xl border transition-all cursor-pointer ${tonal.badge.bg} ${tonal.badge.border} ${tonal.badge.text}`}
-                        >
-                          <CountryFlag entityId={meta.entityId} size="xs" />
-                          <span className="truncate max-w-[140px]">{meta.states}</span>
-                        </button>
-                      ) : (
-                        <span className="text-xs font-mono font-semibold text-stone-700 dark:text-stone-300 truncate max-w-[160px]">
-                          {meta.states}
-                        </span>
-                      )}
-
-                      <div className="flex items-center gap-1.5 text-2xs font-mono text-stone-500 truncate max-w-[170px]">
-                        {meta.license && (
-                          <span className="px-1.5 py-0.5 rounded bg-amber-900/10 dark:bg-amber-400/10 text-amber-900 dark:text-amber-300 text-4xs font-bold border border-amber-900/15 dark:border-amber-400/20">
-                            {meta.license}
-                          </span>
-                        )}
-                        <MapPin className="w-3 h-3 text-amber-700 dark:text-amber-400 shrink-0" />
-                        <span className="truncate">{meta.location || meta.region}</span>
-                      </div>
-                    </div>
-                  </div>
-                </m.div>
-              );
-            })}
-          </StaggerGrid>
-        </div>
+        <HeritageDirectoryGrid
+          illustrationsList={illustrationsList}
+          density={density}
+          reducedMotion={Boolean(reducedMotion)}
+          onInspectIllustration={(item) => {
+            setActiveIllustration(item);
+            setViewMode('viewer');
+            const numId = item.unescoMeta?.idNumber;
+            if (numId) onSelectSite?.(numId);
+          }}
+          onSelectCountry={onSelectCountry}
+          tOr={tOr}
+        />
       )}
 
       {/* Sleek Rich Slide Panel for Ecological Biomes */}
@@ -844,116 +691,22 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
       )}
 
       {/* UNESCO XML Ingestion Modal */}
-      {isXmlModalOpen && (
-        <AtlasDialog
-          isOpen={isXmlModalOpen}
-          onClose={() => setIsXmlModalOpen(false)}
-          labelledBy="unesco-xml-modal-title"
-          overlayClassName="fixed inset-0 z-50 bg-stone-950/75 backdrop-blur-md flex items-center justify-center p-4"
-          className="w-full max-w-2xl rounded-3xl bg-parchment dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl p-6 space-y-4 text-left"
-        >
-            <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
-              <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-900/10 dark:bg-amber-400/10 text-amber-900 dark:text-amber-400">
-                  <Upload className="w-4 h-4" />
-                </div>
-                <div>
-                  <h2 id="unesco-xml-modal-title" className="font-serif font-bold text-base text-stone-900 dark:text-stone-100">
-                    Ingest Official UNESCO World Heritage XML
-                  </h2>
-                  <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
-                    Automatically extracts all &lt;row&gt; entries for Africa &amp; Arab States with full metadata and image URLs
-                  </p>
-                </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Close XML ingestion dialog"
-                onClick={() => setIsXmlModalOpen(false)}
-                className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                <span className="text-xs font-mono text-stone-700 dark:text-stone-300">
-                  Upload your UNESCO <code className="font-bold">.xml</code> file or paste the XML rows below:
-                </span>
-                <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-900 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer shrink-0">
-                  <Upload className="w-3.5 h-3.5" />
-                  <span>Choose XML File</span>
-                  <input
-                    type="file"
-                    accept=".xml,text/xml"
-                    onChange={handleXmlFileUpload}
-                    className="hidden"
-                  />
-                </label>
-              </div>
-
-              <textarea
-                value={xmlInputText}
-                onChange={e => setXmlInputText(e.target.value)}
-                rows={8}
-                placeholder={`<query>\n  <row>\n    <id_number>86</id_number>\n    <site>Memphis and its Necropolis...</site>\n    <region>Arab States</region>\n    <image_url>https://whc.unesco.org/uploads/sites/site_86.jpg</image_url>\n  </row>\n</query>`}
-                className="w-full p-3 rounded-2xl bg-white dark:bg-stone-950 border border-stone-200 dark:border-stone-800 font-mono text-xs text-stone-800 dark:text-stone-200 focus:outline-none focus:ring-2 focus:ring-amber-600"
-              />
-
-              {xmlImportStatus && (
-                <div
-                  className={`p-3 rounded-xl text-xs font-mono flex items-center gap-2 ${
-                    xmlImportStatus.type === 'success'
-                      ? 'bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/30'
-                      : 'bg-rose-500/15 text-rose-800 dark:text-rose-300 border border-rose-500/30'
-                  }`}
-                >
-                  {xmlImportStatus.type === 'success' ? (
-                    <Check className="w-4 h-4 shrink-0" />
-                  ) : (
-                    <AlertTriangle className="w-4 h-4 shrink-0" />
-                  )}
-                  <span>{xmlImportStatus.message}</span>
-                </div>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800">
-              <button
-                onClick={async () => {
-                  removeStorageKey(UNESCO_CUSTOM_XML_STORAGE_KEY, 'africalia_unesco_xml_sites_v1');
-                  setHasCustomXml(false);
-                  const defaultSites = await ensureUnescoHeritageSitesLoaded();
-                  setUnescoSites([...defaultSites]);
-                  setXmlImportStatus({
-                    type: 'success',
-                    message: 'Restored default curated Africa & Arab States registry.'
-                  });
-                }}
-                className="text-xs font-mono text-stone-500 hover:text-stone-800 dark:hover:text-stone-300 underline cursor-pointer"
-              >
-                Reset to Default Registry ({unescoSites.length || INITIAL_UNESCO_HERITAGE_SITES.length} sites)
-              </button>
-
-              <div className="flex items-center gap-2">
-                <button
-                  onClick={() => setIsXmlModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-mono font-bold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  onClick={handleParseXmlSubmit}
-                  disabled={!xmlInputText.trim()}
-                  className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 disabled:opacity-40 text-white text-xs font-mono font-bold cursor-pointer"
-                >
-                  Extract Africa &amp; Arab States Rows
-                </button>
-              </div>
-            </div>
-        </AtlasDialog>
-      )}
+      <HeritageXmlModal
+        isOpen={isXmlModalOpen}
+        onClose={() => setIsXmlModalOpen(false)}
+        xmlInputText={xmlInputText}
+        onXmlInputChange={setXmlInputText}
+        xmlImportStatus={xmlImportStatus}
+        onXmlImportStatusChange={setXmlImportStatus}
+        onFileUpload={handleXmlFileUpload}
+        onParseSubmit={handleParseXmlSubmit}
+        storageKey={UNESCO_CUSTOM_XML_STORAGE_KEY}
+        onResetComplete={(defaultSites) => {
+          setHasCustomXml(false);
+          setUnescoSites(defaultSites);
+        }}
+        sitesCount={unescoSites.length}
+      />
     </section>
   );
 };

@@ -280,39 +280,44 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
 
   describe('15-Locale Parity & French Lexicon Polish', () => {
     it('maintains 100% translation key parity and prefs.* coverage across all 15 supported locales', async () => {
-      expect(LANGUAGE_OPTIONS).toHaveLength(15);
-      const enDict = await loadLocaleTranslations('en');
-      const enKeys = Object.keys(enDict).sort();
+      const fetchSpy = mockLocalJsonFetch();
+      try {
+        expect(LANGUAGE_OPTIONS).toHaveLength(15);
+        const enDict = await loadLocaleTranslations('en');
+        const enKeys = Object.keys(enDict).sort();
 
-      const requiredPrefsKeys = [
-        'prefs.aria_label',
-        'prefs.title',
-        'prefs.subtitle',
-        'prefs.theme',
-        'prefs.theme_light',
-        'prefs.theme_dark',
-        'prefs.density',
-        'prefs.density_standard',
-        'prefs.density_standard_desc',
-        'prefs.density_analytical',
-        'prefs.density_analytical_desc',
-        'prefs.density_editorial',
-        'prefs.density_editorial_desc',
-      ] as const;
+        const requiredPrefsKeys = [
+          'prefs.aria_label',
+          'prefs.title',
+          'prefs.subtitle',
+          'prefs.theme',
+          'prefs.theme_light',
+          'prefs.theme_dark',
+          'prefs.density',
+          'prefs.density_standard',
+          'prefs.density_standard_desc',
+          'prefs.density_analytical',
+          'prefs.density_analytical_desc',
+          'prefs.density_editorial',
+          'prefs.density_editorial_desc',
+        ] as const;
 
-      for (const option of LANGUAGE_OPTIONS) {
-        const dict = await loadLocaleTranslations(option.code);
-        expect(Object.keys(dict).sort(), `Key parity mismatch for locale ${option.code}`).toEqual(enKeys);
+        for (const option of LANGUAGE_OPTIONS) {
+          const dict = await loadLocaleTranslations(option.code);
+          expect(Object.keys(dict).sort(), `Key parity mismatch for locale ${option.code}`).toEqual(enKeys);
 
-        for (const prefKey of requiredPrefsKeys) {
-          expect(typeof dict[prefKey]).toBe('string');
-          expect(dict[prefKey].trim().length, `Empty ${prefKey} in ${option.code}`).toBeGreaterThan(0);
+          for (const prefKey of requiredPrefsKeys) {
+            expect(typeof dict[prefKey]).toBe('string');
+            expect(dict[prefKey].trim().length, `Empty ${prefKey} in ${option.code}`).toBeGreaterThan(0);
+          }
         }
-      }
 
-      const frDict = await loadLocaleTranslations('fr');
-      expect(frDict['nav.docs']).toBe('Documentation et Guides');
-      expect(frDict['tab.provenance']).toBe('Provenance et Sources');
+        const frDict = await loadLocaleTranslations('fr');
+        expect(frDict['nav.docs']).toBe('Documentation et Guides');
+        expect(frDict['tab.provenance']).toBe('Provenance et Sources');
+      } finally {
+        fetchSpy.mockRestore();
+      }
     });
   });
 

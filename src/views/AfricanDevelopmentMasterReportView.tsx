@@ -32,6 +32,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface AfricanDevelopmentMasterReportViewProps {
@@ -51,6 +52,12 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   const [fontSizeClass, setFontSizeClass] = useState<'normal' | 'large'>('normal');
   const readingProgress = useReadingProgress();
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   // Helper for rendering icons
   const getSectionIcon = (iconName: string, className: string = 'w-3.5 h-3.5') => {
@@ -90,7 +97,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
     const pulse = 'motion-safe:animate-pulse';
     return (
       <article
-        aria-label="The Structural and Evolutionary Foundations of African Development Master Treatise"
+        aria-label={tOr('master_report.aria_label', 'The Structural and Evolutionary Foundations of African Development Master Treatise')}
         aria-busy={!masterError}
         className="report-frame w-full min-w-0 max-w-[1440px] mx-auto border-x px-4 sm:px-8 lg:px-12 py-10 sm:py-14 min-h-[820px] space-y-10"
         id="african-development-master-report-view"
@@ -143,7 +150,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   }
 
   return (
-    <article aria-label="The Structural and Evolutionary Foundations of African Development Master Treatise" className={`report-frame w-full min-w-0 max-w-[1440px] mx-auto border-x px-4 sm:px-8 lg:px-12 py-10 sm:py-14 transition-colors duration-300 relative overflow-x-clip ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="african-development-master-report-view">
+    <article aria-label={tOr('master_report.aria_label', 'The Structural and Evolutionary Foundations of African Development Master Treatise')} className={`report-frame w-full min-w-0 max-w-[1440px] mx-auto border-x px-4 sm:px-8 lg:px-12 py-10 sm:py-14 transition-colors duration-300 relative overflow-x-clip ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="african-development-master-report-view">
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       {/* Top Reading Progress Bar */}
       <div
@@ -185,9 +192,9 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 type="button"
                 onClick={() => setFontSizeClass(prev => prev === 'normal' ? 'large' : 'normal')}
                 className="report-frame px-3.5 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-lg border bg-transparent hover:bg-report-ink hover:text-parchment dark:hover:bg-report-ink-dark dark:hover:text-report-ink text-report-ink dark:text-report-ink-dark text-xs font-mono uppercase tracking-wider transition-colors cursor-pointer"
-                title="Toggle Reading Font Size"
+                title={tOr('report_ui.toggle_font_size', 'Toggle Reading Font Size')}
               >
-                Font: {fontSizeClass === 'normal' ? 'Standard' : 'Enlarged'}
+                {tOr('report_ui.font_prefix', 'Font')}: {fontSizeClass === 'normal' ? tOr('report_ui.font_standard', 'Standard') : tOr('report_ui.font_enlarged', 'Enlarged')}
               </button>
               <button
                 type="button"
@@ -195,7 +202,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 className="report-frame px-3.5 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-lg border bg-transparent hover:bg-report-ink hover:text-parchment dark:hover:bg-report-ink-dark dark:hover:text-report-ink text-report-ink dark:text-report-ink-dark text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedCitation ? <Check className="w-3.5 h-3.5 report-tone-sage" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCitation ? 'Copied Cite' : 'Cite Report'}</span>
+                <span>{copiedCitation ? 'Copied Cite' : tOr('report.cite_report', 'Cite Report')}</span>
               </button>
             </div>
           </div>
@@ -203,10 +210,10 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           {/* Headline & Subtitle */}
           <div className="space-y-4 pt-1">
             <h1 className="font-serif-display type-display font-bold tracking-tight text-report-ink dark:text-report-ink-dark leading-[1.1] max-w-5xl">
-              The Structural & Evolutionary Foundations of African Development
+              {tOr('master_report.title', 'The Structural & Evolutionary Foundations of African Development')}
             </h1>
             <p className="font-sans font-light text-lg sm:text-xl report-body leading-relaxed max-w-4xl">
-              An Interdisciplinary Master Treatise Uniting Macro-Geonomic, Historical-Institutional, and Contemporary Geopolitical Frontiers
+              {tOr('master_report.subtitle', 'An Interdisciplinary Master Treatise Uniting Macro-Geonomic, Historical-Institutional, and Contemporary Geopolitical Frontiers')}
             </p>
           </div>
 

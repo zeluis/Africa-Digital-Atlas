@@ -8,13 +8,17 @@ import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
 import { ClimateEcologySection } from '../components/ClimateEcologySection';
-import { MicroSparkline } from '../components/common/MicroSparkline';
-import { DataSourceBadge } from '../components/DataSourceBadge';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
+import {
+  CountryHeroActionButtons,
+  CountryHeroKpiGrid,
+  CountryOfflineSummaryAside,
+  CountryQualityAlertBanner,
+} from '../components/country/CountryHeroMetrics';
 import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTranslation } from '../i18n/LanguageContext';
-import { getOfflineCountrySummary, useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
+import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import {
@@ -48,7 +52,6 @@ import { useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
 import {
   formatPopulation,
   formatGDP,
-  formatCurrency,
   formatHDI,
   formatHDICategory,
 } from '../data/atlas-formatters';
@@ -66,10 +69,8 @@ import {
   Trees,
   Star,
   FileText,
-  FileDown,
   Volume2,
   ArrowLeft,
-  RefreshCw,
 } from 'lucide-react';
 import { CountryOverviewTab } from '../components/country/CountryOverviewTab';
 const CountryFactsheetModal = lazyWithRetry(
@@ -81,10 +82,10 @@ const CountrySecondaryTabs = lazyWithRetry(
   'CountrySecondaryTabs'
 );
 import { getCountryMineralsProfile, getCountryTradeFlows, useCriticalMineralsLoaded } from '../data/criticalMineralsData';
-import { 
+import {
   exportCountryIntelligenceBriefingPDF,
   exportCountryDossierBibTeX,
-  exportCountryDossierRIS
+  exportCountryDossierRIS,
 } from '../utils/academicExport';
 import { speakAcademicNarration, stopAfriataSpeech } from '../utils/afriataVoiceEngine';
 import { getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
@@ -135,6 +136,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   onNavigateTab
 }) => {
   const { t, language, isRTL } = useTranslation();
+  const tOr = (key: string, enExact: string) => (language !== 'en' ? t(key, enExact) : enExact);
   const offlineSummaryPack = useOfflineLanguageSummary(language);
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -519,66 +521,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
                       <Star className={`w-4 h-4 ${isSaved ? 'fill-amber-400 text-amber-500 dark:text-amber-300' : ''}`} />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setShowFactsheet(true)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title="Export 1-Page Executive Factsheet Brief (Printable PDF / SVG / HTML)"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>{language !== 'en' ? t('country.factsheet', '1-Page Factsheet') : '1-Page Factsheet'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => exportCountryIntelligenceBriefingPDF(entity, { headerElementId: 'country-dossier-header-card' })}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-semibold shadow-xs transition-all cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title="Download Publication-Grade 2-Page Intelligence Dossier (PDF)"
-                    >
-                      <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      <span>2-Page Dossier (PDF)</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => exportCountryDossierBibTeX(entity)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title="Download BibTeX citation (.bib) for this sovereign country dossier"
-                    >
-                      <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                      <span>.bib</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => exportCountryDossierRIS(entity)}
-                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title="Download RIS reference (.ris) for Zotero and EndNote"
-                    >
-                      <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      <span>.ris</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleOpenCiteDossier}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title="Cite or Export Dossier via Academic Export Studio"
-                    >
-                      <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>{language !== 'en' ? t('country.cite_export', 'Cite / Export Dossier') : 'Cite / Export Dossier'}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => void liveSync.syncCountry(entity.id, entity.name, 3)}
-                      disabled={liveSync.status.state === 'syncing'}
-                      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      title={`Sync live direct CORS indicators (World Bank WDI, IMF, WHO) for ${entity.name}`}
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''}`} />
-                      <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live APIs'}</span>
-                    </button>
+                    <CountryHeroActionButtons
+                      entity={entity}
+                      isSyncing={liveSync.status.state === 'syncing'}
+                      onOpenFactsheet={() => setShowFactsheet(true)}
+                      onOpenCiteDossier={handleOpenCiteDossier}
+                      onSyncLive={() => void liveSync.syncCountry(entity.id, entity.name, 3)}
+                      tOr={tOr}
+                    />
                   </div>
 
                   <p className="text-xs md:text-sm text-zinc-700 dark:text-zinc-200 font-medium">
@@ -590,7 +540,9 @@ export const CountryView: React.FC<CountryViewProps> = ({
                     <span className="font-mono font-semibold text-zinc-800 dark:text-zinc-100">{entity.id} / {entity.iso2}</span>
                     <span aria-hidden="true">·</span>
                     <span className={`font-semibold ${entity.sovereign ? 'text-emerald-800 dark:text-emerald-300' : 'text-indigo-800 dark:text-indigo-300'}`}>
-                      {entity.sovereign ? 'Sovereign AU Member' : 'Autonomous Territory'}
+                      {entity.sovereign
+                        ? tOr('country.sovereign_member', 'Sovereign AU Member')
+                        : tOr('country.autonomous_territory', 'Autonomous Territory')}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span className={`font-semibold ${regionPalette.badge.text}`}>{entity.region}</span>
@@ -606,109 +558,21 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 </div>
               </div>
 
-              {/* Quick Core Metrics Capsule - Elevated Crisp White / Dark Slate Tile */}
-              <div className="density-grid density-kpi grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 rounded-2xl shadow-xs">
-                <div className="space-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Population</span>
-                    {atlas.getObservations(entity.id, 'SP.POP.TOTL').length > 1 && (
-                      <MicroSparkline 
-                        data={atlas.getObservations(entity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)} 
-                        width={44} 
-                        height={14} 
-                        color="#059669" 
-                      />
-                    )}
-                  </div>
-                  <div className="font-mono font-bold text-sm text-zinc-900 dark:text-zinc-50 tabular-nums">{formatPopulation(pop)}</div>
-                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <DataSourceBadge entityId={entity.id} indicatorId="SP.POP.TOTL" />
-                    <button
-                      type="button"
-                      onClick={() => onSelectIndicator ? onSelectIndicator('SP.POP.TOTL') : navigateObservatoryTab('analytics?indicator=SP.POP.TOTL')}
-                      className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      aria-label={`Analyze Population rankings across Africa`}
-                    >
-                      Rankings ↗
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <div className="flex items-center justify-between">
-                    <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Nominal GDP</span>
-                    {atlas.getObservations(entity.id, 'NY.GDP.MKTP.CD').length > 1 && (
-                      <MicroSparkline 
-                        data={atlas.getObservations(entity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)} 
-                        width={44} 
-                        height={14} 
-                        color="#0284c7" 
-                      />
-                    )}
-                  </div>
-                  <div className="font-mono font-bold text-sm text-cyan-700 dark:text-cyan-300 tabular-nums">{formatGDP(gdp)}</div>
-                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.CD" />
-                    <button
-                      type="button"
-                      onClick={() => onSelectIndicator ? onSelectIndicator('NY.GDP.MKTP.CD') : navigateObservatoryTab('analytics?indicator=NY.GDP.MKTP.CD')}
-                      className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-                      aria-label={`Analyze Nominal GDP rankings across Africa`}
-                    >
-                      Rankings ↗
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">GDP Per Capita</span>
-                  <div className="font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300 tabular-nums">{formatCurrency(gdpPerCapita)}</div>
-                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <span
-                      className={`text-3xs font-mono ${
-                        hasDerivedLiveGdpPc
-                          ? 'text-emerald-700 dark:text-emerald-400 font-semibold'
-                          : 'text-zinc-500 dark:text-zinc-400'
-                      }`}
-                      title={
-                        hasDerivedLiveGdpPc
-                          ? `Recomputed from live session overrides (${[
-                              popLiveDiff ? `Pop ${popLiveDiff.override.period}` : '',
-                              gdpLiveDiff ? `GDP ${gdpLiveDiff.override.period}` : '',
-                            ]
-                              .filter(Boolean)
-                              .join(' · ')})`
-                          : 'Calculated from latest Nominal GDP and Population series'
-                      }
-                    >
-                      {hasDerivedLiveGdpPc ? 'Live-Derived' : 'Calculated'}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => navigateObservatoryTab('map?metric=NY.GDP.PCAP.CD')}
-                      className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                      aria-label={`View GDP Per Capita on continental map`}
-                    >
-                      Map ↗
-                    </button>
-                  </div>
-                </div>
-                <div className="space-y-0.5">
-                  <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 font-mono tracking-wider">Human Dev. (HDI)</span>
-                  <div className="font-mono font-bold text-sm text-amber-700 dark:text-amber-300 tabular-nums">{formatHDI(hdi)}</div>
-                  <div className="flex items-center justify-between gap-1 flex-wrap">
-                    <span className="text-2xs font-sans font-semibold text-zinc-600 dark:text-zinc-300">
-                      {hdiCat.label.split(' ')[0]} Development
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => onSelectIndicator ? onSelectIndicator('UNDP.HDI.INDEX') : navigateObservatoryTab('analytics?indicator=UNDP.HDI.INDEX')}
-                      className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                      aria-label={`Analyze HDI rankings across Africa`}
-                    >
-                      Rankings ↗
-                    </button>
-                  </div>
-                </div>
-              </div>
+              {/* Quick Core Metrics Capsule */}
+              <CountryHeroKpiGrid
+                entity={entity}
+                pop={pop}
+                gdp={gdp}
+                gdpPerCapita={gdpPerCapita}
+                hdi={hdi}
+                hdiCatLabel={hdiCat.label}
+                hasDerivedLiveGdpPc={hasDerivedLiveGdpPc}
+                popLiveDiff={popLiveDiff}
+                gdpLiveDiff={gdpLiveDiff}
+                onSelectIndicator={onSelectIndicator}
+                onNavigateObservatory={navigateObservatoryTab}
+                tOr={tOr}
+              />
             </div>
 
             {/* Right Side: Prominent Country SVG Silhouette Plaque */}
@@ -722,30 +586,12 @@ export const CountryView: React.FC<CountryViewProps> = ({
             <CountryHeaderInfo entityId={entity.id} />
           </div>
 
-          {offlineSummaryPack && language !== 'en' && (() => {
-            const countryBrief = getOfflineCountrySummary(offlineSummaryPack, entity);
-            if (!countryBrief) return null;
-            return (
-              <aside
-                aria-label={countryBrief.headline}
-                dir={isRTL ? 'rtl' : 'ltr'}
-                lang={offlineSummaryPack.lang}
-                className="mt-4 rounded-2xl border border-emerald-200/80 dark:border-emerald-800/60 bg-white/80 dark:bg-zinc-900/70 p-3.5 space-y-1.5 text-xs"
-              >
-                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-2xs">
-                  <span className="font-bold text-emerald-900 dark:text-emerald-300">
-                    {countryBrief.headline}
-                  </span>
-                  <span className="text-zinc-500 dark:text-zinc-400">
-                    {offlineSummaryPack.badgeLabel} · {offlineSummaryPack.cachedHint}
-                  </span>
-                </div>
-                <p className="text-zinc-800 dark:text-zinc-200 leading-relaxed">
-                  {countryBrief.narrative}
-                </p>
-              </aside>
-            );
-          })()}
+          <CountryOfflineSummaryAside
+            entity={entity}
+            language={language}
+            isRTL={isRTL}
+            offlineSummaryPack={offlineSummaryPack}
+          />
 
           {/* Inline Live Sync Feedback & Active Live Session Overrides Banner */}
           <LiveOverridesBanner
@@ -757,23 +603,11 @@ export const CountryView: React.FC<CountryViewProps> = ({
           />
 
           {/* Quality Alerts Banner if applicable */}
-          {qualityFlags.length > 0 && (
-            <div className="mt-6 rounded-2xl border border-amber-200 dark:border-amber-800/70 bg-amber-50/90 dark:bg-amber-950/60 p-3.5 flex items-center justify-between gap-3 text-xs">
-              <div className="flex items-center gap-2.5 text-amber-900 dark:text-amber-200">
-                <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 flex-shrink-0" />
-                <span>
-                  <strong>Data Reconciliation Note:</strong> {qualityFlags[0].description}
-                </span>
-              </div>
-              <button
-                type="button"
-                onClick={() => selectTab('provenance')}
-                className="text-amber-800 dark:text-amber-300 hover:text-amber-900 dark:hover:text-amber-100 font-semibold underline underline-offset-2 flex-shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-              >
-                View Provenance Audit →
-              </button>
-            </div>
-          )}
+          <CountryQualityAlertBanner
+            qualityFlags={qualityFlags}
+            onViewProvenance={() => selectTab('provenance')}
+            tOr={tOr}
+          />
         </header>
       )}
 

@@ -59,6 +59,10 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onNavigateTab
 }) => {
   const { t } = useTranslation();
+  const tOr = (key: string, fallback: string) => {
+    const val = t(key);
+    return val && val !== key ? val : fallback;
+  };
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const extendedLoaded = useAtlasExtendedLoaded();
@@ -228,33 +232,33 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   };
 
   return (
-    <section aria-label="Sovereign African Nations Continental Explorer" className="density-section space-y-8 animate-in fade-in duration-200">
+    <section aria-label={tOr('explore.aria_label', 'Sovereign African Nations Continental Explorer')} className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div>
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-emerald-700 dark:text-emerald-300 mb-2">
               <Compass className="w-3.5 h-3.5" />
-              <span>AFRICA ATLAS · CONTINENTAL EXPLORATION</span>
+              <span>{tOr('explore.eyebrow', 'AFRICA ATLAS · CONTINENTAL EXPLORATION')}</span>
             </div>
             <h1 className="text-2xl md:text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-zinc-100">
-              Explore 54 Sovereign African Nations
+              {tOr('explore.title', 'Explore 54 Sovereign African Nations')}
             </h1>
             <p className="density-compact-hide text-sm text-zinc-500 dark:text-zinc-400 mt-1 max-w-2xl">
-              Filter by sub-region, sort by macro-economic indicators, search capitals, and access high-resolution sovereign country dossiers.
+              {tOr('explore.subtitle', 'Filter by sub-region, sort by macro-economic indicators, search capitals, and access high-resolution sovereign country dossiers.')}
             </p>
           </div>
 
           {/* Grid / Table / Matrix Toggle */}
           <AtlasTabList<'grid' | 'table' | 'matrix'>
-            ariaLabel="Directory view layout"
+            ariaLabel={tOr('explore.directory_aria', 'Directory view layout')}
             className="flex items-center bg-zinc-100 dark:bg-zinc-900 p-1 rounded-2xl border border-zinc-200 dark:border-zinc-800 shrink-0 self-start md:self-auto gap-0.5"
             value={viewLayout}
             onChange={setViewLayout}
             items={[
-              { id: 'grid', label: 'Grid', icon: <Grid className="w-4 h-4 relative z-10" /> },
-              { id: 'table', label: 'Table', icon: <List className="w-4 h-4 relative z-10" /> },
-              { id: 'matrix', label: 'Matrix', icon: <TableProperties className="w-4 h-4 relative z-10" /> },
+              { id: 'grid', label: tOr('explore.layout_grid', 'Grid'), icon: <Grid className="w-4 h-4 relative z-10" /> },
+              { id: 'table', label: tOr('explore.layout_table', 'Table'), icon: <List className="w-4 h-4 relative z-10" /> },
+              { id: 'matrix', label: tOr('explore.layout_matrix', 'Matrix'), icon: <TableProperties className="w-4 h-4 relative z-10" /> },
             ]}
             getTabClassName={(_item, isActive) =>
               `relative flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -288,8 +292,8 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by country, capital or ISO code..."
-              aria-label="Search nations by country, capital, or ISO code"
+              placeholder={tOr('explore.search_placeholder', 'Search by country, capital or ISO code...')}
+              aria-label={tOr('explore.search_placeholder', 'Search nations by country, capital, or ISO code')}
               className="w-full pl-10 pr-4 py-2.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs font-medium text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
             />
           </div>
@@ -297,7 +301,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           {/* Region Tabs Filter - Horizontal Swipe on Mobile, Wrapping on sm+ */}
           <div className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0">
             <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium me-1 hidden lg:inline-flex items-center gap-1">
-              <Filter className="w-3 h-3" /> Region:
+              <Filter className="w-3 h-3" /> {tOr('explore.region_filter', 'Region:')}
             </span>
             {regions.map(r => {
               const isSelected = regionFilter === r;

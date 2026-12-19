@@ -2,19 +2,15 @@ import React, { useState, useMemo, useEffect, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
-  SPRING_TACTILE, 
   SlidingPill, 
   StaggerGrid,
   StaggerGridItem,
   usePrefersReducedMotion
 } from '../utils/motion';
-import { ChartAccessibleTable } from '../components/common/ChartAccessibleTable';
 import { atlas } from '../data/atlas-store';
 import { getRegionCalmClass, resolveAfricanRegion } from '../data/unGeoschemeColors';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { AtlasSelect } from '../components/common/AtlasSelect';
-import { AtlasChartTooltip, ATLAS_CHART_GRID_PROPS, ATLAS_CHART_AXIS_PROPS } from '../components/common/AtlasChartTooltip';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { CountryFlag } from '../components/CountryFlag';
@@ -28,17 +24,16 @@ import {
   X,
   Layers,
   Crosshair,
-  TrendingUp,
   ArrowRightLeft,
   RefreshCw,
   Quote,
   Star,
-  Globe2,
 } from 'lucide-react';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { MultiCountryRadarMatrix } from '../components/MultiCountryRadarMatrix';
 import { CompareMetricMatrix } from '../components/compare/CompareMetricMatrix';
+import { CompareConvergenceCard } from '../components/compare/CompareConvergenceCard';
 const CountryFactsheetModal = lazyWithRetry(
   () => import('../components/CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
   'CountryFactsheetModal'
@@ -51,16 +46,6 @@ const CompareCountrySelectorModal = lazyWithRetry(
   () => import('../components/compare/CompareCountrySelectorModal').then(m => ({ default: m.CompareCountrySelectorModal })),
   'CompareCountrySelectorModal'
 );
-import { 
-  ResponsiveContainer, 
-  LineChart, 
-  Line, 
-  XAxis, 
-  YAxis, 
-  Tooltip, 
-  CartesianGrid, 
-  Legend 
-} from 'recharts';
 import { getMultiCountryTimeSeries } from '../data/atlas-selectors';
 
 interface CompareViewProps {
@@ -264,7 +249,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const COUNTRY_CHART_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'];
 
   return (
-    <section aria-label="Multi-Nation Comparative Matrix and Head-to-Head Observatory" className="density-section space-y-8 animate-in fade-in duration-200">
+    <section aria-label={tOr('compare.aria_label', 'Multi-Nation Comparative Matrix and Head-to-Head Observatory')} className="density-section space-y-8 animate-in fade-in duration-200">
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -276,7 +261,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
               {tOr('nav.compare', 'Multi-Nation Comparative Matrix')}
             </h1>
             <p className="text-xs md:text-sm text-zinc-500 dark:text-zinc-400 mt-1">
-              Select 2 to 4 African nations to analyze deterministic SVG vector geometries, macroeconomic indicators, and demographic profiles side-by-side.
+              {tOr('compare.subtitle', 'Select 2 to 4 African nations to analyze deterministic SVG vector geometries, macroeconomic indicators, and demographic profiles side-by-side.')}
             </p>
           </div>
 
@@ -362,7 +347,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                   liveSync.status.state === 'syncing' ? 'motion-safe:animate-spin' : ''
                 }`}
               />
-              <span>{liveSync.status.state === 'syncing' ? 'Syncing…' : 'Sync Live APIs'}</span>
+              <span>{liveSync.status.state === 'syncing' ? tOr('compare.syncing', 'Syncing…') : tOr('compare.sync_live_apis', 'Sync Live APIs')}</span>
             </button>
 
             <button
@@ -406,15 +391,15 @@ export const CompareView: React.FC<CompareViewProps> = ({
           className="rounded-2xl border border-amber-300 dark:border-amber-800/80 bg-amber-50 dark:bg-amber-950/50 px-4 py-3 text-xs font-medium text-amber-900 dark:text-amber-200 flex items-center justify-between gap-3"
         >
           <span>
-            Unrecognized country code(s) omitted from comparison link: <span className="font-mono font-bold">{invalidRequestedIds.join(', ')}</span>.
+            {tOr('compare.unrecognized_codes', 'Unrecognized country code(s) omitted from comparison link')}: <span className="font-mono font-bold">{invalidRequestedIds.join(', ')}</span>.
           </span>
           <button
             type="button"
             onClick={() => setInvalidRequestedIds([])}
-            aria-label="Dismiss warning"
+            aria-label={tOr('compare.dismiss', 'Dismiss')}
             className="text-amber-700 dark:text-amber-300 hover:underline font-mono text-2xs shrink-0 cursor-pointer"
           >
-            Dismiss
+            {tOr('compare.dismiss', 'Dismiss')}
           </button>
         </div>
       )}
@@ -485,9 +470,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
 
               {/* Bottom Quick Metric Indicator */}
               <div className="mt-3 pt-2.5 border-t border-zinc-200/60 dark:border-zinc-800/60 flex items-center justify-between text-2xs font-mono text-zinc-600 dark:text-zinc-400 tabular-nums">
-                <span>Pop: {formatPopulation(pop)}</span>
+                <span>{tOr('compare.pop_label', 'Pop')}: {formatPopulation(pop)}</span>
                 <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                  GDP: {formatGDP(gdp)}
+                  {tOr('compare.gdp_label', 'GDP')}: {formatGDP(gdp)}
                 </span>
               </div>
             </m.div>
@@ -511,9 +496,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <Plus className="w-4 h-4" />
               </div>
               <div className="text-center">
-                <span className="text-xs font-bold font-display block text-zinc-700 dark:text-zinc-300">Slot {slotNum} Available</span>
+                <span className="text-xs font-bold font-display block text-zinc-700 dark:text-zinc-300">{tOr('compare.slot_prefix', 'Slot')} {slotNum} {tOr('compare.slot_available', 'Available')}</span>
                 <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
-                  + Add Nation to Compare
+                  {tOr('compare.add_nation_cta', '+ Add Nation to Compare')}
                 </span>
               </div>
             </m.button>
@@ -611,161 +596,22 @@ export const CompareView: React.FC<CompareViewProps> = ({
       />
 
       {/* Historical Convergence Trajectory */}
-      <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-zinc-100 dark:border-zinc-800 pb-4">
-          <div>
-            <div className="flex items-center gap-2">
-              <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <h2 className="font-bold text-base text-zinc-900 dark:text-zinc-100 font-display">
-                Historical Convergence Trajectory ({convergenceYearSpan})
-              </h2>
-            </div>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">
-              Multi-year trajectory comparison tracking structural convergence between selected nations
-            </p>
-            {(() => {
-              const activeInd = atlas.getIndicator(convergenceMetricId);
-              return (
-                <p className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 mt-1">
-                  Code: <strong className="text-zinc-800 dark:text-zinc-200">{convergenceMetricId}</strong> · Source: {activeInd?.preferredSource || 'World Bank / Multilateral'}{activeInd?.sourceDataset ? ` (${activeInd.sourceDataset})` : ''}
-                </p>
-              );
-            })()}
-          </div>
-
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2 max-w-full">
-            <AtlasTabList<string>
-              ariaLabel="Convergence trajectory quick presets"
-              className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0 max-w-full"
-              value={convergenceMetricId}
-              onChange={setConvergenceMetricId}
-              items={convergenceMetrics.map((mItem) => ({ id: mItem.id, label: mItem.label }))}
-              getTabClassName={(_item, isSelected) =>
-                `relative px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl text-xs font-mono font-semibold transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                  isSelected
-                    ? 'text-white dark:text-zinc-950 font-bold shadow-xs'
-                    : 'bg-zinc-50 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:border-zinc-300'
-                }`
-              }
-              renderActiveIndicator={() => (
-                <m.div
-                  layoutId="compareConvergenceMetric"
-                  className="absolute inset-0 rounded-xl bg-zinc-900 dark:bg-zinc-100 shadow-xs"
-                  transition={SPRING_TACTILE}
-                />
-              )}
-              renderItem={({ item, activeIndicator }) => (
-                <>
-                  {activeIndicator}
-                  <span className="relative z-10">{item.label}</span>
-                </>
-              )}
-            />
-
-            {availableSeriesByDomain.length > 0 && (
-              <AtlasSelect
-                aria-label="Select any multi-year indicator for convergence trajectory"
-                value={convergenceMetricId}
-                onChange={(e) => setConvergenceMetricId(e.target.value)}
-                accent="emerald"
-                size="xs"
-                className="font-semibold py-1.5 min-w-[200px] max-w-[260px]"
-              >
-                {availableSeriesByDomain.map(([domain, list]) => (
-                  <optgroup key={domain} label={domain}>
-                    {list.map((ind) => (
-                      <option key={ind.id} value={ind.id}>
-                        {ind.label}
-                      </option>
-                    ))}
-                  </optgroup>
-                ))}
-              </AtlasSelect>
-            )}
-
-            <button
-              type="button"
-              onClick={() => {
-                const primaryCountry = selectedIds[0] ? `&country=${encodeURIComponent(selectedIds[0])}` : '';
-                navigateToAtlasRoute(`map?metric=${encodeURIComponent(convergenceMetricId)}${primaryCountry}`, onNavigateTab);
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl text-2xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Inspect selected convergence metric spatially on the interactive African map"
-            >
-              <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              <span>Visualize Metric on Map ↗</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => {
-                const yAxis = convergenceMetricId === 'UNDP.HDI.INDEX' ? 'NY.GDP.MKTP.CD' : 'UNDP.HDI.INDEX';
-                navigateToAtlasRoute(
-                  `analytics?tab=correlation&x=${encodeURIComponent(convergenceMetricId)}&y=${encodeURIComponent(yAxis)}`,
-                  onNavigateTab
-                );
-              }}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl text-2xs font-mono font-semibold bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-800 dark:text-indigo-300 border border-indigo-300 dark:border-indigo-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
-              title="Plot this indicator against structural benchmarks in Correlation Analytics"
-            >
-              <TrendingUp className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Plot in Correlation Analytics →</span>
-            </button>
-          </div>
-        </div>
-
-        <div className="h-64 sm:h-72 min-h-[256px] w-full min-w-0 pt-2">
-          <ResponsiveContainer width="100%" height="100%" minWidth={200} minHeight={220}>
-            <LineChart data={convergenceData} margin={{ top: 10, right: 20, left: 0, bottom: 5 }}>
-              <CartesianGrid {...ATLAS_CHART_GRID_PROPS} />
-              <XAxis dataKey="year" {...ATLAS_CHART_AXIS_PROPS} />
-              <YAxis {...ATLAS_CHART_AXIS_PROPS} />
-              <Tooltip
-                content={
-                  <AtlasChartTooltip
-                    labelFormatter={(yr) => {
-                      const activeInd = atlas.getIndicator(convergenceMetricId);
-                      return `${yr} · ${convergenceMetricId} (${activeInd?.preferredSource || 'Curated Snapshot'})`;
-                    }}
-                  />
-                }
-              />
-              <Legend formatter={(value) => <span className="text-zinc-700 dark:text-zinc-300 font-medium text-xs">{value}</span>} />
-              {selectedIds.map((cId, idx) => {
-                const ent = atlas.getEntity(cId);
-                return (
-                  <Line
-                    key={cId}
-                    type="monotone"
-                    dataKey={cId}
-                    name={ent?.name || cId}
-                    stroke={COUNTRY_CHART_COLORS[idx % COUNTRY_CHART_COLORS.length]}
-                    strokeWidth={2.5}
-                    dot={{ r: 4 }}
-                    activeDot={{ r: 6 }}
-                    isAnimationActive={!reducedMotion}
-                  />
-                );
-              })}
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-        <div role="status" aria-live="polite" className="sr-only">
-          Comparing {countries.map(c => c.name).join(', ')} on {activeConvergenceTitle} ({valuationMode.toUpperCase()}, {normalizationScale}).
-        </div>
-        <ChartAccessibleTable
-          caption={`Multi-country convergence trajectory: ${activeConvergenceTitle}`}
-          headers={['Year', ...countries.map(c => c.name)]}
-          rows={convergenceData.map((pt: Record<string, string | number | undefined>) => [
-            pt.year ?? '—',
-            ...selectedIds.map(id => {
-              const val = pt[id];
-              return typeof val === 'number' ? Number(val.toFixed(2)) : (val ?? '—');
-            })
-          ])}
-          summaryLabel="Inspect multi-country trajectory table"
-        />
-      </div>
+      <CompareConvergenceCard
+        countries={countries}
+        selectedIds={selectedIds}
+        convergenceMetricId={convergenceMetricId}
+        onChangeConvergenceMetricId={setConvergenceMetricId}
+        convergenceMetrics={convergenceMetrics}
+        availableSeriesByDomain={availableSeriesByDomain}
+        convergenceData={convergenceData}
+        convergenceYearSpan={convergenceYearSpan}
+        activeConvergenceTitle={activeConvergenceTitle}
+        valuationMode={valuationMode}
+        normalizationScale={normalizationScale}
+        reducedMotion={reducedMotion}
+        countryChartColors={COUNTRY_CHART_COLORS}
+        onNavigateTab={onNavigateTab}
+      />
 
       {/* Valuation/Scale Switchers & Multi-Domain Comparison Matrix */}
       <CompareMetricMatrix

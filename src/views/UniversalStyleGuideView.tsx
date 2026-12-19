@@ -27,6 +27,7 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface UniversalStyleGuideViewProps {
@@ -61,6 +62,12 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   const [activeTab, setActiveTab] = useState<GuideTab>('identity');
   const [lastCartographyTab, setLastCartographyTab] = useState<'cartography' | 'assets'>('cartography');
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   const handleCopy = (text: string, key: string) => {
     void copyToClipboard(text, key, 'Copied token value to clipboard');
@@ -82,24 +89,24 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   };
 
   const primarySections: { id: PrimarySection; label: string; icon: React.ReactNode }[] = [
-    { id: 'identity', label: '1. Identity & Charter', icon: <Award className="w-4 h-4" /> },
-    { id: 'design-system', label: '2. Design System', icon: <Palette className="w-4 h-4" /> },
-    { id: 'cartography-assets', label: '3. Cartography & Seals', icon: <MapIcon className="w-4 h-4" /> },
-    { id: 'multilateral-apis', label: '4. 17 Multilateral APIs', icon: <Database className="w-4 h-4" /> },
-    { id: 'ethics-governance', label: '5. Governance & Citations', icon: <ShieldCheck className="w-4 h-4" /> }
+    { id: 'identity', label: tOr('style_guide.tab.identity', '1. Identity & Charter'), icon: <Award className="w-4 h-4" /> },
+    { id: 'design-system', label: tOr('style_guide.tab.design_system', '2. Design System'), icon: <Palette className="w-4 h-4" /> },
+    { id: 'cartography-assets', label: tOr('style_guide.tab.cartography_assets', '3. Cartography & Seals'), icon: <MapIcon className="w-4 h-4" /> },
+    { id: 'multilateral-apis', label: tOr('style_guide.tab.multilateral_apis', '4. 17 Multilateral APIs'), icon: <Database className="w-4 h-4" /> },
+    { id: 'ethics-governance', label: tOr('style_guide.tab.ethics_governance', '5. Governance & Citations'), icon: <ShieldCheck className="w-4 h-4" /> }
   ];
 
   return (
-    <section aria-label="Universal Style Guide and Living Systems Matrix" className="density-section w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-density={density}>
+    <section aria-label={tOr('style_guide.aria_label', 'Universal Style Guide and Living Systems Matrix')} className="density-section w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8" data-density={density}>
       {/* Editorial Header Masthead */}
       <header className="density-card rounded-3xl p-6 sm:p-10 border border-stone-200/90 dark:border-stone-800/90 bg-gradient-to-br from-parchment via-white to-ink-warm-light dark:from-stone-950 dark:via-stone-900 dark:to-[#1A1816] shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2.5 max-w-2xl">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-              Afriata Architectural Monograph · Living Design Constitution
+              {tOr('style_guide.eyebrow', 'Afriata Architectural Monograph · Living Design Constitution')}
             </p>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-stone-900 dark:text-stone-100 font-serif text-balance">
-              Universal Style Guide & Living Systems Matrix
+              {tOr('style_guide.title', 'Universal Style Guide & Living Systems Matrix')}
             </h1>
             <p className="editorial-reading-lane !mx-0 density-prose text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
               A curated architectural manual unifying cartographic coordinate standards, the Japandi-Sahel visual design system, the 17 multilateral &amp; specialized API ingestion pipeline, and scholarly attribution frameworks curated by <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>.
@@ -114,7 +121,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
               >
                 <BookOpen className="w-4 h-4" />
-                <span>Open Interactive Monograph</span>
+                <span>{tOr('style_guide.open_monograph', 'Open Interactive Monograph')}</span>
                 <Maximize2 className="w-3.5 h-3.5 opacity-80" />
               </button>
             )}
@@ -124,7 +131,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 dark:hover:bg-white text-white dark:text-stone-900 text-xs font-bold transition-all shadow-sm cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 focus-visible:ring-offset-2"
             >
               <FileText className="w-4 h-4" />
-              <span>Read Markdown Monograph</span>
+              <span>{tOr('style_guide.read_markdown', 'Read Markdown Monograph')}</span>
               <ExternalLink className="w-3 h-3 opacity-60" />
             </a>
           </div>
@@ -176,8 +183,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
             onChange={selectCartographySubTab}
             className="inline-flex items-center gap-1 p-1 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200/80 dark:border-stone-800"
             items={[
-              { id: 'cartography' as const, tabId: 'style-guide-subtab-cartography', controlsId: 'style-guide-subpanel-cartography', label: 'Cartography & Geodesy', icon: <MapIcon className="w-3.5 h-3.5" /> },
-              { id: 'assets' as const, tabId: 'style-guide-subtab-assets', controlsId: 'style-guide-subpanel-assets', label: 'Vector Seals & Archives', icon: <Layers className="w-3.5 h-3.5" /> },
+              { id: 'cartography' as const, tabId: 'style-guide-subtab-cartography', controlsId: 'style-guide-subpanel-cartography', label: tOr('style_guide.subtab.cartography', 'Cartography & Geodesy'), icon: <MapIcon className="w-3.5 h-3.5" /> },
+              { id: 'assets' as const, tabId: 'style-guide-subtab-assets', controlsId: 'style-guide-subpanel-assets', label: tOr('style_guide.subtab.assets', 'Vector Seals & Archives'), icon: <Layers className="w-3.5 h-3.5" /> },
             ]}
             getTabClassName={(_item, isSelected) =>
               `inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${

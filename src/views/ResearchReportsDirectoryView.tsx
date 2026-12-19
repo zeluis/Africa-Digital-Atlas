@@ -28,6 +28,7 @@ import type { IngestionResult } from '../data/notebookIngestionPipeline';
 import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 interface ResearchReportsDirectoryViewProps {
   onSelectReport: (reportId: string) => void;
@@ -49,6 +50,12 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const [isIngestionModalOpen, setIsIngestionModalOpen] = useState<boolean>(false);
   const [ingestionTargetMode, setIngestionTargetMode] = useState<'reports' | 'working-papers'>('reports');
   const [refreshTick, setRefreshTick] = useState<number>(0);
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -122,13 +129,13 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
           <div className="space-y-2 max-w-3xl">
             <div className="inline-flex items-center gap-2 text-xs font-mono font-semibold text-indigo-700 dark:text-indigo-300">
               <BookOpen className="w-3.5 h-3.5" />
-              <span>Curated Research &amp; Literature Synthesis Archive</span>
+              <span>{tOr('report.directory_badge', 'Curated Research & Literature Synthesis Archive')}</span>
             </div>
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black text-zinc-900 dark:text-white font-serif tracking-tight">
-              African Research &amp; Analytical Reports
+              {tOr('report.directory_title', 'African Research & Analytical Reports')}
             </h1>
             <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Explore curated literature syntheses spanning evolutionary genomics, international reparatory jurisprudence, macroeconomic development, and the enduring material legacies of the Transatlantic Slave Trade, each linked to primary peer-reviewed DOIs via Crossref concordance.
+              {tOr('report.directory_desc', 'Explore curated literature syntheses spanning evolutionary genomics, international reparatory jurisprudence, macroeconomic development, and the enduring material legacies of the Transatlantic Slave Trade, each linked to primary peer-reviewed DOIs via Crossref concordance.')}
             </p>
           </div>
 
@@ -140,7 +147,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               title="Audit all DOIs with live Crossref API or upload custom JSON concordance"
             >
               <ShieldCheck className="w-4 h-4" />
-              <span>Validate DOIs (Crossref)</span>
+              <span>{tOr('report.validate_dois', 'Validate DOIs (Crossref)')}</span>
             </button>
 
             <button
@@ -153,7 +160,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               title="Import Google Notebook Markdown or .md report into content/reports"
             >
               <Upload className="w-4 h-4" />
-              <span>Import Report (.md)</span>
+              <span>{tOr('report.import_report', 'Import Report (.md)')}</span>
             </button>
 
             <button
@@ -166,7 +173,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               title="Import Afriata Working Paper (.md) into content/working-papers"
             >
               <Sparkles className="w-4 h-4" />
-              <span>Import Working Paper (.md)</span>
+              <span>{tOr('report.import_working_paper', 'Import Working Paper (.md)')}</span>
             </button>
 
             {onNavigateToEthnicTree && (
@@ -176,7 +183,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                 className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-zinc-950 transition-all cursor-pointer shadow-md"
               >
                 <Layers className="w-4 h-4" />
-                <span>Explore Ethnic Tree of Life</span>
+                <span>{tOr('report.explore_tree', 'Explore Ethnic Tree of Life')}</span>
               </button>
             )}
           </div>
@@ -190,8 +197,8 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               type="text"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
-              placeholder="Search by topic, author, or keyword..."
-              aria-label="Search research reports by topic, author, or keyword"
+              placeholder={tOr('report.search_placeholder', 'Search by topic, author, or keyword...')}
+              aria-label={tOr('report.search_placeholder', 'Search research reports by topic, author, or keyword')}
               className="w-full pl-10 pr-4 py-2 rounded-2xl bg-zinc-50 dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 text-xs text-zinc-800 dark:text-zinc-200 placeholder-zinc-400 outline-none focus:ring-2 focus:ring-indigo-500/30 transition-all"
             />
           </div>
@@ -199,11 +206,11 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
           {/* Category Filter Pills */}
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
             {[
-              { id: 'all', label: 'All Disciplines' },
-              { id: 'genetics', label: 'Genetics & Admixture' },
-              { id: 'international-law', label: 'International Law' },
-              { id: 'development-sociology', label: 'Development & Economics' },
-              { id: 'working-papers', label: 'Afriata Working Papers' }
+              { id: 'all', label: tOr('report.category_all', 'All Disciplines') },
+              { id: 'genetics', label: tOr('report.category_genetics', 'Genetics & Admixture') },
+              { id: 'international-law', label: tOr('report.category_law', 'International Law') },
+              { id: 'development-sociology', label: tOr('report.category_development', 'Development & Economics') },
+              { id: 'working-papers', label: tOr('report.category_working_papers', 'Afriata Working Papers') }
             ].map(pill => (
               <button
                 key={pill.id}
@@ -227,7 +234,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
         <div className="space-y-3">
           <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-rose-700 dark:text-rose-300 font-mono">
             <Anchor className="w-4 h-4" />
-            <span>Foundational Master Monographs</span>
+            <span>{tOr('report.featured_monographs', 'Foundational Master Monographs')}</span>
           </div>
 
           <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -260,7 +267,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                 <div className="w-full pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                   <span>{mono.authors[0]}</span>
                   <span className="font-semibold text-rose-700 dark:text-rose-300 flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    <span>Read Treatise</span>
+                    <span>{tOr('report.read_treatise', 'Read Treatise')}</span>
                     <ChevronRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -273,7 +280,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
       {/* Main Filtered Research Reports Grid */}
       <div className="space-y-3">
         <div className="flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-mono">
-          <span>Literature Synthesis Reports ({filteredReports.length})</span>
+          <span>{tOr('report.peer_reviewed', 'Literature Synthesis Reports')} ({filteredReports.length})</span>
         </div>
 
         <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
@@ -322,7 +329,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                   {rep.authors[0]}
                 </span>
                 <span className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
-                  <span>Read Report</span>
+                  <span>{tOr('report.read_report', 'Read Report')}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </span>
               </div>

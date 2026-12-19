@@ -5,34 +5,21 @@ import { WIKIPEDIA_BLOC_DOSSIERS, useWikipediaBlocAtlasLoaded } from '../data/wi
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
-import { CountryFlag } from './CountryFlag';
 import { AtlasSelect } from './common/AtlasSelect';
-import { AtlasTabList } from './common/AtlasTabList';
+import { BlocWikiDossierTabs, type BlocWikiTabId } from './blocs/BlocWikiDossierTabs';
+import { BlocMemberStatesGrid } from './blocs/BlocMemberStatesGrid';
 import { formatPopulation, formatGDP, formatCurrency } from '../data/atlas-formatters';
-import { 
-  Layers, 
-  Search, 
-  ChevronRight, 
+import {
+  Layers,
   ChevronDown,
-  ArrowRightLeft, 
+  ArrowRightLeft,
   Building2,
-  Users,
-  Coins,
   TrendingUp,
-  Award,
   BookOpen,
   ExternalLink,
   Globe,
-  Compass,
-  Landmark,
-  Trees,
-  Scale,
   FileText,
-  Languages,
-  Sparkles,
-  MapPin,
-  ShieldCheck,
-  Activity
+  Languages
 } from 'lucide-react';
 
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -55,8 +42,6 @@ const resolveCanonicalBlocId = (raw?: string): EntityBlocId | undefined => {
   return matched;
 };
 
-type WikiTabId = 'overview' | 'indicators' | 'demographics' | 'geography' | 'landmarks' | 'institutions';
-
 export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   onSelectCountry,
   initialBlocId = 'ECOWAS',
@@ -69,7 +54,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   const [searchFilter, setSearchFilter] = useState('');
   const [compareBlocId, setCompareBlocId] = useState<EntityBlocId>('EAC');
   const [showCompareMode, setShowCompareMode] = useState(false);
-  const [activeWikiTab, setActiveWikiTab] = useState<WikiTabId>('overview');
+  const [activeWikiTab, setActiveWikiTab] = useState<BlocWikiTabId>('overview');
 
   const wikiLoaded = useWikipediaBlocAtlasLoaded();
   const headerLoaded = useCountryHeaderDataLoaded();
@@ -607,244 +592,11 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 </div>
 
                 {/* Rich Wikipedia Dossier Section Tabs */}
-                <div className="border-t border-zinc-200/80 dark:border-zinc-800 pt-5 space-y-4">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <AtlasTabList
-                      ariaLabel="Regional bloc dossier modules"
-                      value={activeWikiTab}
-                      onChange={setActiveWikiTab}
-                      className="flex items-center gap-1.5 p-1 rounded-2xl bg-zinc-100/90 dark:bg-zinc-800/90 overflow-x-auto custom-scrollbar max-w-full"
-                      items={[
-                        { id: 'overview' as const, label: 'Summary', icon: <BookOpen className="w-3.5 h-3.5" /> },
-                        { id: 'indicators' as const, label: 'Indicators & Trade', icon: <TrendingUp className="w-3.5 h-3.5" /> },
-                        { id: 'demographics' as const, label: 'Demographics', icon: <Users className="w-3.5 h-3.5" /> },
-                        { id: 'geography' as const, label: 'Geography & Biomes', icon: <Compass className="w-3.5 h-3.5" /> },
-                        { id: 'landmarks' as const, label: 'Landmarks & Ecology', icon: <Trees className="w-3.5 h-3.5" /> },
-                        { id: 'institutions' as const, label: 'Treaties & Organs', icon: <Scale className="w-3.5 h-3.5" /> },
-                      ].map(t => ({
-                        ...t,
-                        tabId: `bloc-tab-${t.id}`,
-                        controlsId: `bloc-panel-${t.id}`,
-                      }))}
-                      getTabClassName={(_item, isActive) =>
-                        `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all whitespace-nowrap cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
-                          isActive
-                            ? 'bg-white dark:bg-zinc-950 text-zinc-950 dark:text-zinc-50 shadow-xs font-bold'
-                            : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-                        }`
-                      }
-                      renderItem={({ item, isActive }) => (
-                        <>
-                          <span className={isActive ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-400'}>
-                            {item.icon}
-                          </span>
-                          <span>{item.label}</span>
-                        </>
-                      )}
-                    />
-                  </div>
-
-                  {/* Tab Content Display */}
-                  <div 
-                    role="tabpanel" 
-                    id={`bloc-panel-${activeWikiTab}`} 
-                    aria-labelledby={`bloc-tab-${activeWikiTab}`} 
-                    className="p-4 rounded-2xl bg-zinc-50/80 dark:bg-zinc-950/60 border border-zinc-200/70 dark:border-zinc-800 min-h-[140px]"
-                  >
-                    {!wikiDossier && (
-                      <p className="text-xs text-zinc-500 dark:text-zinc-400 py-4">
-                        Loading institutional and geographic bloc dossier...
-                      </p>
-                    )}
-                    {wikiDossier && activeWikiTab === 'overview' && (
-                      <div className="space-y-3">
-                        <div className="space-y-2">
-                          {wikiDossier.summaryNarrative.map((para, idx) => (
-                            <p key={idx} className="text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                              {para}
-                            </p>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {wikiDossier && activeWikiTab === 'indicators' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                        <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Customs Union Status</div>
-                          <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.customsUnionStatus}</div>
-                        </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Trade Integration Score</div>
-                          <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.tradeIntegrationScore}</div>
-                        </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Intra-Bloc Trade Share</div>
-                          <div className="font-bold text-emerald-700 dark:text-emerald-400 font-mono">{wikiDossier.indicators.intraBlocTradeShare}</div>
-                        </div>
-                        <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Monetary Framework</div>
-                          <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.monetaryFramework}</div>
-                        </div>
-                        <div className="sm:col-span-2 space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="font-mono text-3xs uppercase font-bold text-zinc-500">Key Economic Pillars</div>
-                          <div className="flex flex-wrap gap-1.5 pt-1">
-                            {wikiDossier.indicators.keyEconomicPillars.map((pillar, i) => (
-                              <span key={i} className="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-semibold text-xs border border-emerald-200/60 dark:border-emerald-800/50">
-                                {pillar}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {wikiDossier && activeWikiTab === 'demographics' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Total Population</div>
-                          <div className="text-lg font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.demographics.estimatedPopulation}</div>
-                          <div className="text-3xs text-zinc-500 mt-1">Regional estimate</div>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Urbanization Rate</div>
-                          <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-1 font-mono">{wikiDossier.demographics.urbanizationRate}</div>
-                          <div className="text-3xs text-zinc-500 mt-1">Living in urban hubs</div>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Median Age</div>
-                          <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-1 font-mono">{wikiDossier.demographics.medianAge}</div>
-                          <div className="text-3xs text-zinc-500 mt-1">Demographic profile</div>
-                        </div>
-                        <div className="sm:col-span-3 p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-2">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Major Ethnolinguistic Phyla & Tongues</div>
-                          <div className="flex flex-wrap gap-2">
-                            {wikiDossier.demographics.majorEthnolinguisticPhyla.map((phylum, i) => (
-                              <span key={i} className="px-3 py-1 rounded-lg bg-zinc-100 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-medium">
-                                {phylum}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </div>
-                    )}
-
-                    {wikiDossier && activeWikiTab === 'geography' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Total Land Territory</div>
-                          <div className="text-base font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.geography.landAreaKm2Formatted}</div>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Dominant Climate Zones</div>
-                          <div className="font-semibold text-zinc-800 dark:text-zinc-200 mt-1">{wikiDossier.geography.climateZones.join(', ')}</div>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Major Waterways & Basins</div>
-                          <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.geography.majorWaterways.map((w, i) => (
-                              <li key={i}>{w}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Dominant Biomes & Ecosystems</div>
-                          <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.geography.dominantBiomes.map((b, i) => (
-                              <li key={i}>{b}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-
-                    {wikiDossier && activeWikiTab === 'landmarks' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                            <Trees className="w-3.5 h-3.5" />
-                            <span>Transboundary Reserves & Corridors</span>
-                          </div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.landmarksEcology.transboundaryReserves.map((r, i) => (
-                              <li key={i}>{r}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
-                            <Globe className="w-3.5 h-3.5" />
-                            <span>UNESCO Biospheres & World Heritage</span>
-                          </div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.landmarksEcology.unescoBiospheres.map((u, i) => (
-                              <li key={i}>{u}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                            <Landmark className="w-3.5 h-3.5" />
-                            <span>Notable Geographic Landmarks</span>
-                          </div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.landmarksEcology.notableLandmarks.map((l, i) => (
-                              <li key={i}>{l}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            <span>Ecological Vulnerabilities & Pressures</span>
-                          </div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.landmarksEcology.ecologicalThreats.map((t, i) => (
-                              <li key={i}>{t}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-
-                    {wikiDossier && activeWikiTab === 'institutions' && (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Executive Organs & Councils</div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.institutionsTreaties.executiveOrgans.map((o, i) => (
-                              <li key={i}>{o}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Parliamentary & Judicial Bodies</div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.institutionsTreaties.parliamentaryOrJudicialBodies.map((p, i) => (
-                              <li key={i}>{p}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Development & Financial Banks</div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.institutionsTreaties.financialInstitutions.map((f, i) => (
-                              <li key={i}>{f}</li>
-                            ))}
-                          </ul>
-                        </div>
-                        <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
-                          <div className="text-3xs uppercase font-mono font-bold text-zinc-500">Key Protocols & Treaties</div>
-                          <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
-                            {wikiDossier.institutionsTreaties.landmarkAgreements.map((a, i) => (
-                              <li key={i}>{a}</li>
-                            ))}
-                          </ul>
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                </div>
+                <BlocWikiDossierTabs
+                  activeWikiTab={activeWikiTab}
+                  onChangeTab={setActiveWikiTab}
+                  wikiDossier={wikiDossier}
+                />
               </div>
             </m.div>
           </AnimatePresence>
@@ -852,126 +604,14 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
       </div>
 
       {/* Bottom Section: Full-Width Member States Panel with Controlled Top Margin */}
-      <AnimatePresence mode="wait">
-        <m.div
-          key={`members-${selectedBlocId}`}
-          initial={{ opacity: 0, y: 12 }}
-          animate={{ opacity: 1, y: 0 }}
-          exit={{ opacity: 0, y: -8 }}
-          transition={{ duration: 0.28, ease: 'easeOut' }}
-          className="mt-8 sm:mt-10 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm w-full"
-        >
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <h2 className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-200 font-mono flex items-center gap-2">
-                <Users className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>{currentBloc.shortName} Member States ({currentMembers.length})</span>
-              </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                Detailed sovereign profiles, total population, nominal GDP, official languages, and government systems
-              </p>
-            </div>
-            <div className="relative w-full sm:w-80">
-              <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-3" />
-              <input
-                type="text"
-                aria-label="Filter bloc member states by country, capital, language, or government"
-                value={searchFilter}
-                onChange={e => setSearchFilter(e.target.value)}
-                placeholder="Filter by country, capital, language, or government..."
-                className="w-full bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 text-xs py-2.5 pl-10 pr-4 rounded-2xl focus:outline-none focus:ring-2 focus:ring-emerald-500 transition-all"
-              />
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {currentMembers.map(entity => {
-              const headerMeta = COUNTRY_HEADER_DATA[entity.id];
-              const pop = atlas.getIndicatorValue(entity.id, 'SP.POP.TOTL') ?? atlas.getIndicatorValue(entity.id, 'POPULATION') ?? 0;
-              const gdp = atlas.getIndicatorValue(entity.id, 'NY.GDP.MKTP.CD') ?? atlas.getIndicatorValue(entity.id, 'GDP_NOMINAL') ?? 0;
-              const officialLangs = headerMeta?.languages?.official?.length 
-                ? headerMeta.languages.official.join(', ') 
-                : (entity.languages?.official?.join(', ') || 'Official Language');
-              const govtType = headerMeta?.governmentType || entity.governmentType || 'Constitutional Republic';
-              const capitalCity = headerMeta?.capital || entity.capital;
-
-              return (
-                <m.div
-                  key={entity.id}
-                  whileHover={{ y: -3 }}
-                  whileTap={{ scale: 0.98 }}
-                  onClick={() => onSelectCountry(entity.id)}
-                  className="flex flex-col justify-between p-4 sm:p-5 rounded-2xl bg-zinc-50/90 dark:bg-zinc-950/60 hover:bg-zinc-100 dark:hover:bg-zinc-800/90 border border-zinc-200/80 dark:border-zinc-800 hover:border-emerald-500/60 dark:hover:border-emerald-500/60 transition-all text-left group cursor-pointer shadow-xs space-y-4"
-                >
-                  {/* Top Bar: Flag, Name, Capital, and ISO Badge */}
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <CountryFlag entityId={entity.id} size="md" />
-                      <div className="min-w-0">
-                        <div className="font-bold text-sm text-zinc-950 dark:text-zinc-50 group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors truncate">
-                          {entity.name}
-                        </div>
-                        <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
-                          <MapPin className="w-3 h-3 text-zinc-400 shrink-0" />
-                          <span className="truncate">{capitalCity}</span>
-                        </div>
-                      </div>
-                    </div>
-                    <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-zinc-200/70 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 shrink-0">
-                      {entity.id}
-                    </span>
-                  </div>
-
-                  {/* Micro Metrics Grid: POP & GDP */}
-                  <div className="grid grid-cols-2 gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-800/80">
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800/80">
-                      <div className="flex items-center gap-1 text-3xs font-mono uppercase font-bold text-zinc-500">
-                        <Users className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                        <span>Total POP</span>
-                      </div>
-                      <div className="font-mono font-bold text-xs text-zinc-900 dark:text-zinc-100 mt-0.5">
-                        {pop > 0 ? formatPopulation(pop) : '—'}
-                      </div>
-                    </div>
-
-                    <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800/80">
-                      <div className="flex items-center gap-1 text-3xs font-mono uppercase font-bold text-zinc-500">
-                        <Coins className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                        <span>Total GDP</span>
-                      </div>
-                      <div className="font-mono font-bold text-xs text-zinc-900 dark:text-zinc-100 mt-0.5">
-                        {gdp > 0 ? formatGDP(gdp) : '—'}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Governance & Language Profile Details */}
-                  <div className="space-y-1.5 pt-1 text-2xs text-zinc-600 dark:text-zinc-400">
-                    <div className="flex items-start gap-1.5">
-                      <Languages className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
-                      <div className="min-w-0 line-clamp-1">
-                        <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">Official:</strong> {officialLangs}
-                      </div>
-                    </div>
-                    <div className="flex items-start gap-1.5">
-                      <Landmark className="w-3.5 h-3.5 text-zinc-400 shrink-0 mt-0.5" />
-                      <div className="min-w-0 line-clamp-1">
-                        <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">Government:</strong> {govtType}
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Footer Action */}
-                  <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800/80 flex items-center justify-between text-xs font-semibold text-emerald-700 dark:text-emerald-400 group-hover:underline">
-                    <span>Inspect Sovereign Profile</span>
-                    <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
-                  </div>
-                </m.div>
-              );
-            })}
-          </div>
-        </m.div>
-      </AnimatePresence>
+      <BlocMemberStatesGrid
+        selectedBlocId={selectedBlocId}
+        blocShortName={currentBloc.shortName}
+        members={currentMembers}
+        searchFilter={searchFilter}
+        onChangeSearchFilter={setSearchFilter}
+        onSelectCountry={onSelectCountry}
+      />
     </section>
   );
 };

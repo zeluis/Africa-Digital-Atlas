@@ -27,8 +27,7 @@ import {
   Dna,
   Scale,
   Download,
-  Image as ImageIcon,
-  ExternalLink
+  Image as ImageIcon
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
@@ -56,26 +55,7 @@ const QueryBuilderPanel = lazyWithRetry(
   () => import('../components/slaveVoyages/QueryBuilderPanel').then(m => ({ default: m.QueryBuilderPanel })),
   'QueryBuilderPanel'
 );
-const MolecularLegaciesView = lazyWithRetry(
-  () => import('../components/slaveVoyages/MolecularLegaciesView').then(m => ({ default: m.MolecularLegaciesView })),
-  'MolecularLegaciesView'
-);
-const AfricanDevelopmentMasterReportView = lazyWithRetry(
-  () => import('./AfricanDevelopmentMasterReportView').then(m => ({ default: m.AfricanDevelopmentMasterReportView })),
-  'AfricanDevelopmentMasterReportView'
-);
-const SlaveVoyagesEssaysViewer = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveVoyagesEssaysViewer').then(m => ({ default: m.SlaveVoyagesEssaysViewer })),
-  'SlaveVoyagesEssaysViewer'
-);
-const StorytellingGallery = lazyWithRetry(
-  () => import('../components/slaveVoyages/StorytellingGallery').then(m => ({ default: m.StorytellingGallery })),
-  'StorytellingGallery'
-);
-const SlaveTradeIconography = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeIconography').then(m => ({ default: m.SlaveTradeIconography })),
-  'SlaveTradeIconography'
-);
+import { SlaveTradeScholarshipSection } from '../components/slaveVoyages/SlaveTradeScholarshipSection';
 const SlaveTradeRegistriesSection = lazyWithRetry(
   () => import('../components/slaveVoyages/SlaveTradeRegistriesSection').then(m => ({ default: m.SlaveTradeRegistriesSection })),
   'SlaveTradeRegistriesSection'
@@ -83,10 +63,6 @@ const SlaveTradeRegistriesSection = lazyWithRetry(
 const SlaveTradeAnalyticsPanel = lazyWithRetry(
   () => import('../components/slaveVoyages/SlaveTradeAnalyticsPanel').then(m => ({ default: m.SlaveTradeAnalyticsPanel })),
   'SlaveTradeAnalyticsPanel'
-);
-const SlaveTradeMethodologyPanel = lazyWithRetry(
-  () => import('../components/slaveVoyages/SlaveTradeMethodologyPanel').then(m => ({ default: m.SlaveTradeMethodologyPanel })),
-  'SlaveTradeMethodologyPanel'
 );
 
 export type SlaveTradeSubTab =
@@ -357,7 +333,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
   return (
     <section
-      aria-label="Atlantic Slave Trade Data Atlas and Historical Demography Observatory"
+      aria-label={tOr('slave_trade.aria_label', 'Atlantic Slave Trade Data Atlas and Historical Demography Observatory')}
       data-density={density}
       className={isMapActive ? 'w-full flex-1 flex flex-col animate-in fade-in duration-200 text-left' : 'density-section animate-in fade-in duration-200 text-left'}
     >
@@ -376,17 +352,17 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   <span>Snapshot {SLAVEVOYAGES_METADATA.version}</span>
                 </div>
                 <h1 className="type-headline-lg font-serif-display font-bold tracking-tight text-stone-900 dark:text-[#FAFAF9]">
-                  Atlantic Slave Trade Data Atlas
+                  {tOr('slave_trade.title', 'Atlantic Slave Trade Data Atlas')}
                 </h1>
                 <p className="density-prose type-body-archival font-serif-book text-stone-600 dark:text-[#D6D3D1] leading-relaxed max-w-3xl">
-                  A curated research repository and geospatial analytics engine documenting four centuries of forced trans-Atlantic and intra-American maritime migrations (1514–1866), grounded in surviving archival records and statistical imputation.
+                  {tOr('slave_trade.subtitle', 'A curated research repository and geospatial analytics engine documenting four centuries of forced trans-Atlantic and intra-American maritime migrations (1514–1866), grounded in surviving archival records and statistical imputation.')}
                 </p>
               </div>
 
               {/* Epistemic Certainty Mode Switcher */}
               <div className="shrink-0 space-y-2 bg-white/80 dark:bg-zinc-900/90 p-4 rounded-2xl border border-parchment-sand dark:border-zinc-800 backdrop-blur-xs shadow-xs">
                 <p className="text-2xs font-mono uppercase font-bold text-stone-500 dark:text-zinc-400">
-                  Epistemic Certainty Mode
+                  {tOr('slave_trade.epistemic_mode', 'Epistemic Certainty Mode')}
                 </p>
                 <EpistemicStatusBadge
                   currentMode={filters.epistemicMode}
@@ -419,7 +395,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   {(headline.embarked / 1000000).toFixed(2)}M
                 </p>
                 <span className="text-3xs text-stone-500 dark:text-zinc-400 block font-mono">
-                  {filters.epistemicMode === 'observed' ? 'Observed in logs' : 'Observed + Imputed'}
+                  {filters.epistemicMode === 'observed' ? tOr('slave_trade.observed_logs', 'Observed in logs') : tOr('slave_trade.observed_imputed', 'Observed + Imputed')}
                 </span>
               </div>
 
@@ -432,7 +408,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   {(headline.disembarked / 1000000).toFixed(2)}M
                 </p>
                 <span className="text-3xs text-stone-500 dark:text-zinc-400 block font-mono">
-                  Arrived in Americas
+                  {tOr('slave_trade.arrived_americas', 'Arrived in Americas')}
                 </span>
               </div>
 
@@ -445,7 +421,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   {headline.mortalityRate}%
                 </p>
                 <span className="text-3xs text-[#991B1B] dark:text-rose-300/80 block font-mono">
-                  {(headline.livesLost / 1000000).toFixed(2)}M lost at sea
+                  {(headline.livesLost / 1000000).toFixed(2)}M {tOr('slave_trade.lost_at_sea', 'lost at sea')}
                 </span>
               </div>
 
@@ -455,7 +431,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   <Calendar className="w-4 h-4 text-[#4F46E5] dark:text-indigo-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-stone-900 dark:text-zinc-100">
-                  352 Years
+                  {tOr('slave_trade.years_label', '352 Years')}
                 </p>
                 <span className="text-3xs text-stone-500 dark:text-zinc-400 block font-mono">
                   {headline.yearsCovered}
@@ -487,7 +463,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-parchment-warm dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 border border-parchment-sand dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors shadow-xs shrink-0 self-start xl:self-auto"
               >
                 <Download className="w-3.5 h-3.5 text-orange-700 dark:text-emerald-400" />
-                <span>Export &amp; Cite</span>
+                <span>{tOr('slave_trade.export_cite', 'Export & Cite')}</span>
               </button>
             </div>
           </header>
@@ -498,7 +474,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 <Anchor className="w-4 h-4 text-orange-700 dark:text-orange-400 shrink-0" />
                 <div className="min-w-0">
                   <h1 className="text-sm sm:text-base font-serif-display font-bold text-stone-900 dark:text-zinc-100 truncate">
-                    Atlantic Slave Trade Data Atlas
+                    {tOr('slave_trade.title', 'Atlantic Slave Trade Data Atlas')}
                   </h1>
                   <p className="text-2xs font-mono text-stone-500 dark:text-zinc-400 truncate">
                     {headline.voyagesCount.toLocaleString()} voyages · {(headline.embarked / 1000000).toFixed(2)}M embarked · {headline.mortalityRate}% mortality
@@ -532,7 +508,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 border border-parchment-sand dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5 text-orange-700 dark:text-emerald-400" />
-                  <span className="hidden sm:inline">Export &amp; Cite</span>
+                  <span className="hidden sm:inline">{tOr('slave_trade.export_cite', 'Export & Cite')}</span>
                 </button>
               </div>
             </div>
@@ -691,119 +667,15 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 05: SCHOLARSHIP, METHODOLOGY & COMPANION ARCHIVES */}
       {activeSection === 'scholarship' && (
-        <div
-          role="tabpanel"
-          id="slavetrade-section-panel-scholarship"
-          aria-labelledby="slavetrade-section-tab-scholarship"
-          className="space-y-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <AtlasTabList
-              ariaLabel="Scholarship and methodology views"
-              value={activeSubTab}
-              onChange={selectSubTab}
-              className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
-              items={scholarshipTabs.map(tab => {
-                const Icon = tab.icon;
-                return {
-                  id: tab.id,
-                  tabId: `slavetrade-sch-tab-${tab.id}`,
-                  controlsId: `slavetrade-sch-panel-${tab.id}`,
-                  icon: <Icon className="w-3.5 h-3.5 shrink-0" />,
-                  label: tab.label,
-                };
-              })}
-              getTabClassName={(_item, isActive) =>
-                `px-3.5 py-2 rounded-lg text-xs font-semibold flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
-                  isActive
-                    ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs font-bold'
-                    : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
-                }`
-              }
-            />
-
-            {/* Companion Module Quick Links */}
-            <div className="flex flex-wrap items-center gap-2 text-xs">
-              {companionLinks.map(item => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={item.onClick}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-amber-50 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 font-semibold transition-colors cursor-pointer"
-                >
-                  <span>{item.title}</span>
-                  <ExternalLink className="w-3 h-3 opacity-60" />
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {activeSubTab === 'essays' && (
-            <div
-              role="tabpanel"
-              id="slavetrade-sch-panel-essays"
-              aria-labelledby="slavetrade-sch-tab-essays"
-            >
-              <Suspense
-                fallback={
-                  <div className="p-12 text-center text-xs font-mono text-zinc-400">
-                    Loading Scholarly Essays &amp; Visual Storytelling...
-                  </div>
-                }
-              >
-                <div className="space-y-12">
-                  <StorytellingGallery
-                    onSelectVoyage={(voyage: CanonicalVoyage) => setSelectedVoyage(voyage)}
-                    onSelectEssay={(essayId: string) => {
-                      setActiveEssayId(essayId);
-                      const element = document.getElementById('academic-essay-reader');
-                      if (element) {
-                        element.scrollIntoView({ behavior: 'smooth' });
-                      }
-                    }}
-                  />
-                  <div id="academic-essay-reader" className="pt-4">
-                    <SlaveVoyagesEssaysViewer
-                      activeEssayId={activeEssayId}
-                      onSelectEssay={(id: string) => setActiveEssayId(id)}
-                    />
-                  </div>
-                </div>
-              </Suspense>
-            </div>
-          )}
-
-          {activeSubTab === 'methodology' && (
-            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Methodology &amp; API Specification...</div>}>
-              <SlaveTradeMethodologyPanel />
-            </Suspense>
-          )}
-
-          {/* Inline Fallbacks when Standalone Route Callbacks Are Not Provided */}
-          {activeSubTab === 'molecular' && (
-            <div role="tabpanel" id="slavetrade-sch-panel-molecular">
-              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Paleogenomics Synthesis...</div>}>
-                <MolecularLegaciesView />
-              </Suspense>
-            </div>
-          )}
-
-          {activeSubTab === 'foundations' && (
-            <div role="tabpanel" id="slavetrade-sch-panel-foundations">
-              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Foundations of African Development Monograph...</div>}>
-                <AfricanDevelopmentMasterReportView />
-              </Suspense>
-            </div>
-          )}
-
-          {activeSubTab === 'iconography' && (
-            <div role="tabpanel" id="slavetrade-sch-panel-iconography">
-              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Historical Iconography Archive...</div>}>
-                <SlaveTradeIconography />
-              </Suspense>
-            </div>
-          )}
-        </div>
+        <SlaveTradeScholarshipSection
+          activeSubTab={activeSubTab}
+          selectSubTab={(tab) => selectSubTab(tab as SlaveTradeSubTab)}
+          scholarshipTabs={scholarshipTabs}
+          companionLinks={companionLinks}
+          activeEssayId={activeEssayId}
+          setActiveEssayId={setActiveEssayId}
+          onSelectVoyage={(voyage: CanonicalVoyage) => setSelectedVoyage(voyage)}
+        />
       )}
 
       {/* Voyage Dossier Modal */}

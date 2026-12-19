@@ -2,13 +2,9 @@ import React, { useState, useEffect, useRef, useCallback, useMemo, Suspense } fr
 import './ethnicTreeCanvas.css';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
-import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
-import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
 import {
   VBW,
   VBH,
-  CX,
-  CY,
   AFRIATA_COUNTRY_CONDUITS,
 } from '../../data/afriataMasterTreeData';
 import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
@@ -16,29 +12,21 @@ import { findWikipediaEntry, useWikipediaAtlasLoaded } from '../../data/wikipedi
 import { useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { useFocalCanvasPanZoom } from '../../hooks/usePanZoomViewport';
 import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
-import type { WorkerSearchRequest, WorkerSearchResponse } from '../../workers/ethnicAtlasWorker';
 import {
   SelectedEntityData,
   COUNTRY_TO_GEO_ID_MAP,
   getGeoCountryId,
-  HISTORICAL_REGION_COUNTRY_MAP,
-  getCachedEthnicTreeSvg,
-  loadSharedEthnicTreeSvg,
-  normalizeCountrySlug,
 } from './afriataExplorerMaps';
 import {
   DisplacedGeoElement,
   resetDisplacedTerritories,
   alignCountryGeometryToLabel,
 } from './afriataTerritoryAlignment';
-import { computeCountryRegionBounds } from './afriataCountryZoom';
-import {
-  AfriataWorkerSearchItem,
-  buildAfriataSearchIndex,
-  filterAfriataSearchResults,
-} from './afriataSearchIndex';
 import { resolveEntityFromSvgElementData } from './afriataExplorerResolver';
 import { resolveSvgClickEntity } from './afriataSvgClick';
+import { useAfriataEthnicSearch } from './useAfriataEthnicSearch';
+import { useAfriataSvgAssets } from './useAfriataSvgAssets';
+import { useAfriataCameraControls } from './useAfriataCameraControls';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
 import { AfriataCanvasVectorOverlays, AfriataStageScreenOverlays } from './AfriataCanvasOverlays';
 import { AfriataExplorerDossierHost } from './AfriataExplorerDossierHost';
@@ -110,7 +98,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   useEthnicToCountryMapLoaded();
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const crucibleTimerRef = useRef<number | null>(null);
 
   // Accessible ARIA announcement for screen readers on camera refocus
   const [liveAnnouncement, setLiveAnnouncement] = useState<string>('Afriata sovereign ethnic tree loaded');
@@ -144,64 +131,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     wheelZoomOutFactor: 0.89,
   });
 
-  // Custom SVG upload and dynamic fetch state
-  const [customSvgAsset, setCustomSvgAsset] = useState<CspSafeSvgResult | null>(() => getCachedEthnicTreeSvg());
-  const [isSvgLoading, setIsSvgLoading] = useState<boolean>(() => !getCachedEthnicTreeSvg());
   const [canvasBg, setCanvasBg] = useState<'parchment' | 'white' | 'sepia'>('parchment');
-
-  // Dynamically fetch public master SVG once (shared across StrictMode mounts)
-  useEffect(() => {
-    const cached = getCachedEthnicTreeSvg();
-    if (cached) {
-      setCustomSvgAsset(prev => prev || cached);
-      setIsSvgLoading(false);
-      return;
-    }
-
-    let isMounted = true;
-    const loadingTimer = setTimeout(() => {
-      if (isMounted) setIsSvgLoading(false);
-    }, 450);
-
-    loadSharedEthnicTreeSvg()
-      .then(svgResult => {
-        if (isMounted && svgResult) {
-          setCustomSvgAsset(svgResult);
-        }
-      })
-      .finally(() => {
-        if (isMounted) {
-          setIsSvgLoading(false);
-        }
-      });
-
-    return () => {
-      isMounted = false;
-      clearTimeout(loadingTimer);
-    };
-  }, []);
-
-  // Active SVG markup & extracted CSS (mounted via Constructable Stylesheets for strict CSP)
-  const { rawSvgToDisplay, svgCssText } = useMemo(() => {
-    if (!customSvgAsset?.svgMarkup) {
-      return { rawSvgToDisplay: '', svgCssText: '' };
-    }
-    let svg = customSvgAsset.svgMarkup;
-    if (!svg.includes('id="afriata-master-sovereign-svg"')) {
-      svg = svg.replace(/<svg(?=[\s>])/i, '<svg id="afriata-master-sovereign-svg"');
-    }
-    if (!svg.includes('data-author=')) {
-      svg = svg.replace(/<svg(?=[\s>])/i, '<svg data-author="ZéLuis F. Correia" data-curator="Afriata" data-license="CC BY 4.0 (LICENSE-ASSETS)" data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0." data-doi="10.6084/m9.figshare.34065711"');
-    }
-    return {
-      rawSvgToDisplay: svg,
-      svgCssText: customSvgAsset.cssText,
-    };
-  }, [customSvgAsset]);
-
-  const svgHtml = useMemo(() => ({ __html: rawSvgToDisplay }), [rawSvgToDisplay]);
-  useAdoptedCssStyleSheet(svgCssText);
-  const svgCanvasHostRef = useRef<HTMLDivElement>(null);
 
   // Selection & Inspector state
   const [selectedEntity, setSelectedEntity] = useState<SelectedEntityData | null>(null);
@@ -227,6 +157,36 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const [silhouetteGlowEnabled, setSilhouetteGlowEnabled] = useState<boolean>(true);
   // Search dropdown open state
   const [isSearchDropdownOpen, setIsSearchDropdownOpen] = useState<boolean>(false);
+
+  // Active sovereign country resolution for SVG contour spotlight & tree dimming
+  const activeCountryName = useMemo(() => {
+    if (selectedEntity?.country && selectedEntity.country !== 'African Continent') return selectedEntity.country;
+    if (selectedEntity?.type === 'country') return selectedEntity.name;
+    if (selectedCountry !== 'All') return selectedCountry;
+    return null;
+  }, [selectedEntity, selectedCountry]);
+
+  const activeGeoCountryId = useMemo(() => {
+    return getGeoCountryId(activeCountryName || undefined);
+  }, [activeCountryName]);
+
+  const activeCountrySlug = useMemo(() => {
+    if (!activeCountryName) return null;
+    return activeCountryName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+  }, [activeCountryName]);
+
+  const {
+    svgCanvasHostRef,
+    rawSvgToDisplay,
+    svgHtml,
+    isSvgLoading,
+    handleFileUpload,
+  } = useAfriataSvgAssets({
+    silhouetteGlowEnabled,
+    activeGeoCountryId,
+    activeCountrySlug,
+    selectedEntityId: selectedEntity?.id,
+  });
 
   // Cultural Dossier Collapse States
   const [isDossierCollapsed, setIsDossierCollapsed] = useState<boolean>(false);
@@ -273,10 +233,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     tastCohorts: true,
   });
   
-  // Web Worker for asynchronous background ethnic search and indexation
-  const [workerSearchResults, setWorkerSearchResults] = useState<AfriataWorkerSearchItem[] | null>(null);
-  const ethnicWorkerRef = useRef<Worker | null>(null);
-
   // Transient Pinch-to-Zoom feedback badge state
   const [showPinchFeedback, setShowPinchFeedback] = useState<boolean>(false);
   const pinchFeedbackTimeoutRef = useRef<number | null>(null);
@@ -291,96 +247,38 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     }
   }, [isUnifiedPanelOpen, hasOpenedLeftDock]);
 
-  // Fit View: Full continental tree overview (hard minimum scale limit 64% enforced, centered)
-  const fitView = useCallback(() => {
-    resetTerritoryDisplacements();
-    if (!containerRef.current) return;
-    const { clientWidth, clientHeight } = containerRef.current;
-    
-    const optimalScale = Math.max(clientWidth, clientHeight) / 2800;
-    const clampedScale = Math.min(Math.max(optimalScale, 0.45), 1.25);
-    const minZoom = 0.64; // Enforced hard minimum scale limit of 64% (0.64)
-    
-    setFitScale(clampedScale);
-    setZoom(minZoom);
-    const nextScale = clampedScale * minZoom;
-    setPos({
-      x: clientWidth / 2 - CX * nextScale,
-      y: clientHeight / 2 - CY * nextScale
-    });
-  }, [containerRef, setFitScale, setZoom, setPos, resetTerritoryDisplacements]);
-
-  // Molecular Migration Overlay Toggle Handler
-  // On Activate: Centers on view and toggles all layer filters (Lineage Nodes, Lineage Branches, Text labels, TAST layer) OFF
-  // On Exit/Close: Resets view to initial Full Tree overview with all layers toggled back ON
-  const handleToggleMolecularOverlay = useCallback(() => {
-    setIsMolecularOverlayOpen(prev => {
-      const next = !prev;
-      if (next) {
-        resetTerritoryDisplacements();
-        setSelectedEntity(null);
-        panToCoordinates(CX, CY, 1.15, { xOffset: 0 });
-        setLayerVisibility({
-          nodes: false,
-          branches: false,
-          crucibles: false,
-          labels: false,
-          tastCohorts: false,
-        });
-        setActiveTastLayer('all');
-        setLiveAnnouncement('Molecular Migration & Genetics Overlay activated: centered on continental divergence hub, layers toggled off');
-      } else {
-        setSelectedMolecularNode(null);
-        resetTerritoryDisplacements();
-        fitView();
-        setLayerVisibility({
-          nodes: true,
-          branches: true,
-          crucibles: true,
-          labels: true,
-          tastCohorts: true,
-        });
-        setActiveTastLayer('all');
-        setLiveAnnouncement('Molecular Migration Overlay closed: reset to Full Tree overview with all layers toggled ON');
-      }
-      return next;
-    });
-  }, [panToCoordinates, resetTerritoryDisplacements, fitView]);
-
-  // Prominent view: Zoom and center directly on the Cabo Verde Maritime Crucible ellipse node & lineages
-  const panToCrucible = useCallback(() => {
-    resetTerritoryDisplacements();
-    if (!containerRef.current) return;
-    const { clientWidth, clientHeight } = containerRef.current;
-    const optimalScale = Math.max(clientWidth, clientHeight) / 2800;
-    const clampedScale = Math.min(Math.max(optimalScale, 0.45), 1.25);
-    const targetZoom = 2.8;
-    setFitScale(clampedScale);
-    setZoom(targetZoom);
-    // Focus coordinates: Cabo Verde ellipse node (cx="1188.4369" cy="2708.2075")
-    const targetX = 1188.4369;
-    const targetY = 2708.2075;
-    const nextScale = clampedScale * targetZoom;
-    setPos({
-      x: clientWidth / 2 - targetX * nextScale,
-      y: clientHeight / 2 - targetY * nextScale
-    });
-    setLiveAnnouncement('Framed West Africa conduit: Cabo Verde Maritime Crucible & Atlantic lineages');
-    if (crucibleTimerRef.current !== null) {
-      window.clearTimeout(crucibleTimerRef.current);
-    }
-    crucibleTimerRef.current = window.setTimeout(() => {
-      crucibleTimerRef.current = null;
-      alignCountryGeometryUnderLabel('Cabo Verde');
-    }, 60);
-  }, [containerRef, setFitScale, setZoom, setPos, resetTerritoryDisplacements, alignCountryGeometryUnderLabel]);
+  const {
+    hasUserInteractedRef,
+    fitView,
+    handleToggleMolecularOverlay,
+    panToCrucible,
+    handleClearFocus,
+    zoomToCountryRegion,
+  } = useAfriataCameraControls({
+    containerRef,
+    setFitScale,
+    setZoom,
+    setPos,
+    panToCoordinates,
+    fitToBounds,
+    resetTerritoryDisplacements,
+    alignCountryGeometryUnderLabel,
+    isDossierCollapsed,
+    setSelectedEntity,
+    setSelectedMolecularNode,
+    setIsMolecularOverlayOpen,
+    setLayerVisibility,
+    setActiveTastLayer,
+    setLiveAnnouncement,
+    setSearchQuery,
+    setSelectedRegion,
+    setSelectedCountry,
+    setSelectedLinguisticFamily,
+    setIsSearchDropdownOpen,
+  });
 
   useEffect(() => {
     return () => {
-      if (crucibleTimerRef.current !== null) {
-        window.clearTimeout(crucibleTimerRef.current);
-        crucibleTimerRef.current = null;
-      }
       if (pinchFeedbackTimeoutRef.current !== null) {
         window.clearTimeout(pinchFeedbackTimeoutRef.current);
         pinchFeedbackTimeoutRef.current = null;
@@ -388,196 +286,19 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     };
   }, []);
 
-  // Dedicated TAST Cohort cycling zoom function (Zooms 1st WCA -> 2nd Bights -> 3rd Upper Guinea -> All Overview)
-  const cycleTastCohortZoom = useCallback(() => {
-    resetTerritoryDisplacements();
-    setActiveTastLayer(current => {
-      if (current === 'all') {
-        panToCoordinates(2011.6, 2397.0, 2.0);
-        setLiveAnnouncement('Framed 1st Historical Cohort: West Central Africa (5.69M Captives)');
-        return 'first';
-      } else if (current === 'first') {
-        panToCoordinates(2110.1, 2085.3, 2.0);
-        setLiveAnnouncement('Framed 2nd Historical Cohort: Bights of Benin & Biafra (4.80M Captives)');
-        return 'second';
-      } else if (current === 'second') {
-        panToCoordinates(2045.5, 1950.1, 2.0);
-        setLiveAnnouncement('Framed 3rd Historical Cohort: Upper Guinea & Senegambia (2.02M Captives)');
-        return 'third';
-      } else {
-        panToCoordinates(2000, 2000, 1.05);
-        setLiveAnnouncement('Framed all Trans-Atlantic Slave Trade (TAST) historical cohorts');
-        return 'all';
-      }
-    });
-  }, [panToCoordinates, resetTerritoryDisplacements]);
-
-  // Upper middle top region start view
-  const startUpperTopView = useCallback(() => {
-    resetTerritoryDisplacements();
-    if (!containerRef.current) return;
-    const { clientWidth, clientHeight } = containerRef.current;
-    const optimalScale = Math.max(clientWidth, clientHeight) / 2800;
-    const clampedScale = Math.min(Math.max(optimalScale, 0.45), 1.25);
-    const startZoom = 1.0;
-    setFitScale(clampedScale);
-    setZoom(startZoom);
-    // Upper middle top region of the tree canopy
-    const targetX = CX; // 2166.382
-    const targetY = 1150; // Upper middle top region
-    const nextScale = clampedScale * startZoom;
-    setPos({
-      x: clientWidth / 2 - targetX * nextScale,
-      y: clientHeight / 2 - targetY * nextScale
-    });
-  }, [containerRef, setFitScale, setZoom, setPos, resetTerritoryDisplacements]);
-
-  // Handler to clear all selection and reset view and search fields
-  const handleClearFocus = useCallback(() => {
-    setSelectedEntity(null);
-    setSearchQuery('');
-    setSelectedRegion('All');
-    setSelectedCountry('All');
-    setSelectedLinguisticFamily('All');
-    setIsSearchDropdownOpen(false);
-    resetTerritoryDisplacements();
-    fitView();
-    setLiveAnnouncement('View reset to full continental overview');
-  }, [fitView, resetTerritoryDisplacements]);
-
-  // Initial load: start at upper canopy, and on resize re-center until user interacts, then preserve active pan/zoom
-  const initialFramedRef = useRef(false);
-  const hasUserInteractedRef = useRef(false);
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-
-    const tryFrameOrUpdateFit = () => {
-      if (el.clientWidth <= 0 || el.clientHeight <= 0) return;
-      if (!initialFramedRef.current || !hasUserInteractedRef.current) {
-        initialFramedRef.current = true;
-        startUpperTopView();
-      } else {
-        const optimalScale = Math.max(el.clientWidth, el.clientHeight) / 2800;
-        const clampedScale = Math.min(Math.max(optimalScale, 0.45), 1.25);
-        setFitScale(clampedScale);
-      }
-    };
-
-    tryFrameOrUpdateFit();
-
-    let observer: ResizeObserver | null = null;
-    if (typeof ResizeObserver !== 'undefined') {
-      observer = new ResizeObserver(tryFrameOrUpdateFit);
-      observer.observe(el);
-    }
-    window.addEventListener('resize', tryFrameOrUpdateFit);
-    return () => {
-      observer?.disconnect();
-      window.removeEventListener('resize', tryFrameOrUpdateFit);
-    };
-  }, [setFitScale, startUpperTopView]);
-
-  // Precision aggregate zoom transition to bring all country branches, nodes, labels, and contours clearly in view
-  const zoomToCountryRegion = useCallback((countryName: string, entityFallbackCoords?: { x: number, y: number }) => {
-    if (!containerRef.current || !countryName) return;
-    
-    // Resolve canonical country name if an ethnic or regional name was passed
-    const authorCountry = getCanonicalCountryForEthnic(countryName);
-    const canonicalCountry = authorCountry || countryName;
-
-    const cleanSlug = normalizeCountrySlug(canonicalCountry);
-
-    // 1. Center SVG Country Territory polygon under lineage label on zoom
-    alignCountryGeometryUnderLabel(canonicalCountry);
-
-    const { conduit, bounds } = computeCountryRegionBounds({
-      containerEl: containerRef.current,
-      canonicalCountry,
-      cleanSlug,
-      entityFallbackCoords,
-    });
-
-    const drawerOffset = isDossierCollapsed ? 0 : 380;
-    if (bounds) {
-      fitToBounds(bounds, { padding: 90, maxZoom: 2.6, minZoom: 0.85, drawerWidth: drawerOffset });
-      setLiveAnnouncement(`Framed sovereign country silhouette, lineage branches, and nodes for ${canonicalCountry}`);
-      return;
-    }
-
-    if (conduit) {
-      panToCoordinates(conduit.labelX, conduit.labelY, 1.9, { xOffset: drawerOffset });
-      setLiveAnnouncement(`Framed ${canonicalCountry} conduit and branches`);
-    } else if (entityFallbackCoords && entityFallbackCoords.x > 100 && entityFallbackCoords.y > 100) {
-      panToCoordinates(entityFallbackCoords.x, entityFallbackCoords.y, 1.9, { xOffset: drawerOffset });
-      setLiveAnnouncement(`Framed ${canonicalCountry} lineages`);
-    }
-  }, [fitToBounds, panToCoordinates, isDossierCollapsed, alignCountryGeometryUnderLabel]);
-
-  // Combined search dataset enriched with Wikipedia African Atlas
-  // Initialize Web Worker for background search off-main-thread
-  useEffect(() => {
-    try {
-      ethnicWorkerRef.current = new Worker(
-        new URL('../../workers/ethnicAtlasWorker.ts', import.meta.url),
-        { type: 'module' }
-      );
-
-      ethnicWorkerRef.current.onmessage = (e: MessageEvent<WorkerSearchResponse>) => {
-        if (e.data.type === 'SEARCH_AND_INDEX_RESULT') {
-          const mapped = e.data.results.map(entry => {
-            // Find coordinate conduit if already in tree or match from homeland string
-            const matchedConduit = AFRIATA_COUNTRY_CONDUITS.find(c => 
-              (entry.homeland && entry.homeland.toLowerCase().includes(c.name.toLowerCase())) ||
-              c.ethnicGroups.some(g => g.name.toLowerCase() === entry.name.toLowerCase())
-            );
-            const eg = matchedConduit?.ethnicGroups.find(g => 
-              g.name.toLowerCase() === entry.name.toLowerCase()
-            );
-
-            return {
-              id: `worker-${entry.name.toLowerCase().replace(/\s+/g, '-')}`,
-              name: entry.name,
-              type: 'ethnic' as const,
-              region: matchedConduit?.region || 'African Continent',
-              country: matchedConduit?.name || entry.homeland || undefined,
-              languages: entry.languages || undefined,
-              x: eg?.nodeX,
-              y: eg?.nodeY
-            };
-          });
-          setWorkerSearchResults(mapped);
-        }
-      };
-    } catch {
-      // Fallback cleanly to main thread if worker environment is unavailable
-      ethnicWorkerRef.current = null;
-    }
-
-    return () => {
-      ethnicWorkerRef.current?.terminate();
-      ethnicWorkerRef.current = null;
-    };
-  }, []);
-
-  // Post search task to Web Worker when user types or filters change
-  useEffect(() => {
-    if (!searchQuery.trim()) {
-      setWorkerSearchResults(null);
-      return;
-    }
-
-    if (ethnicWorkerRef.current) {
-      const req: WorkerSearchRequest = {
-        type: 'SEARCH_AND_INDEX',
-        query: searchQuery,
-        region: selectedRegion,
-        country: selectedCountry,
-        linguisticFamily: selectedLinguisticFamily
-      };
-      ethnicWorkerRef.current.postMessage(req);
-    }
-  }, [searchQuery, selectedRegion, selectedCountry, selectedLinguisticFamily]);
+  const {
+    searchIndex,
+    searchResults,
+    linguisticFilteredGroups,
+    availableCountries,
+  } = useAfriataEthnicSearch({
+    searchQuery,
+    selectedRegion,
+    selectedCountry,
+    selectedLinguisticFamily,
+    wikiAtlasLoaded,
+    geographyLoaded,
+  });
 
   // Track active pinching to display floating feedback chip
   useEffect(() => {
@@ -598,21 +319,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
       }
     };
   }, [isPinching, showPinchFeedback]);
-
-  // Combined search dataset enriched with Wikipedia African Atlas & Historical Regions
-  const searchIndex = useMemo(() => {
-    void wikiAtlasLoaded;
-    void geographyLoaded;
-    return buildAfriataSearchIndex();
-  }, [wikiAtlasLoaded, geographyLoaded]);
-
-  const searchResults = useMemo(() => {
-    return filterAfriataSearchResults({
-      searchQuery,
-      searchIndex,
-      workerSearchResults,
-    });
-  }, [searchQuery, searchIndex, workerSearchResults]);
 
   // Deep-link into specific ethnic group when initialEthnicGroupId is provided
   const lastAppliedGroupRef = useRef<string | undefined>(undefined);
@@ -697,97 +403,10 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     }
   }, [initialEthnicGroupId, rawSvgToDisplay, searchIndex, zoomToCountryRegion, panToCoordinates, isDossierCollapsed]);
 
-  // Linguistic Family Filtered Groups
-  const linguisticFilteredGroups = useMemo(() => {
-    if (selectedLinguisticFamily === 'All') return [];
-    const q = selectedLinguisticFamily.toLowerCase();
-    return searchIndex.filter(item => 
-      item.type === 'ethnic' && item.languages && item.languages.toLowerCase().includes(q)
-    );
-  }, [selectedLinguisticFamily, searchIndex]);
-
-  // Available countries filtered by selected region (supports UN GeoScheme & Historical regions: West Sahel, East Sahel, East Guinea)
-  const availableCountries = useMemo(() => {
-    if (selectedRegion === 'All') return AFRIATA_COUNTRY_CONDUITS;
-    const mappedCountrySlugs = HISTORICAL_REGION_COUNTRY_MAP[selectedRegion];
-    if (mappedCountrySlugs && mappedCountrySlugs.length > 0) {
-      return AFRIATA_COUNTRY_CONDUITS.filter(c => mappedCountrySlugs.includes(c.id));
-    }
-    return AFRIATA_COUNTRY_CONDUITS.filter(c => c.region === selectedRegion);
-  }, [selectedRegion]);
-
   // Lookup entity by raw SVG element id or name with Wikipedia Cultural Atlas resolution
   const resolveEntityFromSvgElement = useCallback((id: string, element?: SVGElement): SelectedEntityData | null => {
     return resolveEntityFromSvgElementData(id, element, containerRef.current);
   }, [wikiAtlasLoaded]);
-
-  // Active sovereign country resolution for SVG contour spotlight & tree dimming
-  const activeCountryName = useMemo(() => {
-    if (selectedEntity?.country && selectedEntity.country !== 'African Continent') return selectedEntity.country;
-    if (selectedEntity?.type === 'country') return selectedEntity.name;
-    if (selectedCountry !== 'All') return selectedCountry;
-    return null;
-  }, [selectedEntity, selectedCountry]);
-
-  const activeGeoCountryId = useMemo(() => {
-    return getGeoCountryId(activeCountryName || undefined);
-  }, [activeCountryName]);
-
-  const activeCountrySlug = useMemo(() => {
-    if (!activeCountryName) return null;
-    return activeCountryName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  }, [activeCountryName]);
-
-  // Apply dynamic country silhouette & entity spotlight classes without inline <style> injection
-  useEffect(() => {
-    const host = svgCanvasHostRef.current;
-    if (!host) return;
-
-    const clearClasses = ['afriata-geo-active', 'afriata-tree-active', 'afriata-entity-active'];
-    clearClasses.forEach((cls) => {
-      host.querySelectorAll(`.${cls}`).forEach((el) => el.classList.remove(cls));
-    });
-
-    if (!silhouetteGlowEnabled || !activeGeoCountryId) {
-      return;
-    }
-
-    const escapeCssValue = (val: string) =>
-      typeof CSS !== 'undefined' && typeof CSS.escape === 'function'
-        ? CSS.escape(val)
-        : val.replace(/[^a-zA-Z0-9_-]/g, '\\$&');
-
-    const safeGeoCountryId = escapeCssValue(activeGeoCountryId);
-    const geoEl = host.querySelector(`[id="${safeGeoCountryId}"]`);
-    if (geoEl) {
-      geoEl.classList.add('afriata-geo-active');
-    }
-
-    if (activeCountrySlug) {
-      const safeCountrySlug = escapeCssValue(activeCountrySlug);
-      try {
-        host
-          .querySelectorAll(
-            `[id="TREE"] [id*="${safeCountrySlug}" i],` +
-              `[id="LABELS"] [id*="${safeCountrySlug}" i],` +
-              `[id*="branch--country--${safeCountrySlug}" i],` +
-              `[id*="branches--country--${safeCountrySlug}" i],` +
-              `[id*="label--country--${safeCountrySlug}" i]`
-          )
-          .forEach((el) => el.classList.add('afriata-tree-active'));
-      } catch {
-        // Ignore case-insensitive selector engine edge cases
-      }
-    }
-
-    if (selectedEntity?.id) {
-      const safeSelectedId = escapeCssValue(selectedEntity.id);
-      const selectedEl = host.querySelector(`[id="${safeSelectedId}"]`);
-      if (selectedEl) {
-        selectedEl.classList.add('afriata-entity-active');
-      }
-    }
-  }, [rawSvgToDisplay, silhouetteGlowEnabled, activeGeoCountryId, activeCountrySlug, selectedEntity?.id]);
 
   // Handle click on raw SVG elements directly with 100% fidelity & generous hit proximity
   const handleSvgClick = (e: React.MouseEvent) => {
@@ -830,28 +449,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const stableOnSvgClick = useCallback((e: React.MouseEvent<HTMLDivElement>) => {
     handleSvgClickRef.current(e);
   }, []);
-
-  // Upload custom SVG / HTML file
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    e.target.value = '';
-    if (!file) return;
-    try {
-      const { readUploadedTextFile } = await import('../../utils/fileUpload');
-      const content = await readUploadedTextFile(file);
-      if (!content) return;
-      // If it's an HTML file, extract the <svg>...</svg> and sanitize active content
-      if (/<svg(?=[\s>])/i.test(content)) {
-        const match = content.match(/<svg[\s\S]*?<\/svg>/i);
-        const extracted = extractCspSafeSvg(match ? match[0] : content);
-        if (/<svg(?=[\s>])/i.test(extracted.svgMarkup)) {
-          setCustomSvgAsset(extracted);
-        }
-      }
-    } catch (err) {
-      console.warn('Custom SVG upload failed:', err instanceof Error ? err.message : 'File upload error');
-    }
-  };
 
   const handleToggleDossierCollapse = useCallback(() => {
     setIsDossierCollapsed(prev => !prev);

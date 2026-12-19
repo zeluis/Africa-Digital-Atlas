@@ -137,7 +137,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   ];
 
   return (
-    <section aria-label="Languages and Linguistics of Africa Observatory" data-density={density} className="density-section animate-in fade-in duration-200">
+    <section aria-label={tOr('languages.aria_label', 'Languages and Linguistics of Africa Observatory')} data-density={density} className="density-section animate-in fade-in duration-200">
       {/* Header Banner */}
       <header className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-sm transition-colors space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -149,13 +149,13 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
               {i18n && i18n.language !== 'en' ? tOr('languages.title', 'Languages & Linguistics') : 'Languages & Linguistics of Africa'}
             </h1>
             <p className="density-prose text-sm text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">
-              Home to over 2,000 distinct living languages across 6 major linguistic phyla, representing extraordinary phonetic diversity, indigenous scripts, and dynamic cross-border lingua francas.
+              {tOr('languages.subtitle', 'Home to over 2,000 distinct living languages across 6 major linguistic phyla, representing extraordinary phonetic diversity, indigenous scripts, and dynamic cross-border lingua francas.')}
             </p>
           </div>
 
           {/* Primary 4-Section WAI-ARIA Tablist */}
           <AtlasTabList
-            ariaLabel="Linguistic sections"
+            ariaLabel={tOr('languages.sections_aria', 'Linguistic sections')}
             value={activeGroup}
             onChange={selectPrimaryGroup}
             className="flex flex-nowrap lg:flex-wrap items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 overflow-x-auto no-scrollbar shrink-0"
@@ -196,7 +196,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
         {activeGroup === 'phonetics-labs' && (
           <div className="pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
             <AtlasTabList
-              ariaLabel="Phonetics and typology laboratory tools"
+              ariaLabel={tOr('languages.labs_aria', 'Phonetics and typology laboratory tools')}
               value={activeTab}
               onChange={selectSubTab}
               className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
