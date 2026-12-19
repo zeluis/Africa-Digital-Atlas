@@ -11,6 +11,7 @@ export interface PillarEditorialHeroCardProps {
   credit: string;
   showFullCaption: boolean;
   onToggleCaption: () => void;
+  tOr?: (key: string, enExact: string) => string;
 }
 
 export const PillarEditorialHeroCard: React.FC<PillarEditorialHeroCardProps> = ({
@@ -22,6 +23,7 @@ export const PillarEditorialHeroCard: React.FC<PillarEditorialHeroCardProps> = (
   credit,
   showFullCaption,
   onToggleCaption,
+  tOr = (_k, fb) => fb,
 }) => {
   return (
     <div className="relative w-full rounded-2xl overflow-hidden shadow-sm border border-zinc-200/80 dark:border-zinc-800/80 group">
@@ -66,7 +68,7 @@ export const PillarEditorialHeroCard: React.FC<PillarEditorialHeroCardProps> = (
                     }}
                     className="ml-1.5 text-2xs font-semibold text-amber-300 hover:text-amber-200 underline underline-offset-2 inline-flex items-center gap-0.5 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400 rounded"
                   >
-                    <span>{showFullCaption ? 'Show less' : 'Read more'}</span>
+                    <span>{showFullCaption ? tOr('pillars.hero_show_less', 'Show less') : tOr('pillars.hero_read_more', 'Read more')}</span>
                     {showFullCaption ? (
                       <ChevronUp className="w-2.5 h-2.5 inline" />
                     ) : (

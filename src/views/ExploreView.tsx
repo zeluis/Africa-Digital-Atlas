@@ -49,6 +49,15 @@ import {
 
 const EXPLORE_REGION_FILTERS: readonly (AfricanRegion | 'All')[] = ['All', ...ALL_AFRICAN_REGIONS];
 
+const REGION_KEY_MAP: Record<AfricanRegion | 'All', string> = {
+  'All': 'heritage.all_label',
+  'Northern Africa': 'nav.northern_africa',
+  'Western Africa': 'nav.western_africa',
+  'Central Africa': 'nav.central_africa',
+  'Eastern Africa': 'nav.eastern_africa',
+  'Southern Africa': 'nav.southern_africa',
+};
+
 interface ExploreViewProps {
   onSelectCountry: (entityId: string) => void;
   onNavigateTab?: (tab: string) => void;
@@ -323,7 +332,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
-                    <span>{r}</span>
+                    <span>{tOr(REGION_KEY_MAP[r], r)}</span>
                   </span>
                 </button>
               );
@@ -436,7 +445,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {compareQueue.length > 0 && (
         <div
           role="region"
-          aria-label="Comparison queue"
+          aria-label={tOr('explore.compare_queue', 'Comparison queue')}
           className="density-card-sm rounded-2xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs"
         >
           <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -489,7 +498,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <span>
             {tOr('explore.showing_prefix', 'Showing')} <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> {tOr('explore.nations_unit', 'nations')}
-            {regionFilter !== 'All' && ` ${tOr('explore.in_prefix', 'in')} ${regionFilter}`}
+            {regionFilter !== 'All' && ` ${tOr('explore.in_prefix', 'in')} ${tOr(REGION_KEY_MAP[regionFilter], regionFilter)}`}
           </span>
           {onNavigateTab && filteredAndSortedEntities.length >= 2 && (
             <button
@@ -515,7 +524,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
           <div 
             className="flex items-center overflow-x-auto scroll-shadow-x no-scrollbar max-w-full bg-zinc-100 dark:bg-zinc-900 p-0.5 rounded-xl border border-zinc-200 dark:border-zinc-800 text-xs"
             role="group"
-            aria-label="Sort nations criteria"
+            aria-label={tOr('explore.sort_aria', 'Sort nations criteria')}
           >
             {(['population', 'gdp', 'hdi', 'area', 'name'] as SortField[]).map(field => {
               const isSelected = sortField === field;

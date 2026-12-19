@@ -13,6 +13,7 @@ import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useDialogIsolation } from './common/AtlasDialog';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
@@ -65,6 +66,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   const savedCtx = useOptionalSavedEntities();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
   const drawerRef = React.useRef<HTMLElement | null>(null);
   const entity = atlas.getEntity(entityId);
 
@@ -149,8 +153,8 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
                 type="button"
                 onClick={() => savedCtx.toggleSaveCountry(entityId)}
                 aria-pressed={savedCtx.isCountrySaved(entityId)}
-                aria-label={savedCtx.isCountrySaved(entityId) ? `Remove ${entity.name} from Saved Workspace` : `Save ${entity.name} to Saved Workspace`}
-                title={savedCtx.isCountrySaved(entityId) ? 'Remove from Saved Workspace' : 'Save to Saved Workspace'}
+                aria-label={savedCtx.isCountrySaved(entityId) ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${entity.name}` : `${tOr('inspector.save_workspace', 'Save to Saved Workspace')}: ${entity.name}`}
+                title={savedCtx.isCountrySaved(entityId) ? tOr('inspector.remove_saved', 'Remove from Saved Workspace') : tOr('inspector.save_workspace', 'Save to Saved Workspace')}
                 className={`min-touch-target p-2 rounded-xl border transition-colors cursor-pointer ${
                   savedCtx.isCountrySaved(entityId)
                     ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400'
@@ -164,8 +168,8 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               type="button"
               onClick={onClose}
               className="min-touch-target p-2 rounded-xl bg-stone-200/60 hover:bg-stone-300 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-              title="Dismiss Inspector Drawer (Esc)"
-              aria-label="Close tactical inspector"
+              title={tOr('inspector.dismiss_title', 'Dismiss Inspector Drawer (Esc)')}
+              aria-label={tOr('inspector.close_aria', 'Close tactical inspector')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -178,7 +182,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             <div className="flex items-center gap-1.5 min-w-0">
               <MapPin className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
               <span className="font-bold truncate">{currentAdmin1.name}</span>
-              <span className="text-3xs text-emerald-700 dark:text-emerald-400">· Subdivision</span>
+              <span className="text-3xs text-emerald-700 dark:text-emerald-400">· {tOr('inspector.subdivision', 'Subdivision')}</span>
             </div>
             <span className="font-mono text-3xs font-bold text-emerald-800 dark:text-emerald-300">
               {currentAdmin1.id || 'ADMIN-1'}
@@ -197,7 +201,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           <div className="density-grid grid grid-cols-2 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
-                <Landmark className="w-3 h-3 text-stone-400" /> Capital
+                <Landmark className="w-3 h-3 text-stone-400" /> {tOr('explore.col_capital', 'Capital')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
                 {entity.capital || 'N/A'}
@@ -206,7 +210,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
-                <Coins className="w-3 h-3 text-stone-400" /> Currency
+                <Coins className="w-3 h-3 text-stone-400" /> {tOr('inspector.currency', 'Currency')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
                 {entity.currency ? `${entity.currency.code} (${entity.currency.symbol || ''})` : 'N/A'}
@@ -215,7 +219,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
-                <Globe2 className="w-3 h-3 text-stone-400" /> Land Area
+                <Globe2 className="w-3 h-3 text-stone-400" /> {tOr('inspector.land_area', 'Land Area')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 font-mono block">
                 {entity.landAreaKm2 ? `${entity.landAreaKm2.toLocaleString()} km²` : 'N/A'}
@@ -224,10 +228,10 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
 
             <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-950/60 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 flex items-center gap-1 mb-0.5">
-                <ShieldCheck className="w-3 h-3 text-stone-400" /> Income Level
+                <ShieldCheck className="w-3 h-3 text-stone-400" /> {tOr('inspector.income_level', 'Income Level')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
-                {entity.incomeLevel || 'Undocumented'}
+                {entity.incomeLevel || tOr('inspector.undocumented', 'Undocumented')}
               </span>
             </div>
           </div>
@@ -236,7 +240,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           {entity.blocs && entity.blocs.length > 0 && (
             <div className="p-2.5 rounded-xl bg-white/60 dark:bg-stone-950/50 border border-[#e5dccb] dark:border-stone-800">
               <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400 block mb-1">
-                Regional Economic Blocs & Free Trade
+                {tOr('inspector.blocs_heading', 'Regional Economic Blocs & Free Trade')}
               </span>
               <p className="text-2xs font-mono font-semibold text-stone-800 dark:text-stone-200 leading-relaxed">
                 {entity.blocs.join(' · ')}
@@ -248,51 +252,51 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           <div className="density-card-sm p-3 rounded-xl bg-white/90 dark:bg-stone-950/80 border border-[#e5dccb] dark:border-stone-800 space-y-2">
             <div className="flex items-center justify-between border-b border-stone-100 dark:border-stone-800 pb-1.5">
               <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-                Core Macroeconomic Indicators
+                {tOr('inspector.core_macro_heading', 'Core Macroeconomic Indicators')}
               </span>
-              <span className="text-4xs font-mono text-stone-400">Harmonized 2024</span>
+              <span className="text-4xs font-mono text-stone-400">{tOr('inspector.harmonized_2024', 'Harmonized 2024')}</span>
             </div>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Population</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('country.population_label', 'Population')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatPopulation(population)}
                 </span>
               </div>
 
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Nominal GDP</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('country.nominal_gdp_label', 'Nominal GDP')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatGDP(gdp)}
                 </span>
               </div>
 
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">GDP Per Capita</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.gdp_per_capita', 'GDP Per Capita')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${gdpPerCapita.toLocaleString()}` : 'N/A'}
                 </span>
               </div>
 
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">Life Expectancy</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.life_expectancy', 'Life Expectancy')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {lifeExp !== null ? `${lifeExp} yrs` : 'N/A'}
+                  {lifeExp !== null ? `${lifeExp} ${tOr('inspector.yrs_short', 'yrs')}` : 'N/A'}
                 </span>
               </div>
 
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">HDI Score</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('explore.hdi_score', 'HDI Score')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
                   {formatHDI(hdi)}
                 </span>
               </div>
 
               <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">World Heritage</span>
+                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.world_heritage', 'World Heritage')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {heritageSites} {heritageSites === 1 ? 'Site' : 'Sites'}
+                  {heritageSites} {heritageSites === 1 ? tOr('inspector.site_singular', 'Site') : tOr('overview.sites_unit', 'Sites')}
                 </span>
               </div>
             </div>
@@ -301,7 +305,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
           {/* Curated Source Citations (UN DESA, World Bank, IMF, UNESCO) */}
           <div className="density-card-sm p-2.5 rounded-xl bg-stone-100/70 dark:bg-stone-950/60 border border-stone-200/80 dark:border-stone-800 text-3xs space-y-1 text-stone-600 dark:text-stone-400">
             <span className="font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block tracking-wider">
-              Curated Source Citations
+              {tOr('inspector.curated_citations', 'Curated Source Citations')}
             </span>
             {density === 'analytical' ? (
               <p className="font-mono text-3xs text-stone-600 dark:text-stone-400 truncate">
@@ -325,7 +329,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             onClick={() => onOpenDossier(entityId)}
             className="flex-1 py-2.5 px-4 rounded-xl bg-[#047857] hover:bg-[#065f46] text-white font-bold text-xs shadow-md transition-all flex items-center justify-center gap-2 cursor-pointer"
           >
-            <span>Open Country Dossier</span>
+            <span>{tOr('inspector.open_dossier', 'Open Country Dossier')}</span>
             <Sparkles className="w-3.5 h-3.5 text-emerald-200" />
           </button>
 
@@ -333,10 +337,10 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             type="button"
             onClick={() => setShowFactsheet(true)}
             className="py-2.5 px-3 rounded-xl bg-purple-100 hover:bg-purple-200 dark:bg-purple-950/80 text-purple-900 dark:text-purple-300 font-bold text-xs border border-purple-300 dark:border-purple-800 transition-all flex items-center gap-1.5 cursor-pointer"
-            title="Print or export 1-page executive factsheet brief"
+            title={tOr('compare.factsheet_title', 'Print or export 1-page executive factsheet brief')}
           >
             <FileText className="w-3.5 h-3.5 text-purple-600" />
-            <span className="hidden sm:inline">1-Page Brief</span>
+            <span className="hidden sm:inline">{tOr('compare.one_page_brief', '1-Page Brief')}</span>
           </button>
 
           <button
@@ -352,10 +356,10 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               onClose();
             }}
             className="py-2.5 px-3 rounded-xl bg-emerald-100 hover:bg-emerald-200 dark:bg-emerald-950/70 dark:hover:bg-emerald-900/70 text-emerald-900 dark:text-emerald-300 font-bold text-xs border border-emerald-300 dark:border-emerald-800 transition-all flex items-center gap-1.5 cursor-pointer"
-            title={`Compare ${entity.name} with other African nations`}
+            title={`${tOr('analytics.compare_verb', 'Compare')}: ${entity.name}`}
           >
             <GitCompare className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-            <span className="hidden sm:inline">Compare</span>
+            <span className="hidden sm:inline">{tOr('analytics.compare_verb', 'Compare')}</span>
           </button>
 
           <button
@@ -363,7 +367,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             onClick={onClose}
             className="py-2.5 px-3 rounded-xl bg-stone-200/80 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 font-semibold text-xs transition-colors cursor-pointer"
           >
-            Dismiss
+            {tOr('inspector.dismiss', 'Dismiss')}
           </button>
         </div>
 

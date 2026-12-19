@@ -523,7 +523,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                         rel="noopener noreferrer"
                         className="inline-flex items-center gap-1 text-2xs font-mono text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                       >
-                        <span>Article: {wikiDossier.canonicalTitle}</span>
+                        <span>{tOr('regional.article_prefix', 'Article:')} {wikiDossier.canonicalTitle}</span>
                         <ExternalLink className="w-3 h-3" />
                       </a>
                     </div>
@@ -575,10 +575,10 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                 <span className={`w-3 h-3 rounded-full shrink-0 ${selectedRegionTonal.badge.dot}`} />
                 <div className="min-w-0">
                   <h1 className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100 font-display truncate">
-                    {selectedRegion}
+                    {tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}
                   </h1>
                   <p className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 truncate tabular-nums">
-                    UN M49 {wikiDossier.m49Code} · {currentRegionSummary.countryCount} States · {formatGDP(currentRegionSummary.totalGdp)} · {formatPopulation(currentRegionSummary.totalPopulation)}
+                    UN M49 {wikiDossier.m49Code} · {currentRegionSummary.countryCount} {tOr('overview.states_unit', 'States')} · {formatGDP(currentRegionSummary.totalGdp)} · {formatPopulation(currentRegionSummary.totalPopulation)}
                   </p>
                 </div>
               </div>

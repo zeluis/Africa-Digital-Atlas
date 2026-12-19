@@ -13,6 +13,7 @@ import {
   buildReportCitation,
   resolveReportDoi,
 } from '../utils/citationFormatter';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 interface CitePublicationModalProps {
   report: ResearchReport | AfriataReport;
@@ -28,6 +29,9 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
   const [style, setStyle] = useState<ReportCitationFormat>('chicago');
   useDoiConcordanceLoaded();
   const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   if (!isOpen || !report) return null;
 
@@ -72,14 +76,14 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">
               <BookOpen className="w-4 h-4 shrink-0" />
-              <span>{isWorkingPaper ? 'Cite Working Paper Note' : 'Cite Literature Synthesis'}</span>
+              <span>{isWorkingPaper ? tOr('cite_modal.working_paper', 'Cite Working Paper Note') : tOr('cite_modal.literature_synthesis', 'Cite Literature Synthesis')}</span>
             </div>
             <h3 className="text-base sm:text-lg md:text-xl font-bold text-zinc-900 dark:text-zinc-100 font-serif line-clamp-2">
               {title}
             </h3>
             {concordance && !isWorkingPaper && (
               <p className="text-2xs text-zinc-500 dark:text-zinc-400 leading-snug">
-                For primary empirical claims, cite {concordance.authors?.slice(0, 2).join(' & ')}{concordance.year ? ` (${concordance.year})` : ''} · {concordance.doi ? `DOI: ${concordance.doi}` : concordance.journal}.
+                {tOr('cite_modal.primary_claims_prefix', 'For primary empirical claims, cite')} {concordance.authors?.slice(0, 2).join(' & ')}{concordance.year ? ` (${concordance.year})` : ''} · {concordance.doi ? `DOI: ${concordance.doi}` : concordance.journal}.
               </p>
             )}
           </div>
@@ -87,8 +91,8 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
             type="button"
             onClick={onClose}
             className="min-touch-target p-2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition cursor-pointer shrink-0"
-            aria-label="Close citation modal"
-            title="Close"
+            aria-label={tOr('cite_modal.close_aria', 'Close citation modal')}
+            title={tOr('cite_modal.close', 'Close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -123,7 +127,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
 
           {/* Instant 1-Click Researcher Quick Export Pills */}
           <div className="flex items-center gap-1 text-2xs font-mono">
-            <span className="text-zinc-400 text-3xs mr-1">Quick copy:</span>
+            <span className="text-zinc-400 text-3xs mr-1">{tOr('cite_modal.quick_copy', 'Quick copy:')}</span>
             <button
               type="button"
               onClick={() => handleCopySpecific('bibtex')}
@@ -179,7 +183,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition cursor-pointer"
             >
               <Download className="w-3.5 h-3.5 text-zinc-500" />
-              <span>Download File</span>
+              <span>{tOr('cite_modal.download_file', 'Download File')}</span>
             </button>
             <button
               onClick={handleCopy}
@@ -188,12 +192,12 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
-                  <span>Copied to Clipboard</span>
+                  <span>{tOr('cite_modal.copied', 'Copied to Clipboard')}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Citation</span>
+                  <span>{tOr('cite_modal.copy_citation', 'Copy Citation')}</span>
                 </>
               )}
             </button>
@@ -201,7 +205,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-xs transition cursor-pointer active:scale-95"
             >
-              Close
+              {tOr('cite_modal.close', 'Close')}
             </button>
           </div>
         </div>

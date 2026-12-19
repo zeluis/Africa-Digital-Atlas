@@ -49,6 +49,14 @@ interface ThematicPillarsViewProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const REGION_KEY_MAP: Record<string, string> = {
+  'Northern Africa': 'nav.northern_africa',
+  'Western Africa': 'nav.western_africa',
+  'Central Africa': 'nav.central_africa',
+  'Eastern Africa': 'nav.eastern_africa',
+  'Southern Africa': 'nav.southern_africa',
+};
+
 export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   initialEntityId = 'NGA',
   initialPillar = 'geography',
@@ -612,15 +620,15 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   </h1>
                   <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
                   <span className={`text-xs font-mono font-bold uppercase tracking-wider tabular-nums ${tonal.badge.text}`}>
-                    Pillar {currentPillarMeta.number}/8: {currentPillarMeta.label}
+                    {tOr('pillars.pillar_prefix', 'Pillar')} {currentPillarMeta.number}/8: {tOr(`pillars.pillar_${currentPillarMeta.id}_label`, currentPillarMeta.label)}
                   </span>
                   <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
                   <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-                    {currentEntity.region}
+                    {tOr(REGION_KEY_MAP[currentEntity.region] || '', currentEntity.region)}
                   </span>
                 </div>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-1 max-w-3xl hidden sm:block">
-                  {currentPillarMeta.description}
+                  {tOr(`pillars.pillar_${currentPillarMeta.id}_desc`, currentPillarMeta.description)}
                 </p>
               </div>
             </div>
@@ -701,6 +709,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
               onCopySvgPath={handleCopySvgPath}
               onDownloadSVG={handleDownloadSVG}
               onOpenSilhouetteModal={() => setIsSilhouetteModalOpen(true)}
+              tOr={tOr}
             />
 
             {/* Scrollable Editorial Body (Controlled Height) */}
@@ -716,6 +725,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                   credit={editorialImage.credit}
                   showFullCaption={showFullImgCaption}
                   onToggleCaption={() => setShowFullImgCaption((prev) => !prev)}
+                  tOr={tOr}
                 />
 
                 <PillarEditorialBody
@@ -739,6 +749,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           primaryIndicators={primaryIndicators}
           calmClass={calmClass}
           blocs={currentEntity.blocs}
+          tOr={tOr}
         />
       </div>
 
@@ -749,7 +760,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             <div
               className="min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse"
               role="status"
-              aria-label="Loading thematic pillar briefing"
+              aria-label={tOr('pillars.loading_briefing', 'Loading thematic pillar briefing')}
             />
           }
         >

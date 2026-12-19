@@ -25,6 +25,7 @@ import { AfricaUnLogo } from './AfricaUnLogo';
 import { exportPublicationPDF } from '../utils/academicExport';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 interface WorkingPapersModalProps {
   isOpen: boolean;
@@ -43,6 +44,9 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -130,10 +134,10 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h2 id="working-paper-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
-                  Afriata Working Paper &amp; Policy Brief Series
+                  {tOr('working_papers.title', 'Afriata Working Paper & Policy Brief Series')}
                 </h2>
                 <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
-                  Working Papers &amp; Exploratory Synthesis Notes ({allPapers.length} Papers)
+                  {tOr('working_papers.subtitle', 'Working Papers & Exploratory Synthesis Notes')} ({allPapers.length} {tOr('working_papers.papers_unit', 'Papers')})
                 </p>
               </div>
             </div>
@@ -142,10 +146,10 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               <button
                 onClick={() => setIsIngestionOpen(true)}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0 whitespace-nowrap"
-                title="Upload or Ingest a Markdown (.md) Working Paper"
+                title={tOr('working_papers.ingest_title', 'Upload or Ingest a Markdown (.md) Working Paper')}
               >
                 <Upload className="w-3.5 h-3.5" />
-                <span>Ingest Working Paper (.md)</span>
+                <span>{tOr('working_papers.ingest_btn', 'Ingest Working Paper (.md)')}</span>
               </button>
               <button
                 onClick={handleDownloadPdf}
@@ -154,7 +158,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                 title="Download High-Resolution Publication PDF"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{isGeneratingPdf ? 'Generating PDF...' : 'Download PDF'}</span>
+                <span>{isGeneratingPdf ? tOr('report_ui.generating_pdf', 'Generating PDF...') : tOr('report_article.download_pdf', 'Download PDF')}</span>
               </button>
               <button
                 onClick={handlePrint}
@@ -162,14 +166,14 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                 title="Print directly from browser"
               >
                 <Printer className="w-3.5 h-3.5" />
-                <span>Print</span>
+                <span>{tOr('report_ui.print', 'Print')}</span>
               </button>
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close working papers series modal"
+                aria-label={tOr('working_papers.close_aria', 'Close working papers series modal')}
                 className="min-touch-target p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 transition-colors cursor-pointer shrink-0"
-                title="Close"
+                title={tOr('cite_modal.close', 'Close')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -241,7 +245,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                       className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-sans font-bold text-xs shadow-sm transition-all cursor-pointer"
                     >
                       <BookOpen className="w-3.5 h-3.5" />
-                      <span>Read Full Interactive Working Paper</span>
+                      <span>{tOr('working_papers.read_interactive', 'Read Full Interactive Working Paper')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -269,7 +273,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
             {/* Formal Abstract Box */}
             <div className="density-card p-6 rounded-2xl bg-stone-50 dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3 font-sans">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 block">
-                Executive Abstract
+                {tOr('working_papers.exec_abstract', 'Executive Abstract')}
               </span>
               <p className="text-sm text-stone-700 dark:text-stone-300 leading-relaxed font-serif">
                 {selectedPaper.abstract}
@@ -280,7 +284,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
             <div className="space-y-4 font-sans">
               <h3 className="text-base font-bold font-serif text-stone-900 dark:text-stone-100 flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <span>Synthesis Scope &amp; Methodological Architecture</span>
+                <span>{tOr('working_papers.synthesis_scope', 'Synthesis Scope & Methodological Architecture')}</span>
               </h3>
               <ul className="space-y-2.5 text-xs sm:text-sm text-stone-700 dark:text-stone-300 leading-relaxed list-disc pl-5">
                 {selectedPaper.keyFindings.map((finding, idx) => (
@@ -295,14 +299,14 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
             <div className="density-card p-5 rounded-2xl bg-amber-500/[0.05] dark:bg-amber-500/[0.08] border border-amber-500/25 space-y-2 font-sans">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
-                  Standardized Academic Citation
+                  {tOr('working_papers.standard_citation', 'Standardized Academic Citation')}
                 </span>
                 <button
                   onClick={() => handleCopy(selectedPaper.citationApa, selectedPaper.id)}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-xs font-mono font-semibold transition-colors cursor-pointer"
                 >
                   {copiedKey === selectedPaper.id ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedKey === selectedPaper.id ? 'Copied APA' : 'Copy APA Citation'}</span>
+                  <span>{copiedKey === selectedPaper.id ? tOr('working_papers.copied_apa', 'Copied APA') : tOr('working_papers.copy_apa', 'Copy APA Citation')}</span>
                 </button>
               </div>
               <p className="text-xs font-serif italic text-stone-800 dark:text-stone-200 leading-relaxed">
@@ -322,7 +326,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                   onClick={() => onSelectReport(selectedPaper.reportId!)}
                   className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Open Full Monograph View
+                  {tOr('working_papers.open_monograph', 'Open Full Monograph View')}
                 </button>
               )}
               <button
@@ -331,20 +335,20 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                 className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-3.5 h-3.5 inline mr-1" />
-                {isGeneratingPdf ? 'Generating PDF...' : 'Download PDF'}
+                {isGeneratingPdf ? tOr('report_ui.generating_pdf', 'Generating PDF...') : tOr('report_article.download_pdf', 'Download PDF')}
               </button>
               <button
                 onClick={handlePrint}
                 className="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
               >
                 <Printer className="w-3.5 h-3.5 inline mr-1" />
-                Print
+                {tOr('report_ui.print', 'Print')}
               </button>
               <button
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 text-white dark:text-stone-900 text-xs font-bold transition-colors cursor-pointer"
               >
-                Close Series
+                {tOr('working_papers.close_series', 'Close Series')}
               </button>
             </div>
           </div>

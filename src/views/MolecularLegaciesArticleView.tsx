@@ -183,18 +183,18 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 className="hover:underline report-body dark:text-report-ink-dark flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Anchor className="w-3.5 h-3.5 report-tone-sage" />
-                <span>Atlantic Slave Trade Atlas</span>
+                <span>{tOr('master_report.atlas_link', 'Atlantic Slave Trade Atlas')}</span>
               </button>
               <span>//</span>
-              <span>Research Paper // Vol. 14</span>
+              <span>{tOr('molecular.paper_vol14', 'Research Paper // Vol. 14')}</span>
               <span>//</span>
-              <span>Interdisciplinary Synthesis</span>
+              <span>{tOr('molecular.interdisciplinary', 'Interdisciplinary Synthesis')}</span>
             </div>
 
             {/* Quick Actions Strip */}
             <div className="flex items-center gap-2 overflow-x-auto scroll-shadow-x no-scrollbar pb-1 sm:pb-0 sm:flex-wrap max-w-full">
               <ReportVoiceReader
-                title="The Molecular and Material Legacies of Slavery"
+                title={tOr('report.title.molecular-legacies', 'The Molecular and Material Legacies of Slavery')}
                 abstractOrSummary="An Interdisciplinary Synthesis of Genomic, Historical, and Bioarchaeological Records examining how transatlantic enslavement shaped genomic concordance, sex-biased gene flow, and structural underdevelopment."
               />
               <button
@@ -211,7 +211,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 className="px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl border border-report-border dark:border-report-border-dark bg-transparent hover:bg-report-ink hover:text-parchment dark:hover:bg-report-ink-dark dark:hover:text-report-ink text-report-ink dark:text-report-ink-dark text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedCitation ? <Check className="w-3.5 h-3.5 report-tone-sage" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCitation ? 'Copied DOI' : tOr('molecular.cite_article', 'Cite Article')}</span>
+                <span>{copiedCitation ? tOr('molecular.copied_doi', 'Copied DOI') : tOr('molecular.cite_article', 'Cite Article')}</span>
               </button>
             </div>
           </div>
@@ -257,7 +257,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
           <div className="absolute top-0 left-0 w-1.5 h-full report-bar-sage" />
           <div className="max-w-4xl space-y-4 pl-2 sm:pl-3">
             <div className="inline-flex items-center gap-2 text-2xs font-mono uppercase tracking-[0.14em] report-tone-sage font-semibold">
-              <span>Executive Epistemic Summary</span>
+              <span>{tOr('master_report.exec_summary_heading', 'Executive Epistemic Summary')}</span>
             </div>
             <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] report-heading leading-relaxed italic font-normal">
               “For centuries, the human cost of the Transatlantic Slave Trade was mediated almost exclusively through the sanitized bookkeeping of enslavers—shipping manifests, bill of sale ledgers, and probate inventories. Modern genome-wide sequencing, high-resolution ancient DNA (aDNA), and skeletal bioarchaeology have opened a biological counter-archive that cannot be expunged.”
@@ -275,7 +275,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="density-kpi report-paper-card p-5 rounded-2xl flex flex-col justify-between shadow-2xs transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full report-bar-plum" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/60 dark:border-report-border-dark ps-1">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-plum">Genomes</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-plum">{tOr('molecular.kpi_genomes', 'Genomes')}</span>
                 <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark">50,281</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
@@ -287,7 +287,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="density-kpi report-paper-card p-5 rounded-2xl flex flex-col justify-between shadow-2xs transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full report-bar-terra" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/60 dark:border-report-border-dark ps-1">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-terra">Sex-Bias</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-terra">{tOr('molecular.kpi_sexbias', 'Sex-Bias')}</span>
                 <span className="font-serif font-semibold text-sm sm:text-base report-tone-terra">15:1–20:1</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
@@ -299,7 +299,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="density-kpi report-paper-card p-5 rounded-2xl flex flex-col justify-between shadow-2xs transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full report-bar-sage" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/60 dark:border-report-border-dark ps-1">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-sage">Maroon</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-sage">{tOr('molecular.kpi_maroon', 'Maroon')}</span>
                 <span className="font-serif font-semibold text-sm sm:text-base report-tone-sage">98%</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
@@ -311,7 +311,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="density-kpi report-paper-card p-5 rounded-2xl flex flex-col justify-between shadow-2xs transition-all relative overflow-hidden">
               <div className="absolute top-0 start-0 w-1 h-full report-bar-amber" />
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/60 dark:border-report-border-dark ps-1">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-amber">Burials</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-amber">{tOr('molecular.kpi_burials', 'Burials')}</span>
                 <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark">419</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
@@ -323,7 +323,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
           {/* Prominent & Engaging Companion Volume Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 px-0.5">
             <div className="text-2xs report-subtle font-mono tracking-tight font-medium">
-              Interdisciplinary Research Series
+              {tOr('master_report.series_label', 'Interdisciplinary Research Series')}
             </div>
             <button
               onClick={onNavigateToFoundations}
@@ -333,8 +333,8 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 <Scale className="w-3.5 h-3.5 group-hover:rotate-6 transition-transform" />
               </div>
               <div className="flex flex-col text-start">
-                <span className="text-4xs font-mono uppercase tracking-wider opacity-90 font-bold leading-none">Companion Master Report</span>
-                <span className="text-xs font-semibold tracking-tight leading-tight">Foundations of African Development</span>
+                <span className="text-4xs font-mono uppercase tracking-wider opacity-90 font-bold leading-none">{tOr('molecular.companion_master', 'Companion Master Report')}</span>
+                <span className="text-xs font-semibold tracking-tight leading-tight">{tOr('nav.african_development_foundations', 'Foundations of African Development')}</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ms-0.5 shrink-0" />
             </button>

@@ -13,6 +13,7 @@ import {
 import type { CastasArchivalItem } from '../data/castasArchive';
 import type { ResearchReport } from '../data/reportsData';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText } from '../utils/textNormalize';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -169,6 +170,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
   const { addRecentSearch } = useSavedEntities();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   useEffect(() => {
     if (!isOpen) {
@@ -608,7 +612,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label="Universal Platform Search & Command Palette"
+      label={tOr('search.dialog_label', 'Universal Platform Search & Command Palette')}
       initialFocusRef={inputRef}
       overlayClassName="fixed inset-0 z-50 flex items-start justify-center p-2.5 pt-3 sm:p-4 sm:pt-16 md:pt-24 bg-black/75 backdrop-blur-md atlas-modal-backdrop"
       className="w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl text-zinc-900 dark:text-zinc-100 transition-colors atlas-modal-panel"
@@ -630,14 +634,14 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           aria-activedescendant={flattenedItems.length > 0 ? `search-result-option-${selectedIndex}` : undefined}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search nations, kingdoms, toponyms, ethnic groups, ports, UNESCO sites..."
+          placeholder={tOr('search.placeholder', 'Search nations, kingdoms, toponyms, ethnic groups, ports, UNESCO sites...')}
           className="w-full bg-transparent text-sm md:text-base text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 dark:placeholder-zinc-500 focus:outline-none font-sans"
         />
         {query && (
           <button
             type="button"
             onClick={() => setQuery('')}
-            aria-label="Clear search query"
+            aria-label={tOr('search.clear_aria', 'Clear search query')}
             className="min-touch-target text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 p-1.5 rounded-lg cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -649,7 +653,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close search modal"
+          aria-label={tOr('search.close_aria', 'Close search modal')}
           className="sm:hidden min-touch-target p-2 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-100 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -657,7 +661,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       </div>
 
       {/* Category Filter Pills Bar */}
-      <div role="group" aria-label="Search category filters" className="flex items-center gap-1.5 px-4 sm:px-5 py-2.5 bg-zinc-50/50 dark:bg-zinc-900/30 border-b border-zinc-200 dark:border-zinc-800/80 overflow-x-auto no-scrollbar scroll-shadow-x shrink-0">
+      <div role="group" aria-label={tOr('search.filters_aria', 'Search category filters')} className="flex items-center gap-1.5 px-4 sm:px-5 py-2.5 bg-zinc-50/50 dark:bg-zinc-900/30 border-b border-zinc-200 dark:border-zinc-800/80 overflow-x-auto no-scrollbar scroll-shadow-x shrink-0">
         {SEARCH_CATEGORY_BUTTONS.map((cat) => {
           const IconComponent = cat.iconName ? CATEGORY_ICON_MAP[cat.iconName] : null;
           const isActive = selectedCategory === cat.id;
@@ -672,7 +676,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
               }`}
             >
               {IconComponent && <IconComponent className="w-3 h-3" />}
-              <span>{cat.label}</span>
+              <span>{tOr(`search.cat_${cat.id}`, cat.label)}</span>
             </button>
           );
         })}
@@ -694,11 +698,11 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       {/* Footer Info */}
       <div className="flex items-center justify-between px-5 py-3 border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 text-2xs font-mono text-zinc-500">
         <div className="flex items-center gap-3">
-          <span>↑↓ to navigate</span>
-          <span>↵ to select</span>
-          <span>ESC to close</span>
+          <span>{tOr('search.hint_navigate', '↑↓ to navigate')}</span>
+          <span>{tOr('search.hint_select', '↵ to select')}</span>
+          <span>{tOr('search.hint_close', 'ESC to close')}</span>
         </div>
-        <span>Africa Data Atlas Universal Index</span>
+        <span>{tOr('search.index_brand', 'Africa Data Atlas Universal Index')}</span>
       </div>
     </AtlasDialog>
   );

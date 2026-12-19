@@ -20,6 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { CountryFlag } from '../CountryFlag';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 import type { SearchItemType } from './searchIndexBuilder';
 import { SearchEmptyStatePanel } from './SearchEmptyStatePanel';
 
@@ -329,13 +330,18 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
   onSelectItem,
   onHoverIndex,
   onSelectSuggestion,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  return (
   <div className="relative flex-1 min-h-0 overflow-hidden">
     <div
       ref={listboxRef}
       id="search-results-listbox"
       role="listbox"
-      aria-label="Search results"
+      aria-label={tOr('search.results_aria', 'Search results')}
       className="density-grid max-h-[56dvh] overflow-y-auto overscroll-contain stable-gutter sleek-scrollbar p-3 sm:p-4 space-y-2 pb-8"
     >
       {items.length === 0 ? (
@@ -382,7 +388,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
                 )}
                 {isSelected && (
                   <span className="hidden sm:inline-flex text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
-                    Jump ↵
+                    {tOr('search.jump_hint', 'Jump ↵')}
                   </span>
                 )}
                 <ArrowRight className="w-4 h-4" />
@@ -398,6 +404,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
       aria-hidden="true"
     />
   </div>
-);
+  );
+};
 
 export default SearchResultsList;

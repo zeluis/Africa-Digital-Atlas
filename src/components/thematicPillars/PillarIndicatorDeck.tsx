@@ -15,26 +15,28 @@ export interface PillarIndicatorDeckProps {
   primaryIndicators: PillarIndicatorDeckItem[];
   calmClass: string;
   blocs: string[];
+  tOr?: (key: string, enExact: string) => string;
 }
 
 export const PillarIndicatorDeck: React.FC<PillarIndicatorDeckProps> = ({
   primaryIndicators,
   calmClass,
   blocs,
+  tOr = (_k, fb) => fb,
 }) => (
   <div className="lg:col-span-5">
     <div className="density-card rounded-3xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-950/95 p-6 space-y-5 shadow-sm hover:shadow-md transition-all duration-300 lg:max-h-[820px] overflow-y-auto custom-scrollbar flex flex-col">
       <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800/80 pb-3 shrink-0">
         <div>
           <h3 className="font-serif-display font-medium text-base text-zinc-900 dark:text-zinc-100 tracking-tight">
-            Empirical Indicator Deck
+            {tOr('pillars.deck_title', 'Empirical Indicator Deck')}
           </h3>
           <p className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
-            Official &amp; Harmonized Sovereign Datasets
+            {tOr('pillars.deck_subtitle', 'Official & Harmonized Sovereign Datasets')}
           </p>
         </div>
         <span className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 tabular-nums">
-          2015–2024 Snapshot
+          {tOr('pillars.snapshot_2015_2024', '2015–2024 Snapshot')}
         </span>
       </div>
 
@@ -92,7 +94,7 @@ export const PillarIndicatorDeck: React.FC<PillarIndicatorDeckProps> = ({
       {/* Regional Bloc Affiliation Quick Strip */}
       <div className="pt-2 border-t border-zinc-100 dark:border-zinc-800 space-y-1 shrink-0">
         <div className="text-3xs font-mono uppercase font-bold text-zinc-500 dark:text-zinc-400">
-          Sovereign Blocs &amp; Communities
+          {tOr('pillars.sovereign_blocs', 'Sovereign Blocs & Communities')}
         </div>
         <p className="text-xs font-mono font-semibold text-zinc-700 dark:text-zinc-300">
           {blocs.join(' · ')}

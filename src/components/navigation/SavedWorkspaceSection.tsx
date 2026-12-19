@@ -50,7 +50,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
         <div className="px-2 space-y-2">
           {savedTotalCount === 0 ? (
             <p className="px-2 py-1.5 text-2xs text-zinc-500 dark:text-zinc-400">
-              Star countries, regions, or archival plates to pin them here.
+              {t('nav.saved_empty', 'Star countries, regions, or archival plates to pin them here.')}
             </p>
           ) : (
             <>
@@ -64,14 +64,14 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
                   className="w-full flex items-center justify-center gap-1.5 py-1.5 px-2.5 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-emerald-800 dark:text-emerald-300 text-xs font-bold transition-colors cursor-pointer"
                 >
                   <GitCompare className="w-3.5 h-3.5" />
-                  <span>Compare Saved ({Math.min(savedCountries.length, 4)})</span>
+                  <span>{t('nav.compare_saved', 'Compare Saved')} ({Math.min(savedCountries.length, 4)})</span>
                 </button>
               )}
 
               {savedCountries.length > 0 && (
                 <div className="space-y-1">
                   <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Nations · {savedCountries.length}
+                    {t('nav.nations_label', 'Nations')} · {savedCountries.length}
                   </p>
                   {savedCountries.map((id) => {
                     const ent = atlas.getEntity(id);
@@ -90,8 +90,8 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
                         <button
                           type="button"
                           onClick={() => savedCtx.toggleSaveCountry(id)}
-                          aria-label={`Remove ${ent?.name || id} from Saved Workspace`}
-                          title="Remove from Saved Workspace"
+                          aria-label={`${t('inspector.remove_saved', 'Remove from Saved Workspace')}: ${ent?.name || id}`}
+                          title={t('inspector.remove_saved', 'Remove from Saved Workspace')}
                           className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
                         >
                           <Trash2 className="w-3 h-3" />
@@ -105,7 +105,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
               {savedRegions.length > 0 && (
                 <div className="space-y-1">
                   <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Regions · {savedRegions.length}
+                    {t('nav.regions', 'Regions')} · {savedRegions.length}
                   </p>
                   {savedRegions.map((reg) => (
                     <div key={reg} className="flex items-center gap-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] px-2 py-1">
@@ -122,8 +122,8 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => savedCtx.toggleSaveRegion(reg)}
-                        aria-label={`Remove ${reg} from Saved Workspace`}
-                        title="Remove from Saved Workspace"
+                        aria-label={`${t('inspector.remove_saved', 'Remove from Saved Workspace')}: ${reg}`}
+                        title={t('inspector.remove_saved', 'Remove from Saved Workspace')}
                         className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3 h-3" />
@@ -136,7 +136,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
               {savedPlates.length > 0 && (
                 <div className="space-y-1">
                   <p className="px-2 text-3xs font-mono uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Archival Plates · {savedPlates.length}
+                    {t('nav.archival_plates', 'Archival Plates')} · {savedPlates.length}
                   </p>
                   {savedPlates.map((plate) => (
                     <div key={plate} className="flex items-center gap-1 rounded-xl hover:bg-black/[0.04] dark:hover:bg-white/[0.04] px-2 py-1">
@@ -153,8 +153,8 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => savedCtx.toggleSavePlate(plate)}
-                        aria-label={`Remove plate ${plate} from Saved Workspace`}
-                        title="Remove from Saved Workspace"
+                        aria-label={`${t('inspector.remove_saved', 'Remove from Saved Workspace')}: ${plate}`}
+                        title={t('inspector.remove_saved', 'Remove from Saved Workspace')}
                         className="p-1 rounded-lg text-zinc-400 hover:text-rose-600 dark:hover:text-rose-400 cursor-pointer shrink-0"
                       >
                         <Trash2 className="w-3 h-3" />

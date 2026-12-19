@@ -209,10 +209,10 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <h1 className="font-serif font-bold text-xs sm:text-sm md:text-base text-stone-900 dark:text-stone-100 whitespace-nowrap">
-                  Castas &amp; Colonial Visual Archive
+                  {tOr('iconography.castas_title', 'Castas & Colonial Visual Archive')}
                 </h1>
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-4xs font-bold border border-amber-500/30 whitespace-nowrap">
-                  Plate {currentCastasItem.regId} of {castasIllustrations.length}
+                  {tOr('iconography.plate_prefix', 'Plate')} {currentCastasItem.regId} {tOr('iconography.of_word', 'of')} {castasIllustrations.length}
                 </span>
                 <span className="text-2xs font-serif italic text-stone-700 dark:text-stone-300 truncate max-w-xs md:max-w-md hidden lg:inline">
                   • {currentCastasItem.title}
@@ -380,27 +380,27 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             </div>
 
             <h1 className="text-3xl sm:text-4xl md:text-5xl font-serif font-black tracking-tight leading-tight text-stone-900 dark:text-stone-100 max-w-2xl drop-shadow-2xs">
-              Visualizing Confinement &amp; Liberation: <span className="text-amber-900 dark:text-amber-400 font-serif italic">The Historical Iconography</span> of the Middle Passage
+              {tOr('iconography.hero_headline_pre', 'Visualizing Confinement & Liberation:')} <span className="text-amber-900 dark:text-amber-400 font-serif italic">{tOr('iconography.hero_headline_accent', 'The Historical Iconography')}</span> {tOr('iconography.hero_headline_post', 'of the Middle Passage')}
             </h1>
 
             <p className="text-sm sm:text-base md:text-lg text-stone-800 dark:text-stone-200 font-serif leading-relaxed max-w-2xl">
-              Step into a comprehensive visual registry of the transatlantic crossing. This archival repository recovers over 1,200 engravings, watercolors, and diagrams from the 16th to 19th centuries, documenting the material conditions of slavery and the resilient spirit of pre-colonial African societies.
+              {tOr('iconography.hero_desc', 'Step into a comprehensive visual registry of the transatlantic crossing. This archival repository recovers over 1,200 engravings, watercolors, and diagrams from the 16th to 19th centuries, documenting the material conditions of slavery and the resilient spirit of pre-colonial African societies.')}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-stone-600 dark:text-stone-400 pt-1">
               <span className="flex items-center gap-1.5">
                 <BookOpen className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                <span className="font-semibold">1,220 Archival Plates</span>
+                <span className="font-semibold">{tOr('iconography.stat_plates', '1,220 Archival Plates')}</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
                 <Database className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                <span className="font-semibold">32 Colonial Castas Series</span>
+                <span className="font-semibold">{tOr('iconography.stat_castas', '32 Colonial Castas Series')}</span>
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
                 <ImageIcon className="w-4 h-4 text-amber-800 dark:text-amber-400" />
-                <span className="font-semibold">1,252 Total Visual Records</span>
+                <span className="font-semibold">{tOr('iconography.stat_total', '1,252 Total Visual Records')}</span>
               </span>
             </div>
           </div>
@@ -437,7 +437,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 <div className="absolute inset-0 bg-amber-950/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
                   <span className="px-2.5 py-1 rounded-lg bg-stone-900/90 text-amber-300 font-mono text-3xs font-bold shadow-md inline-flex items-center gap-1">
                     <Maximize2 className="w-3 h-3" />
-                    <span>Inspect in Loupe</span>
+                    <span>{tOr('iconography.inspect_loupe', 'Inspect in Loupe')}</span>
                   </span>
                 </div>
               </div>

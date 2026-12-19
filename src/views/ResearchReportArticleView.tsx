@@ -280,7 +280,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             title="Download publication-grade academic PDF"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{isGeneratingPdf ? 'Generating PDF...' : tOr('report_article.download_pdf', 'Download PDF')}</span>
+            <span>{isGeneratingPdf ? tOr('report_ui.generating_pdf', 'Generating PDF...') : tOr('report_article.download_pdf', 'Download PDF')}</span>
           </button>
 
           {/* Export Machine-Readable JSON */}
@@ -339,7 +339,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
 
             <span className="text-xs text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1.5 tabular-nums">
               <Clock className="w-3.5 h-3.5 text-zinc-400" />
-              <span>{report.readingTimeMinutes} min read</span>
+              <span>{report.readingTimeMinutes} {tOr('report_article.min_read', 'min read')}</span>
             </span>
           </div>
 
@@ -356,7 +356,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-2xs">
               <span className="font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
                 <Globe2 className="w-3 h-3" />
-                <span>Scope:</span>
+                <span>{tOr('report_article.scope_label', 'Scope:')}</span>
               </span>
               {geoCoverage.map((iso, idx) => (
                 <span key={iso} translate="no" className="notranslate font-mono font-bold text-zinc-700 dark:text-zinc-300">
@@ -384,7 +384,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           </div>
 
           <div translate="no" className="notranslate flex flex-wrap items-center gap-2">
-            <span className="font-mono text-zinc-400">Synthesis DOI:</span>
+            <span className="font-mono text-zinc-400">{tOr('report_article.synthesis_doi', 'Synthesis DOI:')}</span>
             <a 
               href={resolveDoi(report.doi || '10.6084/m9.figshare.34065711')} 
               {...SAFE_EXTERNAL_LINK_PROPS}
@@ -488,7 +488,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 href="#sec-bibliography"
                 className="block px-3 py-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium"
               >
-                References & Primary Sources
+                {tOr('report_article.references_nav', 'References & Primary Sources')}
               </a>
             </nav>
           </div>
@@ -497,10 +497,10 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           <div className="p-5 rounded-3xl bg-zinc-900 text-white space-y-3 shadow-md">
             <div className="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
               <Sparkles className="w-4 h-4" />
-              <span>Interactive Instruments</span>
+              <span>{tOr('report_article.interactive_instruments', 'Interactive Instruments')}</span>
             </div>
             <p className="text-xs text-zinc-300 leading-relaxed">
-              Explore the demographic and archival datasets referenced in this treatise.
+              {tOr('report_article.interactive_instruments_desc', 'Explore the demographic and archival datasets referenced in this treatise.')}
             </p>
 
             <div className="space-y-2 pt-1">
@@ -512,7 +512,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 >
                   <span className="flex items-center gap-2">
                     <Layers className="w-4 h-4 text-amber-400" />
-                    <span>Ethnic Tree of Life (SVG)</span>
+                    <span>{tOr('report_article.ethnic_tree_link', 'Ethnic Tree of Life (SVG)')}</span>
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -526,7 +526,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 >
                   <span className="flex items-center gap-2">
                     <Anchor className="w-4 h-4 text-emerald-400" />
-                    <span>Voyage Atlas & Flow Map</span>
+                    <span>{tOr('report_article.voyage_atlas_link', 'Voyage Atlas & Flow Map')}</span>
                   </span>
                   <ChevronRight className="w-3.5 h-3.5 text-zinc-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -571,7 +571,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 href="#sec-bibliography"
                 className="block px-3 py-2 rounded-xl text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors font-medium"
               >
-                References &amp; Primary Sources
+                {tOr('report_article.references_nav', 'References & Primary Sources')}
               </a>
             </nav>
           </details>
@@ -625,7 +625,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                   </div>
                   <div>
                     <div className="text-2xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono">
-                      Analytical Core Takeaway
+                      {tOr('report_article.key_takeaway', 'Analytical Core Takeaway')}
                     </div>
                     <p className="text-xs sm:text-sm text-zinc-800 dark:text-zinc-200 mt-0.5 leading-relaxed">
                       {section.keyTakeaway}
@@ -648,7 +648,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2 text-xs font-bold text-zinc-900 dark:text-zinc-100">
                 <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Scholarly Provenance &amp; Integrity Audit</span>
+                <span>{tOr('report_article.provenance_audit_heading', 'Scholarly Provenance & Integrity Audit')}</span>
               </div>
               <span className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
                 Documented Synthesis Schema v1.0
@@ -681,7 +681,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           >
             <div className="flex items-center gap-2 pb-3 border-b border-zinc-100 dark:border-zinc-800 text-sm font-bold text-zinc-900 dark:text-white">
               <BookOpen className="w-4 h-4 text-amber-500" />
-              <span>Scholarly Bibliography &amp; Primary Archives</span>
+              <span>{tOr('report_article.bibliography_heading', 'Scholarly Bibliography & Primary Archives')}</span>
             </div>
 
             <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">

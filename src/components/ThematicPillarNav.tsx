@@ -4,6 +4,7 @@ import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { isImeComposingEvent, isFormOrEditableTarget } from '../hooks/panZoomCore';
 import { AtlasTabList } from './common/AtlasTabList';
 import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { 
   Globe, 
   History, 
@@ -42,6 +43,9 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
   isEmbedded = false
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   // Global keyboard shortcut: Press 1-8 to switch pillars
   useEffect(() => {
@@ -70,7 +74,7 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
 
   const pillsContent = (
     <AtlasTabList
-      ariaLabel="Eight thematic analysis pillars"
+      ariaLabel={tOr('pillars.tabs_aria', 'Eight thematic analysis pillars')}
       value={activePillar}
       onChange={onSelectPillar}
       className="flex flex-nowrap lg:flex-wrap items-center gap-1.5 py-0.5 w-full overflow-x-auto no-scrollbar"
@@ -78,9 +82,9 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
         id: pillar.id,
         tabId: `pillar-tab-${pillar.id}`,
         controlsId: 'thematic-pillar-panel',
-        title: `Switch to Pillar ${pillar.number}: ${pillar.label} (Press ${pillar.number})`,
+        title: `${tOr('pillars.pillar_prefix', 'Pillar')} ${pillar.number}: ${tOr(`pillars.pillar_${pillar.id}_label`, pillar.label)} (${pillar.number})`,
         icon: PILLAR_ICONS[pillar.id],
-        label: pillar.shortLabel,
+        label: tOr(`pillars.pillar_${pillar.id}_short`, pillar.shortLabel),
         badge: pillar.number,
       }))}
       getTabClassName={(_item, isActive) =>

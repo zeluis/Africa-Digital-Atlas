@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search } from 'lucide-react';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 interface SearchEmptyStatePanelProps {
   query: string;
@@ -11,14 +12,19 @@ const SUGGESTED_QUERIES = ['Nigeria', 'Ashanti', 'Yorùbá', 'Lalibela', 'GDP'] 
 export const SearchEmptyStatePanel: React.FC<SearchEmptyStatePanelProps> = ({
   query,
   onSelectSuggestion,
-}) => (
+}) => {
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+
+  return (
   <div className="p-8 text-center space-y-3">
     <Search className="w-8 h-8 text-zinc-400 mx-auto opacity-50" aria-hidden="true" />
     <p className="text-sm font-sans text-zinc-600 dark:text-zinc-400">
-      No matching records found for &ldquo;{query}&rdquo;
+      {tOr('search.empty_prefix', 'No matching records found for')} &ldquo;{query}&rdquo;
     </p>
     <p className="text-xs font-mono text-zinc-500">
-      Try searching for &ldquo;Nigeria&rdquo;, &ldquo;Ashanti&rdquo;, &ldquo;Yorùbá&rdquo;, &ldquo;Lalibela&rdquo;, or &ldquo;GDP&rdquo;
+      {tOr('search.empty_hint', 'Try searching for “Nigeria”, “Ashanti”, “Yorùbá”, “Lalibela”, or “GDP”')}
     </p>
     {onSelectSuggestion && (
       <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
@@ -35,6 +41,7 @@ export const SearchEmptyStatePanel: React.FC<SearchEmptyStatePanelProps> = ({
       </div>
     )}
   </div>
-);
+  );
+};
 
 export default SearchEmptyStatePanel;

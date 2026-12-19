@@ -29,6 +29,7 @@ import {
   PlatformCitationFormat,
   buildPlatformCitations,
 } from '../utils/citationFormatter';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 
 export interface AcademicExportModalProps {
   isOpen: boolean;
@@ -69,6 +70,9 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   const [isPackagingZip, setIsPackagingZip] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const { savedCountries, savedPlates, toggleSaveCountry, toggleSavePlate } = useSavedEntities();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   if (!isOpen) return null;
 
@@ -161,10 +165,10 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 id="academic-export-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif truncate">
-                Cite this Research Platform &amp; Cartography
+                {tOr('export_modal.title', 'Cite this Research Platform & Cartography')}
               </h2>
               <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
-                Standardized Academic Citations &amp; Bibliographic Exports
+                {tOr('export_modal.subtitle', 'Standardized Academic Citations & Bibliographic Exports')}
               </p>
             </div>
           </div>
@@ -173,8 +177,8 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             type="button"
             onClick={onClose}
             className="min-touch-target p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 transition-colors cursor-pointer shrink-0"
-            aria-label="Close citation and export modal"
-            title="Close"
+            aria-label={tOr('export_modal.close_aria', 'Close citation and export modal')}
+            title={tOr('cite_modal.close', 'Close')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -198,7 +202,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             rel="noopener noreferrer"
             className="inline-flex items-center gap-1 text-2xs font-mono font-semibold text-amber-800 dark:text-amber-300 hover:underline shrink-0"
           >
-            <span>Verify on Figshare</span>
+            <span>{tOr('export_modal.verify_figshare', 'Verify on Figshare')}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         </div>
@@ -231,12 +235,12 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             {
               id: 'citation' as const,
               icon: <Quote className="w-3.5 h-3.5" />,
-              label: 'Citation & Bibliographic Indices',
+              label: tOr('export_modal.tab_citation', 'Citation & Bibliographic Indices'),
             },
             {
               id: 'dossier_builder' as const,
               icon: <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
-              label: `Briefing Dossier Builder (${savedCountries.length} countries, ${savedPlates.length} plates)`,
+              label: `${tOr('export_modal.tab_builder', 'Briefing Dossier Builder')} (${savedCountries.length}, ${savedPlates.length})`,
             },
           ]}
           getTabClassName={(item, isSelected) =>
@@ -280,7 +284,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
 
           {/* Quick Copy Pills */}
           <div className="flex items-center gap-1.5 text-2xs font-mono shrink-0 overflow-x-auto no-scrollbar">
-            <span className="text-stone-400 text-3xs">1-click:</span>
+            <span className="text-stone-400 text-3xs">{tOr('export_modal.one_click', '1-click:')}</span>
             <button
               type="button"
               onClick={() => handleCopySpecific('bibtex')}
@@ -371,7 +375,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               title="Download citations, provenance manifest, and macro CSV as a portable .zip archive"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>{isPackagingZip ? 'Bundling...' : 'Bundle (.zip)'}</span>
+              <span>{isPackagingZip ? tOr('export_modal.bundling', 'Bundling...') : tOr('export_modal.bundle_zip', 'Bundle (.zip)')}</span>
             </button>
           </div>
 
@@ -382,14 +386,14 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
             >
               {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied to Clipboard' : 'Copy Citation'}</span>
+              <span>{copied ? tOr('cite_modal.copied', 'Copied to Clipboard') : tOr('cite_modal.copy_citation', 'Copy Citation')}</span>
             </button>
 
             <button
               onClick={onClose}
               className="px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 dark:hover:bg-white text-white dark:text-stone-900 text-xs font-bold transition-colors cursor-pointer active:scale-95"
             >
-              Close
+              {tOr('cite_modal.close', 'Close')}
             </button>
           </div>
         </div>
@@ -400,21 +404,21 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             <div className="density-card p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-800/60 space-y-2">
               <h4 className="text-sm font-bold text-purple-900 dark:text-purple-200 flex items-center gap-2">
                 <Sparkles className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                <span>Custom Academic Briefing Dossier &amp; Compilation Notebook</span>
+                <span>{tOr('export_modal.builder_title', 'Custom Academic Briefing Dossier & Compilation Notebook')}</span>
               </h4>
               <p className="text-xs text-purple-800/80 dark:text-purple-300/80 leading-relaxed">
-                Compile your bookmarked sovereign nations and archival cartographic plates into a formal, multi-asset executive research briefing PDF complete with macroeconomic summaries, institutional citations, and figure numbering.
+                {tOr('export_modal.builder_desc', 'Compile your bookmarked sovereign nations and archival cartographic plates into a formal, multi-asset executive research briefing PDF complete with macroeconomic summaries, institutional citations, and figure numbering.')}
               </p>
             </div>
 
             {/* Bookmarked Sovereign Countries Checklist */}
             <div className="space-y-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block">
-                1. Bookmarked Sovereign Nations ({savedCountries.length})
+                1. {tOr('export_modal.bookmarked_nations', 'Bookmarked Sovereign Nations')} ({savedCountries.length})
               </span>
               <div className="flex flex-wrap gap-2">
                 {savedCountries.length === 0 ? (
-                  <span className="text-xs text-stone-400 italic">No countries saved yet. Click the star icon on any country dossier.</span>
+                  <span className="text-xs text-stone-400 italic">{tOr('export_modal.no_countries_saved', 'No countries saved yet. Click the star icon on any country dossier.')}</span>
                 ) : (
                   savedCountries.map(id => (
                     <div 
@@ -439,11 +443,11 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             {/* Bookmarked Archival Cartography Plates */}
             <div className="space-y-2">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400 block">
-                2. Selected Archival Map Plates ({savedPlates.length})
+                2. {tOr('export_modal.selected_plates', 'Selected Archival Map Plates')} ({savedPlates.length})
               </span>
               <div className="flex flex-wrap gap-2">
                 {savedPlates.length === 0 ? (
-                  <span className="text-xs text-stone-400 italic">No plates saved yet.</span>
+                  <span className="text-xs text-stone-400 italic">{tOr('export_modal.no_plates_saved', 'No plates saved yet.')}</span>
                 ) : (
                   savedPlates.map(pId => (
                     <div 
@@ -468,7 +472,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             {/* Compile Action Button */}
             <div className="pt-3 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between">
               <span className="text-xs text-stone-500 font-mono">
-                {savedCountries.length + savedPlates.length} total research assets selected
+                {savedCountries.length + savedPlates.length} {tOr('export_modal.assets_selected', 'total research assets selected')}
               </span>
 
               <button
@@ -488,7 +492,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md transition-all cursor-pointer disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
-                <span>{isGeneratingDossier ? 'Generating PDF Briefing...' : 'Compile Academic Dossier (PDF)'}</span>
+                <span>{isGeneratingDossier ? tOr('export_modal.generating_briefing', 'Generating PDF Briefing...') : tOr('export_modal.compile_pdf', 'Compile Academic Dossier (PDF)')}</span>
               </button>
             </div>
           </div>

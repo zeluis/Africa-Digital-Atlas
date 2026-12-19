@@ -75,8 +75,8 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
             if (isMobile) onCloseMobile();
             onOpenWorkingPapers();
           }}
-          aria-label="Working Papers & Policy Briefs"
-          title="Working Papers & Policy Briefs"
+          aria-label={t('nav.working_papers_title', 'Working Papers & Policy Briefs')}
+          title={t('nav.working_papers_title', 'Working Papers & Policy Briefs')}
           className={`w-full flex items-center ${
             isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
           } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1`}
@@ -87,7 +87,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
           </div>
           {!isDesktopCollapsed && (
             <span className="text-3xs font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-800 dark:text-amber-300 font-semibold">
-              Series
+              {t('nav.badge_series', 'Series')}
             </span>
           )}
         </button>
@@ -112,7 +112,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
           </div>
           {!isDesktopCollapsed && (
             <span className="text-3xs font-mono uppercase bg-amber-500/20 px-1.5 py-0.5 rounded text-amber-900 dark:text-amber-200 font-semibold">
-              3-Step
+              {t('nav.badge_3step', '3-Step')}
             </span>
           )}
         </button>
@@ -125,8 +125,8 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
             if (isMobile) onCloseMobile();
             onOpenColophon();
           }}
-          aria-label="Cartographic Colophon & Imprint"
-          title="Cartographic Colophon & Imprint"
+          aria-label={t('nav.colophon_title', 'Cartographic Colophon & Imprint')}
+          title={t('nav.colophon_title', 'Cartographic Colophon & Imprint')}
           className={`w-full flex items-center ${
             isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
           } text-start rounded-xl transition-all cursor-pointer text-stone-700 dark:text-stone-300 hover:bg-stone-100 dark:hover:bg-stone-900 mt-1`}
@@ -137,7 +137,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
           </div>
           {!isDesktopCollapsed && (
             <span className="text-3xs font-mono uppercase bg-stone-100 dark:bg-stone-800 px-1.5 py-0.5 rounded text-stone-700 dark:text-stone-300">
-              Legal
+              {t('nav.badge_legal', 'Legal')}
             </span>
           )}
         </button>
@@ -150,8 +150,8 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
             if (isMobile) onCloseMobile();
             onOpenCitationModal();
           }}
-          aria-label="Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)"
-          title="Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)"
+          aria-label={t('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
+          title={t('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
           className={`w-full flex items-center ${
             isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
           } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
@@ -196,7 +196,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
               ? 'bg-amber-950/60 text-white'
               : 'bg-amber-500/20 text-amber-900 dark:text-amber-200'
           }`}>
-            Monograph
+            {t('nav.badge_monograph', 'Monograph')}
           </span>
         )}
       </button>
@@ -223,9 +223,9 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
         <div className="pt-4 mt-2 border-t border-zinc-100 dark:border-zinc-800/50 px-2 select-none space-y-1">
           <div className="text-3xs leading-relaxed text-zinc-500 dark:text-zinc-400">
             <span className="font-bold text-zinc-800 dark:text-zinc-200 block mb-0.5 font-serif">
-              Afriata Cartographic Observatory
+              {t('nav.observatory_brand', 'Afriata Cartographic Observatory')}
             </span>
-            <span>Under the direction of ZéLuis F. Correia • CC-BY 4.0</span>
+            <span>{t('nav.observatory_director', 'Under the direction of ZéLuis F. Correia • CC-BY 4.0')}</span>
           </div>
         </div>
       )}

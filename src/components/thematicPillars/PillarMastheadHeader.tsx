@@ -36,6 +36,7 @@ export interface PillarMastheadHeaderProps {
   onCopySvgPath: () => void;
   onDownloadSVG: () => void;
   onOpenSilhouetteModal: () => void;
+  tOr?: (key: string, enExact: string) => string;
 }
 
 export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
@@ -55,6 +56,7 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
   onCopySvgPath,
   onDownloadSVG,
   onOpenSilhouetteModal,
+  tOr = (_k, fb) => fb,
 }) => (
   <div className="relative z-10 space-y-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-5 shrink-0">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -63,7 +65,7 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
         {/* Kicker Label */}
         <div className="flex items-center gap-2 text-3xs font-mono uppercase tracking-widest font-bold text-zinc-600 dark:text-zinc-400">
           <Feather className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>CONTINENTAL ENCYCLOPEDIC DOSSIER</span>
+          <span>{tOr('pillars.encyclopedic_dossier', 'CONTINENTAL ENCYCLOPEDIC DOSSIER')}</span>
           <span aria-hidden="true" className="text-zinc-500 dark:text-zinc-400">•</span>
           <span>VOL. 2026</span>
         </div>
@@ -168,7 +170,7 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
           {/* Vector Controls & Geo Coordinates */}
           <div className="flex flex-col justify-between items-end h-full text-4xs font-mono text-zinc-500 dark:text-zinc-400 pl-2.5 border-l border-zinc-200/70 dark:border-zinc-800/70 flex-1 min-w-0">
             <div className="flex flex-col items-end leading-tight w-full truncate">
-              <span className="text-[8px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 font-semibold">GEO CENTER</span>
+              <span className="text-[8px] uppercase tracking-wider text-zinc-600 dark:text-zinc-400 font-semibold">{tOr('pillars.geo_center', 'GEO CENTER')}</span>
               <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-4xs truncate tabular-nums">
                 {silhouette.geoCenter.lat >= 0 ? `${silhouette.geoCenter.lat.toFixed(1)}°N` : `${Math.abs(silhouette.geoCenter.lat).toFixed(1)}°S`},{' '}
                 {silhouette.geoCenter.lng >= 0 ? `${silhouette.geoCenter.lng.toFixed(1)}°E` : `${Math.abs(silhouette.geoCenter.lng).toFixed(1)}°W`}
@@ -180,8 +182,8 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
                 type="button"
                 onClick={onCopySvgPath}
                 className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title={copiedPath ? 'Vector path copied!' : 'Copy SVG path string'}
-                aria-label="Copy SVG path string"
+                title={copiedPath ? tOr('pillars.copied_svg', 'Vector path copied!') : tOr('pillars.copy_svg_title', 'Copy SVG path string')}
+                aria-label={tOr('pillars.copy_svg_title', 'Copy SVG path string')}
               >
                 {copiedPath ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> : <Copy className="w-2.5 h-2.5" />}
               </button>
@@ -189,8 +191,8 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
                 type="button"
                 onClick={onDownloadSVG}
                 className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title={downloadSuccess ? 'Downloaded!' : 'Download SVG file'}
-                aria-label="Download SVG file"
+                title={downloadSuccess ? tOr('pillars.downloaded_short', 'Downloaded!') : tOr('pillars.download_svg_title', 'Download SVG file')}
+                aria-label={tOr('pillars.download_svg_title', 'Download SVG file')}
               >
                 {downloadSuccess ? <CheckCircle2 className="w-2.5 h-2.5 text-emerald-500" /> : <Download className="w-2.5 h-2.5" />}
               </button>
@@ -198,8 +200,8 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
                 type="button"
                 onClick={onOpenSilhouetteModal}
                 className="p-1.5 rounded-md bg-white/90 dark:bg-zinc-900/90 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white transition-colors border border-zinc-200/80 dark:border-zinc-700/80 shadow-2xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title="Expand High-Res Silhouette View"
-                aria-label="Expand country silhouette view"
+                title={tOr('pillars.expand_silhouette', 'Expand High-Res Silhouette View')}
+                aria-label={tOr('pillars.expand_silhouette', 'Expand High-Res Silhouette View')}
               >
                 <Maximize2 className="w-2.5 h-2.5" />
               </button>
@@ -212,11 +214,11 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
     {/* Pillar Ribbon & Issue Tag */}
     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
       <span className={`text-2xs font-mono font-bold uppercase tracking-wider tabular-nums ${tonal.badge.text}`}>
-        Thematic Pillar {currentPillarMeta.number} of 8 · {currentPillarMeta.label}
+        {tOr('pillars.thematic_pillar_prefix', 'Thematic Pillar')} {currentPillarMeta.number} {tOr('pillars.of_8', 'of 8')} · {tOr(`pillars.pillar_${currentPillarMeta.id}_label`, currentPillarMeta.label)}
       </span>
       <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
         <BookOpen className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-        <span>Curated Research &amp; Essay Archive</span>
+        <span>{tOr('pillars.research_archive', 'Curated Research & Essay Archive')}</span>
       </span>
     </div>
   </div>

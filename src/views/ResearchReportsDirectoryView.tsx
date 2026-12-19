@@ -120,7 +120,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const { density } = useDensity();
 
   return (
-    <section aria-label="African Research and Analytical Reports Directory" className="density-section space-y-8 pb-16 animate-in fade-in duration-300" id="research-reports-directory-view" data-density={density}>
+    <section aria-label={tOr('report.directory_title', 'African Research and Analytical Reports Directory')} className="density-section space-y-8 pb-16 animate-in fade-in duration-300" id="research-reports-directory-view" data-density={density}>
       {/* Directory Banner Card */}
       <div className="density-card p-6 md:p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden space-y-6">
         <div aria-hidden="true" className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
@@ -252,7 +252,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                     </span>
                     <span className="text-xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                       <Clock className="w-3.5 h-3.5" />
-                      <span>{mono.readingTime} min</span>
+                      <span>{mono.readingTime} {tOr('report.min_short', 'min')}</span>
                     </span>
                   </div>
 
@@ -305,14 +305,14 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                       <>
                         <span aria-hidden="true" className="text-zinc-400">·</span>
                         <span className="text-amber-800 dark:text-amber-300">
-                          {rep.seriesNumber ? rep.seriesNumber.replace('Afriata ', '') : 'Working Paper'}
+                          {rep.seriesNumber ? rep.seriesNumber.replace('Afriata ', '') : tOr('cite_modal.working_paper', 'Working Paper')}
                         </span>
                       </>
                     )}
                   </div>
                   <span className="text-2xs text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                     <Clock className="w-3 h-3" />
-                    <span>{rep.readingTimeMinutes} min</span>
+                    <span>{rep.readingTimeMinutes} {tOr('report.min_short', 'min')}</span>
                   </span>
                 </div>
 

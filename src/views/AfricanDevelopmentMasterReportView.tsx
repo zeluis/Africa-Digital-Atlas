@@ -174,18 +174,18 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 className="hover:underline report-body dark:text-report-ink-dark flex items-center gap-1.5 cursor-pointer transition-colors"
               >
                 <Compass className="w-3.5 h-3.5 report-tone-amber" />
-                <span>Atlantic Slave Trade Atlas</span>
+                <span>{tOr('master_report.atlas_link', 'Atlantic Slave Trade Atlas')}</span>
               </button>
               <span>//</span>
-              <span>Research Report // Vol. 16</span>
+              <span>{tOr('master_report.vol16_label', 'Research Report // Vol. 16')}</span>
               <span>//</span>
-              <span>Comparative Development</span>
+              <span>{tOr('master_report.comp_dev', 'Comparative Development')}</span>
             </div>
 
             {/* Quick Actions Strip */}
             <div className="flex items-center gap-2 overflow-x-auto scroll-shadow-x no-scrollbar pb-1 sm:pb-0 sm:flex-wrap max-w-full">
               <ReportVoiceReader
-                title="The Structural & Evolutionary Foundations of African Development"
+                title={tOr('master_report.title', 'The Structural & Evolutionary Foundations of African Development')}
                 abstractOrSummary="An Interdisciplinary Master Treatise Uniting Macro-Geonomic, Historical-Institutional, and Contemporary Geopolitical Frontiers exploring serial founder effect gradient, transatlantic extraction regressions, and colonial fiscal monopolies."
               />
               <button
@@ -202,7 +202,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 className="report-frame px-3.5 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-lg border bg-transparent hover:bg-report-ink hover:text-parchment dark:hover:bg-report-ink-dark dark:hover:text-report-ink text-report-ink dark:text-report-ink-dark text-xs font-mono uppercase tracking-wider transition-colors flex items-center gap-1.5 cursor-pointer"
               >
                 {copiedCitation ? <Check className="w-3.5 h-3.5 report-tone-sage" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedCitation ? 'Copied Cite' : tOr('report.cite_report', 'Cite Report')}</span>
+                <span>{copiedCitation ? tOr('master_report.copied_cite', 'Copied Cite') : tOr('report.cite_report', 'Cite Report')}</span>
               </button>
             </div>
           </div>
@@ -222,11 +222,11 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             <div className="flex flex-wrap items-center gap-6">
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Published August 2026</span>
+                <span>{tOr('master_report.published_aug26', 'Published August 2026')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5" />
-                <span>28 min read • 6,800 words</span>
+                <span>{tOr('master_report.read_meta_28', '28 min read • 6,800 words')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Award className="w-3.5 h-3.5 report-tone-amber" />
@@ -234,7 +234,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               </div>
             </div>
             <div className="text-2xs">
-              Series: <span className="underline font-medium">Comparative Institutional History & Geopolitics</span>
+              {tOr('nav.badge_series', 'Series')}: <span className="underline font-medium">Comparative Institutional History & Geopolitics</span>
             </div>
           </div>
 
@@ -248,7 +248,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" aria-hidden="true" />
           <div className="max-w-4xl space-y-4 pl-2 sm:pl-3">
             <div className="inline-flex items-center gap-2 text-2xs font-mono uppercase tracking-[0.14em] report-tone-amber font-semibold">
-              <span>Executive Epistemic Summary</span>
+              <span>{tOr('master_report.exec_summary_heading', 'Executive Epistemic Summary')}</span>
             </div>
             <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] report-heading leading-relaxed italic font-normal">
               “This master synthesis systematically deconstructs reductionist and ahistorical narratives of Sub-Saharan African underdevelopment by uniting three major academic frontiers: the Macro-Geonomic baseline, the compounding Historical-Institutional traumas, and the decisive 2025–2026 Contemporary Geopolitical shifts.”
@@ -265,7 +265,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Pill 1: RAO Baseline */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-amber flex flex-col justify-between shadow-2xs transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-amber">RAO Baseline</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-amber">{tOr('master_report.kpi_rao', 'RAO Baseline')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">~150 kya</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
@@ -276,7 +276,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Pill 2: Victims */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-terra flex flex-col justify-between shadow-2xs transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-terra">Victims</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-terra">{tOr('master_report.kpi_victims', 'Victims')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-terra">18M+</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
@@ -287,7 +287,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Pill 3: Pre-Colonial Autonomy */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-plum flex flex-col justify-between shadow-2xs transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-plum">Autonomy</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-plum">{tOr('master_report.kpi_autonomy', 'Autonomy')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">98.2%</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
@@ -298,7 +298,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Pill 4: Monopsony */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-slate flex flex-col justify-between shadow-2xs transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-slate">Monopsony</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-slate">{tOr('master_report.kpi_monopsony', 'Monopsony')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-slate">&gt;85% GFT</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
@@ -309,7 +309,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             {/* Pill 5: UN GA */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-sage flex flex-col justify-between shadow-2xs transition-all">
               <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
-                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-sage">UN GA 2026</span>
+                <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-sage">{tOr('master_report.kpi_unga', 'UN GA 2026')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-sage">123–3</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
@@ -321,7 +321,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           {/* Prominent & Engaging Companion Volume Action Bar */}
           <div className="flex flex-wrap items-center justify-between gap-3 pt-3 px-1">
             <div className="text-2xs report-subtle font-mono tracking-tight font-medium">
-              Interdisciplinary Research Series
+              {tOr('master_report.series_label', 'Interdisciplinary Research Series')}
             </div>
             <button
               onClick={onNavigateToMolecular}
@@ -331,8 +331,8 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <Dna className="w-3.5 h-3.5 group-hover:rotate-12 transition-transform" />
               </div>
               <div className="flex flex-col text-start">
-                <span className="text-4xs font-mono uppercase tracking-wider opacity-90 font-bold leading-none">Companion Article</span>
-                <span className="text-xs font-semibold tracking-tight leading-tight">Molecular & Material Legacies</span>
+                <span className="text-4xs font-mono uppercase tracking-wider opacity-90 font-bold leading-none">{tOr('master_report.companion_article', 'Companion Article')}</span>
+                <span className="text-xs font-semibold tracking-tight leading-tight">{tOr('master_report.molecular_legacies', 'Molecular & Material Legacies')}</span>
               </div>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform ms-0.5 shrink-0" />
             </button>

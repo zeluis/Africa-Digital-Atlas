@@ -339,8 +339,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               <button
                 onClick={onToggleDesktop}
                 className="p-1.5 rounded-lg border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-                title="Collapse Navigation Drawer (⌘B)"
-                aria-label="Collapse Navigation Drawer"
+                title={t('nav.collapse_drawer_title', 'Collapse Navigation Drawer (⌘B)')}
+                aria-label={t('nav.collapse_drawer', 'Collapse Navigation Drawer')}
               >
                 <DynamicIcon icon="codicon:layout-sidebar-left-dock" className="w-4 h-4" />
               </button>
@@ -523,6 +523,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 const isMatchingActiveRegion = Boolean(activeRegion && regionName && regionName === activeRegion);
                 const isActive = currentTab === item.id || (isRegionalTab && isMatchingActiveRegion);
 
+                const regionLabel = t(item.labelKey, item.defaultLabel);
+
                 return (
                   <button
                     key={item.id}
@@ -532,8 +534,8 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     }}
                     onPointerEnter={() => onPreloadTab?.(item.id)}
                     onFocus={() => onPreloadTab?.(item.id)}
-                    aria-label={item.defaultLabel}
-                    title={item.defaultLabel}
+                    aria-label={regionLabel}
+                    title={regionLabel}
                     className={`relative w-full flex items-center ${
                       isDesktopCollapsed ? 'justify-center p-1.5' : 'justify-between py-2 px-3 text-sm'
                     } text-start rounded-2xl transition-all cursor-pointer group ${
@@ -544,7 +546,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                   >
                     <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-3'}`}>
                       {item.renderIcon(isActive)}
-                      {!isDesktopCollapsed && <span className="truncate">{item.defaultLabel}</span>}
+                      {!isDesktopCollapsed && <span className="truncate">{regionLabel}</span>}
                     </div>
                     {!isDesktopCollapsed && isActive && (
                       <span
@@ -637,7 +639,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               data-dialog-open={isMobileOpen ? 'true' : undefined}
               role="dialog"
               aria-modal="true"
-              aria-label="Navigation Menu"
+              aria-label={t('nav.navigation_menu', 'Navigation Menu')}
               tabIndex={-1}
               initial={prefersReducedMotion ? { opacity: 0 } : { x: isRTL ? '100%' : '-100%' }}
               animate={{ opacity: 1, x: 0 }}
@@ -648,7 +650,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
               <div className="p-5 pb-0 flex flex-col flex-1 min-h-0 relative overflow-hidden">
                 <div className="flex items-center justify-between pb-4 mb-2 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
                   <span className="text-sm font-bold text-zinc-900 dark:text-white font-serif tracking-wide">
-                    Navigation Menu
+                    {t('nav.navigation_menu', 'Navigation Menu')}
                   </span>
                   <button
                     ref={mobileCloseBtnRef}
@@ -658,7 +660,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                       onCloseMobile();
                     }}
                     className="min-touch-target p-2 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-500 cursor-pointer active-tactile"
-                    aria-label="Close navigation menu"
+                    aria-label={t('nav.close_menu', 'Close navigation menu')}
                   >
                     <X className="w-5 h-5" />
                   </button>

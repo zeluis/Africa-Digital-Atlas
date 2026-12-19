@@ -1,6 +1,7 @@
 import React from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
+import { useOptionalTranslation } from '../i18n/LanguageContext';
 import { 
   Keyboard, 
   X, 
@@ -45,55 +46,58 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
   onToggleTheme
 }) => {
   const reducedMotion = usePrefersReducedMotion();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, enExact: string) =>
+    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
 
   const categories: ShortcutCategory[] = [
     {
-      title: 'Global Navigation & Command',
+      title: tOr('shortcuts.cat_global', 'Global Navigation & Command'),
       icon: <Command className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />,
       accent: 'emerald',
       items: [
-        { keys: ['⌘K', '/'], description: 'Quick search 54 nations, indicators & archival plates' },
-        { keys: ['?'], description: 'Toggle this keyboard shortcut helper' },
-        { keys: ['D'], description: 'Toggle high-contrast Dark / Light theme', action: onToggleTheme },
-        { keys: ['Esc'], description: 'Close modals, dismiss drawers & reset selections' },
-        { keys: ['Alt', '←'], description: 'Return to previously visited atlas view' }
+        { keys: ['⌘K', '/'], description: tOr('shortcuts.quick_search', 'Quick search 54 nations, indicators & archival plates') },
+        { keys: ['?'], description: tOr('shortcuts.toggle_helper', 'Toggle this keyboard shortcut helper') },
+        { keys: ['D'], description: tOr('shortcuts.toggle_theme', 'Toggle high-contrast Dark / Light theme'), action: onToggleTheme },
+        { keys: ['Esc'], description: tOr('shortcuts.close_modals', 'Close modals, dismiss drawers & reset selections') },
+        { keys: ['Alt', '←'], description: tOr('shortcuts.history_back', 'Return to previously visited atlas view') }
       ]
     },
     {
-      title: 'UN M49 Geoscheme Hotkeys',
+      title: tOr('shortcuts.cat_regions', 'UN M49 Geoscheme Hotkeys'),
       icon: <Globe2 className="w-4 h-4 text-amber-600 dark:text-amber-400" />,
       accent: 'amber',
       items: [
-        { keys: ['1'], description: 'Northern Africa (AMU / Maghreb • 7 nations)', badge: '#F59E0B' },
-        { keys: ['2'], description: 'Western Africa (ECOWAS • 16 nations)', badge: '#10B981' },
-        { keys: ['3'], description: 'Central Africa (ECCAS • 9 nations)', badge: '#6366F1' },
-        { keys: ['4'], description: 'Eastern Africa (EAC / IGAD • 18 nations)', badge: '#F97316' },
-        { keys: ['5'], description: 'Southern Africa (SADC • 5 nations)', badge: '#F43F5E' },
-        { keys: ['0'], description: 'Reset to Continental Panoramic View (All 54)', badge: '#10B981' }
+        { keys: ['1'], description: tOr('shortcuts.reg_northern', 'Northern Africa (AMU / Maghreb • 7 nations)'), badge: '#F59E0B' },
+        { keys: ['2'], description: tOr('shortcuts.reg_western', 'Western Africa (ECOWAS • 16 nations)'), badge: '#10B981' },
+        { keys: ['3'], description: tOr('shortcuts.reg_central', 'Central Africa (ECCAS • 9 nations)'), badge: '#6366F1' },
+        { keys: ['4'], description: tOr('shortcuts.reg_eastern', 'Eastern Africa (EAC / IGAD • 18 nations)'), badge: '#F97316' },
+        { keys: ['5'], description: tOr('shortcuts.reg_southern', 'Southern Africa (SADC • 5 nations)'), badge: '#F43F5E' },
+        { keys: ['0'], description: tOr('shortcuts.reg_all', 'Reset to Continental Panoramic View (All 54)'), badge: '#10B981' }
       ]
     },
     {
-      title: 'Cartography & Archival Loupe',
+      title: tOr('shortcuts.cat_cartography', 'Cartography & Archival Loupe'),
       icon: <Compass className="w-4 h-4 text-sky-600 dark:text-sky-400" />,
       accent: 'sky',
       items: [
-        { keys: ['+'], description: 'Zoom In (up to 5.0x magnification)' },
-        { keys: ['-'], description: 'Zoom Out (panoramic overview)' },
-        { keys: ['R'], description: 'Reset zoom coordinates & canvas rotation' },
-        { keys: ['C'], description: 'Toggle high-contrast etching filter in Loupe' },
-        { keys: ['I'], description: 'Toggle inverted darkroom copperplate filter' }
+        { keys: ['+'], description: tOr('shortcuts.zoom_in', 'Zoom In (up to 5.0x magnification)') },
+        { keys: ['-'], description: tOr('shortcuts.zoom_out', 'Zoom Out (panoramic overview)') },
+        { keys: ['R'], description: tOr('shortcuts.reset_zoom', 'Reset zoom coordinates & canvas rotation') },
+        { keys: ['C'], description: tOr('shortcuts.etching_filter', 'Toggle high-contrast etching filter in Loupe') },
+        { keys: ['I'], description: tOr('shortcuts.inverted_filter', 'Toggle inverted darkroom copperplate filter') }
       ]
     },
     {
-      title: 'Atlas Research View Jumpers',
+      title: tOr('shortcuts.cat_jumpers', 'Atlas Research View Jumpers'),
       icon: <Layers className="w-4 h-4 text-purple-600 dark:text-purple-400" />,
       accent: 'purple',
       items: [
-        { keys: ['Shift', 'O'], description: 'Jump to Primary Overview Dashboard', action: () => onNavigateTab?.('overview') },
-        { keys: ['Shift', 'M'], description: 'Jump to Fullscreen Vector Cartography Map', action: () => onNavigateTab?.('map') },
-        { keys: ['Shift', 'C'], description: 'Jump to Multi-Nation Comparative Matrix', action: () => onNavigateTab?.('compare') },
-        { keys: ['Shift', 'A'], description: 'Jump to Econometric Analytics & Scatter Plots', action: () => onNavigateTab?.('analytics') },
-        { keys: ['Shift', 'V'], description: 'Jump to 1,220-Plate Archival Iconography Loupe', action: () => onNavigateTab?.('iconography') }
+        { keys: ['Shift', 'O'], description: tOr('shortcuts.jump_overview', 'Jump to Primary Overview Dashboard'), action: () => onNavigateTab?.('overview') },
+        { keys: ['Shift', 'M'], description: tOr('shortcuts.jump_map', 'Jump to Fullscreen Vector Cartography Map'), action: () => onNavigateTab?.('map') },
+        { keys: ['Shift', 'C'], description: tOr('shortcuts.jump_compare', 'Jump to Multi-Nation Comparative Matrix'), action: () => onNavigateTab?.('compare') },
+        { keys: ['Shift', 'A'], description: tOr('shortcuts.jump_analytics', 'Jump to Econometric Analytics & Scatter Plots'), action: () => onNavigateTab?.('analytics') },
+        { keys: ['Shift', 'V'], description: tOr('shortcuts.jump_iconography', 'Jump to 1,220-Plate Archival Iconography Loupe'), action: () => onNavigateTab?.('iconography') }
       ]
     }
   ];
@@ -119,13 +123,13 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 </div>
                 <div className="min-w-0">
                   <h2 id="keyboard-shortcuts-modal-title" className="text-sm sm:text-base font-extrabold text-zinc-900 dark:text-zinc-100 flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                    <span>Keyboard Navigation &amp; Hotkeys</span>
+                    <span>{tOr('shortcuts.title', 'Keyboard Navigation & Hotkeys')}</span>
                     <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300 font-bold">
-                      · Reference Sheet
+                      · {tOr('shortcuts.ref_sheet', 'Reference Sheet')}
                     </span>
                   </h2>
                   <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                    Keyboard controls for desktop research and cartographic exploration.
+                    {tOr('shortcuts.subtitle', 'Keyboard controls for desktop research and cartographic exploration.')}
                   </p>
                 </div>
               </div>
@@ -134,8 +138,8 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                 type="button"
                 onClick={onClose}
                 className="min-touch-target flex items-center justify-center p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
-                title="Close Shortcuts Modal (Esc)"
-                aria-label="Close Keyboard Shortcuts modal"
+                title={tOr('shortcuts.close_title', 'Close Shortcuts Modal (Esc)')}
+                aria-label={tOr('shortcuts.close_aria', 'Close Keyboard Shortcuts modal')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -195,14 +199,14 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
             <div className="px-4 sm:px-6 py-3 safe-pb border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/40 flex flex-wrap items-center justify-between gap-2 text-xs text-zinc-500 dark:text-zinc-400 shrink-0">
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span>Tip: Press <kbd className="font-mono font-bold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-3xs">?</kbd> anywhere to summon this dialog.</span>
+                <span>{tOr('shortcuts.tip_prefix', 'Tip: Press')} <kbd className="font-mono font-bold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 text-3xs">?</kbd> {tOr('shortcuts.tip_suffix', 'anywhere to summon this dialog.')}</span>
               </span>
               <button
                 type="button"
                 onClick={onClose}
                 className="px-3.5 py-1.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                Got it
+                {tOr('shortcuts.got_it', 'Got it')}
               </button>
             </div>
     </AtlasDialog>
