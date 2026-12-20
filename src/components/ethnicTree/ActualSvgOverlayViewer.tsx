@@ -25,6 +25,7 @@ import {
   dispatchViewportKeyboardShortcut,
   isScrollablePanelTarget,
 } from '../../hooks/usePanZoomViewport';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 interface ActualSvgOverlayViewerProps {
   onSelectReport?: (reportId: string) => void;
@@ -126,6 +127,12 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   onNavigateToSlaveTrade
 }) => {
   useEthnicTreeDataLoaded();
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
   // SVG Content state (pre-extracted to CSSStyleSheet + CSP-clean SVG markup)
   const [svgAsset, setSvgAsset] = useState<CspSafeSvgResult>(() =>
     extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG)
@@ -372,10 +379,10 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
               <span className="text-xs font-bold text-zinc-100">
-                {isCustomSvgLoaded ? 'Custom SVG Loaded' : 'Actual Vector SVG Asset'}
+                {isCustomSvgLoaded ? tOr('svg_overlay.custom_loaded', 'Custom SVG Loaded') : tOr('svg_overlay.actual_asset', 'Actual Vector SVG Asset')}
               </span>
               <span className="text-3xs font-mono text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded">
-                Unmodified Geometry
+                {tOr('svg_overlay.unmodified_geometry', 'Unmodified Geometry')}
               </span>
             </div>
             <span className="text-3xs font-mono text-zinc-400 truncate max-w-[200px]">
@@ -393,7 +400,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
-                placeholder="Search lineage on SVG..."
+                placeholder={tOr('svg_overlay.search_placeholder', 'Search lineage on SVG...')}
                 className="bg-transparent border-none outline-none text-xs text-zinc-200 placeholder-zinc-500 w-36 sm:w-48"
               />
               {searchQuery && (
@@ -437,32 +444,32 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
             <button
               type="button"
               onClick={() => setShowBaseSvg(prev => !prev)}
-              title="Toggle Untouched Base SVG Layer"
+              title={tOr('svg_overlay.tip_base', 'Toggle Untouched Base SVG Layer')}
               className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showBaseSvg ? 'bg-zinc-800 text-zinc-100 font-bold' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              SVG Base
+              {tOr('svg_overlay.layer_base', 'SVG Base')}
             </button>
             <button
               type="button"
               onClick={() => setShowInteractiveOverlay(prev => !prev)}
-              title="Toggle Non-Destructive Interactive Layer"
+              title={tOr('svg_overlay.tip_overlay', 'Toggle Non-Destructive Interactive Layer')}
               className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showInteractiveOverlay ? 'bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              Interactive Overlay
+              {tOr('svg_overlay.layer_overlay', 'Interactive Overlay')}
             </button>
             <button
               type="button"
               onClick={() => setShowHotspots(prev => !prev)}
-              title="Toggle Hotspots & Lineage Pins"
+              title={tOr('svg_overlay.tip_hotspots', 'Toggle Hotspots & Lineage Pins')}
               className={`px-2.5 py-1 text-2xs font-medium rounded-xl transition-colors cursor-pointer ${
                 showHotspots ? 'bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30' : 'text-zinc-500 hover:text-zinc-300'
               }`}
             >
-              Hotspots
+              {tOr('svg_overlay.layer_hotspots', 'Hotspots')}
             </button>
           </div>
 
@@ -473,7 +480,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
             className="flex items-center gap-1.5 px-3 py-2 text-xs font-bold rounded-2xl bg-amber-500 hover:bg-amber-600 text-black shadow-lg transition-all cursor-pointer"
           >
             <Upload className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Load Custom SVG</span>
+            <span className="hidden sm:inline">{tOr('svg_overlay.load_custom', 'Load Custom SVG')}</span>
           </button>
         </div>
       </div>
@@ -483,7 +490,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         ref={containerRef}
         tabIndex={0}
         role="region"
-        aria-label="Authentic SVG overlay inspection canvas"
+        aria-label={tOr('svg_overlay.canvas_aria', 'Authentic SVG overlay inspection canvas')}
         onMouseDown={handleStageMouseDown}
         onMouseMove={handleStageMouseMove}
         onMouseUp={handleStageMouseUp}
@@ -606,7 +613,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         {/* Bottom Left: Camera & Coordinate Inspector Floating Pill */}
         <div className="absolute bottom-4 left-4 z-30 flex items-center gap-2 pointer-events-auto bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-2 rounded-2xl shadow-xl text-2xs font-mono text-zinc-400">
           <Crosshair className="w-3.5 h-3.5 text-amber-500" />
-          <span>Zoom: {Math.round(scale * 100)}%</span>
+          <span>{tOr('svg_overlay.zoom_label', 'Zoom')}: {Math.round(scale * 100)}%</span>
           {hoverCoordinates && (
             <>
               <span className="text-zinc-600">•</span>
@@ -620,8 +627,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           <button
             type="button"
             onClick={zoomIn}
-            title="Zoom In (+)"
-            aria-label="Zoom In"
+            title={`${tOr('map.zoom_in', 'Zoom In')} (+)`}
+            aria-label={tOr('map.zoom_in', 'Zoom In')}
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <ZoomIn className="w-4 h-4" />
@@ -629,8 +636,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           <button
             type="button"
             onClick={zoomOut}
-            title="Zoom Out (-)"
-            aria-label="Zoom Out"
+            title={`${tOr('map.zoom_out', 'Zoom Out')} (-)`}
+            aria-label={tOr('map.zoom_out', 'Zoom Out')}
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <ZoomOut className="w-4 h-4" />
@@ -638,8 +645,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
           <button
             type="button"
             onClick={handleResetCamera}
-            title="Reset Camera (0)"
-            aria-label="Reset Camera"
+            title={tOr('svg_overlay.tip_reset', 'Reset Camera (0)')}
+            aria-label={tOr('svg_overlay.reset_camera', 'Reset Camera')}
             className="p-2 rounded-xl text-zinc-300 hover:text-white hover:bg-zinc-800 cursor-pointer"
           >
             <RotateCcw className="w-4 h-4" />

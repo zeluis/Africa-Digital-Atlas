@@ -45,6 +45,9 @@ jobs:
           fi
 
       - name: Verify Types, Views, Research & Unit Tests
+        env:
+          CI: 'true'
+          NODE_ENV: 'test'
         run: |
           npm run lint
           npm run test:unit
@@ -88,12 +91,21 @@ jobs:
           test -f ./dist/sw.js
           test -f ./dist/docs/index.html
           test -f ./dist/404.html
-          grep -q "${DOCS_BASE}" ./dist/docs/index.html
+          test -f ./dist/.nojekyll
+          ! grep -q '__AFRIATA_BASE__' ./dist/404.html
+          grep -Fq "${DOCS_BASE}" ./dist/docs/index.html
           NODE_ENV=production PORT=4321 node dist/server.cjs &
           SRV_PID=$!
           trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
-          sleep 2
-          curl -fsS http://127.0.0.1:4321/api/health | grep -q '"status":"ok"'
+          HEALTH_OK=0
+          for i in $(seq 1 15); do
+            if curl -fsS http://127.0.0.1:4321/api/health | grep -Fq '"status":"ok"'; then
+              HEALTH_OK=1
+              break
+            fi
+            sleep 1
+          done
+          test "$HEALTH_OK" -eq 1
           curl -fsS -o /dev/null http://127.0.0.1:4321/docs/
 
       - name: Upload artifact

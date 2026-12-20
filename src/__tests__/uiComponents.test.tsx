@@ -935,6 +935,7 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
   });
 
   it('omits synthetic fallback literals in ThematicPillarBottomSection when entity facts are absent', async () => {
+    mockLocalJsonFetch();
     const { ThematicPillarBottomSection } = await import('../components/ThematicPillarBottomSection');
     const { LanguageProvider } = await import('../i18n/LanguageContext');
     const minimalEntity = {

@@ -16,6 +16,7 @@ import {
 import { CX, CY } from '../../data/afriataMasterTreeData';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
+import { useOptionalTranslation } from '../../i18n/LanguageContext';
 
 export interface AfriataExplorerLayerVisibility {
   nodes: boolean;
@@ -78,6 +79,12 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
 }) => {
   const layersDropdownRef = useRef<HTMLDivElement>(null);
   const tastDropdownRef = useRef<HTMLDivElement>(null);
+  const i18n = useOptionalTranslation();
+  const tOr = (key: string, fallback: string) => {
+    if (!i18n || i18n.language === 'en') return fallback;
+    const translated = i18n.t(key);
+    return translated === key ? fallback : translated;
+  };
 
   useDismissibleLayer({
     isOpen: isLayersDropdownOpen,
@@ -103,11 +110,11 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
         </div>
         <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 min-w-0">
           <h2 className="font-serif font-bold text-xs sm:text-sm md:text-base text-stone-900 dark:text-stone-100 whitespace-nowrap">
-            Sovereign Ethnic Tree
+            {tOr('ethnic_tree.bar_title', 'Sovereign Ethnic Tree')}
           </h2>
           <span className="text-stone-400 hidden sm:inline" aria-hidden="true">·</span>
           <span className="font-mono text-3xs font-bold text-amber-900 dark:text-amber-300 hidden md:inline whitespace-nowrap">
-            54 African Nations · 12.52M TAST Cohorts
+            {tOr('ethnic_tree.bar_meta', '54 African Nations · 12.52M TAST Cohorts')}
           </span>
         </div>
       </div>
@@ -126,10 +133,10 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                 ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                 : 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border-amber-500/35'
             }`}
-            title={isUnifiedPanelOpen ? 'Close search panel' : 'Search Ethnic Groups, Lineages & Countries'}
+            title={isUnifiedPanelOpen ? tOr('ethnic_tree.tip_search_close', 'Close search panel') : tOr('ethnic_tree.tip_search_open', 'Search Ethnic Groups, Lineages & Countries')}
           >
             <Search className="w-3 h-3" aria-hidden="true" />
-            <span className="hidden xs:inline">Search &amp; Focus</span>
+            <span className="hidden xs:inline">{tOr('ethnic_tree.search_focus', 'Search & Focus')}</span>
             {(selectedRegion !== 'All' || selectedCountry !== 'All' || searchQuery) && (
               <span className="w-1.5 h-1.5 rounded-full bg-amber-600 dark:bg-amber-400 motion-safe:animate-pulse" />
             )}
@@ -149,10 +156,10 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                   : 'bg-transparent text-stone-700 dark:text-stone-300 border-transparent hover:bg-black/5 dark:hover:bg-white/10'
               }`}
-              title="Toggle Map Layers & Visibility (Nodes, Branches, Labels, TAST)"
+              title={tOr('ethnic_tree.tip_layers', 'Toggle Map Layers & Visibility (Nodes, Branches, Labels, TAST)')}
             >
               <Layers className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-              <span>Layers</span>
+              <span>{tOr('map.deck_tab_layers', 'Layers')}</span>
               <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isLayersDropdownOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
 
@@ -167,11 +174,11 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   onWheel={(e) => e.stopPropagation()}
                 >
                   <div className="text-3xs uppercase font-mono font-bold tracking-wider text-stone-600 dark:text-stone-400 px-2.5 py-1 flex items-center justify-between border-b border-stone-200/80 dark:border-stone-800 mb-1">
-                    <span>Active Layers</span>
+                    <span>{tOr('ethnic_tree.active_layers', 'Active Layers')}</span>
                     <button
                       type="button"
                       onClick={() => setIsLayersDropdownOpen(false)}
-                      aria-label="Close active layers dropdown"
+                      aria-label={tOr('ethnic_tree.aria_close_layers', 'Close active layers dropdown')}
                       className="text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -190,9 +197,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                     >
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full ${layerVisibility.nodes ? 'bg-amber-600' : 'bg-stone-400'}`} />
-                        <span>Lineage Nodes</span>
+                        <span>{tOr('ethnic_tree.layer_nodes', 'Lineage Nodes')}</span>
                       </div>
-                      <span className="text-3xs font-mono">{layerVisibility.nodes ? 'ON' : 'OFF'}</span>
+                      <span className="text-3xs font-mono">{layerVisibility.nodes ? tOr('ethnic_tree.toggle_on', 'ON') : tOr('ethnic_tree.toggle_off', 'OFF')}</span>
                     </button>
 
                     <button
@@ -206,9 +213,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                     >
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full ${layerVisibility.branches ? 'bg-amber-600' : 'bg-stone-400'}`} />
-                        <span>Lineage Branches</span>
+                        <span>{tOr('ethnic_tree.layer_branches', 'Lineage Branches')}</span>
                       </div>
-                      <span className="text-3xs font-mono">{layerVisibility.branches ? 'ON' : 'OFF'}</span>
+                      <span className="text-3xs font-mono">{layerVisibility.branches ? tOr('ethnic_tree.toggle_on', 'ON') : tOr('ethnic_tree.toggle_off', 'OFF')}</span>
                     </button>
 
                     <button
@@ -222,9 +229,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                     >
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full ${layerVisibility.labels ? 'bg-amber-600' : 'bg-stone-400'}`} />
-                        <span>Text Labels</span>
+                        <span>{tOr('ethnic_tree.layer_labels', 'Text Labels')}</span>
                       </div>
-                      <span className="text-3xs font-mono">{layerVisibility.labels ? 'ON' : 'OFF'}</span>
+                      <span className="text-3xs font-mono">{layerVisibility.labels ? tOr('ethnic_tree.toggle_on', 'ON') : tOr('ethnic_tree.toggle_off', 'OFF')}</span>
                     </button>
 
                     <button
@@ -238,9 +245,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                     >
                       <div className="flex items-center gap-2">
                         <span className={`w-2 h-2 rounded-full ${layerVisibility.tastCohorts ? 'bg-purple-600' : 'bg-stone-400'}`} />
-                        <span>TAST Layer</span>
+                        <span>{tOr('ethnic_tree.layer_tast', 'TAST Layer')}</span>
                       </div>
-                      <span className="text-3xs font-mono">{layerVisibility.tastCohorts ? 'ON' : 'OFF'}</span>
+                      <span className="text-3xs font-mono">{layerVisibility.tastCohorts ? tOr('ethnic_tree.toggle_on', 'ON') : tOr('ethnic_tree.toggle_off', 'OFF')}</span>
                     </button>
                   </div>
                 </m.div>
@@ -262,12 +269,18 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   ? 'bg-purple-700 text-white border-purple-700 shadow-2xs'
                   : 'bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border-purple-500/35'
               }`}
-              title="Select and zoom to specific TAST historical cohort basins"
+              title={tOr('ethnic_tree.tip_tast', 'Select and zoom to specific TAST historical cohort basins')}
             >
               <Layers className="w-3 h-3" aria-hidden="true" />
               <span className="hidden xs:inline">TAST:</span>
               <span className="uppercase">
-                {activeTastLayer === 'all' ? 'All Basins' : activeTastLayer === 'first' ? '1st WCA' : activeTastLayer === 'second' ? '2nd Bights' : '3rd U. Guinea'}
+                {activeTastLayer === 'all'
+                  ? tOr('ethnic_tree.tast_all_short', 'All Basins')
+                  : activeTastLayer === 'first'
+                    ? tOr('ethnic_tree.tast_1st_short', '1st WCA')
+                    : activeTastLayer === 'second'
+                      ? tOr('ethnic_tree.tast_2nd_short', '2nd Bights')
+                      : tOr('ethnic_tree.tast_3rd_short', '3rd U. Guinea')}
               </span>
               <ChevronDown className={`w-3 h-3 transition-transform duration-200 ${isTastDropdownOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
@@ -283,11 +296,11 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   onWheel={(e) => e.stopPropagation()}
                 >
                   <div className="text-3xs uppercase font-mono font-bold tracking-wider text-stone-600 dark:text-stone-400 px-2.5 py-1 flex items-center justify-between border-b border-stone-200/80 dark:border-stone-800 mb-1">
-                    <span>TAST Historical Basins</span>
+                    <span>{tOr('ethnic_tree.tast_menu_title', 'TAST Historical Basins')}</span>
                     <button
                       type="button"
                       onClick={() => setIsTastDropdownOpen(false)}
-                      aria-label="Close TAST basins dropdown"
+                      aria-label={tOr('ethnic_tree.aria_close_tast', 'Close TAST basins dropdown')}
                       className="text-stone-500 hover:text-stone-800 dark:text-stone-400 dark:hover:text-stone-200 cursor-pointer"
                     >
                       <X className="w-3.5 h-3.5" aria-hidden="true" />
@@ -310,12 +323,12 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                       }`}
                     >
                       <div>
-                        <div className="font-bold">All Basins &amp; Overview</div>
+                        <div className="font-bold">{tOr('ethnic_tree.tast_all_title', 'All Basins & Overview')}</div>
                         <div className={`text-3xs ${activeTastLayer === 'all' ? 'text-white/85' : 'text-stone-600 dark:text-stone-400'}`}>
-                          12,521,354 Documented Captives
+                          {tOr('ethnic_tree.tast_all_sub', '12,521,354 Documented Captives')}
                         </div>
                       </div>
-                      <span className="text-3xs font-mono uppercase">Full</span>
+                      <span className="text-3xs font-mono uppercase">{tOr('ethnic_tree.tast_full', 'Full')}</span>
                     </button>
 
                     <button
@@ -335,7 +348,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                       <div>
                         <div className="font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-[#049B4D] shrink-0" />
-                          <span>1st Cohort · West Central Africa</span>
+                          <span>{tOr('ethnic_tree.tast_1st_title', '1st Cohort · West Central Africa')}</span>
                         </div>
                         <div className={`text-3xs pl-3.5 ${activeTastLayer === 'first' ? 'text-white/85' : 'text-stone-600 dark:text-stone-400'}`}>
                           5.69M Captives (45.4%) • Angola, Congo, Gabon
@@ -361,7 +374,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                       <div>
                         <div className="font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-[#E06BA1] shrink-0" />
-                          <span>2nd Cohort · Bights of Benin &amp; Biafra</span>
+                          <span>{tOr('ethnic_tree.tast_2nd_title', '2nd Cohort · Bights of Benin & Biafra')}</span>
                         </div>
                         <div className={`text-3xs pl-3.5 ${activeTastLayer === 'second' ? 'text-white/85' : 'text-stone-600 dark:text-stone-400'}`}>
                           4.80M Captives (38.3%) • Nigeria, Benin, Ghana
@@ -387,7 +400,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                       <div>
                         <div className="font-bold flex items-center gap-1.5">
                           <span className="w-2 h-2 rounded-full bg-[#C68B29] shrink-0" />
-                          <span>3rd Cohort · Upper Guinea &amp; Senegambia</span>
+                          <span>{tOr('ethnic_tree.tast_3rd_title', '3rd Cohort · Upper Guinea & Senegambia')}</span>
                         </div>
                         <div className={`text-3xs pl-3.5 ${activeTastLayer === 'third' ? 'text-white/85' : 'text-stone-600 dark:text-stone-400'}`}>
                           2.02M Captives (16.1%) • Senegambia, Windward
@@ -411,10 +424,10 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                 ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                 : 'bg-transparent text-stone-700 dark:text-stone-300 border-transparent hover:bg-black/5 dark:hover:bg-white/10'
             }`}
-            title="Toggle Molecular Migration & Genetics Overlay"
+            title={tOr('ethnic_tree.tip_molecular', 'Toggle Molecular Migration & Genetics Overlay')}
           >
             <Dna className={`w-3 h-3 ${isMolecularOverlayOpen ? 'text-white' : 'text-amber-700 dark:text-amber-400'}`} aria-hidden="true" />
-            <span className="hidden lg:inline">Molecular</span>
+            <span className="hidden lg:inline">{tOr('ethnic_tree.molecular', 'Molecular')}</span>
           </button>
         </div>
 
@@ -432,7 +445,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
-              {p}
+              {tOr(`ethnic_tree.bg_${p}`, p)}
             </button>
           ))}
         </div>
@@ -442,9 +455,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
           <button
             type="button"
             onClick={() => onZoomDelta(0.82)}
-            aria-label="Zoom out of Ethnic Tree"
+            aria-label={tOr('map.zoom_out', 'Zoom Out')}
             className="w-6 h-6 rounded-lg flex items-center justify-center text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Zoom out"
+            title={tOr('map.zoom_out', 'Zoom Out')}
           >
             <ZoomOut className="w-3 h-3" aria-hidden="true" />
           </button>
@@ -454,9 +467,9 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
           <button
             type="button"
             onClick={() => onZoomDelta(1.22)}
-            aria-label="Zoom in to Ethnic Tree"
+            aria-label={tOr('map.zoom_in', 'Zoom In')}
             className="w-6 h-6 rounded-lg flex items-center justify-center text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Zoom in"
+            title={tOr('map.zoom_in', 'Zoom In')}
           >
             <ZoomIn className="w-3 h-3" aria-hidden="true" />
           </button>
@@ -464,10 +477,10 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
             type="button"
             onClick={onFitView}
             className="px-2 py-1 rounded-lg text-3xs font-mono font-bold flex items-center gap-1 text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Reset zoom to full tree"
+            title={tOr('ethnic_tree.tip_reset', 'Reset zoom to full tree')}
           >
             <RotateCcw className="w-3 h-3" aria-hidden="true" />
-            <span className="hidden lg:inline">Full Tree</span>
+            <span className="hidden lg:inline">{tOr('ethnic_tree.full_tree', 'Full Tree')}</span>
           </button>
         </div>
 
@@ -477,10 +490,10 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
             type="button"
             onClick={onPanToCrucible}
             className="px-2.5 py-1 rounded-lg text-3xs font-mono font-bold flex items-center gap-1 bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/35 transition-all cursor-pointer"
-            title="Crucible View: Zoom directly to Cabo Verde maritime crucible nexus"
+            title={tOr('ethnic_tree.tip_crucible', 'Crucible View: Zoom directly to Cabo Verde maritime crucible nexus')}
           >
             <Compass className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span>Crucible</span>
+            <span>{tOr('ethnic_tree.crucible', 'Crucible')}</span>
           </button>
 
           <button
@@ -501,20 +514,20 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
               })
             }
             className="px-2.5 py-1 rounded-lg text-3xs font-mono font-bold flex items-center gap-1 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-            title="Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)"
+            title={tOr('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
           >
             <Quote className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span>Cite (DOI)</span>
+            <span>{tOr('ethnic_tree.cite_doi', 'Cite (DOI)')}</span>
           </button>
 
           <button
             type="button"
             onClick={() => atlasModalStore.openColophon()}
             className="hidden 2xl:flex px-2.5 py-1 rounded-lg text-3xs font-mono font-bold items-center gap-1 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-            title="Open Cartographic Colophon"
+            title={tOr('nav.colophon_title', 'Cartographic Colophon & Imprint')}
           >
             <Award className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span>Colophon</span>
+            <span>{tOr('quality.colophon', 'Colophon')}</span>
           </button>
         </div>
       </div>

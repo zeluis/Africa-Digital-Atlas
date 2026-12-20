@@ -136,6 +136,7 @@ afterEach(() => {
 describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', () => {
   describe('Accessibility & Dialog/Menu Semantics', () => {
     it('renders localized French preferences dialog with aria-haspopup, theme & density pressed states', async () => {
+      mockLocalJsonFetch();
       localStorage.setItem('atlas_language_v1', 'fr');
       const onToggleTheme = vi.fn();
 
@@ -156,11 +157,9 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
       fireEvent.click(trigger);
 
       await waitFor(() => {
-        expect(screen.getByRole('dialog', { name: "Préférences de l'Atlas" })).toBeTruthy();
+        const dialog = screen.getByRole('dialog', { name: "Préférences de l'Atlas" });
+        expect(dialog.textContent).toContain("Densité d'information");
       });
-
-      const dialog = screen.getByRole('dialog', { name: "Préférences de l'Atlas" });
-      expect(dialog.textContent).toContain("Densité d'information");
 
       const analyticalBtn = screen.getByRole('button', { name: /Analytique/i });
       fireEvent.click(analyticalBtn);
@@ -174,6 +173,7 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
     });
 
     it('renders mobile NavigationDrawer as modal dialog and dismisses on Escape', () => {
+      mockLocalJsonFetch();
       const onCloseMobile = vi.fn();
       render(
         <LanguageProvider>
@@ -195,6 +195,7 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
     });
 
     it('renders UnifiedInspectorDrawer with selectable region semantics and Escape dismissal', () => {
+      mockLocalJsonFetch();
       const onClose = vi.fn();
       render(
         <UnifiedInspectorDrawer
