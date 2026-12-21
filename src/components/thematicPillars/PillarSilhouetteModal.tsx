@@ -4,6 +4,7 @@ import { CountryFlag } from '../CountryFlag';
 import { AtlasDialog } from '../common/AtlasDialog';
 import type { getCountrySilhouette } from '../../data/countrySilhouettes';
 import type { getCountryRegionTonalPalette } from '../../data/unGeoschemeColors';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 type CountrySilhouetteData = NonNullable<ReturnType<typeof getCountrySilhouette>>;
 type RegionTonalPalette = ReturnType<typeof getCountryRegionTonalPalette>;
@@ -36,11 +37,16 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
   downloadSuccess,
   onCopySvgPath,
   onDownloadSVG,
-}) => (
+}) => {
+  const tOr = useTOr();
+  const _ed = useLocaleNamespace('editorial');
+  const sm = (k: string) => _ed(`tp_sm.${k}`);
+  const titleText = sm('title_fmt').replace('{name}', entityName);
+  return (
   <AtlasDialog
     isOpen={isOpen}
     onClose={onClose}
-    label={`${entityName} Vector Silhouette`}
+    label={titleText}
     overlayClassName="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4 sm:p-6"
     className="bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 rounded-3xl p-6 sm:p-8 max-w-2xl w-full shadow-2xl relative space-y-6"
     motionProps={{
@@ -56,21 +62,21 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
         <CountryFlag entityId={entityId} size="md" className="shadow-xs" />
         <div>
           <h3 className="text-xl font-bold text-zinc-950 dark:text-zinc-50 font-display">
-            {entityName} Vector Silhouette
+            {titleText}
           </h3>
           <div className="flex items-center gap-2 text-xs font-mono text-zinc-500 dark:text-zinc-400 mt-0.5">
             <span>ISO: {entityId}</span>
             <span>•</span>
             <span>M49: {m49Code}</span>
             <span>•</span>
-            <span>{silhouette.shapeType?.toUpperCase() || 'CONTINENTAL'}</span>
+            <span>{silhouette.shapeType?.toUpperCase() || sm('continental')}</span>
           </div>
         </div>
       </div>
 
       <button
         type="button"
-        aria-label="Close silhouette preview"
+        aria-label={sm('close_aria')}
         onClick={onClose}
         className="p-2 rounded-full hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
       >
@@ -131,7 +137,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
               fill="currentColor"
               className="text-zinc-900 dark:text-zinc-100 font-sans"
             >
-              {silhouette.capital.name} (Capital)
+              {silhouette.capital.name} ({sm('capital_tag')})
             </text>
           </g>
         )}
@@ -141,7 +147,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
     {/* Modal Actions */}
     <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
       <div className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-        Geo Center: {silhouette.geoCenter.lat}°, {silhouette.geoCenter.lng}°
+        {sm('geo_center')} {silhouette.geoCenter.lat}°, {silhouette.geoCenter.lng}°
       </div>
 
       <div className="flex items-center gap-2">
@@ -150,7 +156,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
           className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2 transition-colors cursor-pointer"
         >
           {copiedPath ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
-          <span>{copiedPath ? 'Path String Copied' : 'Copy SVG Path'}</span>
+          <span>{copiedPath ? sm('path_copied') : sm('copy_path')}</span>
         </button>
 
         <button
@@ -158,11 +164,12 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
           className="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-xs font-semibold text-white dark:text-zinc-950 flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
         >
           {downloadSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Download className="w-4 h-4" />}
-          <span>{downloadSuccess ? 'Downloaded' : 'Download SVG'}</span>
+          <span>{downloadSuccess ? tOr('pillars.downloaded_short') : sm('download_svg')}</span>
         </button>
       </div>
     </div>
   </AtlasDialog>
-);
+  );
+};
 
 export default PillarSilhouetteModal;

@@ -26,6 +26,7 @@ import {
   CurtainToponymCrosshairsSvg,
   CurtainToponymPlacard,
 } from './CurtainToponymLayer';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainLayeredViewportProps {
   mapData: Record<string, AfricaFinalCountryPath> | undefined;
@@ -112,6 +113,7 @@ export const CurtainLayeredViewport: React.FC<CurtainLayeredViewportProps> = ({
   onTouchMoveCurtain,
   onCurtainKeyDown,
 }) => {
+  const e = useLocaleNamespace('editorial');
   return (
     <div
       className="w-full h-full flex items-center justify-center transition-transform duration-75 origin-center select-none touch-none cursor-grab active:cursor-grabbing"
@@ -292,7 +294,7 @@ export const CurtainLayeredViewport: React.FC<CurtainLayeredViewportProps> = ({
               <span className="text-2xs text-stone-300 ml-2 font-mono">({hoveredTradeCorridor.startName} → {hoveredTradeCorridor.endName})</span>
             </div>
             <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-300 text-3xs font-mono uppercase font-bold border border-amber-500/40">
-              Click to Inspect Dossier
+              {e('cartography.click_inspect_dossier')}
             </span>
           </m.div>
         )}
@@ -304,7 +306,7 @@ export const CurtainLayeredViewport: React.FC<CurtainLayeredViewportProps> = ({
           data-curtain-handle="true"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Split curtain map divider"
+          aria-label={e('cartography.split_divider_aria', 'Split curtain map divider')}
           aria-valuenow={Math.round(curtainPosition)}
           aria-valuemin={0}
           aria-valuemax={100}

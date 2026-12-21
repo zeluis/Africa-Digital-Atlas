@@ -16,7 +16,7 @@ import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP } from '../data/atlas-formatters';
 import {
   GitCompare,
@@ -88,9 +88,15 @@ export const CompareView: React.FC<CompareViewProps> = ({
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const indNs = useLocaleNamespace('indicators');
+  const REGION_KEY_MAP: Record<string, string> = {
+    'Northern Africa': 'nav.northern_africa',
+    'Western Africa': 'nav.western_africa',
+    'Central Africa': 'nav.central_africa',
+    'Eastern Africa': 'nav.eastern_africa',
+    'Southern Africa': 'nav.southern_africa',
+  };
 
   const initialCountriesKey = (initialCountries && initialCountries.length > 0 ? initialCountries : DEFAULT_COMPARE_IDS)
     .map((id) => String(id || '').trim().toUpperCase())
@@ -213,9 +219,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
       if (validYears.length >= 2 || ind.id === convergenceMetricId) {
         const domain = ind.domain || 'General';
         const list = groups.get(domain) || [];
+        const localizedLabel = ind.label
+          ? indNs(`ind.${ind.id}.label`, ind.label)
+          : indNs(`ind.${ind.id}.name`, ind.name);
         list.push({
           id: ind.id,
-          label: ind.label ? `${ind.label} (${ind.unit})` : ind.name,
+          label: ind.label ? `${localizedLabel} (${ind.unit})` : localizedLabel,
           unit: ind.unit,
         });
         groups.set(domain, list);
@@ -225,7 +234,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
       list.sort((a, b) => a.label.localeCompare(b.label));
     }
     return Array.from(groups.entries()).sort(([a], [b]) => a.localeCompare(b));
-  }, [selectedIds, convergenceMetricId, extendedLoaded, obsRevision]);
+  }, [selectedIds, convergenceMetricId, extendedLoaded, obsRevision, indNs]);
 
   const convergenceData = useMemo(() => {
     return getMultiCountryTimeSeries(selectedIds, convergenceMetricId);
@@ -241,8 +250,9 @@ export const CompareView: React.FC<CompareViewProps> = ({
     return minYr === maxYr ? String(minYr) : `${minYr}–${maxYr}`;
   }, [convergenceData]);
 
+  const activeIndObj = atlas.getIndicator(convergenceMetricId);
   const activeConvergenceTitle =
-    atlas.getIndicator(convergenceMetricId)?.name ||
+    (activeIndObj ? indNs(`ind.${convergenceMetricId}.name`, activeIndObj.name) : undefined) ||
     convergenceMetrics.find((mItem) => mItem.id === convergenceMetricId)?.label ||
     convergenceMetricId;
 
@@ -289,7 +299,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     ? 'bg-amber-500/15 border-amber-500 text-amber-800 dark:text-amber-300'
                     : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:border-amber-400 hover:text-amber-700 dark:hover:text-amber-300'
                 }`}
-                title={`Load saved countries (${validSavedCountries.join(', ')})`}
+                title={`${tOr('compare.load_saved_title', 'Load saved countries')} (${validSavedCountries.join(', ')})`}
               >
                 <Star className={`w-3.5 h-3.5 ${isUsingSavedLineup ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
                 <span>{tOr('analytics.load_saved', 'Load Saved')} ({validSavedCountries.length})</span>
@@ -323,7 +333,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 });
               }}
               className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
-              title="Download BibTeX citation (.bib) for this country comparison"
+              title={tOr('compare.bib_title', 'Download BibTeX citation (.bib) for this country comparison')}
             >
               <Quote className="w-3.5 h-3.5 text-amber-500" />
               <span>.BibTeX</span>
@@ -340,7 +350,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
               }
               disabled={liveSync.status.state === 'syncing' || countries.length === 0}
               className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/70 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 text-emerald-800 dark:text-emerald-300 transition-colors cursor-pointer disabled:opacity-60"
-              title="Sync live World Bank WDI / IMF / WHO indicators for compared countries"
+              title={tOr('compare.sync_title', 'Sync live World Bank WDI / IMF / WHO indicators for compared countries')}
             >
               <RefreshCw
                 className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${
@@ -365,7 +375,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 });
               }}
               className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 transition-colors cursor-pointer"
-              title="Download RIS citation (.ris) for Zotero / EndNote"
+              title={tOr('compare.ris_title', 'Download RIS citation (.ris) for Zotero / EndNote')}
             >
               <Quote className="w-3.5 h-3.5 text-violet-500" />
               <span>.RIS</span>
@@ -438,7 +448,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     <div className="flex items-center text-2xs font-mono text-zinc-700 dark:text-zinc-300 mt-0.5 min-w-0">
                       <span className="shrink-0">{country.id}</span>
                       <span aria-hidden="true" className="mx-1 shrink-0">·</span>
-                      <span className="truncate">{country.region}</span>
+                      <span className="truncate">{REGION_KEY_MAP[regionKey] ? tOr(REGION_KEY_MAP[regionKey], country.region) : country.region}</span>
                     </div>
                   </div>
                 </div>
@@ -449,8 +459,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
                     type="button"
                     onClick={() => handleOpenSwap(idx)}
                     className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white/80 dark:bg-zinc-800/80 hover:bg-white dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 transition-colors cursor-pointer shadow-2xs"
-                    title={`Swap ${country.name} with another nation`}
-                    aria-label={`Swap ${country.name}`}
+                    title={`${tOr('compare.swap_prefix', 'Swap')} ${country.name}`}
+                    aria-label={`${tOr('compare.swap_prefix', 'Swap')} ${country.name}`}
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
                   </button>
@@ -459,8 +469,8 @@ export const CompareView: React.FC<CompareViewProps> = ({
                       type="button"
                       onClick={() => handleRemoveCountry(country.id)}
                       className="min-w-[36px] min-h-[36px] flex items-center justify-center rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white/80 dark:bg-zinc-800/80 hover:bg-rose-50 dark:hover:bg-rose-950/50 text-zinc-500 hover:text-rose-600 transition-colors cursor-pointer shadow-2xs"
-                      title={`Remove ${country.name} from comparison`}
-                      aria-label={`Remove ${country.name}`}
+                      title={`${tOr('compare.remove_prefix', 'Remove')} ${country.name}`}
+                      aria-label={`${tOr('compare.remove_prefix', 'Remove')} ${country.name}`}
                     >
                       <X className="w-3.5 h-3.5" />
                     </button>

@@ -38,7 +38,7 @@ import {
   ConnectedObservatoryPanel,
   type ConnectedObservatorySummary,
 } from './ConnectedObservatoryPanel';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CountryOverviewTabProps {
   entity: AtlasEntity;
@@ -81,9 +81,8 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
   onNavigateObservatory,
   onOpenCiteDossier,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   return (
     <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -100,10 +99,15 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
             <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{tOr('country.harmonized_2024', 'Harmonized 2024')}</span>
           </div>
           <h2 className="text-base font-bold text-zinc-900 dark:text-zinc-100 font-display">
-            Why {entity.name} Matters in Pan-African Growth
+            {tOr('country.why_matters_title', 'Why {name} Matters in Pan-African Growth').replace('{name}', entity.name)}
           </h2>
           <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            As a leading constituent of {entity.region}, {entity.name} accounts for an estimated {formatPopulation(pop)} population and {formatGDP(gdp)} in economic output. With membership in {entity.blocs.join(', ')}, the nation plays a central role in regional trade corridors, infrastructure harmonization, and continental workforce dynamics.
+            {e('country.why_matters_body')
+              .replace('{region}', entity.region)
+              .replace(/\{name\}/g, entity.name)
+              .replace('{pop}', formatPopulation(pop))
+              .replace('{gdp}', formatGDP(gdp))
+              .replace('{blocs}', entity.blocs.join(', '))}
           </p>
           <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
             <span>{tOr('country.capita_short', 'Capita')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
@@ -216,7 +220,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorExports)
                   ? entity.facts.majorExports.join(' · ')
-                  : 'Petroleum · Mineral ores · Agricultural produce'}
+                  : tOr('country.default_exports', 'Petroleum · Mineral ores · Agricultural produce')}
               </div>
             </div>
             <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
@@ -224,7 +228,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorTradingPartners)
                   ? entity.facts.majorTradingPartners.join(' · ')
-                  : 'African Union · EU · Global Partners'}
+                  : tOr('country.default_partners', 'African Union · EU · Global Partners')}
               </div>
             </div>
           </div>
@@ -263,9 +267,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
                     <AtlasChartTooltip
                       valueFormatter={(val) => [
                         val !== null && val !== undefined && Number.isFinite(Number(val))
-                          ? `$${Number(val).toFixed(2)} Billion`
+                          ? `$${Number(val).toFixed(2)} ${tOr('country.unit_billion', 'Billion')}`
                           : '—',
-                        'Nominal GDP',
+                        tOr('country.col_nominal_gdp', 'Nominal GDP'),
                       ]}
                     />
                   }
@@ -283,8 +287,8 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           </div>
 
           <ChartAccessibleTable
-            caption={`${entity.name} nominal GDP trajectory in USD billions`}
-            headers={['Year', 'Nominal GDP (USD Billions)', 'Real Growth (%)']}
+            caption={tOr('country.gdp_table_caption', '{name} nominal GDP trajectory in USD billions').replace('{name}', entity.name)}
+            headers={[tOr('country.col_year', 'Year'), tOr('country.col_nominal_gdp_b', 'Nominal GDP (USD Billions)'), tOr('country.col_real_growth_pct', 'Real Growth (%)')]}
             rows={gdpSeries.map((d) => [
               d.year,
               d.gdp !== null ? d.gdp.toFixed(2) : '—',
@@ -324,9 +328,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
                     <AtlasChartTooltip
                       valueFormatter={(val) => [
                         val !== null && val !== undefined && Number.isFinite(Number(val))
-                          ? `${Number(val).toFixed(2)} Million`
+                          ? `${Number(val).toFixed(2)} ${tOr('country.unit_million', 'Million')}`
                           : '—',
-                        'Population',
+                        tOr('regional.population', 'Population'),
                       ]}
                     />
                   }
@@ -344,8 +348,8 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           </div>
 
           <ChartAccessibleTable
-            caption={`${entity.name} population expansion in millions`}
-            headers={['Year', 'Population (Millions)']}
+            caption={tOr('country.pop_table_caption', '{name} population expansion in millions').replace('{name}', entity.name)}
+            headers={[tOr('country.col_year', 'Year'), tOr('country.col_pop_millions', 'Population (Millions)')]}
             rows={popSeries.map((d) => [d.year, d.population])}
           />
         </div>

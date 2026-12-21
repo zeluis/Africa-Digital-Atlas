@@ -13,7 +13,7 @@ import {
 import type { CastasArchivalItem } from '../data/castasArchive';
 import type { ResearchReport } from '../data/reportsData';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText } from '../utils/textNormalize';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -170,9 +170,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const inputRef = useRef<HTMLInputElement>(null);
   const listboxRef = useRef<HTMLDivElement>(null);
   const { addRecentSearch } = useSavedEntities();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   useEffect(() => {
     if (!isOpen) {
@@ -618,7 +616,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       className="w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-2xl text-zinc-900 dark:text-zinc-100 transition-colors atlas-modal-panel"
     >
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {`${flattenedItems.length} result${flattenedItems.length === 1 ? '' : 's'} in ${selectedCategory} index`}
+        {tOr('search.live_count', '{count} results in {category} index')
+          .replace('{count}', String(flattenedItems.length))
+          .replace('{category}', tOr(`search.cat_${selectedCategory}`, selectedCategory))}
       </div>
 
       {/* Search Input Bar */}

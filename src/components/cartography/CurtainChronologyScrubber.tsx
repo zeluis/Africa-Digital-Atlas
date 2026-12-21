@@ -3,6 +3,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { History } from 'lucide-react';
 import { PRE_COLONIAL_ENTITIES } from '../../data/archivalCartographyData';
 import { CHRONOLOGY_MILESTONES } from '../../data/historicalToponymsData';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface CurtainChronologyScrubberProps {
   isOpen: boolean;
@@ -31,6 +32,8 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
   onToggleDimInactive,
   isEntityActiveInChronology,
 }) => {
+  const tOr = useTOr();
+
   return (
     <AnimatePresence>
       {isOpen && (
@@ -44,7 +47,7 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
             <div className="flex items-center gap-2">
               <History className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300" aria-hidden="true" />
               <span className="text-3xs font-mono font-bold text-purple-950 dark:text-purple-200">
-                Dynastic Chronology Scrubber · {selectedYear ? `${selectedYear} CE` : 'All Eras (100–1900 CE)'}
+                {tOr('cartography.chron_heading', 'Dynastic Chronology Scrubber')} · {selectedYear ? `${selectedYear} CE` : tOr('cartography.chron_all_long', 'All Eras (100–1900 CE)')}
               </span>
             </div>
 
@@ -59,7 +62,7 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
                     : 'bg-white/80 dark:bg-stone-900/80 text-stone-700 dark:text-stone-300 hover:bg-purple-100 dark:hover:bg-purple-900/50'
                 }`}
               >
-                All Eras
+                {tOr('cartography.chron_all_eras', 'All Eras')}
               </button>
               {ERA_PRESETS.map((p) => (
                 <button
@@ -82,7 +85,9 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
               onClick={onToggleDimInactive}
               className="text-4xs font-mono text-purple-700 dark:text-purple-300 hover:underline cursor-pointer hidden lg:inline"
             >
-              {dimInactiveKingdoms ? 'Mode: Dim Inactive' : 'Mode: Hide Inactive'}
+              {dimInactiveKingdoms
+                ? tOr('cartography.chron_mode_dim', 'Mode: Dim Inactive')
+                : tOr('cartography.chron_mode_hide', 'Mode: Hide Inactive')}
             </button>
           </div>
 
@@ -94,7 +99,7 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
               min="100"
               max="1900"
               step="25"
-              aria-label="Dynastic chronology year slider"
+              aria-label={tOr('cartography.chron_slider_aria', 'Dynastic chronology year slider')}
               value={selectedYear ?? 1350}
               onChange={(e) => onSelectYear(Number(e.target.value))}
               className="flex-1 accent-purple-600 h-1.5 bg-stone-200 dark:bg-stone-700 rounded-lg cursor-pointer"
@@ -108,13 +113,14 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
               <span>
                 {(() => {
                   const activeCount = PRE_COLONIAL_ENTITIES.filter((e) => isEntityActiveInChronology(e.id)).length;
+                  const activeLabel = `${activeCount} ${tOr('cartography.chron_kingdoms_active', 'kingdoms active in')} ${selectedYear} CE`;
                   if (CHRONOLOGY_MILESTONES.length === 0) {
-                    return `${activeCount} kingdoms active in ${selectedYear} CE`;
+                    return activeLabel;
                   }
                   const closestMilestone = CHRONOLOGY_MILESTONES.reduce((prev, curr) =>
                     Math.abs(curr.year - selectedYear) < Math.abs(prev.year - selectedYear) ? curr : prev
                   );
-                  return `${activeCount} kingdoms active in ${selectedYear} CE • ${closestMilestone.title}: ${closestMilestone.desc}`;
+                  return `${activeLabel} • ${closestMilestone.title}: ${closestMilestone.desc}`;
                 })()}
               </span>
               <button
@@ -122,7 +128,7 @@ export const CurtainChronologyScrubber: React.FC<CurtainChronologyScrubberProps>
                 onClick={() => onSelectYear(null)}
                 className="text-4xs font-mono text-purple-700 dark:text-purple-300 hover:underline ml-2 cursor-pointer"
               >
-                Clear Filter
+                {tOr('mosaic.clear_filter', 'Clear Filter')}
               </button>
             </div>
           )}

@@ -38,6 +38,7 @@ import {
   dispatchViewportKeyboardShortcut,
   isScrollablePanelTarget,
 } from '../../hooks/usePanZoomViewport';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface EthnicTreeCanvasProps {
   onSelectReport?: (reportId: string) => void;
@@ -50,6 +51,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
   onNavigateToSlaveTrade,
   onNavigateToMolecular
 }) => {
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
   const ethnicTreeLoaded = useEthnicTreeDataLoaded();
   // SVG Canvas dimensions (viewBox 0 0 2000 2000, center at 1000, 1000)
   const SVG_SIZE = 2000;
@@ -207,7 +210,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
       ref={containerRef}
       tabIndex={0}
       role="region"
-      aria-label="Afriata Ethnic Tree of Life interactive canvas"
+      aria-label={ed('ethnic_tree.canvas_aria')}
       onMouseDown={handleCanvasMouseDown}
       onMouseMove={handleMouseMove}
       onMouseUp={handleMouseUp}
@@ -223,12 +226,12 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           </div>
           <div>
             <h2 className="text-xs font-bold text-white tracking-wide">
-              AFRIATA <span className="text-amber-400 font-serif font-normal italic">Ethnic Tree of Life</span>
+              AFRIATA <span className="text-amber-400 font-serif font-normal italic">{ed('ethnic_tree.canvas_subtitle')}</span>
             </h2>
             <p className="text-3xs text-zinc-400 flex items-center gap-1.5">
-              <span>Transatlantic Lineages</span>
+              <span>{ed('ethnic_tree.canvas_transatlantic')}</span>
               <span className="w-1 h-1 rounded-full bg-zinc-600" />
-              <span className="text-emerald-400 font-mono">40 Countries • {ETHNIC_NODES.length} Lineages</span>
+              <span className="text-emerald-400 font-mono">{ed('ethnic_tree.canvas_stats').replace('{count}', String(ETHNIC_NODES.length))}</span>
             </p>
           </div>
         </div>
@@ -243,13 +246,13 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
               className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-xs text-zinc-300 hover:text-white transition-all shadow-xl cursor-pointer"
             >
               <Layers className="w-3.5 h-3.5 text-amber-400" />
-              <span className="hidden sm:inline">Layers</span>
+              <span className="hidden sm:inline">{ed('ethnic_tree.canvas_layers', 'Layers')}</span>
             </button>
 
             {isLayersDropdownOpen && (
               <div className="absolute right-0 top-full mt-2 w-52 bg-zinc-900/98 dark:bg-zinc-950/98 border border-zinc-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 space-y-1">
                 <div className="text-3xs uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
-                  Layer Filters
+                  {ed('ethnic_tree.canvas_layer_filters')}
                 </div>
                 {/* Lineage Nodes */}
                 <button
@@ -261,8 +264,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       : 'text-zinc-500 hover:bg-zinc-800/60'
                   }`}
                 >
-                  <span>Lineage Nodes</span>
-                  <span className="text-3xs font-mono">{layerVisibility.nodes ? 'ON' : 'OFF'}</span>
+                  <span>{ed('ethnic_tree.canvas_nodes')}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.nodes ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF')}</span>
                 </button>
                 {/* Lineage Branches */}
                 <button
@@ -274,8 +277,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       : 'text-zinc-500 hover:bg-zinc-800/60'
                   }`}
                 >
-                  <span>Lineage Branches</span>
-                  <span className="text-3xs font-mono">{layerVisibility.branches ? 'ON' : 'OFF'}</span>
+                  <span>{ed('ethnic_tree.canvas_branches')}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.branches ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF')}</span>
                 </button>
                 {/* Text Labels */}
                 <button
@@ -287,8 +290,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       : 'text-zinc-500 hover:bg-zinc-800/60'
                   }`}
                 >
-                  <span>Text Labels</span>
-                  <span className="text-3xs font-mono">{layerVisibility.labels ? 'ON' : 'OFF'}</span>
+                  <span>{ed('ethnic_tree.canvas_labels')}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.labels ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF')}</span>
                 </button>
                 {/* TAST Layer */}
                 <button
@@ -300,8 +303,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       : 'text-zinc-500 hover:bg-zinc-800/60'
                   }`}
                 >
-                  <span>TAST Layer</span>
-                  <span className="text-3xs font-mono">{layerVisibility.tastCohorts ? 'ON' : 'OFF'}</span>
+                  <span>{ed('ethnic_tree.canvas_tast')}</span>
+                  <span className="text-3xs font-mono">{layerVisibility.tastCohorts ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF')}</span>
                 </button>
               </div>
             )}
@@ -316,10 +319,10 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                 ? 'bg-ochre text-white shadow-ochre/30 border-ochre'
                 : 'bg-zinc-900 dark:bg-zinc-950 hover:bg-zinc-800 text-zinc-300 hover:text-white border-zinc-800'
             }`}
-            title="Toggle Molecular Migration Overlay"
+            title={ed('ethnic_tree.canvas_mol_title')}
           >
             <Dna className="w-3.5 h-3.5 text-ochre" />
-            <span className="hidden sm:inline">Molecular Migration</span>
+            <span className="hidden sm:inline">{ed('ethnic_tree.canvas_mol_label')}</span>
             <span className={`w-1.5 h-1.5 rounded-full ${isMolecularOverlayOpen ? 'bg-white motion-safe:animate-ping' : 'bg-ochre'}`} />
           </button>
 
@@ -335,13 +338,15 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                   setIsSearchOpen(true);
                 }}
                 onFocus={() => setIsSearchOpen(true)}
-                placeholder="Search Yoruba, Akan, Bakongo..."
+                placeholder={ed('ethnic_tree.canvas_search_ph')}
+                aria-label={ed('ethnic_tree.canvas_search_ph')}
                 className="bg-transparent border-none outline-none text-xs text-zinc-200 placeholder-zinc-500 w-36 sm:w-48"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
+                  aria-label={ed('cartography.clear_search')}
                   className="text-zinc-500 hover:text-zinc-300 p-0.5"
                 >
                   <X className="w-3.5 h-3.5" />
@@ -353,7 +358,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             {isSearchOpen && searchResults.length > 0 && (
               <div className="absolute right-0 top-full mt-2 w-72 bg-zinc-900/98 dark:bg-zinc-950/98 border border-zinc-800 rounded-2xl shadow-2xl p-2 z-50 animate-in fade-in zoom-in-95 duration-150 relative overflow-hidden">
                 <div className="text-3xs uppercase font-mono tracking-wider text-zinc-500 px-2.5 py-1">
-                  Matching Ethnic Groups
+                  {ed('ethnic_tree.canvas_matching')}
                 </div>
                 <div className="max-h-56 overflow-y-auto stable-gutter sleek-scrollbar-amber pr-1 pb-4">
                   {searchResults.map(result => (
@@ -393,7 +398,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
             type="button"
             onClick={handleResetCamera}
             className="p-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 hover:bg-zinc-800 text-zinc-300 hover:text-white transition-all shadow-xl cursor-pointer"
-            title="Reset View"
+            title={tOr('map.reset_view', 'Reset View')}
+            aria-label={tOr('map.reset_view', 'Reset View')}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
@@ -406,8 +412,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           type="button"
           onClick={zoomIn}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-          title="Zoom In (+)"
-          aria-label="Zoom In"
+          title={`${tOr('map.zoom_in', 'Zoom In')} (+)`}
+          aria-label={tOr('map.zoom_in', 'Zoom In')}
         >
           <ZoomIn className="w-4 h-4" />
         </button>
@@ -416,8 +422,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           type="button"
           onClick={zoomOut}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer"
-          title="Zoom Out (-)"
-          aria-label="Zoom Out"
+          title={`${tOr('map.zoom_out', 'Zoom Out')} (-)`}
+          aria-label={tOr('map.zoom_out', 'Zoom Out')}
         >
           <ZoomOut className="w-4 h-4" />
         </button>
@@ -426,8 +432,8 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
           type="button"
           onClick={handleResetCamera}
           className="p-2 rounded-xl hover:bg-zinc-800 text-zinc-300 hover:text-white transition-colors cursor-pointer text-2xs font-mono font-bold"
-          title="Fit Extents (0)"
-          aria-label="Fit Extents"
+          title={ed('ethnic_tree.canvas_fit_title')}
+          aria-label={ed('ethnic_tree.canvas_fit_aria')}
         >
           ⊙
         </button>
@@ -551,7 +557,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                     fontFamily="monospace"
                     pointerEvents="none"
                   >
-                    {cluster.percentage}% Volume
+                    {ed('ethnic_tree.canvas_cluster_vol').replace('{pct}', String(cluster.percentage))}
                   </text>
                 </g>
               );

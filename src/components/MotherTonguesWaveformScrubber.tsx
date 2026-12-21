@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   Play, 
@@ -22,7 +23,7 @@ import {
   useMotherTonguesAudioLoaded
 } from '../data/motherTonguesAudioData';
 import { AFRIATA_SPEECH_STOP_EVENT } from '../data/topBarGreetings';
-import { STATIC_AFRICAN_AUDIO_CLIPS } from '../data/staticAfricanAudioClips';
+import { STATIC_AFRICAN_AUDIO_CLIPS, useStaticAudioClipsLoaded } from '../data/staticAfricanAudioClips';
 import {
   speakAcademicNarration,
   stopAfriataSpeech
@@ -41,7 +42,9 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
   className = '',
   onSelectLanguage
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const tonguesLoaded = useMotherTonguesAudioLoaded();
+  useStaticAudioClipsLoaded();
   const [selectedLangId, setSelectedLangId] = useState<string>(initialLanguageId);
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPlayingProverb, setIsPlayingProverb] = useState<boolean>(false);
@@ -351,7 +354,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
         className={`rounded-3xl border border-emerald-500/30 bg-white dark:bg-zinc-950 p-6 sm:p-7 shadow-xl min-h-[260px] flex items-center justify-center ${className}`}
       >
         <p className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-          Loading African Mother Tongues phonetic waveforms…
+          {ed('mtws.loading')}
         </p>
       </div>
     );
@@ -373,23 +376,23 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
           <div className="flex flex-wrap items-center gap-2">
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 font-mono text-2xs font-bold tracking-wide">
               <Radio className="w-3.5 h-3.5 text-emerald-600" />
-              MOTHER TONGUES PHONETIC WAVEFORM
+              {ed('mtws.eyebrow')}
             </span>
             <span className="text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              {activeEntry.provenanceBadge || activeClipSpec?.provenanceBadge || activeClipSpec?.engineLabel || 'OS Native Voice'} · Web Audio
+              {activeEntry.provenanceBadge || activeClipSpec?.provenanceBadge || activeClipSpec?.engineLabel || ed('mtws.proxy_default')} {ed('mtws.engine_suffix')}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black font-display text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-            Acoustic Waveform &amp; Syllable Scrubber
+            {ed('mtws.title')}
           </h2>
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 max-w-2xl">
-            Explore authentic vocal intonation, tonal cadences, and phonetic morphemes across continental African mother tongues. Scrub across the waveform to preview individual syllables and tone heights.
+            {ed('mtws.subtitle')}
           </p>
         </div>
 
         {/* Playback speed controls */}
         <div className="flex items-center gap-2 self-start sm:self-center bg-white/80 dark:bg-zinc-900/80 p-1.5 rounded-2xl border border-zinc-200 dark:border-zinc-800 shadow-xs">
-          <span className="text-3xs font-mono text-zinc-500 uppercase px-2 font-bold">Speed:</span>
+          <span className="text-3xs font-mono text-zinc-500 uppercase px-2 font-bold">{ed('mtws.speed')}</span>
           {[0.5, 0.75, 1.0].map(speed => (
             <button
               key={speed}
@@ -414,7 +417,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
 
       {/* Mother Tongue Selector Tabs */}
       <AtlasTabList
-        ariaLabel="Select African mother tongue"
+        ariaLabel={ed('mtws.select_aria')}
         value={selectedLangId}
         onChange={handleSelectLanguage}
         className="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none"
@@ -455,7 +458,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
             </span>
             <span aria-hidden="true" className="text-zinc-500 dark:text-zinc-400">•</span>
             <span className="text-zinc-600 dark:text-zinc-400">
-              BCP-47: {activeEntry.bcp47Tag}
+              {ed('mtws.bcp47', { tag: activeEntry.bcp47Tag })}
             </span>
           </div>
 
@@ -469,14 +472,14 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
           </div>
 
           <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 italic font-medium">
-            Meaning: "{activeEntry.greetingMeaning}"
+            {ed('mtws.meaning', { meaning: activeEntry.greetingMeaning })}
           </p>
 
           {(activeEntry.isProxy || activeClipSpec?.isProxy) && (activeEntry.proxyNote || activeClipSpec?.proxyNote) && (
             <p className="text-2xs text-amber-800 dark:text-amber-300 font-medium flex items-start gap-1.5 pt-1">
               <Info className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
               <span>
-                <strong>Acoustic Proxy Disclosure:</strong> {activeEntry.proxyNote || activeClipSpec?.proxyNote}
+                <strong>{ed('mtws.proxy_disclosure')}</strong> {activeEntry.proxyNote || activeClipSpec?.proxyNote}
               </span>
             </p>
           )}
@@ -487,7 +490,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
           <div className="flex items-center justify-between gap-2">
             <span className="text-3xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-400 flex items-center gap-1">
               <BookOpen className="w-3 h-3 text-amber-600" />
-              Indigenous Proverb
+              {ed('mtws.proverb')}
             </span>
             {activeEntry.proverbAudioClipId && (
               <button
@@ -498,10 +501,10 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
                     ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                     : 'bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 hover:bg-amber-300/80 dark:hover:bg-amber-800/80'
                 }`}
-                aria-label={isPlayingProverb ? `Stop ${activeEntry.language} proverb audio` : `Listen to ${activeEntry.language} proverb`}
+                aria-label={isPlayingProverb ? ed('mtws.stop_proverb_aria', { lang: activeEntry.language }) : ed('mtws.listen_proverb_aria', { lang: activeEntry.language })}
               >
                 {isPlayingProverb ? <Pause className="w-2.5 h-2.5" /> : <Volume2 className="w-2.5 h-2.5" />}
-                <span>{isPlayingProverb ? 'Stop' : 'Listen'}</span>
+                <span>{isPlayingProverb ? ed('mtws.stop') : ed('mtws.listen')}</span>
               </button>
             )}
           </div>
@@ -520,18 +523,18 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
             <span className="font-bold text-emerald-900 dark:text-emerald-200">
-              Interactive Waveform Canvas
+              {ed('mtws.canvas_title')}
             </span>
             <span className="text-3xs text-zinc-600 dark:text-zinc-400 hidden sm:inline">
-              (Click, drag, or use arrow keys to scrub playhead)
+              {ed('mtws.scrub_hint')}
             </span>
           </div>
 
           {/* Time indicator */}
           <div className="flex items-center gap-1.5 font-bold font-tabular tabular-nums">
-            <span className="text-emerald-700 dark:text-emerald-400">{currentTime}s</span>
+            <span className="text-emerald-700 dark:text-emerald-400">{ed('mtws.sec_short', { s: currentTime })}</span>
             <span aria-hidden="true" className="text-zinc-600 dark:text-zinc-400">/</span>
-            <span className="text-zinc-600 dark:text-zinc-400">{totalTime}s</span>
+            <span className="text-zinc-600 dark:text-zinc-400">{ed('mtws.sec_short', { s: totalTime })}</span>
           </div>
         </div>
 
@@ -540,11 +543,15 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
           ref={waveformContainerRef}
           role="slider"
           tabIndex={0}
-          aria-label={`${activeEntry.language} acoustic waveform scrubber`}
+          aria-label={ed('mtws.slider_aria', { lang: activeEntry.language })}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress * 100)}
-          aria-valuetext={`${currentTime} of ${totalTime} seconds${currentSyllable ? `, morpheme ${currentSyllable.text}` : ''}`}
+          aria-valuetext={ed('mtws.slider_val', {
+            cur: currentTime,
+            tot: totalTime,
+            morph: currentSyllable ? ed('mtws.morpheme_part', { text: currentSyllable.text }) : '',
+          })}
           onKeyDown={handleWaveformKeyDown}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
@@ -614,9 +621,9 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
             <div className="flex items-center justify-between text-2xs font-mono text-zinc-500">
               <span className="font-bold flex items-center gap-1">
                 <Sparkles className="w-3 h-3 text-emerald-600" />
-                Syllabic &amp; Tonal Breakdown:
+                {ed('mtws.syllabic_title')}
               </span>
-              <span>Click any morpheme to listen &amp; isolate</span>
+              <span>{ed('mtws.click_morpheme')}</span>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -643,7 +650,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
                             ? 'bg-emerald-800 text-emerald-100 font-bold'
                             : 'bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
                         }`}>
-                          {syl.tone} Tone
+                          {ed('mtws.tone_fmt', { tone: syl.tone })}
                         </span>
                       )}
                     </div>
@@ -671,7 +678,7 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
               }`}
             >
               {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-              <span>{isPlaying ? 'Pause Greeting' : 'Play Full Greeting'}</span>
+              <span>{isPlaying ? ed('mtws.pause_greeting') : ed('mtws.play_greeting')}</span>
             </button>
 
             {/* Reset / Replay Button */}
@@ -679,8 +686,8 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
               type="button"
               onClick={handleReset}
               className="p-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer"
-              title="Reset playhead to beginning"
-              aria-label="Reset playhead to beginning"
+              title={ed('mtws.reset_title')}
+              aria-label={ed('mtws.reset_title')}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -691,10 +698,10 @@ export const MotherTonguesWaveformScrubber: React.FC<MotherTonguesWaveformScrubb
             {currentSyllable ? (
               <span className="px-2.5 py-1 rounded-lg bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-800 flex items-center gap-1.5">
                 <Volume2 className="w-3.5 h-3.5 text-emerald-600" />
-                Active Morpheme: {currentSyllable.text} ({currentSyllable.phonetic})
+                {ed('mtws.active_morpheme', { text: currentSyllable.text, phonetic: currentSyllable.phonetic })}
               </span>
             ) : (
-              <span className="text-zinc-400">Ready to play</span>
+              <span className="text-zinc-400">{ed('mtws.ready')}</span>
             )}
           </div>
         </div>

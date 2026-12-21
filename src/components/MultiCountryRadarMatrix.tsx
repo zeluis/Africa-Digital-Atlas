@@ -1,4 +1,5 @@
 import React, { useState, useMemo } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import {
   Radar,
   RadarChart,
@@ -83,7 +84,10 @@ interface PillarScoreData {
 }
 
 // Normalized indicator helpers (0 - 100 benchmark against continental extremes)
-function computePillarScores(countryId: string): { scores: Record<ThematicPillarId, number>; raw: Record<ThematicPillarId, string> } {
+function computePillarScores(
+  countryId: string,
+  ed: (key: string, vars?: Record<string, string | number>) => string
+): { scores: Record<ThematicPillarId, number>; raw: Record<ThematicPillarId, string> } {
   const entity = atlas.getEntity(countryId);
   if (!entity) {
     return {
@@ -158,14 +162,14 @@ function computePillarScores(countryId: string): { scores: Record<ThematicPillar
       future: futureScore,
     },
     raw: {
-      geography: `${(area).toLocaleString()} km²`,
-      history: `UN Member ${unDate}`,
-      people: `HDI: ${(hdi).toFixed(3)} • ${lifeExp.toFixed(1)} yrs`,
-      languages: `${literacy.toFixed(0)}% Literacy • ${langCount} Tongues`,
-      culture: `${heritageSites} UNESCO Sites`,
-      climate: `${renewables.toFixed(0)}% Renewable Energy`,
-      economy: `$${gdp.toFixed(1)}B GDP • ${growth.toFixed(1)}% Growth`,
-      future: `${electricity.toFixed(0)}% Power Access`,
+      geography: ed('mrm.raw_geo', { area: area.toLocaleString() }),
+      history: ed('mrm.raw_hist', { year: unDate }),
+      people: ed('mrm.raw_people', { hdi: hdi.toFixed(3), years: lifeExp.toFixed(1) }),
+      languages: ed('mrm.raw_lang', { lit: literacy.toFixed(0), count: langCount }),
+      culture: ed('mrm.raw_cult', { count: heritageSites }),
+      climate: ed('mrm.raw_clim', { pct: renewables.toFixed(0) }),
+      economy: ed('mrm.raw_econ', { gdp: gdp.toFixed(1), growth: growth.toFixed(1) }),
+      future: ed('mrm.raw_fut', { pct: electricity.toFixed(0) }),
     }
   };
 }
@@ -174,6 +178,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
   countries,
   onSelectCountry
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -183,7 +188,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
   // Compute scores for each country
   const countryDossiers = useMemo(() => {
     return countries.map((c, idx) => {
-      const { scores, raw } = computePillarScores(c.id);
+      const { scores, raw } = computePillarScores(c.id, ed);
       const color = COUNTRY_RADAR_COLORS[idx % COUNTRY_RADAR_COLORS.length];
       return {
         country: c,
@@ -195,19 +200,19 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
         )
       };
     });
-  }, [countries, extendedLoaded, obsRevision]);
+  }, [countries, extendedLoaded, obsRevision, ed]);
 
   // Transform into Recharts Radar dataset
   const radarChartData = useMemo(() => {
     const pillars: { id: ThematicPillarId; short: string; label: string }[] = [
-      { id: 'geography', short: 'Geography', label: 'Physical Geography' },
-      { id: 'history', short: 'History', label: 'Historiography' },
-      { id: 'people', short: 'People & HDI', label: 'Human Development' },
-      { id: 'languages', short: 'Languages', label: 'Linguistic Phyla' },
-      { id: 'culture', short: 'Culture', label: 'Heritage & Arts' },
-      { id: 'climate', short: 'Climate', label: 'Resilience & Biomes' },
-      { id: 'economy', short: 'Economy', label: 'Macroeconomic Growth' },
-      { id: 'future', short: 'Future', label: 'Agenda 2063' },
+      { id: 'geography', short: ed('mrm.p_geo_s'), label: ed('mrm.p_geo_l') },
+      { id: 'history', short: ed('mrm.p_hist_s'), label: ed('mrm.p_hist_l') },
+      { id: 'people', short: ed('mrm.p_peop_s'), label: ed('mrm.p_peop_l') },
+      { id: 'languages', short: ed('mrm.p_lang_s'), label: ed('mrm.p_lang_l') },
+      { id: 'culture', short: ed('mrm.p_cult_s'), label: ed('mrm.p_cult_l') },
+      { id: 'climate', short: ed('mrm.p_clim_s'), label: ed('mrm.p_clim_l') },
+      { id: 'economy', short: ed('mrm.p_econ_s'), label: ed('mrm.p_econ_l') },
+      { id: 'future', short: ed('mrm.p_fut_s'), label: ed('mrm.p_fut_l') },
     ];
 
     return pillars.map(p => {
@@ -221,7 +226,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
       });
       return entry;
     });
-  }, [countryDossiers]);
+  }, [countryDossiers, ed]);
 
   return (
     <div className="space-y-6">
@@ -233,13 +238,13 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
           </div>
           <div>
             <h3 className="font-extrabold text-sm md:text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
-              <span>8-Pillar Comparative Spider Matrix</span>
+              <span>{ed('mrm.title')}</span>
               <span className="text-2xs font-mono font-semibold text-emerald-700 dark:text-emerald-400">
-                · 0–100 Scale
+                {ed('mrm.scale')}
               </span>
             </h3>
             <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Harmonized econometric, spatial, and sociological benchmarks across all 8 Pan-African Pillars.
+              {ed('mrm.subtitle')}
             </p>
           </div>
         </div>
@@ -255,7 +260,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            Dual View
+            {ed('mrm.view_both')}
           </button>
           <button
             type="button"
@@ -266,7 +271,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            Radar Only
+            {ed('mrm.view_radar')}
           </button>
           <button
             type="button"
@@ -277,7 +282,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                 : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
           >
-            Pillars Grid
+            {ed('mrm.view_cards')}
           </button>
         </div>
       </div>
@@ -291,10 +296,10 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
             <div>
               <div className="flex items-center justify-between mb-4">
                 <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-600 dark:text-zinc-400">
-                  Multivariate Radial Footprint
+                  {ed('mrm.radial_footprint')}
                 </span>
                 <span className="text-xs text-zinc-500 font-mono">
-                  {countryDossiers.length} Nations Overlaid
+                  {ed('mrm.nations_overlaid', { count: countryDossiers.length })}
                 </span>
               </div>
 
@@ -360,8 +365,8 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                 </ResponsiveContainer>
               </div>
               <ChartAccessibleTable
-                caption="8-pillar comparative country benchmark scores (0 to 100 scale)"
-                headers={['Pillar', ...countryDossiers.map(cd => cd.country.name)]}
+                caption={ed('mrm.table_caption')}
+                headers={[ed('mrm.col_pillar'), ...countryDossiers.map(cd => cd.country.name)]}
                 rows={radarChartData.map(row => [
                   row.fullName,
                   ...countryDossiers.map(cd => `${row[cd.country.id] ?? 0}/100`)
@@ -381,7 +386,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                   <CountryFlag entityId={cd.country.id} size="sm" />
                   <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100">{cd.country.name}</span>
                   <span className="font-mono font-bold text-3xs px-1.5 py-0.5 rounded bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                    {cd.overallAvg} avg
+                    {ed('mrm.avg_fmt', { avg: cd.overallAvg })}
                   </span>
                 </div>
               ))}
@@ -394,14 +399,14 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
           <div className={`${activeView === 'both' ? 'lg:col-span-6' : 'w-full'} space-y-3`}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
-                { id: 'geography' as ThematicPillarId, name: 'Physical Geography', icon: Compass, leadMetric: 'Territory & Spatial Morphology' },
-                { id: 'history' as ThematicPillarId, name: 'History & Sovereignty', icon: ShieldCheck, leadMetric: 'Liberation & State Longevity' },
-                { id: 'people' as ThematicPillarId, name: 'Demography & HDI', icon: Users, leadMetric: 'Human Development & Life Span' },
-                { id: 'languages' as ThematicPillarId, name: 'Linguistic Phyla', icon: BookOpen, leadMetric: 'Literacy & Polyglot Lineages' },
-                { id: 'culture' as ThematicPillarId, name: 'Heritage & Culture', icon: Award, leadMetric: 'UNESCO Sites & Material Heritage' },
-                { id: 'climate' as ThematicPillarId, name: 'Climate Resilience', icon: Trees, leadMetric: 'Clean Energy & Biome Ecology' },
-                { id: 'economy' as ThematicPillarId, name: 'Macroeconomic Vitality', icon: TrendingUp, leadMetric: 'GDP Growth & Fiscal Space' },
-                { id: 'future' as ThematicPillarId, name: 'Agenda 2063 Horizons', icon: Zap, leadMetric: 'Power Access & Digital Readiness' },
+                { id: 'geography' as ThematicPillarId, name: ed('mrm.p_geo_l'), icon: Compass },
+                { id: 'history' as ThematicPillarId, name: ed('mrm.card_history'), icon: ShieldCheck },
+                { id: 'people' as ThematicPillarId, name: ed('mrm.card_people'), icon: Users },
+                { id: 'languages' as ThematicPillarId, name: ed('mrm.p_lang_l'), icon: BookOpen },
+                { id: 'culture' as ThematicPillarId, name: ed('mrm.card_culture'), icon: Award },
+                { id: 'climate' as ThematicPillarId, name: ed('mrm.card_climate'), icon: Trees },
+                { id: 'economy' as ThematicPillarId, name: ed('mrm.card_economy'), icon: TrendingUp },
+                { id: 'future' as ThematicPillarId, name: ed('mrm.card_future'), icon: Zap },
               ].map(p => {
                 const IconComponent = p.icon;
                 // Determine leader for this pillar
@@ -427,7 +432,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
                       </div>
                       {leader && (
                         <span className="text-3xs font-mono px-1.5 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 font-semibold shrink-0">
-                          Leader: <strong className="text-emerald-700 dark:text-emerald-400">{leader.country.id}</strong>
+                          {ed('mrm.leader')} <strong className="text-emerald-700 dark:text-emerald-400">{leader.country.id}</strong>
                         </span>
                       )}
                     </div>

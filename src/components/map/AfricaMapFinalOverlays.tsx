@@ -11,6 +11,7 @@ import {
   AnyThematicItem,
   LayerVisibilityState,
 } from '../ThematicOverlaysLayer';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface AfricaMapFinalOverlaysProps {
   showProtectedAreas: boolean;
@@ -43,6 +44,7 @@ export const AfricaMapFinalOverlays: React.FC<AfricaMapFinalOverlaysProps> = ({
   showSolarTerminator,
   middleSlot,
 }) => {
+  const ed = useLocaleNamespace('editorial');
   return (
     <>
       {/* European Commission AKP / BIOPAMA Protected Areas & UNESCO Biospheres Layer */}
@@ -310,7 +312,7 @@ export const AfricaMapFinalOverlays: React.FC<AfricaMapFinalOverlaysProps> = ({
             <rect x="0" y="0" width="480" height="52" rx="12" fill="#ffffff" stroke="#0891b2" strokeWidth="2" opacity="0.96" />
             <circle cx="28" cy="26" r="7" fill="#0891b2" />
             <text x="252" y="32" textAnchor="middle" fill="#0e7490" fontSize="22" fontFamily="monospace" fontWeight="900">
-              ITCZ JULY REACH · BOREAL MONSOON
+              {ed('map_ov.itcz_jul')}
             </text>
           </g>
 
@@ -332,7 +334,7 @@ export const AfricaMapFinalOverlays: React.FC<AfricaMapFinalOverlaysProps> = ({
             <rect x="0" y="0" width="490" height="52" rx="12" fill="#ffffff" stroke="#2563eb" strokeWidth="2" opacity="0.96" />
             <circle cx="28" cy="26" r="7" fill="#2563eb" />
             <text x="256" y="32" textAnchor="middle" fill="#1d4ed8" fontSize="22" fontFamily="monospace" fontWeight="900">
-              ITCZ JAN REACH · AUSTRAL FRONT
+              {ed('map_ov.itcz_jan')}
             </text>
           </g>
         </g>
@@ -359,7 +361,7 @@ export const AfricaMapFinalOverlays: React.FC<AfricaMapFinalOverlaysProps> = ({
             <circle cx="30" cy="26" r="9" fill="none" stroke="#fbbf24" strokeWidth="2.5" />
             <path d="M 30 17 A 9 9 0 0 1 30 35 Z" fill="#fbbf24" />
             <text x="284" y="33" textAnchor="middle" fill="#fbbf24" fontSize="22" fontFamily="monospace" fontWeight="900">
-              SOLAR TERMINATOR · TWILIGHT ISOCHRON
+              {ed('map_ov.terminator')}
             </text>
           </g>
         </g>

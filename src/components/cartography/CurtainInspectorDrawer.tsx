@@ -18,6 +18,7 @@ import {
   exportHistoricalMapPlateRIS,
 } from '../../utils/academicExport';
 import { resolveAssetPath } from '../../utils/assetPath';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainInspectorDrawerProps {
   selectedPlate: HistoricalMapPlate;
@@ -48,6 +49,9 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
   onSetExportingPlatePDF,
   onOpenConcordanceWithToponym,
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   return (
     <>
       {/* Right-aligned Floating Trigger when dossier is collapsed */}
@@ -61,10 +65,10 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
             onClick={onOpenDossier}
             className="absolute top-3.5 right-3.5 z-30 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-300 dark:border-stone-700 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 shadow-md hover:shadow-lg cursor-pointer transition-all active:scale-95"
-            title="Expand Cartographic Dossier & Provenance"
+            title={e('expand_dossier_title')}
           >
             <PanelRightOpen className="w-3.5 h-3.5 text-amber-600" aria-hidden="true" />
-            <span className="hidden sm:inline">Dossier</span>
+            <span className="hidden sm:inline">{e('dossier_short', 'Dossier')}</span>
           </m.button>
         )}
       </AnimatePresence>
@@ -79,13 +83,13 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
             className="fixed inset-x-0 bottom-0 max-h-[85dvh] lg:static lg:max-h-none w-full lg:w-5/12 xl:w-1/3 lg:h-full shrink-0 z-40 lg:z-20 rounded-t-3xl lg:rounded-none border-t lg:border-t-0 lg:border-l border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 flex flex-col shadow-2xl lg:shadow-md overflow-hidden touch-sheet"
             id="cartographic-dossier-panel"
-            aria-label="Cartographic Dossier and Provenance"
+            aria-label={e('dossier_heading')}
           >
             {/* Mobile Tactile Grab Handle */}
             <div
               onClick={onCloseDossier}
               className="lg:hidden pt-2.5 pb-1 flex justify-center cursor-grab shrink-0"
-              title="Tap to close"
+              title={e('tap_to_close')}
             >
               <div className="w-12 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full" />
             </div>
@@ -95,7 +99,7 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
               <div className="space-y-0.5 min-w-0 text-left">
                 <div className="flex items-center gap-1.5">
                   <span className="text-3xs font-mono uppercase font-bold tracking-wider text-amber-800 dark:text-amber-400">
-                    Cartographic Dossier &amp; Provenance
+                    {e('dossier_heading')}
                   </span>
                 </div>
                 <h2 className="text-sm sm:text-base font-serif font-bold text-stone-900 dark:text-stone-100 leading-snug line-clamp-2">
@@ -115,8 +119,8 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                     type="button"
                     onClick={onPrevPlate}
                     className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                    title="Previous Antique Plate"
-                    aria-label="Previous Antique Plate"
+                    title={e('prev_plate')}
+                    aria-label={e('prev_plate')}
                   >
                     <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -127,8 +131,8 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                     type="button"
                     onClick={onNextPlate}
                     className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                    title="Next Antique Plate"
-                    aria-label="Next Antique Plate"
+                    title={e('next_plate')}
+                    aria-label={e('next_plate')}
                   >
                     <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -139,8 +143,8 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                   type="button"
                   onClick={onCloseDossier}
                   className="p-1.5 rounded-xl text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
-                  title="Collapse dossier panel"
-                  aria-label="Collapse dossier panel"
+                  title={e('collapse_dossier')}
+                  aria-label={e('collapse_dossier')}
                 >
                   <PanelRightClose className="w-4 h-4" aria-hidden="true" />
                 </button>
@@ -160,12 +164,12 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                     {copiedCitation ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-emerald-300" aria-hidden="true" />
-                        <span>Copied!</span>
+                        <span>{tOr('slave_trade.qb_copied', 'Copied')}</span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Copy Citation</span>
+                        <span>{e('copy_citation', 'Copy Citation')}</span>
                       </>
                     )}
                   </button>
@@ -182,17 +186,17 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                       }
                     }}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-mono font-bold transition-all shadow-2xs cursor-pointer active:scale-95 disabled:opacity-50 shrink-0"
-                    title="Download publication-grade academic PDF dossier with high-resolution plate scan"
+                    title={e('download_pdf_title')}
                   >
                     <Download className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>{isExportingPlatePDF ? 'Rendering PDF...' : 'Archival PDF'}</span>
+                    <span>{isExportingPlatePDF ? e('rendering_pdf', 'Rendering PDF...') : e('archival_pdf', 'Archival PDF')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={() => exportHistoricalMapPlateBibTeX(selectedPlate)}
                     className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-mono font-semibold transition-colors shrink-0 cursor-pointer"
-                    title="Download BibTeX citation (.bib) for LaTeX, Overleaf, and Paperpile"
+                    title={e('download_bib_title')}
                   >
                     <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" aria-hidden="true" />
                     <span>.bib</span>
@@ -202,7 +206,7 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                     type="button"
                     onClick={() => exportHistoricalMapPlateRIS(selectedPlate)}
                     className="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-mono font-semibold transition-colors shrink-0 cursor-pointer"
-                    title="Download RIS citation (.ris) for Zotero, EndNote, and Mendeley"
+                    title={e('download_ris_title')}
                   >
                     <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" aria-hidden="true" />
                     <span>.ris</span>
@@ -213,24 +217,24 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 text-xs font-mono font-semibold transition-colors shrink-0"
-                    title="Open Full-Resolution Plate Scan"
+                    title={e('open_full_res_title')}
                   >
                     <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
-                    <span>Open full resolution</span>
+                    <span>{e('open_full_res')}</span>
                   </a>
                 </div>
 
                 {/* Historical & Epistemological Significance */}
                 <div className="space-y-1.5">
                   <h3 className="text-3xs font-mono uppercase font-bold text-stone-600 dark:text-stone-400">
-                    Historical &amp; Epistemological Significance
+                    {e('hist_significance')}
                   </h3>
                   <p className="text-xs font-serif leading-relaxed text-stone-800 dark:text-stone-200">
                     {selectedPlate.description}
                   </p>
                   <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/25 text-xs font-serif text-stone-800 dark:text-stone-200">
                     <strong className="text-amber-900 dark:text-amber-300 font-bold block mb-1">
-                      Scholarly Takeaway:
+                      {e('scholarly_takeaway')}
                     </strong>
                     {selectedPlate.historicalSignificance}
                   </div>
@@ -240,15 +244,15 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                 <div className="space-y-2 pt-1">
                   <div className="flex items-center justify-between">
                     <h3 className="text-3xs font-mono uppercase font-bold text-stone-600 dark:text-stone-400">
-                      Toponyms &amp; Historic Regions to Observe
+                      {e('toponyms_observe')}
                     </h3>
                     <button
                       type="button"
                       onClick={() => onOpenConcordanceWithToponym('')}
                       className="text-3xs font-mono font-bold text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300 hover:underline cursor-pointer flex items-center gap-1"
-                      title="Open Archaic Toponym Concordance Table"
+                      title={tOr('cartography.open_concordance_title', 'Open Toponymic Concordance Index Table')}
                     >
-                      <span>Concordance</span>
+                      <span>{tOr('cartography.concordance', 'Concordance')}</span>
                       <ExternalLink className="w-2.5 h-2.5" aria-hidden="true" />
                     </button>
                   </div>
@@ -259,7 +263,7 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                         type="button"
                         onClick={() => onOpenConcordanceWithToponym(toponym)}
                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 hover:bg-amber-100/80 dark:bg-stone-800 dark:hover:bg-amber-950/50 border border-stone-200 dark:border-stone-700 hover:border-amber-400/50 text-3xs font-mono font-medium text-stone-800 dark:text-stone-200 hover:text-amber-900 dark:hover:text-amber-300 transition-all cursor-pointer group active:scale-95 shadow-2xs"
-                        title={`Inspect ${toponym} in Concordance Table`}
+                        title={e('inspect_toponym_title').replace('{name}', toponym)}
                       >
                         <span>{toponym}</span>
                         <ExternalLink
@@ -274,11 +278,11 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
                 {/* Bibliographical Reference */}
                 <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-800/60 border border-stone-200 dark:border-stone-700 text-xs font-serif text-stone-700 dark:text-stone-300 space-y-1">
                   <span className="text-4xs font-mono uppercase font-bold text-stone-600 dark:text-stone-400 block">
-                    Bibliographical Source
+                    {e('biblio_source')}
                   </span>
                   <p className="italic">{selectedPlate.source}</p>
                   <p className="text-3xs font-mono text-stone-600 dark:text-stone-400 pt-0.5">
-                    Preserved at: <strong>{selectedPlate.institution}</strong>
+                    {e('preserved_at')} <strong>{selectedPlate.institution}</strong>
                   </p>
                 </div>
               </div>

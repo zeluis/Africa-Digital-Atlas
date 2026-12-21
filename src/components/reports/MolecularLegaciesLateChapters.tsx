@@ -7,6 +7,7 @@ import {
   type ResearchCitation,
 } from '../../data/molecularLegaciesData';
 import { resolveDoi, SAFE_EXTERNAL_LINK_PROPS } from '../../data/externalLinksRegistry';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface MolecularLegaciesLateChaptersProps {
   citationFilter: string;
@@ -28,7 +29,9 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
   setCitationFilter,
   filteredCitations,
   tOr,
-}) => (
+}) => {
+  const r = useLocaleNamespace('reports');
+  return (
   <>
     {/* SECTION 5: STRUCTURAL UNDERDEVELOPMENT & CAPITAL */}
     <section id="sec-underdevelopment" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
@@ -42,19 +45,15 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
       </div>
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
-        <p>
-          In 1944, Eric Williams published <em>Capitalism and Slavery</em>, proposing what is now recognized as the seminal macroeconomic thesis of Atlantic history: triangular slave trade profits provided the primary capital accumulation necessary to finance Britain’s Industrial Revolution.
-        </p>
-        <p>
-          Modern econometric studies by Nathan Nunn (2008) and Acemoglu, Johnson &amp; Robinson (2001) provide rigorous quantitative backing for Williams’ thesis, proving that the African regions with the highest slave extraction rates exhibit the lowest GDP per capita, lowest school enrollment, and highest institutional fragility in the 21st century.
-        </p>
+        <p>{r('molecular.sec5.p1')}</p>
+        <p>{r('molecular.sec5.p2')}</p>
       </div>
 
       {/* Economic Data Cards */}
       <div className="density-grid grid grid-cols-1 sm:grid-cols-3 gap-3.5">
         <div className="density-card report-paper-card p-6 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
-          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">Demographic Drain</span>
+          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('molecular.sec5.card1_title', 'Demographic Drain')}</span>
           <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light pl-1.5">
             {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.totalExtracted}
           </p>
@@ -65,7 +64,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
 
         <div className="density-card report-paper-card p-6 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
-          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">Plantation Demographics</span>
+          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('molecular.sec5.card2_title', 'Plantation Demographics')}</span>
           <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light pl-1.5">
             {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.mortalityAttrition}
           </p>
@@ -76,7 +75,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
 
         <div className="density-card report-paper-card p-6 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
           <div className="absolute top-0 left-0 w-1.5 h-full report-bar-slate" />
-          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">Capital Accumulation</span>
+          <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('molecular.sec5.card3_title', 'Capital Accumulation')}</span>
           <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light pl-1.5">
             {STRUCTURAL_UNDERDEVELOPMENT_DATA.globalCapitalAccumulation.financialInstitutions}
           </p>
@@ -100,10 +99,10 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
         <p>
-          Excavated in lower Manhattan between 1991 and 1992 under the scientific direction of Dr. Michael L. Blakey (Howard University), the <strong>{NY_AFRICAN_BURIAL_GROUND.siteName}</strong> represents the most significant bioarchaeological discovery of the African diaspora in North America.
+          {r('molecular.sec6.p1_pre')} <strong>{NY_AFRICAN_BURIAL_GROUND.siteName}</strong> {r('molecular.sec6.p1_post')}
         </p>
         <p>
-          Containing over {NY_AFRICAN_BURIAL_GROUND.individualsAnalyzed} analyzed burials, the skeletal remains provided osteological proof of brutal biomechanical strain, extreme juvenile mortality, and deeply preserved West African cosmological rituals.
+          {r('molecular.sec6.p2_pre')} {NY_AFRICAN_BURIAL_GROUND.individualsAnalyzed} {r('molecular.sec6.p2_post')}
         </p>
       </div>
 
@@ -111,32 +110,32 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
       <div className="density-card report-paper-card p-6 sm:p-8 rounded-2xl space-y-4 shadow-2xs relative overflow-hidden">
         <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
         <span className="text-xs font-mono font-semibold report-tone-amber uppercase tracking-wider block pl-1.5">
-          Skeletal Evidence &amp; Cultural Persistence (NYABG)
+          {r('molecular.sec6.panel_title', 'Skeletal Evidence & Cultural Persistence (NYABG)')}
         </span>
         <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-3.5 pl-1.5">
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-1.5 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Trauma &amp; Physical Labor</span>
+            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('molecular.sec6.card1_title', 'Trauma & Physical Labor')}</span>
             <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
               {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.traumaAndLabor}
             </p>
           </div>
 
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-1.5 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Childhood &amp; Nutritional Stress</span>
+            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('molecular.sec6.card2_title', 'Childhood & Nutritional Stress')}</span>
             <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
               {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.nutritionalStress} — {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.childhoodMortality}
             </p>
           </div>
 
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-1.5 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Ritual Dental Modifications</span>
+            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('molecular.sec6.card3_title', 'Ritual Dental Modifications')}</span>
             <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
               {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.ritualDentalModifications}
             </p>
           </div>
 
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-1.5 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Grave Goods &amp; Sankofa Cosmograms</span>
+            <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('molecular.sec6.card4_title', 'Grave Goods & Sankofa Cosmograms')}</span>
             <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
               {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.graveGoodsAndBeads}
             </p>
@@ -158,7 +157,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
         <p>
-          As consumer genetic ancestry testing ({PUBLIC_ARCHAEOLOGY_AND_MYTHS.consumerGenomicsLandscape.platforms.join(', ')}) proliferates across millions of descendants of enslaved Africans, population geneticists and bioethicists emphasize the necessity of scientific nuance: genetic percentages do not equate to ethnic or cultural identity.
+          {r('molecular.sec7.p1_pre')} ({PUBLIC_ARCHAEOLOGY_AND_MYTHS.consumerGenomicsLandscape.platforms.join(', ')}) {r('molecular.sec7.p1_post')}
         </p>
       </div>
 
@@ -168,7 +167,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
         <div className="flex items-start gap-2.5 pl-1.5">
           <AlertCircle className="w-4 h-4 report-tone-amber shrink-0 mt-0.5" />
           <div>
-            <strong className="text-xs font-mono uppercase report-subtle">Popular Misconception Analysis:</strong>
+            <strong className="text-xs font-mono uppercase report-subtle">{r('molecular.sec7.myth_label', 'Popular Misconception Analysis:')}</strong>
             <h3 className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark mt-0.5">{PUBLIC_ARCHAEOLOGY_AND_MYTHS.theNativeAmericanMythAnalysis.phenomenon}</h3>
           </div>
         </div>
@@ -225,7 +224,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
                 {...SAFE_EXTERNAL_LINK_PROPS}
                 className="text-2xs font-mono text-report-ink dark:text-report-ink-dark hover:underline inline-flex items-center gap-1.5 mt-1 font-medium"
               >
-                <span>DOI / Reference URL</span>
+                <span>{r('molecular.sec8.doi_link', 'DOI / Reference URL')}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -234,4 +233,5 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
       </div>
     </section>
   </>
-);
+  );
+};

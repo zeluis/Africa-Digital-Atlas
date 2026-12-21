@@ -4,6 +4,7 @@ import { BookOpen, Calendar, Eye } from 'lucide-react';
 import { SPRING_SNAPPY, SPRING_TACTILE } from '../../utils/motion';
 import { ProgressiveImage } from '../common/ProgressiveImage';
 import type { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface IconographyGridCardProps {
   item: SlaveTradeIllustration;
@@ -17,12 +18,14 @@ export const IconographyGridCard: React.FC<IconographyGridCardProps> = ({
   priority,
   reducedMotion,
   onSelect,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  return (
   <m.div
     layout="position"
     tabIndex={0}
     role="button"
-    aria-label={`Inspect ${item.title} plate details`}
+    aria-label={ed('icon_card.inspect_aria', { title: item.title })}
     onKeyDown={(e) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.preventDefault();
@@ -102,20 +105,21 @@ export const IconographyGridCard: React.FC<IconographyGridCardProps> = ({
         </h3>
 
         <p className="text-2xs font-sans text-stone-600 dark:text-stone-400 line-clamp-3 leading-relaxed">
-          Source: {item.source}
+          {ed('icon_card.source_fmt', { source: item.source })}
         </p>
       </div>
 
       {/* Bottom Footer Controls */}
       <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between text-2xs font-mono text-stone-600 dark:text-stone-400">
-        <span>Ref: {item.identifier || 'N/A'}</span>
+        <span>{ed('icon_card.ref_fmt', { ref: item.identifier || ed('icon_card.na') })}</span>
         <span className="text-amber-800 dark:text-amber-500 font-sans font-bold flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-          <span>Inspect Details</span>
+          <span>{ed('icon_card.inspect_cta')}</span>
           <span>→</span>
         </span>
       </div>
     </div>
   </m.div>
-);
+  );
+};
 
 export default IconographyGridCard;

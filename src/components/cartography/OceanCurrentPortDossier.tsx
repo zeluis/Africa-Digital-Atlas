@@ -1,6 +1,7 @@
 import React from 'react';
 import { Anchor, X } from 'lucide-react';
 import type { NauticalPortItem } from './nauticalPortsData';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface OceanCurrentPortDossierProps {
   activePort: NauticalPortItem;
@@ -62,6 +63,7 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
   isLeftHalf,
   onUnpin,
 }) => {
+  const tOr = useTOr();
   const labelColorClass = isLight
     ? PORT_LABEL_COLOR_CLASS[activePort.labelColorLight]?.light || 'text-slate-900'
     : PORT_DARK_LABEL_CLASS[activePort.labelColorDark] || 'text-slate-50';
@@ -117,8 +119,8 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
                   ? 'hover:bg-stone-200 text-stone-700 hover:text-stone-950'
                   : 'hover:bg-white/10 text-slate-400 hover:text-white'
               }`}
-              title="Unpin Port Dossier"
-              aria-label="Unpin Port Dossier"
+              title={tOr('cartography.unpin_port', 'Unpin Port Dossier')}
+              aria-label={tOr('cartography.unpin_port', 'Unpin Port Dossier')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -136,7 +138,7 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
         </span>
 
         <span className={`font-mono font-bold text-3xs ${isLight ? 'text-stone-700' : 'text-slate-400'}`}>
-          {isPinned ? 'PINNED' : 'CLICK TO PIN'}
+          {isPinned ? tOr('cartography.pinned_caps', 'PINNED') : tOr('cartography.click_to_pin', 'CLICK TO PIN')}
         </span>
       </div>
 
@@ -154,7 +156,7 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
         {activePort.middlePassageDuration && (
           <div className="flex items-center justify-between gap-2">
             <span className={`text-3xs uppercase font-black ${isLight ? 'text-stone-900' : 'text-slate-300'}`}>
-              Transit Window:
+              {tOr('cartography.transit_window', 'Transit Window')}:
             </span>
             <span className={`font-black text-right ${isLight ? 'text-amber-800' : 'text-amber-300'}`}>
               {activePort.middlePassageDuration}
@@ -165,7 +167,7 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
         {activePort.primaryDestination && (
           <div className="flex items-baseline justify-between gap-2">
             <span className={`text-3xs uppercase font-black shrink-0 ${isLight ? 'text-stone-900' : 'text-slate-300'}`}>
-              Corridor / Target:
+              {tOr('cartography.corridor_target', 'Corridor / Target')}:
             </span>
             <span className={`font-bold text-right truncate ${isLight ? 'text-cyan-900' : 'text-cyan-300'}`}>
               {activePort.primaryDestination}
@@ -176,7 +178,7 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
         {activePort.historicalEmbarkations && (
           <div className="flex items-center justify-between gap-2">
             <span className={`text-3xs uppercase font-black ${isLight ? 'text-stone-900' : 'text-slate-300'}`}>
-              Historical Volume:
+              {tOr('cartography.historical_volume', 'Historical Volume')}:
             </span>
             <span className={`font-black text-right ${isLight ? 'text-rose-800' : 'text-rose-300'}`}>
               {activePort.historicalEmbarkations}
@@ -189,8 +191,8 @@ export const OceanCurrentPortDossier: React.FC<OceanCurrentPortDossierProps> = (
             isLight ? 'border-stone-200 text-stone-800' : 'border-slate-800 text-slate-400'
           }`}
         >
-          <span>Latitude: {activePort.lat.toFixed(2)}°</span>
-          <span>Longitude: {activePort.lng.toFixed(2)}°</span>
+          <span>{tOr('cartography.lat_short', 'Lat')}: {activePort.lat.toFixed(2)}°</span>
+          <span>{tOr('cartography.lng_short', 'Lng')}: {activePort.lng.toFixed(2)}°</span>
         </div>
       </div>
     </div>

@@ -118,7 +118,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-white text-stone-950 hover:bg-stone-200 border-stone-400 font-black shadow-2xs'
                   : 'bg-slate-800 text-slate-100 hover:bg-slate-700 hover:text-white border-slate-600 font-black shadow-xs'
             }`}
-            title="Toggle TAST Hydrodynamic Indices & Mortality Correlates"
+            title={tOr('cartography.toggle_indices_title', 'Toggle TAST Hydrodynamic Indices & Mortality Correlates')}
           >
             <Activity className={`w-3.5 h-3.5 shrink-0 ${
               streamlineDrawer === 'diagnostics'
@@ -140,7 +140,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-white text-stone-950 hover:bg-stone-200 border-stone-400 font-black shadow-2xs'
                   : 'bg-slate-800 text-slate-100 hover:bg-slate-700 hover:text-white border-slate-600 font-black shadow-xs'
             }`}
-            title="Toggle Transatlantic Sailing Corridors & Durations"
+            title={tOr('cartography.toggle_corridors_title', 'Toggle Transatlantic Sailing Corridors & Durations')}
           >
             <Compass className={`w-3.5 h-3.5 shrink-0 ${
               streamlineDrawer === 'corridors'
@@ -162,7 +162,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-white text-stone-950 hover:bg-stone-200 border-stone-400 font-black shadow-2xs'
                   : 'bg-slate-800 text-slate-100 hover:bg-slate-700 hover:text-white border-slate-600 font-black shadow-xs'
             }`}
-            title="Toggle Prevailing Oceanic Circulation Dynamics"
+            title={tOr('cartography.toggle_circulation_title', 'Toggle Prevailing Oceanic Circulation Dynamics')}
           >
             <Wind className={`w-3.5 h-3.5 shrink-0 ${
               streamlineDrawer === 'commentary'
@@ -184,7 +184,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-white text-stone-950 hover:bg-stone-200 border-stone-400 font-black shadow-2xs'
                   : 'bg-slate-800 text-slate-100 hover:bg-slate-700 hover:text-white border-slate-600 font-black shadow-xs'
             }`}
-            title="Toggle Hydrodynamic & Cartographic Legend"
+            title={tOr('cartography.toggle_legend_title', 'Toggle Hydrodynamic & Cartographic Legend')}
           >
             <Layers className={`w-3.5 h-3.5 shrink-0 ${
               streamlineDrawer === 'legend'
@@ -230,7 +230,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
         }`}>
           <span className={`text-4xs px-1.5 font-black uppercase tracking-wider ${
             streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'
-          }`}>Density:</span>
+          }`}>{tOr('cartography.density_label', 'Density')}:</span>
           {(['low', 'medium', 'high'] as const).map(d => (
             <button
               key={`top-density-${d}`}
@@ -245,9 +245,9 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                     ? 'text-stone-900 hover:text-black hover:bg-stone-300/80 font-black'
                     : 'text-slate-200 hover:text-white hover:bg-white/20 font-black'
               }`}
-              title={`Set particle density to ${d}`}
+              title={`${tOr('cartography.set_density_prefix', 'Set particle density to')} ${d}`}
             >
-              {d === 'medium' ? 'Med' : d}
+              {d === 'low' ? tOr('cartography.density_low', 'Low') : d === 'medium' ? tOr('cartography.density_med', 'Med') : tOr('cartography.density_high', 'High')}
             </button>
           ))}
         </div>
@@ -267,10 +267,10 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-stone-100 text-stone-500 border-stone-300 line-through opacity-70'
                   : 'bg-slate-900 text-slate-400 border-slate-700 line-through opacity-70'
             }`}
-            title="Toggle Ocean Currents Vectors"
+            title={tOr('cartography.toggle_currents_title', 'Toggle Ocean Currents Vectors')}
           >
             <Waves className="w-3.5 h-3.5 text-cyan-700 dark:text-cyan-400 shrink-0" />
-            <span>Currents</span>
+            <span>{tOr('cartography.currents_label', 'Currents')}</span>
           </button>
 
           <button
@@ -285,10 +285,10 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                   ? 'bg-stone-100 text-stone-500 border-stone-300 line-through opacity-70'
                   : 'bg-slate-900 text-slate-400 border-slate-700 line-through opacity-70'
             }`}
-            title="Toggle Atmospheric Trade Winds Vectors"
+            title={tOr('cartography.toggle_winds_title', 'Toggle Atmospheric Trade Winds Vectors')}
           >
             <Wind className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
-            <span>Winds</span>
+            <span>{tOr('cartography.winds_label', 'Winds')}</span>
           </button>
 
           <button
@@ -299,7 +299,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                 ? 'bg-white hover:bg-stone-100 text-stone-950 border-stone-400 shadow-2xs'
                 : 'bg-slate-900 hover:bg-slate-800 text-slate-100 border-slate-600 shadow-xs'
             }`}
-            title={isStreamlinesPlaying ? 'Pause Hydrodynamic Simulation' : 'Resume Hydrodynamic Simulation'}
+            title={isStreamlinesPlaying ? tOr('cartography.pause_sim', 'Pause Hydrodynamic Simulation') : tOr('cartography.resume_sim', 'Resume Hydrodynamic Simulation')}
           >
             {isStreamlinesPlaying ? (
               <Pause className={`w-3.5 h-3.5 ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-100'}`} />
@@ -343,7 +343,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
             <span>
               {telemetry
                 ? `${Math.abs(telemetry.lat).toFixed(1)}°${telemetry.lat >= 0 ? 'N' : 'S'}, ${Math.abs(telemetry.lng).toFixed(1)}°${telemetry.lng >= 0 ? 'E' : 'W'}`
-                : 'Coordinates: Hover Canvas'}
+                : tOr('cartography.coords_hover', 'Coordinates: Hover Canvas')}
             </span>
           </span>
 
@@ -386,7 +386,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
           streamlinesTheme === 'light' ? 'bg-white border-cyan-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-cyan-400 text-white shadow-sm'
         }`}>
           <span className="w-2.5 h-2.5 rounded-full bg-cyan-500 shrink-0 motion-safe:animate-pulse" />
-          <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>ITCZ Position:</span>
+          <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>{tOr('cartography.itcz_position', 'ITCZ Position')}:</span>
           <strong className={streamlinesTheme === 'light' ? 'text-cyan-950 font-black' : 'text-cyan-300 font-black'}>{activeSeason.itczPosition}</strong>
         </span>
 
@@ -394,7 +394,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
           streamlinesTheme === 'light' ? 'bg-white border-amber-500 text-stone-950 shadow-sm' : 'bg-slate-900 border-amber-400 text-white shadow-sm'
         }`}>
           <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
-          <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>Harmattan Outflow:</span>
+          <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>{tOr('cartography.harmattan_outflow', 'Harmattan Outflow')}:</span>
           <strong className={streamlinesTheme === 'light' ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{activeSeason.harmattanIntensity}</strong>
         </span>
       </div>
@@ -403,7 +403,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
         streamlinesTheme === 'light' ? 'bg-white border-emerald-600 text-stone-950 shadow-sm' : 'bg-slate-900 border-emerald-400 text-white shadow-sm'
       }`}>
         <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 shrink-0" />
-        <span className={`font-bold shrink-0 ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>Prevailing Winds:</span>
+        <span className={`font-bold shrink-0 ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>{tOr('cartography.prevailing_winds', 'Prevailing Winds')}:</span>
         <strong className={`truncate ${streamlinesTheme === 'light' ? 'text-emerald-950 font-black' : 'text-emerald-300 font-black'}`}>{activeSeason.tradeWindsBehavior}</strong>
       </div>
     </div>

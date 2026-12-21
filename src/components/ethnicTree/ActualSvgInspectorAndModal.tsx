@@ -8,6 +8,7 @@ import {
   FileCode,
 } from 'lucide-react';
 import { AtlasDialog } from '../common/AtlasDialog';
+import { useTOr } from '../../i18n/LanguageContext';
 import type { EthnicNode } from '../../data/ethnicTreeData';
 
 export interface InspectedSvgElement {
@@ -30,6 +31,7 @@ export const ActualSvgInspectorDrawer: React.FC<ActualSvgInspectorDrawerProps> =
   onClose,
   onNavigateToSlaveTrade,
 }) => {
+  const tOr = useTOr();
   if (!selectedHotspot && !inspectedElement) return null;
 
   return (
@@ -40,13 +42,15 @@ export const ActualSvgInspectorDrawer: React.FC<ActualSvgInspectorDrawerProps> =
             <Crosshair className="w-4 h-4" />
           </div>
           <span className="text-xs font-bold text-zinc-200 uppercase tracking-wider font-mono">
-            {selectedHotspot ? 'Lineage Hotspot' : 'SVG Element Inspector'}
+            {selectedHotspot
+              ? tOr('svg_overlay.lineage_hotspot', 'Lineage Hotspot')
+              : tOr('svg_overlay.inspector_title', 'SVG Element Inspector')}
           </span>
         </div>
         <button
           type="button"
           onClick={onClose}
-          aria-label="Close inspector drawer"
+          aria-label={tOr('svg_overlay.close_inspector_aria', 'Close inspector drawer')}
           className="p-1 rounded-xl text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
         >
           <X className="w-4 h-4" />
@@ -65,17 +69,17 @@ export const ActualSvgInspectorDrawer: React.FC<ActualSvgInspectorDrawerProps> =
 
           <div className="grid grid-cols-2 gap-2 text-xs">
             <div className="p-2.5 rounded-xl bg-zinc-800/50 border border-zinc-800">
-              <span className="text-3xs text-zinc-500 block">Demographic Share</span>
-              <span className="font-mono font-bold text-amber-400">{selectedHotspot.percentage}% Volume</span>
+              <span className="text-3xs text-zinc-500 block">{tOr('svg_overlay.demo_share', 'Demographic Share')}</span>
+              <span className="font-mono font-bold text-amber-400">{selectedHotspot.percentage}% {tOr('svg_overlay.volume_unit', 'Volume')}</span>
             </div>
             <div className="p-2.5 rounded-xl bg-zinc-800/50 border border-zinc-800">
-              <span className="text-3xs text-zinc-500 block">Linguistic Family</span>
+              <span className="text-3xs text-zinc-500 block">{tOr('svg_overlay.linguistic_family', 'Linguistic Family')}</span>
               <span className="font-medium text-zinc-300 truncate block">{selectedHotspot.linguisticFamily}</span>
             </div>
           </div>
 
           <div className="p-3 rounded-2xl bg-zinc-800/40 border border-zinc-800/80 text-xs text-zinc-300 leading-relaxed">
-            <span className="text-3xs font-mono uppercase text-zinc-500 block mb-1">Historical Context</span>
+            <span className="text-3xs font-mono uppercase text-zinc-500 block mb-1">{tOr('svg_overlay.historical_context', 'Historical Context')}</span>
             {selectedHotspot.tastContext}
           </div>
 
@@ -98,7 +102,7 @@ export const ActualSvgInspectorDrawer: React.FC<ActualSvgInspectorDrawerProps> =
                 className="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-black transition-colors cursor-pointer"
               >
                 <Anchor className="w-3.5 h-3.5" />
-                <span>Voyages Atlas</span>
+                <span>{tOr('svg_overlay.voyages_atlas', 'Voyages Atlas')}</span>
               </button>
             )}
           </div>
@@ -109,24 +113,24 @@ export const ActualSvgInspectorDrawer: React.FC<ActualSvgInspectorDrawerProps> =
       {inspectedElement && !selectedHotspot && (
         <div className="space-y-3">
           <div>
-            <span className="text-3xs font-mono text-zinc-500 uppercase block">Element Tag</span>
+            <span className="text-3xs font-mono text-zinc-500 uppercase block">{tOr('svg_overlay.element_tag', 'Element Tag')}</span>
             <code className="text-xs text-amber-400 font-mono font-bold">&lt;{inspectedElement.tagName}&gt; #{inspectedElement.id}</code>
           </div>
 
           {inspectedElement.matchedNode ? (
             <div className="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-xs">
-              <span className="text-emerald-400 font-bold block mb-1">Matched Demographic Lineage</span>
+              <span className="text-emerald-400 font-bold block mb-1">{tOr('svg_overlay.matched_lineage', 'Matched Demographic Lineage')}</span>
               <div className="font-bold text-zinc-100">{inspectedElement.matchedNode.name}</div>
               <div className="text-zinc-400 text-2xs">{inspectedElement.matchedNode.tastContext}</div>
             </div>
           ) : (
             <div className="p-3 rounded-2xl bg-zinc-800/50 border border-zinc-800 text-xs text-zinc-400">
-              Direct vector element in the actual SVG. Geometry is rendered untouched; interactions are intercepted via the non-destructive overlay layer.
+              {tOr('svg_overlay.direct_element_note', 'Direct vector element in the actual SVG. Geometry is rendered untouched; interactions are intercepted via the non-destructive overlay layer.')}
             </div>
           )}
 
           <div className="space-y-1">
-            <span className="text-3xs font-mono text-zinc-500 uppercase block">SVG Attributes</span>
+            <span className="text-3xs font-mono text-zinc-500 uppercase block">{tOr('svg_overlay.attributes', 'SVG Attributes')}</span>
             <div className="max-h-32 overflow-y-auto space-y-1 font-mono text-3xs text-zinc-400 bg-zinc-950 p-2.5 rounded-xl border border-zinc-800">
               {Object.entries(inspectedElement.attributes).map(([key, val]) => (
                 <div key={key} className="truncate">
@@ -162,13 +166,14 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
   onApplyPasted,
   onClose,
 }) => {
+  const tOr = useTOr();
   if (!isOpen) return null;
 
   return (
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label="Load Your Actual SVG"
+      label={tOr('svg_overlay.upload_title', 'Load Your Actual SVG')}
       overlayClassName="fixed inset-0 z-50 bg-black/70 backdrop-blur-md flex items-center justify-center p-4"
       className="w-full max-w-lg bg-zinc-900 border border-zinc-800 rounded-3xl p-6 shadow-2xl space-y-5 animate-in fade-in zoom-in-95 duration-200"
     >
@@ -178,13 +183,13 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
             <Upload className="w-5 h-5" />
           </div>
           <div>
-            <h3 className="text-base font-bold text-zinc-100">Load Your Actual SVG</h3>
-            <p className="text-xs text-zinc-400">Display without changing geometry + overlay interactive layer</p>
+            <h3 className="text-base font-bold text-zinc-100">{tOr('svg_overlay.upload_title', 'Load Your Actual SVG')}</h3>
+            <p className="text-xs text-zinc-400">{tOr('svg_overlay.upload_sub', 'Display without changing geometry + overlay interactive layer')}</p>
           </div>
         </div>
         <button
           type="button"
-          aria-label="Close SVG upload modal"
+          aria-label={tOr('svg_overlay.close_upload_aria', 'Close SVG upload modal')}
           onClick={onClose}
           className="p-1 rounded-xl text-zinc-500 hover:text-zinc-200 hover:bg-zinc-800 cursor-pointer"
         >
@@ -195,7 +200,7 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
       {/* Drag & Drop or File Input */}
       <div>
         <label className="text-xs font-semibold text-zinc-300 mb-2 block">
-          Option A: Upload .svg File from your device
+          {tOr('svg_overlay.option_a', 'Option A: Upload .svg File from your device')}
         </label>
         <div
           onDragOver={(e) => e.preventDefault()}
@@ -221,10 +226,10 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
           <label htmlFor="svg-file-upload-input" className="cursor-pointer space-y-2 block">
             <FileCode className="w-8 h-8 text-amber-500 mx-auto" />
             <div className="text-xs font-bold text-zinc-200">
-              Click to browse or drag &amp; drop your .svg file here
+              {tOr('svg_overlay.drop_cta', 'Click to browse or drag & drop your .svg file here')}
             </div>
             <div className="text-3xs text-zinc-500 font-mono">
-              Any vector graphic (.svg) with viewBox support
+              {tOr('svg_overlay.viewbox_hint', 'Any vector graphic (.svg) with viewBox support')}
             </div>
           </label>
         </div>
@@ -233,7 +238,7 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
       {/* Option B: Paste SVG text */}
       <div>
         <label className="text-xs font-semibold text-zinc-300 mb-1.5 block">
-          Option B: Paste Raw SVG Code
+          {tOr('svg_overlay.option_b', 'Option B: Paste Raw SVG Code')}
         </label>
         <textarea
           value={pastedSvgText}
@@ -258,7 +263,7 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
           onClick={onResetDefault}
           className="px-3 py-2 text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-800 rounded-xl transition-colors cursor-pointer"
         >
-          Reset to Default SVG
+          {tOr('svg_overlay.reset_default', 'Reset to Default SVG')}
         </button>
 
         <div className="flex items-center gap-2">
@@ -267,7 +272,7 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 text-xs rounded-xl bg-zinc-800 text-zinc-300 hover:bg-zinc-700 cursor-pointer"
           >
-            Cancel
+            {tOr('heritage.xml_cancel', 'Cancel')}
           </button>
           <button
             type="button"
@@ -275,7 +280,7 @@ export const ActualSvgUploadModal: React.FC<ActualSvgUploadModalProps> = ({
             onClick={onApplyPasted}
             className="px-4 py-2 text-xs font-bold rounded-xl bg-amber-500 hover:bg-amber-600 text-black disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
           >
-            Apply &amp; Mount Overlay
+            {tOr('svg_overlay.apply_mount', 'Apply & Mount Overlay')}
           </button>
         </div>
       </div>

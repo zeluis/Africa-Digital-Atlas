@@ -7,6 +7,7 @@ import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { AkpCategory, AkpInfrastructurePoint, AkpProtectedArea } from '../../data/akpDatasets';
 import { CriticalMineralsMapLayer, SpatialMineralNode } from '../cartography/CriticalMineralsMapLayer';
 import type { MapDisplayMode } from './useAfricaMapLayerState';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface AfricaMapSvgCanvasProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
@@ -124,7 +125,9 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
   selectedMineralNode,
   onSelectMineral,
   onSelectCountry,
-}) => (
+}) => {
+  const tOr = useTOr();
+  return (
   <svg
     ref={svgRef}
     viewBox={AFRICA_FINAL_VIEWBOX}
@@ -138,7 +141,7 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
     data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0."
     data-doi="10.6084/m9.figshare.34065711"
     role="region"
-    aria-label="Interactive Map of the African Continent"
+    aria-label={tOr('map.aria_label')}
     className="w-full h-full cursor-grab active:cursor-grabbing select-none block touch-none"
     onMouseDown={onMouseDown}
     onMouseMove={onMouseMove}
@@ -226,4 +229,5 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
       )}
     </g>
   </svg>
-);
+  );
+};

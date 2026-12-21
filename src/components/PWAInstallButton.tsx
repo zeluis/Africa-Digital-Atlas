@@ -2,6 +2,7 @@ import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import { Download, Smartphone, Check } from 'lucide-react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 const PWAInstallIOSGuide = lazyWithRetry(
   () => import('./PWAInstallIOSGuide').then((m) => ({ default: m.PWAInstallIOSGuide })),
@@ -9,6 +10,8 @@ const PWAInstallIOSGuide = lazyWithRetry(
 );
 
 export const PWAInstallButton: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`pwa_ui.${k}`);
   const { isInstallable, isInstalled, isIOS, install } = usePWAInstall();
   const [showIOSGuide, setShowIOSGuide] = useState(false);
   const [installSuccess, setInstallSuccess] = useState(false);
@@ -48,17 +51,17 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
         type="button"
         onClick={handleInstallClick}
         className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-700 hover:from-emerald-500 hover:to-teal-600 text-white text-xs font-semibold shadow-sm transition-all transform active:scale-95 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}
-        title="Install Afriata for offline research & instant access"
+        title={e('install_tip')}
       >
         {installSuccess ? (
           <>
             <Check className="w-3.5 h-3.5 text-white" />
-            <span>Installed</span>
+            <span>{e('installed')}</span>
           </>
         ) : (
           <>
             <Download className="w-3.5 h-3.5 text-emerald-200" />
-            <span>Install App</span>
+            <span>{e('install_app')}</span>
           </>
         )}
       </button>
@@ -73,10 +76,10 @@ export const PWAInstallButton: React.FC<{ className?: string }> = ({ className =
           type="button"
           onClick={() => setShowIOSGuide(true)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-medium border border-zinc-200 dark:border-zinc-700 transition cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${className}`}
-          title="Install Afriata on iOS"
+          title={e('ios_tip')}
         >
           <Smartphone className="w-3.5 h-3.5 text-amber-500" />
-          <span>Add to Home</span>
+          <span>{e('add_home')}</span>
         </button>
 
         {showIOSGuide && (

@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Compass, 
   Map as MapIcon, 
@@ -48,6 +49,8 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
   onOpenMethodologyAudit
 }) => {
   const [activeTab, setActiveTab] = useState<'cartouche' | 'narrative' | 'expedition'>('cartouche');
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
   const [isPrewarming, setIsPrewarming] = useState(false);
   const [prewarmResult, setPrewarmResult] = useState<{ cached: number; total: number } | null>(null);
@@ -78,7 +81,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
   }, [isOpen, activeTab]);
 
   const handleCopy = (text: string, key: string) => {
-    void copyToClipboard(text, key, 'Copied colophon reference to clipboard');
+    void copyToClipboard(text, key, tOr('colophon.copied_ref', 'Copied colophon reference to clipboard'));
   };
 
   const handleTriggerPrewarm = async () => {
@@ -120,9 +123,11 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
     >
           <div className="sr-only" aria-live="polite" aria-atomic="true">
             {isPrewarming
-              ? 'Pre-warming offline archival image and UNESCO cache.'
+              ? tOr('colophon.prewarm_sr_busy', 'Pre-warming offline archival image and UNESCO cache.')
               : prewarmResult
-                ? `Cache warm complete: ${prewarmResult.cached} of ${prewarmResult.total} assets primed.`
+                ? tOr('colophon.prewarm_sr_done', 'Cache warm complete: {cached} of {total} assets primed.')
+                    .replace('{cached}', String(prewarmResult.cached))
+                    .replace('{total}', String(prewarmResult.total))
                 : ''}
           </div>
           {/* Header */}
@@ -134,10 +139,10 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 </div>
                 <div className="min-w-0">
                   <h2 id="colophon-modal-title" className="text-sm sm:text-base font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
-                    Official Cartographic Cartouche &amp; Imprint
+                    {tOr('colophon.title', 'Official Cartographic Cartouche & Imprint')}
                   </h2>
                   <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
-                    Afriata Cartographic Observatory · Geodesy Engine
+                    {tOr('colophon.subtitle', 'Afriata Cartographic Observatory · Geodesy Engine')}
                   </p>
                 </div>
               </div>
@@ -146,8 +151,8 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 type="button"
                 onClick={onClose}
                 className="sm:hidden min-touch-target flex items-center justify-center p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 transition-colors cursor-pointer shrink-0"
-                title="Close Modal"
-                aria-label="Close Cartographic Colophon modal"
+                title={tOr('colophon.close_title', 'Close Modal')}
+                aria-label={tOr('colophon.close_aria', 'Close Cartographic Colophon modal')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -156,18 +161,18 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
             {/* Tab Switcher & Desktop Close */}
             <div className="flex items-center gap-2 min-w-0">
               <AtlasTabList
-                ariaLabel="Cartographic Colophon Sections"
+                ariaLabel={tOr('colophon.tabs_aria', 'Cartographic Colophon Sections')}
                 value={activeTab}
                 onChange={setActiveTab}
                 className="flex items-center flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x bg-stone-100 dark:bg-stone-800 p-1 rounded-xl border border-stone-200/80 dark:border-stone-700/80 w-full sm:w-auto gap-1"
                 items={[
-                  { id: 'cartouche' as const, icon: <Compass className="w-3.5 h-3.5" />, label: 'Cartouche' },
-                  { id: 'narrative' as const, icon: <Award className="w-3.5 h-3.5" />, label: 'Full Colophon' },
+                  { id: 'cartouche' as const, icon: <Compass className="w-3.5 h-3.5" />, label: tOr('colophon.tab_cartouche', 'Cartouche') },
+                  { id: 'narrative' as const, icon: <Award className="w-3.5 h-3.5" />, label: tOr('colophon.tab_full', 'Full Colophon') },
                   {
                     id: 'expedition' as const,
                     icon: <Gauge className="w-3.5 h-3.5 text-emerald-500" />,
-                    label: 'Expedition Cache',
-                    title: 'Offline Field Expedition Cache Readiness & Diagnostics',
+                    label: tOr('colophon.tab_expedition', 'Expedition Cache'),
+                    title: tOr('colophon.tab_expedition_title', 'Offline Field Expedition Cache Readiness & Diagnostics'),
                   },
                 ]}
                 getTabClassName={(item, isActive) =>
@@ -185,8 +190,8 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 type="button"
                 onClick={onClose}
                 className="hidden sm:flex min-touch-target items-center justify-center p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 transition-colors cursor-pointer shrink-0"
-                title="Close Modal"
-                aria-label="Close Cartographic Colophon modal"
+                title={tOr('colophon.close_title', 'Close Modal')}
+                aria-label={tOr('colophon.close_aria', 'Close Cartographic Colophon modal')}
               >
                 <X className="w-5 h-5" />
               </button>
@@ -208,57 +213,57 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     </div>
                     <div>
                       <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-amber-950 dark:text-amber-200">
-                        Official Continental Cartouche Plaque
+                        {tOr('colophon.plaque_heading', 'Official Continental Cartouche Plaque')}
                       </h4>
                       <p className="text-2xs text-stone-600 dark:text-stone-400 font-sans">
-                        Curated geodesy, coordinate topology, dual graphic scale bar, and multilateral statistical attribution.
+                        {e('colophon.plaque_desc')}
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 shadow-2xs">
-                      PLAQUE: 1,760 × 880 px
-                    </span>
+                      <span className="text-3xs font-mono font-bold px-2.5 py-1 rounded-lg bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 shadow-2xs">
+                        {e('colophon.plaque_dim')}
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {/* High-Resolution SVG Cartouche Container */}
-                <div className="w-full rounded-3xl bg-white dark:bg-stone-900 border-2 border-amber-500/30 dark:border-amber-500/20 shadow-xl overflow-hidden p-4 sm:p-6 flex items-center justify-center">
-                  <div className="w-full max-w-4xl flex items-center justify-center">
-                    <svg
-                      viewBox="0 0 1760 880"
-                      className="w-full h-auto max-h-[60vh] drop-shadow-md select-none"
-                    >
-                      <CartographicCartouche
-                        x={0}
-                        y={0}
-                        scale={1.0}
-                        theme="light"
-                        activeMetricName="GROSS DOMESTIC PRODUCT (NOMINAL USD)"
-                      />
-                    </svg>
+                  {/* High-Resolution SVG Cartouche Container */}
+                  <div className="w-full rounded-3xl bg-white dark:bg-stone-900 border-2 border-amber-500/30 dark:border-amber-500/20 shadow-xl overflow-hidden p-4 sm:p-6 flex items-center justify-center">
+                    <div className="w-full max-w-4xl flex items-center justify-center">
+                      <svg
+                        viewBox="0 0 1760 880"
+                        className="w-full h-auto max-h-[60vh] drop-shadow-md select-none"
+                      >
+                        <CartographicCartouche
+                          x={0}
+                          y={0}
+                          scale={1.0}
+                          theme="light"
+                          activeMetricName={e('colophon.sample_metric')}
+                        />
+                      </svg>
                   </div>
                 </div>
 
                 {/* Key Technical Geodetic Metrics Summary */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">Primary Grid Space</span>
+                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.primary_grid', 'Primary Grid Space')}</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">5,796 × 5,867 px</span>
-                    <span className="text-3xs text-emerald-600 dark:text-emerald-400 block mt-0.5">High-Precision Vector</span>
+                    <span className="text-3xs text-emerald-600 dark:text-emerald-400 block mt-0.5">{tOr('colophon.metric_vector', 'High-Precision Vector')}</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">Admin-1 Topology</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">1,017 Subdivisions</span>
-                    <span className="text-3xs text-amber-600 dark:text-amber-400 block mt-0.5">Provincial Polygons</span>
+                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.admin1_topo', 'Admin-1 Topology')}</span>
+                    <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">1,017 {tOr('colophon.subdivisions_unit', 'Subdivisions')}</span>
+                    <span className="text-3xs text-amber-600 dark:text-amber-400 block mt-0.5">{tOr('colophon.metric_polygons', 'Provincial Polygons')}</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">Projection Standard</span>
+                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.projection_std', 'Projection Standard')}</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">WGS-84 Planar</span>
-                    <span className="text-3xs text-stone-400 block mt-0.5">Geodesic Calibration</span>
+                    <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.metric_geodesic', 'Geodesic Calibration')}</span>
                   </div>
                   <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">Permanent DOI</span>
+                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.permanent_doi', 'Permanent DOI')}</span>
                     <span className="font-bold text-stone-900 dark:text-stone-100 text-2xs font-mono">10.6084/m9.figshare.34065711</span>
                     <span className="text-3xs text-indigo-600 dark:text-indigo-400 block mt-0.5">Figshare / OpenAIRE</span>
                   </div>
@@ -275,13 +280,13 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     <div className="space-y-1">
                       <div className="inline-flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-3xs font-mono font-bold uppercase tracking-wider">
                         <Sparkles className="w-3 h-3 text-amber-600" />
-                        <span>Permanent Scholarly Colophon · Observatory Edition 2026.1</span>
+                        <span>{tOr('colophon.masthead_eyebrow', 'Permanent Scholarly Colophon · Observatory Edition 2026.1')}</span>
                       </div>
                       <h1 className="text-2xl font-extrabold text-stone-900 dark:text-stone-100 font-serif">
-                        AFRICA CONTINENTAL DATA ATLAS
+                        {tOr('colophon.masthead_h1', 'AFRICA CONTINENTAL DATA ATLAS')}
                       </h1>
                       <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-400 font-sans leading-relaxed">
-                        Under the scientific direction and cartographic curation of <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>. Dedicated to African data sovereignty, open scientific inquiry, and the rigorous preservation of continental heritage.
+                        {e('colophon.masthead_bio')}
                       </p>
                     </div>
                     <div className="shrink-0 flex items-center justify-center p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/50">
@@ -295,22 +300,22 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <div className="flex items-center gap-2 border-b border-stone-100 dark:border-stone-800 pb-2.5">
                     <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-900 dark:text-stone-100">
-                      1. Principal Cartographer &amp; Software Architect
+                      {tOr('colophon.s1_heading', '1. Principal Cartographer & Software Architect')}
                     </h3>
                   </div>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-sans">
                     <div>
-                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">Author &amp; Principal Cartographer:</span>
+                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">{tOr('colophon.author_role', 'Author & Principal Cartographer:')}</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">ZéLuis F. Correia</span>
                       <p className="text-stone-600 dark:text-stone-400 text-2xs mt-0.5 leading-relaxed">
-                        Architect of the 5,796 × 5,867 High-Precision Continental Engine, the Sovereign Ethnic Tree of Life Vector Topology, and the 17 Multilateral &amp; Specialized Data Connectors.
+                        {e('colophon.author_bio')}
                       </p>
                     </div>
                     <div>
-                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">Institutional Observatory:</span>
+                      <span className="text-stone-500 dark:text-stone-400 block font-mono text-2xs">{tOr('colophon.observatory_label', 'Institutional Observatory:')}</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100 text-sm">Afriata Open Science Repository</span>
                       <p className="text-stone-600 dark:text-stone-400 text-2xs mt-0.5 leading-relaxed">
-                        Lisbon / Praia / Pan-African Geospatial Network. Registered under Figshare / OpenAIRE Open Science Archival standard (DOI: 10.6084/m9.figshare.34065711).
+                        {e('colophon.observatory_desc')}
                       </p>
                     </div>
                   </div>
@@ -321,29 +326,29 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <div className="flex items-center gap-2 border-b border-stone-100 dark:border-stone-800 pb-2.5">
                     <MapIcon className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-900 dark:text-stone-100">
-                      2. Technical Geodesy &amp; Coordinate Engine
+                      {tOr('colophon.s2_heading', '2. Technical Geodesy & Coordinate Engine')}
                     </h3>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">Coordinate Space</span>
+                      <span className="text-stone-500 text-3xs block">{tOr('colophon.coord_space', 'Coordinate Space')}</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">5,796 × 5,867 px</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">High-Precision Cartesian</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.high_precision_cartesian', 'High-Precision Cartesian')}</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">Sub-National Detail</span>
+                      <span className="text-stone-500 text-3xs block">{tOr('colophon.subnational_detail', 'Sub-National Detail')}</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">1,017 Admin-1</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">Provincial Polygons</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.metric_polygons', 'Provincial Polygons')}</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">Sovereignty Scope</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100">54 Nations</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">AU &amp; UN M49 Compliant</span>
+                      <span className="text-stone-500 text-3xs block">{tOr('colophon.sovereignty_scope', 'Sovereignty Scope')}</span>
+                      <span className="font-bold text-stone-900 dark:text-stone-100">54 {tOr('colophon.nations_unit', 'Nations')}</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">{e('colophon.au_un_compliant')}</span>
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">Graticule Precision</span>
+                      <span className="text-stone-500 text-3xs block">{tOr('colophon.graticule_precision', 'Graticule Precision')}</span>
                       <span className="font-bold text-stone-900 dark:text-stone-100">0.5px – 1.6px</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">Hairline Vector Strokes</span>
+                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.hairline_strokes', 'Hairline Vector Strokes')}</span>
                     </div>
                   </div>
                 </div>
@@ -354,7 +359,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     <div className="flex items-center gap-2">
                       <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                       <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-200">
-                        3. Dual-Licensing Standard (LICENSE-ASSETS &amp; LICENSE-CODE)
+                        {tOr('colophon.s3_heading', '3. Dual-Licensing Standard (LICENSE-ASSETS & LICENSE-CODE)')}
                       </h3>
                     </div>
                     <button
@@ -365,33 +370,30 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-2xs font-mono font-semibold transition-colors cursor-pointer"
                     >
                       {copiedKey === 'colophon-legal' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{copiedKey === 'colophon-legal' ? 'Copied' : 'Copy Notice'}</span>
+                      <span>{copiedKey === 'colophon-legal' ? tOr('slave_trade.qb_copied', 'Copied') : tOr('colophon.copy_notice', 'Copy Notice')}</span>
                     </button>
                   </div>
 
                   <blockquote className="text-xs font-serif leading-relaxed text-stone-800 dark:text-stone-200 pl-3 border-l-2 border-amber-600 dark:border-amber-400">
-                    &ldquo;ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author. Creative assets are licensed under Creative Commons Attribution 4.0 International (CC BY 4.0, see LICENSE-ASSETS), and source code is licensed under the MIT License (see LICENSE-CODE).&rdquo;
+                    &ldquo;{e('colophon.legal_quote')}&rdquo;
                   </blockquote>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs">
                     <div className="p-3 rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200/80 dark:border-stone-800">
                       <span className="font-bold text-emerald-800 dark:text-emerald-300 block mb-1">
-                        ✓ Creative Assets: CC BY 4.0 (LICENSE-ASSETS)
+                        ✓ {tOr('colophon.cc_badge', 'Creative Assets: CC BY 4.0 (LICENSE-ASSETS)')}
                       </span>
                       <p className="text-stone-600 dark:text-stone-400 text-2xs leading-relaxed">
-                        All SVG maps, the Ethnic Tree Visualization and SVG, and all graphics and visualizations (unless stated otherwise) are authored by <strong>ZéLuis F. Correia</strong> and licensed under <strong>CC BY 4.0</strong>. Please attribute: <br />
-                        <em className="text-stone-800 dark:text-stone-200 font-medium">
-                          &quot;Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, https://doi.org/10.6084/m9.figshare.34065711).&quot;
-                        </em>
+                        {e('colophon.cc_box')}
                       </p>
                     </div>
 
                     <div className="p-3 rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200/80 dark:border-stone-800">
                       <span className="font-bold text-amber-800 dark:text-amber-300 block mb-1">
-                        ⚖ Source Code: MIT License (LICENSE-CODE)
+                        ⚖ {tOr('colophon.mit_badge', 'Source Code: MIT License (LICENSE-CODE)')}
                       </span>
                       <p className="text-stone-600 dark:text-stone-400 text-2xs leading-relaxed">
-                        The application software, React/TypeScript components, and cartographic rendering engine are released under the <strong>MIT License</strong> (<code className="font-mono">LICENSE-CODE</code>). Underlying statistical datasets remain subject to the licenses of their originating institutions.
+                        {e('colophon.mit_box')}
                       </p>
                     </div>
                   </div>
@@ -402,11 +404,11 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <div className="flex items-center gap-2 border-b border-stone-100 dark:border-stone-800 pb-2.5">
                     <Gauge className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-900 dark:text-stone-100">
-                      5. Field Expedition Architecture &amp; Offline Autonomous Caching
+                      {tOr('colophon.s5_heading', '5. Field Expedition Architecture & Offline Autonomous Caching')}
                     </h3>
                   </div>
                   <p className="text-xs font-serif leading-relaxed text-stone-700 dark:text-stone-300">
-                    Engineered for autonomous operation during low-connectivity field research across Africa. The platform operates completely without active internet connectivity: continental SVG vector topology ($5,796 \times 5,867$), 1,017 Admin-1 internal provincial boundaries, pre-colonial trade corridors, and sovereign macroeconomic dossiers are hard-coded in-memory and cached in browser CacheStorage (<code className="font-mono text-amber-700 dark:text-amber-300 bg-black/5 dark:bg-white/5 px-1 py-0.5 rounded">africa-archival-plates-v1</code>).
+                    {e('colophon.expedition_arch_body')}
                   </p>
                   <div className="flex items-center gap-2 pt-1">
                     <button
@@ -415,7 +417,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 border border-emerald-300/60 dark:border-emerald-700/60 text-xs font-mono font-bold hover:bg-emerald-100 transition-colors cursor-pointer"
                     >
                       <Gauge className="w-3.5 h-3.5" />
-                      <span>Inspect Offline Readiness Gauge</span>
+                      <span>{tOr('colophon.inspect_gauge', 'Inspect Offline Readiness Gauge')}</span>
                       <span>→</span>
                     </button>
                   </div>
@@ -431,13 +433,13 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   <div className="space-y-2 max-w-xl">
                     <div className="inline-flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-xs font-mono font-bold uppercase tracking-wider">
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                      <span>Field Expedition Ready · Offline Operational</span>
+                      <span>{tOr('colophon.expedition_ready', 'Field Expedition Ready · Offline Operational')}</span>
                     </div>
                     <h3 className="text-2xl font-serif font-black text-stone-900 dark:text-stone-100">
-                      Offline Cartographic Readiness Gauge
+                      {tOr('colophon.gauge_title', 'Offline Cartographic Readiness Gauge')}
                     </h3>
                     <p className="text-xs font-serif leading-relaxed text-stone-600 dark:text-stone-300">
-                      All critical vector geometries, internal state boundaries, trade corridor trajectories, and primary source historical assets are verified for autonomous deployment in remote fieldwork with zero connectivity.
+                      {e('colophon.gauge_hero_body')}
                     </p>
                   </div>
 
@@ -469,7 +471,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       </div>
                     </div>
                     <span className="text-3xs font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 mt-2">
-                      Expedition Primed
+                      {tOr('colophon.expedition_primed', 'Expedition Primed')}
                     </span>
                   </div>
                 </div>
@@ -483,19 +485,19 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         <MapIcon className="w-4 h-4" />
                       </div>
                       <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ In-Memory
+                        ✓ {e('colophon.in_memory_badge')}
                       </span>
                     </div>
                     <div>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        Continental Vector Topology
+                        {tOr('colophon.sub1_title', 'Continental Vector Topology')}
                       </h4>
                       <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        5,796 × 5,867 Coordinate Space
+                        5,796 × 5,867 {tOr('colophon.coord_space', 'Coordinate Space')}
                       </p>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      1,017 Admin-1 provincial boundaries and hairline graticules bundled into client runtime.
+                      {e('colophon.sub1_desc')}
                     </p>
                   </div>
 
@@ -506,19 +508,19 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         <Compass className="w-4 h-4" />
                       </div>
                       <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ Ready
+                        ✓ {tOr('colophon.status_ready', 'Ready')}
                       </span>
                     </div>
                     <div>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        Pre-Colonial Corridors &amp; Dynasties
+                        {tOr('colophon.sub2_title', 'Pre-Colonial Corridors & Dynasties')}
                       </h4>
                       <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        18 Conduits • 10 Kingdoms
+                        18 {tOr('colophon.conduits_unit', 'Conduits')} • 10 {tOr('colophon.kingdoms_unit', 'Kingdoms')}
                       </p>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      Trans-Saharan salt/gold trajectories and Swahili maritime routes calculated offline.
+                      {e('colophon.sub2_desc')}
                     </p>
                   </div>
 
@@ -529,19 +531,23 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         <HardDrive className="w-4 h-4" />
                       </div>
                       <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        {cacheStats?.isStorageAvailable ? '✓ CacheStorage' : '✓ In-Memory Bundle'}
+                        {cacheStats?.isStorageAvailable ? '✓ CacheStorage' : `✓ ${tOr('colophon.in_memory_bundle', 'In-Memory Bundle')}`}
                       </span>
                     </div>
                     <div>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        Archival Engravings &amp; Castas
+                        {tOr('colophon.sub3_title', 'Archival Engravings & Castas')}
                       </h4>
                       <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        {cacheStats ? `${cacheStats.cachedCount} of ${cacheStats.totalCount} Plates Verified` : '30 Local Originals • 32 Castas'}
+                        {cacheStats
+                          ? tOr('colophon.plates_verified', '{cached} of {total} Plates Verified')
+                              .replace('{cached}', String(cacheStats.cachedCount))
+                              .replace('{total}', String(cacheStats.totalCount))
+                          : e('colophon.plates_fallback')}
                       </p>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      Stored in distribution bundle with 4-tier candidate fallback cascade and progressive LQIP blur-up.
+                      {e('colophon.sub3_desc')}
                     </p>
                   </div>
 
@@ -552,21 +558,25 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                         <Database className="w-4 h-4" />
                       </div>
                       <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ Local Store
+                        ✓ {tOr('colophon.local_store', 'Local Store')}
                       </span>
                     </div>
                     <div>
                       <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        54 Sovereign Indicator &amp; Corpus Packs
+                        {tOr('colophon.sub4_title', '54 Sovereign Indicator & Corpus Packs')}
                       </h4>
                       <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
                         {pinStatus
-                          ? `${pinStatus.pinnedTierCount}/${pinStatus.totalTierCount} Offline Tiers · ${pinStatus.unifiedPinnedCount}/${pinStatus.unifiedTotalCount} Corpora`
-                          : '241 Macro Indicators'}
+                          ? e('colophon.tiers_corpora_fmt')
+                              .replace('{pt}', String(pinStatus.pinnedTierCount))
+                              .replace('{tt}', String(pinStatus.totalTierCount))
+                              .replace('{pu}', String(pinStatus.unifiedPinnedCount))
+                              .replace('{tu}', String(pinStatus.unifiedTotalCount))
+                          : e('colophon.macro_ind_fallback')}
                       </p>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      Historical development matrices, regional &amp; bloc dossiers, climate profiles, and language corpora unified across Service Worker caches.
+                      {e('colophon.sub4_desc')}
                     </p>
                   </div>
                 </div>
@@ -575,17 +585,18 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 <div className="p-4 sm:p-5 rounded-2xl bg-parchment dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row items-center justify-between gap-4">
                   <div className="space-y-0.5 text-center sm:text-left">
                     <span className="text-xs font-mono font-bold text-stone-900 dark:text-stone-100 block">
-                      Cache Synchronization &amp; Pre-warming Control
+                      {tOr('colophon.prewarm_heading', 'Cache Synchronization & Pre-warming Control')}
                     </span>
                     <span className="text-2xs font-serif text-stone-500 dark:text-stone-400">
-                      Pins all {pinStatus?.totalTierCount ?? 3} offline dataset packs and pre-warms antique archival plates into CacheStorage.
+                      {tOr('colophon.prewarm_sub', 'Pins all {count} offline dataset packs and pre-warms antique archival plates into CacheStorage.')
+                        .replace('{count}', String(pinStatus?.totalTierCount ?? 3))}
                     </span>
                   </div>
 
                   <div className="flex items-center gap-3">
                     {prewarmResult && (
                       <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold">
-                        ✓ {prewarmResult.cached} Assets Primed
+                        ✓ {prewarmResult.cached} {tOr('colophon.assets_primed', 'Assets Primed')}
                       </span>
                     )}
                     <button
@@ -595,7 +606,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       className="flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white text-xs font-mono font-bold transition-all shadow-sm cursor-pointer active:scale-95"
                     >
                       <RefreshCw className={`w-3.5 h-3.5 ${isPrewarming ? 'motion-safe:animate-spin' : ''}`} />
-                      <span>{isPrewarming ? 'Pre-warming Cache...' : 'Verify & Pre-warm Cache'}</span>
+                      <span>{isPrewarming ? tOr('colophon.prewarm_busy', 'Pre-warming Cache...') : tOr('colophon.prewarm_cta', 'Verify & Pre-warm Cache')}</span>
                     </button>
                   </div>
                 </div>
@@ -604,10 +615,10 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 <div className="p-4 rounded-2xl bg-amber-500/[0.07] border border-amber-500/25 space-y-2">
                   <div className="flex items-center gap-2 text-xs font-mono font-bold text-amber-900 dark:text-amber-200">
                     <ShieldCheck className="w-4 h-4 text-amber-600" />
-                    <span>Field Expedition Researcher Protocol</span>
+                    <span>{tOr('colophon.protocol_title', 'Field Expedition Researcher Protocol')}</span>
                   </div>
                   <p className="text-xs font-serif leading-relaxed text-stone-700 dark:text-stone-300">
-                    Before departing for field expeditions, open the Africa Data Atlas while connected to Wi-Fi to allow the service worker to verify client precache hashes. The platform remains fully functional in airplane mode, allowing seamless pan/zoom cartography, indicator comparisons, pre-colonial kingdom inspection, and BibTeX citation export.
+                    {e('colophon.protocol_body')}
                   </p>
                 </div>
               </div>
@@ -617,7 +628,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
           {/* Footer Actions */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 safe-pb bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 shrink-0">
             <span className="text-xs text-stone-500 dark:text-stone-400 font-mono text-center sm:text-left">
-              Colophon Spec v2.4 · Authored by ZéLuis F. Correia
+              {tOr('colophon.footer_spec', 'Colophon Spec v2.4 · Authored by ZéLuis F. Correia')}
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2">
               {onOpenMethodologyAudit && (
@@ -629,7 +640,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   }}
                   className="px-3.5 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  Methodology &amp; Audit
+                  {tOr('colophon.methodology_btn', 'Methodology & Audit')}
                 </button>
               )}
               {onOpenCitationModal && (
@@ -641,7 +652,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                   }}
                   className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Cite this Platform
+                  {tOr('colophon.cite_platform', 'Cite this Platform')}
                 </button>
               )}
               <button
@@ -649,7 +660,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 text-white dark:text-stone-900 text-xs font-bold transition-colors cursor-pointer"
               >
-                Close
+                {tOr('cite_modal.close', 'Close')}
               </button>
             </div>
           </div>

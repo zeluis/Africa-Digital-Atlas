@@ -15,7 +15,7 @@ import {
   Clock,
   Skull
 } from 'lucide-react';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 interface VoyageDossierModalProps {
   voyage: CanonicalVoyage | null;
@@ -26,9 +26,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
   voyage,
   onClose
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   if (!voyage) return null;
 

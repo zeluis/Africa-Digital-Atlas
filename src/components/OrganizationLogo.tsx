@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 export type OrgId = 
   | 'WB' 
@@ -28,157 +29,35 @@ interface OrganizationLogoProps {
   variant?: 'color' | 'monochrome' | 'white';
 }
 
-/**
- * Official Vector Emblem / Logo Metadata and Wikimedia Commons Source Citations
- */
-export const ORG_METADATA: Record<string, {
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
+
+export interface OrgMetadataEntry {
   name: string;
   acronym: string;
   wikimediaUrl: string;
   brandColor: string;
   publicDomainStatus: string;
-}> = {
-  WB: {
-    name: 'World Bank Group',
-    acronym: 'WBG',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:World_Bank_Group_logo.svg',
-    brandColor: '#002244',
-    publicDomainStatus: 'Trademarked / Vector on Wikimedia Commons'
+}
+
+/**
+ * Official Vector Emblem / Logo Metadata and Wikimedia Commons Source Citations
+ */
+export const ORG_METADATA: Record<string, OrgMetadataEntry> = {};
+
+const orgMetadataUrl = resolveLazyAssetUrl(
+  () => new URL('../data/organizationMetadata.json', import.meta.url).href
+);
+
+const orgMetadataStore = createLazyAssetStore<Record<string, OrgMetadataEntry>>(
+  [orgMetadataUrl],
+  ([payload]) => {
+    if (payload && typeof payload === 'object') {
+      Object.assign(ORG_METADATA, payload as Record<string, OrgMetadataEntry>);
+    }
+    return ORG_METADATA;
   },
-  UN: {
-    name: 'United Nations',
-    acronym: 'UN',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:Emblem_of_the_United_Nations.svg',
-    brandColor: '#009edb',
-    publicDomainStatus: 'Public Domain / UN Visual Guidelines'
-  },
-  UNESCO: {
-    name: 'United Nations Educational, Scientific and Cultural Organization',
-    acronym: 'UNESCO',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:UNESCO_logo.svg',
-    brandColor: '#0077d8',
-    publicDomainStatus: 'Official Emblem / Wikimedia Commons'
-  },
-  IMF: {
-    name: 'International Monetary Fund',
-    acronym: 'IMF',
-    wikimediaUrl: 'https://www.imf.org/',
-    brandColor: '#004c97',
-    publicDomainStatus: 'Official Corporate Logo / Wikimedia Commons'
-  },
-  FAO: {
-    name: 'Food and Agriculture Organization of the United Nations',
-    acronym: 'FAO',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:FAO_logo.svg',
-    brandColor: '#0085ca',
-    publicDomainStatus: 'Official UN Agency Emblem / Wikimedia Commons'
-  },
-  AU: {
-    name: 'African Union',
-    acronym: 'AU',
-    wikimediaUrl: 'https://au.int/',
-    brandColor: '#006633',
-    publicDomainStatus: 'Official Emblem of the African Union'
-  },
-  AfDB: {
-    name: 'African Development Bank Group',
-    acronym: 'AfDB',
-    wikimediaUrl: 'https://www.afdb.org/',
-    brandColor: '#008751',
-    publicDomainStatus: 'Official Multilateral Bank Logo'
-  },
-  AfCFTA: {
-    name: 'African Continental Free Trade Area Secretariat',
-    acronym: 'AfCFTA',
-    wikimediaUrl: 'https://au-afcfta.org/',
-    brandColor: '#c8963e',
-    publicDomainStatus: 'Official Secretariat Emblem'
-  },
-  ASEAN: {
-    name: 'Association of Southeast Asian Nations',
-    acronym: 'ASEAN',
-    wikimediaUrl: 'https://asean.org/',
-    brandColor: '#da251d',
-    publicDomainStatus: 'Official Emblem / Public Domain in ASEAN'
-  },
-  WHO: {
-    name: 'World Health Organization',
-    acronym: 'WHO',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:Flag_of_the_World_Health_Organization.svg',
-    brandColor: '#0093d5',
-    publicDomainStatus: 'Official UN Agency Emblem'
-  },
-  ILO: {
-    name: 'International Labour Organization',
-    acronym: 'ILO',
-    wikimediaUrl: 'https://www.ilo.org/',
-    brandColor: '#003366',
-    publicDomainStatus: 'Official UN Agency Emblem'
-  },
-  FREEDOM_HOUSE: {
-    name: 'Freedom House',
-    acronym: 'FH',
-    wikimediaUrl: 'https://freedomhouse.org/',
-    brandColor: '#1a365d',
-    publicDomainStatus: 'Non-profit Logo / Fair Use'
-  },
-  GLOBAL_INTEGRITY: {
-    name: 'Global Integrity',
-    acronym: 'GI',
-    wikimediaUrl: 'https://www.globalintegrity.org/',
-    brandColor: '#00a3e0',
-    publicDomainStatus: 'Institutional Vector'
-  },
-  UN_COMTRADE: {
-    name: 'United Nations Statistics Division - UN Comtrade',
-    acronym: 'UN Comtrade',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:Emblem_of_the_United_Nations.svg',
-    brandColor: '#009edb',
-    publicDomainStatus: 'UN Emblem Vector'
-  },
-  ECOWAS: {
-    name: 'Economic Community of West African States',
-    acronym: 'ECOWAS',
-    wikimediaUrl: 'https://www.ecowas.int/',
-    brandColor: '#008751',
-    publicDomainStatus: 'Regional Economic Community Emblem'
-  },
-  EAC: {
-    name: 'East African Community',
-    acronym: 'EAC',
-    wikimediaUrl: 'https://www.eac.int/',
-    brandColor: '#0099ff',
-    publicDomainStatus: 'Regional Economic Community Emblem'
-  },
-  SADC: {
-    name: 'Southern African Development Community',
-    acronym: 'SADC',
-    wikimediaUrl: 'https://commons.wikimedia.org/wiki/File:Flag_of_SADC.svg',
-    brandColor: '#002366',
-    publicDomainStatus: 'Regional Economic Community Emblem'
-  },
-  COMESA: {
-    name: 'Common Market for Eastern and Southern Africa',
-    acronym: 'COMESA',
-    wikimediaUrl: 'https://www.comesa.int/',
-    brandColor: '#006600',
-    publicDomainStatus: 'Regional Economic Community Emblem'
-  },
-  EC_JRC_AKP: {
-    name: 'European Commission JRC - Africa Knowledge Platform',
-    acronym: 'EC JRC AKP',
-    wikimediaUrl: 'https://africa-knowledge-platform.ec.europa.eu/',
-    brandColor: '#003399',
-    publicDomainStatus: 'Official EU / AU Open Data Portal'
-  },
-  AKP: {
-    name: 'European Commission JRC - Africa Knowledge Platform',
-    acronym: 'EC JRC AKP',
-    wikimediaUrl: 'https://africa-knowledge-platform.ec.europa.eu/',
-    brandColor: '#003399',
-    publicDomainStatus: 'Official EU / AU Open Data Portal'
-  }
-};
+  () => ORG_METADATA
+);
 
 /**
  * Pure SVG Scalable Vector Components for Global & African Multilateral Organizations
@@ -190,6 +69,8 @@ export const OrganizationLogo: React.FC<OrganizationLogoProps> = ({
   showBadge = false,
   variant = 'color'
 }) => {
+  orgMetadataStore.useLoaded();
+  const ed = useLocaleNamespace('editorial');
   const normKey = org.toUpperCase().replace(/[^A-Z0-9_]/g, '_');
   const metadata = ORG_METADATA[normKey] || ORG_METADATA[org] || {
     name: org,
@@ -490,7 +371,7 @@ export const OrganizationLogo: React.FC<OrganizationLogoProps> = ({
   return (
     <div 
       className={`inline-flex items-center gap-2 ${className}`}
-      title={`${metadata.name} (${metadata.acronym}) • Source: Wikimedia Commons / Official Vector`}
+      title={ed('org_logo.source_title').replace('{name}', metadata.name).replace('{acronym}', metadata.acronym)}
     >
       <svg
         width={dim}

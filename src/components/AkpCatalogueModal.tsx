@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { AKP_REGISTRY_241_DATASETS, AKP_PILLARS_META, AkpDatasetRecord, useAkpRegistry241Loaded } from '../data/akpRegistry241';
 import { AtlasDialog } from './common/AtlasDialog';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 const AKP_PILLAR_TO_CANONICAL_PILLAR: Record<AkpDatasetRecord['pillar'], string> = {
   demographics: 'people',
@@ -51,6 +52,8 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
   currentChoroplethMetricId
 }) => {
   const akpRegistryLoaded = useAkpRegistry241Loaded();
+  const _ir = useLocaleNamespace('indicators');
+  const akp = (k: string) => _ir(`akp_mod.${k}`);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPillar, setSelectedPillar] = useState<string>('all');
   const [downloadSuccessToast, setDownloadSuccessToast] = useState<string | null>(null);
@@ -86,7 +89,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
     if (toastTimerRef.current !== null) {
       window.clearTimeout(toastTimerRef.current);
     }
-    setDownloadSuccessToast(`Exporting ${dataset.code} in ${format} format...`);
+    setDownloadSuccessToast(akp('export_toast').replace('{code}', dataset.code).replace('{fmt}', format));
     toastTimerRef.current = window.setTimeout(() => {
       toastTimerRef.current = null;
       setDownloadSuccessToast(null);
@@ -118,7 +121,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label="European Commission AKP Data Registry"
+      label={akp('title')}
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-zinc-950/60 backdrop-blur-md animate-in fade-in duration-200"
       className="relative flex flex-col w-full max-w-5xl h-[92vh] max-h-[880px] rounded-3xl bg-[#faf9f6] dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 border border-zinc-300/80 dark:border-zinc-800 shadow-2xl overflow-hidden"
     >
@@ -131,14 +134,14 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
             <div>
               <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
                 <h3 className="text-base sm:text-lg font-black tracking-tight text-zinc-900 dark:text-zinc-50">
-                  European Commission AKP Data Registry
+                  {akp('title')}
                 </h3>
                 <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-300">
-                  · 241 Datasets
+                  · {akp('count_badge')}
                 </span>
               </div>
               <p className="text-2xs sm:text-xs text-zinc-600 dark:text-zinc-400 line-clamp-1 sm:line-clamp-none">
-                Curated indicators from JRC, BIOPAMA, Copernicus, World Bank, WHO, UNESCO, and ACLED
+                {akp('subtitle')}
               </p>
             </div>
           </div>
@@ -149,18 +152,18 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/80 dark:bg-zinc-800/80 hover:bg-amber-50 dark:hover:bg-amber-950/40 text-amber-800 dark:text-amber-300 hover:text-amber-900 border border-amber-300/80 dark:border-amber-700/60 text-xs font-semibold transition-colors shadow-2xs"
-              title="Open Official EC Africa Knowledge Platform Portal"
+              title={akp('portal_title')}
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>EC AKP Portal</span>
+              <span>{akp('portal_btn')}</span>
             </a>
 
             <button
               type="button"
-              aria-label="Close AKP data registry"
+              aria-label={akp('close_aria')}
               onClick={onClose}
               className="p-2 rounded-xl bg-white/80 dark:bg-zinc-800/80 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white transition-colors cursor-pointer border border-zinc-200 dark:border-zinc-700 flex-shrink-0"
-              title="Close Catalogue"
+              title={akp('close_title')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -175,7 +178,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
               <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
               <input
                 type="text"
-                placeholder="Search 241 indicators by title, code (e.g. SP.POP.TOTL), agency, or keyword..."
+                placeholder={akp('search_ph')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full pl-10 pr-16 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-amber-600 dark:focus:border-amber-400 transition-colors shadow-xs"
@@ -186,7 +189,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   onClick={() => setSearchQuery('')}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-2xs font-semibold text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-white cursor-pointer"
                 >
-                  Clear
+                  {akp('clear')}
                 </button>
               )}
             </div>
@@ -194,16 +197,16 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
             {/* Results Counter / Filter Status */}
             <div className="flex items-center justify-between sm:justify-start gap-2 px-3.5 py-2 rounded-xl bg-zinc-100/90 dark:bg-zinc-900 border border-zinc-200/90 dark:border-zinc-800 text-xs font-mono text-zinc-700 dark:text-zinc-300 shadow-xs">
               <span>
-                Showing <strong className="text-amber-700 dark:text-amber-400">{filteredDatasets.length}</strong> of 241
+                {akp('showing').replace('{n}', String(filteredDatasets.length))}
               </span>
               {selectedPillar !== 'all' && (
                 <button
                   type="button"
                   onClick={() => setSelectedPillar('all')}
                   className="text-3xs font-sans font-bold text-amber-800 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/80 px-1.5 py-0.5 rounded hover:bg-amber-200 dark:hover:bg-amber-900 transition-colors cursor-pointer"
-                  title="Reset to all pillars"
+                  title={akp('reset_title')}
                 >
-                  Reset Filter ✕
+                  {akp('reset_chip')} ✕
                 </button>
               )}
             </div>
@@ -220,7 +223,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 border-zinc-900 dark:border-zinc-100 shadow-md ring-2 ring-zinc-900/15 dark:ring-zinc-100/20'
                   : 'bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800/90 hover:border-zinc-400 dark:hover:border-zinc-700 hover:bg-zinc-50 dark:hover:bg-zinc-800/60 shadow-xs'
               }`}
-              title="All 241 European Commission datasets (Master Registry)"
+              title={akp('all_title')}
             >
               <div className="flex items-center justify-between gap-1 mb-1.5">
                 <div
@@ -243,13 +246,13 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 </span>
               </div>
               <div>
-                <div className="text-2xs sm:text-xs font-bold leading-tight">All Datasets</div>
+                <div className="text-2xs sm:text-xs font-bold leading-tight">{akp('all_label')}</div>
                 <div
                   className={`text-3xs leading-tight mt-0.5 ${
                     selectedPillar === 'all' ? 'text-zinc-300 dark:text-zinc-600' : 'text-zinc-500 dark:text-zinc-400'
                   }`}
                 >
-                  Master Registry
+                  {akp('master_reg')}
                 </div>
               </div>
               {selectedPillar === 'all' && (
@@ -319,9 +322,9 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
           {filteredDatasets.length === 0 ? (
             <div className="flex flex-col items-center justify-center h-64 text-center p-6 rounded-2xl border border-dashed border-zinc-300 dark:border-zinc-800 bg-white/40 dark:bg-zinc-900/40">
               <Database className="w-10 h-10 text-zinc-400 mb-2.5" />
-              <h4 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">No matching datasets found</h4>
+              <h4 className="text-sm font-bold text-zinc-800 dark:text-zinc-200">{akp('empty_title')}</h4>
               <p className="text-xs text-zinc-500 mt-1 max-w-sm">
-                Try searching for broader keywords like "energy", "hospitals", "conflict", "crops", or "water".
+                {akp('empty_desc')}
               </p>
               <button
                 type="button"
@@ -331,7 +334,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                 }}
                 className="mt-3.5 px-3.5 py-1.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-900 text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                Reset All Filters
+                {akp('reset_all')}
               </button>
             </div>
           ) : (
@@ -386,11 +389,11 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                           }`}
                         >
                           {isChoroplethActive ? <Check className="w-3.5 h-3.5" /> : <Sparkles className="w-3.5 h-3.5" />}
-                          <span>{isChoroplethActive ? 'Active on Map' : 'Load Choropleth'}</span>
+                          <span>{isChoroplethActive ? akp('active_map') : akp('load_choro')}</span>
                         </button>
                       ) : (
                         <span className="text-2xs font-mono text-zinc-400 dark:text-zinc-500 italic">
-                          Catalog Reference
+                          {akp('cat_ref')}
                         </span>
                       )}
 
@@ -404,7 +407,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                           }}
                           className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white border border-amber-500/30 text-2xs font-semibold transition-colors cursor-pointer"
                         >
-                          <span>Explore Pillar</span>
+                          <span>{akp('explore_pillar')}</span>
                           <ExternalLink className="w-3 h-3" />
                         </button>
                       )}
@@ -420,28 +423,28 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                   <div className="mt-3.5 pt-2.5 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-2.5 text-xs">
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-zinc-600 dark:text-zinc-400">
                       <span>
-                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">Source:</strong> {dataset.leadAgency}
+                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">{akp('source')}:</strong> {dataset.leadAgency}
                       </span>
                       <span className="hidden sm:inline">•</span>
                       <span>
-                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">Unit:</strong> {dataset.unit}
+                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">{akp('unit')}:</strong> {dataset.unit}
                       </span>
                       <span className="hidden sm:inline">•</span>
                       <span>
-                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">Scale:</strong> {dataset.spatialResolution}
+                        <strong className="text-zinc-800 dark:text-zinc-200 font-semibold">{akp('scale')}:</strong> {dataset.spatialResolution}
                       </span>
                     </div>
 
                     {/* Download Format Buttons */}
                     <div className="flex items-center gap-1.5">
-                      <span className="text-3xs text-zinc-400 uppercase font-bold tracking-wider">Formats:</span>
+                      <span className="text-3xs text-zinc-400 uppercase font-bold tracking-wider">{akp('formats')}:</span>
                       {dataset.downloadFormats.map((fmt) => (
                         <button
                           key={fmt}
                           type="button"
                           onClick={() => handleSimulateDownload(dataset, fmt)}
                           className="px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800 hover:bg-amber-100 dark:hover:bg-amber-950/60 hover:text-amber-900 dark:hover:text-amber-200 text-zinc-700 dark:text-zinc-300 text-3xs font-mono font-bold transition-colors cursor-pointer border border-zinc-200 dark:border-zinc-700"
-                          title={`Download ${dataset.code} as ${fmt}`}
+                          title={akp('dl_fmt_title').replace('{code}', dataset.code).replace('{fmt}', fmt)}
                         >
                           {fmt}
                         </button>
@@ -456,7 +459,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
 
         {/* Download Success Toast Notification */}
         <div role="status" aria-live="polite" className="sr-only">
-          {downloadSuccessToast || `${filteredDatasets.length} datasets displayed`}
+          {downloadSuccessToast || akp('sr_count').replace('{n}', String(filteredDatasets.length))}
         </div>
         {downloadSuccessToast && (
           <div className="absolute bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-zinc-900 text-white dark:bg-white dark:text-zinc-950 shadow-2xl animate-in slide-in-from-bottom-3 duration-200 font-semibold text-xs border border-zinc-700">

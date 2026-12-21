@@ -15,7 +15,7 @@ import {
   ArrowRight,
   Download
 } from 'lucide-react';
-import { WorkingPaperEntry } from '../data/methodologyDossierData';
+import { WorkingPaperEntry, useMethodologyDetailsLoaded } from '../data/methodologyDossierData';
 import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('./NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
@@ -25,7 +25,7 @@ import { AfricaUnLogo } from './AfricaUnLogo';
 import { exportPublicationPDF } from '../utils/academicExport';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 
 interface WorkingPapersModalProps {
   isOpen: boolean;
@@ -39,14 +39,13 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   onClose,
   onSelectReport
 }) => {
+  const detailsLoaded = useMethodologyDetailsLoaded();
   const [refreshTick, setRefreshTick] = useState(0);
   const [isIngestionOpen, setIsIngestionOpen] = useState(false);
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -54,7 +53,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
     return () => window.removeEventListener('afriata-publications-updated', handleUpdate);
   }, []);
 
-  const allPapers = useMemo(() => getUnifiedWorkingPaperEntries(), [refreshTick]);
+  const allPapers = useMemo(() => getUnifiedWorkingPaperEntries(), [refreshTick, detailsLoaded]);
   const [selectedPaperId, setSelectedPaperId] = useState<string>(() => allPapers[0]?.id || '');
 
   const selectedPaper = useMemo(
@@ -155,7 +154,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer disabled:opacity-50 shrink-0 whitespace-nowrap"
-                title="Download High-Resolution Publication PDF"
+                title={tOr('working_papers.download_pdf_title', 'Download High-Resolution Publication PDF')}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>{isGeneratingPdf ? tOr('report_ui.generating_pdf', 'Generating PDF...') : tOr('report_article.download_pdf', 'Download PDF')}</span>
@@ -163,7 +162,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
               <button
                 onClick={handlePrint}
                 className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300 text-xs font-semibold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                title="Print directly from browser"
+                title={tOr('working_papers.print_title', 'Print directly from browser')}
               >
                 <Printer className="w-3.5 h-3.5" />
                 <span>{tOr('report_ui.print', 'Print')}</span>
@@ -183,7 +182,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
           {/* Paper Selector Strip */}
           <div className="bg-white/95 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-2.5 sm:py-3 shrink-0 shadow-xs">
             <AtlasTabList
-              ariaLabel="Working papers series selector"
+              ariaLabel={tOr('working_papers.series_aria', 'Working papers series selector')}
               value={selectedPaper.id}
               onChange={setSelectedPaperId}
               className="p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar scroll-shadow-x"
@@ -220,7 +219,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                   <AfricaUnLogo size={36} variant="warm-tonal" interactive={false} />
                   <div className="min-w-0">
                     <span className="font-mono text-xs uppercase tracking-widest font-extrabold text-amber-800 dark:text-amber-400 block truncate">
-                      Afriata Open Science Repository
+                      {tOr('working_papers.repo_name', 'Afriata Open Science Repository')}
                     </span>
                     <span className="font-mono text-3xs text-stone-500 block truncate">
                       DOI: 10.6084/m9.figshare.34065711 · Lisbon / Praia / Pan-African Network
@@ -264,7 +263,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
                   <span className="text-stone-500 dark:text-stone-400"> — {selectedPaper.affiliation}</span>
                 </div>
                 <div className="flex items-center gap-1 text-2xs font-mono text-stone-500">
-                  <span>JEL Codes:</span>
+                  <span>{tOr('working_papers.jel_codes', 'JEL Codes:')}</span>
                   <span className="font-bold text-stone-800 dark:text-stone-200">{selectedPaper.jelCodes.join(', ')}</span>
                 </div>
               </div>

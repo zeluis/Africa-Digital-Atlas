@@ -21,6 +21,7 @@ import {
   CountryHistoricalDevelopmentDossier,
   useCountryHistoricalLoaded
 } from '../../data/countryHistoricalDevelopmentData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface RichEditorialCountryDevelopmentPanelProps {
   countryName: string;
@@ -45,6 +46,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
   onSelectReport,
   compact = false
 }) => {
+  const ed = useLocaleNamespace('editorial');
   useCountryHistoricalLoaded();
   const [isExpanded, setIsExpanded] = useState<boolean>(!compact);
   const [showAllWiki, setShowAllWiki] = useState<boolean>(false);
@@ -72,7 +74,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
 
   return (
     <section 
-      aria-label={`Historical Development & TAST Legacies: ${dossier.countryName}`}
+      aria-label={ed('rich_dev.aria', { country: dossier.countryName })}
       className="rounded-2xl bg-parchment/70 dark:bg-stone-950/70 border border-stone-200 dark:border-stone-800 p-3.5 sm:p-4 space-y-3.5 shadow-2xs transition-colors"
     >
       {/* 1. Header Section */}
@@ -80,7 +82,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
         <div className="space-y-1">
           <div className="flex items-center gap-1.5 flex-wrap text-3xs font-mono font-bold uppercase tracking-wider">
             <span className="text-amber-800 dark:text-amber-400">
-              HISTORICAL FOUNDATIONS & TAST
+              {ed('rich_dev.eyebrow')}
             </span>
             <span className="text-stone-400" aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400">
@@ -88,7 +90,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
             </span>
           </div>
           <h4 className="text-sm sm:text-base font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">
-            Transatlantic Extraction & Sovereign Foundations
+            {ed('rich_dev.heading')}
           </h4>
         </div>
 
@@ -97,7 +99,8 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
             type="button"
             onClick={() => setIsExpanded(prev => !prev)}
             className="p-1 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
-            title={isExpanded ? 'Collapse section' : 'Expand section'}
+            title={isExpanded ? ed('rich_dev.collapse') : ed('rich_dev.expand')}
+            aria-label={isExpanded ? ed('rich_dev.collapse') : ed('rich_dev.expand')}
           >
             {isExpanded ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
           </button>
@@ -111,13 +114,13 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
           <Anchor className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
             <span className="block text-4xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-              TAST Region & Ports
+              {ed('rich_dev.tast_zone')}
             </span>
             <p className="text-2xs font-semibold text-stone-900 dark:text-stone-100 truncate" title={dossier.historicalTastRegion}>
               {dossier.historicalTastRegion}
             </p>
             <p className="text-3xs text-stone-600 dark:text-stone-400 truncate mt-0.5" title={dossier.portsOfEmbarkation.join(', ')}>
-              Ports: {dossier.portsOfEmbarkation.slice(0, 3).join(', ')}
+              {ed('rich_dev.ports_fmt', { ports: dossier.portsOfEmbarkation.slice(0, 3).join(', ') })}
               {dossier.portsOfEmbarkation.length > 3 ? ` +${dossier.portsOfEmbarkation.length - 3}` : ''}
             </p>
           </div>
@@ -128,7 +131,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
           <Landmark className="w-4 h-4 text-purple-700 dark:text-purple-400 shrink-0 mt-0.5" aria-hidden="true" />
           <div className="min-w-0">
             <span className="block text-4xs font-mono font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300">
-              Colonial Power & Partition
+              {ed('rich_dev.colonial_power')}
             </span>
             <p className="text-2xs font-semibold text-stone-900 dark:text-stone-100 truncate" title={dossier.colonialPower}>
               {dossier.colonialPower.split('(')[0].trim()}
@@ -154,21 +157,21 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
             <div className="flex items-start gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 shrink-0 mt-1.5" />
               <p className="text-stone-700 dark:text-stone-300">
-                <strong className="text-stone-900 dark:text-stone-100">Pre-Colonial Foundation:</strong>{' '}
+                <strong className="text-stone-900 dark:text-stone-100">{ed('rich_dev.pre_colonial')}</strong>{' '}
                 {dossier.foundationsSummary.preColonialEpoch}
               </p>
             </div>
             <div className="flex items-start gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-600 shrink-0 mt-1.5" />
               <p className="text-stone-700 dark:text-stone-300">
-                <strong className="text-stone-900 dark:text-stone-100">Extractive Mechanism:</strong>{' '}
+                <strong className="text-stone-900 dark:text-stone-100">{ed('rich_dev.extractive_mech')}</strong>{' '}
                 {dossier.foundationsSummary.colonialExtractionMethod}
               </p>
             </div>
             <div className="flex items-start gap-1.5">
               <span className="w-1.5 h-1.5 rounded-full bg-blue-600 shrink-0 mt-1.5" />
               <p className="text-stone-700 dark:text-stone-300">
-                <strong className="text-stone-900 dark:text-stone-100">Modern Trajectory:</strong>{' '}
+                <strong className="text-stone-900 dark:text-stone-100">{ed('rich_dev.modern_traj')}</strong>{' '}
                 {dossier.foundationsSummary.modernInstitutionalLegacy}
               </p>
             </div>
@@ -177,7 +180,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
           {/* 4. Action Direct Report Links (Molecular & Foundations) */}
           <div className="space-y-2 pt-1 border-t border-parchment-border/60 dark:border-parchment-border-dark/60">
             <p className="text-3xs font-bold uppercase tracking-wider text-sepia-muted dark:text-bronze-light">
-              Investigative Research & Data Monographs
+              {ed('rich_dev.monographs_head')}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* Molecular Report Link */}
@@ -185,7 +188,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                 type="button"
                 onClick={handleOpenMolecular}
                 className="p-2.5 rounded-xl bg-gradient-to-br from-indigo-500/10 to-purple-500/10 hover:from-indigo-500/20 hover:to-purple-500/20 border border-indigo-500/30 text-left transition-all cursor-pointer group flex items-center justify-between active:scale-98"
-                title="Open Molecular & Genetic Ancestry Report"
+                title={ed('rich_dev.mol_btn_title')}
               >
                 <div className="flex items-center gap-2 min-w-0 pr-1">
                   <div className="w-7 h-7 rounded-lg bg-indigo-500/20 border border-indigo-500/40 text-indigo-700 dark:text-indigo-300 grid place-items-center shrink-0">
@@ -193,10 +196,10 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                   </div>
                   <div className="min-w-0">
                     <span className="block text-2xs font-bold text-indigo-900 dark:text-indigo-200 group-hover:text-indigo-600 dark:group-hover:text-indigo-300 transition-colors truncate">
-                      Molecular Report
+                      {ed('rich_dev.mol_title')}
                     </span>
                     <span className="block text-4xs text-sepia-muted dark:text-bronze-mid truncate">
-                      Genetic Lineages & Diaspora
+                      {ed('rich_dev.mol_sub')}
                     </span>
                   </div>
                 </div>
@@ -208,7 +211,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                 type="button"
                 onClick={handleOpenFoundations}
                 className="p-2.5 rounded-xl bg-gradient-to-br from-emerald-500/10 to-teal-500/10 hover:from-emerald-500/20 hover:to-teal-500/20 border border-emerald-500/30 text-left transition-all cursor-pointer group flex items-center justify-between active:scale-98"
-                title="Open African Development Master Foundations Report"
+                title={ed('rich_dev.found_btn_title')}
               >
                 <div className="flex items-center gap-2 min-w-0 pr-1">
                   <div className="w-7 h-7 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-emerald-700 dark:text-emerald-300 grid place-items-center shrink-0">
@@ -216,10 +219,10 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                   </div>
                   <div className="min-w-0">
                     <span className="block text-2xs font-bold text-emerald-900 dark:text-emerald-200 group-hover:text-emerald-600 dark:group-hover:text-emerald-300 transition-colors truncate">
-                      Foundations Report
+                      {ed('rich_dev.found_title')}
                     </span>
                     <span className="block text-4xs text-sepia-muted dark:text-bronze-mid truncate">
-                      Colonial Roots & Institution
+                      {ed('rich_dev.found_sub')}
                     </span>
                   </div>
                 </div>
@@ -232,7 +235,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                   type="button"
                   onClick={onNavigateToSlaveTrade}
                   className="sm:col-span-2 p-2.5 rounded-xl bg-gradient-to-br from-amber-500/10 to-orange-500/10 hover:from-amber-500/20 hover:to-orange-500/20 border border-amber-500/30 text-left transition-all cursor-pointer group flex items-center justify-between active:scale-98"
-                  title="Cross-reference embarkation volume in Atlantic Flow Map"
+                  title={ed('rich_dev.flow_btn_title')}
                 >
                   <div className="flex items-center gap-2 min-w-0 pr-1">
                     <div className="w-7 h-7 rounded-lg bg-amber-500/20 border border-amber-500/40 text-amber-700 dark:text-amber-300 grid place-items-center shrink-0">
@@ -240,10 +243,10 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                     </div>
                     <div className="min-w-0">
                       <span className="block text-2xs font-bold text-amber-900 dark:text-amber-200 group-hover:text-amber-600 dark:group-hover:text-amber-300 transition-colors truncate">
-                        Atlantic Flow Map & SlaveVoyages Registry
+                        {ed('rich_dev.flow_title')}
                       </span>
                       <span className="block text-4xs text-sepia-muted dark:text-bronze-mid truncate">
-                        Cross-reference embarkation zones, captive manifests, and routes for {countryName}
+                        {ed('rich_dev.flow_sub', { country: countryName })}
                       </span>
                     </div>
                   </div>
@@ -259,7 +262,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
               <div className="flex items-center justify-between">
                 <span className="text-3xs font-bold uppercase tracking-wider text-sepia-muted dark:text-bronze-light flex items-center gap-1">
                   <BookOpen className="w-3 h-3 text-ochre" />
-                  Archival Encyclopedic References
+                  {ed('rich_dev.wiki_heading')}
                 </span>
                 {dossier.wikiArticles.length > 2 && (
                   <button
@@ -267,7 +270,7 @@ export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountry
                     onClick={() => setShowAllWiki(prev => !prev)}
                     className="text-4xs font-semibold text-ochre hover:underline cursor-pointer"
                   >
-                    {showAllWiki ? 'Show Less' : `+${dossier.wikiArticles.length - 2} More`}
+                    {showAllWiki ? ed('rich_dev.show_less') : ed('rich_dev.more_fmt', { count: dossier.wikiArticles.length - 2 })}
                   </button>
                 )}
               </div>

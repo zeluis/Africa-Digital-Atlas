@@ -25,6 +25,7 @@ import {
   ANCIENT_DNA_STUDIES,
   SCIENTIFIC_RACISM_CHRONOLOGY,
 } from '../../data/molecularLegaciesData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface MolecularLegaciesEarlyChaptersProps {
   prefersReducedMotion: boolean;
@@ -36,7 +37,9 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
   prefersReducedMotion,
   onNavigateTab,
   tOr,
-}) => (
+}) => {
+  const r = useLocaleNamespace('reports');
+  return (
   <>
     {/* SECTION 1: EPISTEMOLOGY */}
     <section id="sec-epistemology" className="scroll-reveal-item space-y-8 pt-8 pb-8">
@@ -51,10 +54,10 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
         <p className="text-base sm:text-[1.063rem]">
-          In <em>Silencing the Past: Power and the Production of History</em> (1995), Michel-Rolph Trouillot established that historical narratives are systematically conditioned by four distinct moments of erasure: <strong>the moment of fact creation</strong> (the making of sources), <strong>the moment of fact assembly</strong> (the making of archives), <strong>the moment of fact retrieval</strong> (the making of narratives), and <strong>the moment of retrospective significance</strong> (the making of history in the final instance).
+          {r('molecular.sec1.p1_pre')} <em>{r('molecular.sec1.p1_book')}</em> {r('molecular.sec1.p1_post1')} <strong>{r('molecular.sec1.p1_m1')}</strong> {r('molecular.sec1.p1_m1_desc')} <strong>{r('molecular.sec1.p1_m2')}</strong> {r('molecular.sec1.p1_m2_desc')} <strong>{r('molecular.sec1.p1_m3')}</strong> {r('molecular.sec1.p1_m3_desc')} <strong>{r('molecular.sec1.p1_m4')}</strong> {r('molecular.sec1.p1_m4_desc')}
         </p>
         <p>
-          The primary written archives of the Transatlantic Slave Trade—such as the 36,000+ voyage records preserved in the <em>Trans-Atlantic Slave Trade Database</em> (Voyages)—were authored almost exclusively by ship captains, colonial customs officers, and trading conglomerates like the <em>Royal African Company</em> and the <em>Dutch West India Company</em>. In these ledgers, human beings were quantified strictly as commercial liabilities, physical cargo (<em>pièces d'Inde</em>), and mortality losses to be claimed against marine insurance underwriters.
+          {r('molecular.sec1.p2_pre')} <em>Trans-Atlantic Slave Trade Database</em> {r('molecular.sec1.p2_mid1')} <em>Royal African Company</em> {r('molecular.sec1.p2_mid2')} <em>Dutch West India Company</em>. {r('molecular.sec1.p2_mid3')}<em>pièces d'Inde</em>{r('molecular.sec1.p2_post')}
         </p>
       </div>
 
@@ -63,25 +66,25 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
         <div className="absolute top-0 left-0 w-1.5 h-full report-bar-sage" />
         <h3 className="text-xs font-mono font-semibold report-tone-sage uppercase tracking-wider flex items-center gap-2 pl-1.5">
           <Compass className="w-4 h-4" />
-          <span>The Tripartite Epistemological Model</span>
+          <span>{r('molecular.sec1.model_title')}</span>
         </h3>
         <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3.5 pl-1.5">
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">1. Archival &amp; Historical</span>
+            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card1_title')}</span>
             <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
-              Voyage databases, plantation accounts, and shipping logs. Captures macro-economic shipping volumes but systematically silences subjective human agency and experiences.
+              {r('molecular.sec1.card1_body')}
             </p>
           </div>
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">2. Molecular &amp; Genomic</span>
+            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card2_title')}</span>
             <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
-              Haplotype deconvolution, IBD sharing, and ancient DNA. Reconstructs unbroken biological descent and reveals unrecorded demographic events and extreme sexual exploitation.
+              {r('molecular.sec1.card2_body')}
             </p>
           </div>
           <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">3. Skeletal Bioarchaeology</span>
+            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card3_title')}</span>
             <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
-              Osteological pathology, strontium isotopes, and mortuary cosmograms. Documents the direct biomechanical trauma of labor and cultural resistance encoded in burials.
+              {r('molecular.sec1.card3_body')}
             </p>
           </div>
         </div>
@@ -102,33 +105,33 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       {/* In-line Highlight Stats Bar */}
       <div className="density-card density-grid report-paper-card grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-5 sm:p-6 rounded-2xl shadow-2xs tabular-nums">
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">Cohort Size</span>
+          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.cohort')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold text-report-ink dark:text-report-ink-dark">50,281</div>
-          <span className="text-3xs report-subtle block">Sequenced Genomes</span>
+          <span className="text-3xs report-subtle block">{r('ml.stats.sequenced')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">Voyage Database</span>
+          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.voyage_db')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-sage">36,000+</div>
-          <span className="text-3xs report-subtle block">Transatlantic Routes</span>
+          <span className="text-3xs report-subtle block">{r('ml.stats.routes')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">US Nigerian Bias</span>
+          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.nigerian_bias')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-amber">41% vs 24%</div>
-          <span className="text-3xs report-subtle block">Genomic Over-Rep.</span>
+          <span className="text-3xs report-subtle block">{r('ml.stats.over_rep')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">Maroon Retention</span>
+          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.maroon_ret')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-sage">98%</div>
-          <span className="text-3xs report-subtle block">Pure African DNA</span>
+          <span className="text-3xs report-subtle block">{r('ml.stats.pure_dna')}</span>
         </div>
       </div>
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
         <p>
-          In 2020, Steven J. Micheletti and a large consortium of population geneticists published a landmark study in <em>The American Journal of Human Genetics</em> analyzing <strong>50,281 research participants of African descent</strong> across the United States, the Caribbean, and Central/South America. By utilizing Identity-by-Descent (IBD) segment sharing and local ancestry deconvolution, they compared the genetic contributions of six distinct African coastal regions against the documented disembarkation records from the Trans-Atlantic Slave Trade Database.
+          {r('molecular.sec2.p1_pre')} <em>The American Journal of Human Genetics</em> {r('molecular.sec2.p1_mid')} <strong>{r('molecular.sec2.p1_bold')}</strong> {r('molecular.sec2.p1_post')}
         </p>
         <p>
-          The molecular record revealed profound concordances—and equally startling divergences—from historical manifests:
+          {r('molecular.sec2.p2')}
         </p>
       </div>
 
@@ -136,13 +139,13 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
         <figcaption className="mb-2">
           <span className="text-xs font-mono uppercase tracking-[0.1em] report-tone-plum font-semibold block mb-1.5">
-            Fig. 01 // Empirical Genomic Alignment
+            {r('ml.sec2.fig_eyebrow')}
           </span>
           <h3 className="font-serif text-xl sm:text-2xl font-normal text-report-ink dark:text-report-ink-dark mb-1.5">
-            Historical Voyage Manifests vs Modern Genomic Haplotype Contributions
+            {r('molecular.sec2.fig_title')}
           </h3>
           <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed">
-            Data adapted from Micheletti et al. (<em>AJHG</em> 2020) across 50,281 individuals in 5 major Americas regions.
+            Micheletti et al. (<em>AJHG</em> {r('molecular.sec2.fig_caption_post')}
           </p>
         </figcaption>
 
@@ -177,14 +180,14 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
                 />
                 <Bar
                   dataKey="historicalManifestPct"
-                  name="Historical Voyage Manifests (%)"
+                  name={r('ml.sec2.chart_manifest')}
                   fill="#3B5B75"
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={!prefersReducedMotion}
                 />
                 <Bar
                   dataKey="presentDayGenomicPct"
-                  name="Modern Genomic Contribution (%)"
+                  name={r('ml.sec2.chart_genomic')}
                   fill="#526E58"
                   radius={[3, 3, 0, 0]}
                   isAnimationActive={!prefersReducedMotion}
@@ -193,14 +196,14 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
             </ResponsiveContainer>
           </div>
           <ChartAccessibleTable
-            caption="Historical voyage manifests vs. modern genomic haplotype contributions (Micheletti et al. 2020)"
-            headers={['Region', 'Historical Voyage Manifests (%)', 'Modern Genomic Contribution (%)']}
-            rows={IBD_GENOMIC_CONCORDANCE.map(r => [
-              r.region,
-              `${r.historicalManifestPct}%`,
-              `${r.presentDayGenomicPct}%`,
+            caption={r('ml.sec2.table_caption')}
+            headers={[r('ml.sec2.col_region'), r('ml.sec2.chart_manifest'), r('ml.sec2.chart_genomic')]}
+            rows={IBD_GENOMIC_CONCORDANCE.map(row => [
+              row.region,
+              `${row.historicalManifestPct}%`,
+              `${row.presentDayGenomicPct}%`,
             ])}
-            summaryLabel="Inspect empirical genomic alignment table"
+            summaryLabel={r('ml.sec2.table_summary')}
           />
         </div>
       </figure>
@@ -208,7 +211,7 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       {/* Ancient DNA Case Studies */}
       <div className="space-y-4">
         <h3 className="text-xs font-mono font-semibold report-tone-plum uppercase tracking-wider">
-          Ancient DNA (aDNA) Case Studies
+          {r('ml.sec2.adna_heading')}
         </h3>
         <div className="space-y-3.5">
           {ANCIENT_DNA_STUDIES.map((study) => (
@@ -219,13 +222,13 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
                 <span className="font-mono text-xs report-tone-plum font-semibold">{study.dating}</span>
               </div>
               <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark pl-1.5">
-                <strong>Location &amp; Lead Author:</strong> {study.location} — {study.leadAuthor}
+                <strong>{r('ml.sec2.loc_author')}</strong> {study.location} — {study.leadAuthor}
               </p>
               <p className="text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-                <strong>Findings:</strong> {study.genomicFindings}
+                <strong>{r('ml.sec2.findings')}</strong> {study.genomicFindings}
               </p>
               <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark italic pl-1.5">
-                <strong>Significance:</strong> {study.historicalSignificance}
+                <strong>{r('ml.sec2.significance')}</strong> {study.historicalSignificance}
               </p>
             </div>
           ))}
@@ -239,7 +242,7 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
             className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-plum hover:underline cursor-pointer"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Explore Ethno-Linguistic Tree of Life</span>
+            <span>{r('ml.sec2.tree_cta')}</span>
             <ArrowUpRight className="w-3 h-3" />
           </button>
           <button
@@ -248,7 +251,7 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
             className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-amber hover:underline cursor-pointer"
           >
             <Globe2 className="w-3.5 h-3.5" />
-            <span>Pre-Colonial Polities &amp; Toponym Concordance</span>
+            <span>{r('ml.sec2.polities_cta')}</span>
             <ArrowUpRight className="w-3 h-3" />
           </button>
         </div>
@@ -267,11 +270,9 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       </div>
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
+        <p>{r('molecular.sec3.p1')}</p>
         <p>
-          One of the most harrowing and consistent revelations of population genomics is the stark asymmetry between maternal (mitochondrial DNA / X-chromosome) and paternal (Y-chromosome / autosomal) contributions across the Americas.
-        </p>
-        <p>
-          Despite historical manifests proving that <strong>over 65% of enslaved individuals embarked on slave vessels were adult men</strong>, modern African-descendant populations in Latin America and the Caribbean show a genetic pool overwhelmingly sustained by African women, while paternal lineages were heavily displaced by European men through systemic sexual coercion and rape.
+          {r('molecular.sec3.p2_pre')} <strong>{r('molecular.sec3.p2_bold')}</strong>{r('molecular.sec3.p2_post')}
         </p>
       </div>
 
@@ -292,15 +293,15 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
             {/* Internal tonal accent container for metrics */}
             <div className="report-metric-card rounded-xl p-3.5 space-y-2 text-xs text-report-muted dark:text-report-muted-dark ms-1.5">
               <div className="flex justify-between items-center tracking-tight">
-                <span>Maternal African mtDNA:</span>
+                <span>{r('ml.sec3.mt_label')}</span>
                 <strong className="font-mono text-xs sm:text-sm font-semibold report-heading">{item.africanMaternalMt}%</strong>
               </div>
               <div className="flex justify-between items-center tracking-tight">
-                <span>Paternal African Y-DNA:</span>
+                <span>{r('ml.sec3.pat_af_label')}</span>
                 <strong className="font-mono text-xs sm:text-sm font-semibold report-tone-terra">{item.africanPaternalY}%</strong>
               </div>
               <div className="flex justify-between items-center tracking-tight">
-                <span>Paternal European Y-DNA:</span>
+                <span>{r('ml.sec3.pat_eu_label')}</span>
                 <strong className="font-mono text-xs sm:text-sm font-semibold report-tone-slate">{item.europeanPaternalY}%</strong>
               </div>
             </div>
@@ -319,10 +320,10 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       <div className="density-card report-kpi-sage p-6 sm:p-8 rounded-2xl space-y-3 shadow-2xs relative overflow-hidden">
         <div className="absolute top-0 left-0 w-1.5 h-full report-bar-sage" />
         <span className="text-xs font-mono font-semibold report-tone-sage uppercase tracking-wider block pl-1.5">
-          Maroon Genetic Sovereignty: The Noir Marron of the Guianas
+          {r('molecular.sec3.maroon_title')}
         </span>
         <p className="density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-          In striking contrast to plantation societies subjected to state-sponsored <em>branqueamento</em> (whitening policies), Fortes-Lima et al. (<em>Nature Communications</em> 2017) demonstrated that the Maroon populations of Suriname and French Guiana (Aluku, Ndjuka, Saramaka, Paramaka) retained <strong>&gt;98% unadmixed African ancestry</strong> with predominantly Western and Central African haplotypes, providing living proof of autonomous self-liberation and military sovereignty.
+          {r('molecular.sec3.maroon_p_pre')} <em>branqueamento</em> {r('molecular.sec3.maroon_p_mid1')}<em>Nature Communications</em> {r('molecular.sec3.maroon_p_mid2')} <strong>{r('molecular.sec3.maroon_p_bold')}</strong> {r('molecular.sec3.maroon_p_post')}
         </p>
         <div className="pl-1.5 pt-1">
           <button
@@ -331,7 +332,7 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
             className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-sage hover:underline cursor-pointer"
           >
             <Anchor className="w-3.5 h-3.5" />
-            <span>Trace Atlantic Disembarkation Flow Map</span>
+            <span>{r('ml.sec3.flow_cta')}</span>
             <ArrowUpRight className="w-3 h-3" />
           </button>
         </div>
@@ -350,9 +351,7 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       </div>
 
       <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
-        <p>
-          The Transatlantic Slave Trade required a continuous, evolving intellectual and legal superstructure to reconcile human bondage with Christian theology, Enlightenment rationalism, and liberal constitutionalism.
-        </p>
+        <p>{r('molecular.sec4.p1')}</p>
       </div>
 
       {/* Timeline of Racial Ideology */}
@@ -365,17 +364,18 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
               <span className="font-serif font-semibold text-base text-report-ink dark:text-report-ink-dark">{step.scholarOrEvent}</span>
             </div>
             <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark ps-1.5">
-              <strong>Paradigm:</strong> {step.paradigm}
+              <strong>{r('ml.sec4.paradigm_label')}</strong> {step.paradigm}
             </p>
             <p className="text-xs sm:text-sm report-prose leading-relaxed font-light ps-1.5">
               {step.keyVarietiesAndRanking}
             </p>
             <p className="text-xs sm:text-sm report-tone-slate pt-1 font-medium ps-1.5">
-              <strong>Economic &amp; Legal Function:</strong> {step.economicAndLegalFunction}
+              <strong>{r('ml.sec4.function_label')}</strong> {step.economicAndLegalFunction}
             </p>
           </div>
         ))}
       </div>
     </section>
   </>
-);
+  );
+};

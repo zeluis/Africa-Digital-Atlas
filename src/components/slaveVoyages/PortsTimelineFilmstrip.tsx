@@ -7,6 +7,7 @@ import {
   AfricanEmbarkationPort,
 } from '../../data/slaveVoyagesPorts';
 import { COASTAL_REGIONS_META, getRegionColor } from './africanPortsConfig';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface PortsTimelineFilmstripProps {
   isOpen: boolean;
@@ -35,6 +36,7 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
   onHoverRegion,
   filmstripRef,
 }) => {
+  const ed = useLocaleNamespace('editorial');
   return (
     <AnimatePresence>
       {isOpen && (
@@ -43,7 +45,7 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
           animate={{ width: 320, opacity: 1 }}
           exit={{ width: 0, opacity: 0 }}
           transition={{ duration: 0.22, ease: 'easeInOut' }}
-          aria-label="African Embarkation Ports Tray"
+          aria-label={ed('ports_fs.aria_label')}
           className="h-full min-h-0 max-h-full w-80 max-w-[85vw] bg-parchment-muted/98 dark:bg-stone-900/98 backdrop-blur-md border-r border-stone-200/90 dark:border-stone-800 flex flex-col shrink-0 z-30 overflow-hidden shadow-xl"
         >
           {/* Tray Header */}
@@ -54,10 +56,10 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 truncate">
-                  Port Enclaves
+                  {ed('ports_fs.heading')}
                 </h3>
                 <p className="text-3xs font-mono text-stone-500">
-                  {filteredPorts.length} of {AFRICAN_EMBARKATION_PORTS.length} listed
+                  {ed('ports_fs.listed_summary', { count: filteredPorts.length, total: AFRICAN_EMBARKATION_PORTS.length })}
                 </p>
               </div>
             </div>
@@ -65,8 +67,8 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
               type="button"
               onClick={onClose}
               className="p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors cursor-pointer"
-              title="Collapse Ports Tray"
-              aria-label="Collapse Ports Tray"
+              title={ed('ports_fs.collapse_tray')}
+              aria-label={ed('ports_fs.collapse_tray')}
             >
               <PanelLeftClose className="w-4 h-4 text-amber-800 dark:text-amber-400" aria-hidden="true" />
             </button>
@@ -80,21 +82,21 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => onChangeSearchQuery(e.target.value)}
-                placeholder="Search port, ethnic group..."
-                aria-label="Search ports or ethnic groups"
+                placeholder={ed('ports_fs.search_ph')}
+                aria-label={ed('ports_fs.search_aria')}
                 className="w-full pl-8 pr-2.5 py-1.5 text-xs bg-white dark:bg-stone-800 text-stone-900 dark:text-stone-100 rounded-xl border border-stone-200 dark:border-stone-700 outline-none focus:ring-1 focus:ring-amber-600"
               />
             </div>
             <div className="flex items-center gap-1.5">
               <AtlasSelect
-                aria-label="Filter ports by coastal embarkation corridor"
+                aria-label={ed('ports_fs.filter_corridor_aria')}
                 value={selectedRegion}
                 onChange={(e) => onChangeSelectedRegion(e.target.value)}
                 accent="amber"
                 size="xs"
                 className="flex-1 font-medium"
               >
-                <option value="All">All 8 Corridors</option>
+                <option value="All">{ed('ports_fs.all_corridors')}</option>
                 {COASTAL_REGIONS_META.map((reg) => (
                   <option key={reg.name} value={reg.name}>
                     {reg.name}
@@ -107,7 +109,7 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
                   onClick={() => onChangeSelectedRegion('All')}
                   className="text-3xs font-mono px-1.5 py-1 text-amber-700 dark:text-amber-400 hover:underline cursor-pointer"
                 >
-                  Clear
+                  {ed('ports_fs.clear')}
                 </button>
               )}
             </div>
@@ -118,7 +120,7 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
             ref={filmstripRef}
             tabIndex={0}
             role="region"
-            aria-label="Scrollable list of African embarkation ports"
+            aria-label={ed('ports_fs.list_aria')}
             className="flex-1 min-h-0 overflow-y-auto p-2 space-y-1.5 sleek-scrollbar scrollbar-thin scrollbar-thumb-stone-400 dark:scrollbar-thumb-stone-600 scrollbar-track-stone-200/40 dark:scrollbar-track-stone-950/40 overscroll-contain focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-amber-500"
           >
             {filteredPorts.map((port) => {
@@ -166,9 +168,9 @@ export const PortsTimelineFilmstrip: React.FC<PortsTimelineFilmstripProps> = ({
 
           {/* Filmstrip Footer */}
           <div className="px-3 py-1.5 border-t border-stone-200/80 dark:border-stone-800/80 bg-[#EFE8DC]/60 dark:bg-stone-950/60 flex items-center justify-between text-3xs font-mono text-stone-500 shrink-0">
-            <span>{filteredPorts.length} Ports listed</span>
+            <span>{ed('ports_fs.ports_listed', { count: filteredPorts.length })}</span>
             <span className="flex items-center gap-1 text-amber-800 dark:text-amber-400">
-              <span>Scroll for more</span>
+              <span>{ed('ports_fs.scroll_more')}</span>
               <ChevronDown className="w-3 h-3" aria-hidden="true" />
             </span>
           </div>

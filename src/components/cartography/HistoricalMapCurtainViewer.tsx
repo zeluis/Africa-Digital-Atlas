@@ -34,6 +34,7 @@ import {
   KINGDOM_CHRONOLOGY,
   useHistoricalToponymsLoaded,
 } from '../../data/historicalToponymsData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface HistoricalMapCurtainViewerProps {
   selectedPlate: HistoricalMapPlate;
@@ -76,6 +77,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   initialToponym,
   onToponymChange
 }) => {
+  const e = useLocaleNamespace('editorial');
   const { mapData } = useAfricaFinalMap();
   useDetailedKingdomsLoaded();
   const toponymsLoaded = useHistoricalToponymsLoaded();
@@ -397,13 +399,13 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     if (selectedChronologyYear !== null) params.set('year', String(selectedChronologyYear));
     if (activeToponymFocus?.name) params.set('toponym', activeToponymFocus.name);
     const url = `${origin}${pathname}#archival-cartography?${params.toString()}`;
-    await copyToClipboard(url, 'deeplink', 'Copied deep link to clipboard');
+    await copyToClipboard(url, 'deeplink', e('curtain_v.copied_link'));
   };
 
   // Copy citation handler
   const handleCopyCitation = async () => {
     const text = `${selectedPlate.cartographer} (${selectedPlate.year}). "${selectedPlate.title}." ${selectedPlate.source}. Preserved at ${selectedPlate.institution}.`;
-    await copyToClipboard(text, 'citation', 'Copied archival plate citation to clipboard');
+    await copyToClipboard(text, 'citation', e('curtain_v.copied_cite'));
   };
 
   // Dynamic Country fill function
@@ -514,7 +516,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
         <div
           ref={containerRef}
           tabIndex={0}
-          aria-label="Historical map comparison viewport. Use arrow keys to pan, plus or minus to zoom, 0 to reset, F for fullscreen, and Alt plus arrows to switch plates."
+          aria-label={e('curtain_v.viewport_aria')}
           className={`flex-1 relative w-full ${isDossierOpen ? 'lg:w-7/12 xl:w-2/3' : ''} h-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
         >
           {comparisonMode === 'sideBySide' ? (

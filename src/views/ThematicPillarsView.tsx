@@ -38,7 +38,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { ExternalLink } from 'lucide-react';
 
 interface ThematicPillarsViewProps {
@@ -65,8 +65,8 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   onNavigateTab
 }) => {
   const { density } = useDensity();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const headerLoaded = useCountryHeaderDataLoaded();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -231,78 +231,89 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
   // Note: primaryIndicators depends on currentEntity, activePillar, currentPillarMeta, headerData, heritageSites, and obsRevision
   const primaryIndicators = useMemo(() => {
+    const stDoc = tOr('pillars.status_documented', 'Documented');
+    const stVer = tOr('pillars.status_verified', 'Verified');
+    const stObs = tOr('pillars.status_observed', 'Observed');
+    const stLive = tOr('pillars.status_live', 'Live Index');
+    const stProxy = tOr('pillars.status_proxy', 'Proxy Series');
+    const stUnavail = tOr('pillars.status_unavailable', 'Unavailable');
+    const undoc = tOr('pillars.undocumented', 'Undocumented');
+
     return currentPillarMeta.primaryIndicatorIds.map(indId => {
       const def = atlas.getIndicator(indId);
       const rawVal = atlas.getIndicatorValue(currentEntity.id, indId);
 
-      // Dedicated formatting and contextual metadata per indicator
       switch (indId) {
         case 'INDEPENDENCE_YEAR': {
-          const dateStr = headerData?.independenceDate || (currentEntity.independenceYear ? String(currentEntity.independenceYear) : 'Undocumented');
-          const fromStr = headerData?.independenceFrom ? `Independence from ${headerData.independenceFrom}` : 'National Sovereignty Proclaimed';
+          const dateStr = headerData?.independenceDate || (currentEntity.independenceYear ? String(currentEntity.independenceYear) : undoc);
+          const fromStr = headerData?.independenceFrom
+            ? e('pillars.ind_indep_from').replace('{from}', headerData.independenceFrom)
+            : e('pillars.ind_indep_proclaimed');
           return {
             id: indId,
-            name: 'Independence Proclamation',
-            domain: 'History',
-            unit: 'National Day',
+            name: e('pillars.ind_indep_name'),
+            domain: tOr('pillars.dom_history', 'History'),
+            unit: e('pillars.unit_national_day'),
             formattedValue: dateStr,
             subtext: fromStr,
             source: 'Official State Gazette / UN Treaty',
-            status: dateStr === 'Undocumented' ? 'Unavailable' : 'Documented'
+            status: dateStr === undoc ? stUnavail : stDoc
           };
         }
 
         case 'UN_MEMBER_DATE': {
-          const dateStr = headerData?.unMemberDate || currentEntity.unMemberDate || 'Undocumented';
-          const statusStr = headerData?.unStatus || 'Member Record';
+          const dateStr = headerData?.unMemberDate || currentEntity.unMemberDate || undoc;
+          const statusStr = headerData?.unStatus || e('pillars.ind_un_default');
           return {
             id: indId,
-            name: 'UN Membership Admission',
-            domain: 'History',
-            unit: 'General Assembly',
+            name: e('pillars.ind_un_name'),
+            domain: tOr('pillars.dom_history', 'History'),
+            unit: e('pillars.unit_general_assembly'),
             formattedValue: dateStr,
             subtext: statusStr,
             source: 'United Nations (UNGA)',
-            status: dateStr === 'Undocumented' ? 'Unavailable' : 'Verified'
+            status: dateStr === undoc ? stUnavail : stVer
           };
         }
 
         case 'PEACE_INDEX': {
           return {
             id: indId,
-            name: 'Global Peace Index (GPI)',
-            domain: 'Governance & Peace',
-            unit: 'GPI Score',
+            name: e('pillars.ind_gpi_name'),
+            domain: tOr('pillars.dom_gov_peace', 'Governance & Peace'),
+            unit: e('pillars.unit_gpi_score'),
             formattedValue: rawVal !== null ? rawVal.toFixed(2) : 'N/A',
-            subtext: 'Scale 1-5 (Lower score = more peaceful)',
+            subtext: e('pillars.ind_gpi_sub'),
             source: 'Institute for Economics & Peace',
-            status: rawVal !== null ? 'Live Index' : 'Unavailable'
+            status: rawVal !== null ? stLive : stUnavail
           };
         }
 
         case 'CONFLICT_EVENTS': {
           return {
             id: indId,
-            name: 'Institutional Governance & Stability (IIAG Proxy)',
-            domain: 'Institutions',
-            unit: 'Score / 100',
+            name: e('pillars.ind_iiag_name'),
+            domain: tOr('pillars.dom_institutions', 'Institutions'),
+            unit: e('pillars.unit_score_100'),
             formattedValue: rawVal !== null ? rawVal.toFixed(1) : 'N/A',
-            subtext: `[Proxy Series: Governance proxy] · Regime: ${currentEntity.governmentType}`,
+            subtext: e('pillars.ind_iiag_sub').replace('{regime}', currentEntity.governmentType),
             source: 'Mo Ibrahim Foundation',
-            status: rawVal !== null ? 'Proxy Series' : 'Unavailable'
+            status: rawVal !== null ? stProxy : stUnavail
           };
         }
 
         case 'LAND_AREA': {
           return {
             id: indId,
-            name: 'Total Surface Land Area',
-            domain: 'Geography',
+            name: e('pillars.ind_land_name'),
+            domain: tOr('pillars.dom_geography', 'Geography'),
             unit: 'km²',
             formattedValue: currentEntity.landAreaKm2 ? `${currentEntity.landAreaKm2.toLocaleString()} km²` : 'N/A',
-            subtext: `Morphology: ${currentEntity.geographicType} (${currentEntity.subregion})`,
+            subtext: e('pillars.ind_land_sub')
+              .replace('{morph}', currentEntity.geographicType)
+              .replace('{sub}', currentEntity.subregion || ''),
             source: 'UN Statistics Division / FAO',
-            status: currentEntity.landAreaKm2 ? 'Documented' : 'Unavailable'
+            status: currentEntity.landAreaKm2 ? stDoc : stUnavail
           };
         }
 
@@ -311,26 +322,26 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const val = rawVal ?? (!isNaN(parsedFact) ? parsedFact : null);
           return {
             id: indId,
-            name: 'Forest Canopy Cover',
-            domain: 'Ecology',
-            unit: '% of Land Area',
+            name: e('pillars.ind_forest_name'),
+            domain: tOr('pillars.dom_ecology', 'Ecology'),
+            unit: e('pillars.unit_pct_land'),
             formattedValue: val !== null ? `${val.toFixed(1)}%` : 'N/A',
-            subtext: currentEntity.name === 'Gabon' ? 'Congo Basin Equatorial Rainforest' : 'Protected terrestrial biomass',
+            subtext: currentEntity.name === 'Gabon' ? e('pillars.ind_forest_gabon') : e('pillars.ind_forest_default'),
             source: 'FAO Global Forest Assessment',
-            status: val !== null ? 'Verified' : 'Unavailable'
+            status: val !== null ? stVer : stUnavail
           };
         }
 
         case 'ARABLE_LAND': {
           return {
             id: indId,
-            name: 'Agricultural Land Share',
-            domain: 'Geography',
-            unit: '% of Land Area',
+            name: e('pillars.ind_arable_name'),
+            domain: tOr('pillars.dom_geography', 'Geography'),
+            unit: e('pillars.unit_pct_land'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Cultivated cropland & pastoral savanna',
+            subtext: e('pillars.ind_arable_sub'),
             source: 'FAO / World Bank WDI',
-            status: rawVal !== null ? 'Observed' : 'Unavailable'
+            status: rawVal !== null ? stObs : stUnavail
           };
         }
 
@@ -338,52 +349,54 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const popNum = rawVal !== null ? rawVal * 1e6 : null;
           return {
             id: indId,
-            name: 'Total Population',
-            domain: 'Demography',
-            unit: 'Inhabitants',
+            name: e('pillars.ind_pop_name'),
+            domain: tOr('pillars.dom_demography', 'Demography'),
+            unit: e('pillars.unit_inhabitants'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(2)}M` : 'N/A',
-            subtext: popNum !== null ? `${popNum.toLocaleString(undefined, { maximumFractionDigits: 0 })} registered citizens` : 'Series pending reporting',
+            subtext: popNum !== null
+              ? e('pillars.ind_pop_sub').replace('{count}', popNum.toLocaleString(undefined, { maximumFractionDigits: 0 }))
+              : e('pillars.ind_series_pending'),
             source: 'UN DESA / World Bank',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'MEDIAN_AGE': {
           return {
             id: indId,
-            name: 'Median Societal Age',
-            domain: 'Demography',
-            unit: 'Years',
-            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} yrs` : 'N/A',
-            subtext: 'Youth demographic profile',
+            name: e('pillars.ind_median_age_name'),
+            domain: tOr('pillars.dom_demography', 'Demography'),
+            unit: e('pillars.unit_years'),
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} ${tOr('pillars.yrs_short', 'yrs')}` : 'N/A',
+            subtext: e('pillars.ind_median_age_sub'),
             source: 'UN Population Division',
-            status: rawVal !== null ? 'Live Index' : 'Unavailable'
+            status: rawVal !== null ? stLive : stUnavail
           };
         }
 
         case 'LIFE_EXPECTANCY': {
           return {
             id: indId,
-            name: 'Life Expectancy at Birth',
-            domain: 'Health',
-            unit: 'Years',
-            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} yrs` : 'N/A',
-            subtext: 'Both sexes combined longevity',
+            name: e('pillars.ind_life_exp_name'),
+            domain: tOr('pillars.dom_health', 'Health'),
+            unit: e('pillars.unit_years'),
+            formattedValue: rawVal !== null ? `${rawVal.toFixed(1)} ${tOr('pillars.yrs_short', 'yrs')}` : 'N/A',
+            subtext: e('pillars.ind_life_exp_sub'),
             source: 'WHO / World Bank WDI',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'HDI': {
           return {
             id: indId,
-            name: 'Human Development Index (HDI)',
-            domain: 'Development',
-            unit: 'Index (0-1)',
+            name: e('pillars.ind_hdi_name'),
+            domain: tOr('pillars.dom_development', 'Development'),
+            unit: e('pillars.unit_index_0_1'),
             formattedValue: rawVal !== null ? rawVal.toFixed(3) : 'N/A',
-            subtext: `Classification: ${currentEntity.incomeLevel}`,
+            subtext: e('pillars.ind_hdi_sub').replace('{level}', currentEntity.incomeLevel),
             source: 'UNDP Human Development Report',
-            status: rawVal !== null ? 'Documented' : 'Unavailable'
+            status: rawVal !== null ? stDoc : stUnavail
           };
         }
 
@@ -391,41 +404,41 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const langs = currentEntity.languages.official.join(', ');
           return {
             id: indId,
-            name: 'Official State Languages',
-            domain: 'Languages',
-            unit: 'State Idioms',
+            name: e('pillars.ind_langs_name'),
+            domain: tOr('pillars.dom_languages', 'Languages'),
+            unit: e('pillars.unit_state_idioms'),
             formattedValue: langs || 'N/A',
-            subtext: `${currentEntity.languages.official.length} Constitutionally recognized`,
+            subtext: e('pillars.ind_langs_sub').replace('{count}', String(currentEntity.languages.official.length)),
             source: 'National Constitution',
-            status: langs ? 'Documented' : 'Unavailable'
+            status: langs ? stDoc : stUnavail
           };
         }
 
         case 'LITERACY_RATE': {
           return {
             id: indId,
-            name: 'Adult Literacy Rate',
-            domain: 'Education',
-            unit: '% of Population',
+            name: e('pillars.ind_literacy_name'),
+            domain: tOr('pillars.dom_education', 'Education'),
+            unit: e('pillars.unit_pct_pop'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Ages 15 and above literate',
+            subtext: e('pillars.ind_literacy_sub'),
             source: 'UNESCO Institute for Statistics',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'HERITAGE_SITES': {
           const count = heritageSites.length;
-          const sitesStr = count > 0 ? heritageSites.map(s => s.name.split(/[:–-]/)[0].trim()).slice(0, 2).join(' • ') : 'Tentative inventory registered';
+          const sitesStr = count > 0 ? heritageSites.map(s => s.name.split(/[:–-]/)[0].trim()).slice(0, 2).join(' • ') : e('pillars.ind_heritage_empty');
           return {
             id: indId,
-            name: 'UNESCO World Heritage Sites',
-            domain: 'Culture',
-            unit: 'Inscribed Sites',
-            formattedValue: `${count} Inscribed`,
+            name: e('pillars.ind_heritage_name'),
+            domain: tOr('pillars.dom_culture', 'Culture'),
+            unit: e('pillars.unit_inscribed_sites'),
+            formattedValue: `${count} ${tOr('pillars.inscribed_word', 'Inscribed')}`,
             subtext: sitesStr,
             source: 'UNESCO World Heritage Centre',
-            status: 'Documented'
+            status: stDoc
           };
         }
 
@@ -433,39 +446,39 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const arrivals = rawVal;
           return {
             id: indId,
-            name: 'Tourism & Cultural Mobility (Proxy)',
-            domain: 'Culture',
-            unit: 'Annual Arrivals',
-            formattedValue: arrivals !== null ? `${arrivals.toLocaleString()} arrivals` : 'N/A',
-            subtext: '[Proxy Series: Cross-border tourism & cultural mobility indicator]',
+            name: e('pillars.ind_tourism_name'),
+            domain: tOr('pillars.dom_culture', 'Culture'),
+            unit: e('pillars.unit_annual_arrivals'),
+            formattedValue: arrivals !== null ? `${arrivals.toLocaleString()} ${tOr('pillars.arrivals_word', 'arrivals')}` : 'N/A',
+            subtext: e('pillars.ind_tourism_sub'),
             source: 'UN Tourism (UNWTO)',
-            status: arrivals !== null ? 'Proxy Series' : 'Unavailable'
+            status: arrivals !== null ? stProxy : stUnavail
           };
         }
 
         case 'RENEWABLE_ENERGY_SHARE': {
           return {
             id: indId,
-            name: 'Renewable Energy Consumption',
-            domain: 'Climate & Energy',
-            unit: '% of Total Energy',
+            name: e('pillars.ind_renewable_name'),
+            domain: tOr('pillars.dom_climate_energy', 'Climate & Energy'),
+            unit: e('pillars.unit_pct_energy'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Hydroelectric, solar & clean biomass',
+            subtext: e('pillars.ind_renewable_sub'),
             source: 'IEA / World Bank WDI',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'CO2_EMISSIONS': {
           return {
             id: indId,
-            name: 'CO₂ Emissions per Capita',
-            domain: 'Climate & Environment',
-            unit: 'MT / person',
+            name: e('pillars.ind_co2_name'),
+            domain: tOr('pillars.dom_climate_env', 'Climate & Environment'),
+            unit: e('pillars.unit_mt_person'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(2)} MT` : 'N/A',
-            subtext: 'Annual carbon intensity per capita',
+            subtext: e('pillars.ind_co2_sub'),
             source: 'Global Carbon Project / WDI',
-            status: rawVal !== null ? 'Live Index' : 'Unavailable'
+            status: rawVal !== null ? stLive : stUnavail
           };
         }
 
@@ -474,13 +487,13 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const hasTemp = typeof temp === 'number' && !isNaN(temp);
           return {
             id: indId,
-            name: 'Climatological Mean Temperature (Proxy)',
-            domain: 'Climate & Environment',
-            unit: 'Surface Mean',
+            name: e('pillars.ind_climate_name'),
+            domain: tOr('pillars.dom_climate_env', 'Climate & Environment'),
+            unit: e('pillars.unit_surface_mean'),
             formattedValue: hasTemp ? `${temp}°C (${(temp * 9/5 + 32).toFixed(0)}°F)` : 'N/A',
-            subtext: `[Proxy Series: Surface baseline climatology] · ${headerData?.climate?.condition || 'Regional climatology'}`,
+            subtext: e('pillars.ind_climate_sub').replace('{cond}', headerData?.climate?.condition || e('pillars.regional_climatology')),
             source: 'WMO / CRU TS Climatology',
-            status: hasTemp ? 'Proxy Series' : 'Unavailable'
+            status: hasTemp ? stProxy : stUnavail
           };
         }
 
@@ -488,91 +501,93 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           const perCap = atlas.getIndicatorValue(currentEntity.id, 'NY.GDP.PCAP.CD');
           return {
             id: indId,
-            name: 'Gross Domestic Product (Nominal)',
-            domain: 'Economy',
-            unit: 'USD Billion',
+            name: e('pillars.ind_gdp_name'),
+            domain: tOr('pillars.dom_economy', 'Economy'),
+            unit: e('pillars.unit_usd_billion'),
             formattedValue: rawVal !== null ? `$${rawVal.toFixed(2)}B` : 'N/A',
-            subtext: perCap !== null ? `GDP per capita: $${perCap.toLocaleString()}` : 'GDP per capita unavailable',
+            subtext: perCap !== null
+              ? e('pillars.ind_gdp_pc_sub').replace('{val}', `$${perCap.toLocaleString()}`)
+              : e('pillars.ind_gdp_pc_na'),
             source: 'World Bank WDI / IMF WEO',
-            status: rawVal !== null ? 'Documented' : 'Unavailable'
+            status: rawVal !== null ? stDoc : stUnavail
           };
         }
 
         case 'GDP_GROWTH': {
           return {
             id: indId,
-            name: 'Real GDP Annual Growth Rate',
-            domain: 'Economy',
-            unit: 'Annual %',
+            name: e('pillars.ind_gdp_growth_name'),
+            domain: tOr('pillars.dom_economy', 'Economy'),
+            unit: e('pillars.unit_annual_pct'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Constant price economic expansion',
+            subtext: e('pillars.ind_gdp_growth_sub'),
             source: 'IMF World Economic Outlook',
-            status: rawVal !== null ? 'Live Index' : 'Unavailable'
+            status: rawVal !== null ? stLive : stUnavail
           };
         }
 
         case 'INFLATION_RATE': {
           return {
             id: indId,
-            name: 'Inflation Rate (Consumer Prices)',
-            domain: 'Economy',
-            unit: 'Annual CPI %',
+            name: e('pillars.ind_inflation_name'),
+            domain: tOr('pillars.dom_economy', 'Economy'),
+            unit: e('pillars.unit_annual_cpi'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Headline consumer price index',
+            subtext: e('pillars.ind_inflation_sub'),
             source: 'Central Bank / IMF WEO',
-            status: rawVal !== null ? 'Observed' : 'Unavailable'
+            status: rawVal !== null ? stObs : stUnavail
           };
         }
 
         case 'EXTERNAL_DEBT': {
           return {
             id: indId,
-            name: 'Central Government Debt to GDP',
-            domain: 'Economy',
-            unit: '% of GDP',
+            name: e('pillars.ind_debt_name'),
+            domain: tOr('pillars.dom_economy', 'Economy'),
+            unit: e('pillars.unit_pct_gdp'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Public debt sustainability ratio',
+            subtext: e('pillars.ind_debt_sub'),
             source: 'IMF / World Bank Debt Portal',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'INTERNET_PENETRATION': {
           return {
             id: indId,
-            name: 'Internet Penetration Rate',
-            domain: 'Innovation',
-            unit: '% of Population',
+            name: e('pillars.ind_internet_name'),
+            domain: tOr('pillars.dom_innovation', 'Innovation'),
+            unit: e('pillars.unit_pct_pop'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: 'Broadband and mobile digital users',
+            subtext: e('pillars.ind_internet_sub'),
             source: 'ITU / World Bank',
-            status: rawVal !== null ? 'Verified' : 'Unavailable'
+            status: rawVal !== null ? stVer : stUnavail
           };
         }
 
         case 'MOBILE_SUBSCRIPTIONS': {
           return {
             id: indId,
-            name: 'Mobile Cellular Subscriptions',
-            domain: 'Innovation',
-            unit: 'Per 100 People',
+            name: e('pillars.ind_mobile_name'),
+            domain: tOr('pillars.dom_innovation', 'Innovation'),
+            unit: e('pillars.unit_per_100'),
             formattedValue: rawVal !== null ? rawVal.toFixed(1) : 'N/A',
-            subtext: 'Mobile teledensity penetration',
+            subtext: e('pillars.ind_mobile_sub'),
             source: 'ITU Telecommunication Indicators',
-            status: rawVal !== null ? 'Live Index' : 'Unavailable'
+            status: rawVal !== null ? stLive : stUnavail
           };
         }
 
         case 'INNOVATION_INDEX': {
           return {
             id: indId,
-            name: 'Electrification Infrastructure (Proxy)',
-            domain: 'Infrastructure',
-            unit: '% of Population',
+            name: e('pillars.ind_elec_name'),
+            domain: tOr('pillars.dom_infra', 'Infrastructure'),
+            unit: e('pillars.unit_pct_pop'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(1)}%` : 'N/A',
-            subtext: '[Proxy Series: Access to electrical power as grid & digital readiness proxy]',
+            subtext: e('pillars.ind_elec_sub'),
             source: 'SE4ALL / World Bank',
-            status: rawVal !== null ? 'Proxy Series' : 'Unavailable'
+            status: rawVal !== null ? stProxy : stUnavail
           };
         }
 
@@ -583,17 +598,17 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
           return {
             id: indId,
             name: def?.label || def?.name || indId,
-            domain: def?.domain || 'Empirical',
+            domain: def?.domain || tOr('pillars.dom_empirical', 'Empirical'),
             unit: def?.unit || '',
             formattedValue: formattedVal,
-            subtext: rawVal === null ? 'Series unreported in baseline extract' : undefined,
+            subtext: rawVal === null ? e('pillars.ind_unreported') : undefined,
             source: def?.preferredSource || 'Harmonized Datasets',
-            status: (rawVal !== null ? 'Verified' : 'Unavailable') as string
+            status: (rawVal !== null ? stVer : stUnavail) as string
           };
         }
       }
     });
-  }, [currentEntity, currentPillarMeta, headerData, heritageSites, extendedLoaded, obsRevision]);
+  }, [currentEntity, currentPillarMeta, headerData, heritageSites, extendedLoaded, obsRevision, tOr, e]);
 
   const handleCountrySwitch = (id: string) => {
     setSelectedEntityId(id);
@@ -654,7 +669,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
                 href={`https://en.wikipedia.org/wiki/${encodeURIComponent(currentEntity.name)}`}
                 {...SAFE_EXTERNAL_LINK_PROPS}
                 className="flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200 dark:border-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                title="View Wikipedia Article"
+                title={tOr('pillars.view_wiki_article', 'View Wikipedia Article')}
               >
                 <span>Wikipedia</span>
                 <ExternalLink className="w-3.5 h-3.5" />

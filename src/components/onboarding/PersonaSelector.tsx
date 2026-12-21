@@ -12,6 +12,7 @@ import {
   BookOpen
 } from 'lucide-react';
 import { CanonicalNavTab } from '../NavigationDrawer';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface PersonaTrack {
   id: string;
@@ -108,6 +109,8 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
   onSelectTrack,
   selectedTrackId
 }) => {
+  const _ed = useLocaleNamespace('editorial');
+  const op = (k: string) => _ed(`onb_pers.${k}`);
   const [hoveredTrack, setHoveredTrack] = useState<string | null>(null);
 
   const displayedTracks = stage === 'all' 
@@ -122,13 +125,13 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
         <div className="flex items-center gap-2">
           <Sparkles className={`w-3.5 h-3.5 ${isEconomyStage ? 'text-emerald-600' : 'text-amber-600'}`} />
           <span className="text-xs font-mono font-medium tracking-wider uppercase text-stone-700">
-            {stage === 'history' && 'Historical & Cultural Inquiry Tracks'}
-            {stage === 'economy' && 'Socioeconomic & Data Intelligence Tracks'}
-            {stage === 'all' && 'Tailor Your Experience • Choose Your Interest Track'}
+            {stage === 'history' && op('stage_history')}
+            {stage === 'economy' && op('stage_economy')}
+            {stage === 'all' && op('stage_all')}
           </span>
         </div>
         <span className="text-2xs text-stone-500 hidden sm:inline">
-          Tap a track to enter directly, or continue the full tour
+          {op('tap_hint')}
         </span>
       </div>
 
@@ -170,21 +173,21 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
                     <h2 className={`font-serif font-bold text-sm text-stone-900 transition-colors ${
                       isEconomyStage ? 'group-hover:text-emerald-900' : 'group-hover:text-amber-900'
                     }`}>
-                      {track.title}
+                      {op(`t_${track.id}_title`)}
                     </h2>
                     <span className="text-3xs text-stone-500 block font-mono">
-                      {track.role}
+                      {op(`t_${track.id}_role`)}
                     </span>
                   </div>
                 </div>
 
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider whitespace-nowrap ${track.pillText}`}>
-                  {track.badge}
+                  {op(`t_${track.id}_badge`)}
                 </span>
               </div>
 
               <p className="text-xs text-stone-600 font-normal leading-relaxed">
-                {track.description}
+                {op(`t_${track.id}_desc`)}
               </p>
 
               <div className="pt-2 border-t border-stone-100 flex items-center justify-between w-full text-2xs">
@@ -199,12 +202,12 @@ export const PersonaSelector: React.FC<PersonaSelectorProps> = ({
                       } as Record<string, string>)[track.id] || 'bg-amber-800'
                     }`}
                   />
-                  <span className="truncate max-w-[200px]">{track.recommendedFeatures[0]}</span>
+                  <span className="truncate max-w-[200px]">{op(`t_${track.id}_feat`)}</span>
                 </div>
                 <div className={`flex items-center gap-1 font-medium group-hover:translate-x-0.5 transition-transform shrink-0 ${
                   isEconomyStage ? 'text-emerald-700' : 'text-amber-700'
                 }`}>
-                  <span>Enter Track</span>
+                  <span>{op('enter_track')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
               </div>

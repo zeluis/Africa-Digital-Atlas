@@ -10,7 +10,7 @@ import { formatPopulation, formatArea } from '../../data/atlas-formatters';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../../data/externalLinksRegistry';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import type { HeritageSite, SubnationalUnit, MediaLinks } from '../../data/types';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface CountryCivicAndHeritageTabsProps {
   activeTab: 'governance' | 'heritage' | 'subnational' | 'provenance';
@@ -44,9 +44,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
   onNavigateToHeritageSite,
   onNavigateTab,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   if (activeTab === 'governance') {
     return (
@@ -145,7 +143,11 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
                         : 'text-cyan-700 dark:text-cyan-400'
                     }`}
                   >
-                    {site.category}
+                    {site.category === 'Cultural'
+                      ? tOr('heritage.cat_cultural', 'Cultural')
+                      : site.category === 'Natural'
+                      ? tOr('heritage.cat_natural', 'Natural')
+                      : tOr('heritage.cat_mixed', 'Mixed')}
                   </span>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{site.description}</p>
@@ -226,7 +228,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
                           )
                         }
                         className="inline-flex items-center gap-1 text-start hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                        title={`Locate ${unit.name} on the interactive continental map`}
+                        title={tOr('country.locate_admin1_title', 'Locate {name} on map').replace('{name}', unit.name)}
                       >
                         <span>{unit.name}</span>
                         <ArrowUpRight className="w-3 h-3 opacity-60 shrink-0" />
@@ -265,7 +267,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>World Bank Country Profile</span>
+              <span>{tOr('country.portal_wb', 'World Bank Country Profile')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
             <a
@@ -273,7 +275,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>IMF Article IV & WEO</span>
+              <span>{tOr('country.portal_imf', 'IMF Article IV & WEO')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
             <a
@@ -281,7 +283,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>UN Data Country Table</span>
+              <span>{tOr('country.portal_un', 'UN Data Country Table')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
             <a
@@ -289,7 +291,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>African Union Member State</span>
+              <span>{tOr('country.portal_au', 'African Union Member State')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
             <a
@@ -297,7 +299,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>Wikipedia Encyclopedia</span>
+              <span>{tOr('country.portal_wiki', 'Wikipedia Encyclopedia')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
             <a
@@ -305,7 +307,7 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
             >
-              <span>Wikidata Semantic Entity</span>
+              <span>{tOr('country.portal_wikidata', 'Wikidata Semantic Entity')}</span>
               <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
             </a>
           </div>

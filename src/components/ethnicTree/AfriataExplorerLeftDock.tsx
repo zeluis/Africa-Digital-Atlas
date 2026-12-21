@@ -20,6 +20,7 @@ import { AtlasSelect } from '../common/AtlasSelect';
 import { AFRIATA_COUNTRY_CONDUITS, AfriataCountryConduit } from '../../data/afriataMasterTreeData';
 import { AFRIATA_REGIONS } from '../../data/afriataSourceData';
 import { HISTORICAL_REGION_COUNTRY_MAP, SelectedEntityData } from './afriataExplorerMaps';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface SearchIndexEntry {
   id: string;
@@ -117,6 +118,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
   onNavigateToFoundations,
   onSelectReport,
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const ed = (k: string, f?: string) => _er(`ethnic_tree.${k}`, f);
   const alignTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
@@ -150,24 +154,24 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                 <div className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100">
                   Afriata
                 </div>
-                <span className="text-3xs font-mono text-stone-600 dark:text-stone-400">· SVG Tree</span>
+                <span className="text-3xs font-mono text-stone-600 dark:text-stone-400">· {ed('dock_svg_tag')}</span>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={() => setIsUnifiedPanelMinimized(false)}
-                  aria-label="Maximize search and focus panel"
+                  aria-label={ed('dock_max_aria')}
                   className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                  title="Maximize panel"
+                  title={ed('dock_max_title')}
                 >
                   <Maximize2 className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsUnifiedPanelOpen(false)}
-                  aria-label="Close search and focus panel"
+                  aria-label={ed('dock_close_aria')}
                   className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                  title="Close panel"
+                  title={ed('dock_close_title')}
                 >
                   <X className="w-3.5 h-3.5" aria-hidden="true" />
                 </button>
@@ -182,8 +186,8 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     <Compass className="w-4 h-4" aria-hidden="true" />
                   </div>
                   <div>
-                    <h2 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">Focus &amp; Tree Search</h2>
-                    <p className="text-3xs font-mono text-stone-600 dark:text-stone-400">Sovereign Genealogical Navigator</p>
+                    <h2 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight">{ed('dock_title')}</h2>
+                    <p className="text-3xs font-mono text-stone-600 dark:text-stone-400">{ed('dock_subtitle')}</p>
                   </div>
                 </div>
 
@@ -193,15 +197,15 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     ref={fileInputRef}
                     accept=".svg,image/svg+xml,.html,text/html"
                     className="hidden"
-                    aria-label="Upload custom SVG or HTML file"
+                    aria-label={ed('dock_upload_aria')}
                     onChange={onFileUpload}
                   />
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    aria-label="Upload custom SVG or HTML file"
+                    aria-label={ed('dock_upload_aria')}
                     className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                    title="Upload custom SVG or HTML file"
+                    title={ed('dock_upload_aria')}
                   >
                     <Upload className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -209,9 +213,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   <button
                     type="button"
                     onClick={() => setIsUnifiedPanelMinimized(true)}
-                    aria-label="Minimize search panel to pill"
+                    aria-label={ed('dock_min_aria')}
                     className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                    title="Minimize panel to pill"
+                    title={ed('dock_min_title')}
                   >
                     <Minimize2 className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -219,9 +223,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   <button
                     type="button"
                     onClick={() => setIsUnifiedPanelOpen(false)}
-                    aria-label="Close search panel"
+                    aria-label={ed('dock_close_aria')}
                     className="p-1.5 rounded-lg text-stone-600 dark:text-stone-400 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                    title="Close panel"
+                    title={ed('dock_close_title')}
                   >
                     <X className="w-3.5 h-3.5" aria-hidden="true" />
                   </button>
@@ -230,7 +234,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
 
               <div className="px-4 py-2 bg-stone-50 dark:bg-stone-800/50 border-b border-stone-200 dark:border-stone-800 flex items-center justify-between gap-2 text-3xs shrink-0">
                 <p className="text-stone-600 dark:text-stone-400 font-mono font-medium truncate">
-                  Vector Tree · Raw SVG Fidelity
+                  {ed('dock_fidelity')}
                 </p>
                 <button
                   type="button"
@@ -243,10 +247,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                       ? 'bg-amber-700 text-white border-amber-700 shadow-2xs'
                       : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400 border-stone-300 dark:border-stone-700'
                   }`}
-                  title={showUnGeoScheme ? 'Hide Africa UN Geo Scheme continent layer' : 'Show Africa UN Geo Scheme continent layer'}
+                  title={showUnGeoScheme ? ed('dock_un_geo_hide') : ed('dock_un_geo_show')}
                 >
                   <Globe className="w-3 h-3" aria-hidden="true" />
-                  <span>UN Geo: {showUnGeoScheme ? 'On' : 'Off'}</span>
+                  <span>{ed('dock_un_geo_label').replace('{state}', showUnGeoScheme ? tOr('map.on_label', 'On') : tOr('map.off_label', 'Off'))}</span>
                 </button>
               </div>
 
@@ -263,8 +267,8 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           setSearchQuery(e.target.value);
                           setIsSearchDropdownOpen(true);
                         }}
-                        placeholder="Search nation, ethnic node, region..."
-                        aria-label="Search nations, ethnic lineages, or regions"
+                        placeholder={ed('dock_search_ph')}
+                        aria-label={ed('dock_search_aria')}
                         className="w-full bg-transparent outline-none text-stone-900 dark:text-stone-100 placeholder-stone-500 text-xs"
                       />
                       {searchQuery && (
@@ -274,9 +278,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             setSearchQuery('');
                             setIsSearchDropdownOpen(false);
                           }}
-                          aria-label="Clear search query"
+                          aria-label={ed('dock_clear_search_aria')}
                           className="p-0.5 rounded-full hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-600 dark:text-stone-400 cursor-pointer"
-                          title="Clear search"
+                          title={_er('cartography.clear_search')}
                         >
                           <X className="w-3 h-3" aria-hidden="true" />
                         </button>
@@ -336,7 +340,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                                     type: 'quant',
                                     country: item.country,
                                     region: item.region,
-                                    description: `First-level administrative subdivision (Admin-1) of ${item.country || 'Africa'}.`,
+                                    description: ed('dock_admin1_desc').replace('{country}', item.country || 'Africa'),
                                     coords: item.x && item.y ? { x: item.x, y: item.y, r: 14 } : undefined
                                   });
                                 } else {
@@ -370,10 +374,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   {/* Region Filter Selector */}
                   <div className="space-y-1">
                     <label className="text-3xs uppercase font-mono font-bold tracking-wider text-stone-600 dark:text-stone-400">
-                      UN Geoscheme Region
+                      {ed('dock_region_label')}
                     </label>
                     <AtlasSelect
-                      aria-label="Filter lineages by UN Geoscheme region"
+                      aria-label={ed('dock_region_aria')}
                       value={selectedRegion}
                       onChange={(e) => {
                         const reg = e.target.value;
@@ -400,7 +404,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                       size="sm"
                       className="w-full font-medium"
                     >
-                      <option value="All">All Sovereign Regions</option>
+                      <option value="All">{ed('dock_all_regions')}</option>
                       {AFRIATA_REGIONS.map(r => (
                         <option key={r.value} value={r.label}>{r.label}</option>
                       ))}
@@ -410,10 +414,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   {/* Country Conduit Selector */}
                   <div className="space-y-1">
                     <label className="text-3xs uppercase font-mono font-bold tracking-wider text-stone-600 dark:text-stone-400">
-                      Nation / Conduit ({availableCountries.length})
+                      {ed('dock_nation_label').replace('{count}', String(availableCountries.length))}
                     </label>
                     <AtlasSelect
-                      aria-label="Select sovereign nation conduit"
+                      aria-label={ed('dock_nation_aria')}
                       value={selectedCountry}
                       onChange={(e) => {
                         const countryName = e.target.value;
@@ -440,7 +444,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                       size="sm"
                       className="w-full font-medium"
                     >
-                      <option value="All">All Sovereign Nations</option>
+                      <option value="All">{ed('dock_all_nations')}</option>
                       {availableCountries.map(c => (
                         <option key={c.id} value={c.name}>{c.name} ({c.region})</option>
                       ))}
@@ -452,7 +456,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     <div className="flex items-center justify-between">
                       <label className="text-3xs uppercase font-mono font-bold tracking-wider text-stone-600 dark:text-stone-400 flex items-center gap-1">
                         <Languages className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-                        <span>Linguistic Phylum (Wikipedia)</span>
+                        <span>{ed('dock_phylum_label')}</span>
                       </label>
                       {selectedLinguisticFamily !== 'All' && (
                         <button
@@ -460,12 +464,12 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           onClick={() => setSelectedLinguisticFamily('All')}
                           className="text-3xs font-mono font-bold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer"
                         >
-                          Reset
+                          {tOr('cartography.tip_reset', 'Reset')}
                         </button>
                       )}
                     </div>
                     <AtlasSelect
-                      aria-label="Filter lineages by linguistic phylum"
+                      aria-label={ed('dock_phylum_aria')}
                       value={selectedLinguisticFamily}
                       onChange={(e) => {
                         setSelectedLinguisticFamily(e.target.value);
@@ -485,9 +489,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                     <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1.5">
                       <div className="flex items-center justify-between">
                         <span className="text-3xs font-mono font-bold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                          {selectedLinguisticFamily} Lineages ({linguisticFilteredGroups.length})
+                          {ed('dock_phylum_lineages').replace('{family}', selectedLinguisticFamily).replace('{count}', String(linguisticFilteredGroups.length))}
                         </span>
-                        <span className="text-4xs text-stone-600 dark:text-stone-400">Tap to inspect</span>
+                        <span className="text-4xs text-stone-600 dark:text-stone-400">{ed('dock_tap_inspect')}</span>
                       </div>
                       <div className="relative overflow-hidden">
                         <div className="flex flex-wrap gap-1 max-h-32 overflow-y-auto stable-gutter sleek-scrollbar-amber pr-1 pb-3">
@@ -533,10 +537,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         type="button"
                         onClick={fitView}
                         className="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-amber-700 hover:bg-amber-800 text-white shadow-2xs active:scale-95"
-                        title="Reset zoom and center on origin"
+                        title={ed('dock_reset_title')}
                       >
                         <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-                        <span>Reset View</span>
+                        <span>{tOr('map.reset_view', 'Reset View')}</span>
                       </button>
 
                       <button
@@ -544,10 +548,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         type="button"
                         onClick={handleClearFocus}
                         className="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 shadow-2xs active:scale-95"
-                        title="Clear all region and search filters"
+                        title={ed('dock_clear_title')}
                       >
                         <X className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" aria-hidden="true" />
-                        <span>Clear Filters</span>
+                        <span>{ed('dock_clear_filters', 'Clear Filters')}</span>
                       </button>
                     </div>
 
@@ -557,7 +561,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         type="button"
                         onClick={onNavigateToLanguages}
                         className="w-full p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 dark:border-emerald-500/40 text-stone-900 dark:text-stone-100 transition-all duration-200 cursor-pointer flex items-center justify-between group/dockLang shadow-2xs active:scale-[0.99]"
-                        title="Explore 2,000+ living languages across 6 major African linguistic phyla"
+                        title={ed('dock_lang_title')}
                       >
                         <div className="flex items-center gap-2.5 text-left">
                           <div className="w-7 h-7 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/25 border border-emerald-500/30 flex items-center justify-center text-emerald-700 dark:text-emerald-400 group-hover/dockLang:scale-110 transition-transform">
@@ -565,13 +569,13 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           </div>
                           <div>
                             <div className="text-2xs font-bold text-emerald-900 dark:text-emerald-300 flex items-center gap-1">
-                              <span>African Languages Atlas</span>
+                              <span>{ed('dock_lang_heading')}</span>
                               <span className="text-3xs text-emerald-700 dark:text-emerald-400 font-mono font-semibold">
-                                · 6 Phyla
+                                · {ed('dock_lang_phyla')}
                               </span>
                             </div>
                             <div className="text-3xs text-stone-600 dark:text-stone-400">
-                              Explore 2,000+ living tongues &amp; soundscapes
+                              {ed('dock_lang_sub')}
                             </div>
                           </div>
                         </div>
@@ -584,7 +588,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                   <div className="pt-3 border-t border-stone-200 dark:border-stone-800 space-y-3">
                     <div className="space-y-1.5">
                       <span className="text-3xs font-bold uppercase tracking-wider font-mono text-stone-600 dark:text-stone-400 block">
-                        TAST Historical Cohorts
+                        {ed('dock_cohorts_heading')}
                       </span>
                       <div className="grid grid-cols-2 gap-1.5">
                         <button
@@ -596,7 +600,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                               : 'bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/35'
                           }`}
                         >
-                          All Cohorts
+                          {ed('dock_all_cohorts')}
                         </button>
                         <button
                           type="button"
@@ -609,9 +613,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                               ? 'bg-[#04783B] text-white shadow-2xs'
                               : 'bg-[#049B4D]/15 hover:bg-[#049B4D]/25 text-[#046431] dark:text-[#7CE0A6] border border-[#049B4D]/35'
                           }`}
-                          title="1st Cohort (1501-1600): 5.69M Captives (West Central Africa)"
+                          title={ed('dock_cohort1_title')}
                         >
-                          1st: 5.69M (WCA)
+                          {ed('dock_cohort1_short')}
                         </button>
                         <button
                           type="button"
@@ -624,9 +628,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                               ? 'bg-[#B0346D] text-white shadow-2xs'
                               : 'bg-[#E06BA1]/15 hover:bg-[#E06BA1]/25 text-[#9B295D] dark:text-[#F6B3D2] border border-[#E06BA1]/35'
                           }`}
-                          title="2nd Cohort (1601-1700): 4.80M Captives (Bights of Benin & Biafra)"
+                          title={ed('dock_cohort2_title')}
                         >
-                          2nd: 4.80M (Bights)
+                          {ed('dock_cohort2_short')}
                         </button>
                         <button
                           type="button"
@@ -639,9 +643,9 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                               ? 'bg-[#8E5F10] text-white shadow-2xs'
                               : 'bg-[#C68B29]/15 hover:bg-[#C68B29]/25 text-[#7A500B] dark:text-[#FCE19B] border border-[#C68B29]/35'
                           }`}
-                          title="3rd Cohort (1701-1867): 2.02M Captives (Upper Guinea & Senegambia)"
+                          title={ed('dock_cohort3_title')}
                         >
-                          3rd: 2.02M (Upper Guinea)
+                          {ed('dock_cohort3_short')}
                         </button>
                       </div>
                     </div>
@@ -650,7 +654,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                       <div className="flex items-center gap-1.5">
                         <Sparkles className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                         <span className="text-3xs font-medium text-stone-800 dark:text-stone-200">
-                          Silhouette Spotlight (Dims Tree)
+                          {ed('dock_spotlight_label')}
                         </span>
                       </div>
                       <button
@@ -663,7 +667,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
                         }`}
                       >
-                        {silhouetteGlowEnabled ? 'Active' : 'Off'}
+                        {silhouetteGlowEnabled ? ed('dock_active', 'Active') : tOr('map.off_label', 'Off')}
                       </button>
                     </div>
 
@@ -672,10 +676,10 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                         <Compass className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
                         <div>
                           <span className="block text-3xs font-medium text-stone-800 dark:text-stone-200">
-                            Align Territory Under Tree
+                            {ed('dock_align_label')}
                           </span>
                           <span className="block text-[9px] text-stone-600 dark:text-stone-400">
-                            Centers country polygon under lineage label
+                            {ed('dock_align_sub')}
                           </span>
                         </div>
                       </div>
@@ -705,7 +709,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                             : 'bg-stone-200 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
                         }`}
                       >
-                        {isTerritoryAlignmentEnabled ? 'Active' : 'Off'}
+                        {isTerritoryAlignmentEnabled ? ed('dock_active', 'Active') : tOr('map.off_label', 'Off')}
                       </button>
                     </div>
 
@@ -717,14 +721,14 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           else if (onSelectReport) onSelectReport('molecular-legacies');
                         }}
                         className="p-2 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 text-left transition-all cursor-pointer flex items-center justify-between group/mono active:scale-98"
-                        title="Open Molecular & Genetic Ancestry Report"
+                        title={ed('dock_mol_title')}
                       >
                         <div className="min-w-0 pr-1">
                           <span className="block text-3xs font-bold text-indigo-900 dark:text-indigo-200 group-hover/mono:text-indigo-700 truncate">
-                            Molecular Report
+                            {ed('dock_mol_label')}
                           </span>
                           <span className="block text-[9px] text-stone-600 dark:text-stone-400 truncate">
-                            Genetics &amp; Diaspora
+                            {ed('dock_mol_sub')}
                           </span>
                         </div>
                         <Dna className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0 group-hover/mono:translate-x-0.5 transition-transform" aria-hidden="true" />
@@ -737,14 +741,14 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
                           else if (onSelectReport) onSelectReport('african-development-foundations');
                         }}
                         className="p-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-left transition-all cursor-pointer flex items-center justify-between group/found active:scale-98"
-                        title="Open African Development Master Foundations Report"
+                        title={ed('dock_found_title')}
                       >
                         <div className="min-w-0 pr-1">
                           <span className="block text-3xs font-bold text-emerald-900 dark:text-emerald-200 group-hover/found:text-emerald-700 truncate">
-                            Foundations Report
+                            {ed('dock_found_label')}
                           </span>
                           <span className="block text-[9px] text-stone-600 dark:text-stone-400 truncate">
-                            Colonial Roots
+                            {ed('dock_found_sub')}
                           </span>
                         </div>
                         <Landmark className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0 group-hover/found:translate-x-0.5 transition-transform" aria-hidden="true" />

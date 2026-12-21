@@ -1,5 +1,6 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { SupportedLanguage, LanguageOption, TranslationDictionary } from './types';
+import { getContentNamespaceSync, type ContentNamespace } from './contentRegistry';
 import { LANGUAGE_OPTIONS } from './languages';
 import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
 import { readStorageString, writeStorageString } from '../utils/storageCache';
@@ -153,3 +154,73 @@ export const useOptionalTranslation = (): LanguageContextType | null => {
   return useContext(LanguageContext) ?? null;
 };
 
+export function useTOr(): (key: string, fallback: string) => string {
+  const i18n = useOptionalTranslation();
+  return useCallback(
+    (key: string, fallback: string) => {
+      if (!i18n || i18n.language === 'en') return fallback;
+      const translated = i18n.t(key);
+      return translated === key ? fallback : translated;
+    },
+    [i18n]
+  );
+}
+
+export function useLocaleNamespace(
+  ns: ContentNamespace
+): (
+  key: string,
+  fallbackOrParams?: string | Record<string, string | number>,
+  params?: Record<string, string | number>
+) => string {
+  const i18n = useOptionalTranslation();
+  const lang = i18n?.language ?? 'en';
+  const [dict, setDict] = useState<TranslationDictionary>(
+    () => getContentNamespaceSync(ns, lang) ?? {}
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const syncHit = getContentNamespaceSync(ns, lang);
+    if (syncHit && lang === 'en') {
+      setDict(syncHit);
+      return;
+    }
+    void import('./contentLoader')
+      .then(async (mod) => {
+        if (cancelled) return;
+        const enDict = await mod.loadContentNamespace(ns, 'en');
+        const langDict = lang !== 'en' ? await mod.loadContentNamespace(ns, lang) : {};
+        if (!cancelled) {
+          setDict(lang === 'en' ? enDict : { ...enDict, ...langDict });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [ns, lang]);
+
+  return useCallback(
+    (
+      key: string,
+      fallbackOrParams?: string | Record<string, string | number>,
+      params?: Record<string, string | number>
+    ) => {
+      const sync = getContentNamespaceSync(ns, lang);
+      const fallback = typeof fallbackOrParams === 'string' ? fallbackOrParams : undefined;
+      const vars =
+        typeof fallbackOrParams === 'object' && fallbackOrParams !== null
+          ? fallbackOrParams
+          : params;
+      let val = dict[key] || sync?.[key] || fallback || '';
+      if (vars && val) {
+        for (const [k, v] of Object.entries(vars)) {
+          val = val.replaceAll(`{${k}}`, String(v));
+        }
+      }
+      return val;
+    },
+    [dict, ns, lang]
+  );
+}

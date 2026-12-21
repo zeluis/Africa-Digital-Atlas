@@ -24,7 +24,7 @@ import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 import {
   type LanguageFamily,
@@ -65,9 +65,8 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   const typologyLoaded = useAfricanTypologyLoaded();
   const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
   const [activeTab, setActiveTab] = useState<LangSubTab>(() =>
     initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? 'waveforms' : 'families'
@@ -143,13 +142,13 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <p className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Africa Atlas · {tOr('languages.title', 'Languages & Linguistics')}
+              {tOr('languages.africa_atlas_eyebrow', 'Africa Atlas')} · {tOr('languages.title', 'Languages & Linguistics')}
             </p>
             <h1 className="text-2xl md:text-4xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display text-balance">
-              {i18n && i18n.language !== 'en' ? tOr('languages.title', 'Languages & Linguistics') : 'Languages & Linguistics of Africa'}
+              {tOr('languages.main_headline', 'Languages & Linguistics of Africa')}
             </h1>
             <p className="density-prose text-sm text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">
-              {tOr('languages.subtitle', 'Home to over 2,000 distinct living languages across 6 major linguistic phyla, representing extraordinary phonetic diversity, indigenous scripts, and dynamic cross-border lingua francas.')}
+              {e('languages.subtitle')}
             </p>
           </div>
 
@@ -285,8 +284,8 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                           langTag={greeting.langTag}
                           languageName={greeting.languageName}
                           subtitle={greeting.meaningEn}
-                          tooltip={`Listen to Welcome in ${greeting.languageName}`}
-                          ariaLabel={`Listen to welcome greeting in ${family.name}`}
+                          tooltip={tOr('languages.listen_welcome_tpl', 'Listen to Welcome in {lang}').replace('{lang}', greeting.languageName)}
+                          ariaLabel={tOr('languages.listen_family_aria_tpl', 'Listen to welcome greeting in {family}').replace('{family}', family.name)}
                         />
                       )}
                     </div>
@@ -357,7 +356,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                       {tOr('languages.phylum_deep_dive', 'Linguistic Phylum Deep Dive')}
                     </span>
                     <h2 className="text-2xl md:text-3xl font-extrabold text-zinc-900 dark:text-zinc-100 mt-1">
-                      {family.name} Phylum
+                      {family.name} {tOr('languages.phylum_word', 'Phylum')}
                     </h2>
                   </div>
                   <div className="flex items-center gap-2.5 text-xs font-mono text-zinc-600 dark:text-zinc-400 tabular-nums">
@@ -381,13 +380,13 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                       <div className="p-4 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-3">
                         <div className="space-y-0.5">
                           <div className="text-2xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">
-                            Welcome Greeting · {deepGreeting.languageName}
+                            {tOr('languages.welcome_greeting_label', 'Welcome Greeting')} · {deepGreeting.languageName}
                           </div>
                           <p className="text-sm font-serif font-bold text-zinc-900 dark:text-zinc-100 italic">
                             "{deepGreeting.nativePhrase}"
                           </p>
                           <p className="text-xs text-zinc-600 dark:text-zinc-400">
-                            Phonetics: <code className="font-mono text-2xs text-emerald-800 dark:text-emerald-400">{deepGreeting.phoneticGuide}</code> · <em>"{deepGreeting.meaningEn}"</em>
+                            {tOr('languages.phonetics_label', 'Phonetics:')} <code className="font-mono text-2xs text-emerald-800 dark:text-emerald-400">{deepGreeting.phoneticGuide}</code> · <em>"{deepGreeting.meaningEn}"</em>
                           </p>
                         </div>
                         <VoiceWelcomeFab
@@ -396,7 +395,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                           langTag={deepGreeting.langTag}
                           languageName={deepGreeting.languageName}
                           subtitle={deepGreeting.meaningEn}
-                          tooltip={`Listen to Welcome in ${deepGreeting.languageName}`}
+                          tooltip={tOr('languages.listen_welcome_tpl', 'Listen to Welcome in {lang}').replace('{lang}', deepGreeting.languageName)}
                         />
                       </div>
                     )}
@@ -422,7 +421,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                                     )
                                   }
                                   className={`${tonal.badge.text} hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500`}
-                                  title={`Explore ${matchedUnRegion} Regional Languages & Scripts`}
+                                  title={tOr('languages.explore_region_langs_tpl', 'Explore {region} Regional Languages & Scripts').replace('{region}', matchedUnRegion)}
                                 >
                                   {r}
                                 </button>
@@ -445,7 +444,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                             }
                             className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
                           >
-                            <span>Trace {FAMILY_ETHNIC_SEED[family.id]} in Ethnic Tree →</span>
+                            <span>{tOr('languages.trace_ethnic_tpl', 'Trace {group} in Ethnic Tree →').replace('{group}', FAMILY_ETHNIC_SEED[family.id])}</span>
                           </button>
                         </div>
                       )}
@@ -513,8 +512,8 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                         langTag={voiceEntry.bcp47Tag}
                         languageName={voiceEntry.language}
                         subtitle={voiceEntry.greetingMeaning}
-                        tooltip={`Listen to greeting in ${voiceEntry.language}`}
-                        ariaLabel={`Listen to greeting in ${lf.name}`}
+                        tooltip={tOr('languages.listen_greeting_tpl', 'Listen to greeting in {lang}').replace('{lang}', voiceEntry.language)}
+                        ariaLabel={tOr('languages.listen_greeting_aria_tpl', 'Listen to greeting in {lang}').replace('{lang}', lf.name)}
                       />
                     )}
                   </div>

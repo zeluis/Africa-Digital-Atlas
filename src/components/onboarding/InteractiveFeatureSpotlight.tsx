@@ -10,6 +10,7 @@ import {
   Maximize2
 } from 'lucide-react';
 import { AfricaUnLogo } from '../AfricaUnLogo';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface InteractiveFeatureSpotlightProps {
   stage: 'history' | 'economy' | 'future';
@@ -20,6 +21,10 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
   stage,
   onQuickAction
 }) => {
+  const tOr = useTOr();
+  const _ed = useLocaleNamespace('editorial');
+  const sp = (k: string) => _ed(`onb_spot.${k}`);
+
   // Stage 1 interactive state: Ethnic group preview
   const [selectedEthnicGroup, setSelectedEthnicGroup] = useState<string>('yoruba');
   // Stage 2 interactive state: Indicator preview
@@ -30,57 +35,57 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
   const ethnicDetails: Record<string, { name: string; region: string; family: string; diaspora: string }> = {
     yoruba: {
       name: 'Yorùbá',
-      region: 'Western Africa (Oyo, Benin, Nigeria)',
-      family: 'Niger-Congo (Defoid)',
-      diaspora: 'Bahia (Candomblé), Cuba (Santería / Lucumí), Trinidad'
+      region: sp('eth_yoruba_reg'),
+      family: sp('eth_yoruba_fam'),
+      diaspora: sp('eth_yoruba_dia')
     },
     akan: {
-      name: 'Akan / Ashanti',
-      region: 'Gold Coast (Ghana, Ivory Coast)',
-      family: 'Niger-Congo (Kwa)',
-      diaspora: 'Jamaica (Coromantee), Suriname (Maroon nations)'
+      name: sp('eth_akan_name'),
+      region: sp('eth_akan_reg'),
+      family: sp('eth_akan_fam'),
+      diaspora: sp('eth_akan_dia')
     },
     kongo: {
       name: 'Bakongo',
-      region: 'Central Africa (Kongo Kingdom, Angola, DRC)',
-      family: 'Bantu (Kikongo)',
-      diaspora: 'Haiti (Petwo rites), Brazil (Capoeira Angola), Cuba (Palo)'
+      region: sp('eth_kongo_reg'),
+      family: sp('eth_kongo_fam'),
+      diaspora: sp('eth_kongo_dia')
     },
     igbo: {
       name: 'Igbo',
-      region: 'Bight of Biafra (Southeastern Nigeria)',
-      family: 'Niger-Congo (Igboid)',
-      diaspora: 'Virginia, Maryland, Barbados, Jamaica'
+      region: sp('eth_igbo_reg'),
+      family: sp('eth_igbo_fam'),
+      diaspora: sp('eth_igbo_dia')
     }
   };
 
   const indicatorStats = {
     gdp: {
-      label: 'Combined Continental GDP',
-      value: '$3.1 Trillion',
-      change: '+4.2% YoY Projected (AfDB)',
-      highlight: 'Driven by internal regional integration via AfCFTA ($3.4T collective market).'
+      label: sp('ind_gdp_label'),
+      value: sp('ind_gdp_val'),
+      change: sp('ind_gdp_chg'),
+      highlight: sp('ind_gdp_hl')
     },
     energy: {
-      label: 'Solar & Renewable Potential',
-      value: '10 Terawatts',
-      change: '60% of World’s Top Solar Irradiance',
-      highlight: 'Morocco Noor complex, Kenya geothermal, and Inga Dam mega-hydropower.'
+      label: sp('ind_nrg_label'),
+      value: sp('ind_nrg_val'),
+      change: sp('ind_nrg_chg'),
+      highlight: sp('ind_nrg_hl')
     },
     youth: {
-      label: 'Youth Median Age',
-      value: '19.7 Years',
-      change: 'World’s Youngest Demographic',
-      highlight: 'Projected to supply 1 in every 3 global workforce entrants by 2050.'
+      label: sp('ind_yth_label'),
+      value: sp('ind_yth_val'),
+      change: sp('ind_yth_chg'),
+      highlight: sp('ind_yth_hl')
     }
   };
 
-  const regionDetails: Record<string, { color: string; nations: number; pop: string; capitalNodes: string }> = {
-    'Northern Africa': { color: '#2563EB', nations: 7, pop: '255 Million', capitalNodes: 'Cairo, Algiers, Casablanca' },
-    'Western Africa': { color: '#16A34A', nations: 16, pop: '430 Million', capitalNodes: 'Lagos, Accra, Dakar, Abidjan' },
-    'Central Africa': { color: '#C026D3', nations: 9, pop: '190 Million', capitalNodes: 'Kinshasa, Luanda, Yaoundé' },
-    'Eastern Africa': { color: '#EAB308', nations: 18, pop: '475 Million', capitalNodes: 'Nairobi, Addis Ababa, Kigali' },
-    'Southern Africa': { color: '#DC2626', nations: 5, pop: '70 Million', capitalNodes: 'Johannesburg, Gaborone, Windhoek' }
+  const regionDetails: Record<string, { labelKey: string; color: string; nations: number; pop: string; capitalNodes: string }> = {
+    'Northern Africa': { labelKey: 'nav.northern_africa', color: '#2563EB', nations: 7, pop: sp('reg_pop_n'), capitalNodes: 'Cairo, Algiers, Casablanca' },
+    'Western Africa': { labelKey: 'nav.western_africa', color: '#16A34A', nations: 16, pop: sp('reg_pop_w'), capitalNodes: 'Lagos, Accra, Dakar, Abidjan' },
+    'Central Africa': { labelKey: 'nav.central_africa', color: '#C026D3', nations: 9, pop: sp('reg_pop_c'), capitalNodes: 'Kinshasa, Luanda, Yaoundé' },
+    'Eastern Africa': { labelKey: 'nav.eastern_africa', color: '#EAB308', nations: 18, pop: sp('reg_pop_e'), capitalNodes: 'Nairobi, Addis Ababa, Kigali' },
+    'Southern Africa': { labelKey: 'nav.southern_africa', color: '#DC2626', nations: 5, pop: sp('reg_pop_s'), capitalNodes: 'Johannesburg, Gaborone, Windhoek' }
   };
 
   return (
@@ -93,14 +98,14 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
           </span>
           <span className="text-xs font-mono font-medium tracking-wide uppercase text-stone-700">
-            {stage === 'history' && 'Interactive Sample • Ethnolinguistic Lineage'}
-            {stage === 'economy' && 'Interactive Sample • Multilateral Indicator Switch'}
-            {stage === 'future' && 'Interactive Sample • UN GeoScheme Regional Nodes'}
+            {stage === 'history' && sp('head_history')}
+            {stage === 'economy' && sp('head_economy')}
+            {stage === 'future' && sp('head_future')}
           </span>
         </div>
         <span className="text-2xs text-stone-500 flex items-center gap-1 font-mono">
           <MousePointerClick className="w-3 h-3 text-stone-400" />
-          <span>Click to explore</span>
+          <span>{sp('click_explore')}</span>
         </span>
       </div>
 
@@ -142,11 +147,11 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 pt-1 text-2xs">
                 <div>
-                  <span className="text-stone-500 block text-3xs uppercase font-mono">Homeland:</span>
+                  <span className="text-stone-500 block text-3xs uppercase font-mono">{sp('homeland')}</span>
                   <span className="font-medium text-stone-800">{ethnicDetails[selectedEthnicGroup].region}</span>
                 </div>
                 <div>
-                  <span className="text-stone-500 block text-3xs uppercase font-mono">Transatlantic Presence:</span>
+                  <span className="text-stone-500 block text-3xs uppercase font-mono">{sp('transatlantic')}</span>
                   <span className="text-amber-800 font-medium">{ethnicDetails[selectedEthnicGroup].diaspora}</span>
                 </div>
               </div>
@@ -169,7 +174,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
               }`}
             >
-              GDP ($3.1T)
+              {sp('btn_gdp')}
             </button>
             <button
               type="button"
@@ -180,7 +185,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
               }`}
             >
-              Renewables (10 TW)
+              {sp('btn_energy')}
             </button>
             <button
               type="button"
@@ -191,7 +196,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
               }`}
             >
-              Youth Demographic (19.7y)
+              {sp('btn_youth')}
             </button>
           </div>
 
@@ -222,6 +227,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           <div className="flex flex-wrap items-center gap-1.5">
             {Object.keys(regionDetails).map((reg) => {
               const isSelected = highlightedZone === reg;
+              const locLabel = tOr(regionDetails[reg].labelKey);
               return (
                 <button
                   key={reg}
@@ -236,7 +242,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   <svg className="w-2 h-2 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
                     <circle cx="4" cy="4" r="4" fill={regionDetails[reg].color} />
                   </svg>
-                  <span>{reg.replace(' Africa', '')}</span>
+                  <span>{locLabel}</span>
                 </button>
               );
             })}
@@ -250,16 +256,16 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   <circle cx="5" cy="5" r="5" fill={regionDetails[highlightedZone].color} />
                 </svg>
                 <span className="font-serif font-bold text-sm text-stone-900">
-                  {highlightedZone}
+                  {tOr(regionDetails[highlightedZone].labelKey)}
                 </span>
               </div>
               <span className="text-3xs font-mono font-semibold text-indigo-800">
-                {regionDetails[highlightedZone].nations} Sovereign States
+                {sp('sovereign_states').replace('{n}', String(regionDetails[highlightedZone].nations))}
               </span>
             </div>
             <div className="flex items-center justify-between text-2xs text-stone-600 pt-0.5">
-              <span>Population: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
-              <span className="text-stone-500">Key Nodes: {regionDetails[highlightedZone].capitalNodes}</span>
+              <span>{tOr('country.population_label')}: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
+              <span className="text-stone-500">{sp('key_nodes')} {regionDetails[highlightedZone].capitalNodes}</span>
             </div>
           </div>
         </div>

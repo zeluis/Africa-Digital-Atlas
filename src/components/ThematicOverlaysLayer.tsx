@@ -14,6 +14,7 @@ import { SOCIAL_INFRASTRUCTURE_DATA, SocialInfrastructureFacility, useAkpSocialI
 import { HERITAGE_SITES_DATA, HeritageSanctuarySite, useAkpCulturalReservesLoaded } from '../data/akpCulturalReserves';
 import { AkpCategory } from '../data/akpDatasets';
 import { ThematicPointOverlaysGroup } from './thematic/ThematicPointOverlaysGroup';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 export type AnyThematicItem =
   | ThematicPulseNode
@@ -73,6 +74,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
   useAkpConflictSecurityLoaded();
   useAkpSocialInfrastructureLoaded();
   useAkpCulturalReservesLoaded();
+  const ed = useLocaleNamespace('editorial');
   const vis = { ...DEFAULT_LAYER_VISIBILITY, ...layerVisibility };
 
   // 1. Continental Corridors & HVDC
@@ -238,7 +240,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
             const offsetX = station.labelOffset?.x ?? 0;
             const offsetY = station.labelOffset?.y ?? 130;
             const hasOffset = Math.abs(offsetX) > 40 || Math.abs(offsetY) > 60;
-            const labelText = `🌐 ${station.city} Landing Station`;
+            const labelText = `🌐 ${station.city} ${ed('tol.landing_station')}`;
             const pillWidth = Math.max(340, labelText.length * 24 + 80);
 
             return (

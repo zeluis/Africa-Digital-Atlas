@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
 import { BookOpen } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const ASPECT_RATIO_CLASS_MAP: Record<string, string> = {
   '1/1': 'aspect-square',
@@ -52,6 +53,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
   const [isLoaded, setIsLoaded] = useState(false);
   const [candidateIdx, setCandidateIdx] = useState(0);
   const [hasFailedAll, setHasFailedAll] = useState(false);
+  const ed = useLocaleNamespace('editorial');
 
   const candidates = React.useMemo(() => {
     const primary = getAssetCandidateUrls(src);
@@ -138,7 +140,7 @@ export const ProgressiveImage: React.FC<ProgressiveImageProps> = ({
       {hasFailedAll && (
         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center p-3 text-center text-xs font-mono text-stone-500 dark:text-stone-400 bg-parchment-muted dark:bg-stone-900/90 border border-stone-300 dark:border-stone-800">
           <BookOpen className="w-5 h-5 text-amber-800/40 dark:text-amber-400/40 mb-1" />
-          <span className="text-3xs uppercase font-bold tracking-wider">Archival Plate Preserved</span>
+          <span className="text-3xs uppercase font-bold tracking-wider">{ed('prog_img.preserved')}</span>
           <span className="text-4xs text-stone-400 dark:text-stone-500 truncate max-w-[90%] mt-0.5">{alt}</span>
         </div>
       )}

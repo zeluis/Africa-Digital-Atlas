@@ -1,5 +1,6 @@
 import React from 'react';
 import { Compass } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CartographicScaleBarProps {
   zoomLevel: number;
@@ -24,6 +25,7 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
   showZoom = true,
   className = ''
 }) => {
+  const e = useLocaleNamespace('editorial');
   // WGS 84 equatorial circumference ~ 40,075 km
   // At latitude phi, 1 degree of longitude ~ 111.32 * cos(phi) km
   // Across the 5,796 px width spanning approximately 72 degrees of longitude:
@@ -58,8 +60,8 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
   if (variant === 'inline') {
     return (
       <div
-        aria-label="Cartographic Scale Bar & Geodesic Coordinate HUD"
-        title="Real-time WGS 84 Geodesic coordinates & dynamic ground scale calibrated to 5,796 × 5,867 spatial grid"
+        aria-label={e('cart_sb.inline_aria')}
+        title={e('cart_sb.inline_title')}
         className={`inline-flex items-center gap-2.5 px-2.5 py-1 rounded-xl bg-zinc-100/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 shadow-2xs select-none transition-all ${className}`}
       >
         {/* Coordinates Readout */}
@@ -107,7 +109,7 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
 
   return (
     <div
-      aria-label="Cartographic Scale Bar & Coordinate HUD"
+      aria-label={e('cart_sb.floating_aria')}
       className={`absolute bottom-20 lg:bottom-4 left-3 sm:left-4 z-20 pointer-events-auto flex flex-col gap-1 p-2 rounded-xl bg-white/92 dark:bg-zinc-950/92 border border-zinc-200/90 dark:border-zinc-800/90 backdrop-blur-md shadow-md text-zinc-700 dark:text-zinc-300 transition-all select-none ${className}`}
     >
       {/* Geodesic WGS 84 Coordinates Header */}
@@ -139,7 +141,7 @@ export const CartographicScaleBar: React.FC<CartographicScaleBarProps> = ({
       >
         <div className="flex items-center justify-between w-full text-4xs font-mono text-zinc-500 dark:text-zinc-400 leading-none tabular-nums">
           <span>0</span>
-          <span>{roundedKm >= 1000 ? `${(roundedKm / 1000).toFixed(0)}k` : roundedKm} km ({roundedMiles} mi)</span>
+          <span>{roundedKm >= 1000 ? `${(roundedKm / 1000).toFixed(0)}k` : roundedKm} km ({roundedMiles} {e('cart_sb.mi_unit')})</span>
         </div>
         <div className="w-full h-[3px] border-b-2 border-l-2 border-r-2 border-zinc-800 dark:border-zinc-200 relative">
           {/* Midpoint tick */}

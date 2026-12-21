@@ -7,7 +7,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { formatCompactOrgName } from '../data/atlas-formatters';
 import { ATLAS_DISPLAY_VERSION, ATLAS_SCHEMA_VERSION } from '../data/platformMetadata';
 import { AtlasDialog } from './common/AtlasDialog';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface DataProvenanceModalProps {
   isOpen: boolean;
@@ -24,8 +24,9 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
 }) => {
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`provenance_ui.${k}`);
   if (!isOpen) return null;
 
   const entity = atlas.getEntity(entityId);
@@ -52,7 +53,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
               <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="font-semibold text-lg text-zinc-900 dark:text-zinc-100">{entity?.name || entityId}</h3>
                 <span className="rounded bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-700/60 px-2 py-0.5 text-xs font-mono text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3" /> Atlas {ATLAS_DISPLAY_VERSION} Verified
+                  <ShieldCheck className="w-3 h-3" /> {e('verified_badge').replace('{version}', ATLAS_DISPLAY_VERSION)}
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400">{indicator?.name || indicatorId}</p>
@@ -61,7 +62,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close data provenance modal"
+            aria-label={e('close_aria')}
             className="rounded-lg p-1.5 text-zinc-500 dark:text-zinc-400 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 hover:text-zinc-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -73,7 +74,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           {/* Current Canonical Observation */}
           <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/40 p-4">
             <span className="text-xs font-semibold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-              Canonical Application Observation
+              {e('canonical_obs')}
             </span>
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-3xl font-bold font-mono text-zinc-900 dark:text-zinc-50 tabular-nums">
@@ -82,13 +83,13 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
               </div>
               <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 bg-white dark:bg-zinc-800/60 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700/50">
                 <Calendar className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
-                <span>Reference Period: <strong className="text-zinc-900 dark:text-zinc-200">{latestObs?.period || 'Latest'}</strong></span>
+                <span>{e('ref_period')} <strong className="text-zinc-900 dark:text-zinc-200">{latestObs?.period || e('latest')}</strong></span>
                 <span aria-hidden="true" className="mx-1">·</span>
-                <span className="capitalize font-medium text-zinc-700 dark:text-zinc-300">Status: {latestObs?.status}</span>
+                <span className="capitalize font-medium text-zinc-700 dark:text-zinc-300">{e('status_label')} {latestObs?.status}</span>
                 {isSessionOverride && (
                   <>
                     <span aria-hidden="true" className="mx-1">·</span>
-                    <span className="font-mono font-bold text-amber-700 dark:text-amber-300">Session Override</span>
+                    <span className="font-mono font-bold text-amber-700 dark:text-amber-300">{e('session_override')}</span>
                     {latestObs?.period !== undefined && (
                       <button
                         type="button"
@@ -96,7 +97,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                           atlas.revertLiveObservation(entityId, indicatorId, latestObs.period);
                         }}
                         className="ms-1.5 px-2 py-0.5 rounded bg-amber-100 hover:bg-amber-200 dark:bg-amber-950/60 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-200 border border-amber-300 dark:border-amber-700 font-mono text-3xs font-bold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                        title="Discard the live-synced override for this session and restore the curated baseline observation"
+                        title={e('revert_tip')}
                       >
                         {tOr('provenance.revert_baseline', 'Revert to Baseline')}
                       </button>
@@ -107,7 +108,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
             </div>
             {latestObs?.notes && (
               <p className="mt-2 text-xs bg-amber-50 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800/40 rounded p-2 text-amber-900 dark:text-amber-200/90">
-                <strong>Methodology Note:</strong> {latestObs.notes}
+                <strong>{e('methodology_note')}</strong> {latestObs.notes}
               </p>
             )}
           </div>
@@ -115,7 +116,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           {/* Source Attribution & Provenance */}
           <div className="space-y-3">
             <h4 className="text-sm font-medium text-zinc-800 dark:text-zinc-300 flex items-center gap-2">
-              <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> Curated Data Source
+              <Database className="w-4 h-4 text-emerald-600 dark:text-emerald-400" /> {e('curated_source')}
             </h4>
             <div className="rounded-xl border border-zinc-200 dark:border-zinc-800/80 bg-zinc-50/70 dark:bg-zinc-800/30 p-4 space-y-2.5 text-sm">
               <div className="flex justify-between items-start gap-2">
@@ -131,14 +132,14 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                 {source?.coverageSummary}
               </p>
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
-                <span className="text-zinc-500 font-mono">Dataset ID: {latestObs?.datasetId || 'WDI_2024'}</span>
+                <span className="text-zinc-500 font-mono">{e('dataset_id')} {latestObs?.datasetId || 'WDI_2024'}</span>
                 {source?.url && (
                   <a
                     href={source.url}
                     {...SAFE_EXTERNAL_LINK_PROPS}
                     className="text-emerald-700 dark:text-emerald-400 hover:text-emerald-600 dark:hover:text-emerald-300 flex items-center gap-1 font-medium underline-offset-2 hover:underline"
                   >
-                    Source Portal <ExternalLink className="w-3 h-3" />
+                    {e('source_portal')} <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
               </div>
@@ -149,17 +150,17 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           {observations.length > 0 && (
             <div className="space-y-3">
               <h4 className="text-sm font-medium text-zinc-800 dark:text-zinc-300 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" /> Ingested Observation History
+                <Layers className="w-4 h-4 text-cyan-600 dark:text-cyan-400" /> {e('obs_history')}
               </h4>
               <div className="overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950/30">
                 <table className="w-full text-left text-xs">
                   <thead className="border-b border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900/80 font-mono text-zinc-600 dark:text-zinc-400">
                     <tr>
-                      <th className="py-2.5 px-3">Year</th>
-                      <th className="py-2.5 px-3">Value</th>
-                      <th className="py-2.5 px-3">Unit</th>
-                      <th className="py-2.5 px-3">Status</th>
-                      <th className="py-2.5 px-3">Source Dataset</th>
+                      <th className="py-2.5 px-3">{e('col_year')}</th>
+                      <th className="py-2.5 px-3">{e('col_value')}</th>
+                      <th className="py-2.5 px-3">{e('col_unit')}</th>
+                      <th className="py-2.5 px-3">{e('col_status')}</th>
+                      <th className="py-2.5 px-3">{e('col_dataset')}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-200/80 dark:divide-zinc-800/60 font-mono">
@@ -190,7 +191,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
           {qualityFlags.length > 0 && (
             <div className="space-y-2">
               <h4 className="text-sm font-medium text-amber-700 dark:text-amber-400 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4" /> Data Quality &amp; Reconciliation Notice
+                <AlertCircle className="w-4 h-4" /> {e('quality_notice')}
               </h4>
               {qualityFlags.map((qf, i) => (
                 <div key={i} className="rounded-lg border border-amber-200 dark:border-amber-800/40 bg-amber-50/70 dark:bg-amber-950/20 p-3 text-xs text-zinc-700 dark:text-zinc-300 space-y-1">
@@ -198,7 +199,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                   <p>{qf.description}</p>
                   {qf.resolution && (
                     <div className="pt-1 text-emerald-700 dark:text-emerald-400 font-medium">
-                      <strong>Resolution:</strong> {qf.resolution}
+                      <strong>{e('resolution_label')}</strong> {qf.resolution}
                     </div>
                   )}
                 </div>
@@ -209,13 +210,13 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
 
         {/* Footer */}
         <div className="border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950/60 px-6 py-3 flex items-center justify-between text-xs text-zinc-600 dark:text-zinc-400">
-          <span>Africa Data Atlas Platform · Schema {ATLAS_SCHEMA_VERSION}</span>
+          <span>{e('footer_schema').replace('{schema}', ATLAS_SCHEMA_VERSION)}</span>
           <button
             type="button"
             onClick={onClose}
             className="rounded-lg bg-zinc-900 dark:bg-zinc-800 hover:bg-zinc-800 dark:hover:bg-zinc-700 text-white dark:text-zinc-200 px-4 py-1.5 font-medium transition-colors cursor-pointer"
           >
-            Close Inspector
+            {e('close_inspector')}
           </button>
         </div>
     </AtlasDialog>
@@ -238,6 +239,8 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
   const [modalOpen, setModalOpen] = React.useState(false);
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`provenance_ui.${k}`);
   const obs = atlas.getLatestObservation(entityId, indicatorId);
   const source = obs ? atlas.getSource(obs.sourceId) : undefined;
   const isSessionOverride = obs ? atlas.isLiveObservationOverride(entityId, indicatorId, obs.period) : false;
@@ -258,12 +261,12 @@ export const DataSourceBadge: React.FC<DataSourceBadgeProps> = ({
             ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-300/80 dark:border-amber-700/60 text-amber-900 dark:text-amber-200 hover:bg-amber-100 dark:hover:bg-amber-900/50'
             : 'bg-zinc-100 dark:bg-zinc-800/80 border-zinc-200 dark:border-zinc-700/60 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200/80 dark:hover:bg-zinc-700/80 hover:text-zinc-900 dark:hover:text-zinc-100'
         } ${className}`}
-        title={isSessionOverride ? 'Session override synced from live API — click for provenance' : 'Click to view full data provenance, methodology and confidence rating'}
+        title={e(isSessionOverride ? 'badge_override_tip' : 'badge_tip')}
       >
         <span className={`w-1.5 h-1.5 rounded-full ${isSessionOverride ? 'bg-amber-500 dark:bg-amber-400' : 'bg-emerald-500 dark:bg-emerald-400'}`} />
         <span className="font-semibold">{formatCompactOrgName(source?.organization || source?.name)}</span>
         <span className="text-zinc-700 dark:text-zinc-400">({obs.period})</span>
-        {isSessionOverride && <span className="font-mono text-3xs font-bold text-amber-800 dark:text-amber-300">· Live</span>}
+        {isSessionOverride && <span className="font-mono text-3xs font-bold text-amber-800 dark:text-amber-300">· {e('live_tag')}</span>}
         {hasConflict && <AlertCircle className="w-3 h-3 text-amber-700 dark:text-amber-400" />}
         {showDetails && <Info className="w-3 h-3 text-zinc-600 dark:text-zinc-400" />}
       </button>

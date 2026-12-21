@@ -23,7 +23,7 @@ import {
 } from '../../utils/exportUtils';
 import { buildRegressionTrendline, type LinearRegressionResult } from '../../utils/statistics';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface CorrelationPoint {
   entityId: string;
@@ -71,9 +71,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
   onVisualizeBivariateOnMap,
   onNavigateTab,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   const [bubbleSizing, setBubbleSizing] = useState<'population' | 'uniform'>('population');
   const [showRegressionLine, setShowRegressionLine] = useState<boolean>(true);
   const chartContainerRef = useRef<HTMLDivElement>(null);

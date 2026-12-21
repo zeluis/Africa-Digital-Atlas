@@ -30,6 +30,7 @@ import { AFRICAN_MOTHER_TONGUES, playMotherTongueAudio, useMotherTonguesAudioLoa
 import { resolveMotherTongueAudioMatch } from '../../data/atlasCrossLinks';
 import { ProgressiveImage } from '../common/ProgressiveImage';
 import { useTranslation } from '../../i18n';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const EXPLICIT_MOTHER_TONGUE_ALIASES: Array<[RegExp, string]> = [
   [/\b(yoruba|egba|ijebu|oyo|ife|ekiti)\b/i, 'yoruba'],
@@ -112,6 +113,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
   onNavigateToLanguages
 }) => {
   const { language } = useTranslation();
+  const _er = useLocaleNamespace('editorial');
+  const ed = (k: string, f?: string) => _er(`ethnic_tree.${k}`, f);
   useMotherTonguesAudioLoaded();
   const [dossier, setDossier] = useState<WikipediaEthnicEntry | null>(null);
   const [isLoading, setIsLoading] = useState<boolean>(true);
@@ -177,7 +180,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             </span>
             {hasPagination && (
               <span className="text-4xs font-mono text-ochre font-semibold">
-                Lineage {currentEthnicIndex + 1} of {totalSiblings}
+                {ed('wiki_lineage_of').replace('{idx}', String(currentEthnicIndex + 1)).replace('{total}', String(totalSiblings))}
               </span>
             )}
           </div>
@@ -189,7 +192,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               type="button"
               onClick={handlePrev}
               className="p-1 rounded-full text-sepia-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Previous ethnic lineage in country"
+              title={ed('wiki_prev_title')}
+              aria-label={ed('wiki_prev_aria')}
             >
               <ChevronLeft className="w-3.5 h-3.5" />
             </button>
@@ -197,7 +201,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               type="button"
               onClick={handleNext}
               className="p-1 rounded-full text-sepia-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Next ethnic lineage in country"
+              title={ed('wiki_next_title')}
+              aria-label={ed('wiki_next_aria')}
             >
               <ChevronRight className="w-3.5 h-3.5" />
             </button>
@@ -209,7 +214,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             type="button"
             onClick={onToggleCollapse}
             className="p-1.5 rounded-full text-sepia-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Expand dossier panel"
+            title={ed('wiki_expand_title')}
+            aria-label={ed('wiki_expand_title')}
           >
             <Maximize2 className="w-3.5 h-3.5" />
           </button>
@@ -217,7 +223,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-full text-sepia-muted hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Close dossier"
+            title={ed('cd_close_btn', 'Close Dossier')}
+            aria-label={ed('cd_close_btn', 'Close Dossier')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -234,7 +241,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         transition={{ type: "spring", damping: 27, stiffness: 330 }}
         className="@container dossier-container absolute top-3.5 right-3.5 bottom-3.5 z-30 w-80 sm:w-96 max-w-[calc(100vw-28px)] flex flex-col rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 shadow-2xl overflow-hidden no-drag"
         id="wikipedia-ethnic-dossier"
-        aria-label={`Encyclopedic dossier for ${ethnicName}`}
+        aria-label={ed('wiki_aside_aria').replace('{name}', ethnicName)}
       >
       {/* 1. Header Bar with Linear Traversal & Collapse */}
       <div className="flex items-center justify-between px-4 py-3 border-b border-stone-200 dark:border-stone-800 bg-parchment/80 dark:bg-stone-950/80 shrink-0">
@@ -245,15 +252,15 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h2 className="text-xs font-serif font-bold text-stone-900 dark:text-stone-100 leading-tight truncate">
-                Wikipedia Cultural Dossier
+                {ed('wiki_heading')}
               </h2>
               <span className="inline-flex items-center px-1.5 py-0.5 text-4xs font-mono font-semibold rounded-md bg-[#1A73E8]/15 text-[#1A73E8] dark:text-[#8AB4F8] border border-[#1A73E8]/30 shrink-0">
                 <ShieldCheck className="w-2.5 h-2.5 mr-0.5" aria-hidden="true" />
-                Verified
+                {ed('wiki_verified', 'Verified')}
               </span>
             </div>
             <p className="text-3xs font-mono text-stone-600 dark:text-stone-400 truncate">
-              {countryName ? `${countryName} Lineage Corpus` : 'Ethno-Historical Monograph'}
+              {countryName ? ed('wiki_corpus_country').replace('{country}', countryName) : ed('wiki_monograph_sub')}
             </p>
           </div>
         </div>
@@ -266,8 +273,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 type="button"
                 onClick={handlePrev}
                 className="w-5 h-5 rounded-full flex items-center justify-center text-ochre-rust dark:text-amber-soft hover:bg-ochre/20 transition-colors cursor-pointer"
-                title="Previous lineage in country"
-                aria-label="Previous ethnic lineage"
+                title={ed('wiki_prev_title')}
+                aria-label={ed('wiki_prev_aria')}
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
@@ -278,8 +285,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 type="button"
                 onClick={handleNext}
                 className="w-5 h-5 rounded-full flex items-center justify-center text-ochre-rust dark:text-amber-soft hover:bg-ochre/20 transition-colors cursor-pointer"
-                title="Next lineage in country"
-                aria-label="Next ethnic lineage"
+                title={ed('wiki_next_title')}
+                aria-label={ed('wiki_next_aria')}
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -291,8 +298,8 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               type="button"
               onClick={onToggleCollapse}
               className="w-7 h-7 rounded-full flex items-center justify-center text-sepia-muted hover:text-ink-warm dark:hover:text-ink-warm-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Collapse to floating ribbon"
-              aria-label="Collapse dossier"
+              title={ed('wiki_collapse_title')}
+              aria-label={ed('wiki_collapse_aria')}
             >
               <ChevronDown className="w-4 h-4" />
             </button>
@@ -302,7 +309,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             type="button"
             onClick={onClose}
             className="w-7 h-7 rounded-full flex items-center justify-center text-sepia-muted hover:text-ink-warm dark:hover:text-ink-warm-light hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            aria-label="Close dossier"
+            aria-label={ed('cd_close_btn', 'Close Dossier')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -332,13 +339,13 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 </h3>
                 <div className="flex items-center gap-1.5 text-3xs text-white/90">
                   <span className="font-mono bg-white/20 px-2 py-0.5 rounded-md backdrop-blur-xs">
-                    Tree Node: {ethnicName}
+                    {ed('wiki_tree_node').replace('{name}', ethnicName)}
                   </span>
                   {countryName && <span>· {countryName}</span>}
                 </div>
               </div>
               <p className="text-3xs opacity-90 truncate mt-1">
-                {dossier.description || `Historic lineage rooted in ${countryName || 'Africa'}`}
+                {dossier.description || ed('wiki_desc_fallback').replace('{country}', countryName || 'Africa')}
               </p>
             </div>
           </div>
@@ -347,14 +354,14 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             <div className="flex items-start justify-between">
               <div>
                 <span className="text-3xs uppercase tracking-wider font-mono text-amber-800 dark:text-amber-300 font-bold">
-                  SOVEREIGN ETHNIC LINEAGE
+                  {ed('wiki_lineage_eyebrow')}
                 </span>
                 <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-stone-100 mt-0.5">
                   {dossier?.canonicalTitle || dossier?.article || `${ethnicName} people`}
                 </h3>
                 <div className="flex items-center gap-2 mt-1.5 flex-wrap text-xs text-stone-600 dark:text-stone-400">
                   <span className="font-mono bg-amber-500/15 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded-md text-3xs font-semibold">
-                    Tree Node: {ethnicName}
+                    {ed('wiki_tree_node').replace('{name}', ethnicName)}
                   </span>
                   {(countryName || regionName) && (
                     <span className="flex items-center gap-1 text-2xs">
@@ -376,7 +383,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               <div className="flex items-center gap-1.5">
                 <Flame className="w-3.5 h-3.5 text-[#BF4342]" aria-hidden="true" />
                 <span className="font-semibold text-2xs text-stone-900 dark:text-stone-100">
-                  Trans-Atlantic Slave Trade (TAST) Cohort
+                  {ed('wiki_tast_heading')}
                 </span>
               </div>
               {tastVolumeShare !== undefined && (
@@ -384,14 +391,14 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                   <svg width="8" height="8" viewBox="0 0 8 8" className="shrink-0" aria-hidden="true">
                     <circle cx="4" cy="4" r="4" fill={cohortColor || '#049B4D'} />
                   </svg>
-                  <span>{tastVolumeShare.toFixed(1)}% Volume</span>
+                  <span>{ed('canvas_cluster_vol').replace('{pct}', tastVolumeShare.toFixed(1))}</span>
                 </span>
               )}
             </div>
             <p className="mt-1 text-2xs text-stone-600 dark:text-stone-400 leading-relaxed">
               {cohortLabel 
-                ? `Mapped within the sovereign embarkation corridor: ${cohortLabel}.`
-                : `Documented demographic departure records cross-referenced in the Du Bois / Emory Trans-Atlantic Slave Trade (TAST) archives.`
+                ? ed('wiki_tast_cohort').replace('{label}', cohortLabel)
+                : ed('wiki_tast_fallback')
               }
             </p>
           </div>
@@ -401,7 +408,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
         <div className="space-y-2">
           <div className="flex items-center justify-between">
             <span className="text-3xs font-bold uppercase tracking-wider font-mono text-stone-600 dark:text-stone-400">
-              ENCYCLOPEDIC SUMMARY
+              {ed('wiki_summary_eyebrow')}
             </span>
             {dossier?.url && (
               <a
@@ -426,7 +433,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 {dossier?.canonicalTitle || dossier?.article || `${ethnicName} people`}
               </h4>
               <span className="text-3xs text-stone-600 dark:text-stone-400 font-mono">
-                Wikipedia Article
+                {ed('wiki_article_tag')}
               </span>
             </div>
 
@@ -434,7 +441,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               <div 
                 id="wikipedia-summary-skeleton"
                 className="space-y-2.5 py-1 min-h-[96px] flex flex-col justify-center"
-                aria-label="Loading summary paragraph"
+                aria-label={ed('wiki_loading_aria')}
                 role="status"
               >
                 <div className="h-3 bg-stone-200 dark:bg-stone-700 rounded-md w-full motion-safe:animate-pulse" />
@@ -448,7 +455,9 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 className="text-stone-800 dark:text-stone-200 leading-relaxed text-[13px] font-serif antialiased min-h-[96px]"
               >
                 {dossier?.extract || 
-                  `The ${dossier?.canonicalTitle || `${ethnicName} people`} are an indigenous African population with extensive documented cultural, linguistic, and historical presence in ${countryName || 'Africa'}.`
+                  ed('wiki_extract_fallback')
+                    .replace('{name}', dossier?.canonicalTitle || `${ethnicName} people`)
+                    .replace('{country}', countryName || 'Africa')
                 }
               </p>
             )}
@@ -466,7 +475,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 onNavigateToLanguages(directMatch?.id);
               }}
               className="w-full mt-2.5 p-3 rounded-2xl bg-gradient-to-r from-emerald-500/10 via-ochre/10 to-amber-500/10 hover:from-emerald-500/20 hover:via-ochre/20 hover:to-amber-500/20 border border-emerald-500/30 dark:border-emerald-500/40 text-ink-warm dark:text-ink-warm-light transition-all duration-200 cursor-pointer flex items-center justify-between group/langDossier shadow-xs hover:shadow-md active:scale-[0.99]"
-              title="Explore 2,000+ African languages and 6 major linguistic phyla in the Languages Atlas"
+              title={ed('wiki_lang_cta_title')}
             >
               <div className="flex items-center gap-2.5 text-left">
                 <div className="w-8 h-8 rounded-xl bg-emerald-500/15 dark:bg-emerald-500/25 border border-emerald-500/30 flex items-center justify-center text-emerald-600 dark:text-emerald-400 group-hover/langDossier:scale-110 transition-transform shadow-xs">
@@ -474,13 +483,13 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                 </div>
                 <div>
                   <div className="text-xs font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
-                    <span>Explore African Languages Atlas</span>
+                    <span>{ed('wiki_lang_cta_heading')}</span>
                     <span className="text-4xs px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-800 dark:text-emerald-300 font-mono font-bold uppercase tracking-wider">
-                      6 Phyla
+                      {ed('dock_lang_phyla')}
                     </span>
                   </div>
                   <div className="text-2xs text-sepia-muted dark:text-bronze-light">
-                    Deep dive into 6 phyla, phonetic roots & spoken greetings
+                    {ed('wiki_lang_cta_sub')}
                   </div>
                 </div>
               </div>
@@ -494,7 +503,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider font-mono text-sepia-muted dark:text-bronze-light">
               <Languages className="w-3.5 h-3.5 text-ochre" />
-              <span>LINGUISTIC LINEAGE PHYLUM</span>
+              <span>{ed('wiki_phylum_heading')}</span>
             </div>
             <div className="flex flex-wrap items-center gap-1.5 p-2.5 rounded-2xl bg-white/40 dark:bg-black/20 border border-parchment-border/60 dark:border-parchment-border-dark/60">
               {languageChain.map((lang, idx) => (
@@ -503,7 +512,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                     type="button"
                     onClick={() => onSelectLinguisticFamily?.(lang)}
                     className="px-2 py-0.5 rounded-md text-2xs font-medium bg-ochre/10 dark:bg-ochre/20 text-ochre-rust dark:text-amber-soft hover:bg-ochre/25 transition-colors cursor-pointer"
-                    title={`Filter by linguistic phylum: ${lang}`}
+                    title={ed('wiki_filter_phylum').replace('{lang}', lang)}
                   >
                     {lang}
                   </button>
@@ -521,7 +530,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider font-mono text-sepia-muted dark:text-bronze-light">
               <MapPin className="w-3.5 h-3.5 text-[#049B4D]" />
-              <span>PRIMARY HOMELAND & TERRITORIES</span>
+              <span>{ed('wiki_homeland_heading')}</span>
             </div>
             <div className="p-2.5 rounded-2xl bg-white/40 dark:bg-black/20 border border-parchment-border/60 dark:border-parchment-border-dark/60 text-2xs text-[#3E342B] dark:text-[#E2D8CC] leading-normal">
               {dossier.homeland}
@@ -534,7 +543,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider font-mono text-sepia-muted dark:text-bronze-light">
               <Users className="w-3.5 h-3.5 text-[#486834]" />
-              <span>SUBGROUPS, TRIBES & CASTES</span>
+              <span>{ed('wiki_subgroups_heading')}</span>
             </div>
             <div className="p-2.5 rounded-2xl bg-white/40 dark:bg-black/20 border border-parchment-border/60 dark:border-parchment-border-dark/60 text-2xs text-[#3E342B] dark:text-[#E2D8CC] leading-normal max-h-24 overflow-y-auto">
               {dossier.subgroups}
@@ -547,7 +556,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider font-mono text-sepia-muted dark:text-bronze-light">
               <Sparkles className="w-3.5 h-3.5 text-ochre-rust" />
-              <span>RELIGIOUS & COSMOLOGICAL TRADITIONS</span>
+              <span>{ed('wiki_religion_heading')}</span>
             </div>
             <div className="p-2.5 rounded-2xl bg-white/40 dark:bg-black/20 border border-parchment-border/60 dark:border-parchment-border-dark/60 text-2xs text-[#3E342B] dark:text-[#E2D8CC] leading-normal">
               {dossier.religion}
@@ -565,16 +574,16 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-1.5 text-3xs font-bold uppercase tracking-wider font-mono text-amber-900 dark:text-amber-200">
                   <Volume2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span>MOTHER TONGUE SOUNDSCAPE</span>
+                  <span>{ed('wiki_soundscape_heading')}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => playMotherTongueAudio(matchedEntry)}
                   className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white text-2xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer active:scale-95"
-                  title="Listen to native greeting and tonal harmonics"
+                  title={ed('wiki_listen_title')}
                 >
                   <Volume2 className="w-3 h-3" />
-                  <span>Listen</span>
+                  <span>{ed('wiki_listen', 'Listen')}</span>
                 </button>
               </div>
 
@@ -596,7 +605,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
                   </p>
                 )}
                 <p className="text-3xs text-sepia-muted dark:text-bronze-mid pt-1 border-t border-amber-500/20">
-                  <strong>Proverb:</strong> {matchedEntry.proverbText} — <em>{matchedEntry.proverbTranslation}</em>
+                  <strong>{ed('wiki_proverb', 'Proverb')}:</strong> {matchedEntry.proverbText} — <em>{matchedEntry.proverbTranslation}</em>
                 </p>
               </div>
             </div>
@@ -632,10 +641,10 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             type="button"
             onClick={onFocusCoordinates}
             className="px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-all cursor-pointer"
-            title="Center tree camera on this ethnic branch"
+            title={ed('wiki_focus_title')}
           >
             <Compass className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" aria-hidden="true" />
-            <span>Focus Node</span>
+            <span>{ed('wiki_focus_btn', 'Focus Node')}</span>
           </button>
         )}
 
@@ -646,7 +655,7 @@ export const WikipediaEthnicDossier: React.FC<WikipediaEthnicDossierProps> = ({
             rel="noopener noreferrer"
             className="flex-1 px-3 py-2 rounded-xl text-xs font-mono font-bold flex items-center justify-center gap-1.5 bg-amber-700 hover:bg-amber-800 text-white shadow-2xs transition-all cursor-pointer active:scale-95"
           >
-            <span>Wikipedia Monograph</span>
+            <span>{ed('wiki_monograph_btn')}</span>
             <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
           </a>
         )}

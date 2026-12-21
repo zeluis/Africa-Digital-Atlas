@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_POWER_POOLS, RegionalPowerPool, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -24,6 +25,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
   region
 }) => {
   useRegionalSpecializedAtlasLoaded();
+  const ed = useLocaleNamespace('editorial');
   const pool: RegionalPowerPool | undefined = REGIONAL_POWER_POOLS[region];
   const tonal = getRegionTonalPalette(region);
   const calmClass = getRegionCalmClass(region);
@@ -44,11 +46,11 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           <div>
             <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
               <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
-                POWER POOL &amp; REGIONAL ENERGY GRID
+                {ed('rpp.eyebrow')}
               </span>
               <span className="text-zinc-400" aria-hidden="true">·</span>
               <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">
-                Est. {pool.establishedYear}
+                {ed('rpp.est_year', { year: pool.establishedYear })}
               </span>
             </div>
             <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
@@ -57,7 +59,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
             </h3>
             <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5 flex items-center gap-2">
               <MapPin className="w-3.5 h-3.5 text-zinc-400" />
-              <span>Secretariat: {pool.headquarters} • Coordinating {pool.participatingNations} Member States</span>
+              <span>{ed('rpp.secretariat', { hq: pool.headquarters, count: pool.participatingNations })}</span>
             </p>
           </div>
 
@@ -65,25 +67,25 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           <div className="flex flex-wrap items-center gap-3">
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
               <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
-                Installed Capacity
+                {ed('rpp.installed_cap')}
               </span>
               <span className="text-lg font-black font-mono text-amber-600 dark:text-amber-400">
-                {(pool.totalInstalledCapacityMW / 1000).toFixed(1)} GW
+                {ed('rpp.gw_fmt', { gw: (pool.totalInstalledCapacityMW / 1000).toFixed(1) })}
               </span>
             </div>
 
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
               <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
-                Peak Demand
+                {ed('rpp.peak_demand')}
               </span>
               <span className="text-lg font-black font-mono text-zinc-800 dark:text-zinc-200">
-                {(pool.peakDemandMW / 1000).toFixed(1)} GW
+                {ed('rpp.gw_fmt', { gw: (pool.peakDemandMW / 1000).toFixed(1) })}
               </span>
             </div>
 
             <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
               <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
-                Reserve Margin
+                {ed('rpp.reserve_margin')}
               </span>
               <span className={`text-lg font-black font-mono ${reserveMargin >= 15 ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'}`}>
                 {reserveMargin > 0 ? `+${reserveMargin}%` : `${reserveMargin}%`}
@@ -97,9 +99,9 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           <div className="flex items-center justify-between text-xs">
             <span className="font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
               <Activity className="w-3.5 h-3.5 text-cyan-500" />
-              Regional Generation Mix Architecture
+              {ed('rpp.gen_mix')}
             </span>
-            <span className="text-zinc-500 font-mono text-2xs">Primary Fuel Source Proportions</span>
+            <span className="text-zinc-500 font-mono text-2xs">{ed('rpp.fuel_props')}</span>
           </div>
 
           {/* Unified Energy Mix Progress Bar */}
@@ -120,21 +122,26 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
                   preserveAspectRatio="none"
                   className="w-full h-full block"
                   role="img"
-                  aria-label={`Generation mix: Hydro ${hydro}%, Solar and Wind ${solar}%${geo > 0 ? `, Geothermal ${geo}%` : ''}, Thermal ${thermal}%`}
+                  aria-label={ed('rpp.mix_aria', {
+                    hydro,
+                    solar,
+                    geo: geo > 0 ? ed('rpp.mix_geo_part', { geo }) : '',
+                    thermal,
+                  })}
                 >
                   <rect x="0" y="0" width={wHydro} height="10" fill="#06b6d4">
-                    <title>Hydro: {hydro}%</title>
+                    <title>{ed('rpp.hydro_pct', { pct: hydro })}</title>
                   </rect>
                   <rect x={wHydro} y="0" width={wSolar} height="10" fill="#10b981">
-                    <title>Solar &amp; Wind: {solar}%</title>
+                    <title>{ed('rpp.solar_pct', { pct: solar })}</title>
                   </rect>
                   {geo > 0 && (
                     <rect x={wHydro + wSolar} y="0" width={wGeo} height="10" fill="#f59e0b">
-                      <title>Geothermal: {geo}%</title>
+                      <title>{ed('rpp.geo_pct', { pct: geo })}</title>
                     </rect>
                   )}
                   <rect x={wHydro + wSolar + wGeo} y="0" width={wThermal} height="10" fill="#f43f5e">
-                    <title>Thermal / Gas / Coal: {thermal}%</title>
+                    <title>{ed('rpp.thermal_pct', { pct: thermal })}</title>
                   </rect>
                 </svg>
               </div>
@@ -145,27 +152,27 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           <div className="flex flex-wrap items-center gap-3 pt-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
               <Waves className="w-3.5 h-3.5 text-cyan-500" />
-              <span>Hydroelectric:</span>
+              <span>{ed('rpp.hydro_label')}</span>
               <span className="font-mono font-bold">{pool.energyMix.hydroPct}%</span>
             </div>
 
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
               <Sun className="w-3.5 h-3.5 text-emerald-500" />
-              <span>Solar & Wind:</span>
+              <span>{ed('rpp.solar_label')}</span>
               <span className="font-mono font-bold">{pool.energyMix.solarWindPct}%</span>
             </div>
 
             {pool.energyMix.geothermalPct > 0 && (
               <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
                 <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                <span>Geothermal:</span>
+                <span>{ed('rpp.geo_label')}</span>
                 <span className="font-mono font-bold">{pool.energyMix.geothermalPct}%</span>
               </div>
             )}
 
             <div className="flex items-center gap-1.5 text-xs font-semibold text-zinc-800 dark:text-zinc-200">
               <Flame className="w-3.5 h-3.5 text-rose-500" />
-              <span>Thermal / Gas / Coal:</span>
+              <span>{ed('rpp.thermal_label')}</span>
               <span className="font-mono font-bold">{pool.energyMix.thermalGasCoalPct}%</span>
             </div>
           </div>
@@ -179,10 +186,10 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <h4 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
             <Layers className="w-5 h-5 text-indigo-500" />
-            Flagship Cross-Border Interconnection Highways
+            {ed('rpp.interconn_title')}
           </h4>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-            High-Voltage Direct Current (HVDC) corridors and supranational synchronization lines
+            {ed('rpp.interconn_sub')}
           </p>
         </div>
 
@@ -190,6 +197,13 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
           {pool.flagshipTransmissionProjects.map((proj, idx) => {
             const isOp = proj.status === 'Operational';
             const isUc = proj.status === 'Under Construction';
+            const statusLabel = isOp
+              ? ed('rpp.status_operational')
+              : isUc
+              ? ed('rpp.status_under_construction')
+              : proj.status === 'Planned'
+              ? ed('rpp.status_planned')
+              : proj.status;
             return (
               <div 
                 key={idx}
@@ -207,7 +221,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
                         ? 'bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border-amber-300 dark:border-amber-700'
                         : 'bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border-indigo-300 dark:border-indigo-700'
                     }`}>
-                      {proj.status}
+                      {statusLabel}
                     </span>
                   </div>
 
@@ -225,9 +239,9 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
                 </div>
 
                 <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
-                  <span className="text-zinc-500">Wheeling Capacity:</span>
+                  <span className="text-zinc-500">{ed('rpp.wheeling_cap')}</span>
                   <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-                    {proj.capacityMW.toLocaleString()} MW
+                    {ed('rpp.mw_fmt', { mw: proj.capacityMW.toLocaleString() })}
                   </span>
                 </div>
               </div>
@@ -238,7 +252,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
         {/* Strategic Continental Grid Vision */}
         <div className="p-4 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/70 dark:bg-black/20 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
           <strong className="text-zinc-900 dark:text-zinc-100 font-bold block mb-1">
-            Continental Master Plan (CMP) Strategic Vision:
+            {ed('rpp.cmp_vision')}
           </strong>
           {pool.strategicVision}
         </div>

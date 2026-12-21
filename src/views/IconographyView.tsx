@@ -36,7 +36,7 @@ import { resolveAssetPath } from '../utils/assetPath';
 import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
 import { useAnimationActive } from '../hooks/useAnimationActive';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 // Curated selection of locally archived, visually striking, high-detail plates
 const HERO_IMAGE_CANDIDATES = [17, 18, 19, 20, 21, 22, 27, 28, 29, 36, 46, 50, 536, 802, 1042];
@@ -81,12 +81,8 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   const [inspectedIllustration, setInspectedIllustration] = useState<SlaveTradeIllustration | null>(null);
   const [illustrationsVersion, setIllustrationsVersion] = useState(0);
   const { density } = useDensity();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   useEffect(() => {
     const unsub = subscribeSlaveTradeIllustrations(() => {
@@ -219,14 +215,14 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 </span>
               </div>
               <p className="text-3xs font-mono text-stone-500 dark:text-stone-400 truncate hidden md:block">
-                18th-Century Viceroyalty of New Spain • Museo Nacional del Virreinato
+                {tOr('iconography.castas_sub', '18th-Century Viceroyalty of New Spain · Museo Nacional del Virreinato')}
               </p>
             </div>
           </div>
 
           {/* Right: Segmented Switchboard to toggle between Archival Plates Grid and Castas */}
           <AtlasTabList<'registry' | 'ingestion'>
-            ariaLabel="Toggle between Archival Plates and Castas series"
+            ariaLabel={tOr('iconography.tab_toggle_aria', 'Toggle between Archival Plates and Castas series')}
             className="relative inline-flex p-1 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shrink-0 shadow-inner self-start sm:self-auto"
             value={activeTab}
             onChange={setActiveTab}
@@ -282,7 +278,9 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             )}
           />
           <div role="status" aria-live="polite" className="sr-only">
-            Castas and Colonial Visual Archive active. Viewing Plate {currentCastasItem.regId}: {currentCastasItem.title}.
+            {tOr('iconography.sr_castas_tpl', 'Castas and Colonial Visual Archive active. Viewing Plate {regId}: {title}.')
+              .replace('{regId}', currentCastasItem.regId)
+              .replace('{title}', currentCastasItem.title)}
           </div>
         </header>
 
@@ -365,14 +363,14 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             <div className="flex flex-wrap items-center gap-2.5">
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-md bg-amber-900/10 dark:bg-amber-400/10 border border-amber-900/15 dark:border-amber-400/20 text-amber-900 dark:text-amber-300 text-xs font-mono font-bold uppercase tracking-wider">
                 <BookOpen className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
-                <span>Scholarly Archival Iconography · Exhibition Plate SI-OB-{heroState.id}</span>
+                <span>{tOr('iconography.exhibition_eyebrow', 'Scholarly Archival Iconography · Exhibition Plate')} SI-OB-{heroState.id}</span>
               </div>
 
               <button 
                 type="button"
                 onClick={rotateHeroImage}
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-stone-200/60 hover:bg-stone-300/80 dark:bg-stone-800/60 dark:hover:bg-stone-700/80 transition-all text-2xs font-mono text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 cursor-pointer shadow-2xs"
-                title="Cross-fade to another archival engraving"
+                title={tOr('iconography.next_plate_title', 'Cross-fade to another archival engraving')}
               >
                 <RefreshCw className="w-3 h-3 text-amber-800 dark:text-amber-400" />
                 <span>{tOr('iconography.next_plate', 'Next Plate')}</span>
@@ -384,7 +382,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             </h1>
 
             <p className="text-sm sm:text-base md:text-lg text-stone-800 dark:text-stone-200 font-serif leading-relaxed max-w-2xl">
-              {tOr('iconography.hero_desc', 'Step into a comprehensive visual registry of the transatlantic crossing. This archival repository recovers over 1,200 engravings, watercolors, and diagrams from the 16th to 19th centuries, documenting the material conditions of slavery and the resilient spirit of pre-colonial African societies.')}
+              {e('iconography.hero_desc')}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 text-xs font-mono text-stone-600 dark:text-stone-400 pt-1">
@@ -418,7 +416,9 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                   setInspectedIllustration(heroState.illustration);
                 }
               }}
-              aria-label={`Inspect ${heroState.title} (SI-OB-${heroState.id}) in archival loupe`}
+              aria-label={tOr('iconography.inspect_plate_aria_tpl', 'Inspect {title} (SI-OB-{id}) in archival loupe')
+                .replace('{title}', heroState.title)
+                .replace('{id}', String(heroState.id))}
               className="w-72 text-left bg-parchment/90 dark:bg-stone-900/90 backdrop-blur-md p-4 rounded-2xl border border-stone-300/80 dark:border-stone-700/80 shadow-md space-y-3 cursor-pointer hover:border-amber-500/50 hover:shadow-lg transition-all group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <div className="relative aspect-4/3 rounded-xl overflow-hidden border border-stone-200 dark:border-stone-800 bg-stone-100 dark:bg-stone-950">
@@ -448,7 +448,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
                 <div className="flex items-center justify-between text-3xs font-mono text-stone-500 dark:text-stone-400 pt-1 border-t border-stone-200/80 dark:border-stone-800/80">
                   <span className="flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                    {heroState.date || 'Historical'}
+                    {heroState.date || tOr('iconography.historical_word', 'Historical')}
                   </span>
                   <span className="flex items-center gap-1 max-w-[120px] truncate" title={heroState.category}>
                     <Tag className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
@@ -484,7 +484,9 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
         </Suspense>
       )}
       <div role="status" aria-live="polite" className="sr-only">
-        Archival Plates Grid active. Featured plate SI-OB-{heroState.id}: {heroState.title}.
+        {tOr('iconography.sr_plates_tpl', 'Archival Plates Grid active. Featured plate SI-OB-{id}: {title}.')
+          .replace('{id}', String(heroState.id))
+          .replace('{title}', heroState.title)}
       </div>
     </section>
   );

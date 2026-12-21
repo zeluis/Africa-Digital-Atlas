@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AnimatePresence } from 'motion/react';
 import { UNRegionName, LiveCountryData } from '../data/types';
 import {
@@ -31,6 +32,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
   liveData = {}
 }) => {
   useAfricaSvgMapLoaded();
+  const ed = useLocaleNamespace('editorial');
   const containerRef = useRef<HTMLDivElement>(null);
   const hoverTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const [tooltipPos, setTooltipPos] = useState<{ x: number; y: number } | null>(null);
@@ -161,10 +163,10 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
       <div className="flex items-center justify-between border-b border-zinc-200 dark:border-zinc-800 pb-3 mb-4 text-xs font-mono font-bold text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-2">
           <span className="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 motion-safe:animate-pulse" />
-          <span>Official UN M49 Classification</span>
+          <span>{ed('avm.m49_badge')}</span>
         </div>
         <span className="text-emerald-600 dark:text-emerald-400 transition-colors duration-200">
-          {hoveredRegion ? `${hoveredRegion} (${REGION_META[hoveredRegion].shortName})` : 'Hover / Tap Region'}
+          {hoveredRegion ? `${hoveredRegion} (${REGION_META[hoveredRegion].shortName})` : ed('avm.hover_tap')}
         </span>
       </div>
 
@@ -178,7 +180,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
           xmlns="http://www.w3.org/2000/svg"
           className="w-full h-full select-none transition-all duration-300 focus:outline-none overflow-visible"
           role="region"
-          aria-label="Official UN M49 Geographic Classification Vector Map of Africa"
+          aria-label={ed('avm.svg_aria')}
         >
           {/* 5 UN M49 African Subregions */}
           {UN_REGIONS.map(regName => {
@@ -196,7 +198,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                 id={`map-region-vector-${meta.shortName.toLowerCase()}`}
                 tabIndex={0}
                 role="button"
-                aria-label={`Explore ${regName}, ${REGIONS_DATA[regName].countries} nations`}
+                aria-label={ed('avm.region_aria', { region: regName, count: REGIONS_DATA[regName].countries })}
                 className="cursor-pointer transition-all duration-300 focus:outline-none group/region"
                 onMouseEnter={(e) => handleRegionHover(regName, e)}
                 onMouseLeave={handleRegionLeave}
@@ -318,21 +320,21 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                       </span>
                     </div>
                     <span className="text-3xs font-mono font-bold text-emerald-400 whitespace-nowrap">
-                      {REGIONS_DATA[hoveredRegion].countries} Nations
+                      {ed('avm.nations_count', { count: REGIONS_DATA[hoveredRegion].countries })}
                     </span>
                   </div>
 
                   {/* Metrics grid */}
                   <div className="grid grid-cols-2 gap-2 text-xs py-1">
                     <div className="bg-zinc-800/60 p-2 rounded-xl border border-zinc-700/50">
-                      <div className="text-3xs text-zinc-400 font-mono">Total Population</div>
+                      <div className="text-3xs text-zinc-400 font-mono">{ed('avm.total_pop')}</div>
                       <div className="font-mono font-bold text-zinc-100 text-sm mt-0.5">
                         {formatCompactNumber(stats.pop)}
                       </div>
                     </div>
 
                     <div className="bg-zinc-800/60 p-2 rounded-xl border border-zinc-700/50">
-                      <div className="text-3xs text-zinc-400 font-mono">Combined GDP</div>
+                      <div className="text-3xs text-zinc-400 font-mono">{ed('avm.combined_gdp')}</div>
                       <div className="font-mono font-bold text-emerald-400 text-sm mt-0.5">
                         {formatCurrency(stats.gdp)}
                       </div>
@@ -342,11 +344,11 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                   {/* Detail footer */}
                   <div className="text-2xs text-zinc-400 space-y-1 border-t border-zinc-800 pt-2 font-mono">
                     <div className="flex justify-between">
-                      <span className="text-zinc-500">Anchor Economy:</span>
+                      <span className="text-zinc-500">{ed('avm.anchor_economy')}</span>
                       <span className="font-bold text-zinc-200">{stats.largest}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-zinc-500">Climate Zone:</span>
+                      <span className="text-zinc-500">{ed('avm.climate_zone')}</span>
                       <span className="text-zinc-300 truncate max-w-[130px]">{stats.climate}</span>
                     </div>
                   </div>
@@ -354,7 +356,7 @@ export const AfricaVectorMap: React.FC<AfricaVectorMapProps> = ({
                   {/* Tap CTA */}
                   <div className="pt-1 text-center">
                     <span className="inline-flex items-center gap-1 text-3xs font-bold text-emerald-400 uppercase tracking-wider">
-                      Explore Region Dossier →
+                      {ed('avm.explore_cta')}
                     </span>
                   </div>
                 </div>

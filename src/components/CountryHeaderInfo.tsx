@@ -19,6 +19,7 @@ import {
   Flame,
   Info
 } from 'lucide-react';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface CountryHeaderInfoProps {
   entityId: string;
@@ -31,6 +32,8 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
   className = ''
 }) => {
   useCountryHeaderDataLoaded();
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
   const metadata = getCountryHeaderData(entityId);
@@ -134,7 +137,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
-                Capital City
+                {tOr('country.capital_city', 'Capital City')}
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.capital}>
                 {metadata.capital}
@@ -156,13 +159,13 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
-                Type of Government
+                {e('chi.govt_type')}
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.governmentType}>
                 {metadata.governmentType}
               </span>
               <span className="text-3xs text-emerald-700 dark:text-emerald-300 block truncate font-medium">
-                Constitutional System
+                {e('chi.const_system')}
               </span>
             </div>
           </div>
@@ -176,14 +179,14 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
-                Independence Date
+                {e('chi.indep_date')}
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.independenceDate}>
                 {metadata.independenceDate}
               </span>
               {metadata.independenceFrom && (
-                <span className="text-3xs text-zinc-600 dark:text-zinc-300 block truncate font-mono" title={`From ${metadata.independenceFrom}`}>
-                  From {metadata.independenceFrom}
+                <span className="text-3xs text-zinc-600 dark:text-zinc-300 block truncate font-mono" title={e('chi.from_power', { power: metadata.independenceFrom })}>
+                  {e('chi.from_power', { power: metadata.independenceFrom })}
                 </span>
               )}
             </div>
@@ -198,7 +201,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             </div>
             <div className="flex-1 min-w-0">
               <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
-                UN Member Date
+                {e('chi.un_member_date')}
               </span>
               <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.unMemberDate}>
                 {metadata.unMemberDate}
@@ -218,7 +221,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
           <div className="flex items-center gap-2">
             <Languages className="w-4 h-4 text-purple-600 dark:text-purple-400" />
             <span className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100 font-mono">
-              Languages
+              {e('chi.languages')}
             </span>
           </div>
 
@@ -226,7 +229,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             {/* Official Languages */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-2xs font-semibold text-purple-700 dark:text-purple-300 min-w-[76px] font-mono">
-                Official:
+                {e('chi.official')}
               </span>
               {metadata.languages.official.map((lang, idx) => (
                 <span
@@ -241,7 +244,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             {/* Most Spoken Vernaculars / National */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
               <span className="text-2xs font-semibold text-zinc-600 dark:text-zinc-300 min-w-[76px] font-mono">
-                Most Spoken:
+                {e('chi.most_spoken')}
               </span>
               {metadata.languages.mostSpoken.map((lang, idx) => (
                 <span
@@ -261,7 +264,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             <div className="flex items-center gap-2">
               <Church className="w-4 h-4 text-amber-600 dark:text-amber-400" />
               <span className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100 font-mono">
-                Religion
+                {e('chi.religion')}
               </span>
             </div>
             <span className="text-3xs px-2 py-0.5 rounded-md bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-200 font-semibold font-mono">
@@ -288,7 +291,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
             <div className="space-y-0.5">
               <div className="flex items-center gap-2">
                 <span className="text-3xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300 font-mono">
-                  Live Capital Time
+                  {e('chi.live_time')}
                 </span>
                 <span translate="no" className="notranslate font-mono text-3xs text-emerald-800 dark:text-emerald-200 font-semibold">
                   · {metadata.timeZoneAbbr} ({metadata.utcOffset})
@@ -314,7 +317,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <div className="space-y-0.5">
                 <div className="flex items-center gap-2 flex-wrap">
                   <span className="text-3xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-300 font-mono">
-                    Capital Climatology · Modeled Diurnal
+                    {e('chi.climatology_label')}
                   </span>
                   {/* C / F Unit Toggle */}
                   <div translate="no" className="notranslate inline-flex rounded-lg bg-zinc-100 dark:bg-zinc-800 p-0.5 border border-zinc-200 dark:border-zinc-700">
@@ -352,7 +355,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                   </span>
                 </div>
                 <span className="text-3xs text-zinc-500 dark:text-zinc-400 block">
-                  Estimated from base climate regime · not a live sensor
+                  {e('chi.estimated_disclaimer')}
                 </span>
               </div>
             </div>

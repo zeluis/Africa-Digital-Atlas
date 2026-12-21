@@ -15,7 +15,7 @@ import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { UN_M49_REGIONS } from '../data/svgGeographySystem';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
 import {
@@ -140,9 +140,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   onNavigateTab
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   const REGION_KEY_MAP: Record<AfricanRegion, string> = {
     'Northern Africa': 'nav.northern_africa',
     'Western Africa': 'nav.western_africa',
@@ -293,7 +291,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     const pulse = 'motion-safe:animate-pulse';
     return (
       <section
-        aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory"
+        aria-label={tOr('regional.aria_label', 'UN M49 African Regional Portals and Macro-Geoscheme Observatory')}
         aria-busy={!wikiAtlasError}
         className="space-y-6 min-h-[760px]"
       >
@@ -358,7 +356,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   }
 
   return (
-    <section aria-label="UN M49 African Regional Portals and Macro-Geoscheme Observatory" className="density-section space-y-6 animate-in fade-in duration-200">
+    <section aria-label={tOr('regional.aria_label', 'UN M49 African Regional Portals and Macro-Geoscheme Observatory')} className="density-section space-y-6 animate-in fade-in duration-200">
       {/* 1. MASTER REGIONAL SELECTOR PANEL */}
       <div 
         id="regional-selector-panel"
@@ -368,7 +366,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           <div className="space-y-1">
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
               <Compass className="w-3.5 h-3.5 text-emerald-500" />
-              {tOr('nav.regions', 'African Regional Portal')} · UN Geoscheme M49
+              {tOr('nav.regions', 'African Regional Portal')} · {tOr('regional.geoscheme_m49', 'UN Geoscheme M49')}
             </span>
             <div className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
               {tOr('regional.select_prompt', 'Select an African Region or Comparative Matrix:')}
@@ -376,7 +374,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           </div>
 
           <AtlasTabList
-            ariaLabel="Select regional dossier"
+            ariaLabel={tOr('regional.select_dossier_aria', 'Select regional dossier')}
             value={viewMode === 'matrix' ? '__matrix__' : selectedRegion}
             onChange={(val) => {
               if (val === '__matrix__') {
@@ -596,7 +594,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
             <AtlasTabList
               id="region-subtabs-ribbon"
-              ariaLabel="Regional dossier thematic sections"
+              ariaLabel={tOr('regional.sections_aria', 'Regional dossier thematic sections')}
               value={activeGroup}
               onChange={selectPrimaryGroup}
               className="flex items-center gap-1.5 overflow-x-auto no-scrollbar scroll-shadow-x p-1.5 rounded-2xl bg-zinc-100/90 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
@@ -643,7 +641,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
             {activeGroup !== 'overview' && (
               <AtlasTabList
-                ariaLabel="Sub-section views"
+                ariaLabel={tOr('regional.sub_views_aria', 'Sub-section views')}
                 value={activeSection}
                 onChange={selectSubSection}
                 className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800 w-fit max-w-full"

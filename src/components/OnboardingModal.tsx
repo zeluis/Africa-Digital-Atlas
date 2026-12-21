@@ -15,7 +15,7 @@ import {
   Globe2,
 } from 'lucide-react';
 import { CanonicalNavTab } from './NavigationDrawer';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTranslation, useTOr } from '../i18n/LanguageContext';
 import { LanguageSelector } from './LanguageSelector';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { OnboardingContinentVisualizer } from './OnboardingContinentVisualizer';
@@ -41,7 +41,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   onClose,
   onNavigate
 }) => {
-  const { t, language } = useTranslation();
+  const { language } = useTranslation();
+  const tOr = useTOr();
   const [currentStepIndex, setCurrentStepIndex] = useState<number>(0);
   const [slideDirection, setSlideDirection] = useState<number>(1);
   const [isMethodologyOpen, setIsMethodologyOpen] = useState<boolean>(false);
@@ -200,7 +201,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
       isOpen={isOpen}
       onClose={handleDirectCloseToDefaultApp}
       id="afriata-onboarding-container"
-      label="Afriata Onboarding Experience"
+      label={tOr('onboarding.dialog_label', 'Afriata Onboarding Experience')}
       closeOnBackdropClick={false}
       overlayClassName="fixed inset-0 z-50"
       className="relative w-full h-full flex flex-col justify-between overflow-hidden select-none"
@@ -279,11 +280,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   Afriata
                 </span>
                 <span className="hidden xs:inline text-emerald-700 dark:text-emerald-300 font-semibold text-xs tracking-widest uppercase whitespace-nowrap">
-                  • Data Atlas
+                  • {tOr('onboarding.data_atlas', 'Data Atlas')}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 sm:gap-2 text-2xs text-stone-600 dark:text-zinc-400 font-normal">
-                <span className="hidden sm:inline">{t('onboarding.curated_orientation', 'Curated Orientation')}</span>
+                <span className="hidden sm:inline">{tOr('onboarding.curated_orientation', 'Curated Orientation')}</span>
                 <span className="hidden sm:inline w-1 h-1 rounded-full bg-amber-500" />
                 <span className="font-mono text-amber-800 dark:text-amber-300 font-semibold whitespace-nowrap">{`${activeScreen.stageNumber} / 04`}</span>
               </div>
@@ -297,11 +298,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               type="button"
               onClick={() => setShowKeyboardShortcuts(!showKeyboardShortcuts)}
               className="p-1.5 sm:px-2.5 sm:py-1.5 rounded-xl text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Keyboard navigation shortcuts (← / → / Esc)"
-              aria-label="Keyboard navigation shortcuts"
+              title={tOr('onboarding.shortcuts_title', 'Keyboard navigation shortcuts (← / → / Esc)')}
+              aria-label={tOr('onboarding.shortcuts_aria', 'Keyboard navigation shortcuts')}
             >
               <Keyboard className="w-3.5 h-3.5 text-stone-600 dark:text-zinc-300" />
-              <span className="hidden md:inline text-2xs font-mono">Shortcuts</span>
+              <span className="hidden md:inline text-2xs font-mono">{tOr('onboarding.shortcuts_btn', 'Shortcuts')}</span>
             </button>
 
             {/* Voice Narration Button */}
@@ -313,8 +314,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700 ring-1 ring-amber-400/40' 
                   : 'bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 border-stone-200 dark:border-zinc-700 hover:bg-stone-200 dark:hover:bg-zinc-700 hover:text-stone-900 dark:hover:text-white'
               }`}
-              title={isSpeaking ? 'Mute narrator voice' : 'Listen with natural African female narrator'}
-              aria-label="Toggle voice narration"
+              title={isSpeaking ? tOr('onboarding.mute_voice', 'Mute narrator voice') : tOr('onboarding.listen_voice', 'Listen with natural African female narrator')}
+              aria-label={tOr('onboarding.toggle_voice_aria', 'Toggle voice narration')}
             >
               {isSpeaking ? (
                 <>
@@ -323,12 +324,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     <span className="w-1 bg-amber-500 dark:bg-amber-300 rounded-full motion-safe:animate-bounce [animation-delay:-0.15s] h-2/3" />
                     <span className="w-1 bg-amber-700 dark:bg-amber-500 rounded-full motion-safe:animate-bounce h-full" />
                   </div>
-                  <span className="hidden sm:inline font-medium text-amber-900 dark:text-amber-200">Narrating</span>
+                  <span className="hidden sm:inline font-medium text-amber-900 dark:text-amber-200">{tOr('onboarding.narrating', 'Narrating')}</span>
                 </>
               ) : (
                 <>
                   <Volume2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400" />
-                  <span className="hidden sm:inline">Audio</span>
+                  <span className="hidden sm:inline">{tOr('onboarding.audio', 'Audio')}</span>
                 </>
               )}
             </button>
@@ -343,8 +344,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               type="button"
               onClick={handleDirectCloseToDefaultApp}
               className="min-touch-target p-2 rounded-xl text-stone-600 dark:text-zinc-300 hover:text-stone-900 dark:hover:text-white bg-stone-100 dark:bg-zinc-800 hover:bg-stone-200 dark:hover:bg-zinc-700 border border-stone-200 dark:border-zinc-700 transition-colors cursor-pointer"
-              title="Close & Enter Data Atlas"
-              aria-label="Close onboarding and enter default app"
+              title={tOr('onboarding.close_title', 'Close & Enter Data Atlas')}
+              aria-label={tOr('onboarding.close_aria', 'Close onboarding and enter default app')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -361,16 +362,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               className="px-4 sm:px-8 py-2 bg-white/95 dark:bg-zinc-900/95 border-b border-stone-200 dark:border-zinc-800 text-xs text-stone-700 dark:text-zinc-300 flex items-center justify-between z-20 backdrop-blur-md shadow-sm"
             >
               <div className="flex flex-wrap items-center gap-4 text-2xs font-mono">
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">→</kbd> Next Screen</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">←</kbd> Previous Screen</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Esc</kbd> Exit to Atlas</span>
-                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Swipe</kbd> Mobile gesture</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">→</kbd> {tOr('onboarding.key_next', 'Next Screen')}</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">←</kbd> {tOr('onboarding.key_prev', 'Previous Screen')}</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Esc</kbd> {tOr('onboarding.key_exit', 'Exit to Atlas')}</span>
+                <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">{tOr('onboarding.key_swipe', 'Swipe')}</kbd> {tOr('onboarding.key_gesture', 'Mobile gesture')}</span>
               </div>
               <button 
                 onClick={() => setShowKeyboardShortcuts(false)}
                 className="text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 text-xs cursor-pointer"
               >
-                Close
+                {tOr('cite_modal.close', 'Close')}
               </button>
             </m.div>
           )}
@@ -462,17 +463,27 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                       <div className="flex items-center gap-2">
                         <span className="w-2 h-2 rounded-full bg-amber-500" />
                         <h2 className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-amber-900 dark:text-amber-300">
-                          Curated Exploratory Gateways
+                          {tOr('onboarding.gateways_title', 'Curated Exploratory Gateways')}
                         </h2>
                       </div>
                       <span className="text-xs text-stone-500 dark:text-zinc-400 font-normal hidden sm:inline">
-                        Tap any topic gateway to navigate directly to its dedicated page
+                        {tOr('onboarding.gateways_hint', 'Tap any topic gateway to navigate directly to its dedicated page')}
                       </span>
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                       {TOPIC_CTAS.map((topic) => {
                         const Icon = topic.icon;
+                        const topicTitleKey =
+                          topic.id === 'explore'
+                            ? 'nav.explore'
+                            : topic.id === 'slave-trade'
+                              ? 'nav.history'
+                              : topic.id === 'research-directory'
+                                ? 'nav.reports'
+                                : topic.id === 'regions'
+                                  ? 'nav.regions'
+                                  : 'nav.analytics';
                         return (
                           <button
                             key={topic.id}
@@ -484,20 +495,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                 <Icon className={`w-4 h-4 ${topic.iconColor}`} />
                               </div>
                               <span className={`text-3xs uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg border ${topic.badgeBg} ${topic.badgeBorder} ${topic.badgeText}`}>
-                                {topic.tag}
+                                {tOr(`onboarding.cta_${topic.id}_tag`, topic.tag)}
                               </span>
                             </div>
                             <div>
                               <h3 className={`font-serif font-bold text-sm text-stone-900 dark:text-zinc-50 flex items-center justify-between ${topic.titleHover} transition-colors`}>
-                                <span>{topic.title}</span>
+                                <span>{tOr(topicTitleKey, topic.title)}</span>
                                 <ChevronRight className="w-4 h-4 text-stone-400 dark:text-zinc-500 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                               </h3>
                               <p className="text-2xs text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
-                                {topic.subtitle}
+                                {tOr(`onboarding.cta_${topic.id}_sub`, topic.subtitle)}
                               </p>
                               <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-3xs font-mono text-stone-500 dark:text-zinc-400">
                                 <span className="w-1 h-1 rounded-full bg-emerald-500" />
-                                <span>{topic.microMetrics}</span>
+                                <span>{tOr(`onboarding.cta_${topic.id}_metrics`, topic.microMetrics)}</span>
                               </div>
                             </div>
                           </button>
@@ -514,20 +525,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                             <AfricaUnLogo size={22} interactive={false} />
                           </div>
                           <span className="text-3xs uppercase font-medium tracking-wider px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200 dark:border-emerald-800/70 text-emerald-800 dark:text-emerald-200 font-semibold">
-                            Core Atlas
+                            {tOr('onboarding.core_atlas', 'Core Atlas')}
                           </span>
                         </div>
                         <div>
                           <h3 className="font-serif font-bold text-sm text-stone-900 dark:text-zinc-50 flex items-center justify-between group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
-                            <span>Complete Overview</span>
+                            <span>{tOr('onboarding.complete_overview', 'Complete Overview')}</span>
                             <ChevronRight className="w-4 h-4 text-emerald-600 dark:text-emerald-400 opacity-0 group-hover:opacity-100 group-hover:translate-x-1 transition-all" />
                           </h3>
                           <p className="text-2xs text-stone-600 dark:text-zinc-300 leading-snug mt-0.5 font-normal">
-                            Master Continental Dashboard, Map, Weather & Indicators
+                            {tOr('onboarding.overview_sub', 'Master Continental Dashboard, Map, Weather & Indicators')}
                           </p>
                           <div className="mt-1.5 pt-1.5 border-t border-stone-100 dark:border-zinc-800 flex items-center gap-1.5 text-3xs font-mono text-emerald-700 dark:text-emerald-300">
                             <span className="w-1 h-1 rounded-full bg-emerald-500" />
-                            <span>54 Flags • Real-time Data Feeds</span>
+                            <span>{tOr('onboarding.overview_metrics', '54 Flags • Real-time Data Feeds')}</span>
                           </div>
                         </div>
                       </button>
@@ -557,15 +568,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           {/* Step Progression Indicators with Step Names */}
           <div className="flex items-center gap-1 sm:gap-1.5">
             {ONBOARDING_SCREENS.map((screen, idx) => {
-              const stepTitles = ['Heritage', 'Realities', 'Horizon', 'Entry'];
+              const stepTitles = [
+                tOr('onboarding.step_heritage', 'Heritage'),
+                tOr('onboarding.step_realities', 'Realities'),
+                tOr('onboarding.step_horizon', 'Horizon'),
+                tOr('onboarding.step_entry', 'Entry'),
+              ];
               return (
                 <button
                   type="button"
                   key={screen.id}
                   onClick={() => handleJumpToStep(idx)}
                   className="min-w-[24px] min-h-[24px] flex items-center justify-center rounded-full cursor-pointer group"
-                  aria-label={`Jump to step ${idx + 1}: ${stepTitles[idx]}`}
-                  title={`Step ${idx + 1}: ${stepTitles[idx]}`}
+                  aria-label={tOr('onboarding.step_jump', 'Jump to step {step}: {title}').replace('{step}', String(idx + 1)).replace('{title}', stepTitles[idx])}
+                  title={tOr('onboarding.step_title', 'Step {step}: {title}').replace('{step}', String(idx + 1)).replace('{title}', stepTitles[idx])}
                 >
                   <span
                     className={`h-2 rounded-full transition-all duration-300 block ${
@@ -587,7 +603,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-zinc-700 hover:text-stone-900 dark:hover:text-white text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-1.5"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back</span>
+                <span>{tOr('onboarding.back', 'Back')}</span>
               </button>
             )}
 
@@ -596,7 +612,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 onClick={handleNext}
                 className={`px-5 py-2 rounded-xl ${activeScreen.actionBtnBg} ${activeScreen.actionBtnHover} ${activeScreen.actionBtnText} text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${activeScreen.actionBtnBorder}`}
               >
-                <span>Next</span>
+                <span>{tOr('onboarding.next', 'Next')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : !showDualEntryPanels ? (
@@ -604,7 +620,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 onClick={() => setShowDualEntryPanels(true)}
                 className={`px-5 py-2 rounded-xl ${activeScreen.actionBtnBg} ${activeScreen.actionBtnHover} ${activeScreen.actionBtnText} text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${activeScreen.actionBtnBorder}`}
               >
-                <span>Enter Space</span>
+                <span>{tOr('onboarding.enter_space', 'Enter Space')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : null}

@@ -6,6 +6,7 @@ import { useAnimationActive } from '../../hooks/useAnimationActive';
 import { canvasToPngBlob, downloadBlob } from '../../utils/exportUtils';
 import { isImeComposingEvent, isFormOrEditableTarget } from '../../hooks/panZoomCore';
 import { drawKingdomArtifact3DScene, type LightingPreset } from './kingdomArtifact3DRenderer';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Box, 
   RotateCw, 
@@ -45,6 +46,9 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
   initialArtifactId,
   onClose
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const artifacts = kingdom.artifacts3D || [];
   const hasArtifacts = artifacts.length > 0;
 
@@ -222,14 +226,14 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-black tracking-tight text-white flex items-center gap-2">
-                  <span>360° Material Culture &amp; Artifact Inspector</span>
+                  <span>{e('art3d_title')}</span>
                   <span className="text-2xs font-mono font-bold text-amber-400">
                     · {kingdom.name}
                   </span>
                 </h2>
               </div>
               <p className="text-xs text-zinc-400">
-                {selectedArtifact ? selectedArtifact.title : `Imperial Heritage Monolith • ${kingdom.capital}`}
+                {selectedArtifact ? selectedArtifact.title : e('art3d_subtitle').replace('{capital}', kingdom.capital)}
               </p>
             </div>
           </div>
@@ -238,16 +242,16 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             <button
               onClick={handleExportPNG}
               className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs font-mono flex items-center gap-1.5 border border-zinc-700 cursor-pointer shadow-xs"
-              title="Export high-resolution PNG render"
+              title={e('art3d_export_title')}
             >
               <Download className="w-4 h-4 text-emerald-400" />
-              <span className="hidden sm:inline">Export PNG</span>
+              <span className="hidden sm:inline">{e('art3d_export_png', 'Export PNG')}</span>
             </button>
 
             <button
               onClick={onClose}
               className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-all cursor-pointer"
-              title="Close inspector (Esc)"
+              title={e('art3d_close_title')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -271,14 +275,14 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
             {/* Top Left Viewport HUD: Camera Presets */}
             <div className="absolute top-4 left-4 flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-900/90 backdrop-blur-md border border-zinc-800 shadow-xl z-10">
-              <span className="text-3xs font-mono text-zinc-400 font-bold px-2">VIEW:</span>
+              <span className="text-3xs font-mono text-zinc-400 font-bold px-2">{e('art3d_view_label', 'VIEW:')}</span>
               {(['front', 'isometric', 'profile', 'top'] as CameraAnglePreset[]).map(preset => (
                 <button
                   key={preset}
                   onClick={() => applyCameraPreset(preset)}
                   className="px-2.5 py-1 rounded-xl text-2xs font-mono font-bold uppercase transition-all bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white cursor-pointer"
                 >
-                  {preset}
+                  {e(`art3d_cam_${preset}`, preset)}
                 </button>
               ))}
             </div>
@@ -296,7 +300,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       : 'bg-zinc-800 text-zinc-400 hover:text-white'
                   }`}
                 >
-                  {l === 'museum_dramatic' ? 'Spotlight' : l === 'gold_warm' ? 'Gold' : l === 'midnight' ? 'Night' : 'Studio'}
+                  {e(`art3d_light_${l}`, l === 'museum_dramatic' ? 'Spotlight' : l === 'gold_warm' ? 'Gold' : l === 'midnight' ? 'Night' : 'Studio')}
                 </button>
               ))}
             </div>
@@ -311,10 +315,10 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       ? 'bg-amber-500 text-zinc-950 font-black shadow-md'
                       : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
-                  title="Toggle 360° auto-rotation"
+                  title={e('art3d_rotate_title')}
                 >
                   <RotateCw className={`w-3.5 h-3.5 ${isAutoRotating ? 'motion-safe:animate-spin-slow' : ''}`} />
-                  <span>{isAutoRotating ? 'Auto 360°' : 'Manual'}</span>
+                  <span>{isAutoRotating ? e('art3d_auto', 'Auto 360°') : e('art3d_manual', 'Manual')}</span>
                 </button>
 
                 <button
@@ -324,10 +328,10 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       ? 'bg-sky-500 text-zinc-950 shadow-md'
                       : 'bg-zinc-800 text-zinc-300 hover:bg-zinc-700'
                   }`}
-                  title="Toggle 3D wireframe mesh topology"
+                  title={e('art3d_wireframe_title')}
                 >
                   <Layers className="w-3.5 h-3.5" />
-                  <span>Wireframe</span>
+                  <span>{e('art3d_wireframe', 'Wireframe')}</span>
                 </button>
 
                 <button
@@ -337,7 +341,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
                       : 'bg-zinc-800 text-zinc-400 hover:bg-zinc-700'
                   }`}
-                  title="Toggle celestial aura particles"
+                  title={e('art3d_particles_title')}
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                 </button>
@@ -345,7 +349,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
               {/* Zoom Scale Controller */}
               <div className="flex items-center gap-2 text-xs font-mono text-zinc-400">
-                <span>Scale:</span>
+                <span>{e('art3d_scale', 'Scale:')}</span>
                 <input
                   type="range"
                   min="0.6"
@@ -366,7 +370,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             {hasArtifacts && (
               <div className="p-3 border-b border-zinc-800 bg-zinc-950/60">
                 <span className="text-3xs font-mono uppercase font-bold text-zinc-400 tracking-wider block mb-2">
-                  Select Kingdom Artifact:
+                  {e('art3d_select_artifact')}
                 </span>
                 <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
                   {artifacts.map(art => {
@@ -393,10 +397,10 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             {/* Dossier Tabs */}
             <div className="flex items-center gap-1 p-2 border-b border-zinc-800 bg-zinc-900/80">
               {([
-                { id: 'overview', label: 'Overview', icon: BookOpen },
-                { id: 'materiality', label: 'Materiality', icon: Scale },
-                { id: 'provenance', label: 'Provenance', icon: ShieldCheck },
-                { id: 'significance', label: 'Significance', icon: Award }
+                { id: 'overview', label: tOr('slave_trade.sec_overview_short', 'Overview'), icon: BookOpen },
+                { id: 'materiality', label: e('art3d_tab_materiality', 'Materiality'), icon: Scale },
+                { id: 'provenance', label: e('art3d_tab_provenance', 'Provenance'), icon: ShieldCheck },
+                { id: 'significance', label: e('art3d_tab_significance', 'Significance'), icon: Award }
               ] as const).map(tab => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -432,7 +436,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                           {selectedArtifact.title}
                         </h3>
                         <p className="text-xs font-serif italic text-zinc-400">
-                          Native Name: {selectedArtifact.nativeTitle}
+                          {e('art3d_native_name')} {selectedArtifact.nativeTitle}
                         </p>
                       </div>
 
@@ -442,13 +446,13 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
                       <div className="grid grid-cols-2 gap-2 text-xs">
                         <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
-                          <span className="text-3xs font-mono uppercase text-zinc-500 block">Material Medium</span>
+                          <span className="text-3xs font-mono uppercase text-zinc-500 block">{e('art3d_material_medium')}</span>
                           <strong className="text-amber-400 font-bold capitalize">
                             {selectedArtifact.material.replace('_', ' ')}
                           </strong>
                         </div>
                         <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800">
-                          <span className="text-3xs font-mono uppercase text-zinc-500 block">Dimensions</span>
+                          <span className="text-3xs font-mono uppercase text-zinc-500 block">{e('art3d_dimensions')}</span>
                           <strong className="text-zinc-200 font-bold text-2xs">
                             {selectedArtifact.dimensions}
                           </strong>
@@ -461,7 +465,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                   {activeTab === 'materiality' && (
                     <div className="space-y-4 animate-in fade-in duration-150">
                       <h4 className="text-xs font-mono uppercase font-bold text-amber-500">
-                        Metallurgical &amp; Fabric Composition
+                        {e('art3d_metallurgical')}
                       </h4>
                       <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
                         <p className="text-xs text-zinc-300 leading-relaxed">
@@ -470,9 +474,9 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       </div>
 
                       <div className="space-y-2">
-                        <span className="text-3xs font-mono uppercase text-zinc-500">Curatorial Shader Parameter</span>
+                        <span className="text-3xs font-mono uppercase text-zinc-500">{e('art3d_shader_param')}</span>
                         <div className="flex items-center justify-between p-3 rounded-2xl bg-zinc-900 border border-zinc-800 font-mono text-xs">
-                          <span className="text-zinc-400">Surface Shader:</span>
+                          <span className="text-zinc-400">{e('art3d_surface_shader')}</span>
                           <span className="text-amber-400 font-bold uppercase">{selectedArtifact.shaderType}</span>
                         </div>
                       </div>
@@ -485,7 +489,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
                         <div className="flex items-center gap-2 text-emerald-400 text-xs font-mono font-bold">
                           <MapPin className="w-4 h-4" />
-                          <span>Original Provenance</span>
+                          <span>{e('art3d_orig_provenance')}</span>
                         </div>
                         <p className="text-xs text-zinc-300">
                           {selectedArtifact.provenance}
@@ -495,7 +499,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                       <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
                         <div className="flex items-center gap-2 text-sky-400 text-xs font-mono font-bold">
                           <Globe2 className="w-4 h-4" />
-                          <span>Current Curatorial Custody</span>
+                          <span>{e('art3d_current_custody')}</span>
                         </div>
                         <p className="text-xs text-zinc-300">
                           {selectedArtifact.currentLocation}
@@ -509,7 +513,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                     <div className="space-y-4 animate-in fade-in duration-150">
                       <div className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-2">
                         <h4 className="text-xs font-mono uppercase font-bold text-amber-500">
-                          Cosmological &amp; Sovereign Authority
+                          {e('art3d_cosmological')}
                         </h4>
                         <p className="text-xs text-zinc-300 leading-relaxed">
                           {selectedArtifact.historicalSignificance}
@@ -522,27 +526,27 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                   <div className="pt-3 border-t border-zinc-800">
                     <div className="flex items-center justify-between mb-2">
                       <span className="text-3xs font-mono uppercase font-bold text-zinc-400">
-                        Scholarly Citation (Chicago Style):
+                        {e('art3d_chicago_label')}
                       </span>
                       <button
                         onClick={handleCopyCitation}
                         className="flex items-center gap-1 text-2xs font-mono text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
                       >
                         {copiedCitation ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedCitation ? 'Copied Citation!' : 'Copy'}</span>
+                        <span>{copiedCitation ? tOr('slave_trade.qb_copied', 'Copied') : tOr('slave_trade.qb_copy', 'Copy')}</span>
                       </button>
                     </div>
                     <div className="p-3 rounded-2xl bg-zinc-950 border border-zinc-800/80 font-serif text-2xs text-zinc-400 leading-relaxed italic">
-                      "{selectedArtifact.title} ({selectedArtifact.nativeTitle})." {selectedArtifact.period}, {selectedArtifact.provenance}. Curated at {selectedArtifact.currentLocation}. Afriata Archival Repository.
+                      "{selectedArtifact.title} ({selectedArtifact.nativeTitle})." {selectedArtifact.period}, {selectedArtifact.provenance}. {selectedArtifact.currentLocation}.
                     </div>
                   </div>
                 </>
               ) : (
                 <div className="p-6 rounded-2xl bg-zinc-950 border border-zinc-800 space-y-3 text-center">
                   <Award className="w-8 h-8 text-amber-400 mx-auto" />
-                  <h4 className="text-sm font-bold text-white">Pan-African Archival Heritage</h4>
+                  <h4 className="text-sm font-bold text-white">{e('art3d_empty_title')}</h4>
                   <p className="text-xs text-zinc-400 leading-relaxed">
-                    Physical material objects for this historical polity are currently documented in oral royal genealogies and regional archaeological excavation field reports.
+                    {e('art3d_empty_body')}
                   </p>
                 </div>
               )}

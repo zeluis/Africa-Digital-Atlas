@@ -4,7 +4,7 @@ import { CountryFlag } from '../CountryFlag';
 import { COUNTRY_HEADER_DATA } from '../../data/countryHeaderData';
 import { getCountrySilhouette } from '../../data/countrySilhouettes';
 import { getCountryRegionTonalPalette } from '../../data/unGeoschemeColors';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface LanguagesCountriesMatrixEntity {
   id: string;
@@ -25,9 +25,9 @@ export const LanguagesCountriesMatrix: React.FC<LanguagesCountriesMatrixProps> =
   filteredCountries,
   onSelectCountry,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`lang_mat.${k}`);
 
   return (
     <div className="space-y-6">
@@ -79,13 +79,13 @@ export const LanguagesCountriesMatrix: React.FC<LanguagesCountriesMatrixProps> =
                   {silhouette && (
                     <div
                       className={`w-12 h-12 flex items-center justify-center p-1.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/70 dark:border-zinc-800/80 ${tonal.card.borderHover} ${tonal.card.bgHover} transition-all shrink-0`}
-                      title={`${entity.name} vector silhouette`}
+                      title={e('silhouette_title').replace('{name}', entity.name)}
                     >
                       <svg
                         viewBox={silhouette.viewBox}
                         className={`w-full h-full max-w-[38px] max-h-[38px] transition-transform duration-300 select-none hover:scale-105 ${tonal.card.accentText}`}
                         xmlns="http://www.w3.org/2000/svg"
-                        aria-label={`${entity.name} map silhouette`}
+                        aria-label={e('silhouette_aria').replace('{name}', entity.name)}
                       >
                         <path
                           d={silhouette.path}
@@ -119,7 +119,7 @@ export const LanguagesCountriesMatrix: React.FC<LanguagesCountriesMatrixProps> =
                       {tOr('languages.official_languages', 'Official Languages')}
                     </span>
                     <p className="text-emerald-800 dark:text-emerald-300 font-medium text-2xs leading-relaxed">
-                      {meta?.languages.official.join(' · ') || 'Not specified'}
+                      {meta?.languages.official.join(' · ') || e('not_specified')}
                     </p>
                   </div>
 
@@ -128,7 +128,7 @@ export const LanguagesCountriesMatrix: React.FC<LanguagesCountriesMatrixProps> =
                       {tOr('languages.widely_spoken', 'Widely Spoken / National')}
                     </span>
                     <p className="text-zinc-700 dark:text-zinc-300 text-2xs leading-relaxed">
-                      {meta?.languages.mostSpoken.join(' · ') || 'Standard regional'}
+                      {meta?.languages.mostSpoken.join(' · ') || e('standard_regional')}
                     </p>
                   </div>
                 </div>

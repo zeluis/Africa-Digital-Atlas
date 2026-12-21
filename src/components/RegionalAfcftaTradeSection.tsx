@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_TRADE_PROFILES, RegionalTradeCorridor, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -28,6 +29,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
   onSelectCountry
 }) => {
   useRegionalSpecializedAtlasLoaded();
+  const ed = useLocaleNamespace('editorial');
   const profile = REGIONAL_TRADE_PROFILES[region];
   const tonal = getRegionTonalPalette(region);
   const calmClass = getRegionCalmClass(region);
@@ -56,7 +58,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             }`}
           >
             <Compass className="w-3.5 h-3.5" />
-            <span>Regional Trade Profile</span>
+            <span>{ed('rafc.tab_profile')}</span>
           </button>
 
           <button
@@ -69,15 +71,15 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             }`}
           >
             <Sliders className="w-3.5 h-3.5 text-amber-500" />
-            <span>Trade Corridor Simulator</span>
+            <span>{ed('rafc.tab_simulator')}</span>
             <span className="text-3xs font-mono px-1.5 py-0.2 rounded bg-amber-500/20 text-amber-700 dark:text-amber-300 font-bold ml-1">
-              NEW
+              {ed('rafc.badge_new')}
             </span>
           </button>
         </div>
 
         <div className="flex items-center gap-2 pr-2 text-xs font-mono text-zinc-500">
-          <span>AfCFTA Guided Trade Initiative Active</span>
+          <span>{ed('rafc.gti_active')}</span>
         </div>
       </div>
 
@@ -98,15 +100,15 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
               <div>
                 <div className="flex items-center gap-2">
                   <span className={`text-2xs font-mono font-bold uppercase tracking-wider ${tonal.card.accentText}`}>
-                    AfCFTA &amp; INTRA-REGIONAL TRADE FLOW VECTORS
+                    {ed('rafc.eyebrow')}
                   </span>
                 </div>
                 <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
                   <TrendingUp className={`w-5 h-5 ${tonal.card.accentText}`} />
-                  {region} Commercial Integration & Corridors
+                  {ed('rafc.title', { region })}
                 </h3>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-                  Tariff liberalization schedules, one-stop border posts (OSBPs), and guided trade initiative value chains
+                  {ed('rafc.subtitle')}
                 </p>
               </div>
 
@@ -117,12 +119,12 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-bold shadow-sm transition-all cursor-pointer"
                 >
                   <Sliders className="w-3.5 h-3.5" />
-                  <span>Launch Live Simulator</span>
+                  <span>{ed('rafc.launch_sim')}</span>
                 </button>
 
                 <div className="px-4 py-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/70 dark:bg-black/20 text-center shadow-xs">
                   <span className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400 block">
-                    Intra-Regional Trade Share
+                    {ed('rafc.intra_share')}
                   </span>
                   <span className={`text-xl font-black font-mono ${tonal.card.accentText}`}>
                     {profile.intraRegionalTradePct}%
@@ -137,7 +139,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-3">
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
               <Layers className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
-              Leading Bilateral Flow Corridors
+              {ed('rafc.leading_flows')}
             </span>
             <div className="space-y-2.5 pt-1">
               {profile.leadingTradePartners.map((item, idx) => (
@@ -160,13 +162,13 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2.5">
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
-              AfCFTA Guided Trade Status
+              {ed('rafc.gti_status')}
             </span>
             <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
               {profile.gtiStatus}
             </p>
             <div className="pt-1">
-              <span className="text-3xs font-mono text-zinc-500 uppercase block mb-1">Priority Value Chains:</span>
+              <span className="text-3xs font-mono text-zinc-500 uppercase block mb-1">{ed('rafc.value_chains')}</span>
               <div className="flex flex-wrap gap-1.5">
                 {profile.keyManufacturedGoods.map((good, idx) => (
                   <span 
@@ -184,7 +186,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2.5">
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
               <AlertCircle className="w-3.5 h-3.5" />
-              Logistics Bottlenecks & NTBs
+              {ed('rafc.bottlenecks')}
             </span>
             <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
               {profile.challenges.map((chal, idx) => (
@@ -203,7 +205,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 mr-2 flex items-center gap-1">
             <Truck className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
-            Select Trade Corridor:
+            {ed('rafc.select_corridor')}
           </span>
           {profile.corridors.map(c => {
             const isSelected = c.id === activeCorridor?.id;
@@ -219,7 +221,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
               >
                 <span>{c.name}</span>
                 <span className="text-3xs font-mono opacity-70 font-normal">
-                  ({c.distanceKm} km)
+                  ({ed('rafc.km_fmt', { km: c.distanceKm })})
                 </span>
               </button>
             );
@@ -237,7 +239,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                   {activeCorridor.name}
                 </h4>
                 <div className="flex flex-wrap items-center gap-1.5 mt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                  <span className="font-mono font-semibold">Connecting Nations:</span>
+                  <span className="font-mono font-semibold">{ed('rafc.connecting_nations')}</span>
                   {activeCorridor.connectingNations.map((nat, i) => (
                     <span 
                       key={i} 
@@ -251,15 +253,15 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
 
               <div className="flex items-center gap-4 text-xs font-mono">
                 <div className="text-right">
-                  <span className="text-zinc-500 block text-3xs uppercase">Annual Flow Value</span>
+                  <span className="text-zinc-500 block text-3xs uppercase">{ed('rafc.annual_flow')}</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm">
                     {activeCorridor.tradeVolumeAnnualUSD}
                   </span>
                 </div>
                 <div className="text-right border-l border-zinc-200 dark:border-zinc-800 pl-4">
-                  <span className="text-zinc-500 block text-3xs uppercase">Route Length</span>
+                  <span className="text-zinc-500 block text-3xs uppercase">{ed('rafc.route_length')}</span>
                   <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
-                    {activeCorridor.distanceKm} km
+                    {ed('rafc.km_fmt', { km: activeCorridor.distanceKm })}
                   </span>
                 </div>
               </div>
@@ -270,7 +272,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
               <div className="p-4 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-1.5 text-xs">
                 <strong className="text-zinc-900 dark:text-zinc-100 font-bold flex items-center gap-1.5">
                   <FileText className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
-                  AfCFTA Tariff Concession Status:
+                  {ed('rafc.tariff_status')}
                 </strong>
                 <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {activeCorridor.afcftaTariffStatus}
@@ -280,7 +282,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
               <div className="p-4 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-1.5 text-xs">
                 <strong className="text-zinc-900 dark:text-zinc-100 font-bold flex items-center gap-1.5">
                   <Sparkles className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
-                  Strategic Logistics Impact:
+                  {ed('rafc.strategic_impact')}
                 </strong>
                 <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                   {activeCorridor.strategicNote}
@@ -292,7 +294,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             <div className="space-y-3">
               <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
                 <Clock className="w-3.5 h-3.5 text-indigo-500" />
-                Key One-Stop Border Posts (OSBP) & Crossing Metrics
+                {ed('rafc.osbp_heading')}
               </span>
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                 {activeCorridor.keyBorderPosts.map((post, idx) => (
@@ -312,9 +314,9 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
                       {post.countries[0]} ↔ {post.countries[1]}
                     </div>
                     <div className="flex items-center justify-between pt-1 border-t border-zinc-100 dark:border-zinc-800 text-2xs">
-                      <span className="text-zinc-500">Avg Clearance:</span>
+                      <span className="text-zinc-500">{ed('rafc.avg_clearance')}</span>
                       <span className="font-mono font-bold text-zinc-800 dark:text-zinc-200">
-                        {post.avgCrossingHours} hrs
+                        {ed('rafc.hrs_fmt', { hrs: post.avgCrossingHours })}
                       </span>
                     </div>
                   </div>

@@ -21,7 +21,7 @@ import {
 } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { usePrefersReducedMotion } from '../../utils/motion';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface SlaveTradeAnalyticsPanelProps {
   epistemicMode: EpistemicMode;
@@ -33,9 +33,8 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
   onNavigateTab,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
 
   const captivesLabel = tOr('slave_trade.unit_captives', 'Captives');
   const embarkedLabel = tOr('slave_trade.col_embarked', 'Captives Embarked');
@@ -82,7 +81,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
             </ResponsiveContainer>
           </div>
           <ChartAccessibleTable
-            caption="Captives embarked by national carrier between 1501 and 1866"
+            caption={_er('st_an.carrier_caption')}
             headers={[tOr('slave_trade.col_carrier', 'Carrier'), embarkedLabel, shareLabel]}
             rows={CARRIER_BREAKDOWN.map(c => [
               c.carrier,
@@ -126,7 +125,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
             </ResponsiveContainer>
           </div>
           <ChartAccessibleTable
-            caption="Embarkation distribution by African coastal region"
+            caption={_er('st_an.region_caption')}
             headers={[tOr('slave_trade.col_region', 'Region'), embarkedLabel, shareLabel]}
             rows={EMBARKATION_REGION_TOTALS.map(r => [
               r.region,

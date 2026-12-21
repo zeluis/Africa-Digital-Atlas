@@ -10,16 +10,23 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: research-integrity-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   research-integrity:
     name: Verify Provenance, Checksums & Editorial Rules
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -32,5 +39,7 @@ jobs:
             npm install
           fi
 
-      - name: Run Typecheck, View Exports, Research Rules & Dataset Checksums
-        run: npm run lint
+      - name: Run Typecheck, View Exports, Research Rules, Checksums & i18n Parity
+        run: |
+          npm run lint
+          node scripts/i18n-audit.mjs

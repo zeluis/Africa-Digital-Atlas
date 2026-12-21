@@ -17,7 +17,7 @@ import {
 } from '../data/externalApisIngestion';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { ApiConnectorsSection } from '../components/provenance/ApiConnectorsSection';
 import { ResearchExportWorkbench } from '../components/provenance/ResearchExportWorkbench';
 
@@ -59,8 +59,8 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   const [batchSyncSummary, setBatchSyncSummary] = useState<string | null>(null);
   const [apiTestResults, setApiTestResults] = useState<Record<string, LiveApiTestResult>>({});
   const [syncedObsKeys, setSyncedObsKeys] = useState<Record<string, boolean>>({});
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) => (i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact);
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const [isAkpModalOpen, setIsAkpModalOpen] = useState(false);
 
   const extendedLoaded = useAtlasExtendedLoaded();
@@ -121,7 +121,12 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
       if (Object.keys(newlySynced).length > 0) {
         setSyncedObsKeys(prev => ({ ...prev, ...newlySynced }));
       }
-      setBatchSyncSummary(`${okCount}/${results.length} ok • ${appliedCount} applied`);
+      setBatchSyncSummary(
+        tOr('quality.batch_summary', '{ok}/{total} ok • {applied} applied')
+          .replace('{ok}', String(okCount))
+          .replace('{total}', String(results.length))
+          .replace('{applied}', String(appliedCount))
+      );
     } catch (e) {
       console.error(e);
       setBatchSyncSummary(tOr('quality.sync_failed', 'Sync failed'));
@@ -193,15 +198,15 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   };
 
   const geoPipelineStages = [
-    { title: 'World Atlas / Natural Earth', desc: '1:10m high-resolution boundary vectors with topological consistency', tech: 'EPSG:4326 WGS84' },
-    { title: 'ISO Normalization', desc: 'Alignment to ISO-3166-1 alpha-2, alpha-3 standard naming convention', tech: 'ISO 3166-1' },
-    { title: 'Numeric Country IDs', desc: 'Curated UN M49 numeric codes (e.g., 566 Nigeria, 710 South Africa)', tech: 'UN M49 Numeric' },
-    { title: 'Africa Extraction', desc: 'Isolated 54 AU sovereign states + 4 islands and geopolitical territories', tech: 'Continental Bounding' },
-    { title: 'UN M49 Classification', desc: 'Categorization into 5 regions: Northern (015), Western (011), Central (017), Eastern (014), Southern (018)', tech: 'UN Geoscheme' },
-    { title: 'Geometry Simplification', desc: 'Visvalingam-Whyatt area-preserving polygon reduction for ultra-fast vector render', tech: 'VW Algorithm' },
-    { title: 'SVG Path Generation', desc: 'Unified 1000x1100 continental map & normalized 420x420 country viewboxes', tech: 'W3C Scalable Vector' },
-    { title: 'Validation & Topological Check', desc: 'Coordinate parity, centroid validation, zero overlapping artifact check', tech: '100% Verified' },
-    { title: 'Embedded Application Assets', desc: 'Zero runtime overhead, instant local rendering, 100% offline-ready vector cache', tech: '0ms Latency' }
+    { title: e('quality.stage1_title'), desc: e('quality.stage1_desc'), tech: 'EPSG:4326 WGS84' },
+    { title: e('quality.stage2_title'), desc: e('quality.stage2_desc'), tech: 'ISO 3166-1' },
+    { title: e('quality.stage3_title'), desc: e('quality.stage3_desc'), tech: 'UN M49 Numeric' },
+    { title: e('quality.stage4_title'), desc: e('quality.stage4_desc'), tech: e('quality.stage4_tech') },
+    { title: e('quality.stage5_title'), desc: e('quality.stage5_desc'), tech: 'UN Geoscheme' },
+    { title: e('quality.stage6_title'), desc: e('quality.stage6_desc'), tech: e('quality.stage6_tech') },
+    { title: e('quality.stage7_title'), desc: e('quality.stage7_desc'), tech: 'W3C Scalable Vector' },
+    { title: e('quality.stage8_title'), desc: e('quality.stage8_desc'), tech: e('quality.stage8_tech') },
+    { title: e('quality.stage9_title'), desc: e('quality.stage9_desc'), tech: e('quality.stage9_tech') }
   ];
 
   const { density } = useDensity();
@@ -485,7 +490,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
                           : navigateToAtlasRoute(`countries/${flag.entityId}?tab=provenance`, onNavigateTab)
                       }
                       className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline cursor-pointer font-mono font-bold"
-                      title={`Inspect ${flag.entityId} provenance audit`}
+                      title={tOr('quality.inspect_flag_title', 'Inspect {id} provenance audit').replace('{id}', flag.entityId)}
                     >
                       {flag.entityId}
                     </button>

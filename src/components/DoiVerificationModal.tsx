@@ -39,6 +39,7 @@ import { getAllReports } from '../data/reportsDataLoader';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile } from '../utils/exportUtils';
 import { readUploadedTextFile } from '../utils/fileUpload';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface DoiVerificationModalProps {
   isOpen: boolean;
@@ -51,6 +52,8 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   onClose,
   initialReportId
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const dv = (k: string) => _er(`doi_mod.${k}`);
   const [activeTab, setActiveTab] = useState<'audit' | 'upload' | 'template'>('audit');
   const [selectedReportId, setSelectedReportId] = useState<string>(initialReportId || '');
   const [verificationResults, setVerificationResults] = useState<Record<string, DoiVerificationResult>>({});
@@ -146,7 +149,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
    */
   const handleProcessUpload = () => {
     if (!uploadText.trim()) {
-      setUploadFeedback({ success: false, message: 'Please paste JSON or drop a file first.' });
+      setUploadFeedback({ success: false, message: dv('err_empty') });
       return;
     }
 
@@ -154,7 +157,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
     if (res.success) {
       setUploadFeedback({ 
         success: true, 
-        message: `Successfully registered ${res.count} publication DOIs into local concordance! Changes are live.` 
+        message: dv('ok_registered').replace('{n}', String(res.count))
       });
       setUserOverrides(getUserConcordanceOverrides());
       // Re-audit the updated reports
@@ -166,7 +169,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
         handleVerifyAll();
       }, 300);
     } else {
-      setUploadFeedback({ success: false, message: res.error || 'Failed to parse JSON concordance file.' });
+      setUploadFeedback({ success: false, message: res.error || dv('err_parse') });
     }
   };
 
@@ -185,7 +188,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
     } catch (err) {
       setUploadFeedback({
         success: false,
-        message: err instanceof Error ? err.message : 'Failed to read uploaded JSON file.'
+        message: err instanceof Error ? err.message : dv('err_read')
       });
     }
   };
@@ -230,7 +233,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
     clearUserConcordanceOverrides();
     setUserOverrides({});
     setConfirmReset(false);
-    setUploadFeedback({ success: true, message: 'Reset concordance to system baseline.' });
+    setUploadFeedback({ success: true, message: dv('ok_reset') });
     handleVerifyAll();
   };
 
@@ -253,13 +256,13 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 id="doi-verification-modal-title" className="text-sm sm:text-lg font-bold text-zinc-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                <span>Crossref DOI Runtime Verification &amp; Concordance</span>
+                <span>{dv('title')}</span>
                 <span className="text-3xs font-mono text-emerald-700 dark:text-emerald-300 font-bold">
-                  · Live API
+                  · {dv('live_api')}
                 </span>
               </h2>
               <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                Validate DOIs against Crossref, prevent 404s, or upload custom mappings.
+                {dv('subtitle')}
               </p>
             </div>
           </div>
@@ -267,7 +270,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close DOI verification modal"
+            aria-label={dv('close_aria')}
             className="min-touch-target flex items-center justify-center p-2 rounded-xl text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
           >
             <X className="w-5 h-5" />
@@ -276,7 +279,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
 
         {/* Navigation Tabs */}
         <AtlasTabList
-          ariaLabel="DOI Verification Sections"
+          ariaLabel={dv('tabs_aria')}
           value={activeTab}
           onChange={setActiveTab}
           className="flex flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-6 bg-white dark:bg-zinc-900 text-xs font-medium shrink-0"
@@ -284,17 +287,17 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
             {
               id: 'audit' as const,
               icon: <Database className="w-3.5 h-3.5" />,
-              label: `Live Crossref Audit (${allReports.length})`,
+              label: dv('tab_audit').replace('{n}', String(allReports.length)),
             },
             {
               id: 'upload' as const,
               icon: <Upload className="w-3.5 h-3.5" />,
-              label: `Upload JSON ${Object.keys(userOverrides).length > 0 ? `(${Object.keys(userOverrides).length})` : ''}`.trim(),
+              label: `${dv('tab_upload')} ${Object.keys(userOverrides).length > 0 ? `(${Object.keys(userOverrides).length})` : ''}`.trim(),
             },
             {
               id: 'template' as const,
               icon: <FileText className="w-3.5 h-3.5" />,
-              label: 'Template & Schema',
+              label: dv('tab_template'),
             },
           ]}
           getTabClassName={(_item, isSelected) =>
@@ -314,10 +317,10 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
               <div className="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 text-xs">
                 <div>
                   <span className="font-bold text-zinc-900 dark:text-white block">
-                    Verify all report DOIs with Crossref
+                    {dv('audit_heading')}
                   </span>
                   <span className="text-zinc-500 dark:text-zinc-400">
-                    Pings <code className="font-mono text-zinc-600 dark:text-zinc-300">api.crossref.org/works/{'{doi}'}</code> to verify title match and eliminate 404s.
+                    {dv('audit_desc')}
                   </span>
                 </div>
 
@@ -329,17 +332,17 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 disabled:opacity-50 text-white font-bold transition-all cursor-pointer shadow-xs"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isVerifying ? 'motion-safe:animate-spin' : ''}`} />
-                    <span>{isVerifying ? 'Validating via Crossref...' : 'Run Full Crossref Audit'}</span>
+                    <span>{isVerifying ? dv('audit_running') : dv('audit_run')}</span>
                   </button>
 
                   <button
                     type="button"
                     onClick={handleExportJson}
                     className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 font-medium transition-all cursor-pointer"
-                    title="Export verified concordance mapping as JSON"
+                    title={dv('export_title')}
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Export JSON</span>
+                    <span>{dv('export_btn')}</span>
                   </button>
                 </div>
               </div>
@@ -367,7 +370,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
 
                             {isUserOverridden && (
                               <span className="text-purple-700 dark:text-purple-300">
-                                · User Concordance Override
+                                · {dv('override_badge')}
                               </span>
                             )}
 
@@ -405,7 +408,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                             ) : result.status === 'mismatch' ? (
                               <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 text-xs font-bold border border-amber-200 dark:border-amber-800">
                                 <AlertTriangle className="w-3.5 h-3.5 text-amber-500" />
-                                <span>Title Mismatch</span>
+                                <span>{dv('status_mismatch')}</span>
                               </span>
                             ) : (
                               <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 text-xs font-bold border border-rose-200 dark:border-rose-800">
@@ -414,14 +417,15 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                               </span>
                             )
                           ) : (
-                            <span className="text-xs text-zinc-400 italic">Not audited yet</span>
+                            <span className="text-xs text-zinc-400 italic">{dv('not_audited')}</span>
                           )}
 
                           <button
                             type="button"
                             onClick={() => handleVerifySingle(report.id)}
                             className="p-1.5 rounded-lg text-zinc-400 hover:text-zinc-800 dark:hover:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                            title="Verify this single DOI with Crossref"
+                            title={dv('verify_single_title')}
+                            aria-label={dv('verify_single_title')}
                           >
                             <RefreshCw className="w-3.5 h-3.5" />
                           </button>
@@ -435,7 +439,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                             <div className="flex items-start gap-2 text-emerald-700 dark:text-emerald-300">
                               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
                               <div>
-                                <p className="font-semibold">Verified against Crossref registry:</p>
+                                <p className="font-semibold">{dv('res_verified')}:</p>
                                 <p className="text-zinc-700 dark:text-zinc-300 italic">"{result.actualTitle}"</p>
                                 <p className="text-zinc-500 dark:text-zinc-400 mt-0.5">
                                   {result.journal} • {result.authors?.slice(0, 3).join(', ')} ({result.publishedYear})
@@ -449,9 +453,9 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                               <div className="flex items-start gap-2 text-amber-800 dark:text-amber-300">
                                 <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-500" />
                                 <div>
-                                  <p className="font-bold">DOI resolves, but Crossref title differs from report:</p>
-                                  <p className="text-zinc-700 dark:text-zinc-300 italic">Crossref registered title: "{result.actualTitle}"</p>
-                                  <p className="text-zinc-500 dark:text-zinc-400">Similarity index: {Math.round((result.similarityScore || 0) * 100)}%</p>
+                                  <p className="font-bold">{dv('res_mismatch')}</p>
+                                  <p className="text-zinc-700 dark:text-zinc-300 italic">{dv('res_reg_title')}: "{result.actualTitle}"</p>
+                                  <p className="text-zinc-500 dark:text-zinc-400">{dv('res_sim')}: {Math.round((result.similarityScore || 0) * 100)}%</p>
                                 </div>
                               </div>
 
@@ -463,7 +467,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 dark:bg-amber-950 dark:hover:bg-amber-900 text-amber-900 dark:text-amber-200 text-2xs font-semibold cursor-pointer"
                                 >
                                   <Search className="w-3 h-3" />
-                                  <span>{searchingId === report.id ? 'Searching Crossref...' : 'Auto-Find Matching DOI on Crossref'}</span>
+                                  <span>{searchingId === report.id ? dv('searching') : dv('auto_find')}</span>
                                 </button>
 
                                 <a
@@ -471,7 +475,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   {...SAFE_EXTERNAL_LINK_PROPS}
                                   className="flex items-center gap-1 text-2xs text-zinc-600 dark:text-zinc-400 hover:underline"
                                 >
-                                  <span>Search Google Scholar</span>
+                                  <span>{dv('scholar')}</span>
                                   <ExternalLink className="w-3 h-3" />
                                 </a>
                               </div>
@@ -483,9 +487,9 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                               <div className="flex items-start gap-2 text-rose-700 dark:text-rose-300">
                                 <XCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-500" />
                                 <div>
-                                  <p className="font-bold">DOI Not Found (404) in Crossref:</p>
+                                  <p className="font-bold">{dv('res_404_title')}</p>
                                   <p className="text-zinc-600 dark:text-zinc-400">
-                                    This DOI is not minted in Crossref. Navigating directly to <code className="font-mono">doi.org/{result.doi}</code> will return a 404 page.
+                                    {dv('res_404_desc').replace('{doi}', result.doi)}
                                   </p>
                                 </div>
                               </div>
@@ -498,7 +502,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   className="flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-2xs font-semibold cursor-pointer"
                                 >
                                   <Search className="w-3 h-3" />
-                                  <span>Search Crossref for Real Paper</span>
+                                  <span>{dv('search_real')}</span>
                                 </button>
 
                                 <a
@@ -506,7 +510,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                   {...SAFE_EXTERNAL_LINK_PROPS}
                                   className="flex items-center gap-1 text-2xs text-blue-600 dark:text-blue-400 hover:underline"
                                 >
-                                  <span>Safe Fallback: Google Scholar</span>
+                                  <span>{dv('scholar_fallback')}</span>
                                   <ExternalLink className="w-3 h-3" />
                                 </a>
                               </div>
@@ -517,7 +521,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                           {candidates && candidates.length > 0 && (
                             <div className="mt-3 pt-3 border-t border-zinc-200 dark:border-zinc-800 space-y-2">
                               <span className="font-bold text-zinc-900 dark:text-white block">
-                                Top Crossref Candidates found for this paper:
+                                {dv('cand_heading')}
                               </span>
                               <div className="space-y-1.5">
                                 {candidates.slice(0, 3).map((cand, idx) => (
@@ -553,7 +557,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                       }}
                                       className="px-2 py-1 rounded bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-3xs whitespace-nowrap cursor-pointer shadow-2xs"
                                     >
-                                      Use This DOI
+                                      {dv('use_doi')}
                                     </button>
                                   </div>
                                 ))}
@@ -575,10 +579,10 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-xs text-amber-900 dark:text-amber-200 space-y-1.5">
                 <p className="font-bold flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                  <span>How to upload your custom Report DOIs JSON</span>
+                  <span>{dv('up_heading')}</span>
                 </p>
                 <p className="text-amber-800 dark:text-amber-300 leading-relaxed">
-                  You can upload a JSON file containing report titles or IDs and their verified DOIs / URLs. The app will immediately link to these publications across the reader, citation chips, and export drawers, bypassing any dead or unverified default links.
+                  {dv('up_desc')}
                 </p>
               </div>
 
@@ -586,11 +590,11 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
                   <label className="font-bold text-zinc-900 dark:text-white">
-                    Paste JSON or Select File:
+                    {dv('up_label')}
                   </label>
                   <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 font-medium transition-all cursor-pointer">
                     <Upload className="w-3.5 h-3.5" />
-                    <span>Choose JSON File</span>
+                    <span>{dv('up_choose')}</span>
                     <input 
                       type="file" 
                       accept=".json,application/json" 
@@ -625,7 +629,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs transition-all cursor-pointer shadow-xs"
                   >
                     <CheckCircle2 className="w-4 h-4" />
-                    <span>Apply Concordance Mapping</span>
+                    <span>{dv('apply_btn')}</span>
                   </button>
 
                   {Object.keys(userOverrides).length > 0 && (
@@ -638,14 +642,14 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
-                            <span>Confirm Reset ({Object.keys(userOverrides).length})</span>
+                            <span>{dv('confirm_reset').replace('{n}', String(Object.keys(userOverrides).length))}</span>
                           </button>
                           <button
                             type="button"
                             onClick={() => setConfirmReset(false)}
                             className="px-2.5 py-2 rounded-xl text-zinc-600 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-medium cursor-pointer"
                           >
-                            Cancel
+                            {dv('cancel')}
                           </button>
                         </>
                       ) : (
@@ -655,7 +659,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                           className="flex items-center gap-1.5 px-3 py-2 rounded-xl text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-medium cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>Clear Overrides ({Object.keys(userOverrides).length} Active)</span>
+                          <span>{dv('clear_overrides').replace('{n}', String(Object.keys(userOverrides).length))}</span>
                         </button>
                       )}
                     </div>
@@ -670,10 +674,10 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
             <div className="space-y-5 text-xs">
               <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <span className="font-bold text-zinc-900 dark:text-white block">
-                  Download Pre-Populated Concordance Template
+                  {dv('tpl_heading')}
                 </span>
                 <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  We generate a ready-to-fill JSON file with all the titles, report IDs, authors, and existing DOIs from your atlas. You can open it in any text editor, replace or verify the DOIs, and upload it in Tab 2.
+                  {dv('tpl_desc')}
                 </p>
 
                 <div className="pt-2">
@@ -683,14 +687,14 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                     className="flex items-center gap-2 px-4 py-2 rounded-xl bg-zinc-900 dark:bg-white text-white dark:text-zinc-900 font-bold text-xs transition-all cursor-pointer shadow-xs"
                   >
                     <Download className="w-4 h-4" />
-                    <span>Download Pre-Populated Template (JSON)</span>
+                    <span>{dv('tpl_btn')}</span>
                   </button>
                 </div>
               </div>
 
               <div className="space-y-2">
                 <span className="font-bold text-zinc-800 dark:text-zinc-200 block">
-                  Accepted JSON Structure:
+                  {dv('schema_heading')}:
                 </span>
                 <pre className="p-4 rounded-2xl bg-zinc-950 text-zinc-200 font-mono text-2xs overflow-x-auto border border-zinc-800">
 {`[
@@ -716,7 +720,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
         <div className="p-4 sm:p-5 safe-pb border-t border-zinc-200 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-3 text-xs bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
           <div className="flex items-center gap-2 text-zinc-500">
             <Globe2 className="w-4 h-4 text-emerald-500 shrink-0" />
-            <span>Connected to Crossref Open REST API (<code className="font-mono">api.crossref.org</code>)</span>
+            <span>{dv('footer_api')}</span>
           </div>
 
           <button
@@ -724,7 +728,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 font-bold transition-all cursor-pointer"
           >
-            Close
+            {dv('close')}
           </button>
         </div>
     </AtlasDialog>

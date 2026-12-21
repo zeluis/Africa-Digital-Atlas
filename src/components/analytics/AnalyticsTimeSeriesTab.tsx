@@ -17,7 +17,7 @@ import { CountryFlag } from '../CountryFlag';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const COUNTRY_COLORS = [
   '#10b981',
@@ -54,9 +54,9 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
   loadSavedLabel,
   onNavigateTab,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`analytics_ts.${k}`);
 
   return (
     <div className="density-section space-y-6 animate-in fade-in duration-150">
@@ -197,7 +197,7 @@ export const AnalyticsTimeSeriesTab: React.FC<AnalyticsTimeSeriesTabProps> = ({
           </ResponsiveContainer>
         </div>
         <ChartAccessibleTable
-          caption={`${currentIndicator.name} multi-country trajectory from 2015 to 2024`}
+          caption={d('table_caption').replace('{indicator}', currentIndicator.name)}
           headers={[tOr('analytics.year_col', 'Year'), ...selectedCountries.map((id) => atlas.getEntity(id)?.name || id)]}
           rows={timeSeriesData.map((pt) => [
             pt.year ?? '',

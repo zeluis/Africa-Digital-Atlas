@@ -8,6 +8,9 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { readUploadedTextFile } from '../utils/fileUpload';
 import { readStorageJson, writeStorageJson } from '../utils/storageCache';
 import { getCategoryTextClass } from '../utils/categoryTheme';
+import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
+import { fetchWithTimeout } from '../utils/apiClient';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   X, 
   Upload, 
@@ -30,168 +33,35 @@ interface NotebookIngestionModalProps {
   defaultTargetPipeline?: 'reports' | 'working-papers';
 }
 
-const SAMPLE_REPORT_MARKDOWN = `---
-id: "report-genetics-sahelian-pastoral-corridors"
-title: "Genomic Continuity and Iron Age Metallurgy Across Sahelian Pastoral Corridors"
-subtitle: "Whole-Genome Admixture Reconstruction and Archaeometallurgical Stratigraphy (800 BCE – 1400 CE)"
-date: "2026-10-04"
-version: "1.0"
+interface NotebookSampleTemplates {
+  report: string;
+  workingPaper: string;
+}
 
-author:
-  name: "Afriata"
-  type: "Interdisciplinary Research & Knowledge Initiative"
-  role: "Institutional / Project Author"
-  platform: "Afriata Research Platform"
+const notebookTemplatesUrl = resolveLazyAssetUrl(
+  () => new URL('../data/notebookSampleTemplates.json', import.meta.url).href
+);
 
-publication:
-  series: "Afriata Scholarly Research Reports"
-  type: "research_report"
-  status: "Research Edition"
-  language: "en"
-  citationStyle: "Chicago Author-Date"
-  category: "Afriata Scholarly Research Reports"
-
-research:
-  disciplines:
-    - "Paleogenomics"
-    - "Archaeometallurgy"
-    - "Sahelian History"
-  methodology: "High-coverage ancient DNA sequencing and slag isotope ratio synthesis"
-
-ai_assistance:
-  enabled: true
-  system: "Anthropic"
-  role:
-    - "Research discovery"
-    - "Source synthesis"
-    - "Information organization"
-  status: "AI-assisted"
-  accountability: "Afriata"
-
-section: "reports"
-pillar: "genetics"
-
-regions:
-  - "Western Africa"
-  - "Northern Africa"
-
-countries:
-  - "MLI"
-  - "SEN"
-  - "MRT"
-  - "NER"
-
-tags:
-  - "Ancient DNA"
-  - "Sahelian Metallurgy"
-  - "Trans-Saharan Trade"
-
-icon: "ph:dna-bold"
-readTimeMinutes: 18
-featured: true
----
-
-## Executive Summary
-Recent high-coverage paleogenomic sequencing across the Middle Niger and Senegal river valleys reveals deep demographic continuity linking Iron Age bloomery furnace complexes to contemporary Mande and Fulani populations (MacEachern, 2018). By integrating isotopic slag signatures with identity-by-descent (IBD) haplotype sharing, we demonstrate that early urban clusters functioned as autonomous technological hubs centuries prior to trans-Saharan caravan consolidation (McIntosh, 2005).
-
-## 1. Paleogenomic Stratigraphy of the Middle Niger
- Genome-wide single nucleotide polymorphism (SNP) arrays extracted from 42 osteological remains across Jenne-Jeno and Méma exhibit pronounced affinity with modern Western African linguistic phyla (Fortes-Lima et al., 2024).
-
-**Key Takeaway:** Early Sahelian urbanization was driven by endogenous agropastoral and metallurgical specialization rather than external demographic replacement.
-
-> "The genomic record of the Inland Niger Delta preserves an unbroken 2,500-year signature of non-hierarchical urban craft networks."
-
-## References
-- Fortes-Lima, C. et al. (2024). The genetic history of the Sahel and West African populations. Nature, 625, 412-425. https://doi.org/10.1038/s41586-023-06770-6
-- MacEachern, S. (2018). Searching for Boko Haram: A History of Violence in Central Africa. Oxford University Press. https://doi.org/10.1093/oso/9780190492526.001.0001
-- McIntosh, R. J. (2005). Ancient Middle Niger: Urbanism and the Self-Organizing Landscape. Cambridge University Press. https://doi.org/10.1017/CBO9780511614262
-`;
-
-const SAMPLE_WORKING_PAPER_MARKDOWN = `---
-id: "wp-development-atlantic-fiscal-counterfactuals"
-title: "Counterfactual Capital Accumulation and Maritime Insurance in the Atlantic System"
-subtitle: "Afriata Working Paper on Shapley Value Decompositions and Port-City Industrialization"
-date: "2026-10-04"
-version: "1.0"
-
-author:
-  name: "Afriata"
-  type: "Interdisciplinary Research & Knowledge Initiative"
-  role: "Institutional / Project Author"
-  platform: "Afriata Research Platform"
-
-publication:
-  series: "Afriata Working Paper & Policy Brief Series"
-  seriesNumber: "Afriata Working Paper No. 09"
-  type: "working_paper"
-  status: "Working Paper Pre-Print"
-  language: "en"
-  citationStyle: "Chicago Author-Date"
-  category: "Afriata Working Paper & Policy Brief Series"
-  jelCodes:
-    - "N17"
-    - "O10"
-    - "F54"
-
-research:
-  disciplines:
-    - "Historical Economics"
-    - "Atlantic Economy"
-    - "Quantitative Economic History"
-  methodology: "Spatial general-equilibrium calibration and Shapley decomposition"
-
-ai_assistance:
-  enabled: true
-  system: "Anthropic"
-  role:
-    - "Research discovery"
-    - "Source synthesis"
-    - "Information organization"
-  status: "AI-assisted"
-  accountability: "Afriata"
-
-section: "working-papers"
-pillar: "development"
-
-regions:
-  - "Western Africa"
-  - "Caribbean"
-  - "Europe"
-
-countries:
-  - "GHA"
-  - "GBR"
-  - "JAM"
-
-tags:
-  - "Economic Development"
-  - "Shapley Decomposition"
-  - "Working Paper"
-
-icon: "ph:scales-bold"
-readTimeMinutes: 20
-featured: true
----
-
-## Abstract
-This working paper develops a multi-region spatial general-equilibrium framework isolating the net coercion rent of plantation commodity chains from general Atlantic trade integration (Heblich et al., 2023). Using British emancipation compensation records alongside port-level marine underwriting ledgers, we bound the domestic capital reallocation parameter φ ∈ [0, 1] across competing counterfactual regimes (Derenoncourt, 2025).
-
-## 1. Estimands: Gross Value Added vs. Net Surplus
-Subtracting gross plantation output from metropolitan GDP conflates scale with causal contribution (Rönnbäck, 2018). We define net surplus relative to the next-best feasible deployment of shipping, credit, and manufacturing labor.
-
-| Scenario | Removed Mechanism | Counterfactual Reallocation Rule |
-|----|----|----|
-| C0 | Transatlantic Slave Trade | Alternative labor supply at market-clearing wage |
-| C1 | Plantation Coercion Rent | Factor redeployment with endogenous savings φ |
-| C2 | Full Atlantic Slave System | Joint general-equilibrium price adjustment |
-
-**Key Takeaway:** Dynamic learning-by-doing in textiles and marine finance amplifies first-round net surplus under partial factor reallocation.
-
-## References
-- Derenoncourt, E. (2025). Atlantic Slavery's Impact on European and British Economic Development. Journal of Historical Political Economy, 5(1), 1-19.
-- Heblich, S., Redding, S. J., & Voth, H.-J. (2023). Slavery and the British Industrial Revolution. NBER Working Paper 30451. https://doi.org/10.3386/w30451
-- Rönnbäck, K. (2018). On the economic importance of the slave plantation complex to the British economy. Journal of Global History, 13(3), 309-327.
-`;
+let cachedTemplates: NotebookSampleTemplates | null = null;
+async function loadNotebookSampleTemplates(): Promise<NotebookSampleTemplates> {
+  if (cachedTemplates) return cachedTemplates;
+  try {
+    const res = await fetchWithTimeout(notebookTemplatesUrl, { timeoutMs: 8000 });
+    if (res.ok) {
+      const data = (await res.json()) as Partial<NotebookSampleTemplates>;
+      if (typeof data.report === 'string' && typeof data.workingPaper === 'string') {
+        cachedTemplates = { report: data.report, workingPaper: data.workingPaper };
+        return cachedTemplates;
+      }
+    }
+  } catch {
+    // Fallback to minimal skeleton offline
+  }
+  return {
+    report: '---\nid: "report-custom"\ntitle: "Custom Research Report"\npillar: "development"\n---\n\n## Executive Summary\n',
+    workingPaper: '---\nid: "wp-custom"\ntitle: "Custom Working Paper"\nsection: "working-papers"\npillar: "development"\n---\n\n## Abstract\n',
+  };
+}
 
 export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
   isOpen,
@@ -199,9 +69,14 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
   onIngestComplete,
   defaultTargetPipeline = 'reports'
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const nb = (k: string) => _er(`nb_mod.${k}`);
   const [targetPipeline, setTargetPipeline] = useState<'reports' | 'working-papers'>(defaultTargetPipeline);
+  const [templates, setTemplates] = useState<NotebookSampleTemplates | null>(cachedTemplates);
   const [markdownInput, setMarkdownInput] = useState<string>(
-    defaultTargetPipeline === 'working-papers' ? SAMPLE_WORKING_PAPER_MARKDOWN : SAMPLE_REPORT_MARKDOWN
+    cachedTemplates
+      ? (defaultTargetPipeline === 'working-papers' ? cachedTemplates.workingPaper : cachedTemplates.report)
+      : ''
   );
   const [ingestionResult, setIngestionResult] = useState<IngestionResult | null>(null);
   const { copiedKey: copiedItemKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
@@ -214,14 +89,34 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
     setTargetPipeline(defaultTargetPipeline);
   }, [defaultTargetPipeline]);
 
+  useEffect(() => {
+    if (!isOpen || templates) return;
+    let active = true;
+    void loadNotebookSampleTemplates().then((loaded) => {
+      if (!active) return;
+      setTemplates(loaded);
+      setMarkdownInput((prev) =>
+        prev ? prev : (defaultTargetPipeline === 'working-papers' ? loaded.workingPaper : loaded.report)
+      );
+    });
+    return () => {
+      active = false;
+    };
+  }, [isOpen, templates, defaultTargetPipeline]);
+
   if (!isOpen) return null;
+
+  const getActiveSample = (mode: 'reports' | 'working-papers') => {
+    if (!templates) return '';
+    return mode === 'working-papers' ? templates.workingPaper : templates.report;
+  };
 
   const handlePipelineSwitch = (mode: 'reports' | 'working-papers') => {
     setTargetPipeline(mode);
-    if (markdownInput === SAMPLE_REPORT_MARKDOWN && mode === 'working-papers') {
-      setMarkdownInput(SAMPLE_WORKING_PAPER_MARKDOWN);
-    } else if (markdownInput === SAMPLE_WORKING_PAPER_MARKDOWN && mode === 'reports') {
-      setMarkdownInput(SAMPLE_REPORT_MARKDOWN);
+    if (templates && markdownInput === templates.report && mode === 'working-papers') {
+      setMarkdownInput(templates.workingPaper);
+    } else if (templates && markdownInput === templates.workingPaper && mode === 'reports') {
+      setMarkdownInput(templates.report);
     }
   };
 
@@ -261,7 +156,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
 
   const handleCopyJson = () => {
     if (!ingestionResult) return;
-    void copyToClipboard(ingestionResult.summaryJson, 'json', 'Copied ingested JSON metadata to clipboard');
+    void copyToClipboard(ingestionResult.summaryJson, 'json', nb('copied_json_toast'));
   };
 
   const handleCommit = () => {
@@ -309,13 +204,13 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h2 id="notebook-ingestion-modal-title" className="text-sm sm:text-base font-bold text-zinc-900 dark:text-white flex flex-wrap items-center gap-x-2 gap-y-0.5">
-                  <span>Universal Markdown Ingestion Pipeline</span>
+                  <span>{nb('title')}</span>
                   <span className="text-3xs font-mono uppercase tracking-wider text-amber-700 dark:text-amber-400">
                     · {targetPipeline === 'working-papers' ? 'content/working-papers' : 'content/reports'}
                   </span>
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 truncate">
-                  Parses YAML frontmatter, pillar routing, tables, and [REF] citations
+                  {nb('subtitle')}
                 </p>
               </div>
             </div>
@@ -323,7 +218,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Markdown Ingestion Pipeline modal"
+              aria-label={nb('close_aria')}
               className="sm:hidden min-touch-target flex items-center justify-center p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0"
             >
               <X className="w-5 h-5" />
@@ -343,7 +238,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                 }`}
               >
                 <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
-                <span>Report / Notebook</span>
+                <span>{nb('pipe_report')}</span>
               </button>
               <button
                 type="button"
@@ -355,14 +250,14 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                 }`}
               >
                 <ScrollText className="w-3.5 h-3.5 text-amber-500" />
-                <span>Working Paper</span>
+                <span>{nb('pipe_wp')}</span>
               </button>
             </div>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close Markdown Ingestion Pipeline modal"
+              aria-label={nb('close_aria')}
               className="hidden sm:flex min-touch-target items-center justify-center p-2 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200/50 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
@@ -373,7 +268,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
         {/* Navigation Tabs */}
         <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 px-4 sm:px-6 py-2.5 bg-zinc-100/70 dark:bg-zinc-950 border-b border-zinc-200 dark:border-zinc-800 text-xs font-mono shrink-0">
           <AtlasTabList
-            ariaLabel="Ingestion Pipeline Views"
+            ariaLabel={nb('tabs_aria')}
             value={activeTab}
             onChange={(nextTab) => {
               if ((nextTab === 'preview' || nextTab === 'json') && !ingestionResult) {
@@ -385,10 +280,10 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
             }}
             className="flex flex-nowrap items-center gap-1.5 overflow-x-auto no-scrollbar scroll-shadow-x min-w-0 flex-1"
             items={[
-              { id: 'editor' as const, icon: <FileText className="w-3.5 h-3.5" />, label: '1. Markdown (.md)' },
-              { id: 'preview' as const, icon: <BookOpen className="w-3.5 h-3.5" />, label: '2. Semantic Preview' },
-              { id: 'json' as const, icon: <Code className="w-3.5 h-3.5" />, label: '3. Canonical JSON' },
-              { id: 'schema' as const, icon: <Layers className="w-3.5 h-3.5" />, label: 'Frontmatter Spec' },
+              { id: 'editor' as const, icon: <FileText className="w-3.5 h-3.5" />, label: nb('tab_editor') },
+              { id: 'preview' as const, icon: <BookOpen className="w-3.5 h-3.5" />, label: nb('tab_preview') },
+              { id: 'json' as const, icon: <Code className="w-3.5 h-3.5" />, label: nb('tab_json') },
+              { id: 'schema' as const, icon: <Layers className="w-3.5 h-3.5" />, label: nb('tab_schema') },
             ]}
             getTabClassName={(item, isSelected) => {
               const activeText =
@@ -421,7 +316,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-zinc-200/80 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-medium transition-colors cursor-pointer"
             >
               <Upload className="w-3.5 h-3.5" />
-              <span>Upload .md File</span>
+              <span>{nb('upload_btn')}</span>
             </button>
           </div>
         </div>
@@ -432,13 +327,13 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
                 <span>
-                  Paste or upload a Markdown file with Universal YAML Frontmatter. Target directory:{' '}
+                  {nb('ed_hint')}{' '}
                   <code className="text-amber-600 dark:text-amber-400 font-mono">
                     {targetPipeline === 'working-papers' ? '/src/content/working-papers/*.md' : '/src/content/reports/*.md'}
                   </code>
                 </span>
                 <span className="font-mono text-2xs text-amber-600 dark:text-amber-400">
-                  Supports # or ## Sections, Tables, Code Blocks & (Author, Year)
+                  {nb('ed_supports')}
                 </span>
               </div>
               <textarea
@@ -446,7 +341,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                 onChange={(e) => setMarkdownInput(e.target.value)}
                 rows={16}
                 className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 font-mono text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
-                placeholder="Paste raw markdown with YAML frontmatter here..."
+                placeholder={nb('ed_ph')}
               />
             </div>
           )}
@@ -455,16 +350,15 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
             <div className="space-y-4 text-xs">
               <div className="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-2">
                 <h3 className="text-sm font-bold text-zinc-900 dark:text-white">
-                  Universal Afriata YAML Frontmatter Specification (v1.0)
+                  {nb('sc_heading')}
                 </h3>
                 <p className="text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Both <strong>Research Reports/Notebooks</strong> (<code className="font-mono">/src/content/reports/*.md</code>) and{' '}
-                  <strong>Afriata Working Papers</strong> (<code className="font-mono">/src/content/working-papers/*.md</code>) share the exact same Universal YAML Frontmatter structure. Only <strong>two fields</strong> differ between a Report and a Working Paper:
+                  {nb('sc_desc')}
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
                   <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-mono font-bold text-indigo-600 dark:text-indigo-400 mb-1">
-                      1. Research Report / Notebook (/content/reports/)
+                      {nb('sc_p1_title')}
                     </div>
                     <pre className="font-mono text-2xs text-zinc-700 dark:text-zinc-300">
 {`section: "reports"
@@ -475,7 +369,7 @@ publication:
                   </div>
                   <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                     <div className="font-mono font-bold text-amber-600 dark:text-amber-400 mb-1">
-                      2. Afriata Working Paper (/content/working-papers/)
+                      {nb('sc_p2_title')}
                     </div>
                     <pre className="font-mono text-2xs text-zinc-700 dark:text-zinc-300">
 {`section: "working-papers"
@@ -490,39 +384,39 @@ publication:
 
               <div className="flex items-center justify-between">
                 <span className="font-mono font-bold uppercase tracking-wider text-zinc-500">
-                  Supported `pillar` Values (Auto-routes to Pillar & Category)
+                  {nb('sc_pillars_label')}
                 </span>
                 <button
                   type="button"
                   onClick={() => {
                     void copyToClipboard(
-                      targetPipeline === 'working-papers' ? SAMPLE_WORKING_PAPER_MARKDOWN : SAMPLE_REPORT_MARKDOWN,
+                      getActiveSample(targetPipeline) || markdownInput,
                       'template',
-                      'Copied notebook markdown template to clipboard'
+                      nb('copied_tpl_toast')
                     );
                   }}
                   className="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-800 dark:text-zinc-200 font-mono text-2xs cursor-pointer"
                 >
                   {copiedTemplate ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedTemplate ? 'Copied Template' : 'Copy Full Template'}</span>
+                  <span>{copiedTemplate ? nb('copied_tpl') : nb('copy_tpl')}</span>
                 </button>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                  <div className="font-bold text-indigo-600 dark:text-indigo-400">Genetics & Admixture</div>
+                  <div className="font-bold text-indigo-600 dark:text-indigo-400">{nb('sc_cat_genetics')}</div>
                   <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "genetics" | "heritage" | "culture"
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                  <div className="font-bold text-amber-600 dark:text-amber-400">Law & Sovereignty</div>
+                  <div className="font-bold text-amber-600 dark:text-amber-400">{nb('sc_cat_law')}</div>
                   <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "law"
                   </div>
                 </div>
                 <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
-                  <div className="font-bold text-emerald-600 dark:text-emerald-400">Development & Economics</div>
+                  <div className="font-bold text-emerald-600 dark:text-emerald-400">{nb('sc_cat_dev')}</div>
                   <div className="font-mono text-2xs text-zinc-500 mt-1">
                     pillar: "development" | "macroeconomics" | "history" | "climate" | "demography"
                   </div>
@@ -537,7 +431,7 @@ publication:
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                 <div className="p-3 rounded-2xl bg-indigo-500/5 dark:bg-indigo-500/10 border border-indigo-500/20">
                   <div className="text-3xs font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
-                    Pillar & Category
+                    {nb('pv_pillar')}
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
                     {ingestionResult.report.categoryLabel}
@@ -545,26 +439,28 @@ publication:
                 </div>
                 <div className="p-3 rounded-2xl bg-amber-500/5 dark:bg-amber-500/10 border border-amber-500/20">
                   <div className="text-3xs font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 font-mono">
-                    Extracted Sections
+                    {nb('pv_sections')}
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
-                    {ingestionResult.extractedSectionsCount} Sections
+                    {nb('pv_sec_count').replace('{n}', String(ingestionResult.extractedSectionsCount))}
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-emerald-500/5 dark:bg-emerald-500/10 border border-emerald-500/20">
                   <div className="text-3xs font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-mono">
-                    Publication Class
+                    {nb('pv_class')}
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
-                    {ingestionResult.report.isWorkingPaper ? 'Afriata Working Paper' : 'Scholarly Monograph'}
+                    {ingestionResult.report.isWorkingPaper ? nb('pv_class_wp') : nb('pv_class_mono')}
                   </div>
                 </div>
                 <div className="p-3 rounded-2xl bg-cyan-500/5 dark:bg-cyan-500/10 border border-cyan-500/20">
                   <div className="text-3xs font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 font-mono">
-                    Bibliography Items
+                    {nb('pv_bib')}
                   </div>
                   <div className="text-xs font-semibold text-zinc-900 dark:text-white mt-1">
-                    {ingestionResult.extractedCitationsCount} Citations ({ingestionResult.semanticRefTagsCount} Chips)
+                    {nb('pv_bib_count')
+                      .replace('{c}', String(ingestionResult.extractedCitationsCount))
+                      .replace('{r}', String(ingestionResult.semanticRefTagsCount))}
                   </div>
                 </div>
               </div>
@@ -589,7 +485,7 @@ publication:
                 </p>
                 <div className="text-2xs font-mono text-zinc-500 pt-1 flex flex-wrap gap-x-4">
                   <span>ID: {ingestionResult.report.id}</span>
-                  <span>Authors: {ingestionResult.report.authors.join(', ')}</span>
+                  <span>{nb('pv_authors')} {ingestionResult.report.authors.join(', ')}</span>
                   <span>DOI: {ingestionResult.report.doi}</span>
                 </div>
               </div>
@@ -597,7 +493,7 @@ publication:
               {/* Parsed Sections */}
               <div className="space-y-4">
                 <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-zinc-500">
-                  Partitioned Sections ({ingestionResult.report.sections.length})
+                  {nb('pv_part_heading').replace('{n}', String(ingestionResult.report.sections.length))}
                 </h4>
                 {ingestionResult.report.sections.map((sec, i) => (
                   <div key={i} className="p-4 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-2">
@@ -609,7 +505,7 @@ publication:
                     </div>
                     {sec.keyTakeaway && (
                       <div className="text-2xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-500/10 p-2 rounded-xl">
-                        Key Takeaway: {sec.keyTakeaway}
+                        {nb('pv_takeaway')}: {sec.keyTakeaway}
                       </div>
                     )}
                   </div>
@@ -620,7 +516,7 @@ publication:
               {ingestionResult.report.citations.length > 0 && (
                 <div className="space-y-2">
                   <h4 className="text-xs font-bold font-mono uppercase tracking-wider text-zinc-500">
-                    Extracted Bibliographic Citations
+                    {nb('pv_cites_heading')}
                   </h4>
                   <div className="divide-y divide-zinc-200 dark:divide-zinc-800 text-xs">
                     {ingestionResult.report.citations.map((c) => (
@@ -635,7 +531,7 @@ publication:
                             {...SAFE_EXTERNAL_LINK_PROPS}
                             className="font-mono text-3xs text-amber-500 hover:underline shrink-0 flex items-center gap-1"
                           >
-                            <span>DOI Link</span>
+                            <span>DOI</span>
                             <ExternalLink className="w-2.5 h-2.5" />
                           </a>
                         )}
@@ -650,14 +546,14 @@ publication:
           {activeTab === 'json' && ingestionResult && (
             <div className="space-y-3">
               <div className="flex items-center justify-between text-xs text-zinc-500">
-                <span>Standard Structured JSON Summary ready for catalog:</span>
+                <span>{nb('json_heading')}</span>
                 <button
                   type="button"
                   onClick={handleCopyJson}
                   className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-xs font-mono transition-colors cursor-pointer"
                 >
                   {copiedJson ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedJson ? 'Copied' : 'Copy JSON'}</span>
+                  <span>{copiedJson ? nb('copied') : nb('copy_json')}</span>
                 </button>
               </div>
               <pre className="p-4 rounded-2xl bg-zinc-950 border border-zinc-800 font-mono text-2xs text-zinc-300 overflow-x-auto max-h-96 leading-relaxed">
@@ -672,11 +568,11 @@ publication:
           <div className="text-xs text-zinc-500">
             {ingestionResult ? (
               <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-                <CheckCircle2 className="w-4 h-4 shrink-0" /> Ready to publish to{' '}
-                {ingestionResult.report.isWorkingPaper ? 'Working Papers & Pillar Directory' : 'Research Reports Directory'}
+                <CheckCircle2 className="w-4 h-4 shrink-0" />{' '}
+                {ingestionResult.report.isWorkingPaper ? nb('ready_wp') : nb('ready_rep')}
               </span>
             ) : (
-              <span>Click &ldquo;Parse &amp; Validate&rdquo; to extract citations, pillar, and structure</span>
+              <span>{nb('foot_hint')}</span>
             )}
           </div>
 
@@ -688,7 +584,7 @@ publication:
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-zinc-950 font-bold text-xs transition-all shadow-md cursor-pointer"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>Parse &amp; Validate</span>
+                <span>{nb('parse_btn')}</span>
               </button>
             ) : (
               <>
@@ -697,7 +593,7 @@ publication:
                   onClick={() => setActiveTab('editor')}
                   className="px-4 py-2 rounded-xl text-xs font-semibold text-zinc-700 dark:text-zinc-300 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
-                  Edit Markdown
+                  {nb('edit_md')}
                 </button>
                 <button
                   type="button"
@@ -706,7 +602,7 @@ publication:
                 >
                   <CheckCircle2 className="w-4 h-4" />
                   <span>
-                    {targetPipeline === 'working-papers' ? 'Publish Working Paper' : 'Publish to Atlas Directory'}
+                    {targetPipeline === 'working-papers' ? nb('pub_wp') : nb('pub_rep')}
                   </span>
                 </button>
               </>

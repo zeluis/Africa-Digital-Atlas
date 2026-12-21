@@ -4,7 +4,7 @@ import { SlidersHorizontal, RotateCcw, ArrowRightLeft } from 'lucide-react';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { SPRING_SNAPPY } from '../../utils/motion';
 import type { AtlasEntity } from '../../data/types';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface ExploreScreenerPanelProps {
   isOpen: boolean;
@@ -43,9 +43,9 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
   filteredEntities,
   onNavigateTab,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`explore_scr.${k}`);
 
   return (
   <AnimatePresence>
@@ -149,7 +149,7 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
             <div className="p-3 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
               <div className="text-zinc-500 font-mono text-2xs">{tOr('explore.rec_label', 'Regional Bloc (REC)')}</div>
               <AtlasSelect
-                aria-label="Filter nations by Regional Economic Community"
+                aria-label={d('rec_filter_aria')}
                 value={recFilter}
                 onChange={(e) => setRecFilter(e.target.value)}
                 accent="indigo"
@@ -157,12 +157,12 @@ export const ExploreScreenerPanel: React.FC<ExploreScreenerPanelProps> = ({
                 className="w-full font-bold py-1.5"
               >
                 <option value="ALL">{tOr('explore.all_recs', 'All RECs (Continental)')}</option>
-                <option value="ECOWAS">ECOWAS (West Africa)</option>
-                <option value="SADC">SADC (Southern Africa)</option>
-                <option value="EAC">EAC (East Africa)</option>
-                <option value="AMU">AMU (Maghreb)</option>
-                <option value="ECCAS">ECCAS (Central Africa)</option>
-                <option value="COMESA">COMESA (Common Market)</option>
+                <option value="ECOWAS">{d('rec_ecowas')}</option>
+                <option value="SADC">{d('rec_sadc')}</option>
+                <option value="EAC">{d('rec_eac')}</option>
+                <option value="AMU">{d('rec_amu')}</option>
+                <option value="ECCAS">{d('rec_eccas')}</option>
+                <option value="COMESA">{d('rec_comesa')}</option>
               </AtlasSelect>
             </div>
           </div>

@@ -24,7 +24,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 import {
   MOLECULAR_RESEARCH_CITATIONS,
@@ -125,12 +125,8 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
   const [fontSizeClass, setFontSizeClass] = useState<'normal' | 'large'>('normal');
   const readingProgress = useReadingProgress();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const r = useLocaleNamespace('reports');
 
   const sectionIds = useMemo(() => ARTICLE_SECTIONS.map(s => s.id), []);
   useSectionSpy(sectionIds, (id) => {
@@ -151,7 +147,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
 
   const handleCopyCitation = () => {
     const citationText = `Micheletti, S. J., et al. (2020). Genetic Consequences of the Transatlantic Slave Trade in the Americas. The American Journal of Human Genetics, 107(2), 265-277. https://doi.org/10.1016/j.ajhg.2020.06.012`;
-    void copyToClipboard(citationText, 'citation', 'Copied monograph citation to clipboard');
+    void copyToClipboard(citationText, 'citation', r('ml.copied_toast'));
   };
 
   const filteredCitations = citationFilter === 'all' 
@@ -195,7 +191,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="flex items-center gap-2 overflow-x-auto scroll-shadow-x no-scrollbar pb-1 sm:pb-0 sm:flex-wrap max-w-full">
               <ReportVoiceReader
                 title={tOr('report.title.molecular-legacies', 'The Molecular and Material Legacies of Slavery')}
-                abstractOrSummary="An Interdisciplinary Synthesis of Genomic, Historical, and Bioarchaeological Records examining how transatlantic enslavement shaped genomic concordance, sex-biased gene flow, and structural underdevelopment."
+                abstractOrSummary={r('ml.hero.voice_abstract')}
               />
               <button
                 type="button"
@@ -231,15 +227,15 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             <div className="flex flex-wrap items-center gap-6">
               <div className="flex items-center gap-2">
                 <Calendar className="w-3.5 h-3.5" />
-                <span>Published July 2020 • Updated 2026</span>
+                <span>{r('ml.hero.pub_date')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="w-3.5 h-3.5" />
-                <span>35 min read • 8,400 words</span>
+                <span>{r('ml.hero.read_meta')}</span>
               </div>
               <div className="flex items-center gap-2">
                 <Award className="w-3.5 h-3.5 report-tone-sage" />
-                <span>Curated Literature Synthesis (AJHG, Nature, Antiquity)</span>
+                <span>{r('ml.hero.synthesis_meta')}</span>
               </div>
             </div>
             <div className="text-2xs">
@@ -260,10 +256,10 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               <span>{tOr('master_report.exec_summary_heading', 'Executive Epistemic Summary')}</span>
             </div>
             <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] report-heading leading-relaxed italic font-normal">
-              “For centuries, the human cost of the Transatlantic Slave Trade was mediated almost exclusively through the sanitized bookkeeping of enslavers—shipping manifests, bill of sale ledgers, and probate inventories. Modern genome-wide sequencing, high-resolution ancient DNA (aDNA), and skeletal bioarchaeology have opened a biological counter-archive that cannot be expunged.”
+              {r('ml.hero.quote')}
             </p>
             <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-[0.938rem] report-prose leading-relaxed pt-1">
-              By analyzing <strong>haplotype deconvolution</strong> across 50,000+ modern genomes alongside osteological bioarchaeology from the <strong>New York African Burial Ground</strong> and <strong>St. Helena Liberated African graveyards</strong>, this synthesis reveals how demographic dismemberment, extreme sexual violence, and structural capital accumulation transformed human bodies into the biological ledger of empire.
+              {r('ml.hero.body_pre')} <strong>{r('ml.hero.body_b1')}</strong> {r('ml.hero.body_mid1')} <strong>{r('ml.hero.body_b2')}</strong> {r('ml.hero.body_mid2')} <strong>{r('ml.hero.body_b3')}</strong>{r('ml.hero.body_post')}
             </p>
           </div>
         </div>
@@ -279,7 +275,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark">50,281</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
-                Haplotype deconvolution across 50,281 individuals mapping regional African ancestry.
+                {r('ml.hero.kpi1_desc')}
               </p>
             </div>
 
@@ -291,7 +287,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 <span className="font-serif font-semibold text-sm sm:text-base report-tone-terra">15:1–20:1</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
-                Asymmetric genetic contribution of African women vs men, recording systematic sexual violence.
+                {r('ml.hero.kpi2_desc')}
               </p>
             </div>
 
@@ -303,7 +299,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 <span className="font-serif font-semibold text-sm sm:text-base report-tone-sage">98%</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
-                Palenque & Saramaka autonomous maroon communities preserving 98% African ancestral genomic legacy.
+                {r('ml.hero.kpi3_desc')}
               </p>
             </div>
 
@@ -315,7 +311,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
                 <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark">419</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light ps-1">
-                419 excavated individuals from New York African Burial Ground revealing severe musculoskeletal stress.
+                {r('ml.hero.kpi4_desc')}
               </p>
             </div>
           </div>

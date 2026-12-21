@@ -111,52 +111,6 @@ export function startOceanParticleSimulation(
 
   const shouldRun = () => animationStateRef.current.isActive && isPlayingRef.current;
 
-  const syncLoop = () => {
-    if (shouldRun()) {
-      if (!animationFrameId) {
-        animationFrameId = requestAnimationFrame(render);
-      }
-    } else {
-      if (animationFrameId) {
-        cancelAnimationFrame(animationFrameId);
-        animationFrameId = 0;
-      }
-      if (
-        animationStateRef.current.prefersReducedMotion &&
-        animationStateRef.current.isIntersecting &&
-        !animationStateRef.current.isDocumentHidden &&
-        isPlayingRef.current
-      ) {
-        drawParticlesFrame(false);
-      }
-    }
-  };
-
-  // Edge-to-edge stretch scaling without letterboxing gaps
-  const resizeCanvas = () => {
-    if (!canvas.parentElement) return;
-    const containerW = canvas.parentElement.clientWidth;
-    const containerH = canvas.parentElement.clientHeight;
-    if (containerW === 0 || containerH === 0) return;
-
-    const scaleX = containerW / VIRTUAL_WIDTH;
-    const scaleY = containerH / VIRTUAL_HEIGHT;
-
-    canvas.width = containerW * dpr;
-    canvas.height = containerH * dpr;
-    ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.scale(dpr, dpr);
-    ctx.translate(0, 120 * scaleY);
-    ctx.scale(scaleX, scaleY);
-    syncLoop();
-  };
-
-  resizeCanvas();
-  const resizeObserver = new ResizeObserver(resizeCanvas);
-  if (canvas.parentElement) {
-    resizeObserver.observe(canvas.parentElement);
-  }
-
   const drawParticlesFrame = (advanceParticles: boolean) => {
     if (advanceParticles && transitionTimeRef.current < 1.0) {
       transitionTimeRef.current = Math.min(1.0, transitionTimeRef.current + 0.03);
@@ -374,13 +328,60 @@ export function startOceanParticleSimulation(
     drawParticlesFrame(true);
   };
 
+  const syncLoop = () => {
+    if (shouldRun()) {
+      if (!animationFrameId) {
+        animationFrameId = requestAnimationFrame(render);
+      }
+    } else {
+      if (animationFrameId) {
+        cancelAnimationFrame(animationFrameId);
+        animationFrameId = 0;
+      }
+      if (
+        animationStateRef.current.prefersReducedMotion &&
+        animationStateRef.current.isIntersecting &&
+        !animationStateRef.current.isDocumentHidden &&
+        isPlayingRef.current
+      ) {
+        drawParticlesFrame(false);
+      }
+    }
+  };
+
+  // Edge-to-edge stretch scaling without letterboxing gaps
+  const resizeCanvas = () => {
+    if (!canvas.parentElement) return;
+    const containerW = canvas.parentElement.clientWidth;
+    const containerH = canvas.parentElement.clientHeight;
+    if (containerW === 0 || containerH === 0) return;
+
+    const scaleX = containerW / VIRTUAL_WIDTH;
+    const scaleY = containerH / VIRTUAL_HEIGHT;
+
+    canvas.width = containerW * dpr;
+    canvas.height = containerH * dpr;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.scale(dpr, dpr);
+    ctx.translate(0, 120 * scaleY);
+    ctx.scale(scaleX, scaleY);
+    syncLoop();
+  };
+
+  resizeCanvas();
+  let resizeObserver: ResizeObserver | null = null;
+  if (typeof ResizeObserver !== 'undefined' && canvas.parentElement) {
+    resizeObserver = new ResizeObserver(resizeCanvas);
+    resizeObserver.observe(canvas.parentElement);
+  }
+
   syncLoop();
 
   return {
     syncLoop,
     destroy: () => {
       if (animationFrameId) cancelAnimationFrame(animationFrameId);
-      resizeObserver.disconnect();
+      resizeObserver?.disconnect();
     },
   };
 }

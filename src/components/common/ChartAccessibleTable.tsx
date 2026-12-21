@@ -1,5 +1,6 @@
 import React from 'react';
 import { Table } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface ChartAccessibleTableProps {
   caption: string;
@@ -13,17 +14,21 @@ export const ChartAccessibleTable: React.FC<ChartAccessibleTableProps> = ({
   caption,
   headers,
   rows,
-  summaryLabel = 'Inspect tabular data',
+  summaryLabel,
   className = '',
 }) => {
+  const _ir = useLocaleNamespace('indicators');
   if (!rows || rows.length === 0) return null;
+  const resolvedSummary = summaryLabel ?? _ir('chart_tbl.inspect_data');
 
   return (
     <details className={`mt-2 text-left group ${className}`}>
       <summary className="inline-flex items-center gap-1.5 text-2xs font-mono text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 cursor-pointer select-none py-1 px-1 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500">
         <Table className="w-3 h-3 shrink-0" aria-hidden="true" />
         <span>
-          {summaryLabel} ({rows.length} rows)
+          {_ir('chart_tbl.summary_rows')
+            .replace('{label}', resolvedSummary)
+            .replace('{count}', String(rows.length))}
         </span>
       </summary>
       <div className="mt-2 overflow-x-auto rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/90 max-h-64 overflow-y-auto sleek-scrollbar">

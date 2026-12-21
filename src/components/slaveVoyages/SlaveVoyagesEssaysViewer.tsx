@@ -22,6 +22,7 @@ import {
   useSlaveVoyagesEssaysLoaded
 } from '../../data/slaveVoyagesEssays';
 import '../reports/editorialReport.css';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface SlaveVoyagesEssaysViewerProps {
   activeEssayId?: string;
@@ -32,6 +33,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
   activeEssayId,
   onSelectEssay
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const essaysLoaded = useSlaveVoyagesEssaysLoaded();
   const [localSelectedEssayId, setLocalSelectedEssayId] = useState<string>(() => SLAVEVOYAGES_ESSAYS[0]?.id || '');
 
@@ -55,7 +57,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
   if (!activeEssay) {
     return (
       <div className="bg-parchment dark:bg-stone-950 border border-stone-200 dark:border-stone-800 rounded-2xl p-8 text-center text-sm font-serif text-stone-600 dark:text-stone-400">
-        Loading historiographical essays library...
+        {ed('slave_trade.essays_loading')}
       </div>
     );
   }
@@ -68,21 +70,21 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
           <div>
             <div className="flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-stone-500 dark:text-stone-400">
               <BookOpen className="w-3.5 h-3.5 text-amber-700" />
-              <span>Consortium Monograph Library · Canonical Essays</span>
+              <span>{ed('slave_trade.essays_eyebrow_left')}</span>
               <span className="text-stone-300 dark:text-stone-700">·</span>
-              <span className="text-amber-800 dark:text-amber-400 font-mono">Curated Consortium Historiography</span>
+              <span className="text-amber-800 dark:text-amber-400 font-mono">{ed('slave_trade.essays_eyebrow_right')}</span>
             </div>
             <h2 className="text-2xl sm:text-3xl font-serif font-bold text-stone-900 dark:text-stone-100 tracking-tight mt-1.5">
-              Introduction Essays & Historical Context
+              {ed('slave_trade.essays_title')}
             </h2>
             <p className="text-xs sm:text-sm font-serif text-stone-600 dark:text-stone-400 mt-1 max-w-3xl">
-              Curated scholarship from leading Atlantic historians explaining the demographic scale, regional African geography, Middle Passage physiology, and shipboard resistance.
+              {ed('slave_trade.essays_subtitle')}
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-auto">
             <span className="px-3 py-1.5 rounded-lg bg-white/80 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs font-serif text-stone-700 dark:text-stone-300">
-              {SLAVEVOYAGES_ESSAYS.length} Monograph Chapters
+              {ed('slave_trade.essays_chapters_count').replace('{count}', String(SLAVEVOYAGES_ESSAYS.length))}
             </span>
           </div>
         </div>
@@ -127,12 +129,12 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
             <span>·</span>
             <div className="flex items-center gap-1">
               <Clock className="w-3.5 h-3.5" />
-              <span>{activeEssay.readingTimeMin} min read</span>
+              <span>{ed('slave_trade.essays_min_read').replace('{min}', String(activeEssay.readingTimeMin))}</span>
             </div>
             <span>·</span>
             <div className="flex items-center gap-1">
               <Calendar className="w-3.5 h-3.5" />
-              <span>Era: {activeEssay.periodCovered}</span>
+              <span>{ed('slave_trade.essays_era').replace('{era}', activeEssay.periodCovered)}</span>
             </div>
           </div>
 
@@ -150,7 +152,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
             "{activeEssay.pullQuote}"
           </p>
           <div className="mt-3 text-xs font-sans uppercase tracking-wider text-stone-500">
-            — Key Historiographical Invariant
+            — {ed('slave_trade.essays_pull_label')}
           </div>
         </div>
 
@@ -199,11 +201,11 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
         <div className="mt-14 pt-8 border-t-2 border-stone-300 dark:border-stone-800">
           <div className="flex items-center gap-2 text-xs font-sans uppercase tracking-widest text-stone-500 mb-3">
             <FileText className="w-3.5 h-3.5" />
-            <span>Curated Archival Citations & Bibliography</span>
+            <span>{ed('slave_trade.essays_biblio_heading')}</span>
           </div>
 
           <div className="text-xs font-serif text-stone-600 dark:text-stone-400 mb-4 italic">
-            Citation: {activeEssay.citation}
+            {ed('slave_trade.essays_citation_prefix')}: {activeEssay.citation}
           </div>
 
           <ul className="space-y-2 text-xs font-serif text-stone-600 dark:text-stone-400 list-disc list-inside">

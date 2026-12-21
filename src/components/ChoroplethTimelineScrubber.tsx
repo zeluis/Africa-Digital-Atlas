@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
 import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Calendar, Sparkles, Clock } from 'lucide-react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface ChoroplethTimelineScrubberProps {
   currentYear: number;
@@ -15,18 +16,7 @@ interface ChoroplethTimelineScrubberProps {
   totalCount?: number;
 }
 
-const HISTORICAL_EPOCHS: Record<number, string> = {
-  1990: 'Post-Cold War Realignments & Democratic Waves',
-  1994: 'Post-Apartheid South Africa & Continental Reconstruction',
-  2000: 'UN Millennium Declaration (MDGs Era Begins)',
-  2002: 'Inaugural African Union (AU) Assembly in Durban',
-  2008: 'Global Commodity Supercycle & Infrastructure Expansion',
-  2010: 'Mobile Money Revolution & Broadband Fiber Landings',
-  2015: 'UN Sustainable Development Goals (SDGs) & AU Agenda 2063',
-  2019: 'AfCFTA Operational Phase Launched in Niamey',
-  2020: 'Pandemic Resilience & Digital Acceleration',
-  2024: 'Harmonized Pan-African Multilateral Baseline'
-};
+const HISTORICAL_EPOCH_YEARS = [1990, 1994, 2000, 2002, 2008, 2010, 2015, 2019, 2020, 2024];
 
 const KEY_DECADE_MARKERS = [1990, 1995, 2000, 2005, 2010, 2015, 2020, 2024];
 
@@ -44,6 +34,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
 }) => {
   const [playSpeed, setPlaySpeed] = useState<number>(1.0); // 0.5, 1.0, 2.0
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`tl_scrub.${k}`);
 
   // Autoplay loop timer with variable speed
   useEffect(() => {
@@ -60,10 +52,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
     };
   }, [isPlaying, currentYear, playSpeed, onYearChange]);
 
-  const nearestEpoch = Object.entries(HISTORICAL_EPOCHS)
-    .map(([yr, desc]) => ({ year: Number(yr), desc }))
-    .filter(e => e.year <= currentYear)
-    .sort((a, b) => b.year - a.year)[0]?.desc || 'Pan-African Development Horizon';
+  const epochYear = HISTORICAL_EPOCH_YEARS.filter(yr => yr <= currentYear).pop();
+  const nearestEpoch = epochYear ? d(`epoch_${epochYear}`) : d('epoch_fallback');
 
   const formatMean = (val?: number) => {
     if (val === undefined || isNaN(val)) return null;
@@ -90,8 +80,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
                 ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-amber-700/30'
                 : 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-emerald-600/30'
             }`}
-            title={isPlaying ? 'Pause time-series animation' : 'Play time-series 1990–2024'}
-            aria-label={isPlaying ? 'Pause time-series animation' : 'Play time-series 1990–2024'}
+            title={isPlaying ? d('pause') : d('play')}
+            aria-label={isPlaying ? d('pause') : d('play')}
           >
             {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 ml-0.5" />}
           </button>
@@ -102,8 +92,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
               onClick={() => onYearChange(Math.max(1990, currentYear - 1))}
               disabled={currentYear <= 1990}
               className="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 disabled:opacity-40 cursor-pointer"
-              title="Step backward 1 year"
-              aria-label="Step backward 1 year"
+              title={d('step_back')}
+              aria-label={d('step_back')}
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -113,8 +103,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
               onClick={() => onYearChange(Math.min(2024, currentYear + 1))}
               disabled={currentYear >= 2024}
               className="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 disabled:opacity-40 cursor-pointer"
-              title="Step forward 1 year"
-              aria-label="Step forward 1 year"
+              title={d('step_fwd')}
+              aria-label={d('step_fwd')}
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -123,8 +113,8 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
               type="button"
               onClick={() => onYearChange(2024)}
               className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-600 transition-colors cursor-pointer"
-              title="Reset to latest 2024 observation"
-              aria-label="Reset to latest 2024 observation"
+              title={d('reset_2024')}
+              aria-label={d('reset_2024')}
             >
               <RotateCcw className="w-3.5 h-3.5" />
             </button>
@@ -141,7 +131,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
                       ? 'bg-emerald-600 text-white shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-700'
                   }`}
-                  title={`Play at ${s}x speed`}
+                  title={_ir('analytics_rank.play_speed').replace('{speed}', String(s))}
                 >
                   {s}x
                 </button>
@@ -155,7 +145,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
                 {currentYear}
               </span>
               <span className="text-3xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400">
-                {currentYear === 2024 ? 'Latest' : `${2024 - currentYear}y ago`}
+                {currentYear === 2024 ? d('latest') : d('years_ago').replace('{years}', String(2024 - currentYear))}
               </span>
             </div>
             <span className="text-4xs font-mono text-zinc-500 dark:text-zinc-400 truncate max-w-[200px] sm:max-w-none">
@@ -164,11 +154,11 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
             {isModeledTrajectory && (
               <span
                 className="text-4xs font-mono font-semibold text-amber-700 dark:text-amber-300 truncate max-w-[220px] sm:max-w-none"
-                title="Missing historical observations are interpolated along documented continental growth and scaling curves."
+                title={d('modeled_tip')}
               >
                 {currentYear !== 2024
-                  ? `Modeled trajectory (${modeledCount}/${totalCount} interpolated)`
-                  : `Includes ${modeledCount} modeled estimates`}
+                  ? d('modeled_traj').replace('{modeled}', String(modeledCount)).replace('{total}', String(totalCount))
+                  : d('includes_modeled').replace('{modeled}', String(modeledCount))}
               </span>
             )}
           </div>
@@ -184,7 +174,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
               step="1"
               value={currentYear}
               onChange={(e) => onYearChange(Number(e.target.value))}
-              aria-label={`Scrub choropleth timeline year for ${metricName}`}
+              aria-label={d('slider_aria').replace('{metric}', metricName)}
               aria-valuetext={`${currentYear}`}
               className="w-full accent-emerald-600 cursor-pointer h-2 bg-emerald-200 dark:bg-emerald-900/60 rounded-lg"
             />
@@ -220,7 +210,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
             </span>
             {continentalMean !== undefined && (
               <span className="font-mono font-bold font-tabular tabular-nums text-emerald-900 dark:text-emerald-200 text-xs">
-                Avg: {formatMean(continentalMean)} {metricUnit}
+                {d('avg_label').replace('{val}', formatMean(continentalMean) ?? '')} {metricUnit}
               </span>
             )}
           </div>

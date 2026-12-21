@@ -16,7 +16,7 @@ import {
 import { AfricanRegion, AfriataAdmin1 } from '../data/types';
 import { LayerVisibilityState } from './ThematicOverlaysLayer';
 import { triggerHaptic } from '../utils/mobileHaptics';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { DeckRegionsTab, DeckAtlasTab } from './cartography/DeckRegionsAndAtlasTabs';
 import { DeckInspectorTab, DeckLayersTab } from './cartography/DeckInspectorAndLayersTabs';
 
@@ -146,9 +146,9 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
   layerVisibility,
   handleToggleLayer,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`deck_panel.${k}`);
 
   return (
     <m.aside
@@ -183,7 +183,7 @@ export const CartographicIntelligenceDeckPanel: React.FC<CartographicIntelligenc
         {/* Section Tabs & Close */}
         <div className="flex items-center gap-1.5 shrink-0 max-w-full overflow-x-auto scrollbar-none">
           <AtlasTabList
-            ariaLabel="Cartographic Deck Sections"
+            ariaLabel={e('sections_aria')}
             value={unifiedDeckTab}
             onChange={(nextTab) => {
               setUnifiedDeckTab(nextTab);

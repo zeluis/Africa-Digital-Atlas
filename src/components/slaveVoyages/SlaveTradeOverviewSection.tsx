@@ -25,6 +25,7 @@ import {
 import { usePrefersReducedMotion } from '../../utils/motion';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const EMBARKATION_MATRIX = [
   { name: 'West Central Africa', embarked: 5694574, pct: 45.5, dest: 'Brazil (90%) · Spanish Caribbean', mortality: '10.8%' },
@@ -58,6 +59,8 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
   onSelectMapTab,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   return (
     <div
@@ -72,24 +75,24 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
           <div className="space-y-2 max-w-3xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-amber-900 dark:text-amber-300">
               <Compass className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-              <span className="font-bold uppercase tracking-wider">Interactive Geodesic Flow Engine</span>
+              <span className="font-bold uppercase tracking-wider">{tOr('slave_trade.launchpad_eyebrow', 'Interactive Geodesic Flow Engine')}</span>
               <span aria-hidden="true">·</span>
-              <span className="text-stone-500 dark:text-zinc-400">Dedicated Full-Bleed Workspace</span>
+              <span className="text-stone-500 dark:text-zinc-400">{tOr('slave_trade.launchpad_workspace', 'Dedicated Full-Bleed Workspace')}</span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black text-stone-900 dark:text-zinc-100 tracking-tight">
-              Atlantic Geodesic Network: 36,108 Transatlantic Voyage Trajectories
+              {tOr('slave_trade.launchpad_title', 'Atlantic Geodesic Network: 36,108 Transatlantic Voyage Trajectories')}
             </h2>
             <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed">
-              Inspect embarkation corridors, landing ports, and shipboard mortality across 352 years of maritime logbooks in a full-screen cartographic workstation with timeline scrubbing and 47 mapped African forts.
+              {e('slave_trade.launchpad_desc')}
             </p>
             <div className="pt-1 flex flex-wrap items-center gap-2 text-xs text-stone-500 dark:text-zinc-400 font-mono">
-              <span>36,108 Voyages</span>
+              <span>{tOr('slave_trade.launchpad_chip1', '36,108 Voyages')}</span>
               <span aria-hidden="true">·</span>
-              <span>8 African Embarkation Coasts</span>
+              <span>{tOr('slave_trade.launchpad_chip2', '8 African Embarkation Coasts')}</span>
               <span aria-hidden="true">·</span>
-              <span>47 Mapped Forts &amp; Enclaves</span>
+              <span>{tOr('slave_trade.launchpad_chip3', '47 Mapped Forts & Enclaves')}</span>
               <span aria-hidden="true">·</span>
-              <span>Observed vs Imputed Data</span>
+              <span>{tOr('slave_trade.launchpad_chip4', 'Observed vs Imputed Data')}</span>
             </div>
           </div>
 
@@ -100,7 +103,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
               className="px-5 py-3 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-700/20 cursor-pointer"
             >
               <Compass className="w-4 h-4" />
-              <span>Launch Atlantic Flow Map</span>
+              <span>{tOr('slave_trade.launch_flow_map', 'Launch Atlantic Flow Map')}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
             <button
@@ -109,7 +112,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
               className="px-5 py-2.5 rounded-2xl bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer"
             >
               <Castle className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-              <span>Inspect Forts &amp; Enclaves GIS</span>
+              <span>{tOr('slave_trade.inspect_ports_gis', 'Inspect Forts & Enclaves GIS')}</span>
             </button>
           </div>
         </div>
@@ -120,10 +123,10 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
             <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              African Embarkation Coasts: Cumulative Demographic Volume (1501–1866)
+              {tOr('slave_trade.embark_matrix_title', 'African Embarkation Coasts: Cumulative Demographic Volume (1501–1866)')}
             </h2>
             <p className="text-xs text-zinc-600 dark:text-zinc-400">
-              Estimated distribution of 12,521,336 embarked captives across 8 macro-coastal zones documented by the SlaveVoyages database
+              {e('slave_trade.embark_matrix_sub')}
             </p>
           </div>
           <EpistemicStatusBadge currentMode={epistemicMode} interactive={false} />
@@ -178,11 +181,11 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
                     {(region.embarked / 1000000).toFixed(2)}M
                   </span>
                   <span className="text-3xs font-mono tabular-nums text-rose-700 dark:text-rose-400">
-                    avg {region.mortality} mort.
+                    {tOr('slave_trade.avg_mort_tpl', 'avg {pct} mort.').replace('{pct}', region.mortality)}
                   </span>
                 </div>
                 <div className="text-2xs text-zinc-500 dark:text-zinc-400 truncate">
-                  Destination: <span className="font-medium text-zinc-700 dark:text-zinc-300">{region.dest}</span>
+                  {tOr('slave_trade.destination_label', 'Destination:')} <span className="font-medium text-zinc-700 dark:text-zinc-300">{region.dest}</span>
                 </div>
               </div>
             );
@@ -195,10 +198,10 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
             <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Century-by-Century Captives Transported (1501–1866)
+              {tOr('slave_trade.century_chart_title', 'Century-by-Century Captives Transported (1501–1866)')}
             </h2>
             <p className="text-xs text-zinc-500">
-              Comparing Observed vs Imputed vs Historical Estimate bounds
+              {tOr('slave_trade.century_chart_sub', 'Comparing Observed vs Imputed vs Historical Estimate bounds')}
             </p>
           </div>
           <EpistemicStatusBadge currentMode={epistemicMode} interactive={false} />
@@ -229,21 +232,26 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
                   <AtlasChartTooltip
                     valueFormatter={(val) => [
                       typeof val === 'number' ? val.toLocaleString() : String(val ?? '—'),
-                      'Captives',
+                      tOr('slave_trade.captives_unit', 'Captives'),
                     ]}
                   />
                 }
               />
               <Legend formatter={(value) => <span className="text-zinc-700 dark:text-zinc-300 font-medium text-xs">{value}</span>} />
-              <Area type="monotone" dataKey="estimates" name="Macro Estimates" stroke="#6366f1" fillOpacity={1} fill="url(#colorEstimates)" isAnimationActive={!prefersReducedMotion} />
-              <Area type="monotone" dataKey="imputed" name="Observed + Imputed" stroke="#10b981" fillOpacity={1} fill="url(#colorImputed)" isAnimationActive={!prefersReducedMotion} />
-              <Area type="monotone" dataKey="observed" name="Observed Logbooks" stroke="#f59e0b" fillOpacity={0.3} fill="#f59e0b" isAnimationActive={!prefersReducedMotion} />
+              <Area type="monotone" dataKey="estimates" name={tOr('slave_trade.series_estimates', 'Macro Estimates')} stroke="#6366f1" fillOpacity={1} fill="url(#colorEstimates)" isAnimationActive={!prefersReducedMotion} />
+              <Area type="monotone" dataKey="imputed" name={tOr('slave_trade.observed_imputed', 'Observed + Imputed')} stroke="#10b981" fillOpacity={1} fill="url(#colorImputed)" isAnimationActive={!prefersReducedMotion} />
+              <Area type="monotone" dataKey="observed" name={tOr('slave_trade.series_observed_logs', 'Observed Logbooks')} stroke="#f59e0b" fillOpacity={0.3} fill="#f59e0b" isAnimationActive={!prefersReducedMotion} />
             </AreaChart>
           </ResponsiveContainer>
         </div>
         <ChartAccessibleTable
-          caption="Century-by-century captives transported from 1501 to 1866"
-          headers={['Century', 'Observed Logbooks', 'Observed + Imputed', 'Macro Estimates']}
+          caption={tOr('slave_trade.century_chart_title', 'Century-by-century captives transported from 1501 to 1866')}
+          headers={[
+            tOr('slave_trade.col_century', 'Century'),
+            tOr('slave_trade.series_observed_logs', 'Observed Logbooks'),
+            tOr('slave_trade.observed_imputed', 'Observed + Imputed'),
+            tOr('slave_trade.series_estimates', 'Macro Estimates'),
+          ]}
           rows={CENTURY_TIME_SERIES.map(c => [
             c.century,
             c.observed.toLocaleString(),
@@ -258,10 +266,10 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
             <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-              Companion Archives &amp; Research Monographs
+              {tOr('slave_trade.companion_title', 'Companion Archives & Research Monographs')}
             </h2>
             <p className="text-xs text-zinc-500">
-              Direct gateways to specialized paleogenomics, economic history, iconography, and antique GIS modules
+              {e('slave_trade.companion_sub')}
             </p>
           </div>
         </div>
@@ -299,7 +307,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
         <div className="flex items-center gap-2 border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <Calendar className="w-5 h-5 text-emerald-500" />
           <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-            Major Historical Milestones &amp; Legislation (1518–1866)
+            {tOr('slave_trade.milestones_title', 'Major Historical Milestones & Legislation (1518–1866)')}
           </h2>
         </div>
 
@@ -323,7 +331,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
                 {m.description}
               </p>
               <div className="pt-1 text-2xs text-zinc-500 font-medium border-t border-zinc-200 dark:border-zinc-800/80">
-                <strong>Impact on Trade:</strong> {m.impactOnTrade}
+                <strong>{tOr('slave_trade.impact_label', 'Impact on Trade:')}</strong> {m.impactOnTrade}
               </div>
             </div>
           ))}

@@ -13,7 +13,7 @@ import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useDialogIsolation } from './common/AtlasDialog';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
@@ -66,9 +66,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   const savedCtx = useOptionalSavedEntities();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`inspector_ui.${k}`);
   const drawerRef = React.useRef<HTMLElement | null>(null);
   const entity = atlas.getEntity(entityId);
 
@@ -194,7 +194,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
         <div
           tabIndex={0}
           role="region"
-          aria-label={`Tactical metrics and citations for ${entity.name}`}
+          aria-label={e('metrics_region_aria').replace('{name}', entity.name)}
           className="density-card-sm density-section p-4 space-y-3.5 flex-1 min-h-0 overflow-y-auto overscroll-contain sleek-scrollbar focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500"
         >
           {/* Tactical Telemetry Chips */}

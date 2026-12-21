@@ -8,6 +8,7 @@ import { NorthernAfricaLivingOverlay } from './overlays/NorthernAfricaLivingOver
 import { CentralAfricaLivingOverlay } from './overlays/CentralAfricaLivingOverlay';
 import { EasternAfricaLivingOverlay } from './overlays/EasternAfricaLivingOverlay';
 import { SouthernAfricaLivingOverlay } from './overlays/SouthernAfricaLivingOverlay';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Sparkles, 
   Cpu, 
@@ -24,6 +25,14 @@ import {
   Crosshair,
   Maximize2
 } from 'lucide-react';
+
+const REGION_NAME_KEY: Record<AfricanRegion, string> = {
+  'Northern Africa': 'nav.northern_africa',
+  'Western Africa': 'nav.western_africa',
+  'Central Africa': 'nav.central_africa',
+  'Eastern Africa': 'nav.eastern_africa',
+  'Southern Africa': 'nav.southern_africa',
+};
 
 export interface RegionalLivingCanvasProps {
   region: AfricanRegion;
@@ -71,6 +80,10 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
   const [themeFilter, setThemeFilter] = useState<'all' | 'tech' | 'energy' | 'climate' | 'history'>('all');
   const [selectedHub, setSelectedHub] = useState<ActiveHubDossier | null>(null);
 
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
+  const rlc = (k: string) => ed(`rlc.${k}`);
+  const localizedRegion = tOr(REGION_NAME_KEY[region], region);
   const tonal = getRegionTonalPalette(region);
   const memberIso3s = useMemo(() => new Set(REGION_MEMBERS[region] || []), [region]);
 
@@ -112,11 +125,11 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
   }, [memberIso3s, tonal.warmAccent]);
 
   const filterOptions = [
-    { id: 'all' as const, label: 'All Synergy', icon: Sparkles },
-    { id: 'tech' as const, label: 'Tech & Science', icon: Cpu },
-    { id: 'energy' as const, label: 'Clean Energy', icon: Zap },
-    { id: 'climate' as const, label: 'Biosphere', icon: Trees },
-    { id: 'history' as const, label: 'TAST & Heritage', icon: Anchor },
+    { id: 'all' as const, label: rlc('f_all'), icon: Sparkles },
+    { id: 'tech' as const, label: rlc('f_tech'), icon: Cpu },
+    { id: 'energy' as const, label: rlc('f_energy'), icon: Zap },
+    { id: 'climate' as const, label: rlc('f_climate'), icon: Trees },
+    { id: 'history' as const, label: rlc('f_history'), icon: Anchor },
   ];
 
   return (
@@ -138,7 +151,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
         <div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5">
             <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
-              LIVING CONTINENTAL ATLAS • 60 FPS
+              {rlc('eyebrow')}
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
@@ -146,7 +159,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
             </span>
           </div>
           <h2 className="text-xl md:text-2xl font-black text-zinc-900 dark:text-zinc-100 font-display mt-1">
-            {region} Vector Dynamics
+            {rlc('heading').replace('{region}', localizedRegion)}
           </h2>
         </div>
 
@@ -177,7 +190,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
           {/* Focus Zoom vs Continental Perspective Toggle */}
           <button
             onClick={() => setZoomMode(prev => prev === 'focused' ? 'continental' : 'focused')}
-            title={zoomMode === 'focused' ? "Show full continental map" : `Center and focus on ${region}`}
+            title={zoomMode === 'focused' ? rlc('zoom_full_title') : rlc('zoom_focus_title').replace('{region}', localizedRegion)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer border ${
               zoomMode === 'focused'
                 ? 'bg-amber-500/10 border-amber-500/40 text-amber-800 dark:text-amber-300'
@@ -185,13 +198,13 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
             }`}
           >
             <Crosshair className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-2xs">{zoomMode === 'focused' ? 'Centered Focus' : 'Continental'}</span>
+            <span className="text-2xs">{zoomMode === 'focused' ? rlc('zoom_focused') : rlc('zoom_cont')}</span>
           </button>
 
           {/* Eco Mode / Battery Saver Toggle */}
           <button
             onClick={() => setEcoMode(!ecoMode)}
-            title={ecoMode ? "Resume live dynamic vector animations" : "Activate Eco Mode (Freeze animations to save GPU/battery)"}
+            title={ecoMode ? rlc('eco_resume_title') : rlc('eco_on_title')}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer border ${
               ecoMode
                 ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-600 dark:text-emerald-400'
@@ -199,7 +212,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
             }`}
           >
             {ecoMode ? <Play className="w-3.5 h-3.5" /> : <Pause className="w-3.5 h-3.5" />}
-            <span className="text-2xs">{ecoMode ? 'Eco Active (0% GPU)' : 'Live Motion'}</span>
+            <span className="text-2xs">{ecoMode ? rlc('eco_active') : rlc('eco_live')}</span>
           </button>
         </div>
       </div>
@@ -275,7 +288,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
               </span>
               <button
                 type="button"
-                aria-label="Close hub dossier"
+                aria-label={rlc('close_hub_aria')}
                 onClick={() => setSelectedHub(null)}
                 className="p-1 rounded-lg text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
               >
@@ -304,7 +317,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
                 }}
                 className="w-full mt-3 flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-950 hover:bg-zinc-800 dark:hover:bg-zinc-200 transition-all cursor-pointer shadow-xs"
               >
-                <span>Inspect National Profile ({selectedHub.countryCode})</span>
+                <span>{rlc('inspect_profile').replace('{code}', selectedHub.countryCode)}</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </button>
             )}
@@ -316,12 +329,12 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-t border-zinc-200/80 dark:border-zinc-800/80 pt-3 text-2xs font-mono text-zinc-500 dark:text-zinc-400">
         <div className="flex items-center gap-1.5">
           <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-          <span>Interactive Cartography: Click any pulsing beacon to inspect megaprojects & innovation hubs</span>
+          <span>{rlc('footer_hint')}</span>
         </div>
 
         <div className="flex items-center gap-2">
           <span className={`inline-block w-2 h-2 rounded-full ${tonal.badge.dot}`} />
-          <span>{region} ({memberIso3s.size} Member States)</span>
+          <span>{localizedRegion} ({memberIso3s.size} {tOr('regional.member_states_suffix', 'Member States')})</span>
         </div>
       </div>
     </div>

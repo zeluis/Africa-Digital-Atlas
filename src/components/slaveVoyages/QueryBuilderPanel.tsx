@@ -24,7 +24,7 @@ import {
   Code, 
   RefreshCw 
 } from 'lucide-react';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface QueryBuilderPanelProps {
   filters: VoyageFilterState;
@@ -41,9 +41,8 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
 }) => {
   const [citationFormat, setCitationFormat] = useState<'apa' | 'chicago' | 'mla' | 'bibtex'>('apa');
   const { copiedKey: copiedField, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
 
   const computedResult = useMemo(
     () => (filteredVoyagesProp && aggregateStatsProp ? null : filterVoyages(filters)),
@@ -199,7 +198,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           <button
             onClick={() => handleCopy(citations[citationFormat], 'citation')}
             className="absolute top-3 right-3 p-2 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-all shadow-xs flex items-center gap-1 cursor-pointer"
-            title="Copy formatted citation"
+            title={_er('qb_ui.copy_citation_tip')}
           >
             {copiedField === 'citation' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
             <span className="hidden sm:inline">{copiedField === 'citation' ? tOr('slave_trade.qb_copied', 'Copied') : tOr('slave_trade.qb_copy', 'Copy')}</span>
@@ -222,7 +221,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
         </div>
 
         <p className="text-xs text-zinc-600 dark:text-zinc-400">
-          Export the matching canonical records with all normalized fields (vessel specifications, embarkation/disembarkation coordinates, captives embarked and disembarked, middle passage duration, shipboard mortality, rebellion logs, and primary source references).
+          {_er('qb_ui.export_desc')}
         </p>
 
         <div className="flex flex-wrap items-center gap-3 pt-1">

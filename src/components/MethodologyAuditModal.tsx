@@ -3,6 +3,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from './common/AtlasTabList';
 import { AtlasDialog } from './common/AtlasDialog';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   ShieldCheck, 
   Database, 
@@ -25,7 +26,8 @@ import {
   MULTILATERAL_HARMONIZATION_RULES, 
   DATASET_INTEGRITY_HASHES, 
   DatasetIntegrityHash,
-  computeDatasetSha256InBrowser
+  computeDatasetSha256InBrowser,
+  useMethodologyDetailsLoaded
 } from '../data/methodologyDossierData';
 import facts from '../../research/facts.json';
 
@@ -48,14 +50,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
   onClose,
   onOpenCitationModal
 }) => {
+  useMethodologyDetailsLoaded();
   const [activeTab, setActiveTab] = useState<MethodologyTab>('provenance');
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
   const [verificationStates, setVerificationStates] = useState<Record<string, HashVerificationState>>({});
   const [isVerifyingAll, setIsVerifyingAll] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   const handleCopy = (text: string, key: string) => {
-    void copyToClipboard(text, key, 'Copied SHA-256 digest to clipboard');
+    void copyToClipboard(text, key, tOr('methodology.copied_sha', 'Copied SHA-256 digest to clipboard'));
   };
 
   const handleVerifyHash = async (hashEntry: DatasetIntegrityHash) => {
@@ -124,7 +129,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
       className="relative w-full max-w-5xl max-h-[92dvh] bg-parchment dark:bg-stone-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-stone-200 dark:border-stone-800 overflow-hidden flex flex-col z-10"
     >
           <div className="sr-only" aria-live="polite" aria-atomic="true">
-            {isVerifyingAll ? 'Verifying SHA-256 checksums across tracked datasets.' : ''}
+            {isVerifyingAll ? e('methodology.verifying_sr') : ''}
           </div>
           {/* Header */}
           <div className="flex items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">
@@ -134,10 +139,10 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               </div>
               <div className="min-w-0">
                 <h2 id="methodology-audit-modal-title" className="text-sm font-extrabold text-stone-900 dark:text-stone-100 font-serif tracking-tight truncate">
-                  Methodological &amp; Data Provenance Dossier
+                  {tOr('methodology.title', 'Methodological & Data Provenance Dossier')}
                 </h2>
                 <p className="text-2xs text-stone-500 dark:text-stone-400 font-mono truncate">
-                  Data Provenance, Status Flags, SlaveVoyages &amp; Ethnic Frameworks · Build-Time SHA-256
+                  {tOr('methodology.subtitle', 'Data Provenance, Status Flags, SlaveVoyages & Ethnic Frameworks · Build-Time SHA-256')}
                 </p>
               </div>
             </div>
@@ -146,8 +151,8 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               type="button"
               onClick={onClose}
               className="min-touch-target flex items-center justify-center p-2 rounded-xl hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 transition-colors cursor-pointer shrink-0"
-              title="Close Dossier"
-              aria-label="Close Methodology & Data Provenance Dossier"
+              title={tOr('methodology.close_title', 'Close Dossier')}
+              aria-label={tOr('methodology.close_aria', 'Close Methodology & Data Provenance Dossier')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -156,16 +161,16 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
           {/* Navigation Bar */}
           <div className="bg-white/95 dark:bg-stone-900/95 border-b border-stone-200 dark:border-stone-800 px-4 sm:px-6 py-2.5 shrink-0 shadow-xs">
             <AtlasTabList<MethodologyTab>
-              ariaLabel="Methodology Dossier Sections"
+              ariaLabel={tOr('methodology.tabs_aria', 'Methodology Dossier Sections')}
               className="p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x items-center gap-1"
               value={activeTab}
               onChange={setActiveTab}
               items={[
-                { id: 'provenance', tabId: 'methodology-tab-provenance', controlsId: 'methodology-panel-provenance', icon: <Scale className="w-3.5 h-3.5" />, label: <span>1. Data Provenance</span> },
-                { id: 'flags', tabId: 'methodology-tab-flags', controlsId: 'methodology-panel-flags', icon: <Sliders className="w-3.5 h-3.5" />, label: <span>2. Status Flags</span> },
-                { id: 'voyages_ethnic', tabId: 'methodology-tab-voyages_ethnic', controlsId: 'methodology-panel-voyages_ethnic', icon: <Anchor className="w-3.5 h-3.5" />, label: <span>3–4. Voyages &amp; Ethnic Framework</span> },
-                { id: 'hashes', tabId: 'methodology-tab-hashes', controlsId: 'methodology-panel-hashes', icon: <Fingerprint className="w-3.5 h-3.5" />, label: <span>5. Dataset Integrity (SHA-256)</span> },
-                { id: 'limitations', tabId: 'methodology-tab-limitations', controlsId: 'methodology-panel-limitations', icon: <FileCheck className="w-3.5 h-3.5" />, label: <span>6. Limitations &amp; FAIR</span> },
+                { id: 'provenance', tabId: 'methodology-tab-provenance', controlsId: 'methodology-panel-provenance', icon: <Scale className="w-3.5 h-3.5" />, label: <span>{tOr('methodology.tab_provenance', '1. Data Provenance')}</span> },
+                { id: 'flags', tabId: 'methodology-tab-flags', controlsId: 'methodology-panel-flags', icon: <Sliders className="w-3.5 h-3.5" />, label: <span>{tOr('methodology.tab_flags', '2. Status Flags')}</span> },
+                { id: 'voyages_ethnic', tabId: 'methodology-tab-voyages_ethnic', controlsId: 'methodology-panel-voyages_ethnic', icon: <Anchor className="w-3.5 h-3.5" />, label: <span>{tOr('methodology.tab_voyages_ethnic', '3–4. Voyages & Ethnic Framework')}</span> },
+                { id: 'hashes', tabId: 'methodology-tab-hashes', controlsId: 'methodology-panel-hashes', icon: <Fingerprint className="w-3.5 h-3.5" />, label: <span>{tOr('methodology.tab_hashes', '5. Dataset Integrity (SHA-256)')}</span> },
+                { id: 'limitations', tabId: 'methodology-tab-limitations', controlsId: 'methodology-panel-limitations', icon: <FileCheck className="w-3.5 h-3.5" />, label: <span>{tOr('methodology.tab_limitations', '6. Limitations & FAIR')}</span> },
               ]}
               getTabClassName={(_item, isSelected) =>
                 `flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer shrink-0 whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -184,16 +189,19 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               <div id="methodology-panel-provenance" role="tabpanel" aria-labelledby="methodology-tab-provenance" className="density-section space-y-6">
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                    1. Data Provenance
+                    {tOr('methodology.tab_provenance', '1. Data Provenance')}
                   </h3>
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    The Atlas covers {facts.states} sovereign African states across {facts.pillars} thematic pillars. Socioeconomic indicators form a curated {facts.indicators.period} snapshot drawn from institutional sources (World Bank, IMF, UN DESA and others). Every value records its source, dataset and status, so you can see where a number comes from before using it.
+                    {e('methodology.s1_body')
+                      .replace('{states}', String(facts.states))
+                      .replace('{pillars}', String(facts.pillars))
+                      .replace('{period}', facts.indicators.period)}
                   </p>
                 </div>
 
                 <div className="density-section space-y-4">
                   <h4 className="text-xs font-mono uppercase tracking-wider text-stone-500 font-bold">
-                    Cross-Source Reconciliation Rules
+                    {tOr('methodology.reconciliation_heading', 'Cross-Source Reconciliation Rules')}
                   </h4>
                   {MULTILATERAL_HARMONIZATION_RULES.map((rule) => (
                     <div 
@@ -203,35 +211,35 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-stone-100 dark:border-stone-800 pb-2">
                         <div>
                           <span className="text-3xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold block">
-                            Domain: {rule.conflictDomain}
+                            {tOr('methodology.domain_label', 'Domain:')} {rule.conflictDomain}
                           </span>
                           <h4 className="text-xs font-bold text-stone-900 dark:text-stone-100 font-serif">
                             {rule.reconciliationProtocol}
                           </h4>
                         </div>
                         <span className="text-3xs font-mono font-semibold text-stone-500 dark:text-stone-400 self-start sm:self-auto">
-                          Documented Rule
+                          {tOr('methodology.documented_rule', 'Documented Rule')}
                         </span>
                       </div>
 
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                          <span className="text-3xs font-mono text-stone-400 block">Primary Source A:</span>
+                          <span className="text-3xs font-mono text-stone-400 block">{tOr('methodology.source_a', 'Primary Source A:')}</span>
                           <span className="font-semibold text-stone-800 dark:text-stone-200">{rule.sourceA}</span>
                         </div>
                         <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                          <span className="text-3xs font-mono text-stone-400 block">Primary Source B:</span>
+                          <span className="text-3xs font-mono text-stone-400 block">{tOr('methodology.source_b', 'Primary Source B:')}</span>
                           <span className="font-semibold text-stone-800 dark:text-stone-200">{rule.sourceB}</span>
                         </div>
                       </div>
 
                       <div className="text-xs text-stone-700 dark:text-stone-300 leading-relaxed bg-amber-500/[0.04] p-3 rounded-xl border border-amber-500/20">
-                        <strong className="text-stone-900 dark:text-stone-100 block mb-1">Reconciliation Rationale:</strong>
+                        <strong className="text-stone-900 dark:text-stone-100 block mb-1">{tOr('methodology.rationale', 'Reconciliation Rationale:')}</strong>
                         {rule.rationalization}
                       </div>
 
                       <div className="text-2xs text-stone-500 font-mono">
-                        <span className="font-bold">Reference Literature:</span> {rule.scholarlyPrecedent}
+                        <span className="font-bold">{tOr('methodology.ref_lit', 'Reference Literature:')}</span> {rule.scholarlyPrecedent}
                       </div>
                     </div>
                   ))}
@@ -244,47 +252,47 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               <div id="methodology-panel-flags" role="tabpanel" aria-labelledby="methodology-tab-flags" className="density-section space-y-6">
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                    2. Status Flags
+                    {tOr('methodology.tab_flags', '2. Status Flags')}
                   </h3>
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    Every indicator observation in the {facts.indicators.period} snapshot carries an explicit status flag. Flags carry through to charts, tables and exports:
+                    {e('methodology.s2_body').replace('{period}', facts.indicators.period)}
                   </p>
                 </div>
 
                 <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 block">
-                      • Observed (status: &apos;observed&apos;)
+                      • {e('methodology.status_observed')} (status: &apos;observed&apos;)
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Reported directly by the originating source for that period (for example, national census counts or published World Bank WDI historical series).
+                      {e('methodology.flag_observed')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 block">
-                      • Estimated (status: &apos;estimated&apos;)
+                      • {e('methodology.status_estimated')} (status: &apos;estimated&apos;)
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Modelled, imputed or revised by the reporting source or by the Atlas (such as IMF WEO current-year estimates or inter-censal demographic models).
+                      {e('methodology.flag_estimated')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 block">
-                      • Forecast (status: &apos;forecast&apos;)
+                      • {e('methodology.status_forecast')} (status: &apos;forecast&apos;)
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Projected beyond the latest empirical observation (such as UN DESA medium-variant population projections).
+                      {e('methodology.flag_forecast')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                     <span className="text-xs font-mono font-bold text-purple-600 dark:text-purple-400 block">
-                      • Derived (status: &apos;derived&apos;)
+                      • {e('methodology.status_derived')} (status: &apos;derived&apos;)
                     </span>
                     <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Calculated or back-filled from a baseline figure using a documented rule, with the specific rule recorded in the observation&apos;s <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded font-mono text-3xs">notes</code> field.
+                      {e('methodology.flag_derived')}
                     </p>
                   </div>
                 </div>
@@ -299,34 +307,38 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   <div className="flex items-center gap-2">
                     <Anchor className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                      3. Slave-Trade Figures
+                      {tOr('methodology.s3_title', '3. Slave-Trade Figures')}
                     </h3>
                   </div>
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    Headline totals come from the {facts.voyages.database}: <strong>{facts.voyages.documented.toLocaleString()} documented voyages</strong> between <strong>{facts.voyages.yearsObserved}</strong>. The Atlas shows summary statistics for the full database and <strong>{facts.voyages.curatedDossiers} individually curated voyage dossiers</strong>, each linked to its source record.
+                    {e('methodology.s3_body')
+                      .replace('{database}', facts.voyages.database)
+                      .replace('{documented}', facts.voyages.documented.toLocaleString())
+                      .replace('{yearsObserved}', facts.voyages.yearsObserved)
+                      .replace('{curatedDossiers}', String(facts.voyages.curatedDossiers))}
                   </p>
 
                   <div className="space-y-2 pt-1">
                     <span className="text-xs font-semibold text-stone-800 dark:text-stone-200 block">
-                      Three layers are kept apart:
+                      {tOr('methodology.layers_apart', 'Three layers are kept apart:')}
                     </span>
                     <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
                       <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">Observed ({facts.voyages.yearsObserved})</strong>
+                        <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">{e('methodology.status_observed')} ({facts.voyages.yearsObserved})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          Drawn directly from surviving logbooks, manifests, port ledgers and court records.
+                          {e('methodology.layer_observed')}
                         </p>
                       </div>
                       <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-amber-700 dark:text-amber-400 font-mono block">Imputed ({facts.voyages.yearsObserved})</strong>
+                        <strong className="text-amber-700 dark:text-amber-400 font-mono block">{e('methodology.status_imputed')} ({facts.voyages.yearsObserved})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          Observed records with missing values (captives embarked, tonnage, flag) filled in by statistical methods.
+                          {e('methodology.layer_imputed')}
                         </p>
                       </div>
                       <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-indigo-700 dark:text-indigo-400 font-mono block">Estimated ({facts.voyages.yearsEstimates})</strong>
+                        <strong className="text-indigo-700 dark:text-indigo-400 font-mono block">{e('methodology.status_estimated')} ({facts.voyages.yearsEstimates})</strong>
                         <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          Continental-level models that account for unrecorded voyages, so these totals cover a wider period ({facts.voyages.yearsEstimates}).
+                          {e('methodology.layer_estimated').replace('{yearsEstimates}', facts.voyages.yearsEstimates)}
                         </p>
                       </div>
                     </div>
@@ -338,14 +350,14 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   <div className="flex items-center gap-2">
                     <GitBranch className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                      4. Ethnic Groups and the Clustering Framework
+                      {tOr('methodology.s4_title', '4. Ethnic Groups and the Clustering Framework')}
                     </h3>
                   </div>
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    The ethnic groups come from Wikipedia&apos;s <em>List of contemporary ethnic groups of Africa</em> ({facts.ethnicGroupList.entries} entries). The cartography is inspired by two population-genetic studies, <strong>Bird et al. (2023)</strong> and <strong>Tishkoff et al. (2009)</strong>. It uses them only for their clustering framework, meaning how genetic clusters relate to ethnicity, language and geography. It does not reproduce their samples or genetic data.
+                    {e('methodology.s4_body').replace('{entries}', String(facts.ethnicGroupList.entries))}
                   </p>
                   <p className="density-prose text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-medium bg-stone-50 dark:bg-stone-950 p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
-                    Genetic ancestry, language, cultural identity and political classification are treated as related but separate categories, and the map does not equate them.
+                    {e('methodology.s4_note')}
                   </p>
                   <div className="text-2xs font-mono text-stone-500 space-y-1 pt-1">
                     <div>• Bird, N., et al. (2023). Dense sampling of ethnic groups within African countries reveals fine-scale genetic structure and extensive historical admixture. <em>Science Advances</em>, 9(13), eabq2616. https://doi.org/10.1126/sciadv.abq2616</div>
@@ -361,10 +373,10 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
                     <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                      5. Dataset Integrity
+                      {tOr('methodology.s5_title', '5. Dataset Integrity')}
                     </h3>
                     <p className="density-prose text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-2xl">
-                      Each foundational dataset has a published checksum so you can confirm your copy matches the release. Static files served over HTTP (such as <code className="font-mono text-2xs">public/africa-final.svg</code>) are re-hashed directly in your browser via Web Crypto; compiled <code className="font-mono text-2xs">.ts</code>/<code className="font-mono text-2xs">.json</code> source modules verify over <code className="font-mono text-2xs">/api/research/dataset-raw</code> on the Node server or locally via <code className="font-mono text-2xs">npm run research:integrity</code>.
+                      {e('methodology.s5_body')}
                     </p>
                   </div>
 
@@ -375,7 +387,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                     className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white text-xs font-mono font-bold transition-colors shrink-0 cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isVerifyingAll ? 'motion-safe:animate-spin' : ''}`} />
-                    <span>{isVerifyingAll ? 'Re-computing All...' : 'Verify Available Files'}</span>
+                    <span>{isVerifyingAll ? tOr('methodology.verifying_all', 'Re-computing All...') : tOr('methodology.verify_available', 'Verify Available Files')}</span>
                   </button>
                 </div>
 
@@ -398,7 +410,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                               {hash.datasetName}
                             </span>
                             <span className="text-3xs text-stone-500 block font-mono">
-                              File: {hash.fileScope} • {hash.bytes.toLocaleString()} bytes • {hash.recordCount.toLocaleString()} records/nodes
+                              {hash.fileScope} • {hash.bytes.toLocaleString()} B • {hash.recordCount.toLocaleString()}
                             </span>
                           </div>
 
@@ -428,14 +440,14 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                               )}
                               <span>
                                 {isVerifying
-                                  ? 'Computing SHA-256...'
+                                  ? tOr('methodology.computing_sha', 'Computing SHA-256...')
                                   : isMatched
-                                  ? 'Checksum Matched'
+                                  ? tOr('methodology.matched', 'Checksum Matched')
                                   : isUnavailable
-                                  ? 'Static Host · Verify via CLI'
+                                  ? tOr('methodology.unavailable', 'Static Host · Verify via CLI')
                                   : isMismatch
-                                  ? 'Mismatch / Error'
-                                  : 'Verify'}
+                                  ? tOr('methodology.mismatch', 'Mismatch / Error')
+                                  : tOr('methodology.verify_btn', 'Verify')}
                               </span>
                             </button>
 
@@ -443,8 +455,8 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                               type="button"
                               onClick={() => handleCopy(hash.sha256, hash.fileScope)}
                               className="min-touch-target inline-flex items-center justify-center p-2 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-300 hover:bg-stone-200 text-xs cursor-pointer"
-                              title="Copy Published SHA-256 Checksum"
-                              aria-label={`Copy SHA-256 checksum for ${hash.datasetName}`}
+                              title={tOr('methodology.copy_sha', 'Copy Published SHA-256 Checksum')}
+                              aria-label={`${tOr('methodology.copy_sha', 'Copy Published SHA-256 Checksum')}: ${hash.datasetName}`}
                             >
                               {copiedKey === hash.fileScope ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
                             </button>
@@ -452,15 +464,15 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                         </div>
 
                         <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 font-mono text-2xs text-stone-700 dark:text-stone-300 break-all border border-stone-200/80 dark:border-stone-800 space-y-1">
-                          <div>Published SHA-256: {hash.sha256}</div>
+                          <div>{tOr('methodology.published_sha', 'Published SHA-256:')} {hash.sha256}</div>
                           {state.computedHash && (
                             <div className={isMatched ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
-                              Browser Computed : {state.computedHash}
+                              {tOr('methodology.computed_sha', 'Browser Computed :')} {state.computedHash}
                             </div>
                           )}
                           {state.errorMessage && (
                             <div className={isUnavailable ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}>
-                              {isUnavailable ? `Notice: ${state.errorMessage}` : `Error: ${state.errorMessage}`}
+                              {state.errorMessage}
                             </div>
                           )}
                         </div>
@@ -476,60 +488,62 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               <div id="methodology-panel-limitations" role="tabpanel" aria-labelledby="methodology-tab-limitations" className="density-section space-y-6">
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                    6. Limitations
+                    {tOr('methodology.s6_title', '6. Limitations')}
                   </h3>
                   <ul className="density-prose list-disc pl-5 space-y-2 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    <li>Indicator values are a snapshot ({facts.indicators.period}) and may lag the latest releases from their sources.</li>
-                    <li>Wikipedia-derived group names, languages and homelands reflect that source and its editorial conventions, not a single scholarly classification.</li>
-                    <li>Historical slave-trade records are incomplete; imputed and estimated figures depend on modelling assumptions.</li>
-                    <li>Present-day borders do not map neatly onto historical territories or identities.</li>
-                    <li>Cite the original source for any figure you rely on.</li>
+                    <li>{e('methodology.lim_1').replace('{period}', facts.indicators.period)}</li>
+                    <li>{e('methodology.lim_2')}</li>
+                    <li>{e('methodology.lim_3')}</li>
+                    <li>{e('methodology.lim_4')}</li>
+                    <li>{e('methodology.lim_5')}</li>
                   </ul>
                 </div>
 
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
                   <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
-                    What the Atlas Is, and Is Not
+                    {tOr('methodology.is_not_title', 'What the Atlas Is, and Is Not')}
                   </h3>
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
-                    The Atlas is a visualization and aggregation layer. Indicator values are a curated snapshot rather than a live feed, and the slave-trade figures are summaries of an external database rather than a copy of it. Use the Provenance &amp; Data Quality console to check any figure&apos;s source and status before relying on it.
+                    {e('methodology.is_not_body')}
                   </p>
                 </div>
 
                 <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-amber-800 dark:text-amber-300 font-mono text-xs uppercase block">
-                      1. Findable (F)
+                      {e('methodology.fair_f_title')}
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Machine-readable <code className="font-mono text-3xs">CITATION.cff</code> metadata, author ORCID ({facts.orcid}){facts.doi ? `, universal Figshare DOI (${facts.doi})` : ''}, and indexed dataset manifests with build-time SHA-256 checksums.
+                      {e('methodology.fair_f')
+                        .replace('{orcid}', facts.orcid)
+                        .replace('{doi}', facts.doi || '')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-emerald-800 dark:text-emerald-300 font-mono text-xs uppercase block">
-                      2. Accessible (A)
+                      {e('methodology.fair_a_title')}
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Zero paywalls, registration gates, or surveillance tracking. Open-access web delivery with offline PWA caching for field researchers.
+                      {e('methodology.fair_a')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-blue-800 dark:text-blue-300 font-mono text-xs uppercase block">
-                      3. Interoperable (I)
+                      {e('methodology.fair_i_title')}
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Standard ISO-3166 alpha-3 entity keys, UN M49 geoscheme hierarchies, W3C SVG 1.1 geometry, and structured CSV / JSON / BibTeX exports.
+                      {e('methodology.fair_i')}
                     </p>
                   </div>
 
                   <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
                     <strong className="text-purple-800 dark:text-purple-300 font-mono text-xs uppercase block">
-                      4. Reusable (R)
+                      {e('methodology.fair_r_title')}
                     </strong>
                     <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      Dual-licensed: MIT License (<code className="font-mono text-3xs">LICENSE-CODE</code>) for source code and CC BY 4.0 (<code className="font-mono text-3xs">LICENSE-ASSETS</code>) for all SVG maps, the Ethnic Tree Visualization and SVG, and visualizations authored by ZéLuis F. Correia.
+                      {e('methodology.fair_r')}
                     </p>
                   </div>
                 </div>
@@ -539,10 +553,10 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-stone-800 dark:text-stone-200">
-                        Public Errata &amp; Corrections Log (CORRECTIONS.md)
+                        {tOr('methodology.errata_title', 'Public Errata & Corrections Log (CORRECTIONS.md)')}
                       </h4>
                       <p className="text-2xs text-stone-500 dark:text-stone-400">
-                        All data, status-flag, and attribution adjustments are logged in <code className="font-mono">CORRECTIONS.md</code> and guarded by <code className="font-mono">research/rules.json</code>.
+                        {e('methodology.errata_desc')}
                       </p>
                     </div>
                     <a
@@ -551,27 +565,27 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 text-xs font-mono font-bold transition-colors shrink-0"
                     >
-                      <span>Report a Data or Citation Correction</span>
+                      <span>{tOr('methodology.report_correction', 'Report a Data or Citation Correction')}</span>
                       <span>→</span>
                     </a>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-2xs text-stone-600 dark:text-stone-400">
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-01 • Derived Status Flags</span>
-                      Back-filled historical indicator points (2015, 2020, 2022) are tagged <code className="font-mono">status: &apos;derived&apos;</code> with scaling rules in <code className="font-mono">notes</code>.
+                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-01</span>
+                      {e('methodology.corr_1')}
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-02 • SlaveVoyages Scope</span>
-                      Documented voyages span 1514–1866 (36,108 voyages; 18 dossiers), separated from 1501–1866 continental demographic estimates.
+                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-02</span>
+                      {e('methodology.corr_2')}
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-03 • Ethnic Groups &amp; Clustering</span>
-                      310 contemporary ethnic groups from Wikipedia (2026-01); Bird et al. (2023) &amp; Tishkoff et al. (2009) cited for clustering framework only.
+                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-03</span>
+                      {e('methodology.corr_3')}
                     </div>
                     <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-05/06 • SHA-256 &amp; Dual License</span>
-                      Live Web Crypto API SHA-256 verifier, universal DOI (<code className="font-mono">10.6084/m9.figshare.34065711</code>), <code className="font-mono">LICENSE-CODE</code> (MIT) &amp; <code className="font-mono">LICENSE-ASSETS</code> (CC BY 4.0).
+                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-05/06</span>
+                      {e('methodology.corr_4')}
                     </div>
                   </div>
                 </div>
@@ -582,7 +596,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
           {/* Footer Actions */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 safe-pb bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 shrink-0">
             <span className="text-2xs sm:text-xs text-stone-500 font-mono text-center sm:text-left">
-              Methodology &amp; Provenance Dossier · Browser SHA-256 Checksum Verifier
+              {tOr('methodology.footer_note', 'Methodology & Provenance Dossier · Browser SHA-256 Checksum Verifier')}
             </span>
             <div className="flex items-center gap-2">
               {onOpenCitationModal && (
@@ -594,7 +608,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   }}
                   className="px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
-                  Cite this Methodology
+                  {tOr('methodology.cite_btn', 'Cite this Methodology')}
                 </button>
               )}
               <button
@@ -602,7 +616,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 text-white dark:text-stone-900 text-xs font-bold transition-colors cursor-pointer"
               >
-                Close Dossier
+                {tOr('methodology.close_title', 'Close Dossier')}
               </button>
             </div>
           </div>

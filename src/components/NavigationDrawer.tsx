@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTranslation, useTOr } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { readStorageString, writeStorageString, removeStorageKey } from '../utils/storageCache';
 import {
@@ -85,6 +85,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   onPreloadTab
 }) => {
   const { t, isRTL } = useTranslation();
+  const tOr = useTOr();
   const prefersReducedMotion = usePrefersReducedMotion();
   useRegionalSilhouettesLoaded();
 
@@ -416,6 +417,12 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onSelectTab={onSelectTab}
                 onCloseMobile={onCloseMobile}
                 onPreloadTab={onPreloadTab}
+                formatItemLabel={(sub) => {
+                  if (sub.id === 'explore') return tOr('nav.sub_nations', sub.label);
+                  if (sub.id === 'pillars') return tOr('nav.sub_pillars', sub.label);
+                  if (sub.id === 'blocs') return tOr('nav.sub_blocs', sub.label);
+                  return sub.label;
+                }}
               />
 
               <NavigationAccordionSection
@@ -436,7 +443,15 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onSelectTab={onSelectTab}
                 onCloseMobile={onCloseMobile}
                 onPreloadTab={onPreloadTab}
-                formatItemLabel={(sub) => t(`report.title.${sub.id}`, sub.label)}
+                formatItemLabel={(sub) => {
+                  if (sub.id === 'slave-trade') return tOr('nav.sub_voyages', sub.label);
+                  if (sub.id === 'molecular-legacies') return tOr('nav.sub_genetics', sub.label);
+                  if (sub.id === 'african-development-foundations') return tOr('nav.sub_foundations', sub.label);
+                  if (sub.id === 'ethnic-tree') return tOr('nav.sub_ethnic_tree', sub.label);
+                  if (sub.id === 'iconography') return tOr('nav.sub_iconography', sub.label);
+                  if (sub.id === 'archival-cartography') return tOr('nav.sub_cartography', sub.label);
+                  return t(`report.title.${sub.id}`, sub.label);
+                }}
               />
 
               <NavigationAccordionSection
@@ -479,6 +494,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onSelectTab={onSelectTab}
                 onCloseMobile={onCloseMobile}
                 onPreloadTab={onPreloadTab}
+                formatItemLabel={(sub) =>
+                  sub.id === 'heritage'
+                    ? tOr('nav.sub_heritage_sites', sub.label)
+                    : sub.id === 'languages'
+                      ? tOr('nav.languages', sub.label)
+                      : sub.label
+                }
               />
 
               <NavigationAccordionSection
@@ -499,6 +521,13 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onSelectTab={onSelectTab}
                 onCloseMobile={onCloseMobile}
                 onPreloadTab={onPreloadTab}
+                formatItemLabel={(sub) => {
+                  if (sub.id === 'analytics') return tOr('nav.sub_benchmarks', sub.label);
+                  if (sub.id === 'regions') return tOr('nav.sub_matrix', sub.label);
+                  if (sub.id === 'afcfta-simulator') return tOr('nav.sub_afcfta', sub.label);
+                  if (sub.id === 'map') return tOr('nav.map', sub.label);
+                  return sub.label;
+                }}
               />
             </div>
           </div>

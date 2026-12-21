@@ -40,6 +40,16 @@ import {
   AtlanticFlowSeasonalityDrawer,
 } from './AtlanticFlowMapPanels';
 import { AtlanticFlowMapSvgLayers } from './AtlanticFlowMapSvgLayers';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+
+const CORRIDOR_LABEL_KEY: Record<DestinationCorridorFilter, string> = {
+  all: 'corr_all',
+  Brazil: 'corr_brazil',
+  'British Caribbean': 'corr_br_carib',
+  'French Caribbean': 'corr_fr_carib',
+  'Spanish Americas': 'corr_es_amer',
+  'North America': 'corr_na',
+};
 
 export { COASTAL_ANCHORS };
 
@@ -55,6 +65,11 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   onBackToOverview,
   onSwitchToPorts
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const fl = (k: string) => _er(`flw.${k}`);
+  const st = (k: string) => _er(`slave_trade.${k}`);
+  const onOff = (b: boolean) => (b ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF'));
   useAtlanticPathsLoaded();
   const [hoveredRoute, setHoveredRoute] = useState<RegionalRouteFlow | null>(null);
   const [hoveredNode, setHoveredNode] = useState<CoastalAnchorNode | null>(null);
@@ -235,16 +250,16 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           <div>
             <div className="flex items-center gap-2">
               <h3 className="font-extrabold text-sm text-stone-900 dark:text-zinc-100 tracking-tight flex items-center gap-2">
-                <span>Interactive Atlantic Geodesic Flow Network</span>
+                <span>{fl('title')}</span>
                 <span className="inline-flex items-center gap-1 text-2xs font-mono text-orange-800 dark:text-emerald-400 font-bold">
                   <span className="text-stone-400" aria-hidden="true">·</span>
                   <Sparkles className="w-3 h-3 text-orange-700 dark:text-emerald-400" />
-                  1514–1866 Canonical System
+                  {fl('badge')}
                 </span>
               </h3>
             </div>
             <p className="text-xs text-stone-500 dark:text-zinc-400">
-              Middle Passage Geodesic Arcs • Volume-scaled bandwidth • Middle Passage mortality heatmap
+              {fl('subtitle')}
             </p>
           </div>
         </div>
@@ -255,7 +270,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           <div className="flex items-center gap-1 ps-2.5 pe-1 py-0.5 rounded-lg bg-white dark:bg-zinc-800/80 border border-parchment-sand dark:border-zinc-700 text-xs font-mono">
             <Filter className="w-3.5 h-3.5 text-stone-500 dark:text-zinc-400 shrink-0" />
             <AtlasSelect
-              aria-label="Filter trans-Atlantic destination corridor"
+              aria-label={fl('filter_aria')}
               value={destinationFilter}
               onChange={(e) => setDestinationFilter(e.target.value as 'all' | 'Brazil' | 'British Caribbean' | 'French Caribbean' | 'Spanish Americas' | 'North America')}
               accent="amber"
@@ -263,12 +278,12 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               variant="ghost"
               className="text-stone-900 dark:text-zinc-200 font-bold text-xs py-1"
             >
-              <option value="all">All Destinations</option>
-              <option value="Brazil">Brazil Corridors</option>
-              <option value="British Caribbean">British Caribbean</option>
-              <option value="French Caribbean">French Caribbean</option>
-              <option value="Spanish Americas">Spanish Americas</option>
-              <option value="North America">North America</option>
+              <option value="all">{fl('opt_all')}</option>
+              <option value="Brazil">{fl('opt_brazil')}</option>
+              <option value="British Caribbean">{fl('corr_br_carib')}</option>
+              <option value="French Caribbean">{fl('corr_fr_carib')}</option>
+              <option value="Spanish Americas">{fl('corr_es_amer')}</option>
+              <option value="North America">{fl('corr_na')}</option>
             </AtlasSelect>
           </div>
 
@@ -279,10 +294,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 ? 'bg-[#EFE7D5] dark:bg-emerald-500/20 border-orange-700/50 dark:border-emerald-500/40 text-orange-800 dark:text-emerald-300'
                 : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
-            title="Toggle Continental Silhouettes"
+            title={fl('tog_cont_title')}
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>Continents: {showContinents ? 'ON' : 'OFF'}</span>
+            <span>{fl('tog_cont')}: {onOff(showContinents)}</span>
           </button>
 
           <button
@@ -293,7 +308,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
           >
-            <span>Mortality Colors: {showMortalityColors ? 'ON' : 'OFF'}</span>
+            <span>{fl('tog_mort')}: {onOff(showMortalityColors)}</span>
           </button>
 
           <button
@@ -305,7 +320,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             }`}
           >
             <MapPin className="w-3.5 h-3.5" />
-            <span>Ports: {showPorts ? 'ON' : 'OFF'}</span>
+            <span>{fl('tog_ports')}: {onOff(showPorts)}</span>
           </button>
 
           <button
@@ -315,10 +330,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 ? 'bg-[#E0F2FE] dark:bg-sky-500/20 border-[#0284C7] dark:border-sky-500/40 text-[#0369A1] dark:text-sky-300'
                 : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-500 dark:text-zinc-400'
             }`}
-            title="Toggle Dynamic Ocean Hydrodynamic Particle Streamlines"
+            title={fl('tog_curr_title')}
           >
             <Waves className="w-3.5 h-3.5" />
-            <span>Currents: {showOceanCurrents ? 'ON' : 'OFF'}</span>
+            <span>{fl('tog_curr')}: {onOff(showOceanCurrents)}</span>
           </button>
 
           {/* Route Seasonality Simulator Toggle Pill/Button */}
@@ -332,16 +347,16 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 ? 'bg-orange-700 text-white border-orange-700 shadow-sm scale-102'
                 : 'bg-white dark:bg-zinc-800/80 border-parchment-sand dark:border-zinc-700 text-stone-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-orange-700/40'
             }`}
-            title="Toggle Route Seasonality Simulator Sliding Panel"
+            title={fl('seas_btn_title')}
           >
             <Wind className={`w-3.5 h-3.5 ${isSeasonalityActive ? 'text-white motion-safe:animate-spin-slow' : 'text-orange-700'}`} />
-            <span>Seasonality Simulator</span>
+            <span>{st('seas_title')}</span>
             <span className={`px-1.5 py-0.2 rounded-md text-4xs font-bold ${
               isSeasonalityActive
                 ? 'bg-white/20 text-white'
                 : 'bg-orange-700/10 text-orange-700 dark:bg-amber-400/15 dark:text-amber-300'
             }`}>
-              {selectedSeason.toUpperCase()}
+              {st(`season_${selectedSeason}`).toUpperCase()}
             </span>
           </button>
 
@@ -351,10 +366,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               type="button"
               onClick={onSwitchToPorts}
               className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-parchment-sand dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500/60 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Switch directly to African Embarkation Ports & Forts GIS"
+              title={fl('ports_gis_title')}
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Ports &amp; Forts GIS</span>
+              <span>{fl('ports_gis_btn')}</span>
             </button>
           )}
 
@@ -364,9 +379,9 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               type="button"
               onClick={onBackToOverview}
               className="px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border border-parchment-sand dark:border-zinc-700 bg-white dark:bg-zinc-800/80 text-stone-600 dark:text-zinc-300 hover:text-zinc-900 dark:hover:text-white hover:border-orange-700/50 flex items-center gap-1.5 shadow-xs cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
-              title="Return to Transatlantic Slave Trade Overview"
+              title={tOr('slave_trade.ports_back_title', 'Return to Transatlantic Slave Trade Overview')}
             >
-              <span>← Back to Overview</span>
+              <span>← {tOr('slave_trade.to_overview', 'Back to Overview')}</span>
             </button>
           )}
         </div>
@@ -375,7 +390,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       {/* Major Corridors Segmented Filter Strip */}
       <div className="flex flex-wrap items-center gap-1.5 px-4 py-2.5 bg-parchment-warm dark:bg-zinc-900 border-b border-parchment-sand dark:border-zinc-800 text-xs">
         <span className="text-3xs font-mono uppercase font-bold tracking-wider text-stone-500 dark:text-zinc-400 mr-2">
-          MAJOR CORRIDORS:
+          {fl('major_corridors')}:
         </span>
         {DESTINATION_CORRIDOR_PRESETS.map(corr => (
           <button
@@ -388,7 +403,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
                 : 'bg-white dark:bg-zinc-800 text-stone-600 dark:text-zinc-300 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 border border-parchment-sand dark:border-zinc-700'
             }`}
           >
-            {corr.label}
+            {fl(CORRIDOR_LABEL_KEY[corr.id])}
           </button>
         ))}
       </div>
@@ -398,7 +413,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
         ref={viewportContainerRef}
         tabIndex={0}
         role="region"
-        aria-label="Atlantic Geodesic Flow Map viewport. Use arrow keys to pan, plus or minus to zoom, 0 to reset view, and Tab to step across corridors and ports."
+        aria-label={fl('viewport_aria')}
         onMouseDown={handleMouseDown}
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
@@ -459,10 +474,10 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           <button
             onClick={() => setIsPlaying(!isPlaying)}
             className="p-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 text-xs shrink-0"
-            title={isPlaying ? 'Pause timeline animation' : 'Play timeline animation'}
+            title={isPlaying ? fl('pause_title') : fl('play_title')}
           >
             {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-current" />}
-            <span>{isPlaying ? 'Pause' : 'Play Flow'}</span>
+            <span>{isPlaying ? fl('pause') : fl('play')}</span>
           </button>
 
           <button
@@ -471,13 +486,14 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
               if (onYearChange) onYearChange(1520);
             }}
             className="p-2.5 rounded-xl bg-white dark:bg-zinc-800 hover:bg-[#F5EFE1] dark:hover:bg-zinc-700 text-stone-600 dark:text-zinc-300 border border-parchment-sand dark:border-zinc-700 transition-all cursor-pointer text-xs shrink-0 shadow-xs"
-            title="Reset to 1520"
+            title={fl('reset_1520')}
+            aria-label={fl('reset_1520')}
           >
             <RotateCcw className="w-4 h-4" />
           </button>
 
           <div className="font-mono text-sm font-black text-orange-800 dark:text-emerald-400 bg-white dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-parchment-sand dark:border-zinc-800 shrink-0 shadow-xs">
-            Year: {playbackYear}
+            {tOr('slave_trade.col_year', 'Year')}: {playbackYear}
           </div>
         </div>
 
@@ -486,6 +502,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           <span className="text-xs font-mono text-stone-500 dark:text-zinc-500 font-bold">1514</span>
           <input
             type="range"
+            aria-label={fl('year_slider_aria')}
             min={1514}
             max={1866}
             step={1}
@@ -504,7 +521,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
         <div className="flex items-center gap-4 text-2xs font-mono text-stone-500 dark:text-zinc-400 shrink-0">
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
-            <span className="text-stone-600 dark:text-zinc-400 font-semibold">&lt;12% Mortality</span>
+            <span className="text-stone-600 dark:text-zinc-400 font-semibold">{fl('leg_low')}</span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
@@ -512,7 +529,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-2.5 h-2.5 rounded-full bg-rose-600" />
-            <span className="text-stone-600 dark:text-zinc-400 font-semibold">&gt;15% Severe</span>
+            <span className="text-stone-600 dark:text-zinc-400 font-semibold">{fl('leg_high')}</span>
           </div>
         </div>
       </div>
@@ -520,9 +537,18 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       {/* 4. Accessible Collapsible Tabular Route Summary */}
       <div className="px-4 pb-3 bg-parchment-warm dark:bg-zinc-900 border-t border-parchment-sand/60 dark:border-zinc-800/60">
         <ChartAccessibleTable
-          caption={`Transatlantic Geodesic Route Flows (${destinationFilter === 'all' ? 'All Corridors' : destinationFilter})`}
-          summaryLabel="Inspect tabular route flow data"
-          headers={['Embarkation Region', 'Destination', 'Embarked', 'Disembarked', 'Avg. Mortality']}
+          caption={fl('tbl_caption').replace(
+            '{scope}',
+            destinationFilter === 'all' ? fl('tbl_all') : fl(CORRIDOR_LABEL_KEY[destinationFilter])
+          )}
+          summaryLabel={fl('tbl_summary')}
+          headers={[
+            fl('tbl_col_embark_reg'),
+            tOr('slave_trade.destination_label', 'Destination'),
+            tOr('slave_trade.embarked_label', 'Embarked'),
+            tOr('slave_trade.disembarked_label', 'Disembarked'),
+            tOr('slave_trade.col_mortality_short', 'Avg. Mortality'),
+          ]}
           rows={filteredRoutes.map((route) => [
             route.sourceRegion,
             route.targetRegion,

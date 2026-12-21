@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { Compass, Sparkles, GitBranch } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface BranchGeometry {
   name: string;
@@ -108,11 +109,11 @@ const CRUCIBLE_ELLIPSES = [
   { rx: 100, ry: 55,  strokeWidth: 1.3, dash: "3 2", opacity: 0.65, delay: 0.35 }
 ];
 
-const TELEMETRY_PHASES = [
-  "Mapping 8 Transatlantic Provenance Basins…",
-  "Tracing Ancestral Lineage Conduits…",
-  "Projecting Sovereign Ethnic Canopy…"
-];
+const TELEMETRY_PHASE_KEYS = [
+  'rad_skel.phase1',
+  'rad_skel.phase2',
+  'rad_skel.phase3'
+] as const;
 
 interface RadialTreeSkeletonProps {
   title?: string;
@@ -123,16 +124,17 @@ interface RadialTreeSkeletonProps {
 }
 
 export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
-  title = "Tracing Ancestral Lineages & Crucible Conduits",
-  subtitle = "Connecting 8 Transatlantic Provenance Basins & Sovereign Ethnic Roots",
+  title,
+  subtitle,
   className = "",
   canvasBg = 'parchment'
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const [phaseIndex, setPhaseIndex] = useState(0);
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setPhaseIndex(prev => (prev + 1) % TELEMETRY_PHASES.length);
+      setPhaseIndex(prev => (prev + 1) % TELEMETRY_PHASE_KEYS.length);
     }, 1200);
     return () => clearInterval(interval);
   }, []);
@@ -148,7 +150,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
     <div
       className={`relative w-full h-full min-h-full flex-1 flex flex-col items-center justify-center overflow-hidden select-none transition-colors duration-300 ${bgToneClass} ${className}`}
       aria-busy="true"
-      aria-label="Loading Sovereign Ethnic Tree"
+      aria-label={ed('rad_skel.aria_label')}
     >
       {/* Delicate Archival Grid Texture (Hairline dots, 0 GPU reflow) */}
       <div className="absolute inset-0 parchment-dot-matting opacity-10 dark:opacity-15 pointer-events-none" />
@@ -398,13 +400,13 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
             <GitBranch className="w-3.5 h-3.5 text-amber-700 dark:text-amber-500" />
             <span>Afriata</span>
             <span className="text-stone-600 dark:text-stone-400 font-normal font-sans text-2xs">
-              · Sovereign Lineage Tree
+              · {ed('rad_skel.tree_tag')}
             </span>
           </div>
           <div className="w-px h-3 bg-parchment-border dark:bg-parchment-border-dark" />
           <div className="flex items-center gap-1.5 text-2xs font-medium text-amber-800 dark:text-amber-400">
             <Sparkles className="w-3 h-3 text-amber-800 dark:text-amber-500 motion-safe:animate-spin-3s" aria-hidden="true" />
-            <span className="tabular-nums">8 Basins</span>
+            <span className="tabular-nums">{ed('rad_skel.basins')}</span>
           </div>
         </m.div>
       </div>
@@ -413,10 +415,10 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
       <div className="relative z-20 mt-4 sm:mt-6 flex flex-col items-center gap-2 px-4 text-center max-w-lg">
         <h2 className="text-sm sm:text-base font-serif font-bold text-ink-warm dark:text-ink-warm-light flex items-center gap-2 tracking-tight">
           <Compass className="w-4 h-4 text-amber-800 dark:text-amber-500" aria-hidden="true" />
-          <span>{title}</span>
+          <span>{title ?? ed('rad_skel.default_title')}</span>
         </h2>
         <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed font-normal">
-          {subtitle}
+          {subtitle ?? ed('rad_skel.default_subtitle')}
         </p>
 
         {/* Dynamic Micro-Telemetry Phase Text */}
@@ -430,7 +432,7 @@ export const RadialTreeSkeleton: React.FC<RadialTreeSkeletonProps> = ({
               transition={{ duration: 0.25 }}
               className="text-2xs font-mono text-amber-800 dark:text-amber-400 font-medium tracking-wide"
             >
-              {TELEMETRY_PHASES[phaseIndex]}
+              {ed(TELEMETRY_PHASE_KEYS[phaseIndex])}
             </m.span>
           </AnimatePresence>
         </div>

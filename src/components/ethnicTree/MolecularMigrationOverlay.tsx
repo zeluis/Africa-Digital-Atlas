@@ -3,6 +3,7 @@ import './ethnicTreeCanvas.css';
 import { m, AnimatePresence } from 'motion/react';
 import { Dna, Compass, Activity, MapPin, Calendar, Layers, X, Sparkles, ChevronRight, ArrowRight } from 'lucide-react';
 import { VBW, VBH, CX, CY } from '../../data/afriataMasterTreeData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface MolecularDivergenceNode {
   id: string;
@@ -89,6 +90,7 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
   onSelectNode,
   zoomToCoords
 }) => {
+  const ed = useLocaleNamespace('editorial');
   return (
     <AnimatePresence>
       {isVisible && (
@@ -106,10 +108,10 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
               </div>
               <div>
                 <h3 className="text-xs font-bold uppercase tracking-wider text-ink-warm dark:text-ink-warm-light">
-                  Molecular Anthropology & Migration
+                  {ed('mol_mig.title')}
                 </h3>
                 <p className="text-3xs text-sepia-muted dark:text-bronze-light">
-                  Haplogroup divergence & ancestral vector paths
+                  {ed('mol_mig.subtitle')}
                 </p>
               </div>
             </div>
@@ -117,14 +119,15 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
               type="button"
               onClick={onToggle}
               className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/5 text-sepia-muted dark:text-bronze-light transition-colors cursor-pointer"
-              title="Close overlay"
+              title={ed('mol_mig.close_title')}
+              aria-label={ed('mol_mig.close_title')}
             >
               <X className="w-4 h-4" />
             </button>
           </div>
 
           <p className="text-2xs text-bronze-deep dark:text-sepia-light leading-relaxed">
-            This overlay maps ancient human migration corridors and genetic divergence nodes derived from mitochondrial DNA (mtDNA), Y-chromosome haplogroups, and archaeogenomic studies across the African continent.
+            {ed('mol_mig.intro')}
           </p>
 
           <div className="space-y-2 max-h-60 overflow-y-auto drawer-cozy-scrollbar pr-1">
@@ -167,14 +170,14 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
             <div className="p-3 rounded-2xl bg-ink-warm/5 dark:bg-white/5 border border-parchment-border dark:border-parchment-border-dark space-y-2">
               <div className="flex items-center justify-between">
                 <span className="text-3xs font-bold uppercase text-ochre-rust dark:text-amber-soft">
-                  Selected Divergence Node
+                  {ed('mol_mig.selected_node')}
                 </span>
                 <button
                   type="button"
                   onClick={() => onSelectNode(null)}
                   className="text-3xs text-sepia-muted hover:text-ink-warm underline cursor-pointer"
                 >
-                  Clear selection
+                  {ed('mol_mig.clear_btn')}
                 </button>
               </div>
               <h5 className="text-xs font-bold text-ink-warm dark:text-ink-warm-light">
@@ -184,7 +187,7 @@ export const MolecularMigrationDrawer: React.FC<MolecularOverlayProps> = ({
                 {selectedNode.description}
               </p>
               <div className="pt-1 border-t border-parchment-border dark:border-parchment-border-dark space-y-1">
-                <p className="text-3xs font-bold text-sepia-muted">Downstream Lineages:</p>
+                <p className="text-3xs font-bold text-sepia-muted">{ed('mol_mig.downstream_label')}</p>
                 <ul className="list-disc list-inside text-3xs text-bronze-deep dark:text-sepia-light space-y-0.5">
                   {selectedNode.downstreamBranches.map((branch, i) => (
                     <li key={i}>{branch}</li>
@@ -205,6 +208,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
   onSelectNode: (node: MolecularDivergenceNode | null) => void;
   zoomToCoords: (x: number, y: number) => void;
 }> = ({ isVisible, selectedNode, onSelectNode, zoomToCoords }) => {
+  const ed = useLocaleNamespace('editorial');
   const [hoveredNode, setHoveredNode] = useState<MolecularDivergenceNode | null>(null);
 
   if (!isVisible) return null;
@@ -466,7 +470,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                     {node.timeframe} · {node.region}
                   </div>
                   <div className="w-full text-2xs font-bold text-ochre mt-1.5 truncate">
-                    Click to inspect molecular lineages &amp; downstream branches →
+                    {ed('mol_mig.hover_cta')} →
                   </div>
                 </div>
               </foreignObject>
@@ -495,7 +499,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                         <Dna className="w-4 h-4" />
                       </div>
                       <span className="text-2xs font-extrabold uppercase tracking-wider text-ochre-rust dark:text-amber-soft">
-                        Selected Divergence Node
+                        {ed('mol_mig.selected_node')}
                       </span>
                     </div>
                     <button
@@ -505,7 +509,8 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                         onSelectNode(null);
                       }}
                       className="p-1 rounded-full hover:bg-black/10 dark:hover:bg-white/10 text-sepia-muted dark:text-bronze-light transition-colors cursor-pointer"
-                      title="Clear selection"
+                      title={ed('mol_mig.clear_btn')}
+                      aria-label={ed('mol_mig.clear_btn')}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -530,7 +535,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                     </p>
 
                     <div className="pt-2 border-t border-parchment-border dark:border-parchment-border-dark space-y-1">
-                      <p className="text-3xs font-bold uppercase tracking-wider text-sepia-muted">Downstream Lineages:</p>
+                      <p className="text-3xs font-bold uppercase tracking-wider text-sepia-muted">{ed('mol_mig.downstream_label')}</p>
                       <ul className="list-disc list-inside text-3xs text-bronze-deep dark:text-sepia-light space-y-0.5">
                         {node.downstreamBranches.slice(0, 3).map((branch, i) => (
                           <li key={i} className="truncate">{branch}</li>
@@ -540,8 +545,8 @@ export const MolecularMigrationCanvasLayer: React.FC<{
                   </div>
 
                   <div className="pt-2 border-t border-parchment-border dark:border-parchment-border-dark flex items-center justify-between text-3xs font-mono text-sepia-muted dark:text-bronze-light">
-                    <span className="truncate max-w-[280px]">Region: {node.region}</span>
-                    <span className="text-ochre font-bold shrink-0">Selected &amp; Centered</span>
+                    <span className="truncate max-w-[280px]">{ed('mol_mig.region_fmt', { region: node.region })}</span>
+                    <span className="text-ochre font-bold shrink-0">{ed('mol_mig.selected_centered')}</span>
                   </div>
                 </m.div>
               </foreignObject>

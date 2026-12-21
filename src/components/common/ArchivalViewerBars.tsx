@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { ProgressiveImage } from './ProgressiveImage';
 import type { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface ArchivalCaptionBarProps {
   illustration: SlaveTradeIllustration;
@@ -21,7 +22,10 @@ export const ArchivalCaptionBar: React.FC<ArchivalCaptionBarProps> = ({
   resolvedPhotographer,
   resolvedLicense,
   onOpenRightsMetadata,
-}) => (
+}) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`arch_bar.${k}`);
+  return (
   <div className="w-full max-w-full overflow-hidden shrink-0 px-3 sm:px-4 py-2.5 bg-parchment-muted/95 dark:bg-stone-900/95 backdrop-blur-md border-t border-stone-200/90 dark:border-stone-800 flex flex-wrap items-center justify-between gap-2 sm:gap-3 text-xs z-10">
     {/* Archival Plate Caption */}
     <div className="flex items-center gap-2 min-w-0 max-w-full sm:max-w-xl text-stone-700 dark:text-stone-300">
@@ -42,7 +46,7 @@ export const ArchivalCaptionBar: React.FC<ArchivalCaptionBarProps> = ({
           type="button"
           onClick={onOpenRightsMetadata}
           className="inline-flex items-center gap-1.5 max-w-full min-w-0 px-3 py-1 rounded-full bg-amber-900/10 dark:bg-amber-400/10 border border-amber-900/20 dark:border-amber-400/20 text-amber-950 dark:text-amber-200 shadow-2xs hover:bg-amber-900/15 dark:hover:bg-amber-400/20 transition-all cursor-pointer"
-          title="View complete attribution and rights metadata card"
+          title={e('rights_tip')}
         >
           <Camera className="w-3 h-3 text-amber-700 dark:text-amber-400 shrink-0" />
           <span className="font-semibold truncate max-w-[140px] sm:max-w-[180px]">{resolvedPhotographer}</span>
@@ -55,11 +59,12 @@ export const ArchivalCaptionBar: React.FC<ArchivalCaptionBarProps> = ({
 
       <span className="hidden md:inline-flex items-center gap-1.5 text-2xs font-mono text-stone-600 dark:text-stone-400">
         <Compass className="w-3 h-3 text-amber-700 dark:text-amber-400" />
-        <span>Scroll wheel: Zoom · Drag: Pan · Alt + ← / →: Step plates</span>
+        <span>{e('nav_hint')}</span>
       </span>
     </div>
   </div>
-);
+  );
+};
 
 export interface ArchivalFilmstripBarProps {
   illustration: SlaveTradeIllustration;
@@ -75,11 +80,14 @@ export const ArchivalFilmstripBar: React.FC<ArchivalFilmstripBarProps> = ({
   filmstripRef,
   onScrollFilmstrip,
   onSelectIllustration,
-}) => (
+}) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`arch_bar.${k}`);
+  return (
   <div className="w-full shrink-0 bg-parchment/95 dark:bg-stone-950/95 backdrop-blur-md border-t border-stone-200/90 dark:border-stone-800 p-2.5 z-20 flex items-center gap-2 shadow-md">
     <div className="flex items-center gap-1 shrink-0 px-2 text-2xs font-mono text-stone-600 dark:text-stone-400">
       <span className="font-bold text-amber-900 dark:text-amber-400 uppercase tracking-wider">
-        All Plates ({illustrationsList.length}):
+        {e('all_plates').replace('{count}', String(illustrationsList.length))}
       </span>
     </div>
 
@@ -87,9 +95,9 @@ export const ArchivalFilmstripBar: React.FC<ArchivalFilmstripBarProps> = ({
     <button
       type="button"
       onClick={() => onScrollFilmstrip('left')}
-      aria-label="Scroll Left"
+      aria-label={e('scroll_left')}
       className="p-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-300 text-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800 dark:text-stone-300 border border-stone-300 dark:border-stone-700/60 transition-colors cursor-pointer shrink-0"
-      title="Scroll Left"
+      title={e('scroll_left')}
     >
       <ChevronLeft className="w-4 h-4" aria-hidden="true" />
     </button>
@@ -144,13 +152,14 @@ export const ArchivalFilmstripBar: React.FC<ArchivalFilmstripBarProps> = ({
     <button
       type="button"
       onClick={() => onScrollFilmstrip('right')}
-      aria-label="Scroll Right"
+      aria-label={e('scroll_right')}
       className="p-1.5 rounded-lg bg-stone-200/80 hover:bg-stone-300 text-stone-700 dark:bg-stone-900 dark:hover:bg-stone-800 dark:text-stone-300 border border-stone-300 dark:border-stone-700/60 transition-colors cursor-pointer shrink-0"
-      title="Scroll Right"
+      title={e('scroll_right')}
     >
       <ChevronRight className="w-4 h-4" aria-hidden="true" />
     </button>
   </div>
-);
+  );
+};
 
 export default ArchivalFilmstripBar;

@@ -23,7 +23,7 @@ import {
   useCountryHistoricalLoaded,
 } from '../../data/countryHistoricalDevelopmentData';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { CountryFlag } from '../CountryFlag';
 import {
   DollarSign,
@@ -82,9 +82,9 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
   useAtlasObservationRevision();
   useM49EntitiesLoaded();
   useCountryHistoricalLoaded();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`compare_mat.${k}`);
 
   const motionTransition = reducedMotion ? { duration: 0 } : SPRING_TACTILE;
 
@@ -110,7 +110,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
             if (nominal === null) return '—';
             if (valuationMode === 'ppp') {
               const factor = PPP_PRICE_LEVEL_FACTORS[id];
-              if (factor === undefined) return `${formatGDP(nominal)} (Nominal only)`;
+              if (factor === undefined) return `${formatGDP(nominal)} (${d('nominal_only')})`;
               return `${formatGDP(nominal * factor)} (PPP)`;
             }
             return formatGDP(nominal);
@@ -140,7 +140,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
               const factor = PPP_PRICE_LEVEL_FACTORS[id];
               if (factor === undefined) {
                 const nominalPerCap = Math.round((gdp * 1e9) / (pop * 1e6));
-                return `${formatCurrency(nominalPerCap)} (Nominal only)`;
+                return `${formatCurrency(nominalPerCap)} (${d('nominal_only')})`;
               }
               const pppPerCap = Math.round((gdp * factor * 1e9) / (pop * 1e6));
               return `${formatCurrency(pppPerCap)} (PPP)`;
@@ -168,7 +168,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           label: tOr('compare.metric_ppp_multiplier', 'Purchasing Power Multiplier (Derived — World Bank ICP 2021)'),
           format: (id: string) => {
             const factor = PPP_PRICE_LEVEL_FACTORS[id];
-            return factor !== undefined ? `${factor.toFixed(2)}× local purchasing power` : '—';
+            return factor !== undefined ? `${factor.toFixed(2)}× ${d('local_pp')}` : '—';
           },
           isLeader: (values) => {
             const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
@@ -219,7 +219,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
             if (p === null) return '—';
             if (normalizationScale === 'perCapita') {
               const continentalTotal = getContinentalSummary().totalPopulationMillion || 1480;
-              return `${((p / continentalTotal) * 100).toFixed(2)}% of Africa`;
+              return `${((p / continentalTotal) * 100).toFixed(2)}% ${d('of_africa')}`;
             }
             return formatPopulation(p);
           },
@@ -244,7 +244,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           indicatorId: 'SP.DYN.LE00.IN',
           format: (id: string) => {
             const le = atlas.getIndicatorValue(id, 'SP.DYN.LE00.IN');
-            return le !== null ? `${le.toFixed(1)} yrs` : '—';
+            return le !== null ? `${le.toFixed(1)} ${d('yrs')}` : '—';
           },
           isLeader: (values) => {
             const nums = values.filter((v): v is number => v !== null && !Number.isNaN(v));
@@ -277,7 +277,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
           indicatorId: 'EN.ATM.CO2E.PC',
           format: (id: string) => {
             const co2 = atlas.getIndicatorValue(id, 'EN.ATM.CO2E.PC');
-            return co2 !== null ? `${co2.toFixed(2)} MT/capita` : 'Unavailable';
+            return co2 !== null ? `${co2.toFixed(2)} MT/capita` : d('unavailable');
           },
           isLeader: (values) => {
             const positive = values.filter((v): v is number => v !== null && !Number.isNaN(v) && v >= 0);
@@ -297,7 +297,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
             const p = atlas.getIndicatorValue(id, 'SP.POP.TOTL');
             if (normalizationScale === 'perCapita') {
               if (!area || p === null || p <= 0) return '—';
-              return `${((area / (p * 1e6)) * 1000).toFixed(2)} km² / 1k people`;
+              return `${((area / (p * 1e6)) * 1000).toFixed(2)} ${d('km2_per_1k')}`;
             }
             return formatArea(area);
           },
@@ -315,7 +315,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
         },
         {
           label: tOr('compare.metric_topology', 'Shape Topology'),
-          format: (id: string) => getEntityGeographyMetadata(id)?.shapeType.toUpperCase() || 'CONTINENTAL',
+          format: (id: string) => getEntityGeographyMetadata(id)?.shapeType.toUpperCase() || d('continental'),
           isLeader: () => null,
           getValue: () => null,
         },
@@ -542,8 +542,8 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                       type="button"
                       onClick={() => onOpenSwap(idx)}
                       className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full bg-zinc-200/80 dark:bg-zinc-900 text-zinc-500 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
-                      title={`Swap ${country.name} with another nation`}
-                      aria-label={`Swap ${country.name}`}
+                      title={d('swap_title').replace('{name}', country.name)}
+                      aria-label={d('swap_aria').replace('{name}', country.name)}
                     >
                       <RefreshCw className="w-3.5 h-3.5" />
                     </button>
@@ -552,8 +552,8 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                         type="button"
                         onClick={() => onRemoveCountry(country.id)}
                         className="min-w-[34px] min-h-[34px] flex items-center justify-center rounded-full bg-zinc-200/80 dark:bg-zinc-900 text-zinc-500 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
-                        title={`Remove ${country.name}`}
-                        aria-label={`Remove ${country.name}`}
+                        title={d('remove_aria').replace('{name}', country.name)}
+                        aria-label={d('remove_aria').replace('{name}', country.name)}
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>

@@ -9,6 +9,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { AtlasTabList, AtlasTabItem } from './common/AtlasTabList';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 /* =========================================================================
    1. FIRST VIEWPORT CLARITY BANNER
@@ -24,16 +25,19 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
   className = ''
 }) => {
   const [activeQuestion, setActiveQuestion] = useState<'what' | 'why' | 'explore'>('what');
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`ov_intro.${k}`);
 
   const orientationTabs: AtlasTabItem<'what' | 'why' | 'explore'>[] = [
-    { id: 'what', label: '1. What is this?', tabId: 'orientation-tab-what', controlsId: 'orientation-panel-what', icon: <Info className="w-4 h-4 text-emerald-500" /> },
-    { id: 'why', label: '2. Why does it matter?', tabId: 'orientation-tab-why', controlsId: 'orientation-panel-why', icon: <Sparkles className="w-4 h-4 text-amber-500" /> },
-    { id: 'explore', label: '3. What can I explore?', tabId: 'orientation-tab-explore', controlsId: 'orientation-panel-explore', icon: <Compass className="w-4 h-4 text-cyan-500" /> },
+    { id: 'what', label: e('tab_what'), tabId: 'orientation-tab-what', controlsId: 'orientation-panel-what', icon: <Info className="w-4 h-4 text-emerald-500" /> },
+    { id: 'why', label: e('tab_why'), tabId: 'orientation-tab-why', controlsId: 'orientation-panel-why', icon: <Sparkles className="w-4 h-4 text-amber-500" /> },
+    { id: 'explore', label: e('tab_explore'), tabId: 'orientation-tab-explore', controlsId: 'orientation-panel-explore', icon: <Compass className="w-4 h-4 text-cyan-500" /> },
   ];
 
   return (
     <section 
-      aria-label="Platform Orientation & Purpose"
+      aria-label={e('section_aria')}
       className={`density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md p-6 md:p-8 shadow-xl transition-all ${className}`}
     >
       {/* 3 Pillars Selector */}
@@ -41,7 +45,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
         items={orientationTabs}
         value={activeQuestion}
         onChange={setActiveQuestion}
-        ariaLabel="Platform orientation questions"
+        ariaLabel={e('tabs_aria')}
         className="flex flex-wrap items-center gap-2 mb-6 border-b border-zinc-200 dark:border-zinc-800/80 pb-4"
         getTabClassName={(_item, isActive) =>
           `flex items-center gap-2 px-4 py-2 rounded-xl text-xs md:text-sm font-bold transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -68,20 +72,20 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
         {activeQuestion === 'what' && (
           <div className="space-y-3">
             <h2 className="text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100">
-              An Open Statistical &amp; Cartographic Platform for the African Continent
+              {e('what_title')}
             </h2>
             <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
-              The Africa Data Atlas harmonizes multidimensional demographic, macroeconomic, environmental, linguistic, and cultural heritage data across all 54 sovereign African states and affiliated island territories into a single, high-fidelity spatial engine.
+              {e('what_body')}
             </p>
             <div className="density-compact-hide flex flex-wrap gap-3 pt-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
               <span className="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> 54 Sovereign Nations
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" /> {e('badge_nations')}
               </span>
               <span className="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <Layers className="w-3.5 h-3.5 text-cyan-500" /> 5 UN Geoscheme Blocs
+                <Layers className="w-3.5 h-3.5 text-cyan-500" /> {e('badge_blocs')}
               </span>
               <span className="flex items-center gap-1.5 bg-zinc-100 dark:bg-zinc-900 px-3 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> 50+ Harmonized Indicators
+                <Sparkles className="w-3.5 h-3.5 text-amber-500" /> {e('badge_indicators')}
               </span>
             </div>
           </div>
@@ -90,29 +94,29 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
         {activeQuestion === 'why' && (
           <div className="space-y-3">
             <h2 className="text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100">
-              Bridging Data Fragmentation with Transparent Provenance
+              {e('why_title')}
             </h2>
             <p className="density-prose text-sm md:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed max-w-4xl">
-              African data has historically been siloed across disparate agency repositories, missing temporal continuity or geospatial context. This atlas eliminates ambiguity by cross-verifying World Bank, IMF, UN DESA, and UNESCO records with transparent ingestion pipelines and open-access licensing (CC-BY 4.0).
+              {e('why_body')}
             </p>
             <div className="density-grid grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
               <div 
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-xs shadow-xs bg-[var(--region-pan-african-calm)]"
               >
-                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">Verifiable Provenance</div>
-                <div className="text-zinc-600 dark:text-zinc-400">Direct indicator tracing down to source agency series codes.</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">{e('why_c1_title')}</div>
+                <div className="text-zinc-600 dark:text-zinc-400">{e('why_c1_desc')}</div>
               </div>
               <div 
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-xs shadow-xs bg-[var(--region-pan-african-calm)]"
               >
-                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">Comparative Integrity</div>
-                <div className="text-zinc-600 dark:text-zinc-400">Normalized currency values (USD) and population-weighted regional aggregates.</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">{e('why_c2_title')}</div>
+                <div className="text-zinc-600 dark:text-zinc-400">{e('why_c2_desc')}</div>
               </div>
               <div 
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 text-xs shadow-xs bg-[var(--region-pan-african-calm)]"
               >
-                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">Cultural Depth</div>
-                <div className="text-zinc-600 dark:text-zinc-400">104 UNESCO World Heritage properties and 6 major language phyla.</div>
+                <div className="font-bold text-zinc-900 dark:text-zinc-100 mb-1">{e('why_c3_title')}</div>
+                <div className="text-zinc-600 dark:text-zinc-400">{e('why_c3_desc')}</div>
               </div>
             </div>
           </div>
@@ -121,7 +125,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
         {activeQuestion === 'explore' && (
           <div className="space-y-4">
             <h2 className="text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100">
-              Interactive Tools & Analytical Workspaces
+              {e('explore_title')}
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <button
@@ -129,10 +133,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-500 flex items-center justify-between">
-                  <span>Country Matrix</span>
+                  <span>{e('exp_matrix_title')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">Explore all 54 sovereign states.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{e('exp_matrix_desc')}</p>
               </button>
 
               <button
@@ -140,10 +144,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-500 flex items-center justify-between">
-                  <span>Time-Series</span>
+                  <span>{e('exp_ts_title')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">2015-2024 indicator trends.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{e('exp_ts_desc')}</p>
               </button>
 
               <button
@@ -151,10 +155,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-500 flex items-center justify-between">
-                  <span>Linguistics</span>
+                  <span>{e('exp_lang_title')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">2,000+ African languages.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{e('exp_lang_desc')}</p>
               </button>
 
               <button
@@ -162,10 +166,10 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 group-hover:text-emerald-500 flex items-center justify-between">
-                  <span>World Heritage</span>
+                  <span>{tOr('nav.heritage', 'World Heritage')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </div>
-                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">UNESCO inscribed properties.</p>
+                <p className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">{e('exp_whc_desc')}</p>
               </button>
             </div>
           </div>
@@ -268,11 +272,14 @@ interface ReadMoreProps {
 
 export const ReadMore: React.FC<ReadMoreProps> = ({
   children,
-  moreText = 'Read More',
-  lessText = 'Show Less',
+  moreText,
+  lessText,
   className = ''
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const tOr = useTOr();
+  const resolvedMore = moreText ?? tOr('pillars.hero_read_more', 'Read More');
+  const resolvedLess = lessText ?? tOr('pillars.show_less', 'Show Less');
 
   return (
     <div className={className}>
@@ -284,7 +291,7 @@ export const ReadMore: React.FC<ReadMoreProps> = ({
         className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md py-0.5"
         aria-expanded={isExpanded}
       >
-        <span>{isExpanded ? lessText : moreText}</span>
+        <span>{isExpanded ? resolvedLess : resolvedMore}</span>
         <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
       </button>
     </div>

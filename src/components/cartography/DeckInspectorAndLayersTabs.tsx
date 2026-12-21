@@ -12,7 +12,7 @@ import { AfriataAdmin1 } from '../../data/types';
 import { AFRICA_FINAL_MAP } from '../../data/africaFinalGeometry';
 import { CountryFlag } from '../CountryFlag';
 import { LayerVisibilityState } from '../ThematicOverlaysLayer';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 import type { ThematicDeckItemOption } from '../CartographicIntelligenceDeckPanel';
 
 export interface DeckInspectorTabProps {
@@ -38,9 +38,7 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
   setHoveredEntityId,
   handleAdmin1Focus,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   return (
   <div
     role="tabpanel"
@@ -163,9 +161,7 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
   setIsCatalogueModalOpen,
   onCloseDeck,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   return (
   <div
     role="tabpanel"

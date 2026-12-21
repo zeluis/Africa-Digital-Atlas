@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AfricanRegion } from '../data/types';
 import { HISTORICAL_REGIONAL_ROUTES, HistoricalTradeRoute, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -22,6 +23,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
   region
 }) => {
   useRegionalSpecializedAtlasLoaded();
+  const ed = useLocaleNamespace('editorial');
   const routes = HISTORICAL_REGIONAL_ROUTES[region] || [];
   const tonal = getRegionTonalPalette(region);
   const calmClass = getRegionCalmClass(region);
@@ -36,8 +38,8 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm ${calmClass}`}
       >
         <Compass className="w-8 h-8 mx-auto text-zinc-400" />
-        <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Historical Corridors</h4>
-        <p className="text-xs text-zinc-500">Historical trade corridor documentation for this zone is being compiled.</p>
+        <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">{ed('rhc.empty_title')}</h4>
+        <p className="text-xs text-zinc-500">{ed('rhc.empty_desc')}</p>
       </div>
     );
   }
@@ -51,15 +53,15 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
             <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
-              CLASSICAL & PRE-COLONIAL MERCANTILE NETWORKS
+              {ed('rhc.eyebrow')}
             </span>
           </div>
           <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
             <Compass className={`w-5 h-5 ${tonal.card.accentText}`} />
-            {region} Historical Trade Corridors
+            {ed('rhc.title', { region })}
           </h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-            Trans-Saharan caravan highways, Indian Ocean monsoon dhow trails, and indigenous riverine commerce
+            {ed('rhc.subtitle')}
           </p>
         </div>
 
@@ -101,7 +103,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             </div>
 
             <div className="flex items-center gap-2 text-xs">
-              <span className="text-zinc-500 font-mono">Spans Regions:</span>
+              <span className="text-zinc-500 font-mono">{ed('rhc.spans_regions')}</span>
               {activeRoute.regions.map((reg, idx) => (
                 <span 
                   key={idx} 
@@ -117,7 +119,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
               <MapPin className={`w-3.5 h-3.5 ${tonal.card.accentText}`} />
-              Nodal Caravan Oases & Metropolis Hubs
+              {ed('rhc.nodal_hubs')}
             </span>
             <div className="flex flex-wrap gap-2">
               {activeRoute.nodalHubs.map((hub, idx) => (
@@ -138,7 +140,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-3">
               <div className="text-xs font-mono font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400 flex items-center gap-1.5">
                 <Coins className="w-4 h-4" />
-                Regional Exports & Natural Wealth
+                {ed('rhc.exports')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {activeRoute.exchangeCommodities.exports.map((item, idx) => (
@@ -156,7 +158,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-3">
               <div className="text-xs font-mono font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400 flex items-center gap-1.5">
                 <ArrowRightLeft className="w-4 h-4" />
-                Imported Transcontinental Goods
+                {ed('rhc.imports')}
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {activeRoute.exchangeCommodities.imports.map((item, idx) => (
@@ -176,7 +178,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
               <span className="text-2xs font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
                 <Ship className="w-3.5 h-3.5" />
-                Transit & Navigation Technology
+                {ed('rhc.nav_tech')}
               </span>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 {activeRoute.navigationTechnology}
@@ -186,7 +188,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
               <span className="text-2xs font-mono font-bold uppercase text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
                 <BookOpen className="w-3.5 h-3.5" />
-                Historical Significance & Legacy
+                {ed('rhc.legacy')}
               </span>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 {activeRoute.historicalSignificance}

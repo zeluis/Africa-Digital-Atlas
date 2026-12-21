@@ -3,6 +3,7 @@ import { m } from 'motion/react';
 import { TradeCorridorPath } from '../../data/preColonialKingdomsDetailed';
 import { speakAcademicNarration, stopAfriataSpeech } from '../../utils/afriataVoiceEngine';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Compass, 
   MapPin, 
@@ -46,6 +47,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
   onRecenterMap,
   onNavigateToKingdom
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const [activeTab, setActiveTab] = useState<CorridorTabKey>('overview');
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2400 });
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
@@ -91,21 +94,21 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
 
   const handleCopyCitation = async () => {
     const text = `Archival Cartography Record: ${corridor.name} (${corridor.historicalPeriod || corridor.activeCenturies.map(c => `${c}th c.`).join(', ')}). Commodity: ${corridor.commodity}. Trajectory: ${corridor.startName} to ${corridor.endName}. Africa Data Atlas Cartographic Corpus.`;
-    await copyToClipboard(text, 'citation', 'Copied trade corridor citation to clipboard');
+    await copyToClipboard(text, 'citation', e('corridor_copied_announce'));
   };
 
   const getTransportBadge = (mode?: string) => {
     switch (mode) {
       case 'maritime_dhow':
-        return { label: 'Maritime Dhow Flotilla', icon: Ship, color: 'text-cyan-700 dark:text-cyan-400 bg-cyan-100 dark:bg-cyan-950/80 border-cyan-300 dark:border-cyan-800/60' };
+        return { label: e('corridor_mode_dhow'), icon: Ship, color: 'text-cyan-700 dark:text-cyan-400 bg-cyan-100 dark:bg-cyan-950/80 border-cyan-300 dark:border-cyan-800/60' };
       case 'camel_caravan':
-        return { label: 'Trans-Saharan Camel Caravan', icon: Wind, color: 'text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/80 border-amber-300 dark:border-amber-800/60' };
+        return { label: e('corridor_mode_camel'), icon: Wind, color: 'text-amber-700 dark:text-amber-400 bg-amber-100 dark:bg-amber-950/80 border-amber-300 dark:border-amber-800/60' };
       case 'riverine_flotilla':
-        return { label: 'Riverine Flotilla & Waterways', icon: Anchor, color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-800/60' };
+        return { label: e('corridor_mode_river'), icon: Anchor, color: 'text-emerald-700 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-950/80 border-emerald-300 dark:border-emerald-800/60' };
       case 'cavalry_corridor':
-        return { label: 'Savanna Cavalry Highway', icon: Milestone, color: 'text-purple-700 dark:text-purple-400 bg-purple-100 dark:bg-purple-950/80 border-purple-300 dark:border-purple-800/60' };
+        return { label: e('corridor_mode_cavalry'), icon: Milestone, color: 'text-purple-700 dark:text-purple-400 bg-purple-100 dark:bg-purple-950/80 border-purple-300 dark:border-purple-800/60' };
       default:
-        return { label: 'Highland & Forest Porterage', icon: MapPin, color: 'text-amber-800 dark:text-amber-300 bg-stone-100 dark:bg-stone-900 border-stone-300 dark:border-stone-700' };
+        return { label: e('corridor_mode_porter'), icon: MapPin, color: 'text-amber-800 dark:text-amber-300 bg-stone-100 dark:bg-stone-900 border-stone-300 dark:border-stone-700' };
     }
   };
 
@@ -142,7 +145,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                 <circle cx="4" cy="4" r="4" fill={corridor.color} />
               </svg>
               <Coins className="w-3 h-3" aria-hidden="true" />
-              <span>{corridor.commodity.toUpperCase()} CORRIDOR</span>
+              <span>{e('corridor_commodity_badge').replace('{commodity}', corridor.commodity.toUpperCase())}</span>
             </span>
             <span className="text-stone-400" aria-hidden="true">·</span>
             <span className="inline-flex items-center gap-1 font-bold text-stone-700 dark:text-stone-300">
@@ -152,7 +155,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
 
             {corridor.activeCenturies && (
               <span className="text-stone-500 dark:text-stone-400">
-                · {corridor.activeCenturies.map(c => `${c}th`).join(', ')} Century
+                · {e('corridor_centuries').replace('{centuries}', corridor.activeCenturies.map(c => `${c}th`).join(', '))}
               </span>
             )}
           </div>
@@ -162,23 +165,25 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
           </h3>
 
           <div className="flex items-center gap-1.5 text-xs text-stone-500 dark:text-stone-400">
-            <span className="text-stone-600 dark:text-stone-300 font-medium">Origin:</span>
+            <span className="text-stone-600 dark:text-stone-300 font-medium">{e('corridor_origin', 'Origin')}:</span>
             <span className="text-amber-700 dark:text-amber-300 font-semibold">{corridor.startName}</span>
             <ArrowRight className="w-3 h-3 text-stone-400" />
-            <span className="text-stone-600 dark:text-stone-300 font-medium">Terminus:</span>
+            <span className="text-stone-600 dark:text-stone-300 font-medium">{e('corridor_terminus', 'Terminus')}:</span>
             <span className="text-cyan-700 dark:text-cyan-300 font-semibold">{corridor.endName}</span>
           </div>
         </div>
 
         {/* Action Toolbar */}
         <div className="flex items-center gap-1 shrink-0 pt-0.5">
+          <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
           {totalCount > 1 && (
             <div className="flex items-center gap-0.5 p-0.5 rounded-xl bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-stone-800">
               <button
                 type="button"
                 onClick={handlePrev}
                 className="p-1 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                title="Previous trade corridor"
+                title={e('corridor_prev')}
+                aria-label={e('corridor_prev')}
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
@@ -189,7 +194,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                 type="button"
                 onClick={handleNext}
                 className="p-1 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
-                title="Next trade corridor"
+                title={e('corridor_next')}
+                aria-label={e('corridor_next')}
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -201,7 +207,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
               type="button"
               onClick={() => onRecenterMap(corridor)}
               className="p-1.5 rounded-xl bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Recenter map on this trade corridor"
+              title={e('corridor_recenter')}
+              aria-label={e('corridor_recenter')}
             >
               <Crosshair className="w-3.5 h-3.5" />
             </button>
@@ -215,7 +222,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                 ? 'bg-amber-500/20 border-amber-500/60 text-amber-600 dark:text-amber-300 motion-safe:animate-pulse' 
                 : 'bg-stone-100 dark:bg-white/5 border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10'
             }`}
-            title={isSpeaking ? "Stop audio narration" : "Listen to trade corridor narration"}
+            title={isSpeaking ? e('corridor_stop_audio') : e('corridor_play_audio')}
+            aria-label={isSpeaking ? e('corridor_stop_audio') : e('corridor_play_audio')}
           >
             {isSpeaking ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
           </button>
@@ -224,7 +232,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             type="button"
             onClick={handleCopyCitation}
             className="p-1.5 rounded-xl bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Copy academic citation"
+            title={e('copy_citation')}
+            aria-label={e('copy_citation')}
           >
             {copiedCitation ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
           </button>
@@ -233,7 +242,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl bg-stone-100 dark:bg-white/5 border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-white hover:bg-stone-200 dark:hover:bg-white/10 transition-colors cursor-pointer"
-            title="Close trade corridor dossier and reset map view"
+            title={e('corridor_close_title')}
+            aria-label={e('corridor_close_title')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -243,10 +253,10 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
       {/* Tabs Row */}
       <div className="px-4 pt-2 border-b border-parchment-border dark:border-parchment-border-dark flex items-center gap-1 overflow-x-auto custom-scrollbar bg-black/5 dark:bg-black/20">
         {[
-          { key: 'overview', label: 'Route Overview', icon: Compass },
-          { key: 'waypoints', label: `Waypoints (${corridor.keyStops?.length || corridor.points.length})`, icon: MapPin },
-          { key: 'archival', label: 'Archival Account', icon: Quote },
-          { key: 'modern', label: 'Modern Legacy', icon: TrendingUp }
+          { key: 'overview', label: e('corridor_tab_overview', 'Route Overview'), icon: Compass },
+          { key: 'waypoints', label: e('corridor_tab_waypoints', 'Waypoints ({count})').replace('{count}', String(corridor.keyStops?.length || corridor.points.length)), icon: MapPin },
+          { key: 'archival', label: e('corridor_tab_archival', 'Archival Account'), icon: Quote },
+          { key: 'modern', label: e('corridor_tab_modern', 'Modern Legacy'), icon: TrendingUp }
         ].map(tab => {
           const TabIcon = tab.icon;
           const isActive = activeTab === tab.key;
@@ -276,14 +286,14 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             <div className="p-3 rounded-2xl bg-stone-100/80 dark:bg-white/[0.03] border border-stone-200 dark:border-stone-800/80 space-y-2">
               <span className="text-3xs font-mono uppercase font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
-                <span>Economic Dynamics & Volume</span>
+                <span>{e('corridor_econ_heading')}</span>
               </span>
               <p className="text-stone-800 dark:text-stone-300 font-serif text-[12.5px] leading-relaxed">
                 {corridor.volumeDescription}
               </p>
               {corridor.economicSignificance && (
                 <p className="text-stone-600 dark:text-stone-400 text-2xs border-t border-stone-200 dark:border-stone-800/60 pt-2">
-                  <strong className="text-stone-800 dark:text-stone-300">Imperial Significance:</strong> {corridor.economicSignificance}
+                  <strong className="text-stone-800 dark:text-stone-300">{e('corridor_imperial_sig')}</strong> {corridor.economicSignificance}
                 </p>
               )}
             </div>
@@ -292,7 +302,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             {corridor.cargoTypes && corridor.cargoTypes.length > 0 && (
               <div className="space-y-1.5">
                 <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">
-                  Primary Cargo & Traded Commodities
+                  {e('corridor_cargo_heading')}
                 </span>
                 <div className="flex flex-wrap gap-1.5">
                   {corridor.cargoTypes.map((cargo, idx) => (
@@ -311,7 +321,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             {corridor.kingdomName && (
               <div className="p-3 rounded-2xl bg-purple-500/10 dark:bg-gradient-to-r dark:from-purple-950/40 dark:to-stone-900/40 border border-purple-500/30 dark:border-purple-900/40 flex items-center justify-between gap-3">
                 <div className="space-y-0.5">
-                  <span className="text-3xs font-mono text-purple-700 dark:text-purple-300 font-bold uppercase">Associated Realm</span>
+                  <span className="text-3xs font-mono text-purple-700 dark:text-purple-300 font-bold uppercase">{e('corridor_associated_realm')}</span>
                   <div className="text-xs font-serif font-bold text-purple-900 dark:text-purple-100">{corridor.kingdomName}</div>
                 </div>
                 {onNavigateToKingdom && corridor.kingdomId && (
@@ -320,7 +330,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                     onClick={() => onNavigateToKingdom(corridor.kingdomId!)}
                     className="px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-600 text-white font-mono text-2xs font-bold transition-all flex items-center gap-1 cursor-pointer active:scale-95 shadow-xs"
                   >
-                    <span>Inspect Realm</span>
+                    <span>{e('corridor_inspect_realm', 'Inspect Realm')}</span>
                     <ArrowRight className="w-3 h-3" />
                   </button>
                 )}
@@ -333,7 +343,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
         {activeTab === 'waypoints' && (
           <div className="space-y-3">
             <div className="text-2xs font-mono text-stone-500 dark:text-stone-400">
-              Key staging posts, maritime anchorages, and caravanserais along the {corridor.name}:
+              {e('corridor_waypoints_intro').replace('{name}', corridor.name)}
             </div>
 
             <div className="space-y-2 relative before:absolute before:left-3.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-stone-200 dark:before:bg-stone-800">
@@ -363,7 +373,7 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
                       {idx + 1}
                     </div>
                     <div className="flex-1 p-2 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 font-mono text-2xs text-stone-700 dark:text-stone-300">
-                      Waypoint Segment {idx + 1}: Coordinates [{pt[0]}, {pt[1]}]
+                      {e('corridor_waypoint_seg').replace('{idx}', String(idx + 1)).replace('{x}', String(pt[0])).replace('{y}', String(pt[1]))}
                     </div>
                   </div>
                 ))
@@ -388,14 +398,14 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
               </div>
             ) : (
               <div className="p-3 rounded-xl bg-stone-100 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-stone-600 dark:text-stone-400">
-                Primary scholastic records documented across trans-Saharan and Indian Ocean Swahili chronicles.
+                {e('corridor_archival_fallback')}
               </div>
             )}
 
             <div className="p-3 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-stone-700 dark:text-stone-300 space-y-1">
-              <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">Scholastic Grounding</span>
+              <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">{e('corridor_grounding_heading')}</span>
               <p className="text-2xs text-stone-600 dark:text-stone-400 font-serif">
-                Reconstructed from medieval Arabic geographical treatises (Ibn Battuta, Al-Umari, Al-Bakri), Portuguese nautical roteiros, and archaeological evidence of cowrie currencies and porcelain fragments.
+                {e('corridor_grounding_body')}
               </p>
             </div>
           </div>
@@ -407,17 +417,17 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
             <div className="p-3.5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/20 border border-emerald-500/30 dark:border-emerald-800/40 space-y-1.5">
               <span className="text-3xs font-mono uppercase font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1">
                 <TrendingUp className="w-3 h-3" />
-                <span>Contemporary Infrastructure &amp; AfCFTA Integration</span>
+                <span>{e('corridor_modern_heading')}</span>
               </span>
               <p className="text-[12.5px] font-serif text-emerald-950 dark:text-emerald-100 leading-relaxed">
-                {corridor.modernLegacy || "Forms the foundational logistical template for current African regional integration and transport corridors."}
+                {corridor.modernLegacy || e('corridor_modern_fallback')}
               </p>
             </div>
 
             <div className="p-3 rounded-xl bg-stone-100/70 dark:bg-white/[0.02] border border-stone-200 dark:border-stone-800 text-2xs text-stone-600 dark:text-stone-400 space-y-1">
-              <span className="text-3xs font-mono text-stone-700 dark:text-stone-300 font-bold uppercase">AfCFTA Trade Corridor Alignment</span>
+              <span className="text-3xs font-mono text-stone-700 dark:text-stone-300 font-bold uppercase">{e('corridor_afcfta_heading')}</span>
               <p>
-                African Union Agenda 2063 prioritizes modern high-speed rail, deepwater container ports, and trans-continental highways mirroring these exact historic trade alignments.
+                {e('corridor_afcfta_body')}
               </p>
             </div>
           </div>
@@ -426,8 +436,8 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
 
       {/* Footer Status Bar */}
       <div className="px-4 py-2.5 sm:px-5 bg-stone-100 dark:bg-black/40 border-t border-stone-200 dark:border-stone-800 flex items-center justify-between text-3xs font-mono text-stone-500 dark:text-stone-400">
-        <span>Cartographic Space: Native 5796×5867</span>
-        <span className="text-amber-600 dark:text-amber-400 font-bold">{corridor.flowDirection.toUpperCase()} FLOW</span>
+        <span>{e('corridor_footer_space')}</span>
+        <span className="text-amber-600 dark:text-amber-400 font-bold">{e('corridor_flow_badge').replace('{dir}', corridor.flowDirection.toUpperCase())}</span>
       </div>
     </m.div>
   );

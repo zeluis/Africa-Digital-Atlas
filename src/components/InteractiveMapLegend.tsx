@@ -2,6 +2,7 @@ import React from 'react';
 import { UN_GEOSCHEME_REGIONS } from '../data/africaData';
 import { AfricanRegion } from '../data/types';
 import { Eye, EyeOff, Compass, RotateCcw, ZoomIn, ZoomOut, Layers } from 'lucide-react';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface InteractiveMapLegendProps {
   visibleRegions: Set<AfricanRegion>;
@@ -100,8 +101,19 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
   showZoomControls = true,
   exportControls
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`map_leg.${k}`);
   const allVisible = visibleRegions.size === 5;
   const isSingleIsolated = visibleRegions.size === 1;
+  const pillLabel = (pill: SubregionPillDef) =>
+    pill.id === 'All'
+      ? tOr('molecular.filter.all', 'All')
+      : tOr(`mosaic.region_${pill.id.toLowerCase().replace(/\s+/g, '_')}`, pill.label);
+  const pillFull = (pill: SubregionPillDef) =>
+    pill.id === 'All'
+      ? e('all_nations')
+      : tOr(`nav.${pill.id.toLowerCase().replace(/\s+/g, '_')}`, pill.fullName);
 
   const handlePillClick = (item: SubregionPillDef) => {
     if (item.id === 'All') {
@@ -134,7 +146,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
           {/* Leading UN Subregions Title and Badge */}
           <div className="flex items-center gap-1.5 mr-1 py-1 px-2 rounded-xl bg-zinc-100/90 dark:bg-zinc-900/90 border border-zinc-200/80 dark:border-zinc-800 text-xs font-bold text-zinc-800 dark:text-zinc-200 select-none">
             <Layers className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>UN Subregions</span>
+            <span>{e('un_subregions')}</span>
             <span className="text-3xs font-mono font-bold px-1.5 py-0.2 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">
               {visibleRegions.size}/5
             </span>
@@ -175,7 +187,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                   type="button"
                   onClick={() => handlePillClick(pill)}
                   className="flex items-center gap-1.5 cursor-pointer text-left focus:outline-none"
-                  title={isAll ? 'Display all 54 African nations' : `Focus ${pill.fullName}`}
+                  title={isAll ? e('display_all_tip') : e('focus_tip').replace('{name}', pillFull(pill))}
                 >
                   {/* Visual Color Dot */}
                   <svg
@@ -190,7 +202,7 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
 
                   {/* Prominent Label (All, Northern, Western, Central, Eastern, Southern) */}
                   <span className="whitespace-nowrap font-bold text-xs">
-                    {pill.label}
+                    {pillLabel(pill)}
                   </span>
 
                   {/* Nation Count Badge */}
@@ -214,8 +226,8 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                       onToggleRegion(pill.id as AfricanRegion);
                     }}
                     className="p-0.5 rounded text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
-                    title={isVisible ? `Hide ${pill.label}` : `Show ${pill.label}`}
-                    aria-label={isVisible ? `Hide ${pill.label}` : `Show ${pill.label}`}
+                    title={isVisible ? e('hide_tip').replace('{name}', pillLabel(pill)) : e('show_tip').replace('{name}', pillLabel(pill))}
+                    aria-label={isVisible ? e('hide_tip').replace('{name}', pillLabel(pill)) : e('show_tip').replace('{name}', pillLabel(pill))}
                   >
                     {isVisible ? (
                       <Eye className="w-3 h-3 text-emerald-500" />
@@ -238,8 +250,8 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                 type="button"
                 onClick={onZoomOut}
                 className="p-1 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                title="Zoom Out (-)"
-                aria-label="Zoom Out"
+                title={`${tOr('map.zoom_out', 'Zoom Out')} (-)`}
+                aria-label={tOr('map.zoom_out', 'Zoom Out')}
               >
                 <ZoomOut className="w-3.5 h-3.5" />
               </button>
@@ -254,8 +266,8 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                 type="button"
                 onClick={onZoomIn}
                 className="p-1 rounded-lg text-zinc-600 dark:text-zinc-400 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-200/80 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                title="Zoom In (+)"
-                aria-label="Zoom In"
+                title={`${tOr('map.zoom_in', 'Zoom In')} (+)`}
+                aria-label={tOr('map.zoom_in', 'Zoom In')}
               >
                 <ZoomIn className="w-3.5 h-3.5" />
               </button>
@@ -268,10 +280,10 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
                 if (onResetZoom) onResetZoom();
               }}
               className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-400 border border-emerald-300/80 dark:border-emerald-800/60 transition-all font-semibold cursor-pointer text-xs active:scale-95 shadow-xs"
-              title="Reset to Full Continent view"
+              title={e('reset_full_tip')}
             >
               <RotateCcw className="w-3 h-3 text-emerald-500" />
-              <span>Reset</span>
+              <span>{tOr('analytics.reset', 'Reset')}</span>
             </button>
 
             {/* Injected PNG/SVG Export Controls right after Reset button */}
@@ -281,9 +293,9 @@ export const InteractiveMapLegend: React.FC<InteractiveMapLegendProps> = ({
               type="button"
               onClick={allVisible ? onHideAll : onShowAll}
               className="hidden xs:flex items-center gap-1 px-2 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-600 dark:text-zinc-400 transition-colors text-2xs font-medium cursor-pointer border border-zinc-200 dark:border-zinc-800"
-              title={allVisible ? 'Hide all subregions' : 'Show all subregions'}
+              title={allVisible ? e('hide_all_tip') : e('show_all_tip')}
             >
-              {allVisible ? 'Hide All' : 'Show All'}
+              {allVisible ? e('hide_all') : e('show_all')}
             </button>
           </div>
         )}

@@ -19,6 +19,7 @@ import {
   type OfflineLanguageSummaryPack,
 } from '../../i18n/offlineSummariesLoader';
 import type { AtlasEntity, QualityFlag } from '../../data/types';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface LivePeriodDiffLike {
   override: {
@@ -55,6 +56,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
   onNavigateObservatory,
   tOr,
 }) => {
+  const ind = useLocaleNamespace('indicators');
   return (
     <div className="density-grid density-kpi grid grid-cols-2 sm:grid-cols-4 gap-3 bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 rounded-2xl shadow-xs">
       <div className="space-y-0.5">
@@ -87,7 +89,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
                 : onNavigateObservatory('analytics?indicator=SP.POP.TOTL')
             }
             className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            aria-label="Analyze Population rankings across Africa"
+            aria-label={tOr('country.rankings_pop_aria', 'Analyze Population rankings across Africa')}
           >
             {tOr('country.rankings_link', 'Rankings ↗')}
           </button>
@@ -124,7 +126,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
                 : onNavigateObservatory('analytics?indicator=NY.GDP.MKTP.CD')
             }
             className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-            aria-label="Analyze Nominal GDP rankings across Africa"
+            aria-label={tOr('country.rankings_gdp_aria', 'Analyze Nominal GDP rankings across Africa')}
           >
             {tOr('country.rankings_link', 'Rankings ↗')}
           </button>
@@ -147,13 +149,16 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
             }`}
             title={
               hasDerivedLiveGdpPc
-                ? `Recomputed from live session overrides (${[
-                    popLiveDiff ? `Pop ${popLiveDiff.override.period}` : '',
-                    gdpLiveDiff ? `GDP ${gdpLiveDiff.override.period}` : '',
-                  ]
-                    .filter(Boolean)
-                    .join(' · ')})`
-                : 'Calculated from latest Nominal GDP and Population series'
+                ? ind('ch_ov.live_override_tip').replace(
+                    '{periods}',
+                    [
+                      popLiveDiff ? `${ind('ch_ov.pop_short')} ${popLiveDiff.override.period}` : '',
+                      gdpLiveDiff ? `${ind('ch_ov.gdp_short')} ${gdpLiveDiff.override.period}` : '',
+                    ]
+                      .filter(Boolean)
+                      .join(' · ')
+                  )
+                : tOr('country.gdp_pc_calc_title', 'Calculated from latest Nominal GDP and Population series')
             }
           >
             {hasDerivedLiveGdpPc
@@ -164,7 +169,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
             type="button"
             onClick={() => onNavigateObservatory('map?metric=NY.GDP.PCAP.CD')}
             className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            aria-label="View GDP Per Capita on continental map"
+            aria-label={tOr('country.view_gdp_pc_map_aria', 'View GDP Per Capita on continental map')}
           >
             {tOr('country.map_link', 'Map ↗')}
           </button>
@@ -180,7 +185,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
         </div>
         <div className="flex items-center justify-between gap-1 flex-wrap">
           <span className="text-2xs font-sans font-semibold text-zinc-600 dark:text-zinc-300">
-            {hdiCatLabel.split(' ')[0]} Development
+            {hdiCatLabel.split(' ')[0]} {tOr('country.dev_suffix', 'Development')}
           </span>
           <button
             type="button"
@@ -190,7 +195,7 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
                 : onNavigateObservatory('analytics?indicator=UNDP.HDI.INDEX')
             }
             className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-            aria-label="Analyze HDI rankings across Africa"
+            aria-label={tOr('country.rankings_hdi_aria', 'Analyze HDI rankings across Africa')}
           >
             {tOr('country.rankings_link', 'Rankings ↗')}
           </button>
@@ -285,7 +290,7 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
       type="button"
       onClick={onOpenFactsheet}
       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title="Export 1-Page Executive Factsheet Brief (Printable PDF / SVG / HTML)"
+      title={tOr('country.export_factsheet_title', 'Export 1-Page Executive Factsheet Brief')}
     >
       <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
       <span>{tOr('country.factsheet', '1-Page Factsheet')}</span>
@@ -297,17 +302,17 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
         exportCountryIntelligenceBriefingPDF(entity, { headerElementId: 'country-dossier-header-card' })
       }
       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-semibold shadow-xs transition-all cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title="Download Publication-Grade 2-Page Intelligence Dossier (PDF)"
+      title={tOr('country.download_pdf_title', 'Download 2-Page Intelligence Dossier (PDF)')}
     >
       <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-      <span>2-Page Dossier (PDF)</span>
+      <span>{tOr('country.two_page_pdf', '2-Page Dossier (PDF)')}</span>
     </button>
 
     <button
       type="button"
       onClick={() => exportCountryDossierBibTeX(entity)}
       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title="Download BibTeX citation (.bib) for this sovereign country dossier"
+      title={tOr('country.download_bib_title', 'Download BibTeX citation (.bib)')}
     >
       <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
       <span>.bib</span>
@@ -317,7 +322,7 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
       type="button"
       onClick={() => exportCountryDossierRIS(entity)}
       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title="Download RIS reference (.ris) for Zotero and EndNote"
+      title={tOr('country.download_ris_title', 'Download RIS reference (.ris)')}
     >
       <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
       <span>.ris</span>
@@ -327,7 +332,7 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
       type="button"
       onClick={onOpenCiteDossier}
       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title="Cite or Export Dossier via Academic Export Studio"
+      title={tOr('country.cite_export', 'Cite / Export Dossier')}
     >
       <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
       <span>{tOr('country.cite_export', 'Cite / Export Dossier')}</span>
@@ -338,7 +343,7 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
       onClick={onSyncLive}
       disabled={isSyncing}
       className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={`Sync live direct CORS indicators (World Bank WDI, IMF, WHO) for ${entity.name}`}
+      title={`${tOr('country.sync_live_title', 'Sync live indicators (World Bank, IMF, WHO) for')} ${entity.name}`}
     >
       <RefreshCw
         className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${

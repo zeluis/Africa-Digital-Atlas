@@ -24,6 +24,7 @@ import {
   CheckCircle2, 
   Layers 
 } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface BilateralTradeComplementaritySectionProps {
   countryIds: string[];
@@ -34,6 +35,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
   countryIds,
   onSelectCountry
 }) => {
+  const _ir = useLocaleNamespace('indicators');
   const corridorsLoaded = useAfcftaSimulatorDataLoaded();
   // If user selected multiple, let them choose a focus bilateral pair (Country A and Country B)
   const [pairA, setPairA] = useState<string>(countryIds[0] || 'NGA');
@@ -106,13 +108,13 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
           <div>
             <div className="flex items-center gap-2 text-xs font-mono font-semibold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider mb-1">
               <ArrowRightLeft className="w-3.5 h-3.5" />
-              <span>AfCFTA Protocol on Trade in Goods &amp; Services</span>
+              <span>{_ir('afcfta_bi.eyebrow')}</span>
             </div>
             <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display">
-              Bilateral Trade Complementarity &amp; Tariff Phase-Down
+              {_ir('afcfta_bi.title')}
             </h3>
             <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 mt-1 max-w-2xl">
-              Simulating reciprocal market access, supply chain overlap, and transit efficiency under the African Continental Free Trade Area.
+              {_ir('afcfta_bi.subtitle')}
             </p>
           </div>
 
@@ -120,7 +122,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
           {countryIds.length > 2 && (
             <div className="flex items-center gap-2 bg-zinc-100 dark:bg-zinc-800/80 p-2 rounded-2xl border border-zinc-200/80 dark:border-zinc-700/80">
               <AtlasSelect
-                aria-label="Select first bilateral trade partner"
+                aria-label={_ir('afcfta_bi.select_a_aria')}
                 value={validPairA}
                 onChange={(e) => setPairA(e.target.value)}
                 accent="emerald"
@@ -135,7 +137,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
               </AtlasSelect>
               <ArrowRightLeft className="w-4 h-4 text-zinc-400 shrink-0" />
               <AtlasSelect
-                aria-label="Select second bilateral trade partner"
+                aria-label={_ir('afcfta_bi.select_b_aria')}
                 value={validPairB}
                 onChange={(e) => setPairB(e.target.value)}
                 accent="emerald"
@@ -156,12 +158,12 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mt-6">
           {/* Complementarity Score */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-2xs font-mono uppercase text-zinc-500">Trade Complementarity Index</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">{_ir('afcfta_bi.tci_label')}</div>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
                 {complementarityScore}%
               </span>
-              <span className="text-2xs text-zinc-500">structural fit</span>
+              <span className="text-2xs text-zinc-500">{_ir('afcfta_bi.tci_sub')}</span>
             </div>
             <div className="w-full bg-zinc-200 dark:bg-zinc-700 h-1.5 rounded-full mt-2 overflow-hidden">
               <svg viewBox="0 0 100 6" preserveAspectRatio="none" className="w-full h-full block" aria-hidden="true">
@@ -172,37 +174,37 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
 
           {/* AfCFTA Phase-1 Liberalization Target */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-2xs font-mono uppercase text-zinc-500">Phase 1 Duty-Free Lines</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">{_ir('afcfta_bi.phase1_label')}</div>
             <div className="flex items-baseline gap-2 mt-1">
               <span className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono">
                 90.0%
               </span>
-              <span className="text-2xs text-zinc-500">within 5–10 yrs</span>
+              <span className="text-2xs text-zinc-500">{_ir('afcfta_bi.phase1_sub')}</span>
             </div>
             <div className="text-2xs text-zinc-500 mt-2">
-              7% sensitive goods, 3% excluded lines
+              {_ir('afcfta_bi.phase1_note')}
             </div>
           </div>
 
           {/* Shared RECs */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-2xs font-mono uppercase text-zinc-500">Shared Regional Blocs</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">{_ir('afcfta_bi.blocs_label')}</div>
             <div className="text-base font-bold text-zinc-900 dark:text-zinc-100 mt-1">
-              {sharedBlocs.length > 0 ? sharedBlocs.join(', ') : 'Cross-Regional (Tripartite)'}
+              {sharedBlocs.length > 0 ? sharedBlocs.join(', ') : _ir('afcfta_bi.blocs_cross')}
             </div>
             <div className="text-2xs text-zinc-500 mt-1">
-              {sharedBlocs.length > 0 ? 'Harmonized customs union' : 'AfCFTA bridges separate regional regimes'}
+              {sharedBlocs.length > 0 ? _ir('afcfta_bi.blocs_harmonized') : _ir('afcfta_bi.blocs_bridges')}
             </div>
           </div>
 
           {/* Joint Market Size */}
           <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/80">
-            <div className="text-2xs font-mono uppercase text-zinc-500">Combined Bilateral GDP</div>
+            <div className="text-2xs font-mono uppercase text-zinc-500">{_ir('afcfta_bi.gdp_label')}</div>
             <div className="text-2xl font-black text-zinc-900 dark:text-zinc-100 font-mono mt-1">
               {formatGDP(gdpA + gdpB)}
             </div>
             <div className="text-2xs text-zinc-500 mt-1">
-              Nominal economic output
+              {_ir('afcfta_bi.gdp_note')}
             </div>
           </div>
         </div>
@@ -220,7 +222,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                   {countryA?.name || validPairA}
                 </h4>
                 <div className="text-xs text-zinc-500 font-mono">
-                  Intra-African Trade: <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileA.intraAfricanSharePct}%</strong>
+                  {_ir('afcfta_bi.intra_trade')} <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileA.intraAfricanSharePct}%</strong>
                 </div>
               </div>
             </div>
@@ -230,14 +232,14 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 onClick={() => onSelectCountry(validPairA)}
                 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
               >
-                View Dossier
+                {_ir('afcfta_bi.view_dossier')}
               </button>
             )}
           </div>
 
           <div>
             <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-2">
-              Primary Trade Flows &amp; Export Specializations
+              {_ir('afcfta_bi.primary_flows')}
             </div>
             <div className="space-y-2">
               {tradeProfileA.flows.slice(0, 3).map(flow => (
@@ -253,7 +255,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
           </div>
 
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-            <div className="font-semibold text-emerald-900 dark:text-emerald-200">AfCFTA Corridor Integration</div>
+            <div className="font-semibold text-emerald-900 dark:text-emerald-200">{_ir('afcfta_bi.corridor_integration')}</div>
             <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
               {tradeProfileA.afcftaCorridorNote}
             </p>
@@ -270,7 +272,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                   {countryB?.name || validPairB}
                 </h4>
                 <div className="text-xs text-zinc-500 font-mono">
-                  Intra-African Trade: <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileB.intraAfricanSharePct}%</strong>
+                  {_ir('afcfta_bi.intra_trade')} <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileB.intraAfricanSharePct}%</strong>
                 </div>
               </div>
             </div>
@@ -280,14 +282,14 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                 onClick={() => onSelectCountry(validPairB)}
                 className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
               >
-                View Dossier
+                {_ir('afcfta_bi.view_dossier')}
               </button>
             )}
           </div>
 
           <div>
             <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-2">
-              Primary Trade Flows &amp; Export Specializations
+              {_ir('afcfta_bi.primary_flows')}
             </div>
             <div className="space-y-2">
               {tradeProfileB.flows.slice(0, 3).map(flow => (
@@ -303,7 +305,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
           </div>
 
           <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-            <div className="font-semibold text-emerald-900 dark:text-emerald-200">AfCFTA Corridor Integration</div>
+            <div className="font-semibold text-emerald-900 dark:text-emerald-200">{_ir('afcfta_bi.corridor_integration')}</div>
             <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
               {tradeProfileB.afcftaCorridorNote}
             </p>
@@ -315,7 +317,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
       <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm space-y-4">
         <div className="flex items-center gap-2 text-xs font-mono font-semibold text-zinc-500 uppercase">
           <Truck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-          <span>Strategic Transit Corridors &amp; Border Dwell Times</span>
+          <span>{_ir('afcfta_bi.corridors_heading')}</span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -334,26 +336,26 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
               </div>
 
               <div className="text-2xs text-zinc-600 dark:text-zinc-400 leading-snug">
-                Route: {corridor.originPort} → {corridor.destinationHub}
+                {_ir('afcfta_bi.route_tpl').replace('{origin}', corridor.originPort).replace('{dest}', corridor.destinationHub)}
               </div>
 
               <div className="grid grid-cols-2 gap-2 pt-1 border-t border-zinc-200/60 dark:border-zinc-700/60 text-2xs">
                 <div>
-                  <span className="text-zinc-500">Baseline Transit:</span>
+                  <span className="text-zinc-500">{_ir('afcfta_bi.baseline_transit')}</span>
                   <div className="font-mono font-semibold text-zinc-800 dark:text-zinc-200">
-                    {(corridor.baselineRoadDays + corridor.baselineBorderDays).toFixed(1)} days
+                    {_ir('afcfta_bi.days_tpl').replace('{days}', (corridor.baselineRoadDays + corridor.baselineBorderDays).toFixed(1))}
                   </div>
                 </div>
                 <div>
-                  <span className="text-zinc-500">AfCFTA Target:</span>
+                  <span className="text-zinc-500">{_ir('afcfta_bi.afcfta_target')}</span>
                   <div className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
-                    {corridor.afcftaOptimizedDays} days
+                    {_ir('afcfta_bi.days_tpl').replace('{days}', String(corridor.afcftaOptimizedDays))}
                   </div>
                 </div>
               </div>
 
               <div className="text-3xs text-emerald-700 dark:text-emerald-400 font-medium truncate">
-                Volume: {corridor.annualTradeVolumeUSD} · REC: {corridor.rec}
+                {_ir('afcfta_bi.volume_rec_tpl').replace('{vol}', corridor.annualTradeVolumeUSD).replace('{rec}', corridor.rec)}
               </div>
             </div>
           ))}

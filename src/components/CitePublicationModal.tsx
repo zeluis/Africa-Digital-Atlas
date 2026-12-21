@@ -13,7 +13,7 @@ import {
   buildReportCitation,
   resolveReportDoi,
 } from '../utils/citationFormatter';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface CitePublicationModalProps {
   report: ResearchReport | AfriataReport;
@@ -29,9 +29,9 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
   const [style, setStyle] = useState<ReportCitationFormat>('chicago');
   useDoiConcordanceLoaded();
   const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`cite_pub.${k}`);
 
   if (!isOpen || !report) return null;
 
@@ -48,7 +48,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
 
   const handleCopySpecific = async (format: typeof style, text?: string) => {
     const toCopy = text || generateCitationText(format);
-    await copyToClipboard(toCopy, format, `Copied ${format.toUpperCase()} citation to clipboard`);
+    await copyToClipboard(toCopy, format, e('copied_toast').replace('{format}', format.toUpperCase()));
   };
 
   const handleCopy = () => {
@@ -66,7 +66,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label={`Cite publication: ${title}`}
+      label={e('dialog_label').replace('{title}', title)}
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/60 backdrop-blur-xs p-0 sm:p-4 atlas-modal-backdrop"
       className="w-full max-w-2xl max-h-[92dvh] flex flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 md:p-8 shadow-2xl space-y-4 sm:space-y-6 atlas-modal-panel safe-pb"
     >
@@ -103,7 +103,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
         {/* Style Selector Tabs */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
           <AtlasTabList
-            ariaLabel="Citation styles"
+            ariaLabel={e('styles_aria')}
             value={style}
             onChange={setStyle}
             className="flex flex-nowrap items-center gap-1.5 p-1 rounded-2xl bg-zinc-100 dark:bg-zinc-800/80 text-xs overflow-x-auto no-scrollbar scroll-shadow-x"

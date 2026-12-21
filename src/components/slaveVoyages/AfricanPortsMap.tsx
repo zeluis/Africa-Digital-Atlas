@@ -53,6 +53,7 @@ import { PortsMapToolbar } from './PortsMapToolbar';
 import { PortsTimelineFilmstrip } from './PortsTimelineFilmstrip';
 import { PortsMapOceanVectors } from './PortsMapOceanVectors';
 import { PortsMapBeaconLayer } from './PortsMapBeaconLayer';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface AfricanPortsMapProps {
   onSelectPort?: (port: AfricanEmbarkationPort) => void;
@@ -88,6 +89,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   initialPortId,
   mode = 'embedded'
 }) => {
+  const ed = useLocaleNamespace('editorial');
   // Hide global app footer while AfricanPortsMap is mounted
   useEffect(() => {
     document.body.classList.add('hide-app-footer');
@@ -447,7 +449,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   const copyCitation = async () => {
     const text = generateCitation(activeCitationStyle);
     if (!text) return;
-    await copyToClipboard(text, 'citation', 'Copied port citation to clipboard');
+    await copyToClipboard(text, 'citation', ed('ports_map.copied_cite'));
   };
 
   // Zoom percentage relative to 200% base corridor framing
@@ -456,7 +458,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   return (
     <section
       ref={rootRef}
-      aria-label="African Embarkation Ports & Coastal Enclaves Atlas"
+      aria-label={ed('ports_map.aria_label')}
       className={`archival-viewer-root bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 border border-stone-200/90 dark:border-stone-800 rounded-3xl w-full shadow-2xl relative text-left overflow-hidden flex flex-col transition-all duration-300 select-none ${
         mode === 'fullscreen' || isFullscreen ? 'fixed inset-0 z-50 rounded-none border-none h-[100dvh]' : 'h-[calc(100dvh-68px)] max-h-[calc(100dvh-68px)] min-h-[600px] flex-1'
       }`}
@@ -507,7 +509,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
       <SplitViewerShell
         isInspectorOpen={isMetadataOpen}
         hasOpenLeftRail={isFilmstripOpen}
-        inspectorAriaLabel="Port Dossier and Archival Metadata"
+        inspectorAriaLabel={ed('ports_map.inspector_aria')}
         className="lg:flex-row w-full rounded-b-3xl"
         leftRail={
           <PortsTimelineFilmstrip
@@ -540,10 +542,10 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                   type="button"
                   onClick={() => setIsFilmstripOpen(true)}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/80 dark:border-stone-700 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto"
-                  title="Open African Port Tray"
+                  title={ed('ports_map.open_tray_title')}
                 >
                   <Castle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                  <span>Ports ({filteredPorts.length})</span>
+                  <span>{ed('ports_map.ports_count_fmt', { count: filteredPorts.length })}</span>
                   <ChevronRight className="w-3.5 h-3.5 text-stone-400" />
                 </button>
               )}
@@ -554,16 +556,17 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                 <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/80 dark:border-stone-700 shadow-md pointer-events-auto text-xs">
                   <div className="flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                    <span className="font-serif font-bold text-stone-900 dark:text-stone-100">8 Corridors</span>
+                    <span className="font-serif font-bold text-stone-900 dark:text-stone-100">{ed('ports_map.corridors_8')}</span>
                   </div>
                   <span className="text-stone-300 dark:text-stone-700">·</span>
                   <span className="text-emerald-800 dark:text-emerald-300 font-mono font-bold text-2xs">
-                    +12M Captives
+                    {ed('ports_map.captives_12m')}
                   </span>
                   <button
                     onClick={() => setIsLegendOpen(!isLegendOpen)}
                     className="p-0.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors ml-0.5 cursor-pointer"
-                    title={isLegendOpen ? "Collapse Legend" : "Expand Legend"}
+                    title={isLegendOpen ? ed('ports_map.collapse_legend') : ed('ports_map.expand_legend')}
+                    aria-label={isLegendOpen ? ed('ports_map.collapse_legend') : ed('ports_map.expand_legend')}
                   >
                     {isLegendOpen ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5 text-stone-400" />}
                   </button>
@@ -580,8 +583,8 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       className="p-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300/90 dark:border-stone-700 shadow-xl pointer-events-auto overflow-y-auto max-h-[calc(100vh-260px)] scrollbar-thin text-xs space-y-2"
                     >
                       <div className="flex items-center justify-between text-3xs font-mono font-bold uppercase tracking-wider text-stone-500">
-                        <span>8 Coastal Embarkation Corridors</span>
-                        <span className="text-amber-700 dark:text-amber-400">Hover to highlight</span>
+                        <span>{ed('ports_map.coastal_corridors')}</span>
+                        <span className="text-amber-700 dark:text-amber-400">{ed('ports_map.hover_highlight')}</span>
                       </div>
                       <div className="grid grid-cols-2 gap-1.5">
                         {COASTAL_REGIONS_META.map(reg => (
@@ -612,14 +615,14 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       {/* Filter Selectors Deck inside Legend */}
                       <div className="flex flex-wrap items-center gap-1.5 pt-2 border-t border-stone-200 dark:border-stone-800">
                         <AtlasSelect
-                          aria-label="Filter ports by imperial flag"
+                          aria-label={ed('ports_map.filter_flag_aria')}
                           value={selectedPower}
                           onChange={(e) => setSelectedPower(e.target.value)}
                           accent="amber"
                           size="xs"
                           className="font-medium"
                         >
-                          <option value="All">All Flags</option>
+                          <option value="All">{ed('ports_map.all_flags')}</option>
                           <option value="Portugal">Portugal</option>
                           <option value="Great Britain">Great Britain</option>
                           <option value="France">France</option>
@@ -629,14 +632,14 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                         </AtlasSelect>
 
                         <AtlasSelect
-                          aria-label="Filter ports by century"
+                          aria-label={ed('ports_map.filter_century_aria')}
                           value={selectedCentury}
                           onChange={(e) => setSelectedCentury(e.target.value)}
                           accent="amber"
                           size="xs"
                           className="font-medium"
                         >
-                          <option value="All">All Centuries</option>
+                          <option value="All">{ed('ports_map.all_centuries')}</option>
                           <option value="16th">16th C.</option>
                           <option value="17th">17th C.</option>
                           <option value="18th">18th C.</option>
@@ -649,7 +652,8 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             type="text"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            placeholder="Search port..."
+                            placeholder={ed('ports_map.search_ph')}
+                            aria-label={ed('ports_map.search_ph')}
                             className="pl-6 pr-2 py-1 text-2xs bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg outline-none w-28 focus:w-36 transition-all"
                           />
                         </div>
@@ -666,10 +670,10 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                 type="button"
                 onClick={() => handlePortClick(activePort)}
                 className="flex items-center gap-2 px-3.5 py-1.5 rounded-2xl bg-white dark:bg-stone-900 border border-amber-500/30 shadow-md text-xs font-mono font-bold text-amber-900 dark:text-amber-300 hover:scale-102 transition-all cursor-pointer pointer-events-auto shrink-0"
-                title="Open Port Dossier Drawer"
+                title={ed('ports_map.open_dossier_title')}
               >
                 <Castle className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
-                <span>Dossier: {activePort.name.split(' (')[0]}</span>
+                <span>{ed('ports_map.dossier_prefix_fmt', { name: activePort.name.split(' (')[0] })}</span>
                 <PanelRightOpen className="w-4 h-4 ml-0.5 text-amber-700 dark:text-amber-400" />
               </button>
             )}

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AFRICA_FINAL_MAP, AFRICA_FINAL_VIEWBOX, AFRICA_FINAL_TRANSFORM } from '../data/africaFinalGeometry';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { OnboardingCorridorOverlays } from './onboarding/OnboardingCorridorOverlays';
@@ -49,6 +50,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
   theme,
   className = ''
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const containerBg = 
     theme === 'history' 
       ? 'bg-[#faf5ee]/97 border-amber-200/90' 
@@ -90,15 +92,15 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
           </span>
           <span className="text-xs font-mono font-medium uppercase tracking-wider text-stone-700">
-            {theme === 'history' && 'TAST Archival Vector Stream • 54 Nations'}
-            {theme === 'economy' && 'AfCFTA Multilateral Corridor Network'}
-            {theme === 'future' && 'Pan-African Innovation & Demographic Grid'}
+            {theme === 'history' && ed('ocv.stream_history')}
+            {theme === 'economy' && ed('ocv.stream_economy')}
+            {theme === 'future' && ed('ocv.stream_future')}
           </span>
         </div>
 
         <div className="flex items-center gap-1.5 text-2xs font-mono text-stone-600 bg-white/80 px-2.5 py-1 rounded-lg border border-stone-200 shadow-2xs">
           <Layers className="w-3.5 h-3.5 text-amber-600" />
-          <span>UN M49 Geoscheme • Animated Vectors</span>
+          <span>{ed('ocv.geoscheme_badge')}</span>
         </div>
       </div>
 
@@ -113,14 +115,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Anchor className="w-4 h-4 text-amber-700 flex-shrink-0" />
-                    <span>Archival Voyage Logs</span>
+                    <span>{ed('ocv.h_c1_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
-                    36,000+ Expeditions
+                    {ed('ocv.h_c1_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  Transatlantic Slave Trade database indexed from Harvard Du Bois Institute & Emory University primary maritime manifests.
+                  {ed('ocv.h_c1_desc')}
                 </p>
               </div>
 
@@ -128,14 +130,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Dna className="w-4 h-4 text-amber-700 flex-shrink-0" />
-                    <span>Lineages & Ethnolinguistics</span>
+                    <span>{ed('ocv.h_c2_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
-                    DNA Markers
+                    {ed('ocv.h_c2_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  Mitochondrial lineages and ethno-linguistic connections spanning Senegambia, Bight of Biafra, Gold Coast, Mozambique, and Angola.
+                  {ed('ocv.h_c2_desc')}
                 </p>
               </div>
 
@@ -143,14 +145,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Globe2 className="w-4 h-4 text-amber-700 flex-shrink-0" />
-                    <span>Diaspora Cultural Arc</span>
+                    <span>{ed('ocv.h_c3_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-amber-800 font-semibold shrink-0">
-                    Global Bridges
+                    {ed('ocv.h_c3_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  Continuous cultural, musical, and economic bridges connecting Africa with the Caribbean, South America, and North America.
+                  {ed('ocv.h_c3_desc')}
                 </p>
               </div>
             </>
@@ -162,14 +164,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <TrendingUp className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                    <span>AfCFTA Single Market</span>
+                    <span>{ed('ocv.e_c1_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
-                    $3.4T GDP
+                    {ed('ocv.e_c1_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  World's largest free trade zone unifying 54 nations, removing 90% of tariffs for 1.4 billion people.
+                  {ed('ocv.e_c1_desc')}
                 </p>
               </div>
 
@@ -177,14 +179,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Zap className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                    <span>Power Interconnectors</span>
+                    <span>{ed('ocv.e_c2_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
-                    WAPP · EAPP · SAPP
+                    {ed('ocv.e_c2_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  Synchronized clean cross-border power grids harmonizing hydroelectric and solar transmission across regions.
+                  {ed('ocv.e_c2_desc')}
                 </p>
               </div>
 
@@ -192,14 +194,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Layers className="w-4 h-4 text-emerald-700 flex-shrink-0" />
-                    <span>PAPSS Settlement Rails</span>
+                    <span>{ed('ocv.e_c3_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-emerald-800 font-semibold shrink-0">
-                    Instant Clearing
+                    {ed('ocv.e_c3_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  Real-time local currency payment system eliminating foreign exchange friction across Trans-Sahelian trade corridors.
+                  {ed('ocv.e_c3_desc')}
                 </p>
               </div>
             </>
@@ -211,14 +213,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Rocket className="w-4 h-4 text-indigo-700 flex-shrink-0" />
-                    <span>Demographic Dividend</span>
+                    <span>{ed('ocv.f_c1_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
-                    Median Age 19.7
+                    {ed('ocv.f_c1_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  World's youngest digital-first population, projected to comprise 1 in every 4 people on Earth by 2050.
+                  {ed('ocv.f_c1_desc')}
                 </p>
               </div>
 
@@ -226,14 +228,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Cpu className="w-4 h-4 text-indigo-700 flex-shrink-0" />
-                    <span>Silicon Savannah & 4IR</span>
+                    <span>{ed('ocv.f_c2_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
-                    5 Tech Megahubs
+                    {ed('ocv.f_c2_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  High-growth innovation nodes in Lagos, Nairobi, Kigali, Cairo, and Cape Town driving global FinTech and AI.
+                  {ed('ocv.f_c2_desc')}
                 </p>
               </div>
 
@@ -241,14 +243,14 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <div className="flex items-center justify-between gap-2 mb-1">
                   <div className="flex items-center gap-2 text-stone-900 font-bold text-xs sm:text-sm">
                     <Sparkles className="w-4 h-4 text-amber-700 flex-shrink-0" />
-                    <span>Green Minerals & Energy</span>
+                    <span>{ed('ocv.f_c3_title')}</span>
                   </div>
                   <span className="text-3xs font-mono text-indigo-800 font-semibold shrink-0">
-                    AU Agenda 2063
+                    {ed('ocv.f_c3_badge')}
                   </span>
                 </div>
                 <p className="text-xs text-stone-600 leading-relaxed font-normal">
-                  World leadership in cobalt, lithium, and solar potential anchoring global green industrial transitions.
+                  {ed('ocv.f_c3_desc')}
                 </p>
               </div>
             </>
@@ -266,7 +268,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 xmlns="http://www.w3.org/2000/svg"
                 preserveAspectRatio="xMidYMid meet"
                 className="w-full h-full max-h-[540px] drop-shadow-[0_8px_24px_rgba(0,0,0,0.08)] select-none transition-all duration-700"
-                aria-label="African Continent Cartographic Observatory"
+                aria-label={ed('ocv.svg_aria')}
                 role="img"
               >
                 <defs>

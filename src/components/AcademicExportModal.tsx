@@ -29,7 +29,7 @@ import {
   PlatformCitationFormat,
   buildPlatformCitations,
 } from '../utils/citationFormatter';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 
 export interface AcademicExportModalProps {
   isOpen: boolean;
@@ -70,9 +70,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   const [isPackagingZip, setIsPackagingZip] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);
   const { savedCountries, savedPlates, toggleSaveCountry, toggleSavePlate } = useSavedEntities();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   if (!isOpen) return null;
 
@@ -98,7 +96,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
     await copyToClipboard(
       getActiveCitation(tab),
       tab,
-      `Copied ${tab.toUpperCase()} citation to clipboard.`
+      tOr('export_modal.copied_format', 'Copied {format} citation to clipboard.').replace('{format}', tab.toUpperCase())
     );
   };
 
@@ -152,10 +150,10 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
           {exportError
             ? exportError
             : isGeneratingDossier
-            ? 'Generating academic dossier PDF briefing.'
+            ? tOr('export_modal.generating_briefing', 'Generating PDF Briefing...')
             : isPackagingZip
-            ? 'Packaging export archive bundle.'
-            : liveAnnouncement || (copied ? 'Citation copied to clipboard.' : '')}
+            ? tOr('export_modal.bundling', 'Bundling...')
+            : liveAnnouncement || (copied ? tOr('cite_modal.copied', 'Copied to Clipboard') : '')}
         </div>
         {/* Header */}
         <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 shrink-0">
@@ -218,7 +216,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               type="button"
               onClick={() => setExportError(null)}
               className="p-1 rounded-lg hover:bg-rose-200/60 dark:hover:bg-rose-900/60 cursor-pointer shrink-0"
-              aria-label="Dismiss export error"
+              aria-label={tOr('export_modal.dismiss_error', 'Dismiss export error')}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -227,7 +225,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
 
         {/* Primary Mode Switcher (Citation vs Custom Dossier Builder) */}
         <AtlasTabList
-          ariaLabel="Export workspace modes"
+          ariaLabel={tOr('export_modal.modes_aria', 'Export workspace modes')}
           value={activeMainTab}
           onChange={setActiveMainTab}
           className="px-4 sm:px-6 pt-3 bg-stone-50 dark:bg-stone-950 border-b border-stone-200 dark:border-stone-800 flex items-center gap-2 overflow-x-auto no-scrollbar scroll-shadow-x shrink-0"
@@ -259,7 +257,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             {/* Tab Selectors & Quick Copy Bar */}
             <div className="px-4 sm:px-6 pt-3.5 pb-2.5 bg-white dark:bg-stone-900 border-b border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shrink-0">
               <AtlasTabList
-                ariaLabel="Citation styles"
+                ariaLabel={tOr('export_modal.styles_aria', 'Citation styles')}
                 value={citationTab}
                 onChange={setCitationTab}
                 className="p-1 rounded-2xl bg-stone-100 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 flex flex-nowrap items-center gap-1 overflow-x-auto no-scrollbar scroll-shadow-x"
@@ -372,7 +370,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               onClick={handleDownloadZipBundle}
               disabled={isPackagingZip}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600/10 hover:bg-emerald-600/20 border border-emerald-600/30 text-emerald-800 dark:text-emerald-300 text-xs font-semibold transition-colors cursor-pointer disabled:opacity-50"
-              title="Download citations, provenance manifest, and macro CSV as a portable .zip archive"
+              title={tOr('export_modal.bundle_zip_title', 'Download citations, provenance & macro CSV (.zip)')}
             >
               <Download className="w-3.5 h-3.5" />
               <span>{isPackagingZip ? tOr('export_modal.bundling', 'Bundling...') : tOr('export_modal.bundle_zip', 'Bundle (.zip)')}</span>
@@ -430,7 +428,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
                         type="button" 
                         onClick={() => toggleSaveCountry(id)}
                         className="text-stone-400 hover:text-red-500 cursor-pointer ml-1"
-                        title="Remove from dossier"
+                        title={tOr('export_modal.remove_country', 'Remove from dossier')}
                       >
                         <X className="w-3 h-3" />
                       </button>
@@ -459,7 +457,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
                         type="button" 
                         onClick={() => toggleSavePlate(pId)}
                         className="text-stone-400 hover:text-red-500 cursor-pointer ml-1"
-                        title="Remove plate from dossier"
+                        title={tOr('export_modal.remove_plate', 'Remove plate from dossier')}
                       >
                         <X className="w-3 h-3" />
                       </button>

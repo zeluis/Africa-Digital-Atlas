@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_ECOLOGICAL_SYSTEMS, TransboundaryEcology, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -23,6 +24,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
   region
 }) => {
   useRegionalSpecializedAtlasLoaded();
+  const ed = useLocaleNamespace('editorial');
   const ecoSystems = REGIONAL_ECOLOGICAL_SYSTEMS[region] || [];
   const tonal = getRegionTonalPalette(region);
   const calmClass = getRegionCalmClass(region);
@@ -37,8 +39,8 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 text-center space-y-2 shadow-sm ${calmClass}`}
       >
         <Trees className="w-8 h-8 mx-auto text-emerald-500" />
-        <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">Ecological Systems</h4>
-        <p className="text-xs text-zinc-500">Transboundary environmental systems for this region are being indexed.</p>
+        <h4 className="font-bold text-sm text-zinc-800 dark:text-zinc-200">{ed('reco.empty_title')}</h4>
+        <p className="text-xs text-zinc-500">{ed('reco.empty_desc')}</p>
       </div>
     );
   }
@@ -52,15 +54,15 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
         <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
           <div className="flex items-center gap-2">
             <span className={`text-3xs font-mono font-bold uppercase tracking-wider ${tonal.badge.text}`}>
-              TRANSBOUNDARY BIOSPHERE &amp; CLIMATE RESILIENCE
+              {ed('reco.eyebrow')}
             </span>
           </div>
           <h3 className="font-extrabold text-xl md:text-2xl text-zinc-900 dark:text-zinc-100 font-display mt-1.5 flex items-center gap-2">
             <Trees className="w-5 h-5 text-emerald-500" />
-            {region} Cross-Border Ecological Infrastructure
+            {ed('reco.title', { region })}
           </h3>
           <p className="text-xs text-zinc-600 dark:text-zinc-400 mt-0.5">
-            Transfrontier conservation areas (TFCAs), shared river basin commissions, and macro carbon sink sanctuaries
+            {ed('reco.subtitle')}
           </p>
         </div>
 
@@ -107,7 +109,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             </div>
 
             <div className="text-right">
-              <span className="text-zinc-500 block text-3xs font-mono uppercase">Geographic Footprint</span>
+              <span className="text-zinc-500 block text-3xs font-mono uppercase">{ed('reco.footprint')}</span>
               <span className="font-bold text-emerald-600 dark:text-emerald-400 text-sm font-mono">
                 {activeEco.areaKm2}
               </span>
@@ -118,7 +120,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
           <div className="space-y-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300 flex items-center gap-1.5">
               <Globe2 className="w-3.5 h-3.5 text-emerald-500" />
-              Participating Sovereign States ({activeEco.participatingCountries.length})
+              {ed('reco.participating_states', { count: activeEco.participatingCountries.length })}
             </span>
             <div className="flex flex-wrap gap-2">
               {activeEco.participatingCountries.map((country, idx) => (
@@ -136,7 +138,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
           <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2.5">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <Trees className="w-3.5 h-3.5" />
-              Keystone Biodiversity & Endangered Species
+              {ed('reco.keystone')}
             </span>
             <div className="flex flex-wrap gap-2 pt-1">
               {activeEco.keystoneFloraFauna.map((sp, idx) => (
@@ -155,7 +157,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
               <span className="text-2xs font-mono font-bold uppercase text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                Carbon Sequestration & Climate Mitigation Value
+                {ed('reco.mitigation')}
               </span>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 {activeEco.climateMitigationValue}
@@ -165,7 +167,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             <div className="p-5 rounded-2xl border border-zinc-200/70 dark:border-zinc-800/70 bg-white/60 dark:bg-black/20 space-y-2">
               <span className="text-2xs font-mono font-bold uppercase text-indigo-700 dark:text-indigo-400 flex items-center gap-1.5">
                 <FileCheck2 className="w-3.5 h-3.5" />
-                Governing Treaty & Multilateral Accord
+                {ed('reco.treaty')}
               </span>
               <p className="text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                 {activeEco.governingTreaty}
@@ -176,7 +178,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
           {/* Strategic Significance */}
           <div className="p-4 rounded-2xl border border-emerald-200/60 dark:border-emerald-800/40 bg-emerald-50/40 dark:bg-emerald-950/20 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
             <strong className="text-emerald-800 dark:text-emerald-300 font-bold block mb-1">
-              Continental Significance:
+              {ed('reco.significance')}
             </strong>
             {activeEco.strategicSignificance}
           </div>

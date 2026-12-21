@@ -18,6 +18,7 @@ import {
 import { downloadFile } from '../utils/exportUtils';
 import { buildFactsheetSvg, buildFactsheetHtml, type FactsheetExportPayload } from '../utils/factsheetExportTemplates';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
   exportCountryIntelligenceBriefingPDF,
@@ -72,6 +73,9 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
   useM49EntitiesLoaded();
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const cf = (k: string) => _ir(`cf_mod.${k}`);
   const { copied, copyToClipboard } = useCopyToClipboard({ resetMs: 2200 });
   const [isExportingPdf, setIsExportingPdf] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
@@ -137,7 +141,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 ---
 *Source: Afriata Africa Data Atlas (World Bank WDI, IMF WEO, UN DESA, UNESCO, AfDB).*`;
 
-    void copyToClipboard(md, 'factsheet', `Copied ${country.name} markdown brief to clipboard`);
+    void copyToClipboard(md, 'factsheet', cf('copied_toast').replace('{name}', country.name));
   };
 
   const buildExportPayload = (): FactsheetExportPayload => ({
@@ -172,7 +176,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
       const svgContent = buildFactsheetSvg(buildExportPayload());
       downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.svg`, svgContent, 'image/svg+xml');
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Unable to generate SVG factsheet card.');
+      setExportError(err instanceof Error ? err.message : cf('err_svg'));
     }
   };
 
@@ -182,7 +186,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
       const htmlDoc = buildFactsheetHtml(buildExportPayload());
       downloadFile(`afriata-factsheet-${country.id.toLowerCase()}.html`, htmlDoc, 'text/html');
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Unable to generate HTML briefing document.');
+      setExportError(err instanceof Error ? err.message : cf('err_html'));
     }
   };
 
@@ -192,7 +196,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
     try {
       await exportCountryIntelligenceBriefingPDF(country, { headerElementId: 'country-dossier-header-card' });
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Failed to generate PDF briefing.');
+      setExportError(err instanceof Error ? err.message : cf('err_pdf'));
     } finally {
       setIsExportingPdf(false);
     }
@@ -202,7 +206,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label={`${country.name} 1-Page Executive Factsheet`}
+      label={cf('dialog_label').replace('{name}', country.name)}
       overlayClassName="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4 atlas-modal-backdrop print:p-0 print:bg-white print:block"
       className="relative w-full max-w-4xl max-h-[92dvh] flex flex-col overflow-hidden bg-white dark:bg-zinc-950 rounded-t-3xl sm:rounded-3xl shadow-2xl border border-zinc-200 dark:border-zinc-800 atlas-modal-panel print:max-h-none print:overflow-visible print:border-none print:shadow-none print:rounded-none"
     >
@@ -211,12 +215,12 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-mono font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5">
               <Printer className="w-3.5 h-3.5 shrink-0" />
-              <span>1-Page Executive Factsheet Brief</span>
+              <span>{cf('header_badge')}</span>
             </span>
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close factsheet modal"
+              aria-label={cf('close_aria')}
               className="sm:hidden min-touch-target p-2 rounded-xl text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -228,10 +232,10 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               type="button"
               onClick={handlePrint}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Print or Save as PDF (A4/Letter)"
+              title={cf('print_title')}
             >
               <Printer className="w-3.5 h-3.5" />
-              <span>Print / 1-Page</span>
+              <span>{cf('print_btn')}</span>
             </button>
 
             <button
@@ -239,17 +243,17 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               disabled={isExportingPdf}
               onClick={handleExportPdf}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white text-xs font-bold shadow-xs transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Download Publication-Grade 2-Page Intelligence Dossier PDF"
+              title={cf('pdf_title')}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>{isExportingPdf ? 'Generating PDF…' : '2-Page Dossier (PDF)'}</span>
+              <span>{isExportingPdf ? cf('pdf_loading') : cf('pdf_btn')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => exportCountryDossierBibTeX(country)}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Download BibTeX academic reference (.bib)"
+              title={cf('bib_title')}
             >
               <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               <span>.bib</span>
@@ -259,7 +263,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               type="button"
               onClick={() => exportCountryDossierRIS(country)}
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Download RIS academic reference (.ris) for Zotero and EndNote"
+              title={cf('ris_title')}
             >
               <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
               <span>.ris</span>
@@ -269,36 +273,36 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               type="button"
               onClick={handleExportSvg}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Download vector SVG card"
+              title={cf('svg_title')}
             >
               <Download className="w-3.5 h-3.5" />
-              <span>SVG Card</span>
+              <span>{cf('svg_btn')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleExportHtml}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Download standalone offline HTML factsheet"
+              title={cf('html_title')}
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>HTML Brief</span>
+              <span>{cf('html_btn')}</span>
             </button>
 
             <button
               type="button"
               onClick={handleCopyMarkdown}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
-              title="Copy markdown summary"
+              title={cf('md_title')}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
-              <span>{copied ? 'Copied!' : 'Markdown'}</span>
+              <span>{copied ? cf('copied') : cf('md_btn')}</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              aria-label="Close factsheet modal"
+              aria-label={cf('close_aria')}
               className="hidden sm:inline-flex min-touch-target p-1.5 rounded-xl text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer ml-1 shrink-0"
             >
               <X className="w-4 h-4" />
@@ -319,7 +323,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <button
               type="button"
               onClick={() => setExportError(null)}
-              aria-label="Dismiss export error"
+              aria-label={cf('dismiss_err_aria')}
               className="p-1 rounded-lg hover:bg-rose-200/60 dark:hover:bg-rose-900/60 cursor-pointer shrink-0"
             >
               <X className="w-3.5 h-3.5" />
@@ -349,9 +353,9 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                   ISO-3: {country.id}
                 </span>
                 <span className="text-zinc-400">·</span>
-                <span>Region: {country.region}</span>
+                <span>{tOr('common.region_label', 'Region')}: {country.region}</span>
                 <span className="text-zinc-400">·</span>
-                <span>Capital: {country.capital || 'N/A'}</span>
+                <span>{cf('capital')}: {country.capital || 'N/A'}</span>
                 <span className="text-zinc-400">·</span>
                 <span>M49: {m49}</span>
               </div>
@@ -371,36 +375,36 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
           {/* Section 1: Executive Macroeconomic Dashboard */}
           <div className="space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
-              <span>I. Macroeconomic &amp; Monetary Profile (Harmonized 2024)</span>
+              <span>{cf('sec1_title')}</span>
             </h2>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Total Population</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_pop')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPopulation(pop)}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">UN DESA Revision</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_pop_sub')}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Nominal GDP</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_gdp')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatGDP(gdpNominal)}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">USD Current (WDI)</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_gdp_sub')}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 print:border-purple-300">
-                <span className="text-3xs text-purple-700 dark:text-purple-300 font-medium block">GDP (PPP Int'l $)</span>
+                <span className="text-3xs text-purple-700 dark:text-purple-300 font-medium block">{cf('k_ppp')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-purple-950 dark:text-purple-100 print:text-black">
                   {formatGDP(gdpPpp)}
                 </span>
-                <span className="text-4xs text-purple-600 dark:text-purple-400 block mt-0.5">PPP Ratio: {pppFactor}x</span>
+                <span className="text-4xs text-purple-600 dark:text-purple-400 block mt-0.5">{cf('k_ppp_sub').replace('{val}', String(pppFactor))}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">GDP Per Capita</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_gdppc')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatCurrency(gdpPerCapitaNominal)}
                 </span>
@@ -408,35 +412,35 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Real GDP Growth</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_growth')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatPercentage(growth)}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">Annual real change</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_growth_sub')}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Inflation (CPI)</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_infl')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
                   {formatPercentage(inflation)}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">Consumer Price Index</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_infl_sub')}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Human Development (HDI)</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_hdi')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatHDI(hdi)}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">UNDP Composite</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_hdi_sub')}</span>
               </div>
 
               <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
-                <span className="text-3xs text-zinc-500 font-medium block">Life Expectancy</span>
+                <span className="text-3xs text-zinc-500 font-medium block">{cf('k_life')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
-                  {lifeExp ? `${lifeExp.toFixed(1)} yrs` : 'N/A'}
+                  {lifeExp ? cf('yrs').replace('{val}', lifeExp.toFixed(1)) : 'N/A'}
                 </span>
-                <span className="text-4xs text-zinc-400 block mt-0.5">At birth</span>
+                <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_life_sub')}</span>
               </div>
             </div>
           </div>
@@ -444,13 +448,13 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
           {/* Section 2: Sectoral Indicators & Quality of Life */}
           <div className="space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
-              <span>II. Infrastructure, Human Capital &amp; Environment</span>
+              <span>{cf('sec2_title')}</span>
             </h2>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Electricity Access</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_elec')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(elec)}
                   </span>
@@ -460,7 +464,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Renewable Share</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_renew')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(renew)}
                   </span>
@@ -470,7 +474,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Adult Literacy</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_lit')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(literacy)}
                   </span>
@@ -480,7 +484,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Internet Penetration</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_net')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(internet)}
                   </span>
@@ -490,7 +494,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Forest Cover %</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_forest')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
                     {formatPercentage(forest)}
                   </span>
@@ -500,9 +504,9 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
               <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
                 <div>
-                  <span className="text-3xs text-zinc-500 font-medium block">Heritage Sanctuaries</span>
+                  <span className="text-3xs text-zinc-500 font-medium block">{cf('s_heritage')}</span>
                   <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
-                    {heritageSites.length} Sites
+                    {cf('sites_count').replace('{n}', String(heritageSites.length))}
                   </span>
                 </div>
                 <Landmark className="w-4 h-4 text-amber-600" />
@@ -513,36 +517,36 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
           {/* Section 3: Sovereignty, Blocs & Cultural Reserves */}
           <div className="space-y-3">
             <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
-              <span>III. Sovereign Architecture &amp; Heritage Dossier</span>
+              <span>{cf('sec3_title')}</span>
             </h2>
 
             <div className="density-card-sm p-3.5 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800 text-xs space-y-2.5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-zinc-200 dark:border-zinc-800 pb-2">
                 <div>
-                  <span className="text-3xs text-zinc-500 block font-medium">Regional Economic Blocs (RECs)</span>
+                  <span className="text-3xs text-zinc-500 block font-medium">{cf('blocs_label')}</span>
                   <div className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 mt-1">
                     {memberBlocs.join(' · ')}
                   </div>
                 </div>
 
                 <div className="text-start sm:text-end">
-                  <span className="text-3xs text-zinc-500 block font-medium">Independence Date</span>
+                  <span className="text-3xs text-zinc-500 block font-medium">{cf('indep_label')}</span>
                   <span className="font-semibold text-zinc-800 dark:text-zinc-200">
-                    {header?.independenceDate || country.independenceYear || 'Historical Statehood'}
+                    {header?.independenceDate || country.independenceYear || cf('hist_statehood')}
                   </span>
                 </div>
               </div>
 
               <div>
                 <span className="text-3xs text-zinc-500 block font-medium mb-1">
-                  Registered UNESCO World Heritage Sites ({heritageSites.length})
+                  {cf('unesco_label').replace('{n}', String(heritageSites.length))}
                 </span>
                 {heritageSites.length > 0 ? (
                   <p className="text-2xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
                     {heritageSites.map(s => `${s.name} (${s.category})`).join(' · ')}
                   </p>
                 ) : (
-                  <span className="text-2xs text-zinc-500 italic">No formal UNESCO inscriptions recorded in repository.</span>
+                  <span className="text-2xs text-zinc-500 italic">{cf('unesco_empty')}</span>
                 )}
               </div>
             </div>
@@ -551,10 +555,10 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
           {/* Section 4: Provenance Stamp & Official Citation */}
           <div className="pt-3 border-t border-zinc-200 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-3xs font-mono text-zinc-500 dark:text-zinc-400">
             <div>
-              <span>Official Citation: Afriata Africa Data Atlas (2024). {country.name} National Dossier.</span>
+              <span>{cf('foot_cite').replace('{name}', country.name)}</span>
             </div>
             <div>
-              <span>Verification: ISO 3166-1 • World Bank WDI • IMF WEO • UN DESA WPP</span>
+              <span>{cf('foot_verify')}</span>
             </div>
           </div>
         </div>

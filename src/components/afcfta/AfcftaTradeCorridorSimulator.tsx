@@ -15,6 +15,7 @@ import { AtlasTabList } from '../common/AtlasTabList';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { downloadFile, escapeCsvCell } from '../../utils/exportUtils';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { useTOr } from '../../i18n/LanguageContext';
 import { 
   TrendingUp, 
   Truck, 
@@ -57,6 +58,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
 }) => {
   const reducedMotion = usePrefersReducedMotion();
   const simulatorDataLoaded = useAfcftaSimulatorDataLoaded();
+  const tOr = useTOr();
 
   // Perspective Tab Switcher: Tariff & Financial Simulation vs Logistics & Topography vs Rules of Origin
   const [activeSimulatorTab, setActiveSimulatorTab] = useState<'simulation' | 'logistics' | 'modalities'>('simulation');
@@ -166,7 +168,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
         className={`w-full bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${classNameFallbackPlaceholder()}`}
       >
         <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
-          Loading AfCFTA trade corridors and HS commodity schedules…
+          {tOr('afcfta.loading', 'Loading AfCFTA trade corridors and HS commodity schedules…')}
         </p>
       </div>
     );
@@ -238,7 +240,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2 text-3xs font-mono">
             <span className="font-bold text-emerald-800 dark:text-emerald-300 uppercase tracking-wider">
-              AfCFTA Trade &amp; Customs Simulator
+              {tOr('afcfta.eyebrow', 'AfCFTA Trade & Customs Simulator')}
             </span>
             <span className="text-stone-400">·</span>
             <span className="text-stone-500 dark:text-stone-400">
@@ -247,10 +249,10 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
           </div>
           <h2 id="afcfta-simulator-modal-title" className="text-lg sm:text-2xl font-serif font-bold text-stone-900 dark:text-stone-100 mt-1 flex items-center gap-2">
             <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>AfCFTA Trade Corridor &amp; Tariff Impact Simulator</span>
+            <span>{tOr('afcfta.title', 'AfCFTA Trade Corridor & Tariff Impact Simulator')}</span>
           </h2>
           <p className="text-xs text-stone-600 dark:text-stone-400 mt-0.5 max-w-3xl">
-            Simulate bilateral tariff phase-downs, One-Stop Border Post (OSBP) clearance bottlenecks, PAPSS currency conversion savings, and Rules of Origin compliance across continental trade corridors.
+            {tOr('afcfta.subtitle', 'Simulate bilateral tariff phase-downs, One-Stop Border Post (OSBP) clearance bottlenecks, PAPSS currency conversion savings, and Rules of Origin compliance across continental trade corridors.')}
           </p>
         </div>
 
@@ -260,7 +262,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
             type="button"
             onClick={handleDownloadCsv}
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl border border-stone-300 dark:border-stone-700 bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-            title="Download regime comparison as CSV"
+            title={tOr('afcfta.csv_title', 'Download regime comparison as CSV')}
           >
             <FileText className="w-3.5 h-3.5 text-emerald-600" />
             <span>CSV</span>
@@ -270,17 +272,17 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
             type="button"
             onClick={handleCopySummary}
             className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-emerald-600/30 bg-emerald-500/10 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-500/20 text-xs font-semibold transition-all shadow-xs cursor-pointer whitespace-nowrap"
-            title="Copy structured simulation results to clipboard"
+            title={tOr('afcfta.copy_title', 'Copy structured simulation results to clipboard')}
           >
             {copiedDossier ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-600" />
-                <span>Dossier Copied!</span>
+                <span>{tOr('afcfta.dossier_copied', 'Dossier Copied!')}</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                <span>Export Dossier</span>
+                <span>{tOr('afcfta.export_dossier', 'Export Dossier')}</span>
               </>
             )}
           </button>
@@ -290,7 +292,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               type="button"
               onClick={onClose}
               className="min-touch-target flex items-center justify-center p-2 rounded-xl border border-stone-200 dark:border-stone-800 hover:bg-stone-200/50 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
-              aria-label="Close Simulator"
+              aria-label={tOr('afcfta.close_aria', 'Close Simulator')}
             >
               ✕
             </button>
@@ -301,7 +303,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
       {/* Simulator Perspective Navigation Tabs with SlidingPill */}
       <div className="px-4 sm:px-6 pt-3 sm:pt-4 pb-2 border-b border-stone-200/60 dark:border-stone-800/60 shrink-0 bg-stone-50/50 dark:bg-stone-950/50">
         <AtlasTabList
-          ariaLabel="Simulator Perspective"
+          ariaLabel={tOr('afcfta.tabs_aria', 'Simulator Perspective')}
           value={activeSimulatorTab}
           onChange={setActiveSimulatorTab}
           className="flex items-center flex-nowrap overflow-x-auto no-scrollbar scroll-shadow-x gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-stone-200/60 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 w-full sm:w-fit shrink-0"
@@ -309,17 +311,17 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
             {
               id: 'simulation' as const,
               icon: <DollarSign className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-              label: 'Tariff & Financial Simulation',
+              label: tOr('afcfta.tab_simulation', 'Tariff & Financial Simulation'),
             },
             {
               id: 'logistics' as const,
               icon: <Compass className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-              label: 'Corridor Logistics & OSBPs',
+              label: tOr('afcfta.tab_logistics', 'Corridor Logistics & OSBPs'),
             },
             {
               id: 'modalities' as const,
               icon: <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
-              label: 'Rules of Origin & Compliance',
+              label: tOr('afcfta.tab_modalities', 'Rules of Origin & Compliance'),
             },
           ]}
           getTabClassName={(_item, isSelected) =>
@@ -354,7 +356,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               <div className="flex items-center justify-between">
                 <label className="text-xs font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
                   <Truck className="w-3.5 h-3.5 text-emerald-600" />
-                  1. Continental Trade Corridor:
+                  {tOr('afcfta.step1_corridor', '1. Continental Trade Corridor:')}
                 </label>
                 <span className="text-2xs font-mono text-stone-500">
                   {selectedCorridor.name} ({selectedCorridor.region})
@@ -393,7 +395,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         </div>
                       </div>
                       <div className="text-2xs font-mono text-stone-500 flex items-center justify-between border-t border-stone-200/60 dark:border-stone-800/80 pt-2.5">
-                        <span>Trade: {corridor.annualTradeVolumeUSD}</span>
+                        <span>{tOr('afcfta.trade_label', 'Trade: {vol}').replace('{vol}', corridor.annualTradeVolumeUSD)}</span>
                         <span className="text-emerald-700 dark:text-emerald-400 font-bold">{corridor.borderPosts.length} OSBPs</span>
                       </div>
                     </m.button>
@@ -408,13 +410,13 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               <div className="lg:col-span-5 space-y-4">
                 <label className="text-xs font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
                   <Layers className="w-3.5 h-3.5 text-amber-600" />
-                  2. Harmonized Commodity (HS Code):
+                  {tOr('afcfta.step2_commodity', '2. Harmonized Commodity (HS Code):')}
                 </label>
 
                 {/* Dropdown Selector */}
                 <div className="relative">
                   <AtlasSelect
-                    aria-label="Select harmonized commodity HS code"
+                    aria-label={tOr('afcfta.commodity_aria', 'Select harmonized commodity HS code')}
                     value={selectedCommodity.hsCode}
                     onChange={(e) => {
                       const match = AFCFTA_COMMODITIES.find(c => c.hsCode === e.target.value);
@@ -439,7 +441,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       {selectedCommodity.hsCode}
                     </span>
                     <span className="text-xs font-mono font-bold text-red-600 dark:text-red-400">
-                      Baseline MFN: {selectedCommodity.defaultMfnTariffRate}%
+                      {tOr('afcfta.baseline_mfn', 'Baseline MFN: {rate}%').replace('{rate}', String(selectedCommodity.defaultMfnTariffRate))}
                     </span>
                   </div>
 
@@ -449,12 +451,16 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
                   <div className="text-2xs text-stone-600 dark:text-stone-400 space-y-1 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
                     <div className="flex items-center justify-between font-mono">
-                      <span>AfCFTA Preferential Duty:</span>
-                      <span className="font-bold text-emerald-600 dark:text-emerald-400">{selectedCommodity.afcftaCatATariffRate}% (Cat A)</span>
+                      <span>{tOr('afcfta.pref_duty', 'AfCFTA Preferential Duty:')}</span>
+                      <span className="font-bold text-emerald-600 dark:text-emerald-400">
+                        {tOr('afcfta.cat_a_rate', '{rate}% (Cat A)').replace('{rate}', String(selectedCommodity.afcftaCatATariffRate))}
+                      </span>
                     </div>
                     <div className="flex items-center justify-between font-mono">
-                      <span>Regional Value-Add Req.:</span>
-                      <span className="font-bold text-stone-800 dark:text-stone-200">{selectedCommodity.minLocalContentPct}% Local Content</span>
+                      <span>{tOr('afcfta.rva_req', 'Regional Value-Add Req.:')}</span>
+                      <span className="font-bold text-stone-800 dark:text-stone-200">
+                        {tOr('afcfta.local_content_pct', '{pct}% Local Content').replace('{pct}', String(selectedCommodity.minLocalContentPct))}
+                      </span>
                     </div>
                     <p className="text-3xs text-stone-500 italic pt-1">
                       {selectedCommodity.rulesOfOriginCriteria}
@@ -467,14 +473,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               <div className="lg:col-span-7 space-y-5">
                 <label className="text-xs font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
                   <Sliders className="w-3.5 h-3.5 text-cyan-600" />
-                  3. Consignment Sizing &amp; Policy Architecture:
+                  {tOr('afcfta.step3_sizing', '3. Consignment Sizing & Policy Architecture:')}
                 </label>
 
                 {/* Consignment Sizing Sliders */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60">
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-stone-600 dark:text-stone-400 font-medium">Container Value:</span>
+                      <span className="text-stone-600 dark:text-stone-400 font-medium">{tOr('afcfta.container_value', 'Container Value:')}</span>
                       <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
                         ${consignmentValue.toLocaleString()}
                       </span>
@@ -484,6 +490,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       min="20000"
                       max="500000"
                       step="5000"
+                      aria-label={tOr('afcfta.container_value_aria', 'Container value in USD')}
                       value={consignmentValue}
                       onChange={(e) => setConsignmentValue(Number(e.target.value))}
                       className="w-full accent-emerald-600 cursor-pointer"
@@ -492,7 +499,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
                   <div className="space-y-2">
                     <div className="flex items-center justify-between text-xs">
-                      <span className="text-stone-600 dark:text-stone-400 font-medium">Shipment Volume:</span>
+                      <span className="text-stone-600 dark:text-stone-400 font-medium">{tOr('afcfta.shipment_volume', 'Shipment Volume:')}</span>
                       <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
                         {containerCount} TEUs (${(consignmentValue * containerCount).toLocaleString()})
                       </span>
@@ -502,6 +509,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       min="1"
                       max="15"
                       step="1"
+                      aria-label={tOr('afcfta.shipment_volume_aria', 'Shipment volume in TEUs')}
                       value={containerCount}
                       onChange={(e) => setContainerCount(Number(e.target.value))}
                       className="w-full accent-emerald-600 cursor-pointer"
@@ -511,10 +519,10 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <div className="space-y-2 sm:col-span-2 pt-1 border-t border-stone-200/70 dark:border-stone-800/70">
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-stone-600 dark:text-stone-400 font-medium">
-                        Regional Value Addition (Rules of Origin threshold: {selectedCommodity.minLocalContentPct}%):
+                        {tOr('afcfta.rva_threshold_label', 'Regional Value Addition (Rules of Origin threshold: {pct}%):').replace('{pct}', String(selectedCommodity.minLocalContentPct))}
                       </span>
                       <span className={`font-mono font-bold tabular-nums ${simulation.rooCompliant ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-700 dark:text-rose-400'}`}>
-                        {localContentPct}% · {simulation.rooCompliant ? 'Originating (Preferential)' : 'Below Threshold (MFN Fallback)'}
+                        {localContentPct}% · {simulation.rooCompliant ? tOr('afcfta.roo_originating', 'Originating (Preferential)') : tOr('afcfta.roo_below', 'Below Threshold (MFN Fallback)')}
                       </span>
                     </div>
                     <input
@@ -522,7 +530,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       min="15"
                       max="85"
                       step="5"
-                      aria-label="Regional value addition percentage"
+                      aria-label={tOr('afcfta.rva_aria', 'Regional value addition percentage')}
                       value={localContentPct}
                       onChange={(e) => setLocalContentPct(Number(e.target.value))}
                       className="w-full accent-emerald-600 cursor-pointer"
@@ -532,7 +540,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
                 {/* Policy Regime Selection with SlidingPill */}
                 <div className="space-y-2">
-                  <span className="text-xs font-mono text-stone-500 block font-semibold">Tariff Protocol Regime:</span>
+                  <span className="text-xs font-mono text-stone-500 block font-semibold">{tOr('afcfta.regime_heading', 'Tariff Protocol Regime:')}</span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700">
                     <button
                       type="button"
@@ -546,7 +554,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       {regime === 'mfn' && (
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
-                      <span className="relative z-10 block">Pre-AfCFTA MFN</span>
+                      <span className="relative z-10 block">{tOr('afcfta.regime_mfn', 'Pre-AfCFTA MFN')}</span>
                       <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.defaultMfnTariffRate}%</span>
                     </button>
 
@@ -562,7 +570,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       {regime === 'rec' && (
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
-                      <span className="relative z-10 block">REC Protocol</span>
+                      <span className="relative z-10 block">{tOr('afcfta.regime_rec', 'REC Protocol')}</span>
                       <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.recTariffRate}%</span>
                     </button>
 
@@ -578,8 +586,8 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       {regime === 'afcfta_cat_a' && (
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
-                      <span className="relative z-10 block">AfCFTA Cat A</span>
-                      <span className="relative z-10 text-3xs font-mono text-emerald-600 dark:text-emerald-400 font-bold block">0% Duty</span>
+                      <span className="relative z-10 block">{tOr('afcfta.regime_cat_a', 'AfCFTA Cat A')}</span>
+                      <span className="relative z-10 text-3xs font-mono text-emerald-600 dark:text-emerald-400 font-bold block">{tOr('afcfta.zero_duty', '0% Duty')}</span>
                     </button>
 
                     <button
@@ -594,7 +602,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       {regime === 'afcfta_cat_b' && (
                         <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
                       )}
-                      <span className="relative z-10 block">Sensitive Cat B</span>
+                      <span className="relative z-10 block">{tOr('afcfta.regime_cat_b', 'Sensitive Cat B')}</span>
                       <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.afcftaCatBTariffRate}%</span>
                     </button>
                   </div>
@@ -610,8 +618,8 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
                     />
                     <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">PAPSS Clearing</span>
-                      <span className="text-2xs text-stone-500 font-mono">Instant FX (saves 3.8%)</span>
+                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_papss', 'PAPSS Clearing')}</span>
+                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_papss_sub', 'Instant FX (saves 3.8%)')}</span>
                     </div>
                   </label>
 
@@ -623,8 +631,8 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
                     />
                     <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">Single Window</span>
-                      <span className="text-2xs text-stone-500 font-mono">Digital OSBP clearance</span>
+                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_sw', 'Single Window')}</span>
+                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_sw_sub', 'Digital OSBP clearance')}</span>
                     </div>
                   </label>
 
@@ -636,8 +644,8 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                       className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
                     />
                     <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">AEO Green Lane</span>
-                      <span className="text-2xs text-stone-500 font-mono">Fast-track inspection</span>
+                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_aeo', 'AEO Green Lane')}</span>
+                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_aeo_sub', 'Fast-track inspection')}</span>
                     </div>
                   </label>
                 </div>
@@ -649,10 +657,10 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <h3 className="text-xs font-mono font-bold uppercase tracking-wider text-stone-700 dark:text-stone-300 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                  4. Simulated Economic &amp; Logistics Outcomes:
+                  {tOr('afcfta.step4_outcomes', '4. Simulated Economic & Logistics Outcomes:')}
                 </h3>
                 <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
-                  Total Landed Savings: ${simulation.totalLandedSavingsUSD.toLocaleString()} USD
+                  {tOr('afcfta.total_savings', 'Total Landed Savings: ${amount} USD').replace('{amount}', simulation.totalLandedSavingsUSD.toLocaleString())}
                 </span>
               </div>
 
@@ -663,14 +671,18 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <div className="p-5 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
                       <span className="text-3xs uppercase font-mono font-bold text-emerald-800 dark:text-emerald-400 block">
-                        Customs Duty Savings
+                        {tOr('afcfta.kpi_duty_label', 'Customs Duty Savings')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-300 mt-1">
                         ${simulation.directTariffSavingsUSD.toLocaleString()}
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
-                      Reduced from ${simulation.mfnDutyUSD.toLocaleString()} ({simulation.mfnDutyPct}%) to ${simulation.simulatedDutyUSD.toLocaleString()} ({simulation.simulatedDutyPct}%)
+                      {tOr('afcfta.kpi_duty_sub', 'Reduced from ${mfnUsd} ({mfnPct}%) to ${simUsd} ({simPct}%)')
+                        .replace('{mfnUsd}', simulation.mfnDutyUSD.toLocaleString())
+                        .replace('{mfnPct}', String(simulation.mfnDutyPct))
+                        .replace('{simUsd}', simulation.simulatedDutyUSD.toLocaleString())
+                        .replace('{simPct}', String(simulation.simulatedDutyPct))}
                     </p>
                   </div>
                 </StaggerGridItem>
@@ -680,14 +692,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <div className="p-5 rounded-2xl border border-cyan-500/30 bg-cyan-50/50 dark:bg-cyan-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
                       <span className="text-3xs uppercase font-mono font-bold text-cyan-800 dark:text-cyan-400 block">
-                        PAPSS FX Elimination Gain
+                        {tOr('afcfta.kpi_papss_label', 'PAPSS FX Elimination Gain')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-cyan-700 dark:text-cyan-300 mt-1">
                         ${simulation.papssFxSavingsUSD.toLocaleString()}
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-cyan-200/50 dark:border-cyan-800/40">
-                      Zero 3rd-party USD correspondent banking fees on bilateral trade settlement
+                      {tOr('afcfta.kpi_papss_sub', 'Zero 3rd-party USD correspondent banking fees on bilateral trade settlement')}
                     </p>
                   </div>
                 </StaggerGridItem>
@@ -697,17 +709,17 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
                       <span className="text-3xs uppercase font-mono font-bold text-amber-800 dark:text-amber-400 block">
-                        Corridor Transit Time
+                        {tOr('afcfta.kpi_transit_label', 'Corridor Transit Time')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2 mt-1">
-                        <span>{simulation.simulatedTransitDays} Days</span>
+                        <span>{tOr('afcfta.days_value', '{days} Days').replace('{days}', String(simulation.simulatedTransitDays))}</span>
                         <span className="text-xs font-sans text-stone-500 line-through">
                           {simulation.baselineTransitDays}d
                         </span>
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
-                      Saved {simulation.daysSaved} days of idle transit demurrage and driver per-diem
+                      {tOr('afcfta.kpi_transit_sub', 'Saved {days} days of idle transit demurrage and driver per-diem').replace('{days}', String(simulation.daysSaved))}
                     </p>
                   </div>
                 </StaggerGridItem>
@@ -717,23 +729,35 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   <div className="p-5 rounded-2xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2 h-full flex flex-col justify-between">
                     <div>
                       <span className="text-3xs uppercase font-mono font-bold text-indigo-800 dark:text-indigo-400 block">
-                        Total Border Clearance
+                        {tOr('afcfta.kpi_border_label', 'Total Border Clearance')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-indigo-700 dark:text-indigo-300 mt-1">
-                        {simulation.borderClearanceHoursTotal} Hours
+                        {tOr('afcfta.hours_value', '{hours} Hours').replace('{hours}', String(simulation.borderClearanceHoursTotal))}
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-indigo-200/50 dark:border-indigo-800/40">
-                      Down from {simulation.borderClearanceHoursBaseline}h across {selectedCorridor.borderPosts.length} international border crossings
+                      {tOr('afcfta.kpi_border_sub', 'Down from {base}h across {count} international border crossings')
+                        .replace('{base}', String(simulation.borderClearanceHoursBaseline))
+                        .replace('{count}', String(selectedCorridor.borderPosts.length))}
                     </p>
                   </div>
                 </StaggerGridItem>
               </StaggerGrid>
 
               <ChartAccessibleTable
-                caption={`AfCFTA Regime Comparison for ${selectedCorridor.name} carrying ${selectedCommodity.name}`}
-                summaryLabel="Inspect full tariff regime & landed cost comparison"
-                headers={['Regime', 'Duty Rate', 'Customs Duty', 'Total Landed Savings', 'Transit', 'Border Hours', 'RoO Status']}
+                caption={tOr('afcfta.table_caption', 'AfCFTA Regime Comparison for {corridor} carrying {commodity}')
+                  .replace('{corridor}', selectedCorridor.name)
+                  .replace('{commodity}', selectedCommodity.name)}
+                summaryLabel={tOr('afcfta.table_summary', 'Inspect full tariff regime & landed cost comparison')}
+                headers={[
+                  tOr('afcfta.col_regime', 'Regime'),
+                  tOr('afcfta.col_duty_rate', 'Duty Rate'),
+                  tOr('afcfta.col_customs_duty', 'Customs Duty'),
+                  tOr('afcfta.col_savings', 'Total Landed Savings'),
+                  tOr('afcfta.col_transit', 'Transit'),
+                  tOr('afcfta.col_border_hours', 'Border Hours'),
+                  tOr('afcfta.col_roo_status', 'RoO Status'),
+                ]}
                 rows={regimeComparisonRows}
               />
             </div>

@@ -123,7 +123,7 @@ export const RegionalQuickMetrics: React.FC<RegionalQuickMetricsProps> = ({
           onClick={onSyncLive}
           disabled={isSyncing}
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-400 dark:hover:border-emerald-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors cursor-pointer disabled:opacity-60"
-          title={`Sync live direct CORS indicators across leading economies in ${selectedRegion}`}
+          title={`${tOr('regional.sync_live_title', 'Sync live indicators across leading economies in')} ${selectedRegion}`}
         >
           <RefreshCw
             className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${

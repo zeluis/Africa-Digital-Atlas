@@ -1,6 +1,7 @@
 import React from 'react';
 import { Share2, Smartphone, X } from 'lucide-react';
 import { AtlasDialog } from './common/AtlasDialog';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface PWAInstallIOSGuideProps {
   isOpen: boolean;
@@ -8,22 +9,25 @@ export interface PWAInstallIOSGuideProps {
 }
 
 export const PWAInstallIOSGuide: React.FC<PWAInstallIOSGuideProps> = ({ isOpen, onClose }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`pwa_ui.${k}`);
   return (
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label="Install on iPhone or iPad"
+      label={e('ios_title')}
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-200"
       className="w-full max-w-sm rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl space-y-4"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2 font-bold text-base text-zinc-900 dark:text-zinc-100">
           <Smartphone className="w-5 h-5 text-emerald-500" />
-          <span>Install on iPhone / iPad</span>
+          <span>{e('ios_title')}</span>
         </div>
         <button
           type="button"
-          aria-label="Close installation guide"
+          aria-label={e('ios_close_aria')}
           onClick={onClose}
           className="p-1 rounded-lg text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
         >
@@ -35,22 +39,22 @@ export const PWAInstallIOSGuide: React.FC<PWAInstallIOSGuideProps> = ({ isOpen, 
         <p className="flex items-start gap-2">
           <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">1.</span>
           <span>
-            Tap the{' '}
+            {e('ios_step1_a')}{' '}
             <strong className="text-zinc-900 dark:text-white inline-flex items-center gap-1">
-              <Share2 className="w-3.5 h-3.5 text-blue-500 inline" /> Share
+              <Share2 className="w-3.5 h-3.5 text-blue-500 inline" /> {e('ios_share')}
             </strong>{' '}
-            button in your Safari toolbar.
+            {e('ios_step1_b')}
           </span>
         </p>
         <p className="flex items-start gap-2">
           <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">2.</span>
           <span>
-            Scroll down and select <strong className="text-zinc-900 dark:text-white">Add to Home Screen</strong>.
+            {e('ios_step2_a')} <strong className="text-zinc-900 dark:text-white">{e('ios_step2_b')}</strong>.
           </span>
         </p>
         <p className="flex items-start gap-2">
           <span className="font-bold text-emerald-600 dark:text-emerald-400 shrink-0">3.</span>
-          <span>Launch from your home screen for standalone offline research.</span>
+          <span>{e('ios_step3')}</span>
         </p>
       </div>
 
@@ -59,7 +63,7 @@ export const PWAInstallIOSGuide: React.FC<PWAInstallIOSGuideProps> = ({ isOpen, 
         onClick={onClose}
         className="w-full py-2.5 rounded-xl bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-semibold hover:opacity-90 transition cursor-pointer"
       >
-        Got it
+        {tOr('shortcuts.got_it', 'Got it')}
       </button>
     </AtlasDialog>
   );

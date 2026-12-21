@@ -1,0 +1,99 @@
+{
+  "harmonizationRules": [
+    {
+      "id": "imf-vs-wb-gdp",
+      "sourceA": "World Bank World Development Indicators (WDI)",
+      "sourceB": "IMF World Economic Outlook (WEO Database)",
+      "conflictDomain": "Nominal & PPP Gross Domestic Product (GDP) Estimates",
+      "reconciliationProtocol": "Hierarchical Multi-Temporal Triangulation",
+      "rationalization": "For historical structural time-series (2015–2023), the Atlas uses World Bank WDI observations due to retrospective national accounts recalibrations. For 2024 estimates and projections, IMF WEO figures are utilized and explicitly tagged with status flags (observed, estimated, or forecast).",
+      "scholarlyPrecedent": "World Bank Open Data Quality Framework & IMF Article IV Surveillance Guidelines"
+    },
+    {
+      "id": "un-comtrade-vs-wits",
+      "sourceA": "UN Comtrade (UN Statistics Division)",
+      "sourceB": "World Bank WITS / AfDB African Information Highway",
+      "conflictDomain": "Bilateral Strategic Mineral Trade & Hydrocarbon Extractions",
+      "reconciliationProtocol": "Mirror-Statistic Flow Discrepancy Reconciliation",
+      "rationalization": "Trade misinvoicing and transit jurisdiction discrepancies are reconciled by comparing source export filings against destination partner import declarations (mirror statistics). Destination-reported values are weighted higher for high-value strategic minerals (coltan, cobalt, lithium, petroleum) pursuant to UNCTAD trade transparency standards.",
+      "scholarlyPrecedent": "UNCTAD Trade & Development Report (2023); Ndikumana & Boyce (2018) Capital Flight from Sub-Saharan Africa"
+    },
+    {
+      "id": "slave-voyages-demographics",
+      "sourceA": "SlaveVoyages trans-Atlantic database (2024.1 release)",
+      "sourceB": "Eltis, Richardson, and Nathan Nunn Econometric Syntheses",
+      "conflictDomain": "Historical Embarkation Volumes & Captive Mortality Accounting",
+      "reconciliationProtocol": "Three-Layer Separation (Observed, Imputed, Estimated)",
+      "rationalization": "Headline totals summarize 36,108 documented voyages (1514–1866) alongside 18 curated voyage dossiers. Observed logbook figures, statistically imputed voyage records, and continental demographic estimates (1501–1866) are kept strictly distinct.",
+      "scholarlyPrecedent": "Eltis & Richardson (2010) Atlas of the Transatlantic Slave Trade; Nunn (2008) QJE; Whatley (2014) JEH"
+    },
+    {
+      "id": "who-vs-dhs-maternal",
+      "sourceA": "WHO Global Health Observatory (GHO)",
+      "sourceB": "USAID Demographic and Health Surveys (DHS) / AfDB",
+      "conflictDomain": "Maternal & Under-5 Infant Mortality Rates (per 1,000 live births)",
+      "reconciliationProtocol": "Bayesian Vital Statistics Smoothing Model",
+      "rationalization": "Survey-derived DHS indicators are combined with WHO multi-year demographic projections via local regression smoothing, filtering out short-term reporting shocks caused by localized statistical disruptions.",
+      "scholarlyPrecedent": "UN Inter-agency Group for Child Mortality Estimation (UN IGME, 2024)"
+    }
+  ],
+  "workingPapers": [
+    {
+      "id": "afriata-policy-brief-01",
+      "seriesNumber": "Afriata Policy Brief No. 01",
+      "type": "Policy Brief",
+      "title": "Structural Legacies of Monopsonistic Trade Concessions in Atlantic Africa",
+      "subtitle": "Exploratory Working Note · Institutional Path-Dependency & Contemporary Mineral Supply Chains",
+      "author": "ZéLuis F. Correia (Exploratory Working Note)",
+      "affiliation": "Afriata Cartographic & Econometric Observatory",
+      "date": "February 2026",
+      "jelCodes": ["N17", "O10", "O43", "F14"],
+      "abstract": "This exploratory working policy brief synthesizes regional transport and trade literature on colonial concessions in Atlantic Africa (1885–1960) alongside contemporary AfCFTA corridor indicators and UN Comtrade mineral matrices. Key points summarize external econometric and policy literature prior to formal peer review.",
+      "keyFindings": [
+        "Literature synthesis highlights persistent alignment between colonial-era rail corridors and modern raw-mineral export routes.",
+        "Intra-African trade in processed intermediate goods faces elevated cross-border freight and customs friction relative to coastal export terminals.",
+        "Interactive scenario modeling of AfCFTA tariff harmonization is available in the Atlas AfCFTA Trade Corridor Simulator."
+      ],
+      "citationApa": "Correia, Z. F. (2026). Structural Legacies of Monopsonistic Trade Concessions in Atlantic Africa (Afriata Policy Brief No. 01 — Working Note). Afriata Open Science Repository. https://doi.org/10.6084/m9.figshare.34065711",
+      "downloadFilename": "Afriata_Policy_Brief_01_Monopsonistic_Trade_Concessions.pdf"
+    },
+    {
+      "id": "afriata-research-note-04",
+      "seriesNumber": "Afriata Research Note No. 04",
+      "type": "Research Note",
+      "title": "Genomic Admixture and Tri-Continental Founder Effects in Cabo Verde",
+      "subtitle": "Exploratory Literature Synthesis · Demographic Bottlenecks & Lineage Persistence",
+      "author": "ZéLuis F. Correia (Literature Synthesis Note)",
+      "affiliation": "Afriata Cartographic & Econometric Observatory",
+      "date": "January 2026",
+      "jelCodes": ["N37", "J15", "Z13"],
+      "abstract": "This research note synthesizes published autosomal, mtDNA, and Y-chromosome population genetics studies on Cabo Verde (Verdu et al., 2012; Beleza et al., 2013) alongside historical customs scholarship (Carreira, 1983) and SlaveVoyages embarkation summaries.",
+      "keyFindings": [
+        "Published matrilineal mtDNA studies document predominant Upper Guinea Coast (Mandinka, Wolof, Balanta, Fula) founder lineage continuity across Sotavento islands.",
+        "Published Y-chromosome distributions reflect asymmetric European paternal gene flow characteristic of early Atlantic feitoria settlements.",
+        "Historical customs and demographic studies indicate post-1600 micro-demographic differentiation between Santiago and Barlavento islands."
+      ],
+      "citationApa": "Correia, Z. F. (2026). Genomic Admixture and Tri-Continental Founder Effects in Cabo Verde (Afriata Research Note No. 04). Afriata Open Science Repository. https://doi.org/10.6084/m9.figshare.34065711",
+      "downloadFilename": "Afriata_Research_Note_04_Cabo_Verde_Genomic_Admixture.pdf"
+    },
+    {
+      "id": "afriata-working-paper-07",
+      "seriesNumber": "Afriata Working Paper No. 07",
+      "type": "Working Paper",
+      "title": "Cartographic Geodesy and Admin-1 Spatial Disaggregation in Sub-Saharan Africa",
+      "subtitle": "Technical Documentation · Vector Boundary Alignment & Indicator Harmonization",
+      "author": "ZéLuis F. Correia (Technical Working Note)",
+      "affiliation": "Afriata Cartographic & Econometric Observatory",
+      "date": "March 2026",
+      "jelCodes": ["C88", "R12", "O55", "C81"],
+      "abstract": "This technical note documents the architecture of the Afriata 5,796 × 5,867 planar vector cartographic layer, encompassing 54 sovereign states and 1,017 Admin-1 administrative boundaries linked to World Bank, IMF, and UNESCO metadata.",
+      "keyFindings": [
+        "Cataloging 1,017 first-order administrative sub-divisions supports sub-national visual inspection across continental boundaries.",
+        "Computed centroid-anchored label placement scales typography cleanly across sovereign land areas.",
+        "Standards-compliant SVG 1.1 delivery permits offline browser rendering without proprietary GIS runtime dependencies."
+      ],
+      "citationApa": "Correia, Z. F. (2026). Cartographic Geodesy and Admin-1 Spatial Disaggregation in Sub-Saharan Africa (Afriata Working Paper No. 07). Afriata Open Science Repository. https://doi.org/10.6084/m9.figshare.34065711",
+      "downloadFilename": "Afriata_Working_Paper_07_Cartographic_Geodesy_Admin1.pdf"
+    }
+  ]
+}

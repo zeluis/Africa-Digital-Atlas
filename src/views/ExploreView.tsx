@@ -12,7 +12,7 @@ import { CountryFlag } from '../components/CountryFlag';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { ExploreScreenerPanel } from '../components/explore/ExploreScreenerPanel';
 import { ExploreResultsViews } from '../components/explore/ExploreResultsViews';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { useDensity } from '../contexts/DensityContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
@@ -67,11 +67,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   onSelectCountry,
   onNavigateTab
 }) => {
-  const { t } = useTranslation();
-  const tOr = (key: string, fallback: string) => {
-    const val = t(key);
-    return val && val !== key ? val : fallback;
-  };
+  const tOr = useTOr();
   const reducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
   const extendedLoaded = useAtlasExtendedLoaded();
@@ -386,7 +382,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     ? 'bg-amber-100/90 dark:bg-amber-950/80 border-amber-400 dark:border-amber-600 text-amber-900 dark:text-amber-200 shadow-xs'
                     : 'bg-zinc-100 dark:bg-zinc-900 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-amber-300'
                 }`}
-                title="Show only countries bookmarked in your saved dossier list"
+                title={tOr('explore.saved_only_title', 'Show only countries bookmarked in your saved dossier list')}
               >
                 <Star className={`w-3.5 h-3.5 ${savedOnly ? 'fill-amber-500 text-amber-500' : 'text-amber-500'}`} />
                 <span>{tOr('explore.saved_label', 'Saved')} ({savedCountries.length})</span>
@@ -403,7 +399,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   ? 'bg-purple-600 text-white shadow-xs'
                   : 'bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 hover:border-purple-300'
               }`}
-              title="Toggle Multivariate Econometric Screener (Population, GDP, HDI, Intra-African Trade, RECs)"
+              title={tOr('explore.screener_toggle_title', 'Toggle Multivariate Econometric Screener (Population, GDP, HDI, Intra-African Trade, RECs)')}
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{tOr('explore.screener_btn', 'Multivariate Screener')}</span>
@@ -461,7 +457,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                   type="button"
                   onClick={() => toggleCompareQueue(cId)}
                   className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700 text-zinc-900 dark:text-zinc-100 font-semibold hover:border-rose-400 cursor-pointer"
-                  title={`Remove ${ent?.name || cId} from compare queue`}
+                  title={tOr('explore.remove_queue_title', 'Remove {country} from compare queue').replace('{country}', ent?.name || cId)}
                 >
                   <CountryFlag entityId={cId} size="sm" />
                   <span>{ent?.name || cId}</span>
@@ -544,7 +540,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                       ? 'text-emerald-950 dark:text-emerald-100 font-bold shadow-2xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
-                  title={`Sort by ${field}`}
+                  title={tOr('explore.sort_by_field_title', 'Sort by {field}').replace('{field}', sortLabelMap[field])}
                 >
                   {isSelected && (
                     <SlidingPill

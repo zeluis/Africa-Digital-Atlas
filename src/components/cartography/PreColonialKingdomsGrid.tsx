@@ -2,7 +2,7 @@ import React from 'react';
 import { m } from 'motion/react';
 import { ArrowRight, Crown, Sparkles } from 'lucide-react';
 import { StaggerGrid, SPRING_SNAPPY, SPRING_TACTILE } from '../../utils/motion';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 import {
   PRE_COLONIAL_ENTITIES,
   type PreColonialEntity,
@@ -23,9 +23,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
   onOpenDynasty,
   onOpenOnCurtain,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   return (
     <StaggerGrid

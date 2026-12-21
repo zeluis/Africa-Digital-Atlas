@@ -16,6 +16,7 @@ import {
 } from '../../data/africanDevelopmentMasterData';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const EPOCH_ACCENT_BAR_CLASSES: Record<string, string> = {
   'rao-deep-time': 'report-bar-amber',
@@ -33,6 +34,7 @@ export interface MasterEpochTrajectoryFigureProps {
 export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigureProps> = ({
   prefersReducedMotion,
 }) => {
+  const r = useLocaleNamespace('reports');
   const [activeEpochIndex, setActiveEpochIndex] = useState<number>(0);
   const activeEpoch = COMPOUNDING_STRUCTURAL_EPOCHS[activeEpochIndex] || COMPOUNDING_STRUCTURAL_EPOCHS[0];
 
@@ -44,13 +46,13 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
     <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
       <figcaption className="mb-2">
         <span className="text-xs font-mono uppercase tracking-[0.1em] report-tone-amber font-semibold block mb-1.5">
-          Fig. 01 // Structural Trajectory
+          {r('master.fig1.eyebrow')}
         </span>
         <h3 className="font-serif text-xl sm:text-2xl font-normal text-report-ink dark:text-report-ink-dark mb-1.5">
-          Compounding Epochs of African Comparative Development
+          {r('master.fig1.title')}
         </h3>
         <p className="text-xs sm:text-sm text-report-muted dark:text-report-muted-dark leading-relaxed">
-          Interactive multi-channel trajectory tracking how prehistoric genetic baselines, transatlantic demographic extractions, colonial trade monopsonies, and 2026 multilateral rule-making power shaped structural economic outcomes (150,000 BP – 2026+ CE).
+          {r('master.fig1.lead')}
         </p>
       </figcaption>
 
@@ -77,10 +79,10 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
       <div className="p-6 sm:p-7 rounded-2xl report-inner-card shadow-2xs space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-report-border/60 dark:border-report-border-dark">
           <span className="font-mono text-2xs report-subtle uppercase tracking-wider">
-            Econometric Indicators Across Epochs (0–100 Scale)
+            {r('master.fig1.chart_subtitle')}
           </span>
           <span className="text-2xs font-mono report-tone-amber">
-            Selected Epoch: <strong>{activeEpoch.timeRange}</strong>
+            {r('master.fig1.selected_epoch')} <strong>{activeEpoch.timeRange}</strong>
           </span>
         </div>
 
@@ -118,7 +120,7 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
               <Area
                 type="monotone"
                 dataKey="extractivePressurePct"
-                name="Extractive Institutional Pressure (%)"
+                name={r('master.fig1.s1_name')}
                 fill="#A64E3E"
                 fillOpacity={0.12}
                 stroke="#A64E3E"
@@ -129,7 +131,7 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
               <Line
                 type="monotone"
                 dataKey="gainsFromTradePct"
-                name="Peasant Gains from Trade Retention (%)"
+                name={r('master.fig1.s2_name')}
                 stroke="#3F6955"
                 strokeWidth={2.4}
                 dot={{ r: 4 }}
@@ -138,7 +140,7 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
               <Line
                 type="monotone"
                 dataKey="socialTrustScore"
-                name="Interpersonal Trust Index (0–100)"
+                name={r('master.fig1.s3_name')}
                 stroke="#7D511E"
                 strokeWidth={2.4}
                 dot={{ r: 4 }}
@@ -147,7 +149,7 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
               <Line
                 type="monotone"
                 dataKey="sovereignAgencyPct"
-                name="Sovereign Rule-Making Agency (%)"
+                name={r('master.fig1.s4_name')}
                 stroke="#3B5B75"
                 strokeWidth={2.4}
                 dot={{ r: 4 }}
@@ -157,14 +159,14 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
           </ResponsiveContainer>
         </div>
         <ChartAccessibleTable
-          caption="Econometric Indicators Across Epochs (0–100 Scale)"
+          caption={r('master.fig1.chart_subtitle')}
           headers={[
             'Epoch',
             'Time Range',
-            'Extractive Pressure (%)',
-            'Peasant Gains from Trade (%)',
-            'Interpersonal Trust Index (0–100)',
-            'Sovereign Agency (%)',
+            r('master.fig1.s1_name'),
+            r('master.fig1.s2_name'),
+            r('master.fig1.s3_name'),
+            r('master.fig1.s4_name'),
           ]}
           rows={COMPOUNDING_STRUCTURAL_EPOCHS.map((e) => [
             e.epochLabel,
@@ -194,34 +196,34 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
         </div>
 
         <p className="text-xs sm:text-sm report-prose leading-relaxed font-light ps-1.5">
-          <strong>Causal Transmission Mechanism:</strong> {activeEpoch.primaryMechanism}
+          <strong>{r('master.fig1.mechanism_label')}</strong> {activeEpoch.primaryMechanism}
         </p>
 
         {/* 4 Quantitative Metric Meters */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs ps-1.5 tabular-nums">
           <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs space-y-1">
-            <span className="report-subtle text-3xs block">Peasant GFT Retention:</span>
+            <span className="report-subtle text-3xs block">{r('master.fig1.m1_label')}</span>
             <div className="font-mono font-semibold report-tone-sage text-sm sm:text-base">
               {activeEpoch.gainsFromTradePct}%
             </div>
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs space-y-1">
-            <span className="report-subtle text-3xs block">Social Trust Index:</span>
+            <span className="report-subtle text-3xs block">{r('master.fig1.m2_label')}</span>
             <div className="font-mono font-semibold report-tone-amber text-sm sm:text-base">
               {activeEpoch.socialTrustScore} / 100
             </div>
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs space-y-1">
-            <span className="report-subtle text-3xs block">Sovereign Agency:</span>
+            <span className="report-subtle text-3xs block">{r('master.fig1.m3_label')}</span>
             <div className="font-mono font-semibold report-tone-slate text-sm sm:text-base">
               {activeEpoch.sovereignAgencyPct}%
             </div>
           </div>
 
           <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs space-y-1">
-            <span className="report-subtle text-3xs block">Extractive Pressure:</span>
+            <span className="report-subtle text-3xs block">{r('master.fig1.m4_label')}</span>
             <div className="font-mono font-semibold report-tone-terra text-sm sm:text-base">
               {activeEpoch.extractivePressurePct}%
             </div>
@@ -238,9 +240,9 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
           className="p-5 rounded-xl text-left transition-all cursor-pointer space-y-2 shadow-2xs report-kpi-amber"
         >
           <span className="font-mono text-3xs report-tone-amber font-semibold block">150,000 – 60,000 BP</span>
-          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Recent African Origin (RAO)</span>
+          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('master.fig1.e0_title')}</span>
           <p className="text-xs report-body leading-relaxed font-light">
-            Mitochondrial Eve and Y-Chromosomal Adam coalesce in East Africa. Serial Founder Effect leaves Sub-Saharan Africa with the world’s highest genetic diversity.
+            {r('master.fig1.e0_body')}
           </p>
         </button>
 
@@ -251,9 +253,9 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
           className="p-5 rounded-xl text-left transition-all cursor-pointer space-y-2 shadow-2xs report-kpi-terra"
         >
           <span className="font-mono text-3xs report-tone-terra font-semibold block">1400 – 1900 CE</span>
-          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">The Quadruple Slave Trades</span>
+          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('master.fig1.e2_title')}</span>
           <p className="text-xs report-body leading-relaxed font-light">
-            18M+ individuals exported across Atlantic, Saharan, Red Sea, and Indian Ocean routes. Depletes demographics and embeds the intergenerational "Mistrust Scar".
+            {r('master.fig1.e2_body')}
           </p>
         </button>
 
@@ -264,9 +266,9 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
           className="p-5 rounded-xl text-left transition-all cursor-pointer space-y-2 shadow-2xs report-kpi-slate"
         >
           <span className="font-mono text-3xs report-tone-slate font-semibold block">1884 – 1960 CE</span>
-          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Berlin Partition &amp; Monopsony</span>
+          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('master.fig1.e3_title')}</span>
           <p className="text-xs report-body leading-relaxed font-light">
-            45,000 decentralized polities subjugated under autocratic Indirect Rule. Colonial trading cartels extract up to 85% of peasant Gains from Trade.
+            {r('master.fig1.e3_body')}
           </p>
         </button>
 
@@ -277,9 +279,9 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
           className="p-5 rounded-xl text-left transition-all cursor-pointer space-y-2 shadow-2xs report-kpi-sage"
         >
           <span className="font-mono text-3xs report-tone-sage font-semibold block">1960 – 2026+ CE</span>
-          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">Path Persistence to Global Ascent</span>
+          <span className="font-serif font-semibold text-sm sm:text-base text-report-ink dark:text-report-ink-dark block">{r('master.fig1.e5_title')}</span>
           <p className="text-xs report-body leading-relaxed font-light">
-            State marketing boards perpetuate urban bias. By 2026, AU and CARICOM mobilize UN resolutions, Bridgetown 3.0, and G20 leadership for structural reform.
+            {r('master.fig1.e5_body')}
           </p>
         </button>
       </div>
@@ -294,17 +296,18 @@ export interface AshrafGalorTradeoffFigureProps {
 export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps> = ({
   prefersReducedMotion,
 }) => {
+  const r = useLocaleNamespace('reports');
   return (
     <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
       <figcaption className="mb-2">
         <span className="text-xs font-mono uppercase tracking-[0.1em] report-tone-amber font-semibold block mb-1.5">
-          Fig. 02 // Econometric Diversity Trade-Off
+          {r('master.fig2.eyebrow')}
         </span>
         <h3 className="font-serif text-xl sm:text-2xl font-normal text-report-ink dark:text-report-ink-dark mb-1.5">
-          Ashraf &amp; Galor (2013) Hump-Shaped Trade-Off
+          {r('master.fig2.title')}
         </h3>
         <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed">
-          Opposing channels: Cognitive Specialization &amp; Technological Innovation (+) vs. Social Fragmentation &amp; Mistrust Transaction Costs (-) (<em>AER</em> 2013).
+          {r('master.fig2.lead_pre')}<em>AER</em> 2013).
         </p>
       </figcaption>
 
@@ -335,7 +338,7 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
               <Line
                 type="monotone"
                 dataKey="cognitiveSpecializationScore"
-                name="Cognitive Innovation Channel (+)"
+                name={r('master.fig2.s1_name')}
                 stroke="#7D511E"
                 strokeWidth={2.2}
                 dot={{ r: 3.5 }}
@@ -344,7 +347,7 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
               <Line
                 type="monotone"
                 dataKey="socialCoordinationTrustScore"
-                name="Social Cohesion Channel (- friction)"
+                name={r('master.fig2.s2_name')}
                 stroke="#3B5B75"
                 strokeWidth={2.2}
                 dot={{ r: 3.5 }}
@@ -353,7 +356,7 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
               <Area
                 type="monotone"
                 dataKey="compositeProductivity"
-                name="Ashraf-Galor Hump (Net Dev)"
+                name={r('master.fig2.s3_name')}
                 fill="#3F6955"
                 fillOpacity={0.12}
                 stroke="#3F6955"
@@ -364,13 +367,13 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
           </ResponsiveContainer>
         </div>
         <ChartAccessibleTable
-          caption="Ashraf & Galor (2013) Hump-Shaped Econometric Diversity Trade-Off"
+          caption={r('master.fig2.title')}
           headers={[
             'Migratory Distance (km)',
             'Region',
-            'Cognitive Innovation (+)',
-            'Social Cohesion (- friction)',
-            'Ashraf-Galor Hump (Net Dev)',
+            r('master.fig2.s1_name'),
+            r('master.fig2.s2_name'),
+            r('master.fig2.s3_name'),
           ]}
           rows={GEONOMIC_DIVERSITY_GRADIENT.map((d) => [
             d.migratoryDistanceKm.toLocaleString(),

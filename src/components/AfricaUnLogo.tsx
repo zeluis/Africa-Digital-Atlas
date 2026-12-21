@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import { AFRICA_SVG_MAP, AFRICA_UN_REGIONS_STRUCTURED, AFRICA_REGIONS_VIEWBOX, useAfricaSvgMapLoaded } from '../data/svgMaps';
 import { UN_REGIONS, REGION_META } from '../data/africaRegionsCore';
 import { AfricanRegion } from '../data/types';
@@ -52,6 +53,7 @@ export const AfricaUnLogo: React.FC<AfricaUnLogoProps> = ({
   children
 }) => {
   useAfricaSvgMapLoaded();
+  const ed = useLocaleNamespace('editorial');
   const [hoveredRegion, setHoveredRegion] = useState<string | null>(null);
 
   // Normalize activeRegion
@@ -93,7 +95,7 @@ export const AfricaUnLogo: React.FC<AfricaUnLogoProps> = ({
         className={`${size ? 'max-w-full max-h-full' : 'w-full h-full max-w-full max-h-full'} block transition-transform duration-200 ease-out ${
           interactive ? 'hover:scale-105 active:scale-95 cursor-pointer' : ''
         }`}
-        aria-label="African Continent UN Geoscheme Silhouette"
+        aria-label={ed('aul.svg_aria')}
         role="img"
       >
         <defs>

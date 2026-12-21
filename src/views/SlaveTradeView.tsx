@@ -32,7 +32,7 @@ import {
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 // Lazy-load overview, heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const SlaveTradeOverviewSection = lazyWithRetry(
@@ -146,9 +146,8 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const { density } = useDensity();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(
     initialSubTab || (initialPortId ? 'ports' : 'overview')
   );
@@ -258,7 +257,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
             <>
               <Icon className="w-3.5 h-3.5 shrink-0" />
               <span className="hidden sm:inline">{translatedLabel}</span>
-              <span className="sm:hidden">{i18n && i18n.language !== 'en' ? translatedLabel.replace(/^\d+\.\s*/, '') : sec.shortLabel}</span>
+              <span className="sm:hidden">{tOr(`${secKey}_short`, sec.shortLabel)}</span>
             </>
           ),
         };
@@ -293,29 +292,29 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   const companionLinks = [
     {
       id: 'molecular' as SlaveTradeSubTab,
-      title: 'Molecular & Material Legacies',
-      meta: '50K+ Genomes · IBD · Strontium-87',
+      title: tOr('slave_trade.comp_molecular_title', 'Molecular & Material Legacies'),
+      meta: tOr('slave_trade.comp_molecular_meta', '50K+ Genomes · IBD · Strontium-87'),
       icon: Dna,
       onClick: () => (onNavigateToMolecular ? onNavigateToMolecular() : selectSubTab('molecular'))
     },
     {
       id: 'foundations' as SlaveTradeSubTab,
-      title: 'Foundations of African Development',
-      meta: 'Master Report · Ashraf-Galor · Nunn',
+      title: tOr('slave_trade.comp_foundations_title', 'Foundations of African Development'),
+      meta: tOr('slave_trade.comp_foundations_meta', 'Master Report · Ashraf-Galor · Nunn'),
       icon: Scale,
       onClick: () => (onNavigateToFoundations ? onNavigateToFoundations() : selectSubTab('foundations'))
     },
     {
       id: 'iconography' as SlaveTradeSubTab,
-      title: 'Historical Iconography Archive',
-      meta: '1,252 Digital Plates · Brookes 1788 · Castas',
+      title: tOr('slave_trade.comp_iconography_title', 'Historical Iconography Archive'),
+      meta: tOr('slave_trade.comp_iconography_meta', '1,252 Digital Plates · Brookes 1788 · Castas'),
       icon: ImageIcon,
       onClick: () => (onNavigateToIconography ? onNavigateToIconography() : selectSubTab('iconography'))
     },
     {
       id: 'cartography' as SlaveTradeSubTab,
-      title: 'Archival Cartography & Currents GIS',
-      meta: '1688–1851 Plates · Ocean Currents',
+      title: tOr('slave_trade.comp_cartography_title', 'Archival Cartography & Currents GIS'),
+      meta: tOr('slave_trade.comp_cartography_meta', '1688–1851 Plates · Ocean Currents'),
       icon: Compass,
       onClick: () => (onNavigateToCartography ? onNavigateToCartography() : selectSubTab('overview'))
     }
@@ -349,13 +348,13 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                     SlaveVoyages Consortium (api.slavevoyages.org)
                   </span>
                   <span aria-hidden="true">·</span>
-                  <span>Snapshot {SLAVEVOYAGES_METADATA.version}</span>
+                  <span>{tOr('slave_trade.snapshot_word', 'Snapshot')} {SLAVEVOYAGES_METADATA.version}</span>
                 </div>
                 <h1 className="type-headline-lg font-serif-display font-bold tracking-tight text-stone-900 dark:text-[#FAFAF9]">
                   {tOr('slave_trade.title', 'Atlantic Slave Trade Data Atlas')}
                 </h1>
                 <p className="density-prose type-body-archival font-serif-book text-stone-600 dark:text-[#D6D3D1] leading-relaxed max-w-3xl">
-                  {tOr('slave_trade.subtitle', 'A curated research repository and geospatial analytics engine documenting four centuries of forced trans-Atlantic and intra-American maritime migrations (1514–1866), grounded in surviving archival records and statistical imputation.')}
+                  {e('slave_trade.subtitle')}
                 </p>
               </div>
 
@@ -477,7 +476,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                     {tOr('slave_trade.title', 'Atlantic Slave Trade Data Atlas')}
                   </h1>
                   <p className="text-2xs font-mono text-stone-500 dark:text-zinc-400 truncate">
-                    {headline.voyagesCount.toLocaleString()} voyages · {(headline.embarked / 1000000).toFixed(2)}M embarked · {headline.mortalityRate}% mortality
+                    {headline.voyagesCount.toLocaleString()} {tOr('slave_trade.voyages_word', 'voyages')} · {(headline.embarked / 1000000).toFixed(2)}M {tOr('slave_trade.embarked_word', 'embarked')} · {headline.mortalityRate}% {tOr('slave_trade.mortality_word', 'mortality')}
                   </p>
                 </div>
               </div>
@@ -615,7 +614,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
         >
           <div className="flex flex-wrap items-center justify-between gap-3">
             <AtlasTabList
-              ariaLabel="Analytics and query modes"
+              ariaLabel={tOr('slave_trade.aq_modes_aria', 'Analytics and query modes')}
               value={activeSubTab}
               onChange={selectSubTab}
               className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"

@@ -12,7 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import type { HeritageSite } from '../../data/types';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface ConnectedObservatorySummary {
   unescoMatches: Array<{ id: number; name: string; category: string; danger: boolean }>;
@@ -51,9 +51,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
   onNavigateObservatory,
   onOpenCiteDossier,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   return (
     <div className="lg:col-span-12">
@@ -182,7 +180,9 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                           )
                         }
                         className="text-left text-2xs font-serif font-semibold text-amber-800 dark:text-amber-300 hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
-                        title={`Locate "${topo.antiqueName}" (${topo.plateSource}) on Archival Curtain`}
+                        title={tOr('country.locate_toponym_title', 'Locate "{name}" ({source}) on Archival Curtain')
+                          .replace('{name}', topo.antiqueName)
+                          .replace('{source}', topo.plateSource)}
                       >
                         &ldquo;{topo.antiqueName}&rdquo;
                       </button>

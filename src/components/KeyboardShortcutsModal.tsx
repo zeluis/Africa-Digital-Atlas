@@ -1,7 +1,7 @@
 import React from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { 
   Keyboard, 
   X, 
@@ -46,9 +46,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
   onToggleTheme
 }) => {
   const reducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   const categories: ShortcutCategory[] = [
     {

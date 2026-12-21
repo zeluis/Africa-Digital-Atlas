@@ -4,7 +4,7 @@ import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { isImeComposingEvent, isFormOrEditableTarget } from '../hooks/panZoomCore';
 import { AtlasTabList } from './common/AtlasTabList';
 import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { 
   Globe, 
   History, 
@@ -43,9 +43,7 @@ export const ThematicPillarNav: React.FC<ThematicPillarNavProps> = ({
   isEmbedded = false
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   // Global keyboard shortcut: Press 1-8 to switch pillars
   useEffect(() => {

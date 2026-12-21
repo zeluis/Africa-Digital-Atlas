@@ -15,7 +15,7 @@ import { atlas } from '../../data/atlas-store';
 import type { AtlasEntity } from '../../data/types';
 import { SPRING_TACTILE } from '../../utils/motion';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { AtlasTabList } from '../common/AtlasTabList';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { AtlasChartTooltip, ATLAS_CHART_GRID_PROPS, ATLAS_CHART_AXIS_PROPS } from '../common/AtlasChartTooltip';
@@ -54,9 +54,9 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
   countryChartColors,
   onNavigateTab,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`compare_conv.${k}`);
 
   return (
   <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-sm space-y-4">
@@ -112,7 +112,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
 
         {availableSeriesByDomain.length > 0 && (
           <AtlasSelect
-            aria-label="Select any multi-year indicator for convergence trajectory"
+            aria-label={tOr('compare.conv_select_aria', 'Select any multi-year indicator for convergence trajectory')}
             value={convergenceMetricId}
             onChange={(e) => onChangeConvergenceMetricId(e.target.value)}
             accent="emerald"
@@ -120,7 +120,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
             className="font-semibold py-1.5 min-w-[200px] max-w-[260px]"
           >
             {availableSeriesByDomain.map(([domain, list]) => (
-              <optgroup key={domain} label={domain}>
+              <optgroup key={domain} label={tOr(`analytics.domain_${domain.toLowerCase()}`, domain)}>
                 {list.map((ind) => (
                   <option key={ind.id} value={ind.id}>
                     {ind.label}
@@ -138,7 +138,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
             navigateToAtlasRoute(`map?metric=${encodeURIComponent(convergenceMetricId)}${primaryCountry}`, onNavigateTab);
           }}
           className="flex items-center gap-1 px-2.5 py-1.5 min-h-[36px] rounded-xl text-2xs font-mono font-semibold bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-          title="Inspect selected convergence metric spatially on the interactive African map"
+          title={tOr('compare.visualize_map_title', 'Inspect selected convergence metric spatially on the interactive African map')}
         >
           <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
           <span>{tOr('compare.visualize_metric_map', 'Visualize Metric on Map ↗')}</span>
@@ -199,7 +199,7 @@ export const CompareConvergenceCard: React.FC<CompareConvergenceCardProps> = ({
       </ResponsiveContainer>
     </div>
     <div role="status" aria-live="polite" className="sr-only">
-      Comparing {countries.map(c => c.name).join(', ')} on {activeConvergenceTitle} ({valuationMode.toUpperCase()}, {normalizationScale}).
+      {d('live_status').replace('{names}', countries.map(c => c.name).join(', ')).replace('{title}', activeConvergenceTitle).replace('{mode}', valuationMode.toUpperCase()).replace('{scale}', normalizationScale)}
     </div>
     <ChartAccessibleTable
       caption={`${tOr('compare.conv_table_caption', 'Multi-country convergence trajectory:')} ${activeConvergenceTitle}`}

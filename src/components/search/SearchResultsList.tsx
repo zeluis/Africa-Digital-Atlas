@@ -20,7 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { CountryFlag } from '../CountryFlag';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 import type { SearchItemType } from './searchIndexBuilder';
 import { SearchEmptyStatePanel } from './SearchEmptyStatePanel';
 
@@ -331,9 +331,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
   onHoverIndex,
   onSelectSuggestion,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   return (
   <div className="relative flex-1 min-h-0 overflow-hidden">

@@ -19,7 +19,7 @@ import {
 } from 'lucide-react';
 import { BiomeFilter, BIOME_OPTIONS } from '../../data/unescoHeritageRegistry';
 import { AtlasDialog } from '../common/AtlasDialog';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface EcologicalBiomeSlidePanelProps {
   isOpen: boolean;
@@ -32,9 +32,7 @@ export interface EcologicalBiomeSlidePanelProps {
 
 interface BiomeMetadata {
   id: BiomeFilter;
-  title: string;
-  tagline: string;
-  description: string;
+  slug: string;
   representativeSites: string[];
   icon: React.ElementType;
   colors: {
@@ -50,9 +48,7 @@ interface BiomeMetadata {
 const BIOME_CATALOG: BiomeMetadata[] = [
   {
     id: 'All Biomes',
-    title: 'All Ecological Biomes',
-    tagline: 'Complete 210-Property Registry',
-    description: 'All natural biospheres, mixed biodiversity complexes, and cultural landscapes across Africa and the Arab States.',
+    slug: 'all',
     representativeSites: ['Serengeti', 'Virunga', 'Aldabra Atoll', 'Ténéré', 'Lalibela'],
     icon: Globe2,
     colors: {
@@ -66,9 +62,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Congo Basin Rainforest',
-    title: 'Congo Basin Rainforest',
-    tagline: 'Guineo-Congolian Moist Broadleaf Forest',
-    description: 'Dense equatorial evergreen canopy, Earth’s second largest contiguous tropical rainforest, critical carbon sink and endangered great ape habitat.',
+    slug: 'congo',
     representativeSites: ['Salonga National Park', 'Dja Faunal Reserve', 'Lopé-Okanda', 'Taï National Park'],
     icon: Trees,
     colors: {
@@ -82,9 +76,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Hyper-Arid & Desert Erg',
-    title: 'Hyper-Arid & Desert Erg',
-    tagline: 'Sahara & Namib Hyper-Arid Formations',
-    description: 'Massive active dune fields (ergs), rocky plateaus, paleoclimatic fossil beds, and prehistoric rock art galleries surviving extreme aridity.',
+    slug: 'desert',
     representativeSites: ['Air and Ténéré Natural Reserves', 'Wadi Al-Hitan', 'Namib Sand Sea', 'Tassili n’Ajjer'],
     icon: Sun,
     colors: {
@@ -98,9 +90,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Savanna & Alluvial Delta',
-    title: 'Savanna & Alluvial Delta',
-    tagline: 'Acacia Savannas & Inland Delta Basins',
-    description: 'Vast open grasslands, annual ungulate migration corridors, and endorheic wetland inundations maintaining unmatched wildlife biomass.',
+    slug: 'savanna',
     representativeSites: ['Serengeti National Park', 'Ngorongoro Crater', 'Okavango Delta', 'Mana Pools'],
     icon: Compass,
     colors: {
@@ -114,9 +104,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Marine & Coastal Atoll',
-    title: 'Marine & Coastal Atoll',
-    tagline: 'Oceanic Coral Atolls & Mangrove Coastlines',
-    description: 'Pristine coral reef ecosystems, elevated atolls, mangrove estuaries, and oceanic biodiversity havens with high marine endemism.',
+    slug: 'marine',
     representativeSites: ['Aldabra Atoll', 'Banc d’Arguin National Park', 'Sanganeb Marine Reserve', 'iSimangaliso'],
     icon: Waves,
     colors: {
@@ -130,9 +118,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Afroalpine & Rift Montane',
-    title: 'Afroalpine & Rift Montane',
-    tagline: 'Great Rift Valley & Glaciated Volcanic Peaks',
-    description: 'High-elevation afroalpine moorlands, giant dendrosenecio lobelias, volcanic massifs, and remnant tropical glaciers along the Albertine & Gregory Rifts.',
+    slug: 'alpine',
     representativeSites: ['Mount Kilimanjaro', 'Mount Kenya National Park', 'Simien National Park', 'Rwenzori Mountains'],
     icon: Mountain,
     colors: {
@@ -146,9 +132,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Cape Floral Mediterranean',
-    title: 'Cape Floral Mediterranean',
-    tagline: 'Cape Fynbos & Succulent Karoo Kingdom',
-    description: 'One of Earth’s six recognized floral kingdoms, with over 9,000 vascular plant species exhibiting nearly 70% regional endemism.',
+    slug: 'floral',
     representativeSites: ['Cape Floral Region Protected Areas', 'Table Mountain', 'Baviaanskloof Mega-Reserve'],
     icon: Flower2,
     colors: {
@@ -162,9 +146,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Equatorial Biosphere Reserve',
-    title: 'Equatorial Biosphere Reserve',
-    tagline: 'Primary Protected Refugia & Sanctuaries',
-    description: 'Intact biological sanctuaries and UNESCO Man and the Biosphere (MAB) reserves dedicated to endemic and threatened species.',
+    slug: 'biosphere',
     representativeSites: ['Mount Nimba Strict Nature Reserve', 'Comoe National Park', 'Kahuzi-Biega'],
     icon: Shield,
     colors: {
@@ -178,9 +160,7 @@ const BIOME_CATALOG: BiomeMetadata[] = [
   },
   {
     id: 'Cultural Landscape',
-    title: 'Cultural Landscape',
-    tagline: 'Anthropogenic Heritage & Ancient Settlements',
-    description: 'Historic trade crossroads, rock-hewn monuments, fortified ksars, ancient universities, and millennium-old urban architectures.',
+    slug: 'cultural',
     representativeSites: ['Rock-Hewn Churches of Lalibela', 'Timbuktu', 'Old Towns of Djenné', 'Pyramids of Giza'],
     icon: Landmark,
     colors: {
@@ -203,9 +183,9 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
   totalSitesCount
 }) => {
   const headingId = useId();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`biome_panel.${k}`);
 
   const activeMeta = BIOME_CATALOG.find(b => b.id === selectedBiome) || BIOME_CATALOG[0];
 
@@ -254,7 +234,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                     <button
                       onClick={() => onSelectBiome('All Biomes')}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors cursor-pointer"
-                      title="Reset to All Biomes"
+                      title={e('reset_title')}
                     >
                       <RotateCcw className="w-3 h-3" />
                       <span>{tOr('heritage.biomes_reset', 'Reset')}</span>
@@ -264,7 +244,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                   <button
                     onClick={onClose}
                     className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
-                    aria-label="Close Biomes Panel"
+                    aria-label={e('close_aria')}
                   >
                     <X className="w-5 h-5" />
                   </button>
@@ -278,11 +258,11 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                     {tOr('heritage.biomes_current_filter', 'Current Filter:')}
                   </span>
                   <span className="font-bold text-stone-900 dark:text-stone-100 truncate">
-                    {activeMeta.title}
+                    {e(`${activeMeta.slug}_title`)}
                   </span>
                 </div>
                 <span className="font-bold text-emerald-800 dark:text-emerald-400 shrink-0">
-                  {biomeCounts[selectedBiome] || 0} of {totalSitesCount} sites
+                  {e('of_sites').replace('{count}', String(biomeCounts[selectedBiome] || 0)).replace('{total}', String(totalSitesCount))}
                 </span>
               </div>
 
@@ -313,10 +293,10 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                           </div>
                           <div className="min-w-0">
                             <h3 className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-stone-100 truncate group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
-                              {biome.title}
+                              {e(`${biome.slug}_title`)}
                             </h3>
                             <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 truncate">
-                              {biome.tagline}
+                              {e(`${biome.slug}_tagline`)}
                             </p>
                           </div>
                         </div>
@@ -329,7 +309,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                                 : 'bg-stone-100 dark:bg-stone-800 text-stone-600 dark:text-stone-400'
                             }`}
                           >
-                            {count} {count === 1 ? 'site' : 'sites'}
+                            {count} {e(count === 1 ? 'site_one' : 'site_many')}
                           </span>
 
                           <div
@@ -346,7 +326,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
 
                       {/* Middle: Ecological Description */}
                       <p className="text-xs font-serif text-stone-600 dark:text-stone-300 leading-relaxed pl-11">
-                        {biome.description}
+                        {e(`${biome.slug}_desc`)}
                       </p>
 
                       {/* Bottom Row: Representative Sites Snippets */}
@@ -375,8 +355,8 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
               {/* Footer Drawer Action Bar */}
               <footer className="p-4 sm:p-5 border-t border-stone-200/90 dark:border-stone-800 bg-parchment-muted/95 dark:bg-stone-950/95 backdrop-blur-md flex items-center justify-between gap-3 shrink-0">
                 <div className="text-xs font-mono text-stone-600 dark:text-stone-400 truncate">
-                  Filtered: <strong className="text-stone-900 dark:text-stone-100">{biomeCounts[selectedBiome] || 0}</strong> of{' '}
-                  <strong className="text-stone-900 dark:text-stone-100">{totalSitesCount}</strong> sites
+                  {e('filtered_label')} <strong className="text-stone-900 dark:text-stone-100">{biomeCounts[selectedBiome] || 0}</strong> /{' '}
+                  <strong className="text-stone-900 dark:text-stone-100">{totalSitesCount}</strong> {e('site_many')}
                 </div>
 
                 <button

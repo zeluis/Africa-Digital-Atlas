@@ -1,7 +1,7 @@
 import React from 'react';
 import '../styles/lazyViews.css';
 import { AfriataExplorer } from '../components/ethnicTree/AfriataExplorer';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 
 interface EthnicTreeOfLifeViewProps {
   onSelectReport?: (reportId: string) => void;
@@ -20,12 +20,7 @@ export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
   onNavigateToLanguages,
   initialEthnicGroupId
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
 
   return (
     <section 

@@ -1,7 +1,7 @@
 import React, { useState, useCallback, Suspense } from 'react';
 import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { 
   SPRING_TACTILE, 
@@ -195,14 +195,9 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
     navigateToAtlasRoute(tab, onNavigateTab);
   };
 
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
 
-  if (!archivalLoaded || !selectedPlate || HISTORICAL_MAP_PLATES.length === 0) {
+  if (!archivalLoaded || !selectedPlate || !activeSeason || HISTORICAL_MAP_PLATES.length === 0) {
     return (
       <section
         aria-label={tOr('cartography.aria_label', 'Archival Cartography and Oceanic Streamlines Observatory')}
@@ -434,7 +429,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
                   type="button"
                   onClick={() => setIsToponymConcordanceOpen(true)}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 border border-amber-500/40 text-3xs font-mono font-bold transition-all cursor-pointer shadow-2xs"
-                  title="Open Toponymic Concordance Index Table"
+                  title={tOr('cartography.open_concordance_title', 'Open Toponymic Concordance Index Table')}
                 >
                   <BookOpen className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                   <span>{tOr('cartography.concordance', 'Concordance')}</span>

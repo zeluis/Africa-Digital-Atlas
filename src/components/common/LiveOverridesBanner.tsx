@@ -2,6 +2,7 @@ import React from 'react';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import type { LiveObservationDiff, LiveSyncStatus } from '../../hooks/useLiveObservationSync';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface LiveOverridesBannerProps {
   diffs: LiveObservationDiff[];
@@ -22,6 +23,9 @@ export const LiveOverridesBanner: React.FC<LiveOverridesBannerProps> = ({
   includeEntityInSummary = false,
   className = 'mt-4',
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`live_ov.${k}`);
   const hasMessage = Boolean(syncStatus?.message);
   const hasDiffs = diffs.length > 0;
   if (!hasMessage && !hasDiffs) return null;
@@ -45,7 +49,7 @@ export const LiveOverridesBanner: React.FC<LiveOverridesBannerProps> = ({
               onClick={onDismissStatus}
               className="text-2xs font-mono font-semibold text-zinc-500 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer"
             >
-              Dismiss
+              {tOr('compare.dismiss', 'Dismiss')}
             </button>
           )}
         </div>
@@ -58,7 +62,7 @@ export const LiveOverridesBanner: React.FC<LiveOverridesBannerProps> = ({
           }rounded-2xl border border-emerald-300/80 dark:border-emerald-800/70 bg-emerald-50/85 dark:bg-emerald-950/50 p-3.5 flex flex-wrap items-center justify-between gap-3 text-xs`}
         >
           <div className="text-emerald-900 dark:text-emerald-200 font-sans">
-            <strong className="font-semibold">Live API Override Active ({diffs.length}):</strong>{' '}
+            <strong className="font-semibold">{e('active').replace('{count}', String(diffs.length))}</strong>{' '}
             <span className="font-mono tabular-nums">
               {diffs
                 .slice(0, 3)
@@ -68,7 +72,7 @@ export const LiveOverridesBanner: React.FC<LiveOverridesBannerProps> = ({
                     : `${d.override.indicatorId} (${d.override.period})`
                 )
                 .join(' · ')}
-              {diffs.length > 3 ? ` · +${diffs.length - 3} more` : ''}
+              {diffs.length > 3 ? ` · ${e('more').replace('{count}', String(diffs.length - 3))}` : ''}
             </span>
           </div>
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -77,21 +81,21 @@ export const LiveOverridesBanner: React.FC<LiveOverridesBannerProps> = ({
               onClick={() => onRevertDiffs(diffs)}
               className="px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-300 font-semibold hover:bg-emerald-100 dark:hover:bg-emerald-900/50 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              {diffs.length === 1 ? 'Revert Override' : `Reset (${diffs.length})`}
+              {diffs.length === 1 ? e('revert_one') : e('reset_many').replace('{count}', String(diffs.length))}
             </button>
             <button
               type="button"
               onClick={() => atlasModalStore.openApiHub()}
               className="text-emerald-800 dark:text-emerald-300 font-semibold hover:underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              API Hub
+              {tOr('analytics.api_hub', 'API Hub')}
             </button>
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('provenance', onNavigateTab)}
               className="text-emerald-800 dark:text-emerald-300 font-semibold underline underline-offset-2 cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
             >
-              Inspect Diffs →
+              {e('inspect_diffs')}
             </button>
           </div>
         </div>

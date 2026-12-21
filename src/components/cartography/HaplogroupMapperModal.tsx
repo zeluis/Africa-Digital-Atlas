@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Dna, X, Globe, ShieldCheck, Activity, Users, Info } from 'lucide-react';
 import { AtlasDialog } from '../common/AtlasDialog';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface HaplogroupRecord {
   lineage: string;
@@ -80,6 +81,7 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
   isOpen,
   onClose
 }) => {
+  const e = useLocaleNamespace('editorial');
   const [selectedLineage, setSelectedLineage] = useState<HaplogroupRecord>(AFRICAN_HAPLOGROUPS[0]);
   const [filterType, setFilterType] = useState<'All' | 'mtDNA (Maternal)' | 'Y-DNA (Paternal)'>('All');
 
@@ -91,7 +93,7 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
     <AtlasDialog
       isOpen={isOpen}
       onClose={onClose}
-      label="Deep Kinship and DNA Haplogroup Mapper"
+      label={e('haplo.modal_label')}
       overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm select-none"
       className="w-full max-w-4xl max-h-[92dvh] bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-3xl shadow-2xl flex flex-col overflow-hidden"
       motionProps={{
@@ -108,16 +110,16 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
             </div>
             <div>
               <h2 className="text-xl font-serif font-bold text-stone-900 dark:text-white">
-                Deep Kinship & DNA Haplogroup Mapper
+                {e('haplo.title')}
               </h2>
               <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
-                Phylogenetic maternal (mtDNA) & paternal (Y-DNA) lineages across African ethnolinguistic groups
+                {e('haplo.subtitle')}
               </p>
             </div>
           </div>
           <button
             type="button"
-            aria-label="Close haplogroup mapper"
+            aria-label={e('haplo.close_aria')}
             onClick={onClose}
             className="p-2 rounded-xl text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer"
           >
@@ -130,18 +132,22 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
           {/* Left Column: Lineage List */}
           <div className="space-y-3">
             <div className="flex gap-1.5 p-1 bg-stone-100 dark:bg-stone-800 rounded-xl text-xs font-mono">
-              {(['All', 'mtDNA (Maternal)', 'Y-DNA (Paternal)'] as const).map(t => (
+              {([
+                { id: 'All', key: 'haplo.filter_all' },
+                { id: 'mtDNA (Maternal)', key: 'haplo.filter_mtdna' },
+                { id: 'Y-DNA (Paternal)', key: 'haplo.filter_ydna' }
+              ] as const).map(tab => (
                 <button
-                  key={t}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setFilterType(t)}
+                  onClick={() => setFilterType(tab.id)}
                   className={`flex-1 py-1.5 px-2 rounded-lg text-center transition-all cursor-pointer truncate ${
-                    filterType === t
+                    filterType === tab.id
                       ? 'bg-white dark:bg-stone-900 text-stone-900 dark:text-white font-bold shadow-xs'
                       : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
                   }`}
                 >
-                  {t.split(' ')[0]}
+                  {e(tab.key)}
                 </button>
               ))}
             </div>
@@ -180,35 +186,35 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
             <div className="flex items-center justify-between border-b border-stone-200 dark:border-stone-800 pb-3">
               <div>
                 <span className="text-xs font-mono font-bold text-amber-800 dark:text-amber-400 uppercase tracking-wider">
-                  {selectedLineage.type}
+                  {selectedLineage.type === 'mtDNA (Maternal)' ? e('haplo.type_mtdna') : e('haplo.type_ydna')}
                 </span>
                 <h3 className="text-lg font-serif font-bold text-stone-900 dark:text-white">
                   {selectedLineage.lineage}
                 </h3>
               </div>
               <div className="text-right">
-                <span className="text-xs font-mono text-stone-500 dark:text-stone-400 block">Root Origin</span>
+                <span className="text-xs font-mono text-stone-500 dark:text-stone-400 block">{e('haplo.root_origin')}</span>
                 <span className="text-xs font-serif font-bold text-stone-700 dark:text-stone-300">{selectedLineage.rootOrigin}</span>
               </div>
             </div>
 
             <div className="space-y-3 text-xs">
               <div>
-                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-1">Geographic Distribution & Migration</span>
+                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-1">{e('haplo.dist_label')}</span>
                 <p className="text-stone-700 dark:text-stone-300 font-sans leading-relaxed">
                   {selectedLineage.distribution}
                 </p>
               </div>
 
               <div>
-                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-1">Historical & Population Significance</span>
+                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-1">{e('haplo.sig_label')}</span>
                 <p className="text-stone-700 dark:text-stone-300 font-sans leading-relaxed">
                   {selectedLineage.significance}
                 </p>
               </div>
 
               <div>
-                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-2">Ethnolinguistic Prevalence Distribution</span>
+                <span className="font-mono font-bold text-stone-500 uppercase tracking-wider block mb-2">{e('haplo.prev_label')}</span>
                 <div className="space-y-2">
                   {selectedLineage.prevalenceByGroup.map((gp, i) => (
                     <div key={i} className="space-y-1">
@@ -243,14 +249,14 @@ export const HaplogroupMapperModal: React.FC<HaplogroupMapperModalProps> = ({
         <div className="p-4 border-t border-stone-100 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/80 flex items-center justify-between text-xs font-mono text-stone-500">
           <span className="flex items-center gap-1.5">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
-            <span>Genomic Phylogeny & Population Genetics Dataset</span>
+            <span>{e('haplo.footer_dataset')}</span>
           </span>
           <button
             type="button"
             onClick={onClose}
             className="px-4 py-2 bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 rounded-xl font-bold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            Close Mapper
+            {e('haplo.close_btn')}
           </button>
         </div>
     </AtlasDialog>

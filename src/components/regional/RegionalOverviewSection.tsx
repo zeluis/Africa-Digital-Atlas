@@ -4,6 +4,7 @@ import { CountryFlag } from '../CountryFlag';
 import { UN_M49_NUMERIC_CODES } from '../../data/svgGeographySystem';
 import type { AfricanRegion } from '../../data/types';
 import type { RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface RegionalMemberCountry {
   id: string;
@@ -30,6 +31,7 @@ export const RegionalOverviewSection: React.FC<RegionalOverviewSectionProps> = (
   onSelectCountry,
   tOr,
 }) => {
+  const ed = useLocaleNamespace('editorial');
   return (
     <div className="density-section space-y-6 animate-in fade-in duration-150">
       {/* Narrative Pillars */}
@@ -40,7 +42,7 @@ export const RegionalOverviewSection: React.FC<RegionalOverviewSectionProps> = (
             className={`density-card p-5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-xs space-y-2 transition-colors ${selectedRegionCalmClass}`}
           >
             <div className="text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-400 uppercase">
-              Pillar 0{idx + 1}
+              {ed('rlc.pillar_label').replace('{n}', `0${idx + 1}`)}
             </div>
             <p className="density-prose text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
               {para}
@@ -93,7 +95,7 @@ export const RegionalOverviewSection: React.FC<RegionalOverviewSectionProps> = (
                       {country.name}
                     </div>
                     <div className="text-xs text-zinc-500 dark:text-zinc-400">
-                      Cap: {country.capital} · <span className="font-mono">M49: {countryM49}</span>
+                      {ed('rlc.cap_prefix')} {country.capital} · <span className="font-mono">M49: {countryM49}</span>
                     </div>
                   </div>
                 </div>
@@ -103,7 +105,7 @@ export const RegionalOverviewSection: React.FC<RegionalOverviewSectionProps> = (
                     {country.gdp !== null ? `$${country.gdp.toFixed(1)}B` : '—'}
                   </div>
                   <div className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">
-                    {country.pop !== null ? `${country.pop.toFixed(1)}M pop` : '—'}
+                    {country.pop !== null ? `${country.pop.toFixed(1)}M ${ed('rlc.pop_suffix')}` : '—'}
                   </div>
                 </div>
               </button>

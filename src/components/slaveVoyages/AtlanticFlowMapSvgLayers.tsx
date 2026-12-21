@@ -31,6 +31,7 @@ import {
   type CoastalAnchorNode,
   type FlowSeasonId,
 } from './atlanticFlowMapConfig';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface AtlanticFlowMapSvgLayersProps {
   viewBox: { x: number; y: number; w: number; h: number };
@@ -70,7 +71,10 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
   onHoverRoute,
   onHoverNode,
   onHoverWind,
-}) => (
+}) => {
+  const _er = useLocaleNamespace('editorial');
+  const fl = (k: string) => _er(`flw.${k}`);
+  return (
   <svg
     viewBox={`${viewBox.x} ${viewBox.y} ${viewBox.w} ${viewBox.h}`}
     className="w-full h-full block svg-crisp-geometry"
@@ -145,27 +149,27 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
           <circle cx="0" cy="0" r="22" fill="none" stroke="#C2410C" strokeWidth="0.75" strokeDasharray="2 2" opacity="0.6" />
           <path d="M 0 -26 L 5 -8 L 26 0 L 5 8 L 0 26 L -5 8 L -26 0 L -5 -8 Z" fill="#C2410C" opacity="0.85" />
           <path d="M 0 -26 L 0 26 M -26 0 L 26 0" stroke="#FAF6EE" strokeWidth="1" />
-          <text x="0" y="-31" textAnchor="middle" fill="#C2410C" fontSize="8.5" fontFamily="serif" fontWeight="bold">N • POLARIS</text>
-          <text x="-34" y="3" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">W</text>
-          <text x="34" y="3" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">E</text>
-          <text x="0" y="36" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">S</text>
+          <text x="0" y="-31" textAnchor="middle" fill="#C2410C" fontSize="8.5" fontFamily="serif" fontWeight="bold">{fl('svg_polaris')}</text>
+          <text x="-34" y="3" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">{fl('svg_w')}</text>
+          <text x="34" y="3" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">{fl('svg_e')}</text>
+          <text x="0" y="36" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">{fl('svg_s')}</text>
         </g>
 
         {/* Continental & Ocean Typography Labels */}
         <g className="select-none pointer-events-none font-serif">
-          <text x="140" y="175" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="13" fontWeight="bold" letterSpacing="1.5">NORTH AMERICA</text>
-          <text x="140" y="187" fill="#0284C7" fontSize="8" fontFamily="mono" fontWeight="bold">389K DIRECT ARRIVALS</text>
+          <text x="140" y="175" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="13" fontWeight="bold" letterSpacing="1.5">{fl('svg_na')}</text>
+          <text x="140" y="187" fill="#0284C7" fontSize="8" fontFamily="mono" fontWeight="bold">{fl('svg_na_sub')}</text>
 
-          <text x="185" y="318" fill="#0369A1" fontSize="10" fontStyle="italic" letterSpacing="2" opacity="0.7">CARIBBEAN SEA</text>
+          <text x="185" y="318" fill="#0369A1" fontSize="10" fontStyle="italic" letterSpacing="2" opacity="0.7">{fl('svg_carib')}</text>
 
-          <text x="230" y="400" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="13" fontWeight="bold" letterSpacing="1.5">SOUTH AMERICA</text>
-          <text x="230" y="412" fill="#0284C7" fontSize="8" fontFamily="mono" fontWeight="bold">BRAZIL (5.1M ARRIVALS)</text>
+          <text x="230" y="400" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="13" fontWeight="bold" letterSpacing="1.5">{fl('svg_sa')}</text>
+          <text x="230" y="412" fill="#0284C7" fontSize="8" fontFamily="mono" fontWeight="bold">{fl('svg_sa_sub')}</text>
 
-          <text x="360" y="225" fill="#78716C" className="dark:[fill:#A8A29E]" fontSize="10" fontStyle="italic" letterSpacing="3" opacity="0.6">NORTH ATLANTIC OCEAN</text>
-          <text x="410" y="490" fill="#78716C" className="dark:[fill:#A8A29E]" fontSize="10" fontStyle="italic" letterSpacing="3" opacity="0.6">SOUTH ATLANTIC OCEAN</text>
+          <text x="360" y="225" fill="#78716C" className="dark:[fill:#A8A29E]" fontSize="10" fontStyle="italic" letterSpacing="3" opacity="0.6">{fl('svg_natl')}</text>
+          <text x="410" y="490" fill="#78716C" className="dark:[fill:#A8A29E]" fontSize="10" fontStyle="italic" letterSpacing="3" opacity="0.6">{fl('svg_satl')}</text>
 
-          <text x="570" y="260" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="14" fontWeight="bold" letterSpacing="1.5">AFRICA</text>
-          <text x="570" y="272" fill="#C2410C" className="dark:[fill:#FB923C]" fontSize="8.5" fontFamily="mono" fontWeight="bold">12.5M CAPTIVES EMBARKED</text>
+          <text x="570" y="260" fill="#1C1917" className="dark:[fill:#F6F4EE]" fontSize="14" fontWeight="bold" letterSpacing="1.5">{fl('svg_africa')}</text>
+          <text x="570" y="272" fill="#C2410C" className="dark:[fill:#FB923C]" fontSize="8.5" fontFamily="mono" fontWeight="bold">{fl('svg_africa_sub')}</text>
         </g>
 
         {/* Scale Bar at Bottom Left */}
@@ -176,8 +180,8 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
           <line x1="65" y1="8" x2="65" y2="14" stroke="#57534E" strokeWidth="1" />
           <line x1="120" y1="7" x2="120" y2="15" stroke="#57534E" strokeWidth="1.5" />
           <text x="10" y="20" fill="#78716C" fontSize="7" fontFamily="mono">0</text>
-          <text x="65" y="20" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">500 NM</text>
-          <text x="120" y="20" textAnchor="end" fill="#78716C" fontSize="7" fontFamily="mono">1000 NM (1852 km)</text>
+          <text x="65" y="20" textAnchor="middle" fill="#78716C" fontSize="7" fontFamily="mono">{fl('svg_nm500')}</text>
+          <text x="120" y="20" textAnchor="end" fill="#78716C" fontSize="7" fontFamily="mono">{fl('svg_nm1000')}</text>
         </g>
       </g>
     )}
@@ -217,7 +221,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               key={wind.id}
               tabIndex={0}
               role="button"
-              aria-label={`Trade wind: ${wind.name}. ${wind.description}`}
+              aria-label={fl('svg_wind_aria').replace('{name}', wind.name).replace('{desc}', wind.description)}
               className="cursor-pointer group focus:outline-none"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverWind(wind)}
@@ -281,7 +285,11 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
             tabIndex={0}
             role="button"
             aria-pressed={isSelected}
-            aria-label={`${route.sourceRegion} to ${route.targetRegion}: ${(route.embarkedCount / 1000).toFixed(0)}k embarked, ${route.avgMortalityRate.toFixed(1)}% mortality`}
+            aria-label={fl('svg_route_aria')
+              .replace('{from}', route.sourceRegion)
+              .replace('{to}', route.targetRegion)
+              .replace('{emb}', (route.embarkedCount / 1000).toFixed(0))
+              .replace('{mort}', route.avgMortalityRate.toFixed(1))}
             className="cursor-pointer transition-all duration-300 group focus:outline-none"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={() => onSelectRoute && onSelectRoute(route)}
@@ -379,7 +387,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               key={`port-${idx}`}
               tabIndex={0}
               role="button"
-              aria-label={`${port.name}, ${port.region}, ${port.volume}`}
+              aria-label={fl('svg_port_aria').replace('{name}', port.name).replace('{region}', port.region).replace('{vol}', port.volume)}
               className="cursor-pointer transition-transform hover:scale-110 focus:outline-none"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverNode(port)}
@@ -441,4 +449,5 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
       </g>
     )}
   </svg>
-);
+  );
+};

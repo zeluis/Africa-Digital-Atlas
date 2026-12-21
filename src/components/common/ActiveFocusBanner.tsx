@@ -3,6 +3,7 @@ import { Compass, Globe2, Languages, Landmark, Layers, X } from 'lucide-react';
 import { useActiveFocus } from '../../contexts/ActiveFocusContext';
 import { COUNTRY_NAV_TITLES } from '../../data/africaRegionsCore';
 import type { CanonicalNavTab } from '../NavigationDrawer';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface ActiveFocusBannerProps {
   currentTab: string;
@@ -19,15 +20,15 @@ const REGION_TO_TAB: Record<string, CanonicalNavTab> = {
   'Southern Africa': 'region-southern',
 };
 
-const SOURCE_LABELS: Record<string, string> = {
-  'ethnic-tree': 'Ethnic Tree',
-  heritage: 'Heritage',
-  languages: 'Languages',
-  countries: 'Country Profile',
-  map: 'Map',
-  pillars: 'Thematic Pillars',
-  overview: 'Overview',
-  regions: 'Regions',
+const SOURCE_KEYS: Record<string, [string, string]> = {
+  'ethnic-tree': ['nav.sub_ethnic_tree', 'Ethnic Tree'],
+  heritage: ['search.cat_heritage', 'Heritage'],
+  languages: ['nav.languages', 'Languages'],
+  countries: ['explore.col_country', 'Country'],
+  map: ['nav.map', 'Map'],
+  pillars: ['nav.pillars', 'Thematic Pillars'],
+  overview: ['nav.overview', 'Overview'],
+  regions: ['nav.regions', 'Regions'],
 };
 
 export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
@@ -37,13 +38,17 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
   compact = false,
 }) => {
   const { focus, clearFocus } = useActiveFocus();
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`focus_bar.${k}`);
   if (!focus) return null;
 
   const isCountryFocus = Boolean(focus.countryId);
   const displayName = isCountryFocus
     ? focus.label || COUNTRY_NAV_TITLES[focus.countryId!]?.[0] || focus.countryId!
     : focus.region || '';
-  const sourceLabel = focus.sourceView ? SOURCE_LABELS[focus.sourceView] || focus.sourceView : null;
+  const srcDef = focus.sourceView ? SOURCE_KEYS[focus.sourceView] : undefined;
+  const sourceLabel = srcDef ? tOr(srcDef[0], srcDef[1]) : focus.sourceView || null;
   const regionTab = focus.region ? REGION_TO_TAB[focus.region] : undefined;
 
   const jumpBtnClass =
@@ -51,7 +56,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
 
   return (
     <aside
-      aria-label="Active geographic focus"
+      aria-label={e('aria')}
       className={`flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border border-zinc-200/90 dark:border-zinc-800 bg-white/95 dark:bg-zinc-900/95 text-zinc-800 dark:text-zinc-100 shadow-xs ${
         compact ? 'px-3 py-1.5 rounded-none border-x-0 border-t-0' : 'px-3.5 py-2 rounded-xl mb-3'
       }`}
@@ -63,7 +68,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
           <Globe2 className="w-3.5 h-3.5 text-blue-700 dark:text-blue-400 shrink-0" aria-hidden="true" />
         )}
         <span className="font-semibold text-zinc-900 dark:text-zinc-100 truncate">
-          Focus: {displayName}
+          {e('label').replace('{name}', displayName)}
         </span>
         {isCountryFocus && focus.countryId && (
           <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
@@ -72,7 +77,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
         )}
         {sourceLabel && (
           <span className="text-2xs text-zinc-500 dark:text-zinc-400 hidden sm:inline">
-            · From {sourceLabel}
+            · {e('from').replace('{source}', sourceLabel)}
           </span>
         )}
       </div>
@@ -85,7 +90,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
             className={jumpBtnClass}
           >
             <Landmark className="w-3 h-3" aria-hidden="true" />
-            <span>Country</span>
+            <span>{tOr('explore.col_country', 'Country')}</span>
           </button>
         )}
         {!isCountryFocus && regionTab && currentTab !== regionTab && (
@@ -95,7 +100,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
             className={jumpBtnClass}
           >
             <Globe2 className="w-3 h-3" aria-hidden="true" />
-            <span>Region</span>
+            <span>{tOr('slave_trade.col_region', 'Region')}</span>
           </button>
         )}
         {currentTab !== 'map' && (
@@ -105,7 +110,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
             className={jumpBtnClass}
           >
             <Compass className="w-3 h-3" aria-hidden="true" />
-            <span>Map</span>
+            <span>{tOr('nav.map', 'Map')}</span>
           </button>
         )}
         {currentTab !== 'languages' && (
@@ -115,7 +120,7 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
             className={jumpBtnClass}
           >
             <Languages className="w-3 h-3" aria-hidden="true" />
-            <span>Languages</span>
+            <span>{tOr('nav.languages', 'Languages')}</span>
           </button>
         )}
         {currentTab !== 'pillars' && (
@@ -125,18 +130,18 @@ export const ActiveFocusBanner: React.FC<ActiveFocusBannerProps> = ({
             className={jumpBtnClass}
           >
             <Layers className="w-3 h-3" aria-hidden="true" />
-            <span>Pillars</span>
+            <span>{e('pillars_short')}</span>
           </button>
         )}
         <button
           type="button"
           onClick={clearFocus}
-          aria-label="Clear active focus"
-          title="Clear active focus"
+          aria-label={e('clear_aria')}
+          title={e('clear_aria')}
           className="inline-flex items-center gap-1 px-2 py-1 rounded-full text-2xs font-medium text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
         >
           <X className="w-3 h-3" aria-hidden="true" />
-          <span className="sr-only sm:not-sr-only">Clear</span>
+          <span className="sr-only sm:not-sr-only">{tOr('explore.clear', 'Clear')}</span>
         </button>
       </div>
     </aside>

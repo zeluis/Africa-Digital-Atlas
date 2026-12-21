@@ -60,7 +60,7 @@ export interface OceanCurrentParticleCanvasProps {
   onTelemetryChange?: (telemetry: TelemetryData | null) => void;
 }
 
-import { NAUTICAL_PORTS, type NauticalPortItem } from './nauticalPortsData';
+import { NAUTICAL_PORTS, useNauticalPortsLoaded, type NauticalPortItem } from './nauticalPortsData';
 import { OceanCurrentPortDossier } from './OceanCurrentPortDossier';
 export { NAUTICAL_PORTS, type NauticalPortItem };
 
@@ -77,6 +77,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
   onTelemetryChange
 }) => {
   useAtlanticPathsLoaded();
+  useNauticalPortsLoaded();
   const containerRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const lastTelemetryTimeRef = useRef<number>(0);

@@ -57,7 +57,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 24,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Genomic Anthropology & Historical Linguistics',
-    executiveSummary: 'This literature synthesis integrates published whole-genome sequencing findings with comparative philological studies of Afro-Atlantic Creoles (Verdu et al., 2012; Beleza et al., 2013; Quint, 2000). Published evidence indicates that the genetic architecture of Cabo Verde and Gulf of Guinea creole populations preserves molecular signatures of 15th-to-17th century Upper Guinea ethnolinguistic groups (Mandinka, Wolof, Papel, Balanta, and Temne) alongside Romance-lexifier contact grammars.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['cape-verde-creole', 'wolof', 'mandinka']
@@ -76,7 +76,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 21,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Population Genomics & Social Demography',
-    executiveSummary: 'A curated synthesis of published island-by-island genomic studies across Santiago, Fogo, Santo Antão, São Vicente, and Brava (Beleza et al., 2013; Carreira, 1983). Reviewed findings illustrate how differential 17th-to-19th century plantation economies, drought-driven migrations, and seigneurial land hierarchies shaped divergent genetic admixture profiles across the archipelago.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['cape-verde-creole']
@@ -95,7 +95,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 28,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Comparative Archaeogenomics & Maritime History',
-    executiveSummary: 'This comparative synthesis examines published genomic and archival literature on Cabo Verde (Upper Guinea nexus) and São Tomé and Príncipe (Gulf of Guinea / Lower Congo nexus), drawing on Micheletti et al. (2020) and Eltis & Richardson (2010). It contrasts how distinct African embarkation catchment areas shaped different epidemiological selection pressures and Creole cultural formations.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['cape-verde-creole', 'bakongo', 'mbundu']
@@ -114,7 +114,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 26,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Ancient Biomolecules & Diaspora Genomics',
-    executiveSummary: 'A synthesis of published ancient DNA studies (including Schroeder et al., 2015 on 17th-century enslaved individuals in Saint Martin) alongside biobank-scale diaspora analyses (Micheletti et al., 2020) and maritime wreck archaeology (such as the São José-Paquete de Africa and Clotilda). The literature compares genomic origin profiles against embarkation ledgers across West-Central Africa, Biafra, and Senegambia.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['bakongo', 'igbo', 'yoruba', 'makua']
@@ -133,7 +133,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 32,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Public International Law & Reparatory Jurisprudence',
-    executiveSummary: 'This legal literature synthesis examines arguments addressing the inter-temporal law defense in reparatory justice scholarship (Beckles, 2013; Robinson, 2023 Brattle Report). It outlines scholarly claims regarding natural law norms, the ILC Articles on State Responsibility (Article 14(2) on continuing wrongful acts), and the CARICOM 10-Point Plan for Reparatory Justice.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['fon', 'akan-ashanti', 'yoruba']
@@ -152,7 +152,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 29,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · International Economic Law & Sovereign Liability',
-    executiveSummary: 'A synthesis of historical economic research (Draper, 2010; Legacies of British Slavery archive) tracing capital flows from Atlantic slavery into European financial institutions and sovereign debt instruments. It examines the £20 million compensation fund authorized under the British Slavery Abolition Act of 1833 and its long-dated government bond repayment.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['akan-ashanti', 'igbo']
@@ -171,7 +171,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 35,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Ecological Economics & Global Climate Justice',
-    executiveSummary: 'A literature synthesis linking historical reparations theory with climate vulnerability and sovereign debt reform debates (Táíwò, 2022). It summarizes scholarship connecting plantation-era land-use change and unequal capital accumulation to contemporary climate adaptation financing gaps across Africa and the Caribbean.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['dinka', 'oromo', 'duala']
@@ -190,7 +190,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 38,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Cliometrics & Historical Political Economy',
-    executiveSummary: 'A curated synthesis of empirical cliometric literature—centrally Nunn (2008) and Nunn & Wantchekon (2011)—combining slave voyage records, ethnographic baselines, and Afrobarometer survey data. Reviewed econometric studies find that regions experiencing higher per-capita slave exports exhibit persistently lower measured interpersonal trust and weaker economic performance today.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['igbo', 'yoruba', 'edo-bini', 'akan-ashanti', 'bamileke']
@@ -209,7 +209,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 30,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Development Macroeconomics & Industrial Policy',
-    executiveSummary: 'A synthesis of structural transformation literature (Monga & Yifu Lin, 2019; UNECA/AfDB industrial reports) paired with conceptual resource allocation optimization (RAO) framing. It reviews why post-colonial African economies remain concentrated in primary commodity exports and outlines regional value-addition strategies under AfCFTA.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['tiv', 'duala']
@@ -228,7 +228,7 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
     readingTimeMinutes: 34,
     doi: '10.6084/m9.figshare.34065711',
     classification: 'Literature Synthesis · Historical Sociology & Political Economy',
-    executiveSummary: 'A historical-sociological synthesis engaging foundational works by Eric Williams (1944) and Walter Rodney (1972). It traces how early modern legal, theological, and pseudo-scientific racial hierarchies evolved alongside Atlantic plantation labor systems to justify unequal global division of labor.',
+    executiveSummary: '',
     sections: [],
     citations: [],
     relatedEthnicNodes: ['hausa', 'yoruba', 'bakongo']
@@ -236,19 +236,36 @@ export const RESEARCH_REPORTS: Record<string, ResearchReport> = {
 };
 
 const reportsBodiesUrl = resolveLazyAssetUrl(() => new URL('./reportsDataBodies.json', import.meta.url).href);
+const reportsSummariesUrl = resolveLazyAssetUrl(() => new URL('./reportsDataSummaries.json', import.meta.url).href);
+
+export function seedReportSummariesForTest(summaries: Record<string, string>): void {
+  if (!summaries || typeof summaries !== 'object') return;
+  for (const [id, text] of Object.entries(summaries)) {
+    if (RESEARCH_REPORTS[id] && !RESEARCH_REPORTS[id].executiveSummary && typeof text === 'string') {
+      RESEARCH_REPORTS[id] = { ...RESEARCH_REPORTS[id], executiveSummary: text };
+    }
+  }
+}
 
 const reportsBodiesStore = createLazyAssetStore<Record<string, ResearchReport>>(
-  [reportsBodiesUrl],
-  ([payload]) => {
+  [reportsBodiesUrl, reportsSummariesUrl],
+  ([payload, summariesPayload]) => {
+    const summaries = (summariesPayload && typeof summariesPayload === 'object' ? summariesPayload : {}) as Record<string, string>;
     if (payload && typeof payload === 'object') {
       for (const [id, body] of Object.entries(payload as Record<string, { sections?: ReportSection[]; citations?: ReportCitation[] }>)) {
         if (RESEARCH_REPORTS[id] && body) {
           RESEARCH_REPORTS[id] = {
             ...RESEARCH_REPORTS[id],
+            executiveSummary: summaries[id] || RESEARCH_REPORTS[id].executiveSummary,
             sections: body.sections || RESEARCH_REPORTS[id].sections,
             citations: body.citations || RESEARCH_REPORTS[id].citations
           };
         }
+      }
+    }
+    for (const [id, text] of Object.entries(summaries)) {
+      if (RESEARCH_REPORTS[id] && typeof text === 'string' && !RESEARCH_REPORTS[id].executiveSummary) {
+        RESEARCH_REPORTS[id] = { ...RESEARCH_REPORTS[id], executiveSummary: text };
       }
     }
     return RESEARCH_REPORTS;

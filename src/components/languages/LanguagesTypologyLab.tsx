@@ -2,11 +2,11 @@ import React from 'react';
 import { m } from 'motion/react';
 import { BookOpen, Globe2, Radio, Sparkles, Volume2 } from 'lucide-react';
 import { AFRICAN_TYPOLOGICAL_FEATURES } from '../../data/africanLinguisticTypology';
-import { STATIC_AFRICAN_AUDIO_CLIPS } from '../../data/staticAfricanAudioClips';
+import { STATIC_AFRICAN_AUDIO_CLIPS, useStaticAudioClipsLoaded } from '../../data/staticAfricanAudioClips';
 import { resolveMotherTongueAudioMatch } from '../../data/atlasCrossLinks';
 import { VoiceWelcomeFab } from '../VoiceWelcomeFab';
 import { SPRING_TACTILE } from '../../utils/motion';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface LanguagesTypologyLabProps {
   typologyLoaded: boolean;
@@ -23,9 +23,10 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
   prefersReducedMotion,
   onOpenWaveformLang,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  useStaticAudioClipsLoaded();
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`lang_lab.${k}`);
 
   const activeFeature =
     AFRICAN_TYPOLOGICAL_FEATURES.find((f) => f.id === selectedTypologyId) ||
@@ -34,7 +35,7 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
   if (!typologyLoaded || !activeFeature) {
     return (
       <div className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-10 text-center text-sm text-zinc-500 dark:text-zinc-400">
-        Loading Continental Phonemic &amp; Typology Registry...
+        {e('loading')}
       </div>
     );
   }
@@ -100,15 +101,15 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
           <div className="space-y-2.5 max-w-2xl">
             <div className="flex flex-wrap items-center gap-2 text-xs font-mono">
               <span className="font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
-                {activeFeature.category} System
+                {activeFeature.category} {e('system_suffix')}
               </span>
               <span aria-hidden="true" className="text-zinc-400">·</span>
               <span className="text-zinc-500 dark:text-zinc-400 font-medium">
-                World Atlas of Language Structures (WALS)
+                {e('wals_label')}
               </span>
               <span aria-hidden="true" className="text-zinc-400">·</span>
               <span className="text-zinc-500 dark:text-zinc-400 font-semibold">
-                Phonological Typology
+                {e('phono_typology')}
               </span>
             </div>
 
@@ -156,8 +157,8 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
         <div className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="font-bold text-xs uppercase tracking-wider text-zinc-500 dark:text-zinc-400 font-mono flex items-center gap-2">
-              <span>Phonemic Influx Inventory &amp; Attested Lexical Corpus</span>
-              <span className="text-zinc-400">({activeFeature.keyPhonemesOrClasses.length} documented classes)</span>
+              <span>{e('inventory_heading')}</span>
+              <span className="text-zinc-400">({e('doc_classes').replace('{count}', String(activeFeature.keyPhonemesOrClasses.length))})</span>
             </h3>
             {(activeFeature.id === 'clicks' || activeFeature.id === 'tone') && (() => {
               const clipId = activeFeature.id === 'clicks' ? 'typology-nguni-clicks' : 'typology-yoruba-tones';
@@ -166,16 +167,16 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
               return (
                 <div className="flex items-center gap-2">
                   <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
-                    Audio sample: <strong className="text-zinc-800 dark:text-zinc-200">{clip.phrase}</strong>
+                    {e('audio_sample')} <strong className="text-zinc-800 dark:text-zinc-200">{clip.phrase}</strong>
                   </span>
                   <VoiceWelcomeFab
                     text={clip.phrase}
                     audioClipId={clip.id}
                     langTag={clip.langTag}
                     languageName={clip.provenanceBadge || clip.engineLabel}
-                    subtitle={activeFeature.id === 'clicks' ? 'Dental, lateral & Nguni click articulation' : 'Mid-High vs Mid-Low vs Mid-Mid lexical pitch'}
-                    tooltip={`Listen to ${activeFeature.shortName} phonetic sample`}
-                    ariaLabel={`Listen to ${activeFeature.shortName} phonetic audio sample`}
+                    subtitle={e(activeFeature.id === 'clicks' ? 'clicks_sub' : 'tone_sub')}
+                    tooltip={e('listen_sample_tip').replace('{name}', activeFeature.shortName)}
+                    ariaLabel={e('listen_sample_aria').replace('{name}', activeFeature.shortName)}
                   />
                 </div>
               );
@@ -206,7 +207,7 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
                 {/* Sample Words / Attested Lexicon */}
                 <div className="space-y-2 pt-3 border-t border-zinc-200/80 dark:border-zinc-800/80">
                   <div className="text-3xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Attested Lexicon:
+                    {e('attested_lexicon')}
                   </div>
 
                   <div className="grid grid-cols-1 gap-2">
@@ -240,8 +241,8 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
                                   });
                                 }}
                                 className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 hover:bg-emerald-500/15 text-zinc-700 dark:text-zinc-300 hover:text-emerald-700 dark:hover:text-emerald-300 text-3xs font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                                aria-label={`Pronounce ${sample.word} in ${sample.language}`}
-                                title={`Pronounce "${sample.word}" (${sample.language})`}
+                                aria-label={e('pronounce_aria').replace('{word}', sample.word).replace('{lang}', sample.language)}
+                                title={e('pronounce_tip').replace('{word}', sample.word).replace('{lang}', sample.language)}
                               >
                                 <Volume2 className="w-3 h-3" />
                                 <span>{tOr('languages.listen', 'Listen')}</span>
@@ -251,7 +252,7 @@ export const LanguagesTypologyLab: React.FC<LanguagesTypologyLabProps> = ({
                                   type="button"
                                   onClick={() => onOpenWaveformLang(audioMatch.id)}
                                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 text-3xs font-mono font-semibold transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                                  title={`Open ${audioMatch.language} waveform recording`}
+                                  title={e('open_waveform_tip').replace('{lang}', audioMatch.language)}
                                 >
                                   <Radio className="w-3 h-3" />
                                   <span>{tOr('languages.waveform', 'Waveform')}</span>

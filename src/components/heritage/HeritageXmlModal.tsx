@@ -7,7 +7,7 @@ import {
 } from '../../data/unescoHeritageRegistry';
 import type { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { removeStorageKey } from '../../utils/storageCache';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface XmlImportStatus {
   type: 'success' | 'error';
@@ -41,9 +41,9 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
   onResetComplete,
   sitesCount,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`heritage_xml.${k}`);
 
   if (!isOpen) return null;
 
@@ -74,7 +74,7 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
         </div>
         <button
           type="button"
-          aria-label="Close XML ingestion dialog"
+          aria-label={e('close_aria')}
           onClick={onClose}
           className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 cursor-pointer"
         >

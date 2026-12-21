@@ -2,6 +2,7 @@ import React from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { DynamicIcon } from '../DynamicIcon';
+import { useTOr } from '../../i18n/LanguageContext';
 import {
   submenuContainerVariants,
   submenuItemVariants,
@@ -145,6 +146,7 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
   formatItemLabel,
   useCompactItemLayout = false,
 }) => {
+  const tOr = useTOr();
   const renderSubItem = (sub: AccordionSubItem) => {
     const isSubActive = !sub.isAction && currentTab === sub.id;
     const displayLabel = formatItemLabel ? formatItemLabel(sub) : sub.label;
@@ -236,9 +238,15 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
             type="button"
             onClick={() => onToggleExclusively(menuKey)}
             aria-expanded={isExpanded}
-            aria-label={isExpanded ? `Collapse ${label} submenu` : `Expand ${label} submenu`}
+            aria-label={(isExpanded
+              ? tOr('nav.collapse_submenu', 'Collapse {label} submenu')
+              : tOr('nav.expand_submenu', 'Expand {label} submenu')
+            ).replace('{label}', label)}
             className={`flex items-center gap-1.5 py-2 pe-3 ps-1.5 me-0.5 rounded-xl hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 ${FOCUS_RING_CLASSES[accent]}`}
-            title={isExpanded ? `Collapse ${label} submenu` : `Expand ${label} submenu`}
+            title={(isExpanded
+              ? tOr('nav.collapse_submenu', 'Collapse {label} submenu')
+              : tOr('nav.expand_submenu', 'Expand {label} submenu')
+            ).replace('{label}', label)}
           >
             <span className={HEADER_BADGE_CLASSES[accent]}>{badgeCount}</span>
             {isExpanded ? (

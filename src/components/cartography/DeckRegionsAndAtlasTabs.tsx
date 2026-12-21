@@ -17,7 +17,7 @@ import { AfricanRegion } from '../../data/types';
 import { SUBREGION_PILL_DEFS } from '../InteractiveMapLegend';
 import { triggerHaptic } from '../../utils/mobileHaptics';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 import type { RegionalBlocOption } from '../CartographicIntelligenceDeckPanel';
 
 export interface DeckRegionsTabProps {
@@ -45,9 +45,7 @@ export const DeckRegionsTab: React.FC<DeckRegionsTabProps> = ({
   setSelectedBlocId,
   regionalBlocs,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   return (
   <div
     role="tabpanel"
@@ -264,9 +262,7 @@ export const DeckAtlasTab: React.FC<DeckAtlasTabProps> = ({
   setIsCatalogueModalOpen,
   onNavigateToHeritage,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   return (
   <div
     role="tabpanel"

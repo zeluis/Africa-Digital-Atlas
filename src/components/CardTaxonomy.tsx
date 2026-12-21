@@ -12,6 +12,7 @@ import {
   Compass,
   FileText
 } from 'lucide-react';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 /* =========================================================================
    1. EDITORIAL CARD (Narrative-first, rich typography, story context)
@@ -42,7 +43,7 @@ const ACCENT_TEXT_CLASS_MAP: Record<string, string> = {
 };
 
 export const EditorialCard: React.FC<EditorialCardProps> = ({
-  category = 'REGIONAL ESSAY',
+  category,
   title,
   subtitle,
   narrative,
@@ -55,6 +56,9 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
   id
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const resolvedCategory = category ?? _er('card_ui.regional_essay');
 
   return (
     <article
@@ -72,7 +76,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mb-3 text-2xs font-mono">
         <span className="inline-flex items-center gap-1.5 font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-300">
           <BookOpen className="w-3 h-3 text-emerald-500" />
-          {category}
+          {resolvedCategory}
         </span>
         {authorOrSource && (
           <span className="text-zinc-500 dark:text-zinc-400">
@@ -107,7 +111,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
             className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg px-1.5 py-0.5"
             aria-expanded={isExpanded}
           >
-            <span>{isExpanded ? 'Show Less' : 'Read More Narrative'}</span>
+            <span>{isExpanded ? tOr('pillars.show_less', 'Show Less') : _er('card_ui.read_more_narrative')}</span>
             <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}`} />
           </button>
         )}
@@ -243,15 +247,18 @@ interface ExplorationCardProps {
 
 export const ExplorationCard: React.FC<ExplorationCardProps> = ({
   title,
-  badge = 'EXPLORE DESTINATION',
+  badge,
   description,
-  actionPrompt = 'Launch Interactive Workspace',
+  actionPrompt,
   visualGraphic,
   onClick,
   regionalAccent = '#10b981',
   className = '',
   id
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const resolvedBadge = badge ?? _er('card_ui.explore_dest');
+  const resolvedPrompt = actionPrompt ?? _er('card_ui.launch_workspace');
   return (
     <button
       id={id}
@@ -273,7 +280,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
             className="inline-flex items-center gap-1.5 text-3xs font-mono font-bold uppercase tracking-wider text-emerald-800 dark:text-emerald-300"
           >
             <Compass className="w-3 h-3 text-emerald-500" />
-            {badge}
+            {resolvedBadge}
           </span>
           {visualGraphic && (
             <div className="shrink-0 transition-transform duration-300 group-hover:scale-110">
@@ -292,7 +299,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
       </div>
 
       <div className="pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs font-bold text-emerald-600 dark:text-emerald-300">
-        <span>{actionPrompt}</span>
+        <span>{resolvedPrompt}</span>
         <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1.5" />
       </div>
     </button>
@@ -318,13 +325,16 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
   sourceAgency,
   indicatorCode,
   methodologyNote,
-  updateCadence = 'Annual Cycle',
-  license = 'Open Access (CC-BY 4.0)',
+  updateCadence,
+  license: _license,
   verifiedYear = 2024,
   externalUrl,
   className = '',
   id
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const resolvedCadence = updateCadence ?? _er('card_ui.annual_cycle');
   return (
     <div
       id={id}
@@ -351,10 +361,10 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
       <div className="pt-2 flex flex-wrap items-center justify-between gap-2 text-2xs text-zinc-500 dark:text-zinc-400 font-mono">
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1 text-emerald-600 dark:text-emerald-300">
-            <CheckCircle2 className="w-3 h-3" /> Verified {verifiedYear}
+            <CheckCircle2 className="w-3 h-3" /> {tOr('pillars.status_verified', 'Verified')} {verifiedYear}
           </span>
           <span>•</span>
-          <span>{updateCadence}</span>
+          <span>{resolvedCadence}</span>
         </div>
 
         {externalUrl && (
@@ -364,7 +374,7 @@ export const ReferenceCard: React.FC<ReferenceCardProps> = ({
             rel="noopener noreferrer"
             className="flex items-center gap-1 text-zinc-700 dark:text-zinc-300 hover:text-emerald-500 transition-colors underline"
           >
-            <span>Documentation</span>
+            <span>{_er('card_ui.documentation')}</span>
             <ExternalLink className="w-3 h-3" />
           </a>
         )}

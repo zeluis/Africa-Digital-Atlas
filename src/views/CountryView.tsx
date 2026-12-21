@@ -16,8 +16,8 @@ import {
   CountryOfflineSummaryAside,
   CountryQualityAlertBanner,
 } from '../components/country/CountryHeroMetrics';
-import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
-import { useTranslation } from '../i18n/LanguageContext';
+import { getRegionCalmClass, getCountryRegionTonalPalette, resolveAfricanRegion } from '../data/unGeoschemeColors';
+import { useTranslation, useTOr } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
@@ -136,7 +136,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
   onNavigateTab
 }) => {
   const { t, language, isRTL } = useTranslation();
-  const tOr = (key: string, enExact: string) => (language !== 'en' ? t(key, enExact) : enExact);
+  const tOr = useTOr();
+  const REGION_KEY_MAP: Record<string, string> = {
+    'Northern Africa': 'nav.northern_africa',
+    'Western Africa': 'nav.western_africa',
+    'Central Africa': 'nav.central_africa',
+    'Eastern Africa': 'nav.eastern_africa',
+    'Southern Africa': 'nav.southern_africa',
+  };
   const offlineSummaryPack = useOfflineLanguageSummary(language);
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -284,6 +291,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
   const activeGroupSubTabs = GROUP_SUBTABS[activeGroup];
   const regionPalette = getCountryRegionTonalPalette(entity.id);
   const countryCalmClass = getRegionCalmClass(entity.region);
+  const canonicalRegionKey = REGION_KEY_MAP[resolveAfricanRegion(entity.region)];
+  const localizedRegion = canonicalRegionKey ? tOr(canonicalRegionKey, entity.region) : entity.region;
 
   const navigateObservatoryTab = (target: string) => {
     navigateToAtlasRoute(target, onNavigateTab);
@@ -365,7 +374,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   };
 
   return (
-    <section aria-label={`${entity.name} Sovereign Country Dossier and Demographic Observatory`} className="density-section space-y-6 animate-in fade-in duration-200">
+    <section aria-label={`${entity.name} ${tOr('country.dossier_aria_suffix', 'Sovereign Country Dossier and Demographic Observatory')}`} className="density-section space-y-6 animate-in fade-in duration-200">
       {/* Compact Sticky Country Bar on Deep-Dive Tabs */}
       {activeGroup !== 'overview' ? (
         <header
@@ -389,8 +398,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
                         ? 'bg-emerald-500 text-white border-emerald-600'
                         : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400'
                     }`}
-                    title={isSpeakingName ? 'Stop pronunciation' : 'Listen to country name and capital pronunciation'}
-                    aria-label={`Pronounce ${entity.name}`}
+                    title={isSpeakingName ? tOr('country.stop_pronounce', 'Stop pronunciation') : tOr('country.listen_pronounce', 'Listen to country name and capital pronunciation')}
+                    aria-label={`${tOr('country.pronounce_aria', 'Pronounce')} ${entity.name}`}
                   >
                     <Volume2 className="w-3.5 h-3.5" />
                   </button>
@@ -402,14 +411,14 @@ export const CountryView: React.FC<CountryViewProps> = ({
                         ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-500 dark:text-amber-400'
                         : 'bg-white dark:bg-zinc-900 border-zinc-200 dark:border-zinc-700 text-zinc-400 hover:text-amber-500 dark:hover:text-amber-400'
                     }`}
-                    title={isSaved ? 'Remove from Saved Countries' : 'Save Country to Quick Access'}
-                    aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name} to quick access`}
+                    title={isSaved ? tOr('country.remove_saved', 'Remove from Saved Countries') : tOr('country.save_quick', 'Save Country to Quick Access')}
+                    aria-label={isSaved ? tOr('country.remove_saved', 'Remove from Saved Countries') : tOr('country.save_quick', 'Save Country to Quick Access')}
                   >
                     <Star className={`w-3.5 h-3.5 ${isSaved ? 'fill-amber-400 text-amber-500 dark:text-amber-400' : ''}`} />
                   </button>
                 </div>
                 <p className="text-2xs text-zinc-600 dark:text-zinc-400 font-mono tabular-nums truncate">
-                  {entity.id} / {entity.iso2} · {entity.region} · {tOr('country.pop_short', 'Pop')} {formatPopulation(pop)} · {tOr('country.gdp_short', 'GDP')} {formatGDP(gdp)} · {tOr('country.hdi_short', 'HDI')} {formatHDI(hdi)}
+                  {entity.id} / {entity.iso2} · {localizedRegion} · {tOr('country.pop_short', 'Pop')} {formatPopulation(pop)} · {tOr('country.gdp_short', 'GDP')} {formatGDP(gdp)} · {tOr('country.hdi_short', 'HDI')} {formatHDI(hdi)}
                 </p>
               </div>
             </div>
@@ -429,7 +438,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 type="button"
                 onClick={() => setShowFactsheet(true)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-700 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-400 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Export 1-Page Executive Factsheet Brief"
+                title={tOr('country.export_factsheet_title', 'Export 1-Page Executive Factsheet Brief')}
               >
                 <FileText className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
                 <span>{tOr('country.factsheet_short', 'Factsheet')}</span>
@@ -438,7 +447,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 type="button"
                 onClick={() => exportCountryIntelligenceBriefingPDF(entity)}
                 className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/70 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-2xs font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Download 2-Page Intelligence Dossier (PDF)"
+                title={tOr('country.download_pdf_title', 'Download 2-Page Intelligence Dossier (PDF)')}
               >
                 <FileText className="w-3 h-3 text-purple-600 dark:text-purple-400" />
                 <span>PDF</span>
@@ -447,7 +456,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 type="button"
                 onClick={() => exportCountryDossierBibTeX(entity)}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-400 text-2xs font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Download BibTeX citation (.bib)"
+                title={tOr('country.download_bib_title', 'Download BibTeX citation (.bib)')}
               >
                 .bib
               </button>
@@ -455,7 +464,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                 type="button"
                 onClick={() => exportCountryDossierRIS(entity)}
                 className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-400 text-2xs font-mono font-semibold cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Download RIS reference (.ris)"
+                title={tOr('country.download_ris_title', 'Download RIS reference (.ris)')}
               >
                 .ris
               </button>
@@ -502,8 +511,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
                           ? 'bg-emerald-500 text-white border-emerald-600 shadow-xs'
                           : 'bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-700 text-zinc-600 dark:text-zinc-300 hover:text-emerald-600 dark:hover:text-emerald-400 hover:border-emerald-300 dark:hover:border-emerald-600'
                       }`}
-                      title={isSpeakingName ? 'Stop pronunciation' : 'Listen to country name and capital pronunciation'}
-                      aria-label={`Pronounce ${entity.name}`}
+                      title={isSpeakingName ? tOr('country.stop_pronounce', 'Stop pronunciation') : tOr('country.listen_pronounce', 'Listen to country name and capital pronunciation')}
+                      aria-label={`${tOr('country.pronounce_aria', 'Pronounce')} ${entity.name}`}
                     >
                       <Volume2 className="w-4 h-4" />
                     </button>
@@ -515,8 +524,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
                           ? 'bg-amber-50 dark:bg-amber-950/80 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-300 shadow-xs'
                           : 'bg-white/90 dark:bg-zinc-900/90 border-zinc-200 dark:border-zinc-700 text-zinc-500 dark:text-zinc-300 hover:text-amber-500 dark:hover:text-amber-300'
                       }`}
-                      title={isSaved ? 'Remove from Saved Countries' : 'Save Country to Quick Access'}
-                      aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name} to quick access`}
+                      title={isSaved ? tOr('country.remove_saved', 'Remove from Saved Countries') : tOr('country.save_quick', 'Save Country to Quick Access')}
+                      aria-label={isSaved ? tOr('country.remove_saved', 'Remove from Saved Countries') : tOr('country.save_quick', 'Save Country to Quick Access')}
                     >
                       <Star className={`w-4 h-4 ${isSaved ? 'fill-amber-400 text-amber-500 dark:text-amber-300' : ''}`} />
                     </button>
@@ -545,7 +554,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
                         : tOr('country.autonomous_territory', 'Autonomous Territory')}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span className={`font-semibold ${regionPalette.badge.text}`}>{entity.region}</span>
+                    <span className={`font-semibold ${regionPalette.badge.text}`}>{localizedRegion}</span>
                     {entity.blocs.length > 0 && (
                       <>
                         <span aria-hidden="true">·</span>
@@ -614,7 +623,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
       {/* Primary Consolidated 5-Section WAI-ARIA Tablist */}
       <div className="space-y-3 border-b border-zinc-200 dark:border-zinc-800 pb-3">
         <AtlasTabList<PrimaryGroup>
-          ariaLabel="Country dossier primary sections"
+          ariaLabel={tOr('country.primary_sections_aria', 'Country dossier primary sections')}
           className="flex flex-wrap items-center gap-2"
           value={activeGroup}
           onChange={selectGroup}
@@ -651,7 +660,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
         {/* Contextual In-Panel Sub-Switcher for multi-view groups */}
         {activeGroupSubTabs.length > 1 && (
           <AtlasTabList<TabType>
-            ariaLabel="Section sub-views"
+            ariaLabel={tOr('country.sub_views_aria', 'Section sub-views')}
             className="inline-flex flex-wrap items-center gap-1 p-1 rounded-xl bg-zinc-100/90 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800"
             value={activeTab}
             onChange={selectTab}

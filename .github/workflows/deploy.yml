@@ -15,7 +15,6 @@ permissions:
   contents: read
   pages: write
   id-token: write
-  actions: write
 
 concurrency:
   group: "pages"
@@ -24,14 +23,15 @@ concurrency:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v5
+        uses: actions/checkout@v7
         with:
           fetch-depth: 1
 
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: 'npm'
@@ -44,12 +44,13 @@ jobs:
             npm install
           fi
 
-      - name: Verify Types, Views, Research & Unit Tests
+      - name: Verify Types, Views, Research, i18n & Unit Tests
         env:
           CI: 'true'
           NODE_ENV: 'test'
         run: |
           npm run lint
+          node scripts/i18n-audit.mjs
           npm run test:unit
 
       - name: Setup Pages
@@ -96,7 +97,7 @@ jobs:
           grep -Fq "${DOCS_BASE}" ./dist/docs/index.html
           NODE_ENV=production PORT=4321 node dist/server.cjs &
           SRV_PID=$!
-          trap 'kill "$SRV_PID" 2>/dev/null || true' EXIT
+          trap 'kill "$SRV_PID" 2>/dev/null || true; wait "$SRV_PID" 2>/dev/null || true' EXIT
           HEALTH_OK=0
           for i in $(seq 1 15); do
             if curl -fsS http://127.0.0.1:4321/api/health | grep -Fq '"status":"ok"'; then
@@ -120,6 +121,7 @@ jobs:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Deploy to GitHub Pages
         id: deployment

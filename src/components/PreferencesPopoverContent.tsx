@@ -12,7 +12,7 @@ import {
   HardDrive,
 } from 'lucide-react';
 import { useDensity, DensityMode } from '../contexts/DensityContext';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import type { CanonicalNavTab } from './NavigationDrawer';
 
@@ -40,7 +40,9 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
   firstThemeBtnRef,
 }) => {
   const { density, setDensity } = useDensity();
-  const { t } = useTranslation();
+  const t = useTOr();
+  const ed = useLocaleNamespace('editorial');
+  const ppc = (k: string) => ed(`ppc.${k}`);
   const isOnline = useNetworkStatus();
 
   return (
@@ -56,7 +58,7 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
         </div>
         <div className="flex items-center gap-1 text-3xs font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-md">
           <CheckCircle2 className="w-3 h-3" />
-          <span>PWA Ready</span>
+          <span>{ppc('pwa_ready')}</span>
         </div>
       </div>
 
@@ -151,7 +153,7 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
           >
             <div className="flex items-center gap-2">
               <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>Curated Orientation Tour</span>
+              <span>{ppc('tour')}</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 opacity-60" />
           </button>
@@ -167,7 +169,7 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
         >
           <div className="flex items-center gap-2">
             <HardDrive className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Offline Archive Packs & Provenance</span>
+            <span>{ppc('archive_packs')}</span>
           </div>
           <ChevronRight className="w-3.5 h-3.5 opacity-60" />
         </button>
@@ -182,7 +184,7 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
         >
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-500" />
-            <span>Privacy, Legal & Storage Inspector</span>
+            <span>{ppc('privacy_inspector')}</span>
           </div>
           <ChevronRight className="w-3.5 h-3.5 opacity-60" />
         </button>
@@ -195,9 +197,9 @@ export const PreferencesPopoverContent: React.FC<PreferencesPopoverContentProps>
           ) : (
             <WifiOff className="w-3 h-3 text-amber-500" />
           )}
-          <span>{isOnline ? 'Online (Live Queries Enabled)' : 'Offline PWA Mode'}</span>
+          <span>{isOnline ? ppc('online_live') : ppc('offline_pwa')}</span>
         </span>
-        <span className="text-zinc-400">Zero-Tracker</span>
+        <span className="text-zinc-400">{ppc('zero_tracker')}</span>
       </div>
     </>
   );

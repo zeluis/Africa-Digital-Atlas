@@ -16,7 +16,7 @@ import {
 import { CX, CY } from '../../data/afriataMasterTreeData';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface AfriataExplorerLayerVisibility {
   nodes: boolean;
@@ -79,12 +79,7 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
 }) => {
   const layersDropdownRef = useRef<HTMLDivElement>(null);
   const tastDropdownRef = useRef<HTMLDivElement>(null);
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
 
   useDismissibleLayer({
     isOpen: isLayersDropdownOpen,

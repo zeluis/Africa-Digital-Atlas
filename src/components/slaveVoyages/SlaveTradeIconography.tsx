@@ -51,6 +51,7 @@ import {
 } from './IconographyListAndPagination';
 import { IconographyGridCard } from './IconographyGridCard';
 import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface SlaveTradeIconographyProps {
   activeTab?: 'registry' | 'ingestion';
@@ -65,6 +66,8 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
   castasCount = 32,
   initialSearchTerm = ''
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const ed = (k: string, f?: string) => _er(`iconography.${k}`, f);
   const [searchTerm, setSearchTerm] = useState(initialSearchTerm);
   const [illustrationsVersion, setIllustrationsVersion] = useState(0);
   const reducedMotion = usePrefersReducedMotion();
@@ -235,10 +238,10 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             </div>
             <div>
               <h2 className="font-serif font-bold text-stone-900 dark:text-stone-100 text-sm tracking-tight leading-none">
-                Visual Registry Catalog
+                {ed('reg_title')}
               </h2>
               <p role="status" aria-live="polite" className="text-3xs font-mono text-stone-500 dark:text-stone-400 mt-1">
-                Showing {filteredIllustrations.length} of {SLAVE_TRADE_ILLUSTRATIONS.length} cataloged plates
+                {ed('reg_showing').replace('{shown}', String(filteredIllustrations.length)).replace('{total}', String(SLAVE_TRADE_ILLUSTRATIONS.length))}
               </p>
             </div>
           </div>
@@ -250,8 +253,8 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400 dark:text-stone-500" />
               <input
                 type="text"
-                aria-label="Search archival catalog titles, identifiers, and citations"
-                placeholder="Search catalog titles, identifiers, citations..."
+                aria-label={ed('reg_search_aria')}
+                placeholder={ed('reg_search_ph')}
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
                 className="w-full pl-9 pr-3 py-2 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-xs font-sans focus:outline-none focus:ring-2 focus:ring-amber-500/35 focus:border-amber-600 transition-all placeholder:text-stone-400"
@@ -260,7 +263,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
 
             {/* Page Size Selector */}
             <div className="hidden sm:flex items-center gap-1 bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 rounded-xl p-1 text-2xs font-mono">
-              <span className="text-stone-600 dark:text-stone-400 px-1.5 text-3xs">Per page:</span>
+              <span className="text-stone-600 dark:text-stone-400 px-1.5 text-3xs">{ed('reg_per_page')}:</span>
               {[24, 48, 96].map(size => (
                 <button
                   key={size}
@@ -290,10 +293,10 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-xs'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                 }`}
-                title="Windowed Pagination (60fps guaranteed, zero DOM overhead)"
+                title={ed('reg_pages_title')}
               >
                 <Layers className="w-3 h-3" aria-hidden="true" />
-                <span className="hidden md:inline">Pages</span>
+                <span className="hidden md:inline">{ed('reg_pages', 'Pages')}</span>
               </button>
               <button
                 type="button"
@@ -303,10 +306,10 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     ? 'bg-stone-900 dark:bg-stone-100 text-white dark:text-stone-900 shadow-xs'
                     : 'text-stone-600 dark:text-stone-400 hover:text-stone-800 dark:hover:text-stone-200'
                 }`}
-                title="Continuous Stream Mode"
+                title={ed('reg_stream_title')}
               >
                 <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />
-                <span className="hidden md:inline">Stream</span>
+                <span className="hidden md:inline">{ed('reg_stream', 'Stream')}</span>
               </button>
             </div>
 
@@ -314,14 +317,14 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             <div className="flex items-center gap-1.5">
               <Languages className="w-3.5 h-3.5 text-stone-400 shrink-0" />
               <AtlasSelect
-                aria-label="Filter iconography plates by archival language"
+                aria-label={ed('reg_lang_aria')}
                 value={selectedLanguage}
                 onChange={(e) => setSelectedLanguage(e.target.value)}
                 accent="amber"
                 size="sm"
                 className="font-sans"
               >
-                <option value="all">All Languages</option>
+                <option value="all">{ed('reg_all_langs')}</option>
                 {languages.map(lang => (
                   <option key={lang} value={lang}>{lang}</option>
                 ))}
@@ -338,8 +341,8 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     ? 'bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100' 
                     : 'text-stone-400 hover:text-stone-600'
                 }`}
-                title="Grid View"
-                aria-label="Grid view"
+                title={ed('reg_grid_view')}
+                aria-label={ed('reg_grid_view')}
                 aria-pressed={viewMode === 'grid'}
               >
                 <Grid className="w-3.5 h-3.5" />
@@ -352,8 +355,8 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     ? 'bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100' 
                     : 'text-stone-400 hover:text-stone-600'
                 }`}
-                title="List View"
-                aria-label="List view"
+                title={ed('reg_list_view')}
+                aria-label={ed('reg_list_view')}
                 aria-pressed={viewMode === 'list'}
               >
                 <List className="w-3.5 h-3.5" />
@@ -384,7 +387,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   selectedCollection === 'all' ? 'text-amber-200' : 'text-amber-700 dark:text-amber-400'
                 }`} 
               />
-              <span>All Historical Categories</span>
+              <span>{ed('reg_all_cats')}</span>
               <span className={`px-1.5 py-0.5 rounded-md text-4xs font-mono font-black ${
                 selectedCollection === 'all'
                   ? 'bg-amber-900 text-amber-100'
@@ -404,16 +407,16 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     ? 'bg-stone-200 dark:bg-stone-800 text-stone-900 dark:text-stone-100 border-stone-300 dark:border-stone-700 ring-2 ring-amber-500/20'
                     : 'bg-white dark:bg-stone-900 text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-50 dark:hover:bg-stone-850 border-stone-200 dark:border-stone-800'
               }`}
-              title="Browse and select specific historical theme categories"
+              title={ed('reg_browse_themes_title')}
             >
               <SlidersHorizontal className={`w-3.5 h-3.5 transition-transform duration-300 ${isThemePanelOpen ? 'rotate-90 text-amber-400' : 'text-amber-600 dark:text-amber-400'}`} />
               
               <span className="flex items-center gap-1.5">
                 {selectedCollection === 'all' ? (
-                  <span>Browse Historical Themes</span>
+                  <span>{ed('reg_browse_themes')}</span>
                 ) : (
                   <span className="font-bold flex items-center gap-1">
-                    <span className="text-3xs uppercase font-mono tracking-wider opacity-75">Theme:</span>
+                    <span className="text-3xs uppercase font-mono tracking-wider opacity-75">{ed('reg_theme_prefix')}:</span>
                     <span className="max-w-[180px] sm:max-w-[240px] truncate">{selectedCollection}</span>
                   </span>
                 )}
@@ -424,7 +427,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   ? 'bg-amber-950/80 text-amber-200 dark:bg-stone-900 dark:text-amber-300'
                   : 'bg-stone-100 dark:bg-stone-800 text-stone-700 dark:text-stone-300 group-hover:bg-stone-200/85 dark:group-hover:bg-stone-700/85'
               }`}>
-                {selectedCollection === 'all' ? `${collections.length} Themes` : `${categoryCounts[selectedCollection] || 0} Plates`}
+                {selectedCollection === 'all' ? ed('reg_themes_count').replace('{count}', String(collections.length)) : ed('reg_plates_count').replace('{count}', String(categoryCounts[selectedCollection] || 0))}
               </span>
 
               <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-300 ${isThemePanelOpen ? 'rotate-180' : ''}`} />
@@ -438,17 +441,17 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   setSelectedCollection('all');
                 }}
                 className="px-2.5 py-2 rounded-xl bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800/70 dark:hover:bg-stone-700 text-2xs font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-300/70 dark:border-stone-700/70"
-                title="Reset to all historical categories"
+                title={ed('reg_reset_theme_title')}
               >
                 <X className="w-3 h-3 text-stone-500" />
-                <span>Reset Theme</span>
+                <span>{ed('reg_reset_theme')}</span>
               </button>
             )}
           </div>
 
           {/* Right: Integrated Segmented Control */}
           <AtlasTabList<'registry' | 'ingestion'>
-            ariaLabel="Toggle between Archival Plates and Castas series"
+            ariaLabel={ed('reg_tab_aria')}
             className="relative inline-flex p-1 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shrink-0 shadow-inner self-start lg:self-auto"
             value={activeTab}
             onChange={(val) => onTabChange?.(val)}
@@ -457,15 +460,15 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 id: 'registry',
                 tabId: 'iconography-grid-tab-registry',
                 controlsId: 'iconography-grid-panel-registry',
-                label: 'Archival Plates Grid',
+                label: ed('reg_tab_grid'),
                 badge: SLAVE_TRADE_ILLUSTRATIONS.length,
               },
               {
                 id: 'ingestion',
                 tabId: 'iconography-grid-tab-ingestion',
                 controlsId: activeTab === 'ingestion' ? 'iconography-grid-panel-ingestion' : undefined,
-                label: 'Castas & Colonial Archive',
-                badge: `${castasCount} Plates`,
+                label: ed('reg_tab_castas'),
+                badge: ed('reg_plates_count').replace('{count}', String(castasCount)),
               },
             ]}
             getTabClassName={(_item, isActive) =>
@@ -523,12 +526,12 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   <div className="flex items-center gap-2">
                     <Tag className="w-4 h-4 text-amber-700 dark:text-amber-400" />
                     <h3 className="text-xs font-mono uppercase font-bold tracking-wider text-stone-900 dark:text-stone-100">
-                      Select Historical Archival Theme ({collections.length} Curated Topics)
+                      {ed('reg_drawer_title').replace('{count}', String(collections.length))}
                     </h3>
                   </div>
                   <button
                     type="button"
-                    aria-label="Close historical themes drawer"
+                    aria-label={ed('reg_drawer_close')}
                     onClick={() => setIsThemePanelOpen(false)}
                     className="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 transition-colors cursor-pointer"
                   >
@@ -541,16 +544,16 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                   <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-3.5 h-3.5 text-stone-400" />
                   <input
                     type="text"
-                    aria-label="Search or filter historical theme categories"
+                    aria-label={ed('reg_theme_search_ph')}
                     value={themeSearchQuery}
                     onChange={(e) => setThemeSearchQuery(e.target.value)}
-                    placeholder="Search or filter theme categories..."
+                    placeholder={ed('reg_theme_search_ph')}
                     className="w-full pl-9 pr-3 py-1.5 rounded-xl border border-stone-200 dark:border-stone-800 bg-white dark:bg-stone-900 text-stone-900 dark:text-stone-100 text-xs font-sans focus:outline-none focus:ring-2 focus:ring-amber-500/35 transition-all"
                   />
                   {themeSearchQuery && (
                     <button
                       type="button"
-                      aria-label="Clear theme filter search"
+                      aria-label={_er('cartography.clear_search')}
                       onClick={() => setThemeSearchQuery('')}
                       className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 p-0.5"
                     >
@@ -596,7 +599,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
 
                 {/* Panel Footer */}
                 <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800/80 text-2xs font-mono text-stone-500">
-                  <span>Click any theme to filter the gallery</span>
+                  <span>{ed('reg_drawer_hint')}</span>
                   <button
                     onClick={() => {
                       setSelectedCollection('all');
@@ -605,7 +608,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     }}
                     className="text-amber-800 hover:text-amber-900 dark:text-amber-400 font-bold cursor-pointer"
                   >
-                    Reset to All Categories
+                    {ed('reg_reset_all_cats')}
                   </button>
                 </div>
               </m.div>
@@ -618,7 +621,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
       <div className="px-4 py-2.5 rounded-xl bg-stone-100/90 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 flex items-center gap-2.5 text-xs text-stone-600 dark:text-stone-400">
         <Info className="w-4 h-4 text-amber-700 dark:text-amber-400 shrink-0" />
         <span>
-          <strong className="font-semibold text-stone-800 dark:text-stone-200">Content note:</strong> Historical engravings and archival plates in this registry depict captivity, the Middle Passage, and colonial violence. Records are presented with original provenance for historical research.
+          <strong className="font-semibold text-stone-800 dark:text-stone-200">{ed('reg_note_label')}:</strong> {ed('reg_note_body')}
         </span>
       </div>
 
@@ -634,10 +637,10 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
           <div className="p-16 rounded-3xl border border-dashed border-stone-200 dark:border-stone-800 text-center space-y-3">
             <HelpCircle className="w-10 h-10 text-stone-400 mx-auto" />
             <h3 className="text-sm font-sans font-bold text-stone-800 dark:text-stone-200">
-              No archival illustrations match your query
+              {ed('reg_empty_title')}
             </h3>
             <p className="text-xs text-stone-400 max-w-md mx-auto">
-              Try resetting your active category or adjusting keywords to search the 1,200+ documented historical files.
+              {ed('reg_empty_body')}
             </p>
             <button
               onClick={() => {
@@ -647,13 +650,13 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               }}
               className="px-4 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/20 text-amber-900 dark:text-amber-300 border border-amber-200/50 dark:border-amber-900/40 text-xs font-sans font-bold transition-all cursor-pointer"
             >
-              Clear Search Filters
+              {ed('reg_clear_btn')}
             </button>
           </div>
         ) : viewMode === 'grid' ? (
           <StaggerGrid 
             role="region" 
-            aria-label="Historical Archival Plates Gallery" 
+            aria-label={ed('reg_gallery_aria')} 
             className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6"
           >
             {visibleIllustrations.map((item, idx) => (

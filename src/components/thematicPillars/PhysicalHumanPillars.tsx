@@ -19,6 +19,7 @@ import {
   Anchor,
   Building
 } from 'lucide-react';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface PillarSectionCommonProps {
   currentEntity: AtlasEntity;
@@ -47,6 +48,9 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
   calmClass,
   onSelectCountry,
 }) => {
+  const tOr = useTOr();
+  const _ed = useLocaleNamespace('editorial');
+  const ph = (k: string) => _ed(`tp_ph.${k}`);
   const forestCoverDisplay = formatPctMetric(
     currentEntity.facts?.forestCover,
     atlas.getIndicatorValue(currentEntity.id, 'AG.LND.FRST.ZS')
@@ -57,8 +61,8 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
   );
   const coastlineDisplay =
     silhouette?.shapeType === 'landlocked'
-      ? 'Landlocked'
-      : currentEntity.facts?.coastline || 'Littoral';
+      ? ph('landlocked')
+      : currentEntity.facts?.coastline || ph('littoral');
   const timezoneDisplay = headerData?.utcOffset
     ? `${headerData.utcOffset}${headerData.timeZoneAbbr ? ` (${headerData.timeZoneAbbr})` : ''}`
     : '—';
@@ -73,27 +77,27 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
-                  SPATIAL MORPHOLOGY &amp; GEODETIC ATLAS
+                  {ph('geo_eyebrow')}
                 </span>
                 <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
                   <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>{currentEntity.name} Territorial Morphology</span>
+                  <span>{ph('geo_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
             <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Geographic contours, terrestrial boundaries, hydrographic drainage systems, and physical topography defining the territorial sovereignty of {currentEntity.name}.
+              {ph('geo_desc').replace('{name}', currentEntity.name)}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
             <span className="text-zinc-700 dark:text-zinc-300">
-              {currentEntity.landAreaKm2 ? `${currentEntity.landAreaKm2.toLocaleString()} km² Surface Area` : 'Surface Area —'}
+              {currentEntity.landAreaKm2 ? ph('geo_surface_val').replace('{area}', currentEntity.landAreaKm2.toLocaleString()) : ph('geo_surface_na')}
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400 capitalize">
-              {currentEntity.geographicType} State
+              {ph('geo_state_type').replace('{type}', currentEntity.geographicType)}
             </span>
           </div>
         </div>
@@ -107,10 +111,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
                 </div>
                 <div>
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
-                    GEODETIC &amp; MORPHOLOGICAL MATRIX
+                    {ph('geo_mat_eyebrow')}
                   </span>
                   <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
-                    Territorial Coordinates &amp; Eco-Zones
+                    {ph('geo_mat_title')}
                   </h4>
                 </div>
               </div>
@@ -120,21 +124,21 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Hydrographic drainage networks, forest canopy cover ({forestCoverDisplay}), agricultural soil reaches, and regional sovereign borders across {currentEntity.region}.
+              {ph('geo_mat_desc').replace('{forest}', forestCoverDisplay).replace('{region}', currentEntity.region)}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-center">
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Capital</div>
+              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_capital')}</div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">{headerData?.capital || currentEntity.capital || '—'}</div>
             </div>
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Forest</div>
+              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_forest')}</div>
               <div className="text-xs font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">{forestCoverDisplay}</div>
             </div>
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Coastline</div>
+              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_coastline')}</div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">{coastlineDisplay}</div>
             </div>
           </div>
@@ -148,7 +152,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               <div className="flex items-center gap-2">
                 <Globe2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
-                  High-Precision Vector Silhouette
+                  {ph('geo_sil_h4')}
                 </h4>
               </div>
               <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">Natural Earth 50m</span>
@@ -160,25 +164,25 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
 
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Geographic Center</div>
+                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('geo_center')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
-                  {silhouette?.geoCenter ? `${silhouette.geoCenter.lat.toFixed(2)}°N, ${silhouette.geoCenter.lng.toFixed(2)}°E` : 'Documented'}
+                  {silhouette?.geoCenter ? `${silhouette.geoCenter.lat.toFixed(2)}°N, ${silhouette.geoCenter.lng.toFixed(2)}°E` : tOr('pillars.status_documented')}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Capital City</div>
+                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{tOr('country.capital_city')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {headerData?.capital || currentEntity.capital || '—'}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Subregion</div>
+                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_subregion')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {currentEntity.subregion}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">Timezone / UTC</div>
+                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_timezone')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {timezoneDisplay}
                 </div>
@@ -193,44 +197,44 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
                 <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
-                  Hydrographic Basins &amp; Topographical Relief
+                  {ph('geo_basins_h4')}
                 </h4>
               </div>
-              <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">UN Statistics Division</span>
+              <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{ph('geo_unsd')}</span>
             </div>
 
             <div className="space-y-3">
               <div className={`p-4 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 space-y-1.5 ${calmClass}`}>
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">Primary Watershed &amp; Drainage Basin</span>
-                  <span className="text-3xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">Transboundary</span>
+                  <span className="text-xs font-bold text-zinc-900 dark:text-zinc-100">{ph('geo_watershed')}</span>
+                  <span className="text-3xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">{ph('geo_transboundary')}</span>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Part of the extensive {currentEntity.region} continental aquatic network, anchoring agricultural irrigation, artisanal fisheries, and inland fluvial freight.
+                  {ph('geo_watershed_desc').replace('{region}', currentEntity.region)}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
-                  <span className="text-3xs uppercase font-mono text-zinc-500">Forest Canopy</span>
+                  <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_canopy')}</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {forestCoverDisplay}
                   </span>
                   <span className="text-3xs text-zinc-500 mt-1">WDI AG.LND.FRST.ZS</span>
                 </div>
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
-                  <span className="text-3xs uppercase font-mono text-zinc-500">Agricultural Land</span>
+                  <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_agri')}</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
                     {arableLandDisplay}
                   </span>
                   <span className="text-3xs text-zinc-500 mt-1">WDI AG.LND.AGRI.ZS</span>
                 </div>
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
-                  <span className="text-3xs uppercase font-mono text-zinc-500">Coastline Status</span>
+                  <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_coast_status')}</span>
                   <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
-                    {silhouette?.shapeType === 'landlocked' ? 'Landlocked' : (currentEntity.facts?.coastline || 'Littoral Reach')}
+                    {silhouette?.shapeType === 'landlocked' ? ph('landlocked') : (currentEntity.facts?.coastline || ph('littoral_reach'))}
                   </span>
-                  <span className="text-3xs text-zinc-500 mt-1">Territorial waters</span>
+                  <span className="text-3xs text-zinc-500 mt-1">{ph('geo_waters_sub')}</span>
                 </div>
               </div>
             </div>
@@ -238,9 +242,9 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold font-display text-zinc-800 dark:text-zinc-200">
-                  Regional Sovereign Partners ({currentEntity.region})
+                  {ph('geo_partners').replace('{region}', currentEntity.region)}
                 </span>
-                <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">Click to inspect</span>
+                <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{ph('click_inspect')}</span>
               </div>
               <div className="flex flex-wrap gap-2">
                 {atlas.getEntitiesByRegion(currentEntity.region).slice(0, 8).map(neighbor => (
@@ -276,6 +280,8 @@ export const HistoryPillarSection: React.FC<
   kingdomsRoute = 'archival-cartography?tab=kingdoms',
   onNavigateTab,
 }) => {
+  const _ed = useLocaleNamespace('editorial');
+  const ph = (k: string) => _ed(`tp_ph.${k}`);
   const independenceDisplay = headerData?.independenceDate || currentEntity.independenceYear || '—';
   const unMemberDisplay = headerData?.unMemberDate || '—';
 
@@ -289,27 +295,27 @@ export const HistoryPillarSection: React.FC<
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
-                  HISTORIOGRAPHY &amp; LIBERATION CHRONOLOGY
+                  {ph('hist_eyebrow')}
                 </span>
                 <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
                   <Landmark className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>{currentEntity.name} Sovereignty Milestones</span>
+                  <span>{ph('hist_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
             <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              From pre-colonial monarchies and trans-continental trading arteries to anti-colonial liberation struggles, constitutional declarations, and Pan-African solidarity.
+              {ph('hist_desc')}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
             <span className="text-amber-800 dark:text-amber-300">
-              Proclaimed {independenceDisplay}
+              {ph('hist_proclaimed').replace('{date}', String(independenceDisplay))}
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-zinc-700 dark:text-zinc-300">
-              UN Admission {unMemberDisplay}
+              {ph('hist_un_admit').replace('{date}', String(unMemberDisplay))}
             </span>
           </div>
         </div>
@@ -323,10 +329,10 @@ export const HistoryPillarSection: React.FC<
                 </div>
                 <div>
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
-                    TRANSATLANTIC RESEARCH ARCHIVE
+                    {ph('hist_arc_eyebrow')}
                   </span>
                   <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
-                    Slave Voyages &amp; Master Reports
+                    {ph('hist_arc_title')}
                   </h4>
                 </div>
               </div>
@@ -335,14 +341,14 @@ export const HistoryPillarSection: React.FC<
                   onClick={() => onNavigateTab('slave-trade')}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
                 >
-                  <span>Launch</span>
+                  <span>{ph('btn_launch')}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </button>
               )}
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              36,000+ trans-Atlantic voyages, coastal embarkation corridors, and curated literature syntheses on international law, reparations, and institutions.
+              {ph('hist_arc_desc')}
             </p>
           </div>
 
@@ -353,9 +359,9 @@ export const HistoryPillarSection: React.FC<
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
               <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
-                Slave Voyages
+                {ph('tile_voyages_t')}
               </div>
-              <div className="text-3xs text-zinc-500 truncate">36,000+ records</div>
+              <div className="text-3xs text-zinc-500 truncate">{ph('tile_voyages_s')}</div>
             </button>
 
             <button
@@ -364,9 +370,9 @@ export const HistoryPillarSection: React.FC<
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
               <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
-                Kingdoms Map
+                {ph('tile_kingdoms_t')}
               </div>
-              <div className="text-3xs text-zinc-500 truncate">1688–1851 Polities</div>
+              <div className="text-3xs text-zinc-500 truncate">{ph('tile_kingdoms_s')}</div>
             </button>
 
             <button
@@ -375,9 +381,9 @@ export const HistoryPillarSection: React.FC<
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
               <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
-                Foundations
+                {ph('tile_foundations_t')}
               </div>
-              <div className="text-3xs text-zinc-500 truncate">Economic history</div>
+              <div className="text-3xs text-zinc-500 truncate">{ph('tile_foundations_s')}</div>
             </button>
 
             <button
@@ -386,9 +392,9 @@ export const HistoryPillarSection: React.FC<
               className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
             >
               <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
-                Directory
+                {ph('tile_dir_t')}
               </div>
-              <div className="text-3xs text-zinc-500 truncate">10 Monographs</div>
+              <div className="text-3xs text-zinc-500 truncate">{ph('tile_dir_s')}</div>
             </button>
           </div>
         </div>
@@ -401,40 +407,40 @@ export const HistoryPillarSection: React.FC<
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-500" />
                 <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
-                  Constitutional &amp; Sovereign Genesis
+                  {ph('hist_const_h4')}
                 </h4>
               </div>
-              <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">Treaty Registry</span>
+              <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">{ph('hist_treaty_reg')}</span>
             </div>
 
             <div className="space-y-3 text-xs">
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
-                <div className="text-3xs font-mono text-zinc-500 uppercase">National Independence Proclamation</div>
+                <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_indep_lbl')}</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {independenceDisplay}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
-                  {headerData?.independenceFrom ? `Independence from ${headerData.independenceFrom}` : 'National Sovereignty formally documented'}
+                  {headerData?.independenceFrom ? ph('hist_indep_from').replace('{from}', headerData.independenceFrom) : ph('hist_indep_fallback')}
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
-                <div className="text-3xs font-mono text-zinc-500 uppercase">United Nations General Assembly</div>
+                <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_un_lbl')}</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {unMemberDisplay}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
-                  {headerData?.unStatus || 'United Nations membership record'}
+                  {headerData?.unStatus || ph('hist_un_fallback')}
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
-                <div className="text-3xs font-mono text-zinc-500 uppercase">Form of Government</div>
+                <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_gov_lbl')}</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
                   {headerData?.governmentType || currentEntity.governmentType || '—'}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
-                  Constitutional authority exercising sovereign jurisdiction
+                  {ph('hist_gov_desc')}
                 </div>
               </div>
             </div>
@@ -459,6 +465,9 @@ export const PeoplePillarSection: React.FC<
   ethnicTreeRoute = 'ethnic-tree',
   onNavigateTab,
 }) => {
+  const tOr = useTOr();
+  const _ed = useLocaleNamespace('editorial');
+  const ph = (k: string) => _ed(`tp_ph.${k}`);
   const rawPop = atlas.getIndicatorValue(currentEntity.id, 'SP.POP.TOTL');
   const factPop = currentEntity.facts?.population ? parseFloat(currentEntity.facts.population) : NaN;
   const populationDisplay =
@@ -484,8 +493,8 @@ export const PeoplePillarSection: React.FC<
     currentEntity.facts?.lifeExpectancy && Number.isFinite(parseFloat(String(currentEntity.facts.lifeExpectancy)))
       ? parseFloat(String(currentEntity.facts.lifeExpectancy))
       : atlas.getIndicatorValue(currentEntity.id, 'SP.DYN.LE00.IN');
-  const lifeExpShort = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? `${rawLifeExp.toFixed(1)}y` : '—';
-  const lifeExpFull = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? `${rawLifeExp.toFixed(1)} Years` : '—';
+  const lifeExpShort = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? `${rawLifeExp.toFixed(1)}${tOr('pillars.yrs_short')}` : '—';
+  const lifeExpFull = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? ph('peop_yrs_full').replace('{v}', rawLifeExp.toFixed(1)) : '—';
 
   const literacyDisplay = formatPctMetric(
     currentEntity.facts?.literacyRate,
@@ -494,7 +503,7 @@ export const PeoplePillarSection: React.FC<
 
   const medianAgeVal = atlas.getIndicatorValue(currentEntity.id, 'SP.POP.MEDN.AGE');
   const medianAgeDisplay =
-    medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}y` : '—';
+    medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}${tOr('pillars.yrs_short')}` : '—';
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
@@ -506,23 +515,23 @@ export const PeoplePillarSection: React.FC<
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
-                  DEMOGRAPHY, GENERATIONAL VIGOR &amp; HDI
+                  {ph('peop_eyebrow')}
                 </span>
                 <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
                   <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
-                  <span>{currentEntity.name} Human Capital</span>
+                  <span>{ph('peop_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
             <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              Age cohort distribution, demographic transition indicators, urbanization rates, human capital indices, and longevity across {currentEntity.name}.
+              {ph('peop_desc').replace('{name}', currentEntity.name)}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
             <span className="text-zinc-800 dark:text-zinc-200">
-              {populationDisplay !== '—' ? `${populationDisplay} Population` : 'Population —'}
+              {populationDisplay !== '—' ? ph('peop_pop_val').replace('{pop}', populationDisplay) : ph('peop_pop_na')}
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-indigo-800 dark:text-indigo-300">
@@ -535,7 +544,7 @@ export const PeoplePillarSection: React.FC<
                 className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold font-sans transition-all shadow-xs cursor-pointer ml-auto"
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Ethnic Tree</span>
+                <span>{ph('btn_ethnic_tree')}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -551,10 +560,10 @@ export const PeoplePillarSection: React.FC<
                 </div>
                 <div>
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-400 block">
-                    YOUTH VANGUARD &amp; LONGEVITY
+                    {ph('peop_yth_eyebrow')}
                   </span>
                   <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
-                    Generational Capital &amp; Vitality
+                    {ph('peop_yth_title')}
                   </h4>
                 </div>
               </div>
@@ -564,21 +573,21 @@ export const PeoplePillarSection: React.FC<
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              National median age and longevity snapshot paired with UN DESA demographic cohort patterns across {currentEntity.subregion}.
+              {ph('peop_yth_desc').replace('{sub}', currentEntity.subregion)}
             </p>
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-indigo-200/60 dark:border-indigo-800/40 text-center">
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Median Age</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_med_age')}</div>
               <div className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">{medianAgeDisplay}</div>
             </div>
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Urban</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_urban')}</div>
               <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">{urbanDisplay}</div>
             </div>
             <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Life Exp</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_life_exp')}</div>
               <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">{lifeExpShort}</div>
             </div>
           </div>
@@ -590,15 +599,15 @@ export const PeoplePillarSection: React.FC<
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
             <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
               <Sparkles className="w-4 h-4 text-indigo-500" />
-              Continental Age Cohorts
+              {ph('peop_cohorts_h4')}
             </h4>
-            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">AU Avg (UN DESA)</span>
+            <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">{ph('peop_au_avg')}</span>
           </div>
 
           <div className="space-y-3">
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="text-zinc-600 dark:text-zinc-400">Youth (Under 25 Years, AU Avg)</span>
+                <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_youth')}</span>
                 <span className="font-mono text-indigo-600 dark:text-indigo-400">~60%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -608,7 +617,7 @@ export const PeoplePillarSection: React.FC<
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="text-zinc-600 dark:text-zinc-400">Working Age (25–64, AU Avg)</span>
+                <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_work')}</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">~36%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -618,7 +627,7 @@ export const PeoplePillarSection: React.FC<
 
             <div>
               <div className="flex justify-between text-xs font-semibold mb-1">
-                <span className="text-zinc-600 dark:text-zinc-400">Elders (65+ Years, AU Avg)</span>
+                <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_elders')}</span>
                 <span className="font-mono text-amber-600 dark:text-amber-400">~4%</span>
               </div>
               <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
@@ -628,7 +637,7 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
-            Continental UN DESA age-structure benchmark shown alongside {currentEntity.name}&apos;s indexed median age ({medianAgeDisplay}).
+            {ph('peop_cohorts_foot').replace('{name}', currentEntity.name).replace('{age}', medianAgeDisplay)}
           </p>
         </div>
 
@@ -636,14 +645,14 @@ export const PeoplePillarSection: React.FC<
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
             <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
               <Building className="w-4 h-4 text-emerald-500" />
-              Urbanization &amp; Conurbations
+              {ph('peop_urb_h4')}
             </h4>
             <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">UN Habitat</span>
           </div>
 
           <div className="space-y-3">
             <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Capital Conurbation</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_cap_conurb')}</div>
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {headerData?.capital || currentEntity.capital || '—'}
               </div>
@@ -651,13 +660,13 @@ export const PeoplePillarSection: React.FC<
 
             <div className="grid grid-cols-2 gap-2 text-xs">
               <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Urban Share</div>
+                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_urb_share')}</div>
                 <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
                   {urbanDisplay}
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Population</div>
+                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{tOr('country.population_label')}</div>
                 <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {populationDisplay}
                 </div>
@@ -666,7 +675,7 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
-            Infrastructure expansion connecting peri-urban growth corridors with regional trading nodes.
+            {ph('peop_urb_foot')}
           </p>
         </div>
 
@@ -674,21 +683,21 @@ export const PeoplePillarSection: React.FC<
           <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
             <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
               <Activity className="w-4 h-4 text-rose-500" />
-              Human Capital &amp; Longevity
+              {ph('peop_hc_h4')}
             </h4>
             <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">UNDP HDR</span>
           </div>
 
           <div className="space-y-3">
             <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Life Expectancy at Birth</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_le_birth')}</div>
               <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {lifeExpFull}
               </div>
             </div>
 
             <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">Adult Literacy Rate</div>
+              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_lit_rate')}</div>
               <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {literacyDisplay}
               </div>
@@ -696,7 +705,7 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
-            Documented outcomes across higher education, primary schooling, and community healthcare networks.
+            {ph('peop_hc_foot')}
           </p>
         </div>
       </div>

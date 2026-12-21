@@ -25,7 +25,7 @@ import {
   dispatchViewportKeyboardShortcut,
   isScrollablePanelTarget,
 } from '../../hooks/usePanZoomViewport';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface ActualSvgOverlayViewerProps {
   onSelectReport?: (reportId: string) => void;
@@ -127,12 +127,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   onNavigateToSlaveTrade
 }) => {
   useEthnicTreeDataLoaded();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
   // SVG Content state (pre-extracted to CSSStyleSheet + CSP-clean SVG markup)
   const [svgAsset, setSvgAsset] = useState<CspSafeSvgResult>(() =>
     extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG)
@@ -326,13 +322,13 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
       const content = await readUploadedTextFile(file, {
         allowedExtensions: ['.svg'],
         allowedMimeTypes: ['image/svg+xml'],
-        invalidTypeErrorMessage: 'Please upload a valid .svg vector file.',
-        maxSizeErrorMessage: 'The uploaded SVG exceeds the 10 MB maximum file size.',
+        invalidTypeErrorMessage: ed('svg_ov.err_invalid_file'),
+        maxSizeErrorMessage: ed('svg_ov.err_max_size'),
       });
       if (content && /<svg(?=[\s>])/i.test(content)) {
         const extracted: CspSafeSvgResult = extractCspSafeSvg(content);
         if (!/<svg(?=[\s>])/i.test(extracted.svgMarkup)) {
-          setUploadError('The uploaded SVG did not contain valid vector markup.');
+          setUploadError(ed('svg_ov.err_invalid_markup'));
           return;
         }
         setSvgAsset(extracted);
@@ -342,10 +338,10 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         setUploadError(null);
         handleResetCamera();
       } else {
-        setUploadError('The uploaded file does not contain valid SVG markup.');
+        setUploadError(ed('svg_ov.err_invalid_markup'));
       }
     } catch (err) {
-      setUploadError(err instanceof Error ? err.message : 'Failed to read the uploaded SVG file. Please try again.');
+      setUploadError(err instanceof Error ? err.message : ed('svg_ov.err_read'));
     }
   };
 
@@ -407,6 +403,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                 <button
                   type="button"
                   onClick={() => setSearchQuery('')}
+                  aria-label={ed('svg_ov.clear_search_aria')}
                   className="text-zinc-500 hover:text-zinc-300 p-0.5"
                 >
                   <X className="w-3 h-3" />
@@ -688,7 +685,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
             setIsUploadModalOpen(false);
             handleResetCamera();
           } else {
-            setUploadError('Pasted code does not contain valid SVG markup.');
+            setUploadError(ed('svg_ov.err_pasted'));
           }
         }}
         onClose={() => {

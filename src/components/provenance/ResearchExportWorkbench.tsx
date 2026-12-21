@@ -29,8 +29,11 @@ import {
   unpinExtendedOfflineArchive,
   unpinOfflineArchiveTier,
 } from '../../utils/offlineArchivePin';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export const ResearchExportWorkbench: React.FC = () => {
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
   const [storageEstimate, setStorageEstimate] = useState<{ usageMB: number; quotaMB: number } | null>(null);
   const [isPinningArchive, setIsPinningArchive] = useState(false);
@@ -70,7 +73,7 @@ export const ResearchExportWorkbench: React.FC = () => {
   const handlePinExtendedArchive = async () => {
     if (!isExtendedArchivePinSupported() || isPinningArchive) return;
     setIsPinningArchive(true);
-    setPinProgress({ completed: 0, total: 1, currentLabel: 'Preparing offline bundles' });
+    setPinProgress({ completed: 0, total: 1, currentLabel: tOr('quality.preparing_bundles', 'Preparing offline bundles') });
     try {
       await pinExtendedOfflineArchive({
         onProgress: (prog) => setPinProgress(prog),
@@ -85,7 +88,7 @@ export const ResearchExportWorkbench: React.FC = () => {
   const handlePinTier = async (tierId: OfflineArchiveTierId) => {
     if (!isExtendedArchivePinSupported() || isPinningArchive) return;
     setIsPinningArchive(true);
-    setPinProgress({ completed: 0, total: 1, currentLabel: 'Preparing bundle', tierId });
+    setPinProgress({ completed: 0, total: 1, currentLabel: tOr('quality.preparing_bundle', 'Preparing bundle'), tierId });
     try {
       await pinOfflineArchiveTier(tierId, (prog) => setPinProgress(prog));
       await refreshArchiveMetrics();
@@ -123,13 +126,13 @@ export const ResearchExportWorkbench: React.FC = () => {
         <div>
           <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-md bg-[#3F6955]/10 text-[#3F6955] dark:text-[#6EA88F] text-2xs font-mono font-semibold mb-1">
             <FileSpreadsheet className="w-3.5 h-3.5" />
-            <span>RESEARCH DATA WORKBENCH</span>
+            <span>{tOr('quality.workbench_eyebrow', 'RESEARCH DATA WORKBENCH')}</span>
           </div>
           <h3 className="font-serif text-xl font-bold text-[#1E1E1C] dark:text-parchment">
-            Empirical Data &amp; Citation Export Engine
+            {tOr('quality.workbench_title', 'Empirical Data & Citation Export Engine')}
           </h3>
           <p className="text-xs text-[#66665E] dark:text-report-muted-dark mt-0.5">
-            Directly download normalized macro indicators, historical voyage matrices, and BibTeX citations for academic peer-review
+            {e('quality.workbench_subtitle')}
           </p>
         </div>
       </div>
@@ -141,16 +144,16 @@ export const ResearchExportWorkbench: React.FC = () => {
             <div className="w-9 h-9 rounded-xl bg-[#3F6955]/10 flex items-center justify-center text-[#3F6955] dark:text-[#6EA88F]">
               <FileSpreadsheet className="w-5 h-5" />
             </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">54 Nations Master Matrix</h4>
+            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_csv_title', '54 Nations Master Matrix')}</h4>
             <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              Full tabular dataset with ISO codes, capitals, populations, and all 50+ normalized socio-economic indicators.
+              {e('quality.export_csv_desc')}
             </p>
           </div>
           <button
             onClick={() => exportCountriesToCsv()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Download CSV (.csv)
+            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_csv', 'Download CSV (.csv)')}
           </button>
         </div>
 
@@ -160,16 +163,16 @@ export const ResearchExportWorkbench: React.FC = () => {
             <div className="w-9 h-9 rounded-xl bg-[#3B5B75]/10 flex items-center justify-center text-[#3B5B75] dark:text-[#8BB4D9]">
               <FileCode className="w-5 h-5" />
             </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">Complete JSON Catalog</h4>
+            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_json_title', 'Complete JSON Catalog')}</h4>
             <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              Machine-readable schema containing nested country profiles, coordinates, time series, and source metadata.
+              {e('quality.export_json_desc')}
             </p>
           </div>
           <button
             onClick={() => exportCountriesToJson()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Download JSON (.json)
+            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_json', 'Download JSON (.json)')}
           </button>
         </div>
 
@@ -179,16 +182,16 @@ export const ResearchExportWorkbench: React.FC = () => {
             <div className="w-9 h-9 rounded-xl bg-[#A64E3E]/10 flex items-center justify-center text-[#A64E3E] dark:text-[#E27A68]">
               <Layers className="w-5 h-5" />
             </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">SlaveVoyages Matrix</h4>
+            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_voyages_title', 'SlaveVoyages Matrix')}</h4>
             <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              Trans-Atlantic regional route flows, captive volumes, mortality rates, and primary carrier distributions.
+              {e('quality.export_voyages_desc')}
             </p>
           </div>
           <button
             onClick={() => exportSlaveVoyagesToCsv()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Download CSV (.csv)
+            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_csv', 'Download CSV (.csv)')}
           </button>
         </div>
 
@@ -198,16 +201,16 @@ export const ResearchExportWorkbench: React.FC = () => {
             <div className="w-9 h-9 rounded-xl bg-[#9E6A2E]/10 flex items-center justify-center text-[#9E6A2E] dark:text-[#E0A865]">
               <BookOpen className="w-5 h-5" />
             </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">BibTeX Citations</h4>
+            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_bibtex_title', 'BibTeX Citations')}</h4>
             <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              Formatted citations for Nunn (2008), Micheletti (2020), Fortes-Lima (2017), Whatley (2014), and WDI.
+              {e('quality.export_bibtex_desc')}
             </p>
           </div>
           <button
             onClick={() => exportAcademicBibtex()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
-            <Download className="w-3.5 h-3.5" /> Download BibTeX (.bib)
+            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_bibtex', 'Download BibTeX (.bib)')}
           </button>
         </div>
       </div>
@@ -218,14 +221,14 @@ export const ResearchExportWorkbench: React.FC = () => {
             <div className="space-y-1">
               <div className="flex items-center gap-2 text-xs font-semibold text-[#1E1E1C] dark:text-parchment">
                 <HardDrive className="w-4 h-4 text-[#3F6955] dark:text-[#6EA88F]" />
-                <span>Extended Field Offline Archive</span>
+                <span>{tOr('quality.offline_archive_title', 'Extended Field Offline Archive')}</span>
               </div>
               <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-                Pin vector plates (<span className="font-mono">afriata-ethnic-tree.svg</span>, <span className="font-mono">africa-final.svg</span>) and archival JSON indexes selectively for offline fieldwork.
+                {e('quality.offline_archive_desc')}
               </p>
               {storageEstimate && (
                 <p className="text-2xs font-mono tabular-nums text-[#66665E] dark:text-report-muted-dark">
-                  Cache Storage: {storageEstimate.usageMB.toFixed(1)} MB used{storageEstimate.quotaMB > 0 ? ` · ${storageEstimate.quotaMB.toLocaleString()} MB available quota` : ''}
+                  {tOr('quality.cache_storage', 'Cache Storage')}: {storageEstimate.usageMB.toFixed(1)} MB {tOr('quality.used_word', 'used')}{storageEstimate.quotaMB > 0 ? ` · ${storageEstimate.quotaMB.toLocaleString()} MB ${tOr('quality.quota_word', 'available quota')}` : ''}
                 </p>
               )}
             </div>
@@ -243,12 +246,12 @@ export const ResearchExportWorkbench: React.FC = () => {
                 {archivePinStatus?.tiers?.length && archivePinStatus.tiers.every((t) => t.isPinned) ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5" />
-                    <span>All Tiers Pinned</span>
+                    <span>{tOr('quality.all_tiers_pinned', 'All Tiers Pinned')}</span>
                   </>
                 ) : (
                   <>
                     <Download className="w-3.5 h-3.5" />
-                    <span>{isPinningArchive ? 'Pinning Archive...' : 'Pin All Offline Packs'}</span>
+                    <span>{isPinningArchive ? tOr('quality.pinning_archive', 'Pinning Archive...') : tOr('quality.pin_all_packs', 'Pin All Offline Packs')}</span>
                   </>
                 )}
               </button>
@@ -259,7 +262,7 @@ export const ResearchExportWorkbench: React.FC = () => {
                   disabled={isPinningArchive}
                   className="py-2 px-3 rounded-xl border border-report-border dark:border-report-border-dark text-xs font-semibold text-[#1E1E1C] dark:text-parchment hover:bg-parchment dark:hover:bg-[#1E201B] transition-colors cursor-pointer disabled:opacity-60"
                 >
-                  Clear All
+                  {tOr('quality.clear_all', 'Clear All')}
                 </button>
               )}
             </div>
@@ -273,7 +276,7 @@ export const ResearchExportWorkbench: React.FC = () => {
               </div>
               <div
                 role="progressbar"
-                aria-label="Offline archive pinning progress"
+                aria-label={tOr('quality.pin_progress_aria', 'Offline archive pinning progress')}
                 aria-valuemin={0}
                 aria-valuemax={Math.max(1, pinProgress.total)}
                 aria-valuenow={pinProgress.completed}
@@ -309,7 +312,7 @@ export const ResearchExportWorkbench: React.FC = () => {
                     <div className="flex items-center gap-2 text-xs font-semibold text-[#1E1E1C] dark:text-parchment">
                       <span>{tier.label}</span>
                       <span className="text-3xs font-mono font-normal text-[#66665E] dark:text-report-muted-dark">
-                        {tier.estimatedSizeLabel} · {tier.totalCount} items
+                        {tier.estimatedSizeLabel} · {tier.totalCount} {tOr('quality.items_word', 'items')}
                       </span>
                     </div>
                     <p className="text-2xs text-[#66665E] dark:text-report-muted-dark truncate">
@@ -330,12 +333,12 @@ export const ResearchExportWorkbench: React.FC = () => {
                       {tier.isPinned ? (
                         <>
                           <CheckCircle2 className="w-3 h-3" />
-                          <span>Pinned · Unpin</span>
+                          <span>{tOr('quality.pinned_unpin', 'Pinned · Unpin')}</span>
                         </>
                       ) : (
                         <>
                           <Download className="w-3 h-3" />
-                          <span>Pin Pack</span>
+                          <span>{tOr('quality.pin_pack', 'Pin Pack')}</span>
                         </>
                       )}
                     </button>
@@ -350,10 +353,10 @@ export const ResearchExportWorkbench: React.FC = () => {
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-xs font-semibold text-[#1E1E1C] dark:text-parchment">
               <Scale className="w-4 h-4 text-[#9E6A2E] dark:text-[#E0A865]" />
-              <span>Errata &amp; Data Correction Protocol</span>
+              <span>{tOr('quality.errata_title', 'Errata & Data Correction Protocol')}</span>
             </div>
             <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              Tracked under <span className="font-mono">CORRECTIONS.md</span> · Report series discrepancies or source updates for documented peer review.
+              {e('quality.errata_desc')}
             </p>
           </div>
           <a
@@ -362,7 +365,7 @@ export const ResearchExportWorkbench: React.FC = () => {
             rel="noopener noreferrer"
             className="shrink-0 inline-flex items-center justify-center gap-1.5 py-2 px-3.5 rounded-xl border border-report-border dark:border-report-border-dark text-xs font-semibold text-[#1E1E1C] dark:text-parchment hover:bg-parchment dark:hover:bg-[#1E201B] transition-colors"
           >
-            <span>Submit Variance Report</span>
+            <span>{tOr('quality.submit_variance', 'Submit Variance Report')}</span>
             <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>

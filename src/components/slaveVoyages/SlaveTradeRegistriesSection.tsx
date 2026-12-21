@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../../utils/motion';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export type RegistrySubTab = 'voyages' | 'routes' | 'people' | 'enslavers';
 
@@ -59,9 +59,8 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
   onSelectVoyage,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
   const [peopleSearch, setPeopleSearch] = useState('');
   const [enslaverSearch, setEnslaverSearch] = useState('');
   const [showMobileVoyageFilters, setShowMobileVoyageFilters] = useState(false);
@@ -100,7 +99,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
       {/* Sub-View Segmented Switcher */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <AtlasTabList
-          ariaLabel="Archive registry datasets"
+          ariaLabel={ed('sv_reg.tabs_aria')}
           value={activeSubTab}
           onChange={onSelectSubTab}
           className="flex items-center gap-1 overflow-x-auto no-scrollbar p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
@@ -242,7 +241,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </label>
                   <AtlasSelect
                     id="sv-embark-region"
-                    aria-label="Filter voyages by African embarkation coast"
+                    aria-label={ed('sv_reg.embark_aria')}
                     value={filters.embarkationRegions[0] || ''}
                     onChange={(e) => onUpdateFilters({ embarkationRegions: e.target.value ? [e.target.value as AfricanEmbarkationRegion] : [] })}
                     accent="emerald"
@@ -266,7 +265,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </label>
                   <AtlasSelect
                     id="sv-disembark-region"
-                    aria-label="Filter voyages by American landing zone"
+                    aria-label={ed('sv_reg.disembark_aria')}
                     value={filters.disembarkationRegions[0] || ''}
                     onChange={(e) => onUpdateFilters({ disembarkationRegions: e.target.value ? [e.target.value as AmericanDisembarkationRegion] : [] })}
                     accent="emerald"
@@ -290,7 +289,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </label>
                   <AtlasSelect
                     id="sv-carrier"
-                    aria-label="Filter voyages by carrier nationality"
+                    aria-label={ed('sv_reg.carrier_aria')}
                     value={filters.carriers[0] || ''}
                     onChange={(e) => onUpdateFilters({ carriers: e.target.value ? [e.target.value as CarrierNationality] : [] })}
                     accent="emerald"
@@ -345,7 +344,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                         const val = Math.max(1514, Math.min(filters.yearRange[1], Number(e.target.value) || 1514));
                         onUpdateFilters({ yearRange: [val, filters.yearRange[1]] });
                       }}
-                      aria-label="Start departure year"
+                      aria-label={ed('sv_reg.year_from_aria')}
                       className="w-20 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
                     />
                   </label>
@@ -360,7 +359,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                         const val = Math.min(1866, Math.max(filters.yearRange[0], Number(e.target.value) || 1866));
                         onUpdateFilters({ yearRange: [filters.yearRange[0], val] });
                       }}
-                      aria-label="End departure year"
+                      aria-label={ed('sv_reg.year_to_aria')}
                       className="w-20 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
                     />
                   </label>
@@ -372,7 +371,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       max={100}
                       value={filters.minMortalityRate}
                       onChange={(e) => onUpdateFilters({ minMortalityRate: Math.max(0, Math.min(100, Number(e.target.value) || 0)) })}
-                      aria-label="Minimum mortality percentage"
+                      aria-label={ed('sv_reg.min_mort_aria')}
                       className="w-16 px-2 py-1 rounded-lg bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 tabular-nums"
                     />
                   </label>
@@ -480,7 +479,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                             {v.vessel.name}
                           </div>
                           <div className="text-3xs text-zinc-500">
-                            {v.vessel.rig || 'Sailing Ship'} · {v.vessel.tonnage ? `${v.vessel.tonnage} tons` : 'Imputed tonnage'}
+                            {v.vessel.rig || ed('sv_reg.sailing_ship')} · {v.vessel.tonnage ? ed('sv_reg.tons_fmt').replace('{tons}', String(v.vessel.tonnage)) : ed('sv_reg.imputed_tonnage')}
                           </div>
                         </td>
                         <td className="py-3 px-4">
@@ -626,7 +625,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
                 <input
                   type="text"
-                  aria-label="Search liberated Africans database"
+                  aria-label={ed('sv_reg.origins_aria')}
                   placeholder={tOr('slave_trade.origins_search_ph', 'Search by African name, language, vessel...')}
                   value={peopleSearch}
                   onChange={(e) => setPeopleSearch(e.target.value)}
@@ -664,7 +663,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     </div>
                     <div>
                       <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.age_stature', 'Age / Stature')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.age} yrs · {person.statureInches} in ({person.statureCm} cm)</p>
+                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ed('sv_reg.age_stature_fmt').replace('{age}', String(person.age)).replace('{inches}', String(person.statureInches)).replace('{cm}', String(person.statureCm))}</p>
                     </div>
                     <div>
                       <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.vessel_interception', 'Vessel of Interception')}</p>
@@ -709,7 +708,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 <Search className="w-4 h-4 absolute left-3 top-2.5 text-zinc-400" />
                 <input
                   type="text"
-                  aria-label="Search enslavers registry"
+                  aria-label={ed('sv_reg.enslavers_aria')}
                   placeholder={tOr('slave_trade.enslavers_search_ph', 'Search enslaver, port, nation...')}
                   value={enslaverSearch}
                   onChange={(e) => setEnslaverSearch(e.target.value)}

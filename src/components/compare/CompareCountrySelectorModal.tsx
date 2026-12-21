@@ -6,6 +6,7 @@ import { AtlasDialog } from '../common/AtlasDialog';
 import { AtlasTabList } from '../common/AtlasTabList';
 import { StaggerGrid, StaggerGridItem, SlidingPill, SPRING_SNAPPY } from '../../utils/motion';
 import { Globe, Search, Check, X } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CompareCountrySelectorModalProps {
   isOpen: boolean;
@@ -17,12 +18,12 @@ export interface CompareCountrySelectorModalProps {
 }
 
 const REGION_OPTIONS = [
-  { id: 'ALL', label: 'All Regions' },
-  { id: 'Northern Africa', label: 'Northern Africa' },
-  { id: 'Western Africa', label: 'Western Africa' },
-  { id: 'Central Africa', label: 'Central Africa' },
-  { id: 'Eastern Africa', label: 'Eastern Africa' },
-  { id: 'Southern Africa', label: 'Southern Africa' },
+  { id: 'ALL', key: 'region_all' },
+  { id: 'Northern Africa', key: 'region_north' },
+  { id: 'Western Africa', key: 'region_west' },
+  { id: 'Central Africa', key: 'region_central' },
+  { id: 'Eastern Africa', key: 'region_east' },
+  { id: 'Southern Africa', key: 'region_south' },
 ];
 
 export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalProps> = ({
@@ -35,6 +36,8 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
 }) => {
   const [selectorSearch, setSelectorSearch] = useState('');
   const [selectedRegionFilter, setSelectedRegionFilter] = useState<string>('ALL');
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`compare_sel.${k}`);
 
   const allEntities = atlas.getAllEntities();
 
@@ -72,20 +75,20 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
         <div>
           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-2xs font-mono tabular-nums">
             <span className="font-bold text-emerald-700 dark:text-emerald-300">
-              {swapTargetIndex !== null ? `SWAPPING SLOT ${swapTargetIndex + 1}` : 'ADD NATION TO COMPARISON'}
+              {swapTargetIndex !== null ? d('swap_slot').replace('{slot}', String(swapTargetIndex + 1)) : d('add_nation')}
             </span>
             <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
             <span className="text-zinc-500">
-              {selectedIds.length}/4 Active Slots
+              {d('active_slots').replace('{count}', String(selectedIds.length))}
             </span>
           </div>
           <h2 id="country-selector-modal-title" className="text-lg sm:text-xl md:text-2xl font-bold font-display text-zinc-900 dark:text-zinc-100 mt-1">
             {swapTargetIndex !== null
-              ? `Replace ${atlas.getEntity(selectedIds[swapTargetIndex])?.name || 'Selected Nation'}`
-              : 'Choose an African Nation to Compare'}
+              ? d('replace_heading').replace('{name}', atlas.getEntity(selectedIds[swapTargetIndex])?.name || d('selected_nation'))
+              : d('choose_heading')}
           </h2>
           <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
-            Select from 54 sovereign African states across all UN M49 macro-geoschemes.
+            {d('subtitle')}
           </p>
         </div>
 
@@ -93,7 +96,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
           type="button"
           onClick={onClose}
           className="min-touch-target rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-300 transition-colors cursor-pointer shrink-0"
-          aria-label="Close country selector"
+          aria-label={d('close_aria')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -107,7 +110,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
             type="text"
             value={selectorSearch}
             onChange={e => setSelectorSearch(e.target.value)}
-            placeholder="Search by country name, ISO code (e.g. NGA, KEN, MAR), or capital..."
+            placeholder={d('search_ph')}
             className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans"
             autoFocus
           />
@@ -115,7 +118,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
             <button
               type="button"
               onClick={() => setSelectorSearch('')}
-              aria-label="Clear search"
+              aria-label={d('clear_search')}
               className="min-touch-target absolute end-1 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
@@ -124,11 +127,11 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
         </div>
 
         <AtlasTabList<string>
-          ariaLabel="Geoscheme region filter"
+          ariaLabel={d('region_filter_aria')}
           className="flex flex-nowrap overflow-x-auto scroll-shadow-x no-scrollbar sm:flex-wrap items-center gap-1.5 pb-1 sm:pb-0"
           value={selectedRegionFilter}
           onChange={setSelectedRegionFilter}
-          items={REGION_OPTIONS.map((opt) => ({ id: opt.id, label: opt.label }))}
+          items={REGION_OPTIONS.map((opt) => ({ id: opt.id, label: d(opt.key) }))}
           getTabClassName={(_item, isSelected) =>
             `relative px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl text-xs font-semibold transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
               isSelected
@@ -153,8 +156,8 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
         {candidateCountries.length === 0 ? (
           <div className="py-12 text-center text-zinc-500">
             <Globe className="w-8 h-8 mx-auto text-zinc-400 mb-2 opacity-50" />
-            <p className="text-sm font-semibold">No countries matching &ldquo;{selectorSearch}&rdquo;</p>
-            <p className="text-xs text-zinc-400 mt-1">Try searching for a different name, ISO code, or reset the regional filter.</p>
+            <p className="text-sm font-semibold">{d('empty_title').replace('{query}', selectorSearch)}</p>
+            <p className="text-xs text-zinc-400 mt-1">{d('empty_hint')}</p>
           </div>
         ) : (
           <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
@@ -195,18 +198,18 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
 
                       {isCurrentlyCompared ? (
                         <span className="inline-flex items-center gap-1 text-3xs font-mono font-bold text-emerald-700 dark:text-emerald-300 shrink-0">
-                          <Check className="w-3 h-3" /> In Matrix
+                          <Check className="w-3 h-3" /> {d('in_matrix')}
                         </span>
                       ) : (
                         <span className="inline-flex items-center gap-1 text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400 shrink-0">
-                          Select
+                          {d('select')}
                         </span>
                       )}
                     </div>
 
                     <div className="mt-3 pt-2 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-3xs font-mono text-zinc-500 tabular-nums">
-                      <span>Pop: {formatPopulation(pop)}</span>
-                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">GDP: {formatGDP(gdp)}</span>
+                      <span>{d('pop_label')} {formatPopulation(pop)}</span>
+                      <span className="font-semibold text-zinc-700 dark:text-zinc-300">{d('gdp_label')} {formatGDP(gdp)}</span>
                     </div>
                   </button>
                 </StaggerGridItem>
@@ -218,8 +221,8 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
 
       {/* Modal Footer */}
       <div className="p-3 sm:px-6 sm:py-3 safe-pb border-t border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-950 flex items-center justify-between text-xs text-zinc-500 font-mono tabular-nums shrink-0">
-        <span>Showing {candidateCountries.length} of 54 African Nations</span>
-        <span className="hidden sm:inline">Press Esc to Close</span>
+        <span>{d('showing_count').replace('{count}', String(candidateCountries.length))}</span>
+        <span className="hidden sm:inline">{d('esc_close')}</span>
       </div>
     </AtlasDialog>
   );

@@ -18,7 +18,7 @@ import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
 import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr } from '../i18n/LanguageContext';
 const ArchivalLoupeModal = lazyWithRetry(
   () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
   'ArchivalLoupeModal'
@@ -94,9 +94,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   onSelectSite,
   onNavigateTab
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   // Load custom ingested XML rows from localStorage or hydrate the curated Africa + Arab States registry lazily
   const [hasCustomXml, setHasCustomXml] = useState<boolean>(() => {
     const parsed = readStorageJson<UnescoSiteMetadata[] | null>(
@@ -346,7 +344,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="font-serif font-bold text-xs sm:text-sm md:text-base text-stone-900 dark:text-stone-100 whitespace-nowrap">
-                {i18n && i18n.language !== 'en' ? tOr('heritage.title', 'World Heritage') : 'UNESCO World Heritage Archive'}
+                {tOr('heritage.archive_title', 'UNESCO World Heritage Archive')}
               </h1>
               {activeMeta && (
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-900 dark:text-amber-300 font-mono text-4xs font-bold border border-amber-500/30 whitespace-nowrap">
@@ -358,7 +356,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                   type="button"
                   onClick={() => onSelectCountry(activeMeta.entityId!)}
                   className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  title={`Open ${activeEntity.name} Country Dossier`}
+                  title={tOr('heritage.open_dossier_tpl', 'Open {name} Country Dossier').replace('{name}', activeEntity.name)}
                 >
                   <CountryFlag entityId={activeMeta.entityId} size="xs" />
                   <span>{activeMeta.states}</span>
@@ -376,8 +374,8 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                   className="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-amber-900/10 hover:bg-amber-900/20 dark:bg-amber-400/10 dark:hover:bg-amber-400/20 text-3xs font-mono font-bold text-amber-900 dark:text-amber-300 border border-amber-900/20 dark:border-amber-400/25 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                   title={
                     activeKingdomMatch
-                      ? `Explore ${activeKingdomMatch.name} in Historical Kingdoms Atlas`
-                      : `Inspect "${activeToponymMatch!.antiqueName}" in Archival Cartography`
+                      ? tOr('heritage.explore_kingdom_tpl', 'Explore {name} in Historical Kingdoms Atlas').replace('{name}', activeKingdomMatch.name)
+                      : tOr('heritage.inspect_toponym_tpl', 'Inspect "{name}" in Archival Cartography').replace('{name}', activeToponymMatch!.antiqueName)
                   }
                 >
                   <Globe2 className="w-3 h-3 shrink-0" />
@@ -389,7 +387,9 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                   type="button"
                   onClick={() => navigateToAtlasRoute(buildEntityEthnicTreeRoute(activeEntity), onNavigateTab)}
                   className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  title={`Explore ${activeEthnicMatch} lineages for ${activeEntity.name} in Ancestral Tree of Life`}
+                  title={tOr('heritage.explore_ethnic_tpl', 'Explore {ethnic} lineages for {country} in Ancestral Tree of Life')
+                    .replace('{ethnic}', activeEthnicMatch)
+                    .replace('{country}', activeEntity.name)}
                 >
                   <Dna className="w-3 h-3 shrink-0 text-amber-700 dark:text-amber-400" />
                   <span>{activeEthnicMatch}</span>
@@ -400,7 +400,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                   type="button"
                   onClick={() => navigateToAtlasRoute(buildEntityLanguagesRoute(activeEntity), onNavigateTab)}
                   className="hidden lg:inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-800 dark:text-stone-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                  title={`Listen to ${activeMotherTongueMatch.language} in Languages & Audio`}
+                  title={tOr('heritage.listen_tongue_tpl', 'Listen to {lang} in Languages & Audio').replace('{lang}', activeMotherTongueMatch.language)}
                 >
                   <Volume2 className="w-3 h-3 shrink-0 text-teal-700 dark:text-teal-400" />
                   <span>{activeMotherTongueMatch.language}</span>
@@ -513,7 +513,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
                 ? 'bg-emerald-900/15 dark:bg-emerald-500/20 text-emerald-950 dark:text-emerald-300 border-emerald-600/40 dark:border-emerald-500/40 shadow-xs'
                 : 'bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-900 dark:hover:bg-stone-800 text-stone-700 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 border-stone-300/60 dark:border-stone-800'
             }`}
-            title="Open Ecological Biomes & Biospheres Catalog"
+            title={tOr('heritage.open_biomes_title', 'Open Ecological Biomes & Biospheres Catalog')}
           >
             <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span className="truncate max-w-[120px] sm:max-w-[150px]">
@@ -556,7 +556,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               setXmlImportStatus(null);
             }}
             className="px-2.5 py-1 rounded-xl bg-amber-900/10 hover:bg-amber-900/20 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 border border-amber-900/25 dark:border-amber-500/30 text-amber-900 dark:text-amber-300 text-2xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
-            title="Import Official UNESCO World Heritage XML (<query><row>...)"
+            title={tOr('heritage.import_xml_title', 'Import Official UNESCO World Heritage XML (<query><row>...)')}
           >
             <Upload className="w-3.5 h-3.5" />
             <span className="hidden sm:inline">{tOr('heritage.xml_button', 'UNESCO XML')}</span>

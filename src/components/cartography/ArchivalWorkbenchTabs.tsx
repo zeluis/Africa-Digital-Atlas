@@ -1,6 +1,7 @@
 import React from 'react';
 import { Compass, SlidersHorizontal, Wind } from 'lucide-react';
 import { AtlasTabList } from '../common/AtlasTabList';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export type ArchivalWorkbenchTab = 'curtain' | 'streamlines' | 'kingdoms';
 
@@ -20,14 +21,17 @@ const TAB_ACTIVE_STYLE: Record<ArchivalWorkbenchTab, string> = {
 export const ArchivalWorkbenchTabs: React.FC<ArchivalWorkbenchTabsProps> = ({
   activeTab,
   onSelectTab,
-  curtainLabel = 'Map Curtain',
+  curtainLabel,
   kingdomsCount,
 }) => {
-  const kingdomLabel = kingdomsCount !== undefined ? `Kingdoms (${kingdomsCount})` : 'Kingdoms';
+  const tOr = useTOr();
+  const resolvedCurtain = curtainLabel ?? tOr('cartography.tab_curtain', 'Map Curtain');
+  const kingdomsBase = tOr('cartography.tab_kingdoms', 'Kingdoms');
+  const kingdomLabel = kingdomsCount !== undefined ? `${kingdomsBase} (${kingdomsCount})` : kingdomsBase;
 
   return (
     <AtlasTabList<ArchivalWorkbenchTab>
-      ariaLabel="Archival cartography workbench modes"
+      ariaLabel={tOr('cartography.workbench_aria', 'Archival cartography workbench modes')}
       className="flex items-center gap-0.5 p-0.5 rounded-xl bg-black/5 dark:bg-white/5 border border-parchment-border dark:border-parchment-border-dark"
       value={activeTab}
       onChange={onSelectTab}
@@ -36,14 +40,14 @@ export const ArchivalWorkbenchTabs: React.FC<ArchivalWorkbenchTabsProps> = ({
           id: 'curtain',
           tabId: 'archival-workbench-tab-curtain',
           controlsId: 'archival-workbench-panel-curtain',
-          label: curtainLabel,
+          label: resolvedCurtain,
           icon: <SlidersHorizontal className="w-3 h-3" aria-hidden="true" />,
         },
         {
           id: 'streamlines',
           tabId: 'archival-workbench-tab-streamlines',
           controlsId: 'archival-workbench-panel-streamlines',
-          label: 'Streamlines',
+          label: tOr('cartography.tab_streamlines', 'Streamlines'),
           icon: <Wind className="w-3 h-3 text-cyan-400" aria-hidden="true" />,
         },
         {

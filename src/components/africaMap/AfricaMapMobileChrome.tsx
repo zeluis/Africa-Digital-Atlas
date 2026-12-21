@@ -2,7 +2,7 @@ import React from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { RotateCcw, Compass } from 'lucide-react';
 import { triggerHaptic } from '../../utils/mobileHaptics';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 import { DEFAULT_MAP_ZOOM } from './africaMapPresets';
 
 export interface AfricaMapMobileChromeProps {
@@ -18,12 +18,7 @@ export const AfricaMapMobileChrome: React.FC<AfricaMapMobileChromeProps> = ({
   panOffset,
   onResetZoom,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
 
   const isMoved = zoomLevel !== DEFAULT_MAP_ZOOM || panOffset.x !== 0 || panOffset.y !== 0;
 

@@ -6,6 +6,7 @@ import {
   TOPONYM_CONCORDANCE_INDEX,
   ToponymConcordanceItem,
 } from '../../data/preColonialKingdomsDetailed';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainToponymCrosshairsSvgProps {
   selectedToponymPin: ToponymConcordanceItem | null;
@@ -16,6 +17,7 @@ export const CurtainToponymCrosshairsSvg: React.FC<CurtainToponymCrosshairsSvgPr
   selectedToponymPin,
   onSelectToponymPin,
 }) => {
+  const e = useLocaleNamespace('editorial');
   return (
     <g id="toponymConcordanceCrosshairs" transform={AFRICA_FINAL_TRANSFORM} className="pointer-events-auto">
       {TOPONYM_CONCORDANCE_INDEX.map((item, idx) => {
@@ -30,7 +32,7 @@ export const CurtainToponymCrosshairsSvg: React.FC<CurtainToponymCrosshairsSvgPr
             tabIndex={0}
             role="button"
             aria-pressed={isSelected}
-            aria-label={`Toponym crosshair: ${item.antiqueName} (Modern: ${item.modernName}, ${item.modernCountry})`}
+            aria-label={e('top_pin.pin_aria', { antique: item.antiqueName, modern: item.modernName, country: item.modernCountry })}
             className="cursor-pointer group pointer-events-auto focus:outline-none focus-visible:outline-none"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
@@ -128,6 +130,8 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
   onSelectToponymPin,
   onOpenConcordance,
 }) => {
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const activeIdx = selectedToponymPin
     ? TOPONYM_CONCORDANCE_INDEX.findIndex((i) => i.antiqueName === selectedToponymPin.antiqueName)
     : -1;
@@ -145,7 +149,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
         <m.div
           data-pan-ignore="true"
           role="region"
-          aria-label={`Dual-era toponym details for ${selectedToponymPin.antiqueName}`}
+          aria-label={e('top_pin.placard_aria', { antique: selectedToponymPin.antiqueName })}
           initial={{ opacity: 0, scale: 0.95, y: 20 }}
           animate={{ opacity: 1, scale: 1, y: 0 }}
           exit={{ opacity: 0, scale: 0.95, y: 20 }}
@@ -159,7 +163,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-3xs font-mono uppercase tracking-wider text-rose-400 font-bold">
-                  Dual-Era Toponym Crosshair
+                  {e('top_pin.title')}
                   {activeIdx >= 0 ? ` · ${activeIdx + 1}/${TOPONYM_CONCORDANCE_INDEX.length}` : ''}
                 </div>
                 <h2 className="text-base font-serif font-bold text-stone-50 truncate">
@@ -174,8 +178,8 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStep(-1)}
-                    aria-label="Previous toponym crosshair"
-                    title="Previous toponym"
+                    aria-label={e('top_pin.prev_aria')}
+                    title={e('top_pin.prev_title')}
                     className="p-1 rounded hover:bg-stone-700 text-stone-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                   >
                     <ChevronLeft className="w-3.5 h-3.5" aria-hidden="true" />
@@ -183,8 +187,8 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
                   <button
                     type="button"
                     onClick={() => handleStep(1)}
-                    aria-label="Next toponym crosshair"
-                    title="Next toponym"
+                    aria-label={e('top_pin.next_aria')}
+                    title={e('top_pin.next_title')}
                     className="p-1 rounded hover:bg-stone-700 text-stone-300 hover:text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
                   >
                     <ChevronRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -198,12 +202,12 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
                 className="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/40 font-mono text-3xs font-bold transition-colors cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <BookOpen className="w-3 h-3" aria-hidden="true" />
-                <span>Concordance</span>
+                <span>{tOr('cartography.concordance')}</span>
               </button>
               <button
                 type="button"
                 onClick={() => onSelectToponymPin(null)}
-                aria-label="Close toponym placard"
+                aria-label={e('top_pin.close_aria')}
                 className="p-1 rounded-lg text-stone-400 hover:text-white hover:bg-stone-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400"
               >
                 <X className="w-4 h-4" aria-hidden="true" />
@@ -213,13 +217,13 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
 
           <div className="grid grid-cols-2 gap-3 py-3 text-xs">
             <div className="p-2.5 rounded-xl bg-stone-800/60 border border-stone-700/60">
-              <div className="text-4xs font-mono uppercase text-stone-400 font-bold">Modern Toponym &amp; Nation</div>
+              <div className="text-4xs font-mono uppercase text-stone-400 font-bold">{e('top_pin.modern_label')}</div>
               <div className="text-sm font-semibold text-emerald-300 mt-0.5">{selectedToponymPin.modernName}</div>
               <div className="text-2xs text-stone-300">{selectedToponymPin.modernCountry}</div>
             </div>
 
             <div className="p-2.5 rounded-xl bg-stone-800/60 border border-stone-700/60">
-              <div className="text-4xs font-mono uppercase text-stone-400 font-bold">Indigenous / Canonical Name</div>
+              <div className="text-4xs font-mono uppercase text-stone-400 font-bold">{e('top_pin.indigenous_label')}</div>
               <div className="text-sm font-semibold text-amber-300 mt-0.5">{selectedToponymPin.indigenousName}</div>
               <div className="text-3xs font-mono text-stone-400 mt-0.5">
                 {selectedToponymPin.coordinates[0].toFixed(2)}°N, {selectedToponymPin.coordinates[1].toFixed(2)}°E
@@ -232,7 +236,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
           </p>
 
           <div className="mt-2 text-3xs font-mono text-stone-400 flex items-center justify-between">
-            <span className="truncate">Source: {selectedToponymPin.plateSource}</span>
+            <span className="truncate">{tOr('slave_trade.source_label')} {selectedToponymPin.plateSource}</span>
             <span className="uppercase tracking-wider px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 font-bold">
               {selectedToponymPin.category}
             </span>

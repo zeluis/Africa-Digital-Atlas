@@ -20,6 +20,7 @@ import { ALL_AFRICAN_REGIONS_SET } from '../../utils/countryClassification';
 import { AntiquePlateCanvas } from './AntiquePlateCanvas';
 import { TradeCorridorVectorLayer } from './TradeCorridorParticleCanvas';
 import { PreColonialKingdomBeaconsLayer, type BorderVibrancy } from './PreColonialKingdomBeaconsLayer';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainSideBySideViewportProps {
   selectedPlate: HistoricalMapPlate;
@@ -114,6 +115,9 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
   selectedChronologyYear,
   activeCommodityFilter,
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   return (
     <div
       className="w-full h-full grid grid-cols-1 lg:grid-cols-2 gap-3 p-2 sm:p-3 relative overflow-hidden"
@@ -151,7 +155,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onZoomPane('plate', -0.2)}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Zoom Out Both Viewports' : 'Zoom Out Historical Plate'}
+            title={isSyncedPanZoom ? e('sbs_zoom_out_both') : e('sbs_zoom_out_plate')}
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
@@ -162,7 +166,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onZoomPane('plate', 0.2)}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Zoom In Both Viewports' : 'Zoom In Historical Plate'}
+            title={isSyncedPanZoom ? e('sbs_zoom_in_both') : e('sbs_zoom_in_plate')}
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -170,7 +174,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onResetPane('plate')}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Reset Both to 100%' : 'Reset Historical Plate to 100%'}
+            title={isSyncedPanZoom ? e('sbs_reset_both_pct') : e('sbs_reset_plate_pct')}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -204,7 +208,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
       >
         <div className="absolute top-2.5 left-2.5 z-20 flex items-center gap-2 max-w-[calc(100%-170px)] pointer-events-none">
           <div className="px-2.5 py-0.5 rounded-md bg-emerald-950/95 text-emerald-300 font-mono text-3xs font-bold border border-emerald-500/30 truncate shadow-xs">
-            2026 Sovereign Map (54 Nations)
+            {e('sbs_modern_map_badge')}
           </div>
         </div>
 
@@ -217,7 +221,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onZoomPane('vector', -0.2)}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Zoom Out Both Viewports' : 'Zoom Out Contemporary Map'}
+            title={isSyncedPanZoom ? e('sbs_zoom_out_both') : e('sbs_zoom_out_modern')}
           >
             <ZoomOut className="w-3.5 h-3.5" />
           </button>
@@ -228,7 +232,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onZoomPane('vector', 0.2)}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-200 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Zoom In Both Viewports' : 'Zoom In Contemporary Map'}
+            title={isSyncedPanZoom ? e('sbs_zoom_in_both') : e('sbs_zoom_in_modern')}
           >
             <ZoomIn className="w-3.5 h-3.5" />
           </button>
@@ -236,7 +240,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onResetPane('vector')}
             className="p-1 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title={isSyncedPanZoom ? 'Reset Both to 100%' : 'Reset Contemporary Map to 100%'}
+            title={isSyncedPanZoom ? e('sbs_reset_both_pct') : e('sbs_reset_modern_pct')}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -323,20 +327,20 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
               ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
               : 'bg-white/10 text-stone-300 hover:text-white'
           }`}
-          title={isSyncedPanZoom ? 'Pan & Zoom is Synchronized between panes (Click to unlock independent pan)' : 'Pan & Zoom is Independent (Click to synchronize)'}
+          title={isSyncedPanZoom ? e('sbs_synced_title') : e('sbs_independent_title')}
         >
           {isSyncedPanZoom ? <Link2 className="w-3.5 h-3.5" /> : <Unlink2 className="w-3.5 h-3.5 text-stone-400" />}
-          <span>{isSyncedPanZoom ? 'Pan & Zoom Synced' : 'Independent'}</span>
+          <span>{isSyncedPanZoom ? e('sbs_synced_label', 'Pan & Zoom Synced') : tOr('cartography.curtain_independent', 'Independent')}</span>
         </button>
 
         <div className="w-px h-4 bg-white/20 shrink-0" />
 
-        <div className="flex items-center gap-0.5" title="Directional Pan Nudge">
+        <div className="flex items-center gap-0.5" title={e('sbs_pan_nudge')}>
           <button
             type="button"
             onClick={() => onNudgePan(60, 0)}
             className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title="Pan Left"
+            title={e('sbs_pan_left')}
           >
             <ChevronLeft className="w-3.5 h-3.5" />
           </button>
@@ -344,7 +348,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onNudgePan(0, 60)}
             className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title="Pan Up"
+            title={e('sbs_pan_up')}
           >
             <ChevronUp className="w-3.5 h-3.5" />
           </button>
@@ -352,7 +356,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onNudgePan(0, -60)}
             className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title="Pan Down"
+            title={e('sbs_pan_down')}
           >
             <ChevronDown className="w-3.5 h-3.5" />
           </button>
@@ -360,7 +364,7 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
             type="button"
             onClick={() => onNudgePan(-60, 0)}
             className="p-1 rounded-md hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-            title="Pan Right"
+            title={e('sbs_pan_right')}
           >
             <ChevronRight className="w-3.5 h-3.5" />
           </button>
@@ -372,10 +376,10 @@ export const CurtainSideBySideViewport: React.FC<CurtainSideBySideViewportProps>
           type="button"
           onClick={() => onResetPane('both')}
           className="flex items-center gap-1 px-2 py-0.5 rounded-lg hover:bg-white/20 text-stone-300 hover:text-white transition-colors cursor-pointer"
-          title="Reset Both Viewports to 100%"
+          title={e('sbs_reset_both_title')}
         >
           <RotateCcw className="w-3 h-3" />
-          <span className="hidden sm:inline">Reset Both</span>
+          <span className="hidden sm:inline">{e('sbs_reset_both_short', 'Reset Both')}</span>
         </button>
       </div>
     </div>

@@ -6,12 +6,15 @@ import {
   type ExtendedArchivePinStatus,
 } from '../utils/offlineArchivePin';
 import { WifiOff, Database, CheckCircle2, RefreshCw, X } from 'lucide-react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface OfflineIndicatorProps {
   onOpenColophon?: () => void;
 }
 
 export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColophon }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`offline_ui.${k}`, f);
   const isOnline = useNetworkStatus();
   const [dismissed, setDismissed] = useState(false);
   const [wasOffline, setWasOffline] = useState(false);
@@ -95,20 +98,20 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-zinc-900 dark:bg-zinc-800 text-zinc-100 border border-zinc-700 shadow-2xl text-xs font-medium"
         >
           <RefreshCw className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>New Atlas version ready</span>
+          <span>{e('update_ready')}</span>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent('afriata-sw-apply-update'))}
             className="px-2.5 py-1 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white font-bold transition-colors cursor-pointer"
           >
-            Reload
+            {e('reload')}
           </button>
           <button
             type="button"
             onClick={() => setUpdateDismissed(true)}
-            aria-label="Dismiss update notification"
+            aria-label={e('dismiss_update_aria')}
             className="p-1 text-zinc-400 hover:text-white rounded-lg transition-colors cursor-pointer"
-            title="Dismiss notice"
+            title={e('dismiss_notice')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -123,7 +126,7 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           className="pointer-events-auto flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-emerald-700 text-white shadow-xl text-xs font-medium animate-in slide-in-from-bottom-5 duration-300"
         >
           <CheckCircle2 className="w-4 h-4 text-emerald-200" />
-          <span>Connection Restored — Live Sync Active</span>
+          <span>{e('restored')}</span>
         </div>
       )}
 
@@ -143,21 +146,23 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           </div>
 
           <div className="flex items-center gap-1.5 text-zinc-300">
-            <span>Offline Research Active</span>
+            <span>{e('active', 'Offline Research Active')}</span>
             <span className="text-zinc-500">•</span>
             <button
               type="button"
               onClick={() => onOpenColophon?.()}
               className="text-2xs text-emerald-400 hover:underline flex items-center gap-1 cursor-pointer font-mono"
-              title="Inspect Offline Expedition Cache Diagnostics"
+              title={e('cache_diag_tip')}
             >
               <Database className="w-3 h-3 text-emerald-400" />
               <span>
                 {archivePinStatus?.allTiersPinned
-                  ? 'All Offline Packs Pinned'
+                  ? e('all_packs')
                   : archivePinStatus?.isAnyTierPinned
-                    ? `Extended Archive (${archivePinStatus.pinnedTierCount}/${archivePinStatus.totalTierCount} Packs)`
-                    : 'Vector Atlas 100% Primed'}
+                    ? e('extended_packs')
+                        .replace('{pinned}', String(archivePinStatus.pinnedTierCount))
+                        .replace('{total}', String(archivePinStatus.totalTierCount))
+                    : e('vector_primed')}
               </span>
             </button>
           </div>
@@ -165,9 +170,9 @@ export const OfflineIndicator: React.FC<OfflineIndicatorProps> = ({ onOpenColoph
           <button
             type="button"
             onClick={() => setDismissed(true)}
-            aria-label="Dismiss offline notice"
+            aria-label={e('dismiss_offline_aria')}
             className="p-1 text-zinc-400 hover:text-white rounded-lg transition-colors ms-1 cursor-pointer"
-            title="Dismiss notice"
+            title={e('dismiss_notice')}
           >
             <X className="w-3.5 h-3.5" />
           </button>

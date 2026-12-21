@@ -26,6 +26,8 @@ import {
 } from '../data/topBarGreetings';
 import {
   STATIC_AFRICAN_AUDIO_CLIPS,
+  ensureStaticAudioClipsLoaded,
+  subscribeStaticAudioClips,
   type StaticAudioClipSpec,
 } from '../data/staticAfricanAudioClips';
 
@@ -58,12 +60,22 @@ function normalizePhraseKey(raw: string): string {
 }
 
 const PHRASE_TO_STATIC_CLIP = new Map<string, StaticAudioClipSpec>();
-for (const clip of Object.values(STATIC_AFRICAN_AUDIO_CLIPS)) {
-  const key = normalizePhraseKey(clip.phrase);
-  if (!PHRASE_TO_STATIC_CLIP.has(key)) {
-    PHRASE_TO_STATIC_CLIP.set(key, clip);
+
+function rebuildPhraseClipIndex(): void {
+  PHRASE_TO_STATIC_CLIP.clear();
+  for (const clip of Object.values(STATIC_AFRICAN_AUDIO_CLIPS)) {
+    const key = normalizePhraseKey(clip.phrase);
+    if (!PHRASE_TO_STATIC_CLIP.has(key)) {
+      PHRASE_TO_STATIC_CLIP.set(key, clip);
+    }
   }
 }
+
+rebuildPhraseClipIndex();
+subscribeStaticAudioClips(() => {
+  rebuildPhraseClipIndex();
+});
+void ensureStaticAudioClipsLoaded().catch(() => {});
 
 export function resolveStaticAudioClip(opts: {
   audioClipId?: string;
@@ -74,6 +86,7 @@ export function resolveStaticAudioClip(opts: {
     return STATIC_AFRICAN_AUDIO_CLIPS[opts.audioClipId];
   }
   if (opts.text) {
+    if (PHRASE_TO_STATIC_CLIP.size === 0) rebuildPhraseClipIndex();
     const byExactPhrase = PHRASE_TO_STATIC_CLIP.get(normalizePhraseKey(opts.text));
     if (byExactPhrase) return byExactPhrase;
   }

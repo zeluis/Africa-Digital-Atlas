@@ -51,6 +51,7 @@ import {
   useMolecularLegaciesLoaded
 } from '../../data/molecularLegaciesData';
 import { usePrefersReducedMotion } from '../../utils/motion';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export type MolecularSubSection = 
   | 'overview'
@@ -64,6 +65,7 @@ export type MolecularSubSection =
 
 export const MolecularLegaciesView: React.FC = () => {
   useMolecularLegaciesLoaded();
+  const r = useLocaleNamespace('reports');
   const prefersReducedMotion = usePrefersReducedMotion();
   const [activeSection, setActiveSection] = useState<MolecularSubSection>('overview');
   const [selectedCitation, setSelectedCitation] = useState<ResearchCitation | null>(null);
@@ -82,38 +84,38 @@ export const MolecularLegaciesView: React.FC = () => {
             <Dna className="w-5 h-5 motion-safe:animate-pulse" />
           </span>
           <span className="text-xs font-mono font-semibold text-indigo-300">
-            Genomics · Bioarchaeology · Historiography · Interdisciplinary Synthesis
+            {r('mlv.eyebrow')}
           </span>
         </div>
 
         <h2 className="text-2xl sm:text-3xl md:text-4xl font-extrabold tracking-tight text-zinc-100">
-          The Molecular and Material Legacies of Slavery
+          {r('mlv.title')}
         </h2>
         <p className="text-sm md:text-base text-zinc-300 leading-relaxed max-w-4xl">
-          An interdisciplinary synthesis integrating <strong>population genomics</strong> (haplotype deconvolution & IBD sharing), <strong>bioarchaeology</strong> (skeletal trauma & cultural counter-archives), and <strong>historical archival records</strong>. Transforming abstract shipping manifests into a detailed empirical accounting of structural exploitation, biological survival, and resistance.
+          {r('ml.hero_lead_pre')} <strong>{r('ml.hero_lead_b1')}</strong> {r('ml.hero_lead_mid1')} <strong>{r('ml.hero_lead_b2')}</strong> {r('ml.hero_lead_mid2')} <strong>{r('ml.hero_lead_b3')}</strong>{r('ml.hero_lead_post')}
         </p>
 
         {/* Quick Highlights Strip */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-3xs font-mono uppercase text-zinc-400">Cohorts Analyzed</span>
-            <p className="text-lg font-black text-indigo-400">&gt;50,000 Genomes</p>
+            <span className="text-3xs font-mono uppercase text-zinc-400">{r('mlv.kpi1_label')}</span>
+            <p className="text-lg font-black text-indigo-400">{r('mlv.kpi1_val')}</p>
             <span className="text-3xs text-zinc-400">Micheletti et al. (2020)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-3xs font-mono uppercase text-zinc-400">Maroon Ancestry Retention</span>
-            <p className="text-lg font-black text-emerald-400">98% African DNA</p>
+            <span className="text-3xs font-mono uppercase text-zinc-400">{r('mlv.kpi2_label')}</span>
+            <p className="text-lg font-black text-emerald-400">{r('mlv.kpi2_val')}</p>
             <span className="text-3xs text-zinc-400">Noir Marron (Fortes-Lima 2017)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-3xs font-mono uppercase text-zinc-400">Oldest Direct aDNA</span>
-            <p className="text-lg font-black text-amber-400">c. 1660s Saint Martin</p>
+            <span className="text-3xs font-mono uppercase text-zinc-400">{r('mlv.kpi3_label')}</span>
+            <p className="text-lg font-black text-amber-400">{r('mlv.kpi3_val')}</p>
             <span className="text-3xs text-zinc-400">Zoutsteeg (Schroeder 2015)</span>
           </div>
           <div className="p-3 rounded-xl bg-zinc-900/80 border border-zinc-800 space-y-0.5">
-            <span className="text-3xs font-mono uppercase text-zinc-400">Counter-Archive Site</span>
-            <p className="text-lg font-black text-rose-400">419 Ancestors</p>
-            <span className="text-3xs text-zinc-400">NY African Burial Ground</span>
+            <span className="text-3xs font-mono uppercase text-zinc-400">{r('mlv.kpi4_label')}</span>
+            <p className="text-lg font-black text-rose-400">{r('mlv.kpi4_val')}</p>
+            <span className="text-3xs text-zinc-400">{r('mlv.kpi4_src')}</span>
           </div>
         </div>
       </div>
@@ -121,14 +123,14 @@ export const MolecularLegaciesView: React.FC = () => {
       {/* 2. Sub-Navigation Tabs */}
       <div className="flex items-center gap-2 overflow-x-auto pb-2 border-b border-zinc-200 dark:border-zinc-800 no-scrollbar">
         {[
-          { id: 'overview', label: 'I. Introduction & Paradigm Shift', icon: BookOpen },
-          { id: 'genomics', label: 'II. Molecular Witnesses (IBD & aDNA)', icon: Dna },
-          { id: 'sexual_violence', label: 'II-B. Ledger of Sexual Violence', icon: ShieldAlert },
-          { id: 'scientific_racism', label: 'III. Scientific Racism Evolution', icon: Scale },
-          { id: 'underdevelopment', label: 'IV. Demographic & Economic Drain', icon: TrendingDown },
-          { id: 'bioarchaeology', label: 'V. Skeletal Counter-Archives (NYABG)', icon: Skull },
-          { id: 'public_archaeology', label: 'VI. Public Archaeology & Family Myths', icon: Users },
-          { id: 'synthesis', label: 'VII. Modern Consensus & Citations', icon: Award }
+          { id: 'overview', label: r('mlv.tab_overview'), icon: BookOpen },
+          { id: 'genomics', label: r('mlv.tab_genomics'), icon: Dna },
+          { id: 'sexual_violence', label: r('mlv.tab_sexual_violence'), icon: ShieldAlert },
+          { id: 'scientific_racism', label: r('mlv.tab_scientific_racism'), icon: Scale },
+          { id: 'underdevelopment', label: r('mlv.tab_underdevelopment'), icon: TrendingDown },
+          { id: 'bioarchaeology', label: r('mlv.tab_bioarchaeology'), icon: Skull },
+          { id: 'public_archaeology', label: r('mlv.tab_public_archaeology'), icon: Users },
+          { id: 'synthesis', label: r('mlv.tab_synthesis'), icon: Award }
         ].map(tab => {
           const Icon = tab.icon;
           const isActive = activeSection === tab.id;
@@ -161,20 +163,20 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-bold">
-                  Section I • Theoretical Framework
+                  {r('mlv.s1_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  The Intersection of Biology and History: Moving Beyond Archival Silences
+                  {r('mlv.s1_title')}
                 </h3>
               </div>
             </div>
 
             <div className="prose prose-zinc dark:prose-invert max-w-none text-sm leading-relaxed space-y-4 text-zinc-700 dark:text-zinc-300">
               <p>
-                The historiography of the transatlantic slave trade has traditionally been anchored in the paper trail of the metropole—shipping manifests, plantation ledgers, and colonial probate records. Yet, these archives are often defined as much by their <strong>calculated silences and the erasure of individual personhood</strong> as by their contents.
+                {r('ml.s1.p1_pre')} <strong>{r('ml.s1.p1_bold')}</strong> {r('ml.s1.p1_post')}
               </p>
               <p>
-                The current <strong>post-genomic shift</strong>, however, allows for an interdisciplinary synthesis where genetics, archaeology, and history converge to transform abstract archival data into a tangible, molecular reality. We are moving toward a framework of <strong className="text-indigo-600 dark:text-indigo-400 font-bold">"molecular witnesses"</strong>, where the very genomes of descendant populations serve as biomolecular ledgers of colonial violence and survival.
+                {r('ml.s1.p2_pre')} <strong>{r('ml.s1.p2_b1')}</strong>{r('ml.s1.p2_mid')} <strong className="text-indigo-600 dark:text-indigo-400 font-bold">{r('ml.s1.p2_b2')}</strong>{r('ml.s1.p2_post')}
               </p>
             </div>
 
@@ -183,30 +185,30 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center gap-2 text-indigo-600 dark:text-indigo-400">
                   <Dna className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">1. Population Genomics</h4>
+                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">{r('mlv.s1_c1_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Identity by Descent (IBD) segment sharing and haplotype deconvolution reveal precise subcontinental origins and trace demographic survivals across colonial labor regimes.
+                  {r('ml.s1.c1_body')}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                   <Skull className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">2. Bioarchaeological Records</h4>
+                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">{r('mlv.s1_c2_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Skeletal remains preserve osteological proof of occupational trauma, nutritional deprivation (enamel hypoplasia), and intentional cultural persistence (ritual dental modifications).
+                  {r('ml.s1.c2_body')}
                 </p>
               </div>
 
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/60 border border-zinc-200 dark:border-zinc-800 space-y-2">
                 <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
                   <FileText className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">3. Archival Historiography</h4>
+                  <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">{r('mlv.s1_c3_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  Historical shipping registers and imperial logs provide the baseline chronology, which genomic and material evidence either corroborate, correct, or dramatically enrich.
+                  {r('ml.s1.c3_body')}
                 </p>
               </div>
             </div>
@@ -224,16 +226,16 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-bold">
-                  Section II • Genomic Reconstruction
+                  {r('mlv.s2_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  The Molecular Witness: Haplotype Deconvolution & Identity by Descent (IBD)
+                  {r('mlv.s2_title')}
                 </h3>
               </div>
             </div>
 
             <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              Population genetics, specifically the application of <strong>haplotype deconvolution</strong> and <strong>Identity by Descent (IBD) sharing</strong>, functions as a vital analytical tool. By identifying shared chromosomal segments inherited from a common ancestor, researchers validate and interrogate shipping documents with sub-regional resolution.
+              {r('ml.s2.p1_pre')} <strong>{r('ml.s2.p1_b1')}</strong> {r('ml.s2.p1_mid')} <strong>{r('ml.s2.p1_b2')}</strong>{r('ml.s2.p1_post')}
             </p>
 
             {/* IBD Concordance Chart */}
@@ -241,14 +243,14 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                 <div>
                   <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
-                    Archival Manifest Proportions vs. Present-Day Genomic Retention
+                    {r('mlv.s2_chart_title')}
                   </h4>
                   <p className="text-xs text-zinc-500">
-                    Data synthesized from Micheletti et al. (2020) and Fortes-Lima et al. (2017)
+                    {r('mlv.s2_chart_sub')}
                   </p>
                 </div>
                 <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 shrink-0">
-                  IBD Haplotype Analysis
+                  {r('mlv.s2_chart_tag')}
                 </span>
               </div>
 
@@ -271,14 +273,14 @@ export const MolecularLegaciesView: React.FC = () => {
                       }
                     />
                     <Legend />
-                    <Bar dataKey="historicalManifestPct" name="Historical Shipping Manifest Share (%)" fill="#64748b" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    <Bar dataKey="presentDayGenomicPct" name="Present-Day Genomic Proportion (%)" fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="historicalManifestPct" name={r('mlv.s2_bar_manifest')} fill="#64748b" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="presentDayGenomicPct" name={r('mlv.s2_bar_genomic')} fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
               <ChartAccessibleTable
-                caption="Archival shipping manifest proportions versus present-day genomic retention percentages"
-                headers={['Region', 'Manifest Share (%)', 'Genomic Retention (%)']}
+                caption={r('mlv.s2_table_caption')}
+                headers={[r('ml.sec2.col_region'), r('mlv.s2_col_manifest'), r('mlv.s2_col_retention')]}
                 rows={IBD_GENOMIC_CONCORDANCE.map(d => [
                   d.region,
                   `${d.historicalManifestPct}%`,
@@ -291,7 +293,7 @@ export const MolecularLegaciesView: React.FC = () => {
             <div className="space-y-4 pt-2">
               <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Activity className="w-4 h-4 text-indigo-500" />
-                Regional Molecular Findings & Ancestry Deconvolution
+                {r('mlv.s2_findings_title')}
               </h4>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -302,7 +304,7 @@ export const MolecularLegaciesView: React.FC = () => {
                         {item.region}
                       </h5>
                       <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
-                        {item.presentDayGenomicPct}% Genomic
+                        {r('mlv.s2_genomic_pct').replace('{pct}', String(item.presentDayGenomicPct))}
                       </span>
                     </div>
 
@@ -312,7 +314,7 @@ export const MolecularLegaciesView: React.FC = () => {
 
                     <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80">
                       <span className="text-3xs font-mono text-zinc-400 uppercase font-bold block mb-1">
-                        Primary African Subcontinental Affinities:
+                        {r('mlv.s2_affinities')}
                       </span>
                       <div className="flex flex-wrap gap-1.5">
                         {item.primaryAfricanRoots.map((root, rIdx) => (
@@ -331,7 +333,7 @@ export const MolecularLegaciesView: React.FC = () => {
             <div className="space-y-4 pt-4 border-t border-zinc-100 dark:border-zinc-800">
               <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Compass className="w-4 h-4 text-emerald-500" />
-                Key Molecular Studies: Ancient DNA & Maroon Genomic Isolates
+                {r('mlv.s2_studies_title')}
               </h4>
 
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
@@ -349,11 +351,11 @@ export const MolecularLegaciesView: React.FC = () => {
                     </h5>
 
                     <p className="text-xs text-zinc-300 leading-relaxed">
-                      <strong>Findings:</strong> {study.genomicFindings}
+                      <strong>{r('ml.sec2.findings')}</strong> {study.genomicFindings}
                     </p>
 
                     <div className="p-3 rounded-xl bg-zinc-900/90 border border-zinc-800 text-xs text-emerald-300 space-y-1">
-                      <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">Counter-Archive Significance</span>
+                      <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">{r('mlv.s2_counter_sig')}</span>
                       <p>{study.counterArchiveValue}</p>
                     </div>
                   </div>
@@ -374,10 +376,10 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-rose-600 dark:text-rose-400 font-bold">
-                  Section II-B • Biomolecular Evidence
+                  {r('mlv.s2b_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  The Biological Ledger of Sexual Violence: Sex-Biased Gene Flow
+                  {r('mlv.s2b_title')}
                 </h3>
               </div>
             </div>
@@ -385,17 +387,17 @@ export const MolecularLegaciesView: React.FC = () => {
             <div className="p-4 rounded-2xl bg-rose-50/80 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900/60 text-sm text-rose-900 dark:text-rose-200 space-y-2">
               <p className="font-bold flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400" />
-                The Molecular Palimpsest of Plantation Exploitation
+                {r('mlv.s2b_callout_title')}
               </p>
               <p className="text-xs leading-relaxed text-rose-800 dark:text-rose-300">
-                The "sex-biased" gene flow discovered across the Americas represents a harrowing biomolecular reflection of systemic colonial control. The disparity—disproportionately high European Y-chromosomes (paternal) paired with an overwhelmingly African mitochondrial DNA pool (maternal)—documents the institutionalized reproductive exploitation of African women by European men as a <strong>structural feature</strong> of the plantation complex rather than an incidental occurrence.
+                {r('ml.s2b.callout')}
               </p>
             </div>
 
             {/* Sex-Biased Gene Flow Visualizer Chart */}
             <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-4">
               <h4 className="font-extrabold text-sm text-zinc-900 dark:text-zinc-100">
-                Paternal (Y-DNA) vs. Maternal (mtDNA) Lineage Breakdown Across Populations
+                {r('mlv.s2b_chart_title')}
               </h4>
 
               <div className="h-80 w-full pt-2">
@@ -412,16 +414,16 @@ export const MolecularLegaciesView: React.FC = () => {
                       }
                     />
                     <Legend />
-                    <Bar dataKey="europeanPaternalY" name="European Paternal (Y-Chromosome) %" fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    <Bar dataKey="africanPaternalY" name="African Paternal (Y-Chromosome) %" fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    <Bar dataKey="africanMaternalMt" name="African Maternal (mtDNA) %" fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
-                    <Bar dataKey="europeanMaternalMt" name="European Maternal (mtDNA) %" fill="#f59e0b" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="europeanPaternalY" name={r('mlv.s2b_bar_ey')} fill="#ef4444" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="africanPaternalY" name={r('mlv.s2b_bar_ay')} fill="#10b981" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="africanMaternalMt" name={r('mlv.s2b_bar_am')} fill="#6366f1" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
+                    <Bar dataKey="europeanMaternalMt" name={r('mlv.s2b_bar_em')} fill="#f59e0b" radius={[4, 4, 0, 0]} isAnimationActive={!prefersReducedMotion} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
               <ChartAccessibleTable
-                caption="Paternal Y-DNA and maternal mtDNA ancestry percentages across Americas populations"
-                headers={['Population', 'European Y-DNA (%)', 'African Y-DNA (%)', 'African mtDNA (%)', 'European mtDNA (%)']}
+                caption={r('mlv.s2b_table_caption')}
+                headers={[r('mlv.s2b_col_pop'), r('mlv.s2b_col_ey'), r('mlv.s2b_col_ay'), r('mlv.s2b_col_am'), r('mlv.s2b_col_em')]}
                 rows={SEX_BIASED_GENE_FLOW.map(d => [
                   d.population,
                   `${d.europeanPaternalY}%`,
@@ -442,15 +444,15 @@ export const MolecularLegaciesView: React.FC = () => {
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/40">
-                      <span className="text-3xs font-mono uppercase text-rose-600 dark:text-rose-400 font-bold block">Paternal (Y-DNA)</span>
-                      <span className="font-bold text-rose-700 dark:text-rose-300">{pop.europeanPaternalY}% European</span>
-                      <span className="block text-2xs text-zinc-500">{pop.africanPaternalY}% African</span>
+                      <span className="text-3xs font-mono uppercase text-rose-600 dark:text-rose-400 font-bold block">{r('mlv.s2b_pat_label')}</span>
+                      <span className="font-bold text-rose-700 dark:text-rose-300">{r('mlv.s2b_eu_fmt').replace('{pct}', String(pop.europeanPaternalY))}</span>
+                      <span className="block text-2xs text-zinc-500">{r('mlv.s2b_af_fmt').replace('{pct}', String(pop.africanPaternalY))}</span>
                     </div>
 
                     <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-900/40">
-                      <span className="text-3xs font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold block">Maternal (mtDNA)</span>
-                      <span className="font-bold text-indigo-700 dark:text-indigo-300">{pop.africanMaternalMt}% African</span>
-                      <span className="block text-2xs text-zinc-500">{pop.europeanMaternalMt}% European</span>
+                      <span className="text-3xs font-mono uppercase text-indigo-600 dark:text-indigo-400 font-bold block">{r('mlv.s2b_mat_label')}</span>
+                      <span className="font-bold text-indigo-700 dark:text-indigo-300">{r('mlv.s2b_af_fmt').replace('{pct}', String(pop.africanMaternalMt))}</span>
+                      <span className="block text-2xs text-zinc-500">{r('mlv.s2b_eu_fmt').replace('{pct}', String(pop.europeanMaternalMt))}</span>
                     </div>
                   </div>
 
@@ -474,22 +476,22 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-amber-600 dark:text-amber-400 font-bold">
-                  Section III • Ideological Architecture
+                  {r('mlv.s3_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  The Evolution of Scientific Racism: Taxonomic Reification & Legal Codification
+                  {r('mlv.s3_title')}
                 </h3>
               </div>
             </div>
 
             <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              The biological realities of exploitation necessitated the creation of ideological frameworks to justify the systemic extraction of human capital. During the Enlightenment, the medieval <strong>"Great Chain of Being" (scala naturae)</strong> was strategically repurposed to defend the slave economy against moral and Christian universalist opposition (Lund, 2024).
+              {r('ml.s3.p1_pre')} <strong>{r('ml.s3.p1_bold')}</strong> {r('ml.s3.p1_post')}
             </p>
 
             {/* Taxonomic Matrix Table */}
             <div className="space-y-4">
               <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                Taxonomic Frameworks from Theological to Legal Codification
+                {r('mlv.s3_matrix_title')}
               </h4>
 
               <div className="space-y-4">
@@ -509,14 +511,14 @@ export const MolecularLegaciesView: React.FC = () => {
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
                       <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">Classification & Hierarchy</span>
+                        <span className="font-mono uppercase text-3xs text-zinc-400 font-bold block">{r('mlv.s3_class_label')}</span>
                         <p className="whitespace-pre-line text-zinc-700 dark:text-zinc-300 leading-relaxed font-sans">
                           {item.keyVarietiesAndRanking}
                         </p>
                       </div>
 
                       <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 space-y-1">
-                        <span className="font-mono uppercase text-3xs text-amber-600 dark:text-amber-400 font-bold block">Economic & Legal Enabling Mechanism</span>
+                        <span className="font-mono uppercase text-3xs text-amber-600 dark:text-amber-400 font-bold block">{r('mlv.s3_econ_label')}</span>
                         <p className="text-zinc-700 dark:text-zinc-300 leading-relaxed">
                           {item.economicAndLegalFunction}
                         </p>
@@ -531,10 +533,10 @@ export const MolecularLegaciesView: React.FC = () => {
             <div className="p-5 rounded-2xl bg-zinc-950 text-white border border-zinc-800 space-y-2">
               <div className="flex items-center gap-2 text-rose-400">
                 <Scale className="w-5 h-5" />
-                <h5 className="font-extrabold text-sm">Constitutional Codification: The Dred Scott Decision (1857)</h5>
+                <h5 className="font-extrabold text-sm">{r('ml.s3.dred_title')}</h5>
               </div>
               <p className="text-xs text-zinc-300 leading-relaxed">
-                By ruling that Black people had <em>"no rights which the white man was bound to respect,"</em> the U.S. Supreme Court codified pseudo-scientific racism into foundational constitutional law, providing the legal immunity required for the continued extraction of slave labor that financed Northern industrialization.
+                {r('ml.s3.dred_body')}
               </p>
             </div>
           </div>
@@ -551,16 +553,16 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-red-600 dark:text-red-400 font-bold">
-                  Section IV • Political Economy
+                  {r('mlv.s4_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Structural Underdevelopment: The Demographic and Economic Drain
+                  {r('mlv.s4_title')}
                 </h3>
               </div>
             </div>
 
             <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              The transatlantic trade was a calculated extraction of human capital on a continental scale. The demographic loss of approximately 12.5 million individuals was not a migration but a <strong>forced deportation that structurally impoverished African regions</strong> while financing the Industrial Revolution in the Global North.
+              {r('ml.s4.p1_pre')} <strong>{r('ml.s4.p1_bold')}</strong> {r('ml.s4.p1_post')}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -568,13 +570,13 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex items-center gap-2 text-red-600 dark:text-red-400">
                   <TrendingDown className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm">African Demographic Drain</h4>
+                  <h4 className="font-extrabold text-sm">{r('mlv.s4_c1_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Scale:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.totalExtracted}
+                  <strong>{r('mlv.s4_scale_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.totalExtracted}
                 </p>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Age Bias:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.ageDemographics}
+                  <strong>{r('mlv.s4_age_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.ageDemographics}
                 </p>
                 <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-2xs text-zinc-500">
                   {STRUCTURAL_UNDERDEVELOPMENT_DATA.africanDemographicDrain.economicImpact}
@@ -585,13 +587,13 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex items-center gap-2 text-amber-600 dark:text-amber-400">
                   <Flame className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm">Plantation Demographic Sink</h4>
+                  <h4 className="font-extrabold text-sm">{r('mlv.s4_c2_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Monocultural Complexes:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.commodityCrops.join(', ')}
+                  <strong>{r('mlv.s4_crops_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.commodityCrops.join(', ')}
                 </p>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Sugar Attrition:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.mortalityAttrition}
+                  <strong>{r('mlv.s4_sugar_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.mortalityAttrition}
                 </p>
                 <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-2xs text-zinc-500">
                   {STRUCTURAL_UNDERDEVELOPMENT_DATA.plantationDemographicSink.regimeComparison}
@@ -602,13 +604,13 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
                 <div className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
                   <Award className="w-5 h-5" />
-                  <h4 className="font-extrabold text-sm">Global Capital Accumulation</h4>
+                  <h4 className="font-extrabold text-sm">{r('mlv.s4_c3_title')}</h4>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Financial Institutions:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.globalCapitalAccumulation.financialInstitutions}
+                  <strong>{r('mlv.s4_fin_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.globalCapitalAccumulation.financialInstitutions}
                 </p>
                 <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  <strong>Industrialization:</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.globalCapitalAccumulation.industrialRevolution}
+                  <strong>{r('mlv.s4_ind_lbl')}</strong> {STRUCTURAL_UNDERDEVELOPMENT_DATA.globalCapitalAccumulation.industrialRevolution}
                 </p>
               </div>
             </div>
@@ -626,16 +628,16 @@ export const MolecularLegaciesView: React.FC = () => {
               </span>
               <div>
                 <span className="text-xs font-mono uppercase tracking-wider text-emerald-600 dark:text-emerald-400 font-bold">
-                  Section V • Bioarchaeological Counter-Archive
+                  {r('mlv.s5_eyebrow')}
                 </span>
                 <h3 className="text-xl md:text-2xl font-extrabold text-zinc-900 dark:text-zinc-100">
-                  Memory Landscapes: The New York African Burial Ground (1991)
+                  {r('mlv.s5_title')}
                 </h3>
               </div>
             </div>
 
             <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-              Memory landscapes and bioarchaeology provide a <strong>"counter-archive" to colonial records</strong>, proving that slavery was a domestic reality for the northern European metropole and American urban centers, not merely a distant plantation enterprise.
+              {r('ml.s5.p1_pre')} <strong>{r('ml.s5.p1_bold')}</strong>{r('ml.s5.p1_post')}
             </p>
 
             {/* NY African Burial Ground Deep-Dive Case Study */}
@@ -643,11 +645,11 @@ export const MolecularLegaciesView: React.FC = () => {
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-800 pb-4">
                 <div>
                   <h4 className="text-lg font-extrabold text-zinc-100">{NY_AFRICAN_BURIAL_GROUND.siteName}</h4>
-                  <p className="text-xs text-zinc-400">{NY_AFRICAN_BURIAL_GROUND.location} • Discovered in {NY_AFRICAN_BURIAL_GROUND.discoveryYear}</p>
+                  <p className="text-xs text-zinc-400">{NY_AFRICAN_BURIAL_GROUND.location} • {r('mlv.s5_discovered_fmt').replace('{year}', String(NY_AFRICAN_BURIAL_GROUND.discoveryYear))}</p>
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-mono font-bold text-emerald-300">
-                    {NY_AFRICAN_BURIAL_GROUND.individualsAnalyzed} Individuals Analyzed
+                    {r('mlv.s5_individuals_fmt').replace('{count}', String(NY_AFRICAN_BURIAL_GROUND.individualsAnalyzed))}
                   </span>
                 </div>
               </div>
@@ -657,18 +659,18 @@ export const MolecularLegaciesView: React.FC = () => {
                 <div className="space-y-3">
                   <h5 className="font-extrabold text-sm text-emerald-400 flex items-center gap-2">
                     <Skull className="w-4 h-4" />
-                    1. Counter-Archives of the Body (Skeletal Pathology)
+                    {r('mlv.s5_skel_title')}
                   </h5>
 
                   <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2 text-xs">
                     <p className="text-zinc-300 leading-relaxed">
-                      <strong>Occupational Trauma & Physical Violence:</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.traumaAndLabor}
+                      <strong>{r('mlv.s5_trauma_lbl')}</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.traumaAndLabor}
                     </p>
                     <p className="text-zinc-300 leading-relaxed">
-                      <strong>Nutritional Stress (LEH):</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.nutritionalStress}
+                      <strong>{r('mlv.s5_nutr_lbl')}</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.nutritionalStress}
                     </p>
                     <p className="text-rose-300 leading-relaxed">
-                      <strong>Childhood Attrition:</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.childhoodMortality}
+                      <strong>{r('mlv.s5_child_lbl')}</strong> {NY_AFRICAN_BURIAL_GROUND.skeletalEvidence.childhoodMortality}
                     </p>
                   </div>
                 </div>
@@ -677,13 +679,13 @@ export const MolecularLegaciesView: React.FC = () => {
                 <div className="space-y-3">
                   <h5 className="font-extrabold text-sm text-amber-400 flex items-center gap-2">
                     <HeartHandshake className="w-4 h-4" />
-                    2. Cultural Persistence & Ritual Resistance
+                    {r('mlv.s5_cult_title')}
                   </h5>
 
                   <div className="p-4 rounded-2xl bg-zinc-900/90 border border-zinc-800 space-y-2 text-xs">
                     <div className="p-3 rounded-xl bg-amber-950/40 border border-amber-900/40 space-y-1">
                       <span className="font-mono uppercase text-3xs text-amber-400 font-bold block">
-                        Ritual Dental Modifications (Incisor Filing)
+                        {r('mlv.s5_dental_lbl')}
                       </span>
                       <p className="text-amber-200 leading-relaxed">
                         {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.ritualDentalModifications}
@@ -691,10 +693,10 @@ export const MolecularLegaciesView: React.FC = () => {
                     </div>
 
                     <p className="text-zinc-300 leading-relaxed">
-                      <strong>Burial Orientation:</strong> {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.burialOrientation}
+                      <strong>{r('mlv.s5_orient_lbl')}</strong> {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.burialOrientation}
                     </p>
                     <p className="text-zinc-300 leading-relaxed">
-                      <strong>Grave Cosmograms:</strong> {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.graveGoodsAndBeads}
+                      <strong>{r('mlv.s5_cosmo_lbl')}</strong> {NY_AFRICAN_BURIAL_GROUND.culturalPersistence.graveGoodsAndBeads}
                     </p>
                   </div>
                 </div>
@@ -703,7 +705,7 @@ export const MolecularLegaciesView: React.FC = () => {
               {/* Political Legacy & Michael Blakey Leadership */}
               <div className="p-4 rounded-2xl bg-zinc-900 border border-zinc-800 space-y-2 text-xs">
                 <span className="text-3xs font-mono uppercase text-indigo-400 font-bold block">
-                  Political Legacy & Public Archaeology Paradigm (Dr. Michael L. Blakey)
+                  {r('mlv.s5_legacy_lbl')}
                 </span>
                 <p className="text-zinc-300 leading-relaxed">
                   {NY_AFRICAN_BURIAL_GROUND.politicalLegacy}

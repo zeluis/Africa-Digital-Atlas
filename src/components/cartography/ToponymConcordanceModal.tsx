@@ -4,6 +4,7 @@ import { resolveModernCountryIso3 } from '../../data/atlasCrossLinks';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { stopAfriataSpeech } from '../../utils/afriataVoiceEngine';
 import { speakToponymConcordance } from '../../utils/historicalVoiceNarrations';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Search, 
   MapPin, 
@@ -31,6 +32,8 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
   onLocateToponym,
   onSelectCountry,
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const kingdomsLoaded = useDetailedKingdomsLoaded();
   const [searchQuery, setSearchQuery] = useState<string>(initialToponym);
   const [categoryFilter, setCategoryFilter] = useState<'all' | 'polity' | 'metropolis' | 'coast' | 'mountain' | 'river'>('all');
@@ -84,7 +87,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
     <AtlasDialog
       isOpen={true}
       onClose={onClose}
-      label="Toponymic Concordance Table"
+      label={e('topo_dialog_label')}
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-6 bg-black/75 backdrop-blur-md select-none touch-sheet"
       className="relative w-full max-w-4xl max-h-[92dvh] sm:max-h-[88vh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-parchment-cream dark:bg-[#181614] border-t sm:border border-parchment-border dark:border-parchment-border-dark shadow-2xl overflow-hidden"
       motionProps={{
@@ -111,11 +114,11 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
             <div className="flex items-center gap-2">
               <span className="text-amber-800 dark:text-amber-300 text-3xs font-mono font-bold uppercase tracking-wider flex items-center gap-1">
                 <BookOpen className="w-3.5 h-3.5 text-amber-600" />
-                <span>Epistemological Cartography Index</span>
+                <span>{e('topo_eyebrow')}</span>
               </span>
             </div>
             <h2 className="text-base sm:text-lg font-serif font-bold text-stone-900 dark:text-stone-100">
-              Toponymic Concordance Table (Archival Plates ⇄ Indigenous Names ⇄ 2026 Nations)
+              {e('topo_title')}
             </h2>
           </div>
 
@@ -123,7 +126,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
             type="button"
             onClick={onClose}
             className="p-2 rounded-2xl hover:bg-rose-100 dark:hover:bg-rose-950/50 text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
-            title="Close modal"
+            title={e('close_modal')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -138,7 +141,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search antique toponym or modern city..."
+              placeholder={e('topo_search_ph')}
               className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-sans text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500/50"
             />
             {searchQuery && (
@@ -146,7 +149,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                 type="button"
                 onClick={() => setSearchQuery('')}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 p-0.5 rounded-full hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 cursor-pointer"
-                title="Clear search"
+                title={e('clear_search')}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -164,7 +167,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              All ({TOPONYM_CONCORDANCE_INDEX.length})
+              {e('topo_cat_all', 'All ({count})').replace('{count}', String(TOPONYM_CONCORDANCE_INDEX.length))}
             </button>
             <button
               type="button"
@@ -175,7 +178,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Kingdoms / Polities
+              {e('topo_cat_polity')}
             </button>
             <button
               type="button"
@@ -186,7 +189,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Cities
+              {e('topo_cat_cities', 'Cities')}
             </button>
             <button
               type="button"
@@ -197,7 +200,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Coasts
+              {e('topo_cat_coasts', 'Coasts')}
             </button>
             <button
               type="button"
@@ -208,7 +211,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Rivers
+              {e('topo_cat_rivers', 'Rivers')}
             </button>
             <button
               type="button"
@@ -219,7 +222,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Mountains
+              {e('topo_cat_mountains', 'Mountains')}
             </button>
           </div>
         </div>
@@ -246,7 +249,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
 
                 <div className="flex items-center gap-2 text-xs flex-wrap">
                   <span className="text-purple-700 dark:text-purple-300 font-semibold">
-                    Indigenous: {item.indigenousName}
+                    {e('topo_indigenous_label')} {item.indigenousName}
                   </span>
                   <ArrowRight className="w-3 h-3 text-stone-400" />
                   <span className="text-emerald-700 dark:text-emerald-300 font-semibold">
@@ -279,7 +282,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                       ? 'bg-amber-700 hover:bg-amber-800 text-white shadow-xs'
                       : 'bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-700 dark:text-stone-300'
                   }`}
-                  title="Pronounce antique toponym and scholarly concordance audio"
+                  title={e('topo_pronounce_title')}
                 >
                   {speakingIndex === idx ? (
                     <VolumeX className="w-3.5 h-3.5" />
@@ -296,10 +299,10 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                       onSelectCountry(countryIso3);
                     }}
                     className="px-2.5 py-1.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-700 text-emerald-800 dark:text-emerald-300 hover:text-white border border-emerald-500/30 text-xs font-mono font-bold flex items-center gap-1 transition-all cursor-pointer"
-                    title={`Open ${countryIso3} Sovereign Country Dossier`}
+                    title={e('topo_open_country_title').replace('{iso3}', countryIso3)}
                   >
                     <Globe className="w-3.5 h-3.5" />
-                    <span>{countryIso3} Dossier</span>
+                    <span>{e('topo_country_dossier').replace('{iso3}', countryIso3)}</span>
                   </button>
                 )}
 
@@ -309,7 +312,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
                   className="px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-700 text-amber-900 dark:text-amber-200 hover:text-white text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <Crosshair className="w-3.5 h-3.5" />
-                  <span>Locate on Curtain</span>
+                  <span>{e('topo_locate_btn')}</span>
                 </button>
               </div>
             </div>

@@ -7,6 +7,7 @@ import {
   stopAfriataSpeech 
 } from '../../utils/afriataVoiceEngine';
 import { HISTORICAL_ENTITY_PRONUNCIATIONS } from '../../utils/historicalVoiceNarrations';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Crown, 
   Sparkles, 
@@ -33,6 +34,8 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
   onClose,
   onSelectNode
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const [selectedNode, setSelectedNode] = useState<DynasticNode>(kingdom.dynasticTree[0] || null);
   const [filterType, setFilterType] = useState<'all' | 'monarch' | 'queen_mother' | 'constitutional_milestone'>('all');
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
@@ -78,19 +81,19 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
     switch (type) {
       case 'queen_mother':
         return {
-          label: 'Queen Mother / Co-Ruler',
+          label: e('dyn_badge_queen'),
           bg: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
           icon: <Crown className="w-3.5 h-3.5 text-rose-600" />
         };
       case 'constitutional_milestone':
         return {
-          label: 'Constitutional Milestone',
+          label: e('dyn_badge_charter'),
           bg: 'bg-purple-500/15 text-purple-700 dark:text-purple-300 border-purple-500/30',
           icon: <Scale className="w-3.5 h-3.5 text-purple-600" />
         };
       default:
         return {
-          label: 'Sovereign Monarch',
+          label: e('dyn_badge_monarch'),
           bg: 'bg-amber-500/15 text-amber-900 dark:text-amber-300 border-amber-500/30',
           icon: <Crown className="w-3.5 h-3.5 text-amber-600" />
         };
@@ -129,20 +132,20 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
 
             <div className="flex items-center gap-2">
               <h2 className="text-lg sm:text-xl font-serif font-bold text-stone-900 dark:text-stone-100 truncate">
-                {kingdom.name} — Dynastic Succession &amp; Constitutional Lineage
+                {kingdom.name} — {e('dyn_title_suffix')}
               </h2>
               <button
                 type="button"
                 onClick={() => handleSpeak(`${kingdom.name}. Royal title: ${kingdom.royalTitle}. Dynasty: ${kingdom.dynasty}.`)}
                 className="p-1.5 rounded-xl hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Pronounce Kingdom & Title"
+                title={e('dyn_pronounce')}
               >
                 {isSpeaking ? <VolumeX className="w-4 h-4 text-amber-600" /> : <Volume2 className="w-4 h-4 text-amber-600" />}
               </button>
             </div>
             
             <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
-              {kingdom.dynasty} • Royal Title: <strong className="text-stone-800 dark:text-stone-200">{kingdom.royalTitle}</strong>
+              {kingdom.dynasty} • {e('dyn_royal_title')} <strong className="text-stone-800 dark:text-stone-200">{kingdom.royalTitle}</strong>
             </p>
           </div>
 
@@ -150,7 +153,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
             type="button"
             onClick={onClose}
             className="p-2 rounded-2xl hover:bg-rose-100 dark:hover:bg-rose-950/50 text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer shrink-0"
-            title="Close modal"
+            title={e('close_modal')}
           >
             <X className="w-5 h-5" />
           </button>
@@ -159,7 +162,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
         {/* Filter Toolbar */}
         <div className="px-4 py-2 bg-black/[0.02] dark:bg-white/[0.02] border-b border-parchment-border dark:border-parchment-border-dark flex items-center justify-between gap-2 overflow-x-auto no-scrollbar shrink-0 text-xs font-mono font-bold">
           <div className="flex items-center gap-1.5">
-            <span className="text-stone-400 text-2xs uppercase mr-1">Filter Lineage:</span>
+            <span className="text-stone-400 text-2xs uppercase mr-1">{e('dyn_filter_label')}</span>
             <button
               type="button"
               onClick={() => setFilterType('all')}
@@ -169,7 +172,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              All Records ({kingdom.dynasticTree.length})
+              {e('dyn_filter_all').replace('{count}', String(kingdom.dynasticTree.length))}
             </button>
             <button
               type="button"
@@ -180,7 +183,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Monarchs
+              {e('dyn_filter_monarchs', 'Monarchs')}
             </button>
             <button
               type="button"
@@ -191,7 +194,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Queen Mothers (Iyoba / Asantehemaa / Magira)
+              {e('dyn_filter_queens')}
             </button>
             <button
               type="button"
@@ -202,7 +205,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                   : 'text-stone-600 dark:text-stone-400 hover:bg-stone-200 dark:hover:bg-stone-800'
               }`}
             >
-              Constitutional Charters
+              {e('dyn_filter_charters')}
             </button>
           </div>
         </div>
@@ -212,7 +215,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
           {/* Left Column: Interactive Visual Tree Timeline */}
           <div className="md:col-span-7 p-4 sm:p-5 overflow-y-auto custom-scrollbar border-r border-parchment-border dark:border-parchment-border-dark space-y-3 text-left">
             <span className="text-3xs font-mono uppercase font-bold text-stone-400 block tracking-wider">
-              Chronological Dynastic Sequence
+              {e('dyn_sequence_heading')}
             </span>
 
             <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-amber-500 before:via-purple-500 before:to-emerald-500">
@@ -279,13 +282,13 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                 <div className="space-y-1 border-b border-parchment-border dark:border-parchment-border-dark pb-3">
                   <div className="flex items-center justify-between">
                     <span className="text-3xs font-mono uppercase font-bold text-stone-400">
-                      Historical Profile
+                      {e('dyn_profile_heading')}
                     </span>
                     <button
                       type="button"
                       onClick={() => handleSpeak(`${selectedNode.name}. ${selectedNode.title}. Reigned ${selectedNode.reign}. Historical achievement: ${selectedNode.feat}`)}
                       className="p-1 rounded-lg hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-500"
-                      title="Audio Speech"
+                      title={e('dyn_audio_speech')}
                     >
                       <Volume2 className="w-3.5 h-3.5 text-amber-600" />
                     </button>
@@ -305,7 +308,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
 
                 <div className="p-3 rounded-2xl bg-amber-500/10 border border-amber-500/20 space-y-1">
                   <span className="text-4xs font-mono uppercase font-bold text-amber-800 dark:text-amber-300 block">
-                    Historical Feat &amp; State Impact
+                    {e('dyn_feat_heading')}
                   </span>
                   <p className="text-xs font-serif leading-relaxed text-stone-800 dark:text-stone-200">
                     {selectedNode.feat}
@@ -315,13 +318,13 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                 {/* Indigenous Script & Phonetics Card */}
                 <div className="p-3 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5 text-xs">
                   <span className="text-4xs font-mono uppercase font-bold text-stone-400 block">
-                    Indigenous Script &amp; Phonetics
+                    {e('dyn_script_heading')}
                   </span>
                   <div className="text-base font-serif font-bold text-purple-700 dark:text-purple-300">
                     {kingdom.indigenousScript.nativeCharacters}
                   </div>
                   <div className="text-2xs font-mono text-stone-600 dark:text-stone-400">
-                    Phonetics: <strong>{kingdom.indigenousScript.phoneticSpelling}</strong>
+                    {e('dyn_phonetics')} <strong>{kingdom.indigenousScript.phoneticSpelling}</strong>
                   </div>
                   <p className="text-2xs text-stone-500 dark:text-stone-400 leading-tight">
                     {kingdom.indigenousScript.historicalUsage}
@@ -331,7 +334,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
                 {/* Governance Context */}
                 <div className="p-3 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 space-y-1 text-xs">
                   <span className="text-4xs font-mono uppercase font-bold text-stone-400 block">
-                    Institutional Framework
+                    {e('dyn_institutional')}
                   </span>
                   <p className="text-stone-700 dark:text-stone-300 text-2xs leading-relaxed">
                     {kingdom.stateCouncil}
@@ -340,7 +343,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
               </div>
             ) : (
               <div className="h-full flex items-center justify-center p-6 text-stone-400 text-xs font-mono">
-                Select a monarch or milestone node on the timeline to inspect details.
+                {e('dyn_empty_select')}
               </div>
             )}
           </div>

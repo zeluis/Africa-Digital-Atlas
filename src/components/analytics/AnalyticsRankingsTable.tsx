@@ -9,7 +9,7 @@ import {
 import type { AtlasEntity, IndicatorDefinition } from '../../data/types';
 import { CountryFlag } from '../CountryFlag';
 import { DataSourceBadge } from '../DataSourceBadge';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface AnalyticsRankingRow {
   rank: number;
@@ -46,9 +46,9 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
   setPlaySpeed,
   onSelectCountry,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string, f?: string) => _ir(`analytics_rank.${k}`, f);
 
   return (
   <>
@@ -75,8 +75,8 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
             onClick={() => setTimelineYear(prev => Math.max(2015, prev - 1))}
             disabled={timelineYear <= 2015}
             className="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 disabled:opacity-40 cursor-pointer"
-            title="Step backward 1 year"
-            aria-label="Step backward 1 year"
+            title={d('step_back')}
+            aria-label={d('step_back')}
           >
             <ChevronLeft className="w-4 h-4" />
           </button>
@@ -86,8 +86,8 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
             onClick={() => setTimelineYear(prev => Math.min(2024, prev + 1))}
             disabled={timelineYear >= 2024}
             className="p-1.5 rounded-lg text-zinc-600 dark:text-zinc-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 disabled:opacity-40 cursor-pointer"
-            title="Step forward 1 year"
-            aria-label="Step forward 1 year"
+            title={d('step_fwd')}
+            aria-label={d('step_fwd')}
           >
             <ChevronRight className="w-4 h-4" />
           </button>
@@ -96,8 +96,8 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
             type="button"
             onClick={() => setTimelineYear(2024)}
             className="p-1.5 rounded-lg text-zinc-400 hover:text-emerald-600 transition-colors cursor-pointer"
-            title="Reset to latest 2024 observation baseline"
-            aria-label="Reset to 2024"
+            title={d('reset_2024_title')}
+            aria-label={d('reset_2024_aria')}
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -113,7 +113,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
                     ? 'bg-emerald-700 text-white shadow-2xs'
                     : 'text-zinc-600 dark:text-zinc-400 hover:text-emerald-700'
                 }`}
-                title={`Play at ${s}x speed`}
+                title={d('play_speed').replace('{speed}', String(s))}
               >
                 {s}x
               </button>

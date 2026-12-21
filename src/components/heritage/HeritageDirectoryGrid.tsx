@@ -13,6 +13,7 @@ import { CountryFlag } from '../CountryFlag';
 import { ProgressiveImage } from '../common/ProgressiveImage';
 import { deriveSiteBiome } from '../../data/unescoHeritageRegistry';
 import type { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface HeritageDirectoryGridProps {
   illustrationsList: SlaveTradeIllustration[];
@@ -31,6 +32,9 @@ export const HeritageDirectoryGrid: React.FC<HeritageDirectoryGridProps> = ({
   onSelectCountry,
   tOr,
 }) => {
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`heritage_dir.${k}`);
+
   return (
     <div
       id="heritage-view-panel-directory"
@@ -40,7 +44,7 @@ export const HeritageDirectoryGrid: React.FC<HeritageDirectoryGridProps> = ({
     >
       <StaggerGrid
         role="region"
-        aria-label="UNESCO World Heritage Directory Grid"
+        aria-label={e('grid_aria')}
         className={`density-grid max-w-[1440px] mx-auto grid ${
           density === 'analytical'
             ? 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3'
@@ -63,7 +67,7 @@ export const HeritageDirectoryGrid: React.FC<HeritageDirectoryGridProps> = ({
               layout="position"
               role="button"
               tabIndex={0}
-              aria-label={`Inspect ${meta.site} in Heritage Viewer`}
+              aria-label={e('inspect_site_aria').replace('{site}', meta.site)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
                   e.preventDefault();

@@ -22,6 +22,7 @@ import type {
   FlowSeasonId,
   TradeWindVector,
 } from './atlanticFlowMapConfig';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface AtlanticFlowMapHudProps {
   zoomPercent: number;
@@ -43,12 +44,16 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
   hoveredRoute,
   hoveredNode,
   hoveredWind,
-}) => (
+}) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const fl = (k: string) => _er(`flw.${k}`);
+  return (
   <>
     {/* Floating Pan/Zoom Controls Overlay (crisp surface without backdrop-blur during pan/zoom) */}
     <div
       role="toolbar"
-      aria-label="Flow map zoom controls"
+      aria-label={tOr('slave_trade.flow_zoom_aria', 'Flow map zoom controls')}
       onMouseDown={(e) => e.stopPropagation()}
       className={`absolute bottom-4 z-20 flex items-center gap-0.5 p-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 shadow-lg transition-[right] duration-200 ${
         isSeasonalityActive ? 'right-4 sm:right-[406px] md:right-[436px]' : 'right-4'
@@ -59,8 +64,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
         onZoomIn={() => stepZoom(0.75)}
         onZoomOut={() => stepZoom(1.33)}
         onResetZoom={() => resetViewBox()}
-        resetTitle="Reset View (0)"
-        resetAriaLabel="Reset Flow Map View"
+        resetTitle={fl('reset_title')}
+        resetAriaLabel={fl('reset_aria')}
         resetIcon="rotate-ccw"
         buttonClassName="p-1.5 rounded-lg hover:bg-stone-100 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-700"
         percentClassName="text-2xs font-mono font-bold px-1.5 text-stone-600 dark:text-zinc-300 tabular-nums min-w-[40px] text-center"
@@ -69,9 +74,12 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
     </div>
 
     <div className="sr-only" aria-live="polite">
-      {`Atlantic Flow Map viewport at ${zoomPercent}% zoom.${
+      {`${fl('live_zoom').replace('{pct}', String(zoomPercent))}${
         selectedRoute
-          ? ` Active route: ${selectedRoute.sourceRegion} to ${selectedRoute.targetRegion}, ${selectedRoute.avgMortalityRate.toFixed(1)}% average mortality.`
+          ? ` ${fl('live_route')
+              .replace('{from}', selectedRoute.sourceRegion)
+              .replace('{to}', selectedRoute.targetRegion)
+              .replace('{mort}', selectedRoute.avgMortalityRate.toFixed(1))}`
           : ''
       }`}
     </div>
@@ -85,15 +93,15 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
         </div>
         <div className="text-xs space-y-1 text-stone-600 dark:text-zinc-300 font-mono">
           <div className="flex justify-between">
-            <span>Embarked:</span>
+            <span>{tOr('slave_trade.embarked_label', 'Embarked')}:</span>
             <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.embarkedCount / 1000).toFixed(0)}k</strong>
           </div>
           <div className="flex justify-between">
-            <span>Disembarked:</span>
+            <span>{tOr('slave_trade.disembarked_label', 'Disembarked')}:</span>
             <strong className="text-stone-900 dark:text-zinc-100">{(hoveredRoute.disembarkedCount / 1000).toFixed(0)}k</strong>
           </div>
           <div className="flex justify-between">
-            <span>Mortality:</span>
+            <span>{tOr('slave_trade.mortality_label', 'Mortality')}:</span>
             <strong className={hoveredRoute.avgMortalityRate > 15 ? 'text-rose-600 font-black' : 'text-amber-600'}>
               {hoveredRoute.avgMortalityRate.toFixed(1)}%
             </strong>
@@ -109,8 +117,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
           <MapPin className="w-3.5 h-3.5" />
           <span>{hoveredNode.name}</span>
         </div>
-        <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">Region: {hoveredNode.region}</p>
-        <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">Historical Volume: {hoveredNode.volume}</p>
+        <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">{tOr('common.region_label', 'Region')}: {hoveredNode.region}</p>
+        <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">{tOr('cartography.historical_volume', 'Historical Volume')}: {hoveredNode.volume}</p>
       </div>
     )}
 
@@ -125,7 +133,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
       </div>
     )}
   </>
-);
+  );
+};
 
 interface AtlanticFlowSeasonalityDrawerProps {
   isOpen: boolean;
@@ -140,14 +149,14 @@ interface AtlanticFlowSeasonalityDrawerProps {
 
 const SEASON_PICKER_OPTIONS: ReadonlyArray<{
   id: FlowSeasonId;
-  label: string;
-  desc: string;
+  labelKey: string;
+  descKey: string;
   icon: typeof Sun;
 }> = [
-  { id: 'summer', label: 'Summer', desc: 'Jun–Aug', icon: Sun },
-  { id: 'autumn', label: 'Autumn', desc: 'Sept–Nov', icon: Wind },
-  { id: 'winter', label: 'Winter', desc: 'Dec–Feb', icon: Snowflake },
-  { id: 'spring', label: 'Spring', desc: 'Mar–May', icon: Sprout },
+  { id: 'summer', labelKey: 'season_summer', descKey: 'season_summer_mo', icon: Sun },
+  { id: 'autumn', labelKey: 'season_autumn', descKey: 'season_autumn_mo', icon: Wind },
+  { id: 'winter', labelKey: 'season_winter', descKey: 'season_winter_mo', icon: Snowflake },
+  { id: 'spring', labelKey: 'season_spring', descKey: 'season_spring_mo', icon: Sprout },
 ];
 
 export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDrawerProps> = ({
@@ -160,6 +169,9 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
   selectedRoute,
   onNavigateToCartography,
 }) => {
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const ed = (k: string, f?: string) => _er(`slave_trade.${k}`, f);
   const hydroMetrics = SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)];
 
   return (
@@ -179,7 +191,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
           <m.aside
             id="route-seasonality-simulator-panel"
             role="region"
-            aria-label="Route Seasonality Simulator Panel"
+            aria-label={ed('seas_aria')}
             initial={{ x: '100%', opacity: 0.6 }}
             animate={{ x: 0, opacity: 1 }}
             exit={{ x: '100%', opacity: 0 }}
@@ -193,10 +205,10 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                 </div>
                 <div className="min-w-0">
                   <h4 className="font-extrabold text-xs text-stone-900 dark:text-zinc-100 uppercase tracking-wider truncate">
-                    Route Seasonality Simulator
+                    {ed('seas_title')}
                   </h4>
                   <p className="text-3xs text-stone-500 dark:text-zinc-400 truncate">
-                    Middle Passage meteorological dynamics
+                    {ed('seas_subtitle')}
                   </p>
                 </div>
               </div>
@@ -208,7 +220,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                 <button
                   type="button"
                   onClick={onClose}
-                  aria-label="Close Seasonality Simulator"
+                  aria-label={ed('seas_close_aria')}
                   className="p-1.5 rounded-lg text-stone-500 hover:text-stone-800 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-stone-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                 >
                   <X className="w-4 h-4" />
@@ -219,7 +231,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
             <div className="p-4 space-y-4 text-left overflow-y-auto max-h-full scrollbar-thin flex-1">
               <div className="space-y-1.5">
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Select Departure Season:
+                  {ed('seas_select_season')}:
                 </span>
                 <div className="grid grid-cols-2 gap-1.5 text-xs font-semibold">
                   {SEASON_PICKER_OPTIONS.map((season) => {
@@ -237,9 +249,9 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                       >
                         <p className="font-bold text-2xs flex items-center gap-1.5">
                           <SeasonIcon className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
-                          <span>{season.label}</span>
+                          <span>{ed(season.labelKey)}</span>
                         </p>
-                        <p className="text-4xs text-stone-500 dark:text-zinc-400 font-mono">{season.desc}</p>
+                        <p className="text-4xs text-stone-500 dark:text-zinc-400 font-mono">{ed(season.descKey)}</p>
                       </button>
                     );
                   })}
@@ -248,7 +260,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
 
               <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800">
                 <span className="text-xs font-mono font-semibold text-stone-600 dark:text-zinc-300">
-                  Overlay Trade Winds
+                  {ed('seas_overlay_winds')}
                 </span>
                 <button
                   type="button"
@@ -259,47 +271,35 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                       : 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-zinc-500'
                   }`}
                 >
-                  {showTradeWinds ? 'ON' : 'OFF'}
+                  {showTradeWinds ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF')}
                 </button>
               </div>
 
               <div className="p-3 rounded-2xl bg-white dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-2.5">
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400">
-                  Active Meteorological State:
+                  {ed('seas_state_heading')}:
                 </span>
 
                 <div className="space-y-1">
                   <p className="text-xs font-extrabold text-stone-900 dark:text-zinc-200">
-                    {selectedSeason === 'summer' && 'Steady Northeast Trade Winds'}
-                    {selectedSeason === 'autumn' && 'Doldrums & Hurricane Season'}
-                    {selectedSeason === 'winter' && 'Accelerated Winter Northeast Trades'}
-                    {selectedSeason === 'spring' && 'Moderate Equinoctial Winds'}
+                    {ed(`seas_${selectedSeason}_title`)}
                   </p>
                   <p className="text-3xs text-stone-600 dark:text-zinc-400 leading-relaxed">
-                    {selectedSeason === 'summer' && 'High-humidity trade winds power stable westward drifts, with warm temperature profiles elevating disease risk in holding spaces.'}
-                    {selectedSeason === 'autumn' && 'Frequent windless calms (doldrums) stall ships in the horse latitudes for weeks, while severe tropical hurricanes threaten catastrophic loss.'}
-                    {selectedSeason === 'winter' && 'Powerful, cold, persistent trade winds accelerate transit speeds significantly, drastically lowering days spent at sea.'}
-                    {selectedSeason === 'spring' && 'Winds are steady but mild; standard current flows present moderate navigation windows across both Hemispheres.'}
+                    {ed(`seas_${selectedSeason}_desc`)}
                   </p>
                 </div>
 
                 <div className="pt-2 border-t border-parchment-sand dark:border-zinc-800 grid grid-cols-2 gap-2 text-xs">
                   <div>
-                    <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Wind Speed</p>
+                    <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">{ed('seas_wind_speed')}</p>
                     <p className="font-extrabold text-amber-600">
-                      {selectedSeason === 'summer' && '1.0x (Standard)'}
-                      {selectedSeason === 'autumn' && '0.55x (Calms)'}
-                      {selectedSeason === 'winter' && '1.55x (Strong)'}
-                      {selectedSeason === 'spring' && '0.95x (Moderate)'}
+                      {ed(`seas_${selectedSeason}_wind`)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Holding Temp</p>
+                    <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">{ed('seas_hold_temp')}</p>
                     <p className="font-extrabold text-rose-600">
-                      {selectedSeason === 'summer' && 'Very Hot (31°C)'}
-                      {selectedSeason === 'autumn' && 'Extreme Heat (34°C)'}
-                      {selectedSeason === 'winter' && 'Cooler (24°C)'}
-                      {selectedSeason === 'spring' && 'Warm (28°C)'}
+                      {ed(`seas_${selectedSeason}_temp`)}
                     </p>
                   </div>
                 </div>
@@ -308,7 +308,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
               <div className="p-3 rounded-2xl bg-parchment-warm dark:bg-zinc-950 border border-parchment-sand dark:border-zinc-800 space-y-3">
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider text-stone-500 dark:text-zinc-400 flex items-center gap-1">
                   <Navigation className="w-3.5 h-3.5" />
-                  <span>Simulated Voyage Dossier</span>
+                  <span>{ed('seas_voyage_dossier')}</span>
                 </span>
 
                 {selectedRoute ? (
@@ -319,13 +319,13 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
 
                     <div className="space-y-1">
                       <div className="flex justify-between text-2xs font-medium text-stone-500 dark:text-zinc-400">
-                        <span>Simulated Transit:</span>
+                        <span>{ed('seas_sim_transit')}:</span>
                         <span className="font-bold text-stone-900 dark:text-zinc-200">
-                          {Math.round(62 * (
+                          {ed('seas_days').replace('{days}', String(Math.round(62 * (
                             selectedSeason === 'summer' ? 1.0 :
                             selectedSeason === 'autumn' ? 1.3 :
                             selectedSeason === 'winter' ? 0.8 : 1.15
-                          ))} Days
+                          ))))}
                         </span>
                       </div>
                       <div className="w-full bg-[#E8DFCE] dark:bg-zinc-800 h-1.5 rounded-full overflow-hidden">
@@ -337,15 +337,12 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                         />
                       </div>
                       <p className="text-4xs text-right text-stone-500 dark:text-zinc-500 italic">
-                        {selectedSeason === 'winter' && 'Fast winter transit reduces risk'}
-                        {selectedSeason === 'autumn' && 'Trapped in calms; severe rations crisis'}
-                        {selectedSeason === 'summer' && 'Standard summer middle passage duration'}
-                        {selectedSeason === 'spring' && 'Typical spring navigation time'}
+                        {ed(`seas_${selectedSeason}_note`)}
                       </p>
                     </div>
 
                     <div className="p-2 rounded-xl bg-[#FDFBF7] dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-xs">
-                      <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">Expected Mortality Gradient</p>
+                      <p className="text-4xs text-stone-500 dark:text-zinc-500 font-mono uppercase">{ed('seas_mortality_grad')}</p>
                       <div className="flex items-baseline gap-1.5 mt-1">
                         <span className={`text-lg font-black ${
                           selectedSeason === 'winter' ? 'text-emerald-600' :
@@ -358,14 +355,14 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                           )).toFixed(1)}%
                         </span>
                         <span className="text-3xs text-stone-500 dark:text-zinc-500">
-                          (Baseline: {selectedRoute.avgMortalityRate}%)
+                          {ed('seas_baseline').replace('{pct}', String(selectedRoute.avgMortalityRate))}
                         </span>
                       </div>
                     </div>
                   </div>
                 ) : (
                   <p className="text-2xs text-stone-500 dark:text-zinc-500 italic">
-                    Hover or click any transatlantic flow arc to inspect simulated crossing durations and mortality gradients under the active meteorological forces.
+                    {ed('seas_empty_route')}
                   </p>
                 )}
               </div>
@@ -374,7 +371,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                 <div className="flex items-center justify-between">
                   <span className="text-3xs font-mono font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
                     <Waves className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400 motion-safe:animate-pulse" />
-                    <span>Hydrodynamic Stream Engine</span>
+                    <span>{ed('seas_hydro_heading')}</span>
                   </span>
                   <span className="text-3xs font-mono text-cyan-800 dark:text-cyan-300 font-bold">
                     {hydroMetrics.quarterLabel.split(' ')[0]}
@@ -383,13 +380,13 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
 
                 <div className="grid grid-cols-2 gap-1.5 text-3xs font-mono pt-1">
                   <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
-                    <span className="text-stone-500 dark:text-stone-400 block text-4xs">Wind Speed</span>
+                    <span className="text-stone-500 dark:text-stone-400 block text-4xs">{ed('seas_wind_speed')}</span>
                     <strong className="text-cyan-800 dark:text-cyan-300 text-3xs leading-tight block">
                       {hydroMetrics.tastCorrelations.windSpeedDisplay}
                     </strong>
                   </div>
                   <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
-                    <span className="text-stone-500 dark:text-stone-400 block text-4xs">Hold Temp &amp; Sickness</span>
+                    <span className="text-stone-500 dark:text-stone-400 block text-4xs">{ed('seas_hold_sickness')}</span>
                     <strong className="text-rose-700 dark:text-rose-300 text-3xs leading-tight block">
                       {hydroMetrics.tastCorrelations.holdTemperature}
                     </strong>
@@ -398,13 +395,13 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
 
                 <div className="p-2 rounded-xl bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800 text-3xs font-mono space-y-1">
                   <div className="flex justify-between">
-                    <span className="text-stone-500 dark:text-stone-400">Mortality Rate:</span>
+                    <span className="text-stone-500 dark:text-stone-400">{ed('seas_mortality_rate')}:</span>
                     <strong className="text-rose-600 dark:text-rose-400 font-bold">
                       {hydroMetrics.tastCorrelations.mortalityRate}
                     </strong>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-stone-500 dark:text-stone-400">Trade Volume:</span>
+                    <span className="text-stone-500 dark:text-stone-400">{ed('seas_trade_volume')}:</span>
                     <strong className="text-amber-700 dark:text-amber-300 font-bold">
                       {hydroMetrics.tastCorrelations.departureShare}
                     </strong>
@@ -422,7 +419,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                     className="w-full mt-1.5 px-3 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-2xs font-mono font-bold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   >
                     <Compass className="w-3.5 h-3.5" />
-                    <span>Open Cartography GIS Lab ➔</span>
+                    <span>{ed('seas_open_gis')}</span>
                   </button>
                 )}
               </div>

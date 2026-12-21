@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { Activity, Info, Skull, Thermometer, Wind } from 'lucide-react';
 import type { SeasonalWindRegime } from '../../data/archivalCartographyData';
 import type { SEASONAL_HYDRO_METRICS } from '../../services/oceanHydrodynamicsService';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 type SeasonalHydroMetric = (typeof SEASONAL_HYDRO_METRICS)[keyof typeof SEASONAL_HYDRO_METRICS];
 
@@ -20,9 +20,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
   activeSeason,
   activeHydroMetrics,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
 
   const isLight = streamlinesTheme === 'light';
   const daysTransitLabel = tOr('cartography.days_transit', 'days transit');
@@ -76,7 +74,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
                 isLight ? 'text-stone-900' : 'text-slate-200'
-              }`}>Severe below-deck thermal stress</div>
+              }`}>{tOr('cartography.thermal_stress', 'Severe below-deck thermal stress')}</div>
             </div>
 
             {/* 3. Middle Passage Mortality Rate */}
@@ -96,7 +94,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
                 isLight ? 'text-stone-900' : 'text-slate-200'
-              }`}>Share of departures: {activeHydroMetrics.tastCorrelations.departureShare}</div>
+              }`}>{tOr('cartography.share_departures', 'Share of departures')}: {activeHydroMetrics.tastCorrelations.departureShare}</div>
             </div>
 
             {/* 4. Epidemiological Determinism */}
@@ -138,7 +136,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <span className={`text-xs font-sans uppercase font-black tracking-wide ${
                   isLight ? 'text-stone-950' : 'text-cyan-300'
-                }`}>Senegambia ➔ Caribbean</span>
+                }`}>{tOr('cartography.corridor_1', 'Senegambia ➔ Caribbean')}</span>
                 <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
                   isLight ? 'text-stone-400' : 'text-slate-500'
                 }`}>01</span>
@@ -152,7 +150,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
                 isLight ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-              }`}>Canary Current + NE Trades</div>
+              }`}>{tOr('cartography.corridor_1_sub', 'Canary Current + NE Trades')}</div>
             </div>
 
             {/* Corridor 2 */}
@@ -162,7 +160,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <span className={`text-xs font-sans uppercase font-black tracking-wide ${
                   isLight ? 'text-stone-950' : 'text-amber-300'
-                }`}>Benin ➔ Bahia</span>
+                }`}>{tOr('cartography.corridor_2', 'Benin ➔ Bahia')}</span>
                 <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
                   isLight ? 'text-stone-400' : 'text-slate-500'
                 }`}>02</span>
@@ -176,7 +174,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
                 isLight ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-              }`}>Equatorial Flow Vector</div>
+              }`}>{tOr('cartography.corridor_2_sub', 'Equatorial Flow Vector')}</div>
             </div>
 
             {/* Corridor 3 */}
@@ -186,7 +184,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <span className={`text-xs font-sans uppercase font-black tracking-wide ${
                   isLight ? 'text-stone-950' : 'text-emerald-300'
-                }`}>Angola ➔ Rio (Fastest)</span>
+                }`}>{tOr('cartography.corridor_3', 'Angola ➔ Rio (Fastest)')}</span>
                 <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
                   isLight ? 'text-stone-400' : 'text-slate-500'
                 }`}>03</span>
@@ -200,7 +198,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
                 isLight ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-              }`}>South Atlantic Gyre Conveyor</div>
+              }`}>{tOr('cartography.corridor_3_sub', 'South Atlantic Gyre Conveyor')}</div>
             </div>
 
             {/* Corridor 4 */}
@@ -210,7 +208,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <div className="flex items-start justify-between gap-2">
                 <span className={`text-xs font-sans uppercase font-black tracking-wide ${
                   isLight ? 'text-stone-950' : 'text-rose-300'
-                }`}>Mozambique ➔ Brazil</span>
+                }`}>{tOr('cartography.corridor_4', 'Mozambique ➔ Brazil')}</span>
                 <span className={`text-2xl sm:text-3xl font-serif font-black leading-none shrink-0 ${
                   isLight ? 'text-stone-400' : 'text-slate-500'
                 }`}>04</span>
@@ -224,7 +222,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               </div>
               <div className={`text-xs font-sans font-bold pt-1.5 border-t ${
                 isLight ? 'border-stone-200 text-stone-900' : 'border-slate-800 text-slate-200'
-              }`}>Indian Ocean Cape Rounding</div>
+              }`}>{tOr('cartography.corridor_4_sub', 'Indian Ocean Cape Rounding')}</div>
             </div>
           </div>
         </m.div>
@@ -281,18 +279,18 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
             <div className="flex flex-wrap items-center gap-4 text-xs font-sans">
               <span className="flex items-center gap-1.5">
                 <span className={`w-3.5 h-3.5 rounded-full border-2 ${isLight ? 'bg-white border-stone-900 shadow-sm' : 'bg-white border-slate-400 shadow-[0_0_8px_rgba(255,255,255,0.9)]'}`} />
-                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>Trade Winds (White Arrows):</strong>
-                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>Atmospheric Vectors</span>
+                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>{tOr('cartography.legend_trade_winds', 'Trade Winds (White Arrows)')}:</strong>
+                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>{tOr('cartography.legend_atm_vectors', 'Atmospheric Vectors')}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className={`w-3.5 h-3.5 rounded-full ${isLight ? 'bg-cyan-600' : 'bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.9)]'}`} />
-                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>Cold Upwelling Swell:</strong>
-                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>Canary &amp; Benguela (Swimming)</span>
+                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>{tOr('cartography.legend_cold_swell', 'Cold Upwelling Swell')}:</strong>
+                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>{tOr('cartography.legend_canary_benguela', 'Canary & Benguela')}</span>
               </span>
               <span className="flex items-center gap-1.5">
                 <span className={`w-3.5 h-3.5 rounded-full ${isLight ? 'bg-amber-600' : 'bg-amber-400 shadow-[0_0_8px_rgba(245,158,11,0.9)]'}`} />
-                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>Warm Equatorial Currents:</strong>
-                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>Guinea &amp; South Eq.</span>
+                <strong className={isLight ? 'text-stone-950 font-black' : 'text-white font-black'}>{tOr('cartography.legend_warm_eq', 'Warm Equatorial Currents')}:</strong>
+                <span className={isLight ? 'text-stone-900 font-bold' : 'text-slate-200 font-bold'}>{tOr('cartography.legend_guinea_seq', 'Guinea & South Eq.')}</span>
               </span>
             </div>
 

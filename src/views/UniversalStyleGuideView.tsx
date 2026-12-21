@@ -27,7 +27,7 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface UniversalStyleGuideViewProps {
@@ -62,15 +62,12 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   const [activeTab, setActiveTab] = useState<GuideTab>('identity');
   const [lastCartographyTab, setLastCartographyTab] = useState<'cartography' | 'assets'>('cartography');
   const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
+  const usg = (k: string) => e(`usg.${k}`);
 
   const handleCopy = (text: string, key: string) => {
-    void copyToClipboard(text, key, 'Copied token value to clipboard');
+    void copyToClipboard(text, key, usg('copied_msg'));
   };
 
   const activeSection = GUIDE_TAB_TO_SECTION[activeTab];
@@ -109,7 +106,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               {tOr('style_guide.title', 'Universal Style Guide & Living Systems Matrix')}
             </h1>
             <p className="editorial-reading-lane !mx-0 density-prose text-stone-600 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-              A curated architectural manual unifying cartographic coordinate standards, the Japandi-Sahel visual design system, the 17 multilateral &amp; specialized API ingestion pipeline, and scholarly attribution frameworks curated by <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>.
+              {usg('masthead_pre')} <strong className="text-stone-900 dark:text-stone-100 font-semibold">ZéLuis F. Correia</strong>{usg('masthead_post')}
             </p>
           </div>
 
@@ -220,10 +217,10 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   </div>
                 </div>
                 <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-                  The Africa Data Atlas exists to dismantle pan-African data asymmetries. By harmonizing 17 multilateral reporting bodies into an open, offline-resilient Progressive Web Application, Afriata provides planning ministries, university lecture halls, and global scholars with an unassailable evidentiary baseline.
+                  {usg('mandate_body')}
                 </p>
                 <div className="p-3 rounded-2xl bg-[#FBFBF9] dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 text-2xs text-stone-600 dark:text-stone-400">
-                  <strong className="text-stone-900 dark:text-stone-200">Editorial Voice:</strong> Rigorous, measured, and dignified. We reject techno-solutionist buzzwords in favor of empirical historiography and econometric precision.
+                  <strong className="text-stone-900 dark:text-stone-200">{usg('voice_label')}</strong> {usg('voice_body')}
                 </div>
               </div>
 
@@ -242,10 +239,10 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </div>
                 <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 text-xs font-mono text-stone-700 dark:text-stone-300 space-y-2">
                   <p className="font-bold text-emerald-800 dark:text-emerald-300">
-                    ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.
+                    {usg('authorship_notice')}
                   </p>
                   <p className="text-2xs text-stone-500 dark:text-stone-400 leading-relaxed font-sans">
-                    Creative assets (SVG maps, Admin-1 boundary topologies, Ethnic Tree Visualization &amp; SVG, and visualizations) are licensed under <strong>CC BY 4.0</strong> (<code>LICENSE-ASSETS</code>). Source code is licensed under the <strong>MIT License</strong> (<code>LICENSE-CODE</code>).
+                    {usg('dual_license_body')}
                   </p>
                 </div>
                 <div className="flex items-center justify-between pt-1 text-xs">
@@ -272,18 +269,18 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <span>{tOr('style_guide.palette_title', 'UN M49 Macro-Geoscheme Curated Regional Palette')}</span>
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                To preserve geopolitical neutrality and eliminate projection bias, the five UN M49 macro-regions are strictly mapped to distinct, calm regional hues:
+                {usg('palette_intro')}
               </p>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {Object.entries(UN_M49_REGIONAL_PALETTES).map(([region, palette]) => (
                   <div key={region} className="p-4 rounded-2xl border border-stone-200 dark:border-stone-800 space-y-2.5 bg-stone-50/50 dark:bg-stone-950/50">
                     <div className={`w-full h-12 rounded-xl shadow-inner flex items-center justify-center ${ACCENT_SWATCH_CLASSES[palette.cssVarKey] || 'bg-emerald-600 text-white'}`}>
-                      <span className="text-2xs font-mono font-bold">Accent {palette.warmAccent}</span>
+                      <span className="text-2xs font-mono font-bold">{usg('accent_prefix')} {palette.warmAccent}</span>
                     </div>
                     <div>
                       <h3 className="text-xs font-bold text-stone-900 dark:text-stone-100 truncate">{region}</h3>
-                      <p className="text-3xs text-stone-500 font-mono truncate">M49 {palette.m49Code} · UN Base {palette.unBaseColor}</p>
+                      <p className="text-3xs text-stone-500 font-mono truncate">M49 {palette.m49Code} · {usg('un_base')} {palette.unBaseColor}</p>
                     </div>
                   </div>
                 ))}
@@ -302,9 +299,9 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono uppercase text-stone-400 block mb-1">Body, Latin-Ext (Yorùbá/Igbo) &amp; Deferred Script Faces</span>
+                    <span className="text-3xs font-mono uppercase text-stone-400 block mb-1">{usg('type_body_lbl')}</span>
                     <p className="text-xs font-normal text-stone-700 dark:text-stone-300 leading-relaxed">
-                      Plus Jakarta Sans Variable &amp; Noto Serif Variable (U+1EA0–1EF9 underdots built in) · Noto Sans Arabic &amp; Noto Sans Ethiopic cached on demand.
+                      {usg('type_body_desc')}
                     </p>
                   </div>
                   <div className="p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
@@ -322,21 +319,21 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">{tOr('style_guide.density_analytical', 'Analytical (Compact Density)')}</strong>
-                      <span className="text-2xs text-stone-500">0.76rem cells · 0.4×0.7rem rows · 72ch / 1.58 lane for multi-column workstation audits.</span>
+                      <span className="text-2xs text-stone-500">{usg('dens_analytical_desc')}</span>
                     </div>
                     <span className="font-mono text-2xs text-stone-500 dark:text-stone-400 shrink-0">{tOr('style_guide.density_workstation', 'Workstation')}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">{tOr('style_guide.density_standard', 'Standard Density (Default)')}</strong>
-                      <span className="text-2xs text-stone-500">1.5rem section gaps · 0.75×1rem rows · 0.9375rem / 1.7 balanced reading flow.</span>
+                      <span className="text-2xs text-stone-500">{usg('dens_standard_desc')}</span>
                     </div>
                     <span className="font-mono text-2xs font-semibold text-emerald-700 dark:text-emerald-400 shrink-0">{tOr('style_guide.density_default', 'Default')}</span>
                   </div>
                   <div className="flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                     <div>
                       <strong className="block text-stone-900 dark:text-stone-100">{tOr('style_guide.density_editorial', 'Editorial (Spacious Density)')}</strong>
-                      <span className="text-2xs text-stone-500">2.25rem section gaps · 0.9×1.25rem rows · 1.0625rem Noto Serif in 62ch / 1.92 lane.</span>
+                      <span className="text-2xs text-stone-500">{usg('dens_editorial_desc')}</span>
                     </div>
                     <span className="font-mono text-2xs text-stone-500 dark:text-stone-400 shrink-0">{tOr('style_guide.density_scholarly', 'Scholarly')}</span>
                   </div>
@@ -354,7 +351,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">{tOr('style_guide.cart_spec_label', 'ENGINE SPECIFICATION')}</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_grid_title', '5796 × 5867 Grid')}</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Cartesian bounding box calibrated directly from `public/africa-final.svg` preserving true spatial integrity and sub-pixel coastline curvatures across the Atlantic and Indian Oceans.
+                  {usg('cart_grid_desc')}
                 </p>
               </div>
 
@@ -362,7 +359,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">{tOr('style_guide.cart_topo_label', 'SUB-NATIONAL TOPOLOGY')}</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_borders_title', '1,017 Admin-1 Borders')}</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Provincial, state, and county boundary paths dynamically rendered with hairline non-scaling strokes (0.4px to 1.2px) supporting sub-national data inspection.
+                  {usg('cart_borders_desc')}
                 </p>
               </div>
 
@@ -370,7 +367,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <span className="text-xs font-mono font-bold text-cyan-600 dark:text-cyan-400">{tOr('style_guide.cart_gesture_label', 'SCRUTINY ENGINE')}</span>
                 <h2 className="text-xl font-extrabold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_gesture_title', 'Gesture Isolation')}</h2>
                 <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                  Non-passive wheel interceptor (`passive: false`) and two-finger mobile Euclidean touch distance calculations eliminate page bouncing during deep plate inspection.
+                  {usg('cart_gesture_desc')}
                 </p>
               </div>
             </div>
@@ -379,7 +376,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               <div className="flex items-center justify-between">
                 <div>
                   <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_nav_title', 'Direct Navigation & Visualizers')}</h2>
-                  <p className="text-xs text-stone-500">Explore live cartographic engines implemented across the platform</p>
+                  <p className="text-xs text-stone-500">{usg('cart_nav_sub')}</p>
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -389,7 +386,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <MapIcon className="w-5 h-5 text-amber-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_map_card', 'Continental Vector Map')}</strong>
-                  <span className="text-2xs text-stone-500">Authentic SVG with 1,017 Admin-1 boundaries</span>
+                  <span className="text-2xs text-stone-500">{usg('cart_map_sub')}</span>
                 </button>
 
                 <button
@@ -398,7 +395,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <Compass className="w-5 h-5 text-cyan-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_curtain_card', 'Curtain & Ocean Winds')}</strong>
-                  <span className="text-2xs text-stone-500">Antique plate slider & 8 ocean currents</span>
+                  <span className="text-2xs text-stone-500">{usg('cart_curtain_sub')}</span>
                 </button>
 
                 <button
@@ -407,7 +404,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 >
                   <Sparkles className="w-5 h-5 text-emerald-500 mb-2 group-hover:scale-110 transition-transform" />
                   <strong className="block text-xs font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.cart_tree_card', 'Ethnic Tree of Life')}</strong>
-                  <span className="text-2xs text-stone-500">Phylogenetic deep-time lineages vector canvas</span>
+                  <span className="text-2xs text-stone-500">{usg('cart_tree_sub')}</span>
                 </button>
               </div>
             </div>
@@ -422,7 +419,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 {tOr('style_guide.assets_emblems_title', 'Mathematical Pure Vector Emblems Catalog')}
               </h2>
               <p className="text-xs text-stone-500 dark:text-stone-400">
-                All institutional marks are pure inline SVG elements rendered locally with zero network latency:
+                {e('style_guide.assets_emblems_intro')}
               </p>
 
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
@@ -452,7 +449,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
             <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-3">
               <h2 className="text-sm font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.assets_collections_title', 'Archival Visual Collections')}</h2>
               <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                The platform indexes <strong className="text-stone-900 dark:text-stone-100">1,252 high-resolution historical plates</strong>, including 1,220 documented visual records from the Middle Passage and 32 colonial <em>Pintura de Castas</em> series preserved at the <em>Museo Nacional del Virreinato</em>.
+                {e('style_guide.assets_collections_body')}
               </p>
               <button
                 onClick={() => onNavigateTab('iconography')}
@@ -471,8 +468,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
             <div className="density-card p-6 rounded-3xl bg-white dark:bg-stone-900/60 border border-stone-200 dark:border-stone-800 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">17 Harmonized Multilateral Data Connectors (Representative Sample)</h2>
-                  <p className="text-xs text-stone-500">Live API ingestion, fallback caches, and deterministic SHA-256 checksum verification</p>
+                  <h2 className="text-base font-bold text-stone-900 dark:text-stone-100">{tOr('style_guide.apis_sample_title', '17 Harmonized Multilateral Data Connectors')}</h2>
+                  <p className="text-xs text-stone-500">{e('style_guide.apis_sample_sub')}</p>
                 </div>
                 <button
                   onClick={() => onNavigateTab('provenance')}
@@ -484,14 +481,14 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
                 {[
-                  { name: 'World Bank WDI', category: 'Macro & Debt', records: '48 Indicators' },
-                  { name: 'IMF WEO', category: 'Fiscal Outlook', records: '14 Series' },
-                  { name: 'UN Comtrade', category: 'Bilateral Trade', records: '54 Trade Flows' },
-                  { name: 'WHO Global Observatory', category: 'Health & Vital', records: '12 Metrics' },
-                  { name: 'UNESCO UIS', category: 'Education Equity', records: '9 Metrics' },
-                  { name: 'Freedom House FIW', category: 'Civil Liberties', records: 'Global Status' },
-                  { name: 'World Bank WGI', category: 'Governance Index', records: '6 Dimensions' },
-                  { name: 'Mo Ibrahim IIAG', category: 'Security & Rule', records: 'Continental Index' }
+                  { name: 'World Bank WDI', category: usg('api_c1'), records: usg('api_r1') },
+                  { name: 'IMF WEO', category: usg('api_c2'), records: usg('api_r2') },
+                  { name: 'UN Comtrade', category: usg('api_c3'), records: usg('api_r3') },
+                  { name: 'WHO Global Observatory', category: usg('api_c4'), records: usg('api_r4') },
+                  { name: 'UNESCO UIS', category: usg('api_c5'), records: usg('api_r5') },
+                  { name: 'Freedom House FIW', category: usg('api_c6'), records: usg('api_r6') },
+                  { name: 'World Bank WGI', category: usg('api_c7'), records: usg('api_r7') },
+                  { name: 'Mo Ibrahim IIAG', category: usg('api_c8'), records: usg('api_r8') }
                 ].map((item, idx) => (
                   <div key={idx} className="p-3.5 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-1">
                     <strong className="block text-stone-900 dark:text-stone-100 text-xs">{item.name}</strong>
@@ -515,7 +512,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <span>{tOr('style_guide.gov_title', 'Zero-Surveillance Standard & Academic Independence')}</span>
               </h2>
               <p className="text-xs sm:text-sm text-stone-600 dark:text-stone-300 leading-relaxed">
-                Afriata adheres strictly to the EU General Data Protection Regulation (GDPR) and the African Union Malabo Convention on Personal Data Protection. We operate zero commercial advertising cookies, zero third-party tracking scripts, and zero speech-recording storage.
+                {e('style_guide.gov_gdpr_body')}
               </p>
 
               <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-2">

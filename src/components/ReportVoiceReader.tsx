@@ -5,7 +5,7 @@ import {
   speakAcademicNarration,
   stopAfriataSpeech
 } from '../utils/afriataVoiceEngine';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTranslation, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface ReportVoiceReaderProps {
   title: string;
@@ -74,6 +74,7 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
   className = ''
 }) => {
   const { language } = useTranslation();
+  const ed = useLocaleNamespace('editorial');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
   const [isPaused, setIsPaused] = useState<boolean>(false);
   const [mode, setMode] = useState<'summary' | 'full'>('summary');
@@ -105,10 +106,10 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
 
   const buildFullSpeechText = () => {
     if (mode === 'summary') {
-      return `${title}. Executive Overview: ${abstractOrSummary}`;
+      return `${title}. ${ed('rvr.exec_overview')}: ${abstractOrSummary}`;
     }
 
-    let text = `${title}. Executive Overview: ${abstractOrSummary}. `;
+    let text = `${title}. ${ed('rvr.exec_overview')}: ${abstractOrSummary}. `;
     sections.slice(0, 4).forEach((sec) => {
       text += ` ${sec.title}. ${sec.content} `;
     });
@@ -197,8 +198,8 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
             ? 'bg-amber-700 hover:bg-amber-800 text-white border-amber-800 shadow-xs ring-2 ring-amber-400/40'
             : 'bg-white dark:bg-stone-800 text-stone-800 dark:text-stone-100 border-stone-200 dark:border-stone-700 hover:bg-stone-50 dark:hover:bg-stone-700'
         }`}
-        title={isPlaying ? 'Stop voice reading' : 'Listen to report narration'}
-        aria-label="Toggle voice reading for report"
+        title={isPlaying ? ed('rvr.stop_title') : ed('rvr.play_title')}
+        aria-label={ed('rvr.toggle_aria')}
       >
         {isPlaying ? (
           <>
@@ -207,12 +208,12 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
               <span className="w-0.5 bg-white rounded-full motion-safe:animate-bounce [animation-delay:-0.15s] h-2/3" />
               <span className="w-0.5 bg-white rounded-full motion-safe:animate-bounce h-full" />
             </div>
-            <span className="text-2xs font-mono tracking-tight">Narrating</span>
+            <span className="text-2xs font-mono tracking-tight">{ed('rvr.narrating')}</span>
           </>
         ) : (
           <>
             <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-2xs">Listen</span>
+            <span className="text-2xs">{ed('rvr.listen')}</span>
           </>
         )}
       </button>
@@ -231,7 +232,7 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
               : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
           }`}
         >
-          Summary
+          {ed('rvr.summary')}
         </button>
         {sections.length > 0 && (
           <button
@@ -246,7 +247,7 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
                 : 'text-stone-500 hover:text-stone-800 dark:hover:text-stone-200'
             }`}
           >
-            Key Treatises
+            {ed('rvr.key_treatises')}
           </button>
         )}
       </div>
@@ -256,8 +257,8 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
           type="button"
           onClick={handleStop}
           className="p-1.5 rounded-lg text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition-colors"
-          title="Stop narration"
-          aria-label="Stop narration"
+          title={ed('rvr.stop_narration')}
+          aria-label={ed('rvr.stop_narration')}
         >
           <VolumeX className="w-3.5 h-3.5" />
         </button>

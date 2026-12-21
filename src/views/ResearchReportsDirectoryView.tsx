@@ -18,7 +18,7 @@ import {
   Plus,
   ShieldCheck
 } from 'lucide-react';
-import { RESEARCH_REPORTS, ResearchReport, ReportCategory } from '../data/reportsData';
+import { RESEARCH_REPORTS, ResearchReport, ReportCategory, useReportsBodiesLoaded } from '../data/reportsData';
 import { getAllReports } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('../components/NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
@@ -28,7 +28,7 @@ import type { IngestionResult } from '../data/notebookIngestionPipeline';
 import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface ResearchReportsDirectoryViewProps {
   onSelectReport: (reportId: string) => void;
@@ -45,17 +45,14 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   onNavigateToMolecular,
   onNavigateToFoundations
 }) => {
+  useReportsBodiesLoaded();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isIngestionModalOpen, setIsIngestionModalOpen] = useState<boolean>(false);
   const [ingestionTargetMode, setIngestionTargetMode] = useState<'reports' | 'working-papers'>('reports');
   const [refreshTick, setRefreshTick] = useState<number>(0);
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -73,28 +70,28 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const masterLegacyReports = [
     {
       id: 'molecular-legacies',
-      title: 'The Molecular and Material Legacies of Slavery',
-      subtitle: 'Ancient DNA, Bioarchaeology, and the Biocultural Toll of the Transatlantic Trade',
+      title: tOr('report.title.molecular-legacies', 'The Molecular and Material Legacies of Slavery'),
+      subtitle: e('report.ml_subtitle'),
       category: 'tast',
-      categoryLabel: 'Historical Legacies (TAST)',
+      categoryLabel: tOr('report.category_tast', 'Historical Legacies (TAST)'),
       categoryColor: '#F43F5E',
-      authors: ['Afriata Research Synthesis (ZéLuis F. Correia)'],
-      date: 'March 2025',
+      authors: [tOr('report.synthesis_author', 'Afriata Research Synthesis (ZéLuis F. Correia)')],
+      date: tOr('report.march_2025', 'March 2025'),
       readingTime: 35,
-      type: 'Literature Synthesis Essay',
+      type: tOr('report.essay_type', 'Literature Synthesis Essay'),
       onSelect: onNavigateToMolecular
     },
     {
       id: 'african-development-foundations',
-      title: 'Foundations of African Development',
-      subtitle: 'Path Dependency, Institutional Extraction, and the Economic Legacies of the Slave Trade',
+      title: tOr('report.title.african-development-foundations', 'Foundations of African Development'),
+      subtitle: e('report.fd_subtitle'),
       category: 'tast',
-      categoryLabel: 'Historical Legacies (TAST)',
+      categoryLabel: tOr('report.category_tast', 'Historical Legacies (TAST)'),
       categoryColor: '#F43F5E',
-      authors: ['Afriata Research Synthesis (ZéLuis F. Correia)'],
-      date: 'April 2025',
+      authors: [tOr('report.synthesis_author', 'Afriata Research Synthesis (ZéLuis F. Correia)')],
+      date: tOr('report.april_2025', 'April 2025'),
       readingTime: 40,
-      type: 'Literature Synthesis Essay',
+      type: tOr('report.essay_type', 'Literature Synthesis Essay'),
       onSelect: onNavigateToFoundations
     }
   ];
@@ -144,7 +141,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               type="button"
               onClick={() => atlasModalStore.openDoiVerification()}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-amber-500 hover:bg-amber-600 text-zinc-950 transition-all cursor-pointer shadow-md"
-              title="Audit all DOIs with live Crossref API or upload custom JSON concordance"
+              title={tOr('report.validate_dois_title', 'Audit all DOIs with live Crossref API or upload custom JSON concordance')}
             >
               <ShieldCheck className="w-4 h-4" />
               <span>{tOr('report.validate_dois', 'Validate DOIs (Crossref)')}</span>
@@ -157,7 +154,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                 setIsIngestionModalOpen(true);
               }}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white transition-all cursor-pointer shadow-md"
-              title="Import Google Notebook Markdown or .md report into content/reports"
+              title={tOr('report.import_report_title', 'Import Google Notebook Markdown or .md report into content/reports')}
             >
               <Upload className="w-4 h-4" />
               <span>{tOr('report.import_report', 'Import Report (.md)')}</span>
@@ -170,7 +167,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                 setIsIngestionModalOpen(true);
               }}
               className="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl text-xs font-bold bg-emerald-700 hover:bg-emerald-800 text-white transition-all cursor-pointer shadow-md"
-              title="Import Afriata Working Paper (.md) into content/working-papers"
+              title={tOr('report.import_wp_title', 'Import Afriata Working Paper (.md) into content/working-papers')}
             >
               <Sparkles className="w-4 h-4" />
               <span>{tOr('report.import_working_paper', 'Import Working Paper (.md)')}</span>
@@ -299,7 +296,15 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                         icon={rep.icon || (rep.category === 'genetics' ? 'lucide:dna' : rep.category === 'international-law' ? 'lucide:scale' : 'lucide:trending-up')} 
                         className="w-3 h-3 text-indigo-700 dark:text-indigo-300" 
                       />
-                      <span>{rep.categoryLabel}</span>
+                      <span>
+                        {rep.category === 'genetics'
+                          ? tOr('report.category_genetics', rep.categoryLabel)
+                          : rep.category === 'international-law'
+                            ? tOr('report.category_law', rep.categoryLabel)
+                            : rep.category === 'development-sociology'
+                              ? tOr('report.category_development', rep.categoryLabel)
+                              : rep.categoryLabel}
+                      </span>
                     </span>
                     {rep.isWorkingPaper && (
                       <>

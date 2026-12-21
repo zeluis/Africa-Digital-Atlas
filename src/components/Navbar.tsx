@@ -2,7 +2,7 @@ import React from 'react';
 import { LanguageSelector } from './LanguageSelector';
 import { VoiceWelcomeFab } from './VoiceWelcomeFab';
 import { TOP_BAR_UI_GREETINGS } from '../data/topBarGreetings';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTranslation, useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { JapandiTooltip } from './JapandiTooltip';
 import type { CanonicalNavTab } from './NavigationDrawer';
 import { useNetworkStatus } from '../hooks/useNetworkStatus';
@@ -59,7 +59,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   previousPageTitle,
   onPreloadTab
 }) => {
-  const { t, language, currentLanguageOption } = useTranslation();
+  const { language, currentLanguageOption } = useTranslation();
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
+  const nb = (k: string) => ed(`nb.${k}`);
   const isOnline = useNetworkStatus();
   const manifest = { atlasVersion: ATLAS_VERSION };
 
@@ -89,8 +92,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/90 dark:bg-zinc-900/90 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 hover:border-amber-400/70 dark:hover:border-amber-600/70 active:scale-95 shadow-2xs'
                   : 'border-zinc-200/30 dark:border-zinc-800/30 bg-zinc-50/40 dark:bg-zinc-900/20 text-zinc-300 dark:text-zinc-700 cursor-not-allowed opacity-40'
               }`}
-              title={canGoBack ? `Go back to ${previousPageTitle || 'previous page'} (Alt + ←)` : 'No previous navigation history'}
-              aria-label={canGoBack ? `Go back to ${previousPageTitle || 'previous page'}` : 'Back navigation disabled'}
+              title={canGoBack ? nb('back_title').replace('{page}', previousPageTitle || nb('prev_page')) : nb('no_back')}
+              aria-label={canGoBack ? nb('back_aria').replace('{page}', previousPageTitle || nb('prev_page')) : nb('back_disabled')}
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             </button>
@@ -103,8 +106,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onClick={() => onSelectTab('overview')}
                   onPointerEnter={() => onPreloadTab?.('overview')}
                   onFocus={() => onPreloadTab?.('overview')}
-                  title="Afriata Continental Atlas - Return to Primary Overview"
-                  aria-label="Afriata Continental Atlas - Return to Primary Overview"
+                  title={tOr('footer.logo_title', 'Afriata Continental Atlas - Return to Primary Overview')}
+                  aria-label={tOr('footer.logo_title', 'Afriata Continental Atlas - Return to Primary Overview')}
                   className="absolute inset-0 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer"
                 />
                 <AfricaUnLogo 
@@ -122,8 +125,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   onPointerEnter={() => onPreloadTab?.('overview')}
                   onFocus={() => onPreloadTab?.('overview')}
                   className="w-full font-serif-display font-extrabold text-[1.32rem] sm:text-[1.35rem] tracking-tight text-amber-900 dark:text-amber-400 hover:opacity-85 transition-opacity cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 rounded py-0.5 leading-tight"
-                  aria-label="Afriata - Return to Primary Overview"
-                  title="Return to Primary Overview"
+                  aria-label={tOr('footer.logo_title', 'Afriata Continental Atlas - Return to Primary Overview')}
+                  title={nb('return_overview')}
                 >
                   Afriata
                 </button>
@@ -133,8 +136,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                     type="button"
                     onClick={() => onSelectTab('overview')}
                     className="w-full inline-flex items-center justify-center gap-1 rounded-full bg-amber-100 dark:bg-amber-950 hover:bg-amber-200 dark:hover:bg-amber-900 border border-amber-300/60 dark:border-amber-700/50 px-1.5 py-[1px] font-mono text-4xs leading-[1.2] text-amber-800 dark:text-amber-200 transition-transform cursor-pointer shadow-2xs hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                    title={`Afriata Atlas v${manifest.atlasVersion} - Return to Primary Overview`}
-                    aria-label={`Atlas v${manifest.atlasVersion} - Return to Overview`}
+                    title={nb('atlas_ver_tip').replace('{v}', manifest.atlasVersion)}
+                    aria-label={nb('atlas_ver_tip').replace('{v}', manifest.atlasVersion)}
                   >
                     <span className="font-semibold uppercase tracking-widest text-[8px] text-amber-900 dark:text-amber-200">Atlas</span>
                     <span className="font-medium text-[8px] text-amber-900 dark:text-amber-200">v{manifest.atlasVersion}</span>
@@ -175,12 +178,12 @@ export const Navbar: React.FC<NavbarProps> = ({
             <button
               onClick={onOpenSearch}
               className="w-9 h-9 sm:w-full sm:h-auto flex items-center justify-center sm:justify-between px-0 sm:px-3 py-2 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800/90 hover:border-amber-400/60 dark:hover:border-amber-600/60 text-zinc-600 dark:text-zinc-300 text-xs transition-all shadow-2xs group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
-              aria-label="Quick command search and country jumper"
+              aria-label={nb('search_aria')}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 <Search className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0 group-hover:scale-110 transition-transform" />
                 <span className="hidden sm:inline font-sans text-xs text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 truncate">
-                  Search 54 countries, indicators, or jump...
+                  {nb('search_prompt')}
                 </span>
               </div>
               <div className="hidden sm:flex items-center gap-1.5 shrink-0 pl-2">
@@ -199,8 +202,8 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Offline PWA indicator (shown only when disconnected) */}
             {!isOnline && (
               <JapandiTooltip
-                title="PWA Offline Mode Active"
-                content="Operating from cached sovereign cartography, pre-loaded Wikipedia archives, and local indicators. Live API queries will resume upon reconnection."
+                title={nb('offline_title')}
+                content={nb('offline_desc')}
                 regionalAccent="#f59e0b"
               >
                 <div 
@@ -209,7 +212,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   aria-live="polite"
                 >
                   <WifiOff className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                  <span className="hidden md:inline tracking-wider uppercase text-3xs">Offline</span>
+                  <span className="hidden md:inline tracking-wider uppercase text-3xs">{nb('offline_lbl')}</span>
                 </div>
               </JapandiTooltip>
             )}
@@ -217,15 +220,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Live Data Hub Indicator Pill */}
             {onOpenApiHub && (
               <JapandiTooltip
-                title={`Multilateral Data APIs (${ATLAS_CONNECTORS_COUNT} Active)`}
-                content={`Explore ${ATLAS_CONNECTORS_COUNT} institutional API connectors: World Bank, IMF, WHO, UNESCO, UN Comtrade, EC JRC AKP, and historical archives.`}
+                title={nb('api_tip_title').replace('{n}', String(ATLAS_CONNECTORS_COUNT))}
+                content={nb('api_tip_desc').replace('{n}', String(ATLAS_CONNECTORS_COUNT))}
                 regionalAccent="#10b981"
               >
                 <button 
                   onClick={onOpenApiHub}
                   className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
-                  title="Open Multilateral Data APIs & Ingestion Hub"
-                  aria-label={`Open ${ATLAS_CONNECTORS_COUNT} Multilateral Data APIs hub`}
+                  title={nb('api_btn_title')}
+                  aria-label={nb('api_btn_aria').replace('{n}', String(ATLAS_CONNECTORS_COUNT))}
                 >
                   <Database className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span className="tracking-tight hidden md:inline">{ATLAS_CONNECTORS_COUNT} APIs</span>
@@ -239,16 +242,16 @@ export const Navbar: React.FC<NavbarProps> = ({
             {/* Keyboard Shortcuts Helper Trigger (?) */}
             {onOpenShortcuts && (
               <JapandiTooltip
-                title="Keyboard Shortcuts Guide"
-                content="Desktop power navigation: press '?' anywhere to open hotkey map, 1-5 for UN regions, + / - for zoom."
+                title={nb('keys_tip_title')}
+                content={nb('keys_tip_desc')}
                 regionalAccent="#6366f1"
               >
                 <button
                   type="button"
                   onClick={onOpenShortcuts}
                   className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-zinc-200/70 dark:hover:bg-zinc-800 text-2xs font-mono font-bold text-zinc-700 dark:text-zinc-300 shadow-xs cursor-pointer select-none transition-colors"
-                  title="Keyboard Shortcuts Cheat Sheet (Press ?)"
-                  aria-label="Open keyboard shortcuts cheat sheet"
+                  title={nb('keys_btn_title')}
+                  aria-label={nb('keys_btn_aria')}
                 >
                   <Keyboard className="w-3.5 h-3.5 text-zinc-500" />
                   <kbd className="text-3xs font-mono bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 px-1 rounded shadow-2xs">?</kbd>
@@ -266,8 +269,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                 audioClipId={currentGreeting.audioClipId}
                 langTag={currentGreeting.langTag}
                 languageName={currentLanguageOption.name}
-                tooltip={`Listen to Afriata Welcome in ${currentLanguageOption.name}`}
-                ariaLabel={`Play Afriata Welcome greeting in ${currentLanguageOption.name}`}
+                tooltip={nb('voice_tip').replace('{lang}', currentLanguageOption.name)}
+                ariaLabel={nb('voice_aria').replace('{lang}', currentLanguageOption.name)}
               />
             </div>
 

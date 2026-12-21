@@ -32,7 +32,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface AfricanDevelopmentMasterReportViewProps {
@@ -52,12 +52,8 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   const [fontSizeClass, setFontSizeClass] = useState<'normal' | 'large'>('normal');
   const readingProgress = useReadingProgress();
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const r = useLocaleNamespace('reports');
 
   // Helper for rendering icons
   const getSectionIcon = (iconName: string, className: string = 'w-3.5 h-3.5') => {
@@ -120,14 +116,14 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
         {masterError ? (
           <div className="py-16 text-center space-y-3">
             <p className="text-sm font-mono report-subtle">
-              Unable to load structural &amp; evolutionary treatise dossier ({masterError.message}).
+              {r('mr.load_error_pre')} ({masterError.message}).
             </p>
             <button
               type="button"
               onClick={() => void retryMaster()}
               className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer"
             >
-              Retry Loading Treatise
+              {r('mr.retry_btn')}
             </button>
           </div>
         ) : (
@@ -186,7 +182,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             <div className="flex items-center gap-2 overflow-x-auto scroll-shadow-x no-scrollbar pb-1 sm:pb-0 sm:flex-wrap max-w-full">
               <ReportVoiceReader
                 title={tOr('master_report.title', 'The Structural & Evolutionary Foundations of African Development')}
-                abstractOrSummary="An Interdisciplinary Master Treatise Uniting Macro-Geonomic, Historical-Institutional, and Contemporary Geopolitical Frontiers exploring serial founder effect gradient, transatlantic extraction regressions, and colonial fiscal monopolies."
+                abstractOrSummary={r('mr.voice_abstract')}
               />
               <button
                 type="button"
@@ -230,11 +226,11 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               </div>
               <div className="flex items-center gap-2">
                 <Award className="w-3.5 h-3.5 report-tone-amber" />
-                <span>Econometric & Archival Synthesis (AER, QJE, UN GA Records)</span>
+                <span>{r('mr.meta_synthesis')}</span>
               </div>
             </div>
             <div className="text-2xs">
-              {tOr('nav.badge_series', 'Series')}: <span className="underline font-medium">Comparative Institutional History & Geopolitics</span>
+              {tOr('nav.badge_series', 'Series')}: <span className="underline font-medium">{r('mr.series_name')}</span>
             </div>
           </div>
 
@@ -251,10 +247,10 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               <span>{tOr('master_report.exec_summary_heading', 'Executive Epistemic Summary')}</span>
             </div>
             <p className="editorial-reading-lane !mx-0 font-serif text-lg sm:text-xl md:text-[1.35rem] report-heading leading-relaxed italic font-normal">
-              “This master synthesis systematically deconstructs reductionist and ahistorical narratives of Sub-Saharan African underdevelopment by uniting three major academic frontiers: the Macro-Geonomic baseline, the compounding Historical-Institutional traumas, and the decisive 2025–2026 Contemporary Geopolitical shifts.”
+              {r('mr.exec_quote')}
             </p>
             <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-[0.938rem] report-prose leading-relaxed pt-1">
-              From the deep-time <strong>Serial Founder Effect</strong> and the <strong>Ashraf-Galor diversity curve</strong>, to Nathan Nunn’s <strong>intergenerational mistrust scar</strong>, Acemoglu-Robinson settler mortality, and Federico Tadei’s <strong>colonial monopsony price gaps</strong> (extracting &gt;60–85% of African peasant gains from trade), to the landmark <strong>March 25, 2026 UN General Assembly Slavery Resolution (123-3)</strong>.
+              {r('mr.exec_body')}
             </p>
           </div>
         </div>
@@ -269,7 +265,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">~150 kya</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
-                Mitochondrial Eve and Y-Chromosomal Adam coalesce in East Africa. Africa has the world’s highest genetic diversity.
+                {r('mr.kpi1_desc')}
               </p>
             </div>
 
@@ -280,7 +276,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-terra">18M+</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
-                Depletes demographics and embeds the intergenerational “Mistrust Scar.”
+                {r('mr.kpi2_desc')}
               </p>
             </div>
 
@@ -291,7 +287,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">98.2%</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
-                45,000 decentralized polities subjugated under autocratic indirect colonial rule.
+                {r('mr.kpi3_desc')}
               </p>
             </div>
 
@@ -302,7 +298,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-slate">&gt;85% GFT</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
-                Colonial trading cartels extract up to 85% of peasant gains from trade.
+                {r('mr.kpi4_desc')}
               </p>
             </div>
 
@@ -313,7 +309,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-sage">123–3</span>
               </div>
               <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
-                The landmark March 25, 2026, UN General Assembly Slavery Resolution.
+                {r('mr.kpi5_desc')}
               </p>
             </div>
           </div>
@@ -356,7 +352,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
                 }`}
               >
                 {getSectionIcon(sec.iconName, 'w-3.5 h-3.5 shrink-0 opacity-80')}
-                <span>{sec.shortTitle}</span>
+                <span>{r(`mr.sec_short.${sec.id}`, sec.shortTitle)}</span>
               </button>
             );
           })}
@@ -364,7 +360,7 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
       </div>
 
       {/* 4. FULL CONTINUOUS EDITORIAL READING ENGINE (ALL SECTIONS DISPLAYED IN FULL) */}
-      <div role="region" aria-label="Full Continuous Editorial Reading Engine" className="max-w-4xl mx-auto space-y-28 sm:space-y-36 lg:space-y-40 text-left">
+      <div role="region" aria-label={r('mr.reading_engine_aria')} className="max-w-4xl mx-auto space-y-28 sm:space-y-36 lg:space-y-40 text-left">
           
           {/* ========================================================= */}
           {/* CHAPTER 1: EXECUTIVE SUMMARY & COMPOUNDING TRAJECTORY */}
@@ -372,13 +368,13 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           <section id="sec-executive_summary" className="scroll-reveal-item space-y-8 pt-4 pb-8">
             <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
               <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-amber block">
-                Chapter 01 // Executive Overview & Epistemological Framework
+                {r('mr.ch1.eyebrow')}
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
-                Executive Synthesis & Compounding Epochs
+                {r('mr.ch1.title')}
               </h2>
               <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
-                A unified econometric and historical framework deconstructing African comparative development across deep-time, colonial monopsonies, and contemporary geopolitical reform.
+                {r('mr.ch1.lead')}
               </p>
             </div>
 
@@ -386,27 +382,27 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
             <div className="space-y-4">
               <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">1. The Macro-Geonomic Frontier</span>
+                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t1_title')}</span>
                 <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-                  Traces the prehistoric <em>Recent African Origin</em> (RAO) migration gradient. The Serial Founder Effect caused genetic diversity to drop monotonically with distance from East Africa, establishing the <strong>Ashraf-Galor diversity-development trade-off</strong> between cognitive innovation benefits and social coordination friction.
+                  {r('mr.ch1.t1_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-amber block font-medium pl-1.5">Ref: Ashraf & Galor (AER 2013)</span>
               </div>
 
               <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">2. Historical-Institutional Traumas</span>
+                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t2_title')}</span>
                 <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-                  Quantifies four compounding historical shocks: the <strong>18M+ slave trade drainage</strong> that scarred interpersonal trust (Nunn & Wantchekon), <strong>Acemoglu-Robinson settler mortality</strong>, <strong>Henn-Robinson pre-colonial decentralization destruction</strong>, and <strong>Tadei’s colonial monopsony price gaps</strong> extracting &gt;60–85% of African peasant gains from trade.
+                  {r('mr.ch1.t2_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-terra block font-medium pl-1.5">Ref: Nunn (2008), Tadei (2020), Henn & Robinson (2024)</span>
               </div>
 
               <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-sage" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">3. Contemporary Geopolitical Battles</span>
+                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t3_title')}</span>
                 <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-                  Details the 2025–2026 transition from "requesting development aid" to "demanding structural rule-making power": the <strong>March 25, 2026 UN General Assembly Slavery Resolution (123-3)</strong>, the <strong>AU-CARICOM Joint 19-Point Accra Plan</strong>, <strong>Bridgetown 3.0</strong>, and <strong>South Africa's G20 Leadership</strong>.
+                  {r('mr.ch1.t3_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-sage block font-medium pl-1.5">Ref: UN GA Res. (Mar 2026), Mottley (2026)</span>
               </div>
@@ -422,13 +418,13 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           <section id="sec-biogeographic_baseline" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
             <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
               <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-amber block">
-                Chapter 02 // Deep-Time Biogeographic Baseline
+                {r('mr.ch2.eyebrow')}
               </span>
               <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
-                The Macro-Geonomic Frontier & Ashraf-Galor Curve
+                {r('mr.ch2.title')}
               </h2>
               <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
-                Recent African Origin (RAO), the Serial Founder Effect, and the hump-shaped relationship between prehistoric genetic diversity and comparative economic development.
+                {r('mr.ch2.lead')}
               </p>
             </div>
 
@@ -436,25 +432,25 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               {/* Insight Surface */}
               <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">1. Molecular Clock Calibrations & Coalescence</span>
+                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch2.c1_title')}</span>
                 <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-                  Genetic anthropology utilizing complete sequencing of mitochondrial DNA (mtDNA) and the Y chromosome confirms that all contemporary humans share a shallow ancestry converging in East Africa:
+                  {r('mr.ch2.c1_intro')}
                 </p>
 
                 {/* Important Statistics: Clean white cards with muted earth accent */}
                 <div className="space-y-2.5 text-xs pl-1.5">
                   <div className="p-3.5 sm:p-4 rounded-xl report-inner-card flex items-start justify-between gap-4 shadow-2xs">
                     <div>
-                      <strong className="text-report-ink dark:text-report-ink-dark font-medium">Mitochondrial Eve (Maternal Lineage):</strong>
-                      <p className="text-report-muted dark:text-report-muted-dark mt-0.5">Lived in East Africa ~99,000 to 148,000 years ago (broad estimates up to 200 kya).</p>
+                      <strong className="text-report-ink dark:text-report-ink-dark font-medium">{r('mr.ch2.eve_label')}</strong>
+                      <p className="text-report-muted dark:text-report-muted-dark mt-0.5">{r('mr.ch2.eve_desc')}</p>
                     </div>
                     <span className="font-mono report-tone-amber font-semibold shrink-0">~148 kya</span>
                   </div>
 
                   <div className="p-3.5 sm:p-4 rounded-xl report-inner-card flex items-start justify-between gap-4 shadow-2xs">
                     <div>
-                      <strong className="text-report-ink dark:text-report-ink-dark font-medium">Y-Chromosomal Adam (Paternal Lineage):</strong>
-                      <p className="text-report-muted dark:text-report-muted-dark mt-0.5">Lived in East Africa ~120,000 to 156,000 years ago.</p>
+                      <strong className="text-report-ink dark:text-report-ink-dark font-medium">{r('mr.ch2.adam_label')}</strong>
+                      <p className="text-report-muted dark:text-report-muted-dark mt-0.5">{r('mr.ch2.adam_desc')}</p>
                     </div>
                     <span className="font-mono report-tone-amber font-semibold shrink-0">~156 kya</span>
                   </div>
@@ -463,9 +459,9 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
 
               {/* Methodology Neutral Surface */}
               <div className="density-card report-alt-surface p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs">
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block">2. Serial Founder Effect & Global Diversity Gradient</span>
+                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block">{r('mr.ch2.c2_title')}</span>
                 <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light">
-                  As modern humans migrated out of East Africa ~60,000 to 70,000 years ago in small pioneer bands, each departing splinter population carried only a sub-sample of the genetic diversity of its parent group.
+                  {r('mr.ch2.c2_body')}
                 </p>
                 <div className="p-3.5 rounded-xl report-inner-card font-mono text-center text-xs font-semibold text-report-ink dark:text-report-ink-dark">
                   He(Sub-Saharan Africa) &gt; He(Eurasia) &gt; He(Americas)

@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AtlasTabList } from '../common/AtlasTabList';
 import type { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
+import { useTOr } from '../../i18n/LanguageContext';
 
 const MolecularLegaciesView = lazyWithRetry(
   () => import('./MolecularLegaciesView').then(m => ({ default: m.MolecularLegaciesView })),
@@ -59,7 +60,9 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
   activeEssayId,
   setActiveEssayId,
   onSelectVoyage,
-}) => (
+}) => {
+  const tOr = useTOr();
+  return (
   <div
     role="tabpanel"
     id="slavetrade-section-panel-scholarship"
@@ -68,7 +71,7 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
   >
     <div className="flex flex-wrap items-center justify-between gap-3">
       <AtlasTabList
-        ariaLabel="Scholarship and methodology views"
+        ariaLabel={tOr('slave_trade.sch_views_aria', 'Scholarship and methodology views')}
         value={activeSubTab}
         onChange={selectSubTab}
         className="flex items-center gap-1 p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800"
@@ -115,7 +118,7 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
         <Suspense
           fallback={
             <div className="p-12 text-center text-xs font-mono text-zinc-400">
-              Loading Scholarly Essays &amp; Visual Storytelling...
+              {tOr('slave_trade.loading_essays', 'Loading Scholarly Essays & Visual Storytelling...')}
             </div>
           }
         >
@@ -142,14 +145,14 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
     )}
 
     {activeSubTab === 'methodology' && (
-      <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Methodology &amp; API Specification...</div>}>
+      <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_methodology', 'Loading Methodology & API Specification...')}</div>}>
         <SlaveTradeMethodologyPanel />
       </Suspense>
     )}
 
     {activeSubTab === 'molecular' && (
       <div role="tabpanel" id="slavetrade-sch-panel-molecular">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Paleogenomics Synthesis...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_molecular', 'Loading Paleogenomics Synthesis...')}</div>}>
           <MolecularLegaciesView />
         </Suspense>
       </div>
@@ -157,7 +160,7 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
 
     {activeSubTab === 'foundations' && (
       <div role="tabpanel" id="slavetrade-sch-panel-foundations">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Foundations of African Development Monograph...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_foundations', 'Loading Foundations of African Development Monograph...')}</div>}>
           <AfricanDevelopmentMasterReportView />
         </Suspense>
       </div>
@@ -165,12 +168,13 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
 
     {activeSubTab === 'iconography' && (
       <div role="tabpanel" id="slavetrade-sch-panel-iconography">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">Loading Historical Iconography Archive...</div>}>
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_iconography', 'Loading Historical Iconography Archive...')}</div>}>
           <SlaveTradeIconography />
         </Suspense>
       </div>
     )}
   </div>
-);
+  );
+};
 
 export default SlaveTradeScholarshipSection;

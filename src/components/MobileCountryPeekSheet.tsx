@@ -33,6 +33,7 @@ import {
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
 
@@ -59,6 +60,8 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
   useCountryHeaderDataLoaded();
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const dragStartY = useRef<number | null>(null);
   const dragStartTime = useRef<number>(0);
   const lastTouchY = useRef<number | null>(null);
@@ -181,7 +184,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
         className="fixed inset-x-0 bottom-0 z-50 lg:hidden pointer-events-auto touch-sheet"
         role="dialog"
         aria-modal="true"
-        aria-label={`Quick overview for ${country.name}`}
+        aria-label={e('peek.dialog_aria', { name: country.name })}
       >
         {/* Backdrop for outside tap dismiss (only active in half or full tier) */}
         {snapTier !== 'peek' && (
@@ -214,20 +217,20 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
               type="button"
               onClick={cycleSnapTier}
               className="w-full flex flex-col items-center justify-center gap-1 cursor-grab active:cursor-grabbing rounded-lg py-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-              title="Drag or tap to cycle view height"
-              aria-label={`Cycle sheet height (currently ${snapTier})`}
+              title={e('peek.handle_title')}
+              aria-label={e('peek.handle_aria', { tier: snapTier })}
             >
               <span className="w-12 h-1.5 bg-zinc-300 dark:bg-zinc-700 rounded-full hover:bg-zinc-400 dark:hover:bg-zinc-600 transition-colors" aria-hidden="true" />
               <span className="flex items-center gap-1 text-3xs font-mono text-zinc-400 dark:text-zinc-500 uppercase tracking-widest">
-                <span>{snapTier === 'peek' ? 'Peek 25%' : snapTier === 'half' ? 'Indicators 55%' : 'Full Dossier 92%'}</span>
+                <span>{snapTier === 'peek' ? e('peek.status_peek') : snapTier === 'half' ? e('peek.status_half') : e('peek.status_full')}</span>
                 <ChevronUp className={`w-3 h-3 transition-transform ${snapTier === 'full' ? 'rotate-180' : ''}`} />
               </span>
             </button>
-            <div className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80" role="group" aria-label="Sheet height presets">
+            <div className="inline-flex items-center gap-1 p-0.5 rounded-lg bg-zinc-100 dark:bg-zinc-800/80 border border-zinc-200/80 dark:border-zinc-700/80" role="group" aria-label={e('peek.presets_aria')}>
               {([
-                { id: 'peek', label: 'Peek', pct: '25%' },
-                { id: 'half', label: 'Half', pct: '55%' },
-                { id: 'full', label: 'Full', pct: '92%' },
+                { id: 'peek', label: e('peek.tier_peek'), pct: '25%' },
+                { id: 'half', label: e('peek.tier_half'), pct: '55%' },
+                { id: 'full', label: e('peek.tier_full'), pct: '92%' },
               ] as const).map((tier) => {
                 const isSelected = snapTier === tier.id;
                 return (
@@ -235,7 +238,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                     key={tier.id}
                     type="button"
                     aria-pressed={isSelected}
-                    aria-label={`Snap sheet to ${tier.label} height (${tier.pct})`}
+                    aria-label={e('peek.snap_tier_aria', { tier: tier.label, pct: tier.pct })}
                     onClick={() => {
                       triggerHaptic('selection');
                       setSnapTier(tier.id);
@@ -289,7 +292,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 onClose();
               }}
               className="min-touch-target p-2 -mr-1 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 rounded-xl hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-              aria-label="Close country preview"
+              aria-label={e('peek.close_aria')}
             >
               <X className="w-5 h-5" />
             </button>
@@ -306,12 +309,12 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
               className="w-full flex-1 flex items-center justify-between py-2 text-start cursor-pointer active:opacity-80"
             >
               <div className="flex items-center gap-3 text-xs text-zinc-600 dark:text-zinc-300 font-mono">
-                <span>Pop: <strong className="text-zinc-900 dark:text-zinc-100">{population ? formatPopulation(population) : '—'}</strong></span>
+                <span>{tOr('country.pop_short', 'Pop')}: <strong className="text-zinc-900 dark:text-zinc-100">{population ? formatPopulation(population) : '—'}</strong></span>
                 <span aria-hidden="true">·</span>
-                <span>GDP: <strong className="text-zinc-900 dark:text-zinc-100">{gdp ? formatGDP(gdp) : '—'}</strong></span>
+                <span>{tOr('country.gdp_short', 'GDP')}: <strong className="text-zinc-900 dark:text-zinc-100">{gdp ? formatGDP(gdp) : '—'}</strong></span>
               </div>
               <span className="text-2xs font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                <span>Expand</span>
+                <span>{e('peek.expand')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </span>
             </button>
@@ -325,7 +328,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
                   <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <Users className="w-3 h-3 text-amber-600 dark:text-amber-400 shrink-0" />
-                    <span>Pop.</span>
+                    <span>{tOr('country.pop_short', 'Pop')}</span>
                   </div>
                   <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                     {population !== null && population !== undefined ? formatPopulation(population) : '—'}
@@ -335,7 +338,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
                   <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <DollarSign className="w-3 h-3 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                    <span>GDP</span>
+                    <span>{tOr('country.gdp_short', 'GDP')}</span>
                   </div>
                   <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                     {gdp !== null && gdp !== undefined ? formatGDP(gdp) : '—'}
@@ -345,7 +348,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 <div className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/60 dark:border-zinc-700/50 flex flex-col justify-between">
                   <div className="flex items-center gap-1 text-3xs font-medium text-zinc-500 dark:text-zinc-400 uppercase tracking-wider">
                     <Award className="w-3 h-3 text-sky-600 dark:text-sky-400 shrink-0" />
-                    <span>HDI</span>
+                    <span>{tOr('country.hdi_short', 'HDI')}</span>
                   </div>
                   <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-1 tabular-nums">
                     {hdi !== null && hdi !== undefined ? formatHDI(hdi) : '—'}
@@ -359,14 +362,14 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {/* Geographic & Regional Metadata (Zero-Pill formatting) */}
                   <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/40 border border-zinc-200/60 dark:border-zinc-700/40 text-xs text-zinc-600 dark:text-zinc-300 space-y-1.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-zinc-500 dark:text-zinc-400 font-medium">Official Name</span>
+                      <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.official_name')}</span>
                       <span className="font-semibold text-zinc-800 dark:text-zinc-200 text-right truncate max-w-[200px]">
                         {entityData?.officialName || country.name}
                       </span>
                     </div>
                     {areaKm2 && (
                       <div className="flex items-center justify-between">
-                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">Territorial Area</span>
+                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.area')}</span>
                         <span className="font-mono text-zinc-800 dark:text-zinc-200">
                           {areaKm2.toLocaleString()} km²
                         </span>
@@ -374,15 +377,15 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                     )}
                     {lifeExp && (
                       <div className="flex items-center justify-between">
-                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">Life Expectancy</span>
+                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.life_exp')}</span>
                         <span className="font-mono text-zinc-800 dark:text-zinc-200">
-                          {lifeExp.toFixed(1)} years
+                          {e('peek.years_fmt', { val: lifeExp.toFixed(1) })}
                         </span>
                       </div>
                     )}
                     {geoType && (
                       <div className="flex items-center justify-between">
-                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">Topography</span>
+                        <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.topography')}</span>
                         <span className="text-zinc-800 dark:text-zinc-200">{geoType}</span>
                       </div>
                     )}
@@ -392,7 +395,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {blocs.length > 0 && (
                     <div className="text-xs text-zinc-600 dark:text-zinc-400">
                       <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block mb-1">
-                        Regional Economic Blocs
+                        {e('peek.blocs')}
                       </span>
                       <p className="font-mono text-zinc-800 dark:text-zinc-200">
                         {blocs.join(' · ')}
@@ -404,7 +407,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {entityData?.summary && (
                     <div className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed pt-1">
                       <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block mb-1">
-                        Context &amp; Geography
+                        {e('peek.context_geo')}
                       </span>
                       <p className="line-clamp-4">{entityData.summary}</p>
                     </div>
@@ -414,7 +417,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   {entityData && (
                     <div className="pt-1 space-y-1.5">
                       <span className="font-medium text-zinc-500 uppercase tracking-wider text-3xs block">
-                        Explore Connected Archives
+                        {e('peek.explore_archives')}
                       </span>
                       <div className="grid grid-cols-3 gap-1.5">
                         <button
@@ -427,7 +430,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                           className="min-h-[40px] px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:border-emerald-500/50 text-2xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         >
                           <Languages className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                          <span className="truncate">Languages</span>
+                          <span className="truncate">{e('peek.languages')}</span>
                         </button>
                         <button
                           type="button"
@@ -439,7 +442,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                           className="min-h-[40px] px-2 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-zinc-50 dark:bg-zinc-800/60 hover:border-amber-500/50 text-2xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center justify-center gap-1 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
                         >
                           <GitBranch className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                          <span className="truncate">Lineages</span>
+                          <span className="truncate">{e('peek.lineages')}</span>
                         </button>
                         <button
                           type="button"
@@ -456,7 +459,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                         >
                           <Landmark className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                           <span className="truncate">
-                            {atlas.getHeritageSites(entityData.id)[0] ? 'Heritage' : 'Kingdoms'}
+                            {atlas.getHeritageSites(entityData.id)[0] ? e('peek.heritage') : e('peek.kingdoms')}
                           </span>
                         </button>
                       </div>
@@ -476,7 +479,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                   }}
                   className="flex-1 h-12 px-4 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 font-semibold text-xs flex items-center justify-center gap-2 shadow-sm active-tactile cursor-pointer"
                 >
-                  <span>Open Full Country Dossier</span>
+                  <span>{e('peek.open_dossier')}</span>
                   <ChevronRight className="w-4 h-4" />
                 </button>
 
@@ -489,10 +492,10 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                       onClose();
                     }}
                     className="h-12 px-3 rounded-xl border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-200 text-xs font-semibold flex items-center justify-center gap-1.5 active-tactile cursor-pointer"
-                    title="Compare this nation against other African states"
+                    title={e('peek.compare_title')}
                   >
                     <Layers className="w-4 h-4 text-zinc-500" />
-                    <span>Compare</span>
+                    <span>{tOr('country.compare', 'Compare')}</span>
                   </button>
                 )}
               </div>

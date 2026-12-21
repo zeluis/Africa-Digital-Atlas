@@ -18,7 +18,7 @@ import {
   AFRICAN_LANDLOCKED_ISO3,
 } from '../../utils/countryClassification';
 import type { ExploreViewLayout } from '../../utils/urlRouting';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface ExploreResultsViewsProps {
   viewLayout: ExploreViewLayout;
@@ -43,9 +43,9 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
   toggleCompareQueue,
   onSelectCountry,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _ir = useLocaleNamespace('indicators');
+  const d = (k: string) => _ir(`explore_res.${k}`);
 
   if (entities.length === 0) return null;
 
@@ -53,7 +53,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
     return (
       <StaggerGrid
         role="region"
-        aria-label="54 Sovereign African Nations Grid"
+        aria-label={d('grid_aria')}
         className={`density-grid grid ${
           density === 'analytical'
             ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-3.5'
@@ -76,7 +76,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
             <m.article
               key={entity.id}
               layout="position"
-              aria-label={`${entity.name} summary card`}
+              aria-label={d('summary_card_aria').replace('{name}', entity.name)}
               whileHover={
                 reducedMotion
                   ? undefined
@@ -92,7 +92,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
               <button
                 type="button"
                 onClick={() => onSelectCountry(entity.id)}
-                aria-label={`Inspect ${entity.name} sovereign dossier`}
+                aria-label={d('inspect_dossier_aria').replace('{name}', entity.name)}
                 className="w-full text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-2xl"
               >
                 <div className="flex items-center justify-between mb-4">
@@ -111,7 +111,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                         viewBox={silhouette.viewBox}
                         className={`w-full h-full max-w-[46px] max-h-[46px] group-hover:scale-105 transition-transform duration-300 select-none ${tonal.card.accentText}`}
                         xmlns="http://www.w3.org/2000/svg"
-                        aria-label={`${entity.name} map silhouette`}
+                        aria-label={d('silhouette_aria').replace('{name}', entity.name)}
                       >
                         <path
                           d={silhouette.path}
@@ -187,8 +187,8 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                     type="button"
                     onClick={() => toggleSaveCountry(entity.id)}
                     aria-pressed={isSaved}
-                    aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name} to dossier`}
-                    title={isSaved ? 'Saved in research dossier' : 'Bookmark country'}
+                    aria-label={d(isSaved ? 'remove_saved_aria' : 'save_dossier_aria').replace('{name}', entity.name)}
+                    title={d(isSaved ? 'saved_title' : 'bookmark_title')}
                     className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
                       isSaved
                         ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600 dark:text-amber-400'
@@ -201,8 +201,8 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                     type="button"
                     onClick={() => toggleCompareQueue(entity.id)}
                     aria-pressed={isQueued}
-                    aria-label={isQueued ? `Remove ${entity.name} from compare queue` : `Add ${entity.name} to compare queue`}
-                    title={isQueued ? 'In compare queue' : 'Queue for side-by-side comparison'}
+                    aria-label={d(isQueued ? 'remove_queue_aria' : 'add_queue_aria').replace('{name}', entity.name)}
+                    title={d(isQueued ? 'in_queue_title' : 'queue_compare_title')}
                     className={`p-1.5 rounded-lg border transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                       isQueued
                         ? 'bg-emerald-600 border-emerald-600 text-white'
@@ -282,7 +282,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                           type="button"
                           onClick={() => toggleSaveCountry(entity.id)}
                           aria-pressed={isCountrySaved(entity.id)}
-                          aria-label={isCountrySaved(entity.id) ? `Remove ${entity.name} from saved` : `Bookmark ${entity.name}`}
+                          aria-label={d(isCountrySaved(entity.id) ? 'remove_saved_aria' : 'bookmark_aria').replace('{name}', entity.name)}
                           className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                             isCountrySaved(entity.id)
                               ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600'
@@ -295,7 +295,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                           type="button"
                           onClick={() => toggleCompareQueue(entity.id)}
                           aria-pressed={compareQueue.includes(entity.id)}
-                          aria-label={compareQueue.includes(entity.id) ? `Remove ${entity.name} from compare queue` : `Add ${entity.name} to compare queue`}
+                          aria-label={d(compareQueue.includes(entity.id) ? 'remove_queue_aria' : 'add_queue_aria').replace('{name}', entity.name)}
                           className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
                             compareQueue.includes(entity.id)
                               ? 'bg-emerald-600 border-emerald-600 text-white'
@@ -344,7 +344,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
           <m.article
             key={entity.id}
             layout="position"
-            aria-label={`${entity.name} density matrix card`}
+            aria-label={d('density_card_aria').replace('{name}', entity.name)}
             whileHover={
               reducedMotion
                 ? undefined
@@ -358,7 +358,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
             <button
               type="button"
               onClick={() => onSelectCountry(entity.id)}
-              aria-label={`Inspect ${entity.name} sovereign dossier`}
+              aria-label={d('inspect_dossier_aria').replace('{name}', entity.name)}
               className="w-full text-start cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-xl space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
@@ -419,7 +419,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                   type="button"
                   onClick={() => toggleSaveCountry(entity.id)}
                   aria-pressed={isSaved}
-                  aria-label={isSaved ? `Remove ${entity.name} from saved countries` : `Save ${entity.name}`}
+                  aria-label={d(isSaved ? 'remove_saved_aria' : 'save_dossier_aria').replace('{name}', entity.name)}
                   className={`p-1 rounded-md border transition-colors cursor-pointer ${
                     isSaved
                       ? 'bg-amber-50 dark:bg-amber-950/60 border-amber-300 dark:border-amber-700 text-amber-600'
@@ -432,7 +432,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                   type="button"
                   onClick={() => toggleCompareQueue(entity.id)}
                   aria-pressed={isQueued}
-                  aria-label={isQueued ? `Remove ${entity.name} from compare queue` : `Queue ${entity.name} to compare`}
+                  aria-label={d(isQueued ? 'remove_queue_aria' : 'add_queue_aria').replace('{name}', entity.name)}
                   className={`p-1 rounded-md border transition-colors cursor-pointer ${
                     isQueued
                       ? 'bg-emerald-600 border-emerald-600 text-white'

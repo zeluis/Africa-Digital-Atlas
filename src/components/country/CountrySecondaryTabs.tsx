@@ -25,7 +25,7 @@ import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/cri
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../../hooks/useAtlasExtendedLoaded';
 import { resolveRegionCalmSurfaceClass } from '../../data/unGeoschemeColors';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export type CountrySecondaryTabType =
   | 'economy'
@@ -91,9 +91,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 }) => {
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
   const countryCalmClass = resolveRegionCalmSurfaceClass(countryCalmBg);
 
   const navigateToHeritageSite = (unescoId: number) => {
@@ -219,7 +217,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                       <AtlasChartTooltip
                         valueFormatter={(val) => [
                           val !== null && val !== undefined && Number.isFinite(Number(val)) ? `${Number(val).toFixed(2)}%` : '—',
-                          'Real GDP Growth',
+                          tOr('country.real_gdp_growth', 'Real GDP Growth'),
                         ]}
                       />
                     }
@@ -230,8 +228,8 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
             </div>
 
             <ChartAccessibleTable
-              caption={`${entity.name} multi-year real GDP growth rate in percent`}
-              headers={['Year', 'Real GDP Growth (%)', 'Nominal GDP ($B)']}
+              caption={tOr('country.growth_table_caption', '{name} multi-year real GDP growth rate in percent').replace('{name}', entity.name)}
+              headers={[tOr('country.col_year', 'Year'), tOr('country.col_real_growth_paren', 'Real GDP Growth (%)'), tOr('country.col_nominal_gdp_short', 'Nominal GDP ($B)')]}
               rows={gdpSeries.map(d => [d.year, d.growth !== null ? d.growth.toFixed(2) : '—', d.gdp !== null ? d.gdp.toFixed(2) : '—'])}
             />
           </div>
@@ -256,7 +254,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
               </div>
               <div className="flex flex-wrap items-center gap-2.5">
                 <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
-                  IEA &amp; USGS Mineral Survey
+                  {tOr('country.iea_usgs_source', 'IEA & USGS Mineral Survey')}
                 </span>
                 <button
                   type="button"
@@ -360,7 +358,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 </div>
               </div>
               <div className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
-                UN Comtrade &amp; Afreximbank
+                {tOr('country.comtrade_afrexim_source', 'UN Comtrade & Afreximbank')}
               </div>
             </div>
 
@@ -381,7 +379,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                     viewBox="0 0 100 10"
                     preserveAspectRatio="none"
                     role="img"
-                    aria-label="Export market share distribution across trade partners"
+                    aria-label={tOr('country.export_share_aria', 'Export market share distribution across trade partners')}
                   >
                     {tradeProfile.flows.map((flow, idx) => {
                       const pctWidth = (Math.max(0, flow.sharePct) / totalShare) * 100;

@@ -19,6 +19,7 @@ import {
   Compass, 
   SlidersHorizontal 
 } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface SpatialMineralNode {
   id: string;
@@ -252,27 +253,34 @@ export const CATEGORY_COLORS: Record<string, { bg: string; text: string; ring: s
   }
 };
 
-export const REFINING_BADGE_STYLE: Record<string, { label: string; text: string; bg: string }> = {
+export const REFINING_BADGE_STYLE: Record<string, { labelKey: string; text: string; bg: string }> = {
   'Raw Ore Export': {
-    label: 'Raw Ore Export',
+    labelKey: 'cm_layer.ref_raw',
     text: 'text-amber-700 dark:text-amber-400',
     bg: 'bg-amber-500/10'
   },
   'Local Primary Smelting': {
-    label: 'Primary Smelting',
+    labelKey: 'cm_layer.ref_smelt',
     text: 'text-blue-700 dark:text-blue-400',
     bg: 'bg-blue-500/10'
   },
   'Downstream Processing Planned': {
-    label: 'Downstream Planned',
+    labelKey: 'cm_layer.ref_plan',
     text: 'text-purple-700 dark:text-purple-400',
     bg: 'bg-purple-500/10'
   },
   'Domestic Value Addition': {
-    label: 'Domestic Beneficiation',
+    labelKey: 'cm_layer.ref_dom',
     text: 'text-emerald-700 dark:text-emerald-400',
     bg: 'bg-emerald-500/10'
   }
+};
+
+const CATEGORY_KEY: Record<string, string> = {
+  'Battery Mineral': 'cm_layer.cat_battery',
+  'Clean Tech Catalyst': 'cm_layer.cat_clean',
+  'Industrial Metallurgy': 'cm_layer.cat_ind',
+  'Magnet & REE': 'cm_layer.cat_ree'
 };
 
 interface CriticalMineralsMapLayerProps {
@@ -290,6 +298,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
   categoryFilter = 'All',
   refiningFilter = 'All'
 }) => {
+  const e = useLocaleNamespace('editorial');
   const filteredNodes = useMemo(() => {
     return SPATIAL_MINERAL_NODES.filter(node => {
       const matchCat = categoryFilter === 'All' || node.category === categoryFilter;
@@ -318,7 +327,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
             onClick={(e) => handleNodeClick(node, e)}
             role="button"
             tabIndex={0}
-            aria-label={`${node.mineral} deposit in ${node.countryName}`}
+            aria-label={e('cm_layer.node_aria', { mineral: node.mineral, country: node.countryName })}
             onKeyDown={(e) => {
               if (e.key === 'Enter' || e.key === ' ') {
                 handleNodeClick(node, e as unknown as React.MouseEvent);
@@ -406,6 +415,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
   onSelectCountry,
   onOpenEconomyDossier
 }) => {
+  const e = useLocaleNamespace('editorial');
   useCriticalMineralsLoaded();
   if (!activeNode) return null;
 
@@ -419,7 +429,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
       animate={{ opacity: 1, x: 0 }}
       exit={{ opacity: 0, x: 20 }}
       className="absolute bottom-6 right-6 z-40 w-96 max-w-[calc(100vw-3rem)] rounded-2xl bg-white/95 dark:bg-stone-900/95 backdrop-blur-md border border-stone-200/90 dark:border-stone-800/90 p-5 shadow-2xl space-y-4"
-      aria-label="Critical Mineral Deposit Dossier"
+      aria-label={e('cm_layer.dossier_aria')}
     >
       <div className="flex items-start justify-between gap-3 border-b border-stone-200/80 dark:border-stone-800/80 pb-3">
         <div className="flex items-center gap-3">
@@ -431,7 +441,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
           </div>
           <div>
             <div className="text-2xs font-mono uppercase tracking-wider text-stone-500 dark:text-stone-400">
-              {activeNode.category}
+              {CATEGORY_KEY[activeNode.category] ? e(CATEGORY_KEY[activeNode.category]) : activeNode.category}
             </div>
             <h4 className="text-lg font-bold text-stone-900 dark:text-stone-100 font-display leading-tight">
               {activeNode.mineral}
@@ -443,7 +453,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
           type="button"
           onClick={onClose}
           className="p-1 rounded-lg text-stone-400 hover:text-stone-700 dark:hover:text-stone-200 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors"
-          aria-label="Close deposit dossier"
+          aria-label={e('cm_layer.close_aria')}
         >
           <X className="w-4 h-4" />
         </button>
@@ -451,7 +461,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
 
       <div className="space-y-3 text-xs">
         <div>
-          <div className="text-2xs text-stone-500 dark:text-stone-400">Deposit & Mining District</div>
+          <div className="text-2xs text-stone-500 dark:text-stone-400">{e('cm_layer.district')}</div>
           <div className="font-semibold text-stone-800 dark:text-stone-200 mt-0.5">
             {activeNode.depositName}
           </div>
@@ -463,15 +473,15 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
         {/* Global / African Share */}
         <div className="grid grid-cols-2 gap-2 pt-1">
           <div className="p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/80">
-            <div className="text-3xs text-stone-500">Global Supply Share</div>
+            <div className="text-3xs text-stone-500">{e('cm_layer.global_share')}</div>
             <div className="text-sm font-bold text-stone-900 dark:text-stone-100 mt-0.5 font-mono">
-              {activeNode.globalSharePct ? `${activeNode.globalSharePct}%` : 'Strategic Reserve'}
+              {activeNode.globalSharePct ? `${activeNode.globalSharePct}%` : e('cm_layer.strategic_reserve')}
             </div>
           </div>
           <div className="p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/80">
-            <div className="text-3xs text-stone-500">Continental Rank</div>
+            <div className="text-3xs text-stone-500">{e('cm_layer.cont_rank')}</div>
             <div className="text-xs font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              {activeNode.africanRank || 'Top Continental Producer'}
+              {activeNode.africanRank || e('cm_layer.top_producer')}
             </div>
           </div>
         </div>
@@ -479,17 +489,17 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
         {/* Value Addition & Beneficiation Status */}
         <div className="pt-1">
           <div className="text-2xs text-stone-500 dark:text-stone-400 mb-1">
-            Downstream Beneficiation Status
+            {e('cm_layer.beneficiation')}
           </div>
           <div className={`inline-block px-2.5 py-1 rounded-lg font-medium text-2xs ${statusDef.bg} ${statusDef.text}`}>
-            {statusDef.label}
+            {e(statusDef.labelKey)}
           </div>
         </div>
 
         {/* Strategic Application */}
         <div>
           <div className="text-2xs text-stone-500 dark:text-stone-400 mb-0.5">
-            Clean Tech & Energy Transition Application
+            {e('cm_layer.clean_tech')}
           </div>
           <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
             {activeNode.strategicApplication}
@@ -498,7 +508,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
 
         {fullProfile?.refiningAmbition && (
           <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200/70 dark:border-stone-700/70">
-            <div className="text-3xs font-mono text-stone-500 uppercase">National Value Addition Policy</div>
+            <div className="text-3xs font-mono text-stone-500 uppercase">{e('cm_layer.nat_policy')}</div>
             <p className="text-2xs text-stone-700 dark:text-stone-300 mt-0.5 leading-snug">
               {fullProfile.refiningAmbition}
             </p>
@@ -514,7 +524,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
               onClick={() => onOpenEconomyDossier(activeNode.countryCode)}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-semibold text-xs transition-colors cursor-pointer"
             >
-              <span>Inspect Economy &amp; Minerals Dossier</span>
+              <span>{e('cm_layer.inspect_econ')}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           )}
@@ -524,7 +534,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
               onClick={() => onSelectCountry(activeNode.countryCode)}
               className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-900 font-medium text-xs transition-colors cursor-pointer"
             >
-              <span>Open {activeNode.countryName} Sovereign Dossier</span>
+              <span>{e('cm_layer.open_sovereign', { country: activeNode.countryName })}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </button>
           )}

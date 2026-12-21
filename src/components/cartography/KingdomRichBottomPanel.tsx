@@ -4,6 +4,7 @@ import { PreColonialEntity } from '../../data/archivalCartographyData';
 import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, useDetailedKingdomsLoaded } from '../../data/preColonialKingdomsDetailed';
 import { speakAcademicNarration, stopAfriataSpeech } from '../../utils/afriataVoiceEngine';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Crown, 
   Landmark, 
@@ -61,6 +62,9 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
   totalCount = 10
 }) => {
   useDetailedKingdomsLoaded();
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const [activeTab, setActiveTab] = useState<KingdomTabKey>('overview');
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
   const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
@@ -176,7 +180,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 type="button"
                 onClick={onPrevKingdom}
                 className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Previous Pre-Colonial Kingdom"
+                title={e('kingdom_prev')}
               >
                 <ChevronLeft className="w-3.5 h-3.5" />
               </button>
@@ -187,7 +191,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 type="button"
                 onClick={onNextKingdom}
                 className="p-1 rounded-lg hover:bg-black/10 dark:hover:bg-white/10 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Next Pre-Colonial Kingdom"
+                title={e('kingdom_next')}
               >
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
@@ -201,7 +205,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 type="button"
                 onClick={handleSpeak}
                 className="p-1.5 rounded-xl hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Pronounce Kingdom & Title Audio"
+                title={e('kingdom_pronounce')}
               >
                 {isSpeaking ? <VolumeX className="w-3.5 h-3.5 text-amber-600" /> : <Volume2 className="w-3.5 h-3.5 text-amber-600" />}
               </button>
@@ -210,7 +214,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 type="button"
                 onClick={() => onRecenterMap(entity)}
                 className="p-1.5 rounded-xl hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors cursor-pointer"
-                title="Recenter Map on this Kingdom"
+                title={e('kingdom_recenter')}
               >
                 <Crosshair className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
               </button>
@@ -221,7 +225,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                   target="_blank"
                   rel="noopener noreferrer"
                   className="p-1.5 rounded-xl hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-600 dark:text-stone-300 transition-colors"
-                  title="Open full scholarly monograph on Wikipedia.org"
+                  title={e('kingdom_open_wiki')}
                 >
                   <ExternalLink className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                 </a>
@@ -233,7 +237,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
             type="button"
             onClick={() => setIsMinimized(v => !v)}
             className="p-1.5 rounded-xl hover:bg-stone-200/70 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-900 dark:hover:text-stone-100 transition-colors cursor-pointer"
-            title={isMinimized ? "Expand Kingdom Dossier" : "Minimize panel to compact pill"}
+            title={isMinimized ? e('kingdom_expand') : e('kingdom_minimize')}
           >
             {isMinimized ? <Maximize2 className="w-3.5 h-3.5" /> : <Minimize2 className="w-3.5 h-3.5" />}
           </button>
@@ -242,7 +246,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl hover:bg-rose-100 dark:hover:bg-rose-950/50 text-stone-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
-            title="Close panel"
+            title={e('close_panel')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -268,7 +272,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/30 transition-all cursor-pointer shadow-2xs"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-600" />
-                <span>Dynastic Lineage</span>
+                <span>{e('kingdom_dynastic_lineage', 'Dynastic Lineage')}</span>
               </button>
 
               <button
@@ -277,7 +281,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/30 transition-all cursor-pointer shadow-2xs"
               >
                 <Box className="w-3.5 h-3.5 text-purple-600" />
-                <span>3D Artifacts ({detailedRecord?.artifacts3D.length || 0})</span>
+                <span>{e('kingdom_artifacts_count', '3D Artifacts ({count})').replace('{count}', String(detailedRecord?.artifacts3D.length || 0))}</span>
               </button>
             </div>
 
@@ -293,7 +297,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 }`}
               >
                 <Crown className="w-3 h-3" />
-                <span>Overview</span>
+                <span>{tOr('slave_trade.sec_overview_short', 'Overview')}</span>
               </button>
 
               <button
@@ -306,7 +310,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 }`}
               >
                 <Scale className="w-3 h-3" />
-                <span>Governance</span>
+                <span>{e('kingdom_tab_governance', 'Governance')}</span>
               </button>
 
               <button
@@ -319,7 +323,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 }`}
               >
                 <Coins className="w-3 h-3" />
-                <span>Economy</span>
+                <span>{e('kingdom_tab_economy', 'Economy')}</span>
               </button>
 
               <button
@@ -332,7 +336,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 }`}
               >
                 <Landmark className="w-3 h-3" />
-                <span>Culture</span>
+                <span>{e('kingdom_tab_culture', 'Culture')}</span>
               </button>
 
               <button
@@ -345,7 +349,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 }`}
               >
                 <BookOpen className="w-3 h-3" />
-                <span>Sources</span>
+                <span>{e('kingdom_tab_sources', 'Sources')}</span>
               </button>
             </div>
 
@@ -364,7 +368,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                     <div className="p-2.5 rounded-2xl bg-amber-500/10 border border-amber-500/25 space-y-1">
                       <span className="text-4xs font-mono uppercase font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
                         <Sparkles className="w-3 h-3 text-amber-600" />
-                        <span>Founding Epoch &amp; Origin</span>
+                        <span>{e('kingdom_founding_epoch')}</span>
                       </span>
                       <p className="text-2xs leading-relaxed text-stone-700 dark:text-stone-300">
                         {detailedRecord.foundingNarrative}
@@ -375,15 +379,15 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                   {/* Quick Territorial Specs */}
                   <div className="grid grid-cols-2 gap-2 text-2xs">
                     <div className="p-2 rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">Historic Capital</span>
+                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">{e('kingdom_historic_capital')}</span>
                       <span className="font-semibold text-stone-900 dark:text-stone-100 truncate block">{entity.capital}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">Peak Epoch</span>
+                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">{e('kingdom_peak_epoch')}</span>
                       <span className="font-semibold text-stone-900 dark:text-stone-100 truncate block">{detailedRecord?.peakCentury || entity.period}</span>
                     </div>
                     <div className="col-span-2 p-2 rounded-xl bg-white/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">Modern Sovereign Footprint</span>
+                      <span className="text-4xs uppercase font-mono font-bold text-stone-400 block">{e('kingdom_modern_footprint')}</span>
                       <span className="font-semibold text-purple-700 dark:text-purple-300 block">{entity.modernCountries.join(', ')}</span>
                     </div>
                   </div>
@@ -392,7 +396,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                   {detailedRecord?.famousRulers && detailedRecord.famousRulers.length > 0 && (
                     <div className="space-y-1.5 pt-1">
                       <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block">
-                        Celebrated Rulers &amp; Architects of State
+                        {e('kingdom_rulers_heading')}
                       </span>
                       <div className="space-y-1.5">
                         {detailedRecord.famousRulers.map(r => (
@@ -416,7 +420,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                     <div className="p-3 rounded-2xl bg-stone-100 dark:bg-stone-900/80 border border-stone-200/90 dark:border-stone-800 space-y-1.5 font-serif italic text-stone-700 dark:text-stone-300">
                       <div className="flex items-center gap-1.5 text-4xs font-mono uppercase font-bold text-stone-400 not-italic">
                         <Quote className="w-3 h-3 text-amber-600" />
-                        <span>Primary Archival Chronicle ({detailedRecord.historicalQuote.year})</span>
+                        <span>{e('kingdom_primary_chronicle').replace('{year}', detailedRecord.historicalQuote.year ?? '')}</span>
                       </div>
                       <p className="text-2xs leading-relaxed">
                         "{detailedRecord.historicalQuote.text}"
@@ -435,29 +439,29 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                   <div className="p-2.5 rounded-2xl bg-purple-500/10 border border-purple-500/25 space-y-1">
                     <span className="text-4xs font-mono uppercase font-bold text-purple-800 dark:text-purple-300 flex items-center gap-1">
                       <Scale className="w-3 h-3 text-purple-600" />
-                      <span>Constitutional System of State</span>
+                      <span>{e('kingdom_const_system')}</span>
                     </span>
                     <p className="text-2xs leading-relaxed text-stone-700 dark:text-stone-300">
-                      {detailedRecord?.governanceSystem || "Centralized imperial sovereign state with provincial governorships."}
+                      {detailedRecord?.governanceSystem || e('kingdom_gov_fallback')}
                     </p>
                   </div>
 
                   <div className="p-2.5 rounded-2xl bg-stone-100 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-1">
                     <span className="text-4xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block">
-                      Council of State &amp; Executive Checks
+                      {e('kingdom_state_council')}
                     </span>
                     <p className="text-2xs leading-relaxed text-stone-700 dark:text-stone-300">
-                      {detailedRecord?.stateCouncil || "High Council of Paramount Elders and Kingmakers."}
+                      {detailedRecord?.stateCouncil || e('kingdom_council_fallback')}
                     </p>
                   </div>
 
                   <div className="p-2.5 rounded-2xl bg-stone-100 dark:bg-stone-900/70 border border-stone-200 dark:border-stone-800 space-y-1">
                     <span className="text-4xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400 flex items-center gap-1">
                       <ShieldCheck className="w-3 h-3 text-emerald-600" />
-                      <span>Military Structure &amp; Tactical Organization</span>
+                      <span>{e('kingdom_military_heading')}</span>
                     </span>
                     <p className="text-2xs leading-relaxed text-stone-700 dark:text-stone-300">
-                      {detailedRecord?.militaryStructure || "Specialized standing cavalry and infantry units."}
+                      {detailedRecord?.militaryStructure || e('kingdom_military_fallback')}
                     </p>
                   </div>
                 </div>
@@ -469,7 +473,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                   <div className="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 space-y-1">
                     <span className="text-4xs font-mono uppercase font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                       <Coins className="w-3 h-3 text-emerald-600" />
-                      <span>Currency &amp; Monetary Standard</span>
+                      <span>{e('kingdom_currency_heading')}</span>
                     </span>
                     <p className="text-2xs leading-relaxed text-stone-700 dark:text-stone-300">
                       {detailedRecord?.currencySystem || entity.tradeSpecialty}
@@ -482,7 +486,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="text-3xs font-mono uppercase font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1">
                           <TrendingUp className="w-3.5 h-3.5 text-emerald-600" />
-                          <span>Historical-to-Modern Economic Bridge</span>
+                          <span>{e('kingdom_econ_bridge')}</span>
                         </span>
                       </div>
                       
@@ -503,7 +507,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                               type="button"
                               onClick={() => onNavigateToCountry && onNavigateToCountry(kc.iso3)}
                               className="px-2 py-1 rounded-lg bg-white dark:bg-stone-900 border border-emerald-300 dark:border-emerald-800 text-3xs font-mono font-bold text-emerald-900 dark:text-emerald-200 hover:bg-emerald-600 hover:text-white transition-colors flex items-center gap-1 cursor-pointer"
-                              title={`Inspect ${kc.name} in Country Dossier`}
+                              title={e('kingdom_inspect_country').replace('{name}', kc.name)}
                             >
                               <span>{kc.name}</span>
                               <ArrowUpRight className="w-3 h-3" />
@@ -516,7 +520,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
 
                   <div className="space-y-1.5">
                     <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400 block">
-                      Key Export Commodities &amp; Specialties
+                      {e('kingdom_commodities_heading')}
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {(detailedRecord?.majorCommodities || [entity.tradeSpecialty]).map(c => (
@@ -536,7 +540,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                     <div className="p-2.5 rounded-2xl bg-rose-500/10 border border-rose-500/25 space-y-1">
                       <span className="text-4xs font-mono uppercase font-bold text-rose-800 dark:text-rose-300 flex items-center gap-1">
                         <Award className="w-3 h-3 text-rose-600" />
-                        <span>UNESCO World Heritage Status</span>
+                        <span>{e('kingdom_unesco_status')}</span>
                       </span>
                       <p className="text-2xs font-semibold text-rose-900 dark:text-rose-200">
                         {detailedRecord.unescoHeritageSites.join(' • ')}
@@ -548,7 +552,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                     <div className="space-y-1.5">
                       <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400 flex items-center gap-1">
                         <Landmark className="w-3 h-3 text-amber-600" />
-                        <span>Monumental Architecture &amp; Urban Design</span>
+                        <span>{e('kingdom_architecture_heading')}</span>
                       </span>
                       <div className="space-y-1">
                         {detailedRecord.architecturalMonuments.map(m => (
@@ -567,7 +571,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                 <div className="space-y-3">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-3xs font-mono uppercase font-bold text-stone-500 dark:text-stone-400">
-                      Curated Academic Publications
+                      {e('kingdom_publications_heading')}
                     </span>
                     <button
                       type="button"
@@ -577,12 +581,12 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                       {copiedCitation ? (
                         <>
                           <Check className="w-3 h-3 text-emerald-500" />
-                          <span>Copied!</span>
+                          <span>{tOr('slave_trade.qb_copied', 'Copied')}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3 h-3" />
-                          <span>Copy Citation</span>
+                          <span>{e('copy_citation', 'Copy Citation')}</span>
                         </>
                       )}
                     </button>
@@ -608,7 +612,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
                     >
                       <div className="flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                        <span>Read Full Wikipedia Article</span>
+                        <span>{e('kingdom_read_wiki')}</span>
                       </div>
                       <ExternalLink className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
                     </a>

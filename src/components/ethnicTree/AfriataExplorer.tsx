@@ -30,6 +30,7 @@ import { useAfriataCameraControls } from './useAfriataCameraControls';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
 import { AfriataCanvasVectorOverlays, AfriataStageScreenOverlays } from './AfriataCanvasOverlays';
 import { AfriataExplorerDossierHost } from './AfriataExplorerDossierHost';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 const AfriataExplorerLeftDock = lazyWithRetry(
   () => import('./AfriataExplorerLeftDock').then(m => ({ default: m.AfriataExplorerLeftDock })),
   'AfriataExplorerLeftDock'
@@ -93,6 +94,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   onNavigateToLanguages,
   initialEthnicGroupId
 }) => {
+  const e = useLocaleNamespace('editorial');
   const wikiAtlasLoaded = useWikipediaAtlasLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
   useEthnicToCountryMapLoaded();
@@ -100,7 +102,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Accessible ARIA announcement for screen readers on camera refocus
-  const [liveAnnouncement, setLiveAnnouncement] = useState<string>('Afriata sovereign ethnic tree loaded');
+  const [liveAnnouncement, setLiveAnnouncement] = useState<string>(() => e('ethnic_tree.aria_loaded'));
 
   // Shared Viewport, Zoom, Pan & Keyboard/Pinch/Inertia state via unified hook
   const {
@@ -360,7 +362,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
         country: matchedItem.country || getCanonicalCountryForEthnic(matchedItem.name) || undefined,
         region: matchedItem.region,
         linguisticFamily: matchedItem.languages || wiki?.languages,
-        description: wiki?.extract || `Documented African ethnolinguistic lineage: ${matchedItem.name}.`,
+        description: wiki?.extract || e('ethnic_tree.lineage_fallback_desc').replace('{name}', matchedItem.name),
         coords: matchedItem.x && matchedItem.y ? { x: matchedItem.x, y: matchedItem.y, r: 16 } : undefined,
       };
       setSearchQuery(matchedItem.name);
@@ -373,7 +375,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
           xOffset: isDossierCollapsed ? 0 : 380,
         });
       }
-      setLiveAnnouncement(`Focused lineage ${matchedItem.name}`);
+      setLiveAnnouncement(e('ethnic_tree.aria_focused_lineage').replace('{name}', matchedItem.name));
       return;
     }
 
@@ -399,9 +401,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
         setSelectedCountry(canonicalCountry);
         zoomToCountryRegion(canonicalCountry);
       }
-      setLiveAnnouncement(`Focused lineage ${wikiFallback.name}`);
+      setLiveAnnouncement(e('ethnic_tree.aria_focused_lineage').replace('{name}', wikiFallback.name));
     }
-  }, [initialEthnicGroupId, rawSvgToDisplay, searchIndex, zoomToCountryRegion, panToCoordinates, isDossierCollapsed]);
+  }, [initialEthnicGroupId, rawSvgToDisplay, searchIndex, zoomToCountryRegion, panToCoordinates, isDossierCollapsed, e]);
 
   // Lookup entity by raw SVG element id or name with Wikipedia Cultural Atlas resolution
   const resolveEntityFromSvgElement = useCallback((id: string, element?: SVGElement): SelectedEntityData | null => {

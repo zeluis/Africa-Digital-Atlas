@@ -19,6 +19,7 @@ import {
 import type { CanonicalNavTab } from '../NavigationDrawer';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { ProgressiveImage } from '../common/ProgressiveImage';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface OnboardingEntryScreenProps {
   showDualEntryPanels: boolean;
@@ -35,6 +36,9 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
   setIsMethodologyOpen,
   onChooseDestination,
 }) => {
+  const _ed = useLocaleNamespace('editorial');
+  const oe = (k: string) => _ed(`onb_entry.${k}`);
+
   return (
     <div className="relative z-10 w-full space-y-4">
       {!showDualEntryPanels ? (
@@ -44,16 +48,16 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
               <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-bold font-serif text-base">
                 <ShieldCheck className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-                <span>Academic Protocol, Provenance &amp; Institutional Independence</span>
+                <span>{oe('protocol_title')}</span>
               </div>
               <span className="text-2xs font-mono font-bold text-amber-900 dark:text-amber-300">
-                Open-Access Scholarly Standard
+                {oe('open_access_badge')}
               </span>
             </div>
 
             {/* Foundational Framing Callout */}
             <p className="font-medium text-stone-900 dark:text-zinc-100 text-xs sm:text-sm md:text-[14.5px] border-l-4 border-amber-600 pl-4 sm:pl-5 pr-4 py-3 sm:py-3.5 bg-amber-50/80 dark:bg-amber-950/50 rounded-r-2xl mb-5 leading-relaxed sm:leading-loose shadow-2xs">
-              Afriata is an independent, open-access digital humanities portal dedicated to historical documentation, demographic cartography, and macroeconomic analysis across the African continent and transatlantic diaspora.
+              {oe('framing_callout')}
             </p>
 
             {/* 4 Structured Academic Protocol Pillars */}
@@ -63,11 +67,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   <div className="flex items-center gap-1.5 mb-2">
                     <Building2 className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400 shrink-0" />
                     <strong className="text-amber-950 dark:text-amber-200 text-xs font-bold font-serif">
-                      Institutional Independence:
+                      {oe('p1_title')}
                     </strong>
                   </div>
                   <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
-                    Afriata is an independent platform and is <strong>not affiliated with, sponsored by, or an official organ</strong> of the United Nations (UN), African Union (AU), World Bank, AfDB, or national governments. Standard taxonomies (UN Geoscheme, AU RECs) are applied solely for analytical standardization.
+                    {oe('p1_body')}
                   </p>
                 </div>
               </div>
@@ -77,11 +81,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   <div className="flex items-center gap-1.5 mb-2">
                     <GraduationCap className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     <strong className="text-emerald-950 dark:text-emerald-200 text-xs font-bold font-serif">
-                      Scholarly Authorship &amp; Autonomy:
+                      {oe('p2_title')}
                     </strong>
                   </div>
                   <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
-                    All indexed academic treatises, peer-reviewed monographs, and historical datasets belong exclusively to their respective authors and journals. <strong>Inclusion does not imply that cited scholars endorse or are associated with Afriata</strong> unless formal bilateral affiliation is explicitly documented.
+                    {oe('p2_body')}
                   </p>
                 </div>
               </div>
@@ -91,11 +95,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   <div className="flex items-center gap-1.5 mb-2">
                     <Database className="w-3.5 h-3.5 text-indigo-700 dark:text-indigo-300 shrink-0" />
                     <strong className="text-indigo-950 dark:text-indigo-200 text-xs font-bold font-serif">
-                      Source Integrity &amp; Verifiability:
+                      {oe('p3_title')}
                     </strong>
                   </div>
                   <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
-                    Primary archival voyage records (TAST 36,000+ voyages) and multilateral indicators (WDI, IMF WEO) link directly to source DOIs and open repositories. Raw historical records and manifests are rendered <strong>without algorithmic alteration or ideological revisionism</strong>.
+                    {oe('p3_body')}
                   </p>
                 </div>
               </div>
@@ -105,11 +109,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   <div className="flex items-center gap-1.5 mb-2">
                     <Scale className="w-3.5 h-3.5 text-stone-700 dark:text-zinc-300 shrink-0" />
                     <strong className="text-stone-950 dark:text-zinc-100 text-xs font-bold font-serif">
-                      Sensitive Archival Ethics:
+                      {oe('p4_title')}
                     </strong>
                   </div>
                   <p className="text-2xs text-stone-600 dark:text-zinc-300 font-normal leading-relaxed">
-                    All transatlantic demographic records, captivity manifests, and ethnolinguistic classifications adhere to international digital humanities ethics (UNESCO Slave Route Project), treating sensitive human records with scholarly rigor, dignity, and cultural respect.
+                    {oe('p4_body')}
                   </p>
                 </div>
               </div>
@@ -125,11 +129,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 <div className="flex items-center gap-2">
                   <FileText className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                   <span className="font-semibold text-stone-800 dark:text-zinc-100">
-                    {isMethodologyOpen ? 'Hide Scholarly Citation & Methodology Framework' : 'View Full Scholarly Citation, Methodology & Errata Protocol'}
+                    {isMethodologyOpen ? oe('meth_hide') : oe('meth_view')}
                   </span>
                 </div>
                 <span className="text-2xs text-amber-800 dark:text-amber-300 font-mono underline">
-                  {isMethodologyOpen ? 'Collapse' : 'Expand Details'}
+                  {isMethodologyOpen ? oe('collapse') : oe('expand')}
                 </span>
               </button>
 
@@ -141,23 +145,23 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 >
                   <div className="font-semibold text-amber-950 dark:text-amber-200 flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    <span>Primary Academic Sources &amp; Data Providers:</span>
+                    <span>{oe('sources_heading')}</span>
                   </div>
                   <ul className="space-y-1 text-2xs text-stone-600 dark:text-zinc-300 pl-2">
                     <li className="list-disc ml-3">
-                      <strong>Trans-Atlantic Slave Trade Database (TAST)</strong>: Emory University, Harvard Hutchins Center, and W.E.B. Du Bois Institute (36,000+ documented voyages; Eltis et al. methodology).
+                      <strong>{oe('src_tast_title')}</strong>: {oe('src_tast_desc')}
                     </li>
                     <li className="list-disc ml-3">
-                      <strong>Multilateral Macroeconomic Indicators</strong>: World Bank World Development Indicators (WDI), IMF World Economic Outlook, UN DESA Population Division &amp; UNESCO Institute for Statistics.
+                      <strong>{oe('src_macro_title')}</strong>: {oe('src_macro_desc')}
                     </li>
                     <li className="list-disc ml-3">
-                      <strong>Regional Integration &amp; Trade</strong>: AfCFTA Secretariat, African Union Commission Agenda 2063 frameworks, and regional power pool synchronizations (SAPP, WAPP, EAPP).
+                      <strong>{oe('src_reg_title')}</strong>: {oe('src_reg_desc')}
                     </li>
                   </ul>
 
                   <div className="pt-2 border-t border-stone-100 dark:border-zinc-800 flex flex-wrap items-center justify-between gap-2 text-3xs text-stone-500 dark:text-zinc-400">
-                    <span><strong>Citation Standard:</strong> APA 7th / Chicago 17th / BibTeX formats available in all export modules.</span>
-                    <span><strong>Peer Errata Policy:</strong> Corrections welcomed via open research repository audit.</span>
+                    <span><strong>{oe('cite_std_label')}</strong> {oe('cite_std_val')}</span>
+                    <span><strong>{oe('errata_label')}</strong> {oe('errata_val')}</span>
                   </div>
                 </m.div>
               )}
@@ -169,7 +173,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
             className="w-full py-3.5 px-6 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 border border-amber-800/40 shadow-sm active:scale-[0.99]"
           >
             <CheckCircle2 className="w-4 h-4 text-white" />
-            <span>I Understand &amp; Enter Space</span>
+            <span>{oe('enter_cta')}</span>
           </button>
         </div>
       ) : (
@@ -183,14 +187,14 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
               <h2 className="font-serif font-bold text-sm sm:text-base text-stone-900 dark:text-zinc-50">
-                Select Your Curated Entry Space
+                {oe('select_space_heading')}
               </h2>
             </div>
             <button
               onClick={() => setShowDualEntryPanels(false)}
               className="text-xs text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 underline cursor-pointer"
             >
-              ← Review Academic Protocol
+              ← {oe('review_protocol')}
             </button>
           </div>
 
@@ -208,22 +212,22 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                     </div>
                     <div>
                       <span className="text-2xs uppercase font-semibold tracking-widest text-amber-700 dark:text-amber-300 block">
-                        Option 1 • Atlantic Lineages
+                        {oe('opt1_eyebrow')}
                       </span>
                       <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-amber-800 dark:group-hover:text-amber-300 transition-colors">
-                        Ethnic Tree Explorer
+                        {oe('opt1_title')}
                       </h3>
                     </div>
                   </div>
                   <span className="text-2xs uppercase font-mono font-semibold tracking-wider text-amber-800 dark:text-amber-200 shrink-0">
-                    TAST · Lineages
+                    {oe('opt1_tag')}
                   </span>
                 </div>
 
                 <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-amber-200/80 dark:border-amber-800/60 flex items-center justify-center mb-3">
                   <ProgressiveImage
                     src="/afriata-ethnic-tree.svg"
-                    alt="Ethnic Tree of Life Vector Diagram"
+                    alt={oe('opt1_img_alt')}
                     width={640}
                     height={360}
                     containerClassName="w-full h-full"
@@ -231,18 +235,18 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   />
                   <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
                     <Maximize2 className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    <span className="font-semibold text-stone-900 dark:text-zinc-50">Ethnolinguistic Tree</span>
-                    <span className="text-stone-500 dark:text-zinc-400">| 36K+ Voyages</span>
+                    <span className="font-semibold text-stone-900 dark:text-zinc-50">{oe('opt1_overlay_title')}</span>
+                    <span className="text-stone-500 dark:text-zinc-400">| {oe('opt1_overlay_sub')}</span>
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 space-y-1">
                   <div className="flex items-center gap-1.5 text-amber-800 dark:text-amber-300 text-xs font-semibold uppercase tracking-wider">
                     <Compass className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-                    <span>Ancestral Homeland &amp; Genetic Blueprint</span>
+                    <span>{oe('opt1_card_head')}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed font-normal">
-                    Immerse in the Transatlantic Ethnic Tree of Life — indexing 36,000+ historical slave trade voyages, ancestral homelands, linguistic branches, and molecular genetic blueprints connecting the Atlantic Diaspora across continents.
+                    {oe('opt1_card_body')}
                   </p>
                 </div>
               </div>
@@ -254,7 +258,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 }}
                 className="w-full py-3 px-5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border border-amber-800/40 shadow-sm"
               >
-                <span>Launch Ethnic Tree Explorer</span>
+                <span>{oe('opt1_cta')}</span>
                 <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
               </button>
             </div>
@@ -272,22 +276,22 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                     </div>
                     <div>
                       <span className="text-2xs uppercase font-semibold tracking-widest text-emerald-700 dark:text-emerald-300 block">
-                        Option 2 • Continental Intelligence
+                        {oe('opt2_eyebrow')}
                       </span>
                       <h3 className="font-serif font-bold text-lg sm:text-xl text-stone-900 dark:text-zinc-50 group-hover:text-emerald-800 dark:group-hover:text-emerald-300 transition-colors">
-                        Digital Data Atlas
+                        {oe('opt2_title')}
                       </h3>
                     </div>
                   </div>
                   <span className="text-2xs uppercase font-mono font-semibold tracking-wider text-emerald-800 dark:text-emerald-200 shrink-0">
-                    Overview · GIS
+                    {oe('opt2_tag')}
                   </span>
                 </div>
 
                 <div className="relative w-full h-44 sm:h-48 md:h-52 rounded-2xl overflow-hidden bg-stone-100 dark:bg-zinc-800 border border-emerald-200/80 dark:border-emerald-800/60 flex items-center justify-center mb-3">
                   <ProgressiveImage
                     src="/hero-preview.webp"
-                    alt="Digital Data Atlas Continental Overview Screenshot"
+                    alt={oe('opt2_img_alt')}
                     width={640}
                     height={360}
                     containerClassName="w-full h-full"
@@ -298,18 +302,18 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                   </div>
                   <div className="absolute bottom-2.5 right-2.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/95 text-stone-800 dark:text-zinc-100 border border-stone-200 dark:border-zinc-700 text-xs font-medium flex items-center gap-1.5 shadow-sm backdrop-blur-md">
                     <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span className="font-semibold text-stone-900 dark:text-zinc-50">54 Nations GIS</span>
-                    <span className="text-stone-500 dark:text-zinc-400">| 2015–2024 Snapshot</span>
+                    <span className="font-semibold text-stone-900 dark:text-zinc-50">{oe('opt2_overlay_title')}</span>
+                    <span className="text-stone-500 dark:text-zinc-400">| {oe('opt2_overlay_sub')}</span>
                   </div>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-stone-50 dark:bg-zinc-950/90 border border-stone-200 dark:border-zinc-800 text-stone-700 dark:text-zinc-300 space-y-1">
                   <div className="flex items-center gap-1.5 text-emerald-800 dark:text-emerald-300 text-xs font-semibold uppercase tracking-wider">
                     <BarChart3 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    <span>Multilateral Indicators &amp; AfCFTA Corridor</span>
+                    <span>{oe('opt2_card_head')}</span>
                   </div>
                   <p className="text-xs sm:text-sm text-stone-600 dark:text-zinc-300 leading-relaxed font-normal">
-                    Explore curated 2015–2024 multilateral indicator snapshots with per-value status flags, 54 sovereign country dossiers across 8 thematic pillars, $3.4T AfCFTA trade corridors, and AU Agenda 2063 benchmarks.
+                    {oe('opt2_card_body')}
                   </p>
                 </div>
               </div>
@@ -321,7 +325,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 }}
                 className="w-full py-3 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border border-emerald-800/40 shadow-sm"
               >
-                <span>Launch Digital Data Atlas</span>
+                <span>{oe('opt2_cta')}</span>
                 <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
               </button>
             </div>

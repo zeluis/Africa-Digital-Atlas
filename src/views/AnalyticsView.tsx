@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { atlas } from '../data/atlas-store';
@@ -77,9 +77,8 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   onNavigateTab,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const indNs = useLocaleNamespace('indicators');
   const savedCtx = useOptionalSavedEntities();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -393,7 +392,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               {tOr('analytics.select_domain', 'Select Domain')}
             </span>
             <span className="text-2xs font-mono text-zinc-500 dark:text-zinc-400">
-              {tOr('analytics.active_domain', 'Active Domain')}: <strong className="text-zinc-900 dark:text-zinc-200">{selectedDomain}</strong>
+              {tOr('analytics.active_domain', 'Active Domain')}: <strong className="text-zinc-900 dark:text-zinc-200">{tOr(`analytics.domain_${selectedDomain.toLowerCase()}`, selectedDomain)}</strong>
             </span>
           </div>
 
@@ -455,7 +454,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="button"
               onClick={handleExportCSV}
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Download full indicator rankings as CSV"
+              title={tOr('analytics.export_csv_title', 'Download full indicator rankings as CSV')}
             >
               <Download className="w-3.5 h-3.5 text-emerald-500" /> {tOr('analytics.export_csv', 'Export CSV')}
             </button>
@@ -463,7 +462,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="button"
               onClick={handleExportJSON}
               className="flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Download full indicator dataset as JSON"
+              title={tOr('analytics.export_json_title', 'Download full indicator dataset as JSON')}
             >
               <Download className="w-3.5 h-3.5 text-cyan-500" /> {tOr('analytics.export_json', 'Export JSON')}
             </button>
@@ -471,7 +470,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="button"
               onClick={handleExportBibTeX}
               className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Download BibTeX citation (.bib) for active indicator slice"
+              title={tOr('analytics.export_bib_title', 'Download BibTeX citation (.bib) for active indicator slice')}
             >
               <Quote className="w-3.5 h-3.5 text-amber-500" /> .BibTeX
             </button>
@@ -479,7 +478,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
               type="button"
               onClick={handleExportRIS}
               className="flex items-center gap-1.5 px-3 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 text-xs font-mono font-semibold border border-zinc-200 dark:border-zinc-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-              title="Download RIS citation (.ris) for Zotero / EndNote"
+              title={tOr('analytics.export_ris_title', 'Download RIS citation (.ris) for Zotero / EndNote')}
             >
               <Quote className="w-3.5 h-3.5 text-violet-500" /> .RIS
             </button>
@@ -552,13 +551,13 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             <div className="space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-400">
-                  {currentIndicator.domain}
+                  {tOr(`analytics.domain_${currentIndicator.domain.toLowerCase()}`, currentIndicator.domain)}
                 </span>
                 <span aria-hidden="true" className="text-zinc-400">·</span>
-                <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{currentIndicator.name}</span>
+                <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{indNs(`ind.${currentIndicator.id}.name`, currentIndicator.name)}</span>
                 <span className="font-mono text-zinc-500 dark:text-zinc-400">{currentIndicator.id}</span>
               </div>
-              <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{currentIndicator.definition}</p>
+              <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{indNs(`ind.${currentIndicator.id}.definition`, currentIndicator.definition)}</p>
             </div>
 
             <div className="flex flex-wrap items-center gap-3 font-mono text-zinc-600 dark:text-zinc-400 shrink-0">
@@ -568,7 +567,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 type="button"
                 onClick={() => handleVisualizeOnMap(selectedIndicatorId)}
                 className="flex items-center gap-1.5 bg-emerald-50 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-800 dark:text-emerald-300 px-3 py-1.5 rounded-xl border border-emerald-300 dark:border-emerald-800 transition-colors cursor-pointer font-semibold shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                title="Inspect this indicator across all African nations on the spatial map"
+                title={tOr('analytics.visualize_map_title', 'Inspect this indicator across all African nations on the spatial map')}
               >
                 <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{tOr('analytics.visualize_map', 'Visualize on Map ↗')}</span>

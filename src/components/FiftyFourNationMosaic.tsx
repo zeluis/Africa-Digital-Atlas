@@ -25,7 +25,7 @@ import {
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { AtlasTabItem, AtlasTabList } from './common/AtlasTabList';
 import { useDensity } from '../contexts/DensityContext';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Search, 
   ArrowUpDown, 
@@ -87,11 +87,11 @@ const REGION_CARD_SURFACE_MAP: Record<AfricanRegion, string> = {
   'Western Africa': 'bg-emerald-500/[0.06] dark:bg-emerald-500/[0.09] border-emerald-500/20 dark:border-emerald-500/25 hover:bg-emerald-500/[0.12] dark:hover:bg-emerald-500/[0.15] hover:border-emerald-500/50 hover:shadow-md hover:shadow-emerald-500/15',
 };
 
-const METRIC_CONFIG: Array<{ id: MosaicMetric; label: string; title: string }> = [
-  { id: 'gdp', label: 'GDP', title: 'Display Nominal GDP in Billions USD' },
-  { id: 'population', label: 'Pop', title: 'Display Population in Millions' },
-  { id: 'growth', label: 'Growth', title: 'Display Real GDP Annual Growth Rate' },
-  { id: 'hdi', label: 'HDI', title: 'Display Human Development Index (HDI)' },
+const METRIC_CONFIG: Array<{ id: MosaicMetric; label: string }> = [
+  { id: 'gdp', label: 'GDP' },
+  { id: 'population', label: 'Pop' },
+  { id: 'growth', label: 'Growth' },
+  { id: 'hdi', label: 'HDI' },
 ];
 
 const SORT_OPTIONS: Array<{ id: MosaicSort; label: string; icon: React.FC<{ className?: string }> }> = [
@@ -112,9 +112,9 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
   const { density } = useDensity();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`mosaic_ui.${k}`);
 
   // Pre-compute normalized data for all 54 sovereign nations from the atlas store
   const allCountriesData = useMemo<CountryMosaicItem[]>(() => {
@@ -313,7 +313,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                       ? 'text-zinc-900 dark:text-zinc-100 font-bold shadow-xs'
                       : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
                   }`}
-                  title={metric.title}
+                  title={e(`metric_tip_${metric.id}`)}
                 >
                   {isActive && (
                     <m.div

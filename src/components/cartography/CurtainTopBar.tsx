@@ -23,7 +23,7 @@ import { TOPONYM_CONCORDANCE_INDEX } from '../../data/preColonialKingdomsDetaile
 import type { ComparisonMode, BorderVibrancy } from './PreColonialKingdomBeaconsLayer';
 import { CurtainChronologyScrubber } from './CurtainChronologyScrubber';
 import { ArchivalWorkbenchTabs } from './ArchivalWorkbenchTabs';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainTopBarProps {
   selectedPlate: HistoricalMapPlate;
@@ -111,12 +111,8 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
   borderVibrancy,
   onChangeBorderVibrancy,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
 
   return (
     <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md pl-14 sm:pl-16 lg:pl-18 pr-3 sm:pr-4 lg:pr-5 py-2 flex flex-col gap-1.5 z-20 overflow-x-auto no-scrollbar shadow-xs">
@@ -132,7 +128,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
             {selectedPlate.year} · {selectedPlate.shortTitle || selectedPlate.cartographer}
           </span>
           <span className="text-3xs font-mono text-stone-500 dark:text-stone-400 hidden 2xl:inline truncate">
-            · 17th–18th Century Cartography vs. 2026 Borders
+            · {e('cart_tb.era_span')}
           </span>
         </div>
 
@@ -214,7 +210,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
                             ? 'bg-amber-700 text-white shadow-2xs'
                             : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100'
                         }`}
-                        title={`Filter trade corridors: ${com}`}
+                        title={e('cart_tb.filter_corridor', { commodity: tOr(`cartography.curtain_com_${com}`, com) })}
                       >
                         {tOr(`cartography.curtain_com_${com}`, com)}
                       </button>
@@ -302,7 +298,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
               onClick={onZoomOut}
               aria-label={tOr('map.zoom_out', 'Zoom Out')}
               className="w-6 h-6 rounded-lg flex items-center justify-center text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Zoom Out (or Mouse Wheel down)"
+              title={e('cart_tb.zoom_out_title')}
             >
               <ZoomOut className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -316,7 +312,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
               onClick={onZoomIn}
               aria-label={tOr('map.zoom_in', 'Zoom In')}
               className="w-6 h-6 rounded-lg flex items-center justify-center text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10 transition-colors cursor-pointer"
-              title="Zoom In (or Mouse Wheel up)"
+              title={e('cart_tb.zoom_in_title')}
             >
               <ZoomIn className="w-3 h-3" aria-hidden="true" />
             </button>
@@ -340,7 +336,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
                   ? 'bg-amber-700 text-white shadow-xs'
                   : 'text-stone-700 dark:text-stone-300 hover:bg-black/5 dark:hover:bg-white/10'
               }`}
-              title={isFullscreen ? 'Exit Fullscreen (F)' : 'Enter Fullscreen (F)'}
+              title={isFullscreen ? e('cart_tb.exit_fs_title') : e('cart_tb.enter_fs_title')}
             >
               {isFullscreen ? (
                 <Minimize2 className="w-3 h-3" aria-hidden="true" />
@@ -421,7 +417,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
                 aria-label={tOr('cartography.curtain_pos_aria', 'Curtain Position Percentage')}
                 onChange={(e) => onChangeCurtainPosition(Number(e.target.value))}
                 className="w-14 sm:w-20 accent-amber-700 cursor-pointer"
-                title="Curtain Position"
+                title={e('cart_tb.curtain_pos_title')}
               />
               <span className="w-7 text-right font-bold text-amber-800 dark:text-amber-300 font-tabular">
                 {Math.round(curtainPosition)}%
@@ -439,7 +435,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
                 aria-label={tOr('cartography.curtain_opacity_aria', 'Historical Plate Opacity Percentage')}
                 onChange={(e) => onChangeOpacityLevel(Number(e.target.value))}
                 className="w-14 sm:w-20 accent-amber-700 cursor-pointer"
-                title="Plate Opacity"
+                title={e('cart_tb.opacity_title')}
               />
               <span className="w-7 text-right font-bold text-amber-800 dark:text-amber-300 font-tabular">
                 {Math.round(opacityLevel)}%
@@ -459,7 +455,7 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
                     ? 'bg-emerald-700 text-white shadow-xs'
                     : 'text-stone-700 dark:text-stone-300 hover:text-stone-900 dark:hover:text-stone-100'
                 }`}
-                title={`2026 Sovereign Boundaries: ${mode}`}
+                title={e('cart_tb.vib_title', { mode: tOr(`cartography.curtain_vib_${mode}`, mode) })}
               >
                 {tOr(`cartography.curtain_vib_${mode}`, mode)}
               </button>

@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface CartographicCartoucheProps {
   x?: number;
@@ -17,6 +18,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
   activeMetricName,
   onOpenModal
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const isDark = theme === 'dark';
   const isParchment = theme === 'parchment';
 
@@ -130,7 +132,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="monospace"
           letterSpacing="4"
         >
-          AFRIATA OBSERVATORY • AUTONOMOUS CARTOGRAPHIC IMPRINT
+          {ed('ccart.overline')}
         </text>
 
         {/* Major Title */}
@@ -143,7 +145,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="serif"
           letterSpacing="0.8"
         >
-          AFRICA CONTINENTAL DATA ATLAS
+          {ed('ccart.title')}
         </text>
       </g>
 
@@ -156,7 +158,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
         fontFamily="sans-serif"
         fontWeight="700"
       >
-        Sovereign Geodesy &amp; Multilateral Statistical Synthesis across all 54 African Nations.
+        {ed('ccart.subtitle')}
       </text>
 
       {/* Active Thematic Metric Banner */}
@@ -181,7 +183,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
             fontFamily="monospace"
             letterSpacing="1"
           >
-            📊 ACTIVE CHOROPLETH THEME: <tspan fill={accentColor}>{activeMetricName.toUpperCase()}</tspan>
+            📊 {ed('ccart.active_theme')} <tspan fill={accentColor}>{activeMetricName.toUpperCase()}</tspan>
           </text>
         </g>
       )}
@@ -191,28 +193,28 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
         {/* Specification Box 1: Canvas Coordinate Grid */}
         <g transform="translate(0, 0)">
           <rect x="0" y="0" width="385" height="82" rx="16" fill={isDark ? '#1e293b' : '#f8fafc'} stroke={isDark ? '#334155' : '#cbd5e1'} strokeWidth="2" />
-          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">CANVAS GRID</text>
+          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">{ed('ccart.canvas_grid')}</text>
           <text x="24" y="62" fill={headerColor} fontSize="24" fontWeight="900" fontFamily="monospace">5,796 × 5,867 px</text>
         </g>
 
         {/* Specification Box 2: Admin Subdivisions */}
         <g transform="translate(410, 0)">
           <rect x="0" y="0" width="385" height="82" rx="16" fill={isDark ? '#1e293b' : '#f8fafc'} stroke={isDark ? '#334155' : '#cbd5e1'} strokeWidth="2" />
-          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">SUBDIVISIONS</text>
-          <text x="24" y="62" fill={headerColor} fontSize="24" fontWeight="900" fontFamily="monospace">1,017 Admin-1 Units</text>
+          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">{ed('ccart.subdivisions')}</text>
+          <text x="24" y="62" fill={headerColor} fontSize="24" fontWeight="900" fontFamily="monospace">{ed('ccart.units_count')}</text>
         </g>
 
         {/* Specification Box 3: Projection */}
         <g transform="translate(820, 0)">
           <rect x="0" y="0" width="385" height="82" rx="16" fill={isDark ? '#1e293b' : '#f8fafc'} stroke={isDark ? '#334155' : '#cbd5e1'} strokeWidth="2" />
-          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">PROJECTION</text>
-          <text x="24" y="62" fill={headerColor} fontSize="24" fontWeight="900" fontFamily="monospace">WGS-84 Planar</text>
+          <text x="24" y="30" fill={mutedColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">{ed('ccart.projection')}</text>
+          <text x="24" y="62" fill={headerColor} fontSize="24" fontWeight="900" fontFamily="monospace">{ed('ccart.proj_val')}</text>
         </g>
 
         {/* Specification Box 4: Research DOI */}
         <g transform="translate(1230, 0)">
           <rect x="0" y="0" width="390" height="82" rx="16" fill={accentBadgeBg} stroke={accentColor} strokeWidth="2" />
-          <text x="24" y="30" fill={accentColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">RESEARCH DOI</text>
+          <text x="24" y="30" fill={accentColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">{ed('ccart.research_doi')}</text>
           <text x="24" y="62" fill={headerColor} fontSize="19" fontWeight="900" fontFamily="monospace">10.6084/m9.figshare.34065711</text>
         </g>
       </g>
@@ -228,7 +230,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="monospace"
           letterSpacing="1.5"
         >
-          GRAPHIC SCALE BAR • HAIRLINE GEODESIC CALIBRATION
+          {ed('ccart.scale_bar')}
         </text>
 
         {/* Metric Kilometers Scale Bar (High Contrast Alternating Solid / Outline Blocks) */}
@@ -271,7 +273,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           <text x="180" y="52" textAnchor="middle" fill={accentColor} fontSize="20" fontWeight="900" fontFamily="monospace">150 nm</text>
           <text x="360" y="52" textAnchor="middle" fill={accentColor} fontSize="20" fontWeight="900" fontFamily="monospace">300 nm</text>
           <text x="540" y="52" textAnchor="middle" fill={accentColor} fontSize="20" fontWeight="900" fontFamily="monospace">450 nm</text>
-          <text x="720" y="52" textAnchor="middle" fill={accentColor} fontSize="20" fontWeight="900" fontFamily="monospace">600 Nautical Miles</text>
+          <text x="720" y="52" textAnchor="middle" fill={accentColor} fontSize="20" fontWeight="900" fontFamily="monospace">{ed('ccart.nm_total')}</text>
         </g>
       </g>
 
@@ -295,7 +297,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="sans-serif"
           fontWeight="700"
         >
-          <tspan fontWeight="900" fill={headerColor}>Multilateral Statistical Sources:</tspan> World Bank (WDI), IMF (WEO), UN Comtrade, UNESCO, WHO GHO, African Union / AfCFTA, SlaveVoyages TADT.
+          <tspan fontWeight="900" fill={headerColor}>{ed('ccart.sources_label')}</tspan> {ed('ccart.sources_list')}
         </text>
       </g>
 
@@ -321,7 +323,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="monospace"
           letterSpacing="1.2"
         >
-          ★ PRINCIPAL CARTOGRAPHER &amp; ARCHITECT: ZÉLUIS F. CORREIA
+          {ed('ccart.principal_arch')}
         </text>
         {/* Authorship & Copyright Statement */}
         <text
@@ -332,7 +334,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontWeight="800"
           fontFamily="serif"
         >
-          ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization &amp; SVG (CC BY 4.0 • LICENSE-ASSETS).
+          {ed('ccart.authorship')}
         </text>
         {/* Intellectual Property & Licensing Guidance */}
         <text
@@ -343,7 +345,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
           fontFamily="sans-serif"
           fontWeight="600"
         >
-          Unless stated otherwise, all graphics and visualizations are authored by ZéLuis F. Correia (CC BY 4.0). Source code: MIT License (LICENSE-CODE).
+          {ed('ccart.license')}
         </text>
       </g>
     </g>

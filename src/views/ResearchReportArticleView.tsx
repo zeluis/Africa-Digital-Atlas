@@ -43,7 +43,7 @@ import { downloadFile } from '../utils/exportUtils';
 import { AFRIATA_SITE_URL } from '../utils/citationFormatter';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import '../components/reports/editorialReport.css';
 
 interface ResearchReportArticleViewProps {
@@ -78,12 +78,8 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   const [crossrefStatus, setCrossrefStatus] = useState<DoiVerificationResult | null>(null);
   const readingProgress = useReadingProgress();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, fallback: string) => {
-    if (!i18n || i18n.language === 'en') return fallback;
-    const translated = i18n.t(key);
-    return translated === key ? fallback : translated;
-  };
+  const tOr = useTOr();
+  const r = useLocaleNamespace('reports');
 
   const handleDownloadPdf = async () => {
     try {
@@ -122,7 +118,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   const afReport = report as Partial<AfriataReport>;
   const geoCoverage = afReport.geography?.countries || [];
   const primaryRegions = afReport.geography?.regions || [];
-  const pubType = afReport.publication?.type ? afReport.publication.type.replace(/_/g, ' ') : 'Research Monograph';
+  const pubType = afReport.publication?.type ? afReport.publication.type.replace(/_/g, ' ') : r('ra.pub_type_default');
   const shaFingerprint = afReport.provenance?.source_hash;
 
   // Dynamically inject and synchronize Schema.org JSON-LD ScholarlyArticle
@@ -254,7 +250,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             type="button"
             onClick={() => atlasModalStore.openDoiVerification(report.id)}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-900 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/80 font-bold transition-all cursor-pointer text-xs shadow-2xs"
-            title="Verify DOIs against Crossref API or upload custom publication mapping JSON"
+            title={r('ra.doi_audit_title')}
           >
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
             <span>{tOr('report_ui.doi_audit', 'DOI / Crossref Audit')}</span>
@@ -265,7 +261,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             type="button"
             onClick={() => atlasModalStore.openCitePublication(report)}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-900 dark:text-amber-300 border border-amber-200 dark:border-amber-800/80 font-bold transition-all cursor-pointer text-xs shadow-2xs"
-            title="Cite this monograph across 6 scholarly citation formats"
+            title={r('ra.cite_title')}
           >
             <Quote className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
             <span>{tOr('report_article.cite_publication', 'Cite Publication')}</span>
@@ -277,7 +273,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             onClick={handleDownloadPdf}
             disabled={isGeneratingPdf}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-amber-700 hover:bg-amber-800 text-white font-bold transition-all cursor-pointer text-xs shadow-2xs disabled:opacity-50"
-            title="Download publication-grade academic PDF"
+            title={r('ra.pdf_title')}
           >
             <Download className="w-3.5 h-3.5" />
             <span>{isGeneratingPdf ? tOr('report_ui.generating_pdf', 'Generating PDF...') : tOr('report_article.download_pdf', 'Download PDF')}</span>
@@ -288,7 +284,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             type="button"
             onClick={handleExportJson}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 font-medium transition-all cursor-pointer text-xs"
-            title="Download canonical AfriataReport JSON format"
+            title={r('ra.json_title')}
           >
             <FileText className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
             <span className="hidden sm:inline">{tOr('report_ui.export_json', 'Export JSON')}</span>
@@ -299,7 +295,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             type="button"
             onClick={() => window.print()}
             className="flex items-center gap-1.5 px-3 py-1.5 min-h-[36px] whitespace-nowrap shrink-0 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 font-medium transition-all cursor-pointer text-xs"
-            title="Print Monograph directly from browser"
+            title={r('ra.print_title')}
           >
             <Printer className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
             <span className="hidden sm:inline">{tOr('report_ui.print', 'Print')}</span>
@@ -325,7 +321,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             <span className="text-2xs font-mono font-semibold uppercase tracking-wider text-zinc-600 dark:text-zinc-300">
               {typeof report.classification === 'string' 
                 ? report.classification 
-                : (report.classification?.disciplines?.[0] || report.classification?.pillar || 'Scholarly Research')}
+                : (report.classification?.disciplines?.[0] || report.classification?.pillar || r('ra.discipline_default'))}
             </span>
 
             <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
@@ -406,22 +402,22 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                     ? 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-800 hover:bg-amber-200'
                     : 'bg-rose-100 dark:bg-rose-950/80 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-800 hover:bg-rose-200'
               }`}
-              title="Click to inspect Crossref verification or upload custom DOI mapping JSON"
+              title={r('ra.badge_title')}
             >
               {verifiedPub.isVerified || crossrefStatus?.status === 'verified' ? (
                 <>
                   <Check className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-                  <span>Crossref Concordance Verified</span>
+                  <span>{r('ra.badge_verified')}</span>
                 </>
               ) : crossrefStatus?.status === 'mismatch' ? (
                 <>
                   <Sliders className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                  <span>Title Mismatch</span>
+                  <span>{r('ra.badge_mismatch')}</span>
                 </>
               ) : (
                 <>
                   <HelpCircle className="w-3 h-3 text-rose-600 dark:text-rose-400" />
-                  <span>Verify DOI</span>
+                  <span>{r('ra.badge_verify')}</span>
                 </>
               )}
             </button>
@@ -433,7 +429,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           <div className="relative p-3.5 sm:p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950/80 border border-zinc-200/80 dark:border-zinc-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="space-y-1 min-w-0">
               <div className="text-3xs font-mono font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
-                Primary Source Literature (Crossref Concordance)
+                {r('ra.primary_source_heading')}
               </div>
               <div className="font-semibold text-zinc-900 dark:text-zinc-100 leading-snug">
                 {concordance.verifiedTitle || concordance.title}
@@ -447,7 +443,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-700 text-2xs font-mono font-bold text-amber-700 dark:text-amber-400 hover:border-amber-500 transition-colors shrink-0 self-start sm:self-center"
             >
-              <span>{concordance.doi ? `DOI: ${concordance.doi}` : 'Primary Publication'}</span>
+              <span>{concordance.doi ? `DOI: ${concordance.doi}` : r('ra.primary_pub')}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
           </div>
@@ -536,7 +532,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
         </aside>
 
         {/* Right Academic Column: Article Body (8 Cols, first on mobile) */}
-        <article aria-label="Scholarly Monograph Body" className="density-section lg:col-span-8 space-y-6 sm:space-y-8 order-1 lg:order-2">
+        <article aria-label={r('ra.body_aria')} className="density-section lg:col-span-8 space-y-6 sm:space-y-8 order-1 lg:order-2">
           {/* Mobile Collapsible Table of Contents (Baseline interpolate-size details) */}
           <details className="atlas-details lg:hidden rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xs no-print">
             <summary className="list-none cursor-pointer px-4 py-3.5 min-h-[44px] flex items-center justify-between text-xs font-bold uppercase tracking-wider text-zinc-700 dark:text-zinc-200 select-none">
@@ -595,7 +591,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           {/* Structured Report Sections */}
           {report.sections.length === 0 && (
             <div className="density-card p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
-              Loading full research monograph sections and bibliography...
+              {r('ra.loading_sections')}
             </div>
           )}
           {report.sections.map(section => (
@@ -651,22 +647,22 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                 <span>{tOr('report_article.provenance_audit_heading', 'Scholarly Provenance & Integrity Audit')}</span>
               </div>
               <span className="text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
-                Documented Synthesis Schema v1.0
+                {r('ra.schema_version')}
               </span>
             </div>
 
             <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              This monograph complies with the <strong className="text-zinc-800 dark:text-zinc-200">Afriata Universal Monograph Schema</strong>. Data points, historical toponyms, and genomic/demographic indices are synchronized with primary archives (TAST, World Bank, UNESCO, and peer-reviewed journals).
+              {r('ra.schema_pre')} <strong className="text-zinc-800 dark:text-zinc-200">{r('ra.schema_bold')}</strong>{r('ra.schema_post')}
             </p>
 
             <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 text-2xs font-mono">
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80">
-                <span className="text-zinc-400 block text-3xs uppercase">Persistent DOI</span>
+                <span className="text-zinc-400 block text-3xs uppercase">{r('ra.persistent_doi')}</span>
                 <span className="text-amber-600 dark:text-amber-400 font-bold truncate block">{report.doi}</span>
               </div>
 
               <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80">
-                <span className="text-zinc-400 block text-3xs uppercase">Cryptographic SHA-256</span>
+                <span className="text-zinc-400 block text-3xs uppercase">{r('ra.sha256_label')}</span>
                 <span className="text-zinc-600 dark:text-zinc-300 truncate block font-mono text-3xs">
                   {shaFingerprint ? `${shaFingerprint.substring(0, 24)}...` : 'sha256-verified-afriata-monograph'}
                 </span>
@@ -699,7 +695,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                         href={resolveDoi(cit.doiOrUrl)}
                         {...SAFE_EXTERNAL_LINK_PROPS}
                         className="inline-flex items-center gap-1 font-mono text-amber-600 dark:text-amber-400 hover:underline"
-                        title="Open canonical DOI resolver"
+                        title={r('ra.open_doi_title')}
                       >
                         <span>{cit.doiOrUrl}</span>
                         <ExternalLink className="w-3 h-3" />
@@ -709,9 +705,9 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
                       href={`https://scholar.google.com/scholar?q=${encodeURIComponent(`${cit.title} ${cit.authors}`)}`}
                       {...SAFE_EXTERNAL_LINK_PROPS}
                       className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-300 hover:underline"
-                      title="Search on Google Scholar for open access PDF or citations"
+                      title={r('ra.scholar_search_title')}
                     >
-                      <span>Scholar Search</span>
+                      <span>{r('ra.scholar_search')}</span>
                       <ExternalLink className="w-2.5 h-2.5" />
                     </a>
                   </div>

@@ -17,6 +17,7 @@ import {
 import { AntiquePlateCanvas } from './AntiquePlateCanvas';
 import { KingdomRichBottomPanel } from './KingdomRichBottomPanel';
 import { TradeCorridorDetailPanel } from './TradeCorridorDetailPanel';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const KingdomDynasticTreeModal = lazyWithRetry(
   () => import('./KingdomDynasticTreeModal').then((mod) => ({ default: mod.KingdomDynasticTreeModal })),
@@ -50,6 +51,8 @@ export const CurtainFilmstripRail: React.FC<CurtainFilmstripRailProps> = ({
   activeToponymFocus,
   onResetView,
 }) => {
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const filmstripScrollRef = useRef<HTMLDivElement>(null);
 
   return (
@@ -73,7 +76,7 @@ export const CurtainFilmstripRail: React.FC<CurtainFilmstripRailProps> = ({
               onClick={onResetView}
               className="px-2 py-0.5 rounded-lg bg-amber-500/30 hover:bg-amber-500/50 text-amber-100 font-mono text-4xs font-bold transition-colors cursor-pointer shrink-0"
             >
-              Reset View
+              {tOr('map.reset_view', 'Reset View')}
             </button>
           </m.div>
         )}
@@ -90,10 +93,10 @@ export const CurtainFilmstripRail: React.FC<CurtainFilmstripRailProps> = ({
             transition={{ type: 'spring', damping: 28, stiffness: 350 }}
             onClick={onOpenFilmstrip}
             className="absolute top-3.5 left-3.5 z-30 flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-mono font-bold text-amber-800 dark:text-amber-300 shadow-md hover:shadow-lg cursor-pointer transition-all active:scale-95"
-            title="Expand Antique Plates Filmstrip"
+            title={e('cartography.expand_plates_title')}
           >
             <PanelLeftOpen className="w-3.5 h-3.5 text-amber-600" />
-            <span>Plates ({HISTORICAL_MAP_PLATES.length})</span>
+            <span>{e('cartography.plates_count', 'Plates ({count})').replace('{count}', String(HISTORICAL_MAP_PLATES.length))}</span>
           </m.button>
         )}
       </AnimatePresence>
@@ -114,15 +117,15 @@ export const CurtainFilmstripRail: React.FC<CurtainFilmstripRailProps> = ({
               <div className="flex items-center gap-1.5 min-w-0">
                 <ImageIcon className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span className="text-3xs font-mono uppercase font-bold tracking-wider text-amber-800 dark:text-amber-400 truncate">
-                  Plates ({HISTORICAL_MAP_PLATES.length})
+                  {e('cartography.plates_count', 'Plates ({count})').replace('{count}', String(HISTORICAL_MAP_PLATES.length))}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={onCloseFilmstrip}
                 className="p-1 rounded-lg text-stone-600 dark:text-stone-400 hover:text-stone-900 dark:hover:text-stone-100 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors cursor-pointer shrink-0"
-                title="Collapse filmstrip"
-                aria-label="Collapse filmstrip"
+                title={e('cartography.collapse_filmstrip')}
+                aria-label={e('cartography.collapse_filmstrip')}
               >
                 <PanelLeftClose className="w-3.5 h-3.5" />
               </button>
@@ -145,7 +148,7 @@ export const CurtainFilmstripRail: React.FC<CurtainFilmstripRailProps> = ({
                         ? 'bg-amber-500/15 border-amber-500/70 shadow-xs ring-2 ring-amber-500/40'
                         : 'bg-white/80 dark:bg-stone-900/80 border-stone-200 dark:border-stone-800 hover:border-stone-400 dark:hover:border-stone-600'
                     }`}
-                    title={`${plate.title} (${plate.year}) by ${plate.cartographer}`}
+                    title={e('cartography.plate_by_title').replace('{title}', plate.title).replace('{year}', plate.year).replace('{cartographer}', plate.cartographer)}
                   >
                     <div className="relative aspect-16/10 rounded-lg overflow-hidden bg-stone-100 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">
                       <AntiquePlateCanvas

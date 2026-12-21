@@ -1,5 +1,6 @@
 import React from 'react';
 import { ZoomIn, ZoomOut, RotateCw, RotateCcw } from 'lucide-react';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface ViewportZoomControlsProps {
   zoomPercent: number;
@@ -32,15 +33,19 @@ export const ViewportZoomControls: React.FC<ViewportZoomControlsProps> = ({
   onZoomIn,
   onZoomOut,
   onResetZoom,
-  resetTitle = 'Reset View (0)',
-  resetAriaLabel = 'Reset View',
+  resetTitle,
+  resetAriaLabel,
   resetIcon = 'rotate-ccw',
   buttonClassName = DEFAULT_BUTTON_CLASS,
   percentClassName = DEFAULT_PERCENT_CLASS,
   dividerClassName = DEFAULT_DIVIDER_CLASS,
   trailing,
 }) => {
+  const tOr = useTOr();
   const ResetIcon = resetIcon === 'rotate-cw' ? RotateCw : RotateCcw;
+  const zoomInLabel = tOr('map.zoom_in', 'Zoom In');
+  const zoomOutLabel = tOr('map.zoom_out', 'Zoom Out');
+  const defaultReset = tOr('map.reset_view', 'Reset View');
 
   return (
     <>
@@ -48,8 +53,8 @@ export const ViewportZoomControls: React.FC<ViewportZoomControlsProps> = ({
         type="button"
         onClick={onZoomIn}
         className={buttonClassName}
-        title="Zoom In (+)"
-        aria-label="Zoom In"
+        title={`${zoomInLabel} (+)`}
+        aria-label={zoomInLabel}
       >
         <ZoomIn className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -58,8 +63,8 @@ export const ViewportZoomControls: React.FC<ViewportZoomControlsProps> = ({
         type="button"
         onClick={onZoomOut}
         className={buttonClassName}
-        title="Zoom Out (-)"
-        aria-label="Zoom Out"
+        title={`${zoomOutLabel} (-)`}
+        aria-label={zoomOutLabel}
       >
         <ZoomOut className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
@@ -68,8 +73,8 @@ export const ViewportZoomControls: React.FC<ViewportZoomControlsProps> = ({
         type="button"
         onClick={onResetZoom}
         className={buttonClassName}
-        title={resetTitle}
-        aria-label={resetAriaLabel}
+        title={resetTitle ?? `${defaultReset} (0)`}
+        aria-label={resetAriaLabel ?? defaultReset}
       >
         <ResetIcon className="w-3.5 h-3.5" aria-hidden="true" />
       </button>

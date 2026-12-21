@@ -3,7 +3,8 @@ import { fetchWithTimeout, isPermittedJsonContentType } from '../utils/apiClient
 import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 export { LANGUAGE_OPTIONS } from './languages';
 
-const JSON_LOCALE_URLS: Record<Exclude<SupportedLanguage, 'en'>, string> = {
+const JSON_LOCALE_URLS: Record<SupportedLanguage, string> = {
+  en: resolveLazyAssetUrl(() => new URL('./locales/en.json', import.meta.url).href),
   fr: resolveLazyAssetUrl(() => new URL('./locales/fr.json', import.meta.url).href),
   de: resolveLazyAssetUrl(() => new URL('./locales/de.json', import.meta.url).href),
   pt: resolveLazyAssetUrl(() => new URL('./locales/pt.json', import.meta.url).href),
@@ -31,16 +32,10 @@ export async function loadLocaleTranslations(lang: SupportedLanguage): Promise<T
   if (existing) return existing;
 
   const task = (async () => {
-    if (lang === 'en' || !(lang in JSON_LOCALE_URLS)) {
-      const mod = await import('./locales/en');
-      localeCache.set('en', mod.default);
-      return mod.default;
-    }
-
-    const url = JSON_LOCALE_URLS[lang];
+    const resolvedLang: SupportedLanguage = lang in JSON_LOCALE_URLS ? lang : 'en';
+    const url = JSON_LOCALE_URLS[resolvedLang];
     if (!url || typeof fetch === 'undefined') {
-      const enMod = await import('./locales/en');
-      return enMod.default;
+      return {};
     }
 
     const response = await fetchWithTimeout(url, { timeoutMs: 12000 });

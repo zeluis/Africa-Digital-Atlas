@@ -247,6 +247,30 @@ export default defineConfig(({ command }) => {
           }
         },
       },
+      {
+        name: 'dedupe-third-party-licenses',
+        enforce: 'post',
+        generateBundle(_options, bundle) {
+          const uniqueNotices = new Set<string>();
+          const licenseRe = /\/\*\*[^/]*?@license[\s\S]*?\*\//g;
+          for (const [fileName, asset] of Object.entries(bundle)) {
+            if (!fileName.endsWith('.js') || asset.type !== 'chunk') continue;
+            if (!asset.code.includes('@license')) continue;
+            const cleaned = asset.code.replace(licenseRe, (match) => {
+              uniqueNotices.add(match.trim());
+              return '';
+            });
+            asset.code = cleaned;
+          }
+          if (uniqueNotices.size > 0) {
+            this.emitFile({
+              type: 'asset',
+              fileName: 'THIRD-PARTY-LICENSES.txt',
+              source: Array.from(uniqueNotices).join('\n\n') + '\n',
+            });
+          }
+        },
+      },
       VitePWA({
         injectRegister: null,
         registerType: 'prompt',
@@ -381,12 +405,12 @@ export default defineConfig(({ command }) => {
               },
             },
             {
-              urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/[^/]+\.json$/i.test(url.pathname),
+              urlPattern: ({ url }) => url.origin === self.location.origin && /\/assets\/[^/]+\.(?:json|md)$/i.test(url.pathname),
               handler: 'CacheFirst',
               options: {
                 cacheName: 'deferred-atlas-data-cache',
                 expiration: {
-                  maxEntries: 120,
+                  maxEntries: 240,
                   maxAgeSeconds: 60 * 60 * 24 * 60,
                 },
                 cacheableResponse: {
@@ -459,6 +483,7 @@ export default defineConfig(({ command }) => {
       ],
     },
     build: {
+      target: 'es2022',
       cssMinify: 'lightningcss',
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {

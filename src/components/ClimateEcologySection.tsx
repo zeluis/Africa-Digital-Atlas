@@ -3,7 +3,7 @@ import { getCountryClimateData, CountryClimateData, useClimateDataLoaded } from 
 import { fetchLiveWeather, LiveWeatherData, decodeWmoCode } from '../services/weatherService';
 import { atlas } from '../data/atlas-store';
 import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { ChartAccessibleTable } from './common/ChartAccessibleTable';
 import { AtlasChartTooltip, ATLAS_CHART_GRID_PROPS, ATLAS_CHART_AXIS_PROPS } from './common/AtlasChartTooltip';
@@ -60,7 +60,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
   countryName,
   className = ''
 }) => {
-  const { t, isRTL } = useTranslation();
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const prefersReducedMotion = usePrefersReducedMotion();
   const [tempUnit, setTempUnit] = useState<'C' | 'F'>('C');
   const [isNarrativeExpanded, setIsNarrativeExpanded] = useState<boolean>(false);
@@ -173,11 +174,11 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                 <Trees className="w-5 h-5" />
               </span>
               <h2 className="text-xl sm:text-2xl font-bold text-zinc-900 font-display">
-                {t('climate.title', 'Climate & Ecological Profile')}
+                {tOr('climate.title', 'Climate')}
               </h2>
             </div>
             <p className="text-xs sm:text-sm text-zinc-600 max-w-3xl leading-relaxed">
-              {t('climate.subtitle', '12-month climatology cycles, precipitation, historical warming trends, vulnerability matrix & live capital conditions')}
+              {tOr('climate.subtitle', '')}
             </p>
           </div>
 
@@ -214,10 +215,10 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               onClick={loadWeather}
               disabled={isLoadingWeather}
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-xs font-semibold text-zinc-700 shadow-xs transition-all cursor-pointer disabled:opacity-50"
-              title={t('weather.refresh', 'Refresh Weather')}
+              title={tOr('weather.refresh', 'Refresh')}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoadingWeather ? 'motion-safe:animate-spin text-emerald-600' : 'text-zinc-500'}`} />
-              <span className="hidden sm:inline">{t('weather.refresh', 'Refresh')}</span>
+              <span className="hidden sm:inline">{tOr('weather.refresh', 'Refresh')}</span>
             </button>
           </div>
         </div>
@@ -233,7 +234,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-bold uppercase tracking-wider text-emerald-700 font-mono">
-                    {t('weather.live_title', 'Live Capital Weather')} ({climateData.capitalCity})
+                    {tOr('weather.live_title', 'Live Capital Weather')} ({climateData.capitalCity})
                   </span>
                   <span className={`text-3xs font-mono font-semibold ${
                     weatherData?.isLive
@@ -241,8 +242,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                       : 'text-amber-700 dark:text-amber-400'
                   }`}>
                     · {weatherData?.isLive
-                      ? t('weather.source_openmeteo', 'Open-Meteo Live')
-                      : t('weather.source_cached', 'Cached Climatology')}
+                      ? tOr('weather.source_openmeteo', 'Open-Meteo')
+                      : tOr('weather.source_cached', 'Cached')}
                   </span>
                 </div>
                 <div className="flex items-baseline gap-3">
@@ -250,7 +251,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                     {currentDisplayTemp}
                   </span>
                   <span className="text-xs text-zinc-500 font-medium">
-                    {t('weather.apparent_temp', 'Feels like')} {currentFeelsLike}
+                    {tOr('weather.apparent_temp', 'Feels like')} {currentFeelsLike}
                   </span>
                 </div>
                 <div className="text-xs font-semibold text-zinc-700">
@@ -265,19 +266,19 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
                   <Droplets className="w-3.5 h-3.5 text-cyan-600" />
-                  <span>{t('weather.humidity', 'Humidity')}</span>
+                  <span>{tOr('weather.humidity', 'Humidity')}</span>
                 </div>
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.humidity ?? climateData.offlineBaseline.humidity}%
                 </div>
-                <span className="text-3xs text-zinc-500 font-mono">Relative</span>
+                <span className="text-3xs text-zinc-500 font-mono">{e('clim.relative')}</span>
               </div>
 
               {/* Wind Speed & Direction */}
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
                   <Wind className="w-3.5 h-3.5 text-teal-600" />
-                  <span>{t('weather.wind', 'Wind')}</span>
+                  <span>{tOr('weather.wind', 'Wind')}</span>
                 </div>
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.windSpeedKmh ?? climateData.offlineBaseline.windSpeedKmh} <span className="text-xs text-zinc-500 font-normal">km/h</span>
@@ -291,12 +292,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-zinc-500 text-xs">
                   <CloudRain className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Rainfall</span>
+                  <span>{e('clim.rainfall')}</span>
                 </div>
                 <div className="font-mono font-bold text-base sm:text-lg text-zinc-900">
                   {weatherData?.precipitationMm ?? 0} <span className="text-xs text-zinc-500 font-normal">mm</span>
                 </div>
-                <span className="text-3xs text-zinc-500 font-mono">Hourly Rate</span>
+                <span className="text-3xs text-zinc-500 font-mono">{e('clim.hourly_rate')}</span>
               </div>
             </div>
           </div>
@@ -313,18 +314,18 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             <div>
               <h3 className="font-bold text-base text-zinc-900 flex items-center gap-2">
                 <Thermometer className="w-4 h-4 text-amber-500" />
-                {t('climate.temp_cycle_title', '12-Month Temperature & Precipitation Cycle')}
+                {tOr('climate.temp_cycle_title', 'Temp Cycle')}
               </h3>
               <p className="text-xs text-zinc-600">
-                {t('climate.temp_cycle_desc', 'Monthly mean temperatures (°C/°F) and precipitation distribution (mm)')}
+                {tOr('climate.temp_cycle_desc', '')}
               </p>
             </div>
             <div className="flex items-center gap-3 text-xs font-mono">
               <span className="flex items-center gap-1.5 text-amber-700">
-                <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> Temp ({tempUnit === 'C' ? '°C' : '°F'})
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500"></span> {e('clim.temp_legend', { unit: tempUnit === 'C' ? '°C' : '°F' })}
               </span>
               <span className="flex items-center gap-1.5 text-cyan-700">
-                <span className="w-2.5 h-2.5 rounded-xs bg-cyan-500"></span> Rain (mm)
+                <span className="w-2.5 h-2.5 rounded-xs bg-cyan-500"></span> {e('clim.rain_legend')}
               </span>
             </div>
           </div>
@@ -347,7 +348,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                     <AtlasChartTooltip
                       valueFormatter={(val, name) => [
                         name === 'temp' ? `${val}°${tempUnit}` : `${val} mm`,
-                        name === 'temp' ? 'Mean Temperature' : 'Precipitation'
+                        name === 'temp' ? e('clim.mean_temp') : e('clim.precip')
                       ]}
                     />
                   }
@@ -358,15 +359,15 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             </ResponsiveContainer>
           </div>
           <ChartAccessibleTable
-            caption={`${countryName} 12-month temperature and precipitation cycle`}
-            headers={['Month', `Mean Temp (°${tempUnit})`, 'Precipitation (mm)']}
+            caption={e('clim.cycle_table_cap', { name: countryName })}
+            headers={[e('clim.col_month'), e('clim.col_mean_temp', { unit: tempUnit }), e('clim.col_precip')]}
             rows={chartCycleData.map(d => [d.month, d.temp, d.precip])}
           />
 
           {/* Climatology Callout Badges - Elevated Crisp White Tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-200/60 text-xs">
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 shadow-xs">
-              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Annual Mean Temp</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">{e('clim.annual_mean_temp')}</span>
               <span className="font-mono font-bold text-amber-700 text-sm">
                 {tempUnit === 'C'
                   ? `${climateData.annualMeanTempC}°C`
@@ -374,15 +375,15 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 shadow-xs">
-              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Annual Rainfall</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">{e('clim.annual_rainfall')}</span>
               <span className="font-mono font-bold text-cyan-700 text-sm">
-                {climateData.annualPrecipitationMm} mm/yr
+                {e('clim.mm_yr', { val: climateData.annualPrecipitationMm })}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 border border-zinc-200/90 col-span-2 sm:col-span-1 shadow-xs">
-              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">Warming Trajectory</span>
+              <span className="text-zinc-500 block text-3xs uppercase font-bold font-mono">{e('clim.warming_traj')}</span>
               <span className="font-mono font-bold text-rose-700 text-sm">
-                +{climateData.warmingRatePerDecadeC}°C / decade
+                {e('clim.deg_per_dec', { rate: climateData.warmingRatePerDecadeC })}
               </span>
             </div>
           </div>
@@ -396,12 +397,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             <div>
               <h3 className="font-bold text-base text-zinc-900 flex items-center gap-2">
                 <TrendingUp className="w-4 h-4 text-rose-500" />
-                {t('climate.historical_trend_title', 'Historical Warming Trends')}
+                {tOr('climate.historical_trend_title', 'Warming Trends')}
               </h3>
-              <p className="text-xs text-zinc-600">1970–2024 Mean Temperature Evolution</p>
+              <p className="text-xs text-zinc-600">{e('clim.trend_sub')}</p>
             </div>
             <span className="text-xs font-mono font-bold text-rose-700">
-              +{climateData.warmingRatePerDecadeC}°C/dec
+              {e('clim.deg_dec_short', { rate: climateData.warmingRatePerDecadeC })}
             </span>
           </div>
 
@@ -420,7 +421,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                 <Tooltip
                   content={
                     <AtlasChartTooltip
-                      valueFormatter={(val) => [`${val}°${tempUnit}`, 'Annual Mean Temp']}
+                      valueFormatter={(val) => [`${val}°${tempUnit}`, e('clim.annual_mean_temp')]}
                     />
                   }
                 />
@@ -429,8 +430,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             </ResponsiveContainer>
           </div>
           <ChartAccessibleTable
-            caption={`${countryName} 1970 to 2024 annual mean temperature trend`}
-            headers={['Year', `Mean Temperature (°${tempUnit})`]}
+            caption={e('clim.trend_table_cap', { name: countryName })}
+            headers={[e('clim.col_year'), e('clim.col_temp_trend', { unit: tempUnit })]}
             rows={chartTrendData.map(d => [d.year, d.temp])}
           />
 
@@ -438,9 +439,9 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           <div className="pt-2 border-t border-zinc-200/80">
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-bold text-zinc-800">
-                {t('climate.anomaly_title', 'Baseline Anomaly Trajectory')}
+                {tOr('climate.anomaly_title', 'Anomaly Trends')}
               </span>
-              <span className="text-3xs text-zinc-500 font-mono">Relative to 1961–1990 Baseline</span>
+              <span className="text-3xs text-zinc-500 font-mono">{e('clim.baseline_ref')}</span>
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-1 text-center">
               {climateData.anomalies.map((anom, idx) => (
@@ -466,14 +467,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           <div>
             <h3 className="font-bold text-base text-zinc-900 flex items-center gap-2">
               <AlertTriangle className="w-4 h-4 text-amber-500" />
-              {t('climate.vulnerability_title', 'Climate Vulnerability & Readiness Matrix')}
+              {tOr('climate.vulnerability_title', 'Vulnerability Matrix')}
             </h3>
             <p className="text-xs text-zinc-600">
-              {t('climate.vulnerability_desc', 'ND-GAIN Index, ecosystem resilience, extreme weather exposure, and structural adaptation indicators')}
+              {tOr('climate.vulnerability_desc', '')}
             </p>
           </div>
           <span className="text-xs text-emerald-800 font-semibold bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded-md self-start sm:self-auto">
-            Notre Dame Global Adaptation Initiative (ND-GAIN)
+            {e('clim.ndgain_org')}
           </span>
         </div>
 
@@ -482,33 +483,33 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           {/* 1. ND-GAIN Index */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.ndgain_index', 'ND-GAIN Index')}
+              {tOr('vuln.ndgain_index', 'ND-GAIN')}
             </span>
             <div className="font-mono font-extrabold text-xl text-amber-700">
               {climateData.vulnerability.ndGainIndex}
             </div>
             <span className="text-3xs text-zinc-600 block font-mono">
-              Rank #{climateData.vulnerability.ndGainRank} / 185
+              {e('clim.rank_fmt', { rank: climateData.vulnerability.ndGainRank })}
             </span>
           </div>
 
           {/* 2. ND-GAIN Readiness */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.readiness', 'Readiness Score')}
+              {tOr('vuln.readiness', 'Readiness')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700">
               {climateData.vulnerability.readinessScore}
             </div>
             <span className="text-3xs text-zinc-600 block font-mono">
-              Investment Capacity
+              {e('clim.invest_cap')}
             </span>
           </div>
 
           {/* 3. Drought & Extreme Heat Risk */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.drought_risk', 'Drought & Heat')}
+              {tOr('vuln.drought_risk', 'Drought & Heat')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
               climateData.vulnerability.droughtRisk === 'Critical' ? 'text-rose-700' : 'text-amber-700'
@@ -516,14 +517,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               {climateData.vulnerability.droughtRisk}
             </div>
             <span className="text-3xs text-zinc-600 block font-mono">
-              {climateData.vulnerability.extremeHeatDaysPerYear} Days &gt;35°C/yr
+              {e('clim.heat_days', { days: climateData.vulnerability.extremeHeatDaysPerYear })}
             </span>
           </div>
 
           {/* 4. Flood & Coastal Surge Risk */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.flood_risk', 'Flood & Surge')}
+              {tOr('vuln.flood_risk', 'Flood & Surge')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
               climateData.vulnerability.floodRisk === 'Severe' ? 'text-rose-700' : 'text-cyan-700'
@@ -531,14 +532,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               {climateData.vulnerability.floodRisk}
             </div>
             <span className="text-3xs text-zinc-600 block font-mono">
-              Basin Inundation
+              {e('clim.basin_inund')}
             </span>
           </div>
 
           {/* 5. Freshwater Stress */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.water_stress', 'Water Stress')}
+              {tOr('vuln.water_stress', 'Water Stress')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
               climateData.vulnerability.waterStress === 'Extremely High' ? 'text-rose-700' : 'text-teal-700'
@@ -546,20 +547,20 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               {climateData.vulnerability.waterStress}
             </div>
             <span className="text-3xs text-zinc-600 block font-mono">
-              Aquifer Extraction
+              {e('clim.aquifer')}
             </span>
           </div>
 
           {/* 6. Renewable Share & NDC Target */}
           <div className="p-3.5 rounded-2xl bg-white/95 border border-zinc-200/90 space-y-1 shadow-xs">
             <span className="text-3xs uppercase font-bold text-zinc-500 block font-mono tracking-wider">
-              {t('vuln.renewable_share', 'Renewable Grid')}
+              {tOr('vuln.renewable_share', 'Renewable')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700">
               {climateData.vulnerability.renewableElectricitySharePct}%
             </div>
             <span className="text-3xs text-emerald-700 block font-mono font-medium">
-              Target: {climateData.vulnerability.renewableTarget2030Pct}% by 2030
+              {e('clim.target_2030', { pct: climateData.vulnerability.renewableTarget2030Pct })}
             </span>
           </div>
         </div>
@@ -573,14 +574,14 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           <div>
             <h3 className="font-bold text-base text-zinc-900 flex items-center gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600" />
-              {t('climate.resilience_title', 'National Resilience Narrative & Adaptation Strategy')}
+              {tOr('climate.resilience_title', 'Resilience Strategy')}
             </h3>
             <p className="text-xs text-zinc-600">
-              {t('climate.resilience_desc', 'Comprehensive policy adaptation programs, NDC commitments, renewable integration, and ecological conservation')}
+              {tOr('climate.resilience_desc', '')}
             </p>
           </div>
           <span className="text-xs font-mono font-semibold text-zinc-600">
-            Biome: {climateData.ecology.biome}
+            {e('clim.biome_fmt', { biome: climateData.ecology.biome })}
           </span>
         </div>
 
@@ -611,7 +612,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               </p>
             ))}
             <div className="pt-2 border-t border-zinc-200 text-xs text-emerald-800 font-medium">
-              <strong>NDC Paris Commitment:</strong> {climateData.resilience.ndcTargetSummary}
+              <strong>{e('clim.ndc_label')}</strong> {climateData.resilience.ndcTargetSummary}
             </div>
           </div>
 
@@ -630,12 +631,12 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               {isNarrativeExpanded ? (
                 <>
                   <ChevronUp className="w-4 h-4" />
-                  <span>{t('action.show_less', 'Show Summary')}</span>
+                  <span>{tOr('action.show_less', 'Show Less')}</span>
                 </>
               ) : (
                 <>
                   <ChevronDown className="w-4 h-4" />
-                  <span>{t('action.read_more', 'Read Full Ecological & Resilience Narrative')}</span>
+                  <span>{tOr('action.read_more', 'Read More')}</span>
                 </>
               )}
             </button>

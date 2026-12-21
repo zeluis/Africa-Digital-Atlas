@@ -1,10 +1,20 @@
 import React from 'react';
 import { RegionalOverlayProps } from './WesternAfricaLivingOverlay';
+import { useLocaleNamespace } from '../../../i18n/LanguageContext';
 
 export const CentralAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
   themeFilter,
   onSelectHub,
 }) => {
+  const ed = useLocaleNamespace('editorial');
+  const r = (k: string) => ed(`rlc.${k}`);
+  const hub = (id: string, countryCode: string) => ({
+    title: r(`${id}.t`),
+    category: r(`${id}.c`),
+    description: r(`${id}.d`),
+    metric: r(`${id}.m`),
+    countryCode,
+  });
   const showClimate = themeFilter === 'all' || themeFilter === 'climate';
   const showEnergy = themeFilter === 'all' || themeFilter === 'energy';
   const showTech = themeFilter === 'all' || themeFilter === 'tech';
@@ -50,19 +60,13 @@ export const CentralAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Central Congo Basin Node */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.({
-              title: "Congo Basin Peatlands & Rainforest",
-              category: "Earth Biosphere & Carbon Sink",
-              description: "The world's second-largest tropical rainforest and world's largest tropical peatland complex storing 30 billion metric tons of carbon.",
-              metric: "30B Tonnes Carbon Sunk • 2M km² Pristine Canopy",
-              countryCode: "COD"
-            })}
+            onClick={() => onSelectHub?.(hub('c_congo', 'COD'))}
           >
             <circle cx="550" cy="480" r="18" fill="none" stroke="#10b981" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="550" cy="480" r="6" fill="#059669" stroke="#ffffff" strokeWidth="2" />
             <rect x="480" y="495" width="140" height="23" rx="4" fill="#ffffff" fillOpacity="0.92" stroke="#059669" strokeWidth="1" />
-            <text x="550" y="506" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">Congo Basin Biosphere</text>
-            <text x="550" y="515" textAnchor="middle" fill="#047857" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">30B Tonnes Carbon Sunk</text>
+            <text x="550" y="506" textAnchor="middle" fill="#065f46" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">{r('c_congo.lbl')}</text>
+            <text x="550" y="515" textAnchor="middle" fill="#047857" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">{r('c_congo.sub')}</text>
           </g>
         </g>
       )}
@@ -95,19 +99,13 @@ export const CentralAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Grand Inga Hydro Megaproject Node */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.({
-              title: "Grand Inga Clean Hydropower Megaproject",
-              category: "Continental Clean Energy Engine",
-              description: "World's largest potential hydropower site on the Congo River rapids, capable of generating 40,000 MW of renewable power for Africa.",
-              metric: "40,000 MW Potential • Continental Clean Power Grid",
-              countryCode: "COD"
-            })}
+            onClick={() => onSelectHub?.(hub('c_inga', 'COD'))}
           >
             <circle cx="488" cy="536" r="16" fill="none" stroke="#0284c7" strokeWidth="2" opacity="0.85" className="animate-radar-pulse" />
             <circle cx="488" cy="536" r="6" fill="#0369a1" stroke="#ffffff" strokeWidth="2" />
             <rect x="415" y="548" width="144" height="23" rx="4" fill="#ffffff" fillOpacity="0.92" stroke="#0369a1" strokeWidth="1" />
-            <text x="487" y="559" textAnchor="middle" fill="#075985" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">Grand Inga Hydropower</text>
-            <text x="487" y="568" textAnchor="middle" fill="#0369a1" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">40,000 MW Potential Capacity</text>
+            <text x="487" y="559" textAnchor="middle" fill="#075985" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">{r('c_inga.lbl')}</text>
+            <text x="487" y="568" textAnchor="middle" fill="#0369a1" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">{r('c_inga.sub')}</text>
           </g>
         </g>
       )}
@@ -128,25 +126,19 @@ export const CentralAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
             className="animate-dash-fast"
           />
           <text x="545" y="622" textAnchor="middle" fill="#047857" fontSize="8.5" fontWeight="800" fontFamily="sans-serif">
-            LOBITO ATLANTIC RAIL CORRIDOR
+            {r('c_lobito.lbl')}
           </text>
 
           {/* Katanga Copperbelt Mining & Clean-Tech Battery Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.({
-              title: "Katanga Copper & Cobalt Strategic Basin",
-              category: "Global Energy Transition Core",
-              description: "Supplying over 70% of the world's cobalt, massive copper reserves, and battery-grade lithium powering the global EV transition.",
-              metric: "70% World Cobalt • Critical Battery Minerals",
-              countryCode: "COD"
-            })}
+            onClick={() => onSelectHub?.(hub('c_katanga', 'COD'))}
           >
             <circle cx="615" cy="595" r="16" fill="none" stroke="#8b5cf6" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="615" cy="595" r="6" fill="#7c3aed" stroke="#ffffff" strokeWidth="2" />
             <rect x="545" y="568" width="140" height="23" rx="4" fill="#ffffff" fillOpacity="0.92" stroke="#7c3aed" strokeWidth="1" />
-            <text x="615" y="579" textAnchor="middle" fill="#5b21b6" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">Katanga Battery Basin</text>
-            <text x="615" y="588" textAnchor="middle" fill="#6d28d9" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">70% Global Cobalt • EV Transition</text>
+            <text x="615" y="579" textAnchor="middle" fill="#5b21b6" fontSize="9.5" fontWeight="900" fontFamily="sans-serif">{r('c_katanga.lbl')}</text>
+            <text x="615" y="588" textAnchor="middle" fill="#6d28d9" fontSize="7.5" fontWeight="700" fontFamily="sans-serif">{r('c_katanga.sub')}</text>
           </g>
         </g>
       )}
@@ -167,7 +159,7 @@ export const CentralAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
             className="animate-dash-slow"
           />
           <text x="360" y="640" textAnchor="middle" fill="#9a3412" fontSize="9" fontWeight="800" fontFamily="sans-serif">
-            Historic South Atlantic Route (Luanda & Benguela)
+            {r('c_satl.lbl')}
           </text>
         </g>
       )}

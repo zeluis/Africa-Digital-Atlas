@@ -19,18 +19,38 @@ import { MARKDOWN_REPORTS_MANIFEST } from './markdownReportsManifest';
 import { AfriataReport } from '../types/afriataReport';
 import { WorkingPaperEntry, WORKING_PAPERS_SERIES as BASELINE_WORKING_PAPERS } from './methodologyDossierData';
 import { readStorageJson } from '../utils/storageCache';
+import { fetchWithTimeout } from '../utils/apiClient';
+import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import { LucideIcon, Dna, Scale, TrendingUp } from 'lucide-react';
+
+const manifestExtrasUrl = resolveLazyAssetUrl(
+  () => new URL('./markdownReportsManifestExtras.json', import.meta.url).href
+);
+let manifestExtrasCache: Record<string, Record<string, unknown>> | null = null;
+async function ensureManifestExtrasLoaded(): Promise<Record<string, Record<string, unknown>>> {
+  if (manifestExtrasCache) return manifestExtrasCache;
+  try {
+    const res = await fetchWithTimeout(manifestExtrasUrl, { timeoutMs: 8000 });
+    if (res.ok) {
+      manifestExtrasCache = (await res.json()) as Record<string, Record<string, unknown>>;
+      return manifestExtrasCache;
+    }
+  } catch {
+    // Non-fatal: compact manifest fields remain available
+  }
+  return {};
+}
 
 /**
  * Lazy Vite globs for markdown monographs & working papers (not eager-bundled at startup)
  */
 const dynamicReportFiles = import.meta.glob('../content/reports/*.md', {
-  query: '?raw',
+  query: '?url',
   import: 'default'
 }) as Record<string, () => Promise<string>>;
 
 const dynamicWorkingPaperFiles = import.meta.glob('../content/working-papers/*.md', {
-  query: '?raw',
+  query: '?url',
   import: 'default'
 }) as Record<string, () => Promise<string>>;
 
@@ -55,7 +75,10 @@ function buildMarkdownCatalog(filterWorkingPapers: boolean): Record<string, Rese
     const isWp = Boolean(entry.report.isWorkingPaper);
     if (isWp !== filterWorkingPapers) continue;
     const hydrated = hydratedMarkdownReports[entry.report.id];
-    catalog[entry.report.id] = hydrated || entry.report;
+    const base = hydrated || (entry.report as unknown as ResearchReport);
+    catalog[entry.report.id] = manifestExtrasCache?.[entry.report.id]
+      ? ({ ...manifestExtrasCache[entry.report.id], ...base } as ResearchReport)
+      : base;
   }
   // Include any extra runtime-ingested markdown reports
   for (const [id, rep] of Object.entries(hydratedMarkdownReports)) {
@@ -128,21 +151,30 @@ export async function ensureReportLoaded(id: string): Promise<ResearchReport | u
 
     const promise = (async () => {
       try {
-        const [rawContent, { ingestNotebookMarkdown }] = await Promise.all([
+        const [assetUrl, extrasMap, { ingestNotebookMarkdown }] = await Promise.all([
           loaderFn(),
+          ensureManifestExtrasLoaded(),
           import('./notebookIngestionPipeline')
         ]);
+        const response = await fetchWithTimeout(assetUrl, { timeoutMs: 12000 });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status}`);
+        }
+        const rawContent = await response.text();
         const folderPath = manifestEntry.sourceKey.replace('../content/', '');
         const { report } = ingestNotebookMarkdown(rawContent, folderPath);
         if (manifestEntry.report.isWorkingPaper) {
           report.isWorkingPaper = true;
         }
-        hydratedMarkdownReports[report.id] = report;
+        const ext = extrasMap[manifestEntry.report.id];
+        hydratedMarkdownReports[report.id] = ext
+          ? ({ ...ext, ...report } as ResearchReport)
+          : report;
         notifyReportListeners();
-        return report;
+        return hydratedMarkdownReports[report.id];
       } catch (err) {
         console.warn(`[DropInReportsLoader] Failed to lazily load "${manifestEntry.sourceKey}":`, err);
-        return manifestEntry.report;
+        return manifestEntry.report as unknown as ResearchReport;
       } finally {
         markdownLoadPromises.delete(cacheKey);
       }

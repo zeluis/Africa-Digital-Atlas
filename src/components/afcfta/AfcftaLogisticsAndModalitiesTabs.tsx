@@ -12,6 +12,7 @@ import type {
   SimulationResult,
   TradeCorridorPreset,
 } from '../../data/afcftaSimulatorData';
+import { useTOr } from '../../i18n/LanguageContext';
 
 export interface AfcftaLogisticsTabProps {
   selectedCorridor: TradeCorridorPreset;
@@ -21,7 +22,9 @@ export interface AfcftaLogisticsTabProps {
 export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
   selectedCorridor,
   useSingleWindow,
-}) => (
+}) => {
+  const tOr = useTOr();
+  return (
   <div className="space-y-8">
     {/* Topographic Elevation Profile & Transit Cross-Section */}
     <div className="p-6 md:p-8 rounded-3xl border border-stone-200/90 dark:border-stone-800 bg-white/70 dark:bg-stone-900/50 space-y-5 shadow-sm">
@@ -29,15 +32,23 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
         <div>
           <h4 className="font-serif font-bold text-base text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <TrendingUp className="w-4 h-4 text-emerald-600" />
-            Multimodal Corridor Topographic Cross-Section &amp; Elevation Gradient
+            {tOr('afcfta.log_elev_title', 'Multimodal Corridor Topographic Cross-Section & Elevation Gradient')}
           </h4>
           <p className="text-xs text-stone-500 font-mono mt-0.5">
-            Sea-Level to Interior Transit: {selectedCorridor.originPort} ➔ {selectedCorridor.destinationHub} ({selectedCorridor.distanceKm.toLocaleString()} km)
+            {tOr('afcfta.log_elev_sub', 'Sea-Level to Interior Transit: {origin} ➔ {dest} ({km} km)')
+              .replace('{origin}', selectedCorridor.originPort)
+              .replace('{dest}', selectedCorridor.destinationHub)
+              .replace('{km}', selectedCorridor.distanceKm.toLocaleString())}
           </p>
         </div>
         <div className="flex items-center gap-2">
           <span className="text-xs font-mono text-emerald-700 dark:text-emerald-300 font-bold">
-            Max Incline: {selectedCorridor.region === 'Eastern Africa' ? '2,200m (Rift Escarpment)' : '480m (Sahelian Plateau)'}
+            {tOr('afcfta.log_max_incline', 'Max Incline: {profile}').replace(
+              '{profile}',
+              selectedCorridor.region === 'Eastern Africa'
+                ? tOr('afcfta.log_incline_east', '2,200m (Rift Escarpment)')
+                : tOr('afcfta.log_incline_sahel', '480m (Sahelian Plateau)')
+            )}
           </span>
         </div>
       </div>
@@ -132,14 +143,14 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
         <div>
           <h4 className="font-serif font-bold text-base text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <Compass className="w-4 h-4 text-emerald-600" />
-            Active Corridor Waypoints &amp; One-Stop Border Posts (OSBP)
+            {tOr('afcfta.log_waypoints_title', 'Active Corridor Waypoints & One-Stop Border Posts (OSBP)')}
           </h4>
           <p className="text-xs text-stone-500 font-mono mt-0.5">
             {selectedCorridor.originPort} ➔ {selectedCorridor.destinationHub} ({selectedCorridor.distanceKm} km)
           </p>
         </div>
         <span className="text-xs font-mono text-stone-600 dark:text-stone-300 font-bold tabular-nums">
-          {selectedCorridor.borderPosts.length} Cross-Border Inspections
+          {tOr('afcfta.log_inspections_count', '{count} Cross-Border Inspections').replace('{count}', String(selectedCorridor.borderPosts.length))}
         </span>
       </div>
 
@@ -163,25 +174,25 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
             </div>
 
             <div className="flex items-center justify-between text-xs font-mono">
-              <span className="text-stone-500">Border Crossing:</span>
+              <span className="text-stone-500">{tOr('afcfta.log_border_crossing', 'Border Crossing:')}</span>
               <span className="font-semibold text-stone-800 dark:text-stone-200">
                 {post.countryA} ↔ {post.countryB}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-xs pt-2 border-t border-stone-100 dark:border-stone-800/80">
-              <span className="text-stone-500">Clearance Timeline:</span>
+              <span className="text-stone-500">{tOr('afcfta.log_clearance_timeline', 'Clearance Timeline:')}</span>
               <div className="flex items-center gap-2 font-mono">
                 <span className="text-stone-400 line-through text-xs">{post.baselineHours}h</span>
                 <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                  {useSingleWindow ? post.afcftaSingleWindowHours : post.baselineHours} hrs
+                  {tOr('afcfta.log_hrs', '{hours} hrs').replace('{hours}', String(useSingleWindow ? post.afcftaSingleWindowHours : post.baselineHours))}
                 </span>
               </div>
             </div>
 
             {/* Common Bottlenecks */}
             <div className="pt-1">
-              <span className="text-2xs font-mono text-stone-400 block mb-1">Documented Non-Tariff Friction:</span>
+              <span className="text-2xs font-mono text-stone-400 block mb-1">{tOr('afcfta.log_friction_label', 'Documented Non-Tariff Friction:')}</span>
               <ul className="space-y-1">
                 {post.commonBottlenecks.map((bottleneck, i) => (
                   <li key={i} className="text-xs text-stone-600 dark:text-stone-400 flex items-center gap-1.5">
@@ -196,7 +207,8 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export interface AfcftaModalitiesTabProps {
   selectedCommodity: HsCommodity;
@@ -210,7 +222,9 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
   simulation,
   localContentPct,
   usePapss,
-}) => (
+}) => {
+  const tOr = useTOr();
+  return (
   <div className="space-y-8">
     {/* Rules of Origin (RoO) Compliance Certification Box */}
     <div className="p-6 md:p-8 rounded-3xl border border-stone-200/90 dark:border-stone-800 bg-white/70 dark:bg-stone-900/50 space-y-6 shadow-sm">
@@ -221,17 +235,20 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
           </div>
           <div>
             <h4 className="font-serif font-bold text-base text-stone-900 dark:text-stone-100">
-              AfCFTA Rules of Origin (RoO) Modalities Checklist
+              {tOr('afcfta.mod_roo_title', 'AfCFTA Rules of Origin (RoO) Modalities Checklist')}
             </h4>
             <p className="text-stone-600 dark:text-stone-400 text-xs mt-0.5">
-              Annex 2 Modalities Verification for <strong className="text-stone-800 dark:text-stone-200">{selectedCommodity.name} ({selectedCommodity.hsCode})</strong>
+              {tOr('afcfta.mod_annex_prefix', 'Annex 2 Modalities Verification for')}{' '}
+              <strong className="text-stone-800 dark:text-stone-200">{selectedCommodity.name} ({selectedCommodity.hsCode})</strong>
             </p>
           </div>
         </div>
 
         <span className={`inline-flex items-center gap-1.5 font-mono text-xs font-bold shrink-0 ${simulation.rooCompliant ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-700 dark:text-rose-300'}`}>
           {simulation.rooCompliant ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-          {simulation.rooCompliant ? `Origin Verified (${localContentPct}% RVA)` : `Below ${selectedCommodity.minLocalContentPct}% RVA Threshold`}
+          {simulation.rooCompliant
+            ? tOr('afcfta.mod_verified', 'Origin Verified ({pct}% RVA)').replace('{pct}', String(localContentPct))
+            : tOr('afcfta.mod_below', 'Below {pct}% RVA Threshold').replace('{pct}', String(selectedCommodity.minLocalContentPct))}
         </span>
       </div>
 
@@ -239,25 +256,25 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 space-y-2">
           <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 font-bold block">
-            Originating Status Criterion
+            {tOr('afcfta.mod_criterion_label', 'Originating Status Criterion')}
           </span>
           <div className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
             {selectedCommodity.rulesOfOriginCriteria}
           </div>
           <p className="text-xs text-stone-600 dark:text-stone-400">
-            Requires substantial transformation or local value addition within the continental territory.
+            {tOr('afcfta.mod_criterion_desc', 'Requires substantial transformation or local value addition within the continental territory.')}
           </p>
         </div>
 
         <div className="p-4 rounded-2xl border border-stone-200/70 dark:border-stone-800 bg-stone-50/80 dark:bg-stone-900/60 space-y-2">
           <span className="text-3xs font-mono uppercase tracking-wider text-stone-500 font-bold block">
-            Regional Value Addition (RVA) Threshold
+            {tOr('afcfta.mod_rva_label', 'Regional Value Addition (RVA) Threshold')}
           </span>
           <div className="font-mono font-bold text-xl text-emerald-600 dark:text-emerald-400">
-            {selectedCommodity.minLocalContentPct}% Minimum Local Content
+            {tOr('afcfta.mod_min_local', '{pct}% Minimum Local Content').replace('{pct}', String(selectedCommodity.minLocalContentPct))}
           </div>
           <p className="text-xs text-stone-600 dark:text-stone-400">
-            Excludes non-originating materials beyond {100 - selectedCommodity.minLocalContentPct}% ex-works value.
+            {tOr('afcfta.mod_excludes', 'Excludes non-originating materials beyond {pct}% ex-works value.').replace('{pct}', String(100 - selectedCommodity.minLocalContentPct))}
           </p>
         </div>
       </div>
@@ -267,20 +284,21 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
         <div className="flex items-center justify-between">
           <div className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100 flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-cyan-600" />
-            Pan-African Payment and Settlement System (PAPSS) Integration
+            {tOr('afcfta.mod_papss_title', 'Pan-African Payment and Settlement System (PAPSS) Integration')}
           </div>
           <span className="text-xs font-mono font-bold text-cyan-700 dark:text-cyan-300">
-            {usePapss ? 'Enabled (Instant Settlement)' : 'Disabled'}
+            {usePapss ? tOr('afcfta.mod_papss_on', 'Enabled (Instant Settlement)') : tOr('afcfta.mod_papss_off', 'Disabled')}
           </span>
         </div>
         <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-          PAPSS enables instant cross-border settlement in local African currencies without routing through European or US correspondent banks.
-          Estimated foreign exchange markup savings on this shipment: <strong className="font-mono text-cyan-700 dark:text-cyan-300">${simulation.papssFxSavingsUSD.toLocaleString()} USD</strong>.
+          {tOr('afcfta.mod_papss_desc', 'PAPSS enables instant cross-border settlement in local African currencies without routing through European or US correspondent banks. Estimated foreign exchange markup savings on this shipment:')}{' '}
+          <strong className="font-mono text-cyan-700 dark:text-cyan-300">${simulation.papssFxSavingsUSD.toLocaleString()} USD</strong>.
         </p>
       </div>
     </div>
   </div>
-);
+  );
+};
 
 export const AfcftaLogisticsAndModalitiesTabs = { AfcftaLogisticsTab, AfcftaModalitiesTab };
 export default AfcftaLogisticsAndModalitiesTabs;

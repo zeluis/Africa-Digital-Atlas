@@ -17,6 +17,7 @@ import {
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface MasterReportInstitutionalChaptersProps {
   prefersReducedMotion: boolean | null;
@@ -27,6 +28,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
   prefersReducedMotion,
   onNavigateTab,
 }) => {
+  const r = useLocaleNamespace('reports');
   const [activeCommodityIndex, setActiveCommodityIndex] = useState<number>(0);
   const activeCommodity =
     TADEI_MONOPSONY_CASE_STUDIES[activeCommodityIndex] || TADEI_MONOPSONY_CASE_STUDIES[0];
@@ -41,13 +43,13 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       <section id="sec-slave_trades_mistrust" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
         <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-terra block">
-            Chapter 03 // Historical Shocks & Social Capital Extraction
+            {r('master.ch3.eyebrow')}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
-            Nathan Nunn’s Econometrics & The Mistrust Scar
+            {r('master.ch3.title')}
           </h2>
           <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
-            The causal long-term effects of Africa’s quadruple slave trades (1400–1900 CE) on modern GDP per capita and interpersonal trust breakdown.
+            {r('master.ch3.lead')}
           </p>
         </div>
 
@@ -56,10 +58,10 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              1. Nathan Nunn (2008) Causal Underdevelopment
+              {r('master.ch3.c1_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Nathan Nunn integrated shipping manifests and historical records from four major slave trades (trans-Atlantic, trans-Saharan, Red Sea, Indian Ocean) totaling over <strong>18 million exported individuals</strong>. The parts of Africa from which the largest numbers of enslaved persons were forcibly taken are the poorest today.
+              {r('master.ch3.c1_pre')} <strong>{r('master.ch3.c1_bold')}</strong>{r('master.ch3.c1_post')}
             </p>
             <span className="text-2xs font-mono report-tone-terra block font-medium pl-1.5">
               Quarterly Journal of Economics (QJE 2008)
@@ -69,25 +71,25 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              2. The Micro-Level Transmission Channel: The Mistrust Scar
+              {r('master.ch3.c2_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Enslavement was frequently carried out through small-scale village kidnappings and personal betrayals by friends, neighbors, and kin (Nunn & Wantchekon, <em>AER</em> 2011). This shattered baseline social capital:
+              {r('master.ch3.c2_pre')} <em>AER</em> {r('master.ch3.c2_post')}
             </p>
 
             {/* Important Statistics Cards */}
             <div className="space-y-2.5 text-xs pl-1.5">
               <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
-                <span className="report-body">Trust in Relatives & Neighbors:</span>
-                <span className="font-mono font-semibold report-tone-terra">-28% in raided groups</span>
+                <span className="report-body">{r('master.ch3.stat1_label')}</span>
+                <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat1_val')}</span>
               </div>
               <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
-                <span className="report-body">Trust in Local Co-Ethnics:</span>
-                <span className="font-mono font-semibold report-tone-terra">-34% relative deficit</span>
+                <span className="report-body">{r('master.ch3.stat2_label')}</span>
+                <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat2_val')}</span>
               </div>
               <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
-                <span className="report-body">Trust in Administration & Courts:</span>
-                <span className="font-mono font-semibold report-tone-terra">-41% institutional deficit</span>
+                <span className="report-body">{r('master.ch3.stat3_label')}</span>
+                <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat3_val')}</span>
               </div>
             </div>
           </div>
@@ -100,7 +102,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-terra hover:underline cursor-pointer"
             >
               <Anchor className="w-3.5 h-3.5" />
-              <span>Open African Embarkation Ports Ledger</span>
+              <span>{r('master.ch3.ports_cta')}</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
             <button
@@ -109,7 +111,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
             >
               <BarChart3 className="w-3.5 h-3.5" />
-              <span>Inspect Slave Trade Econometric Analytics</span>
+              <span>{r('master.ch3.analytics_cta')}</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
           </div>
@@ -119,13 +121,13 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
         <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
           <figcaption className="mb-2">
             <span className="text-xs font-mono uppercase tracking-[0.1em] report-tone-terra font-semibold block mb-1.5">
-              Fig. 03 // Econometric Extraction Regression
+              {r('master.ch3.fig_eyebrow')}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl font-normal text-report-ink dark:text-report-ink-dark mb-1.5">
-              Regional Slave Extraction Intensity vs. Current GDP per Capita
+              {r('master.ch3.fig_title')}
             </h3>
             <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed">
-              Empirical data compiled across African regional zones (Nunn 2008, Nunn & Wantchekon 2011).
+              {r('master.ch3.fig_caption')}
             </p>
           </figcaption>
 
@@ -156,7 +158,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
                   <Bar
                     yAxisId="left"
                     dataKey="totalExportsMillions"
-                    name="Total Slave Exports (Millions)"
+                    name={r('master.ch3.chart_exports')}
                     fill="#A64E3E"
                     radius={[3, 3, 0, 0]}
                     isAnimationActive={!prefersReducedMotion}
@@ -164,7 +166,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
                   <Bar
                     yAxisId="right"
                     dataKey="currentGdpPerCapitaUsd"
-                    name="Current GDP per Capita ($ USD)"
+                    name={r('master.ch3.chart_gdppc')}
                     fill="#3B5B75"
                     radius={[3, 3, 0, 0]}
                     isAnimationActive={!prefersReducedMotion}
@@ -173,14 +175,14 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               </ResponsiveContainer>
             </div>
             <ChartAccessibleTable
-              caption="Regional slave extraction intensity vs. current GDP per capita (Nunn 2008)"
-              headers={['Region / Modern Country', 'Total Slave Exports (Millions)', 'Current GDP per Capita (USD)']}
-              rows={NUNN_SLAVE_TRADE_EXTRACTION.map((r) => [
-                r.regionOrModernCountry,
-                r.totalExportsMillions,
-                `$${r.currentGdpPerCapitaUsd.toLocaleString()}`,
+              caption={r('master.ch3.fig_title')}
+              headers={['Region / Modern Country', r('master.ch3.chart_exports'), r('master.ch3.chart_gdppc')]}
+              rows={NUNN_SLAVE_TRADE_EXTRACTION.map((row) => [
+                row.regionOrModernCountry,
+                row.totalExportsMillions,
+                `$${row.currentGdpPerCapitaUsd.toLocaleString()}`,
               ])}
-              summaryLabel="Inspect slave extraction regression table"
+              summaryLabel={r('master.ch3.table_summary')}
             />
           </div>
         </figure>
@@ -192,13 +194,13 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       <section id="sec-colonial_institutions" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
         <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-slate block">
-            Chapter 04 // Colonial Cartels & Microeconomic Extraction
+            {r('master.ch4.eyebrow')}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
-            Extractive Institutions, Indirect Rule & Tadei’s Monopsony
+            {r('master.ch4.title')}
           </h2>
           <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
-            Acemoglu-Robinson settler mortality, Henn-Robinson pre-colonial political decentralization, and Federico Tadei’s price-gap econometric models.
+            {r('master.ch4.lead')}
           </p>
         </div>
 
@@ -207,10 +209,10 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-slate" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              1. The Settler Mortality Hypothesis
+              {r('master.ch4.c1_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Acemoglu, Johnson & Robinson (<em>AER</em> 2001) demonstrated that high disease environments prevented European settlements and caused the establishment of purely extractive institutions designed to transfer resources without public investments.
+              {r('master.ch4.c1_pre')}<em>AER</em> {r('master.ch4.c1_post')}
             </p>
           </div>
 
@@ -218,10 +220,10 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-plum" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              2. Pre-Colonial Decentralization & Indirect Rule
+              {r('master.ch4.c2_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Reconstructing 1880 polities across Africa, Nobel laureate James Robinson and Soeren Henn dismantled the myth of pre-colonial institutional failure: <strong>98.2%</strong> of territories operated through decentralized village assemblies and kinship councils, designed to protect individual liberties.
+              {r('master.ch4.c2_pre')} <strong>98.2%</strong> {r('master.ch4.c2_post')}
             </p>
           </div>
         </div>
@@ -230,13 +232,13 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
         <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
           <figcaption className="mb-2">
             <span className="text-xs font-mono uppercase tracking-[0.1em] report-tone-slate font-semibold block mb-1.5">
-              Fig. 04 // Microeconomic Extraction
+              {r('master.ch4.fig_eyebrow')}
             </span>
             <h3 className="font-serif text-xl sm:text-2xl font-normal text-report-ink dark:text-report-ink-dark mb-1.5">
-              Federico Tadei’s Price-Gap Model: Colonial Monopsony
+              {r('master.ch4.fig_title')}
             </h3>
             <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed">
-              Quantifying the destruction of African Gains from Trade under CFAO, SCOA & UAC Concessionaire Cartels (<em>EREH</em> 2020).
+              {r('master.ch4.fig_caption_pre')}<em>EREH</em> 2020).
             </p>
           </figcaption>
 
@@ -272,31 +274,31 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               </div>
 
               <p className="text-xs sm:text-sm report-prose leading-relaxed font-light ps-1.5">
-                <strong>Cartel / Coercion:</strong> {activeCommodity.buyerCartel} — {activeCommodity.coercionMechanism}
+                <strong>{r('master.ch4.cartel_label')}</strong> {activeCommodity.buyerCartel} — {activeCommodity.coercionMechanism}
               </p>
 
               {/* Important Statistic White Cards */}
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs ps-1.5 tabular-nums">
                 <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs">
-                  <span className="report-subtle text-3xs">World Price:</span>
+                  <span className="report-subtle text-3xs">{r('master.ch4.world_price')}</span>
                   <div className="font-mono font-semibold text-report-ink dark:text-report-ink-dark text-sm sm:text-base">
                     ${activeCommodity.worldPortPriceDollars}
                   </div>
                 </div>
                 <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs">
-                  <span className="report-subtle text-3xs">Competitive:</span>
+                  <span className="report-subtle text-3xs">{r('master.ch4.competitive')}</span>
                   <div className="font-mono font-semibold report-tone-sage text-sm sm:text-base">
                     ${activeCommodity.competitiveCounterfactualPrice}
                   </div>
                 </div>
                 <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs">
-                  <span className="report-subtle text-3xs">Actual Paid:</span>
+                  <span className="report-subtle text-3xs">{r('master.ch4.actual_paid')}</span>
                   <div className="font-mono font-semibold report-tone-terra text-sm sm:text-base">
                     ${activeCommodity.actualProducerPricePaid}
                   </div>
                 </div>
                 <div className="p-3.5 sm:p-4 rounded-xl report-metric-card shadow-2xs">
-                  <span className="report-subtle text-3xs">GFT Loss:</span>
+                  <span className="report-subtle text-3xs">{r('master.ch4.gft_loss')}</span>
                   <div className="font-mono font-semibold report-tone-terra text-sm sm:text-base">
                     -{activeCommodity.reductionInGainsFromTradePct}%
                   </div>
@@ -313,7 +315,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-plum hover:underline cursor-pointer"
             >
               <Globe2 className="w-3.5 h-3.5" />
-              <span>Pre-Colonial Polities Atlas</span>
+              <span>{r('master.ch4.polities_cta')}</span>
               <ArrowUpRight className="w-3 h-3" />
             </button>
             <button
@@ -322,7 +324,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-amber hover:underline cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Ghana Dossier (Gold Coast Cocoa)</span>
+              <span>{r('master.ch4.ghana_cta')}</span>
             </button>
             <button
               type="button"
@@ -330,7 +332,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Côte d’Ivoire Dossier</span>
+              <span>{r('master.ch4.civ_cta')}</span>
             </button>
             <button
               type="button"
@@ -338,7 +340,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-sage hover:underline cursor-pointer"
             >
               <MapPin className="w-3.5 h-3.5" />
-              <span>Senegal Dossier (Groundnuts)</span>
+              <span>{r('master.ch4.sen_cta')}</span>
             </button>
           </div>
         </figure>
@@ -350,13 +352,13 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       <section id="sec-path_dependency" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
         <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-plum block">
-            Chapter 05 // Post-Colonial Institutional Persistence
+            {r('master.ch5.eyebrow')}
           </span>
           <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
-            Marketing Boards, Urban Bias & The Berlin Border Scar
+            {r('master.ch5.title')}
           </h2>
           <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
-            How newly independent governments inherited and perpetuated extractive mechanisms, and the econometric evidence on arbitrary borders.
+            {r('master.ch5.lead')}
           </p>
         </div>
 
@@ -365,10 +367,10 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-plum" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              1. The Marketing Board Trap & Urban Bias
+              {r('master.ch5.c1_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Robert H. Bates (1981) demonstrated that newly independent post-colonial governments retained colonial commodity monopsonies as state marketing boards, taxing rural peasants to subsidize cheap food and public sector jobs for politically active urban elites.
+              {r('master.ch5.c1_body')}
             </p>
             <span className="text-2xs font-mono report-tone-plum block font-medium pl-1.5">
               Ref: Bates, Markets and States in Tropical Africa (1981)
@@ -379,10 +381,10 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-slate" />
             <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
-              2. The Berlin Border Scar & Conflict Multiplier
+              {r('master.ch5.c2_title')}
             </span>
             <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
-              Michalopoulos & Papaioannou (<em>AER</em> 2016) proved that partitioned ethnic homelands experience significantly more civil conflict and depressed nightlight economic activity than non-partitioned regions.
+              {r('master.ch5.c2_pre')}<em>AER</em> {r('master.ch5.c2_post')}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2 pl-1.5 pt-1">
               <span className="text-2xs font-mono report-tone-slate font-medium">
@@ -394,7 +396,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
                 className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
               >
                 <Layers className="w-3.5 h-3.5" />
-                <span>Inspect Partitioned Ethno-Linguistic Groups</span>
+                <span>{r('master.ch5.ethnic_cta')}</span>
                 <ArrowUpRight className="w-3 h-3" />
               </button>
             </div>

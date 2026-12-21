@@ -29,7 +29,7 @@ import {
   Terminal
 } from 'lucide-react';
 import { CanonicalNavTab } from '../components/NavigationDrawer';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
@@ -51,7 +51,8 @@ interface LocalStorageEntry {
   key: string;
   value: string;
   category: 'preferences' | 'onboarding' | 'theme' | 'other';
-  description: string;
+  descKey: string;
+  descFallback: string;
 }
 
 
@@ -60,8 +61,8 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   onBackToOverview,
   onNavigateTab
 }) => {
-  const { t, language } = useTranslation();
-  const tOr = (key: string, enExact: string) => (language !== 'en' ? t(key, enExact) : enExact);
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const { density } = useDensity();
   const { resetSavedEntities } = useOptionalSavedEntities();
   const [activeTab, setActiveTab] = useState<PillarTab>('privacy');
@@ -85,36 +86,45 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
         if (!key) continue;
         const val = storage.getItem(key) || '';
         let cat: LocalStorageEntry['category'] = 'other';
-        let desc = 'Client-side preference state';
+        let descKey = 'privacy.ls_desc_default';
+        let descFallback = 'Client-side preference state';
 
         if (key.includes('theme')) {
           cat = 'theme';
-          desc = 'User interface dark/light theme preference';
+          descKey = 'privacy.ls_desc_theme';
+          descFallback = 'User interface dark/light theme preference';
         } else if (key.includes('language') || key.includes('lang')) {
           cat = 'preferences';
-          desc = 'Active UI multilingual locale code';
+          descKey = 'privacy.ls_desc_lang';
+          descFallback = 'Active UI multilingual locale code';
         } else if (key.includes('onboarding')) {
           cat = 'onboarding';
-          desc = 'Curated orientation completion flag';
+          descKey = 'privacy.ls_desc_onboarding';
+          descFallback = 'Curated orientation completion flag';
         } else if (key.includes('density')) {
           cat = 'preferences';
-          desc = 'Analytical information layout density setting';
+          descKey = 'privacy.ls_desc_density';
+          descFallback = 'Analytical information layout density setting';
         } else if (key.includes('saved') || key.includes('recent_searches')) {
           cat = 'preferences';
-          desc = 'Saved countries, plates, or recent workspace queries';
+          descKey = 'privacy.ls_desc_saved';
+          descFallback = 'Saved countries, plates, or recent workspace queries';
         } else if (key.includes('cache') || key.includes('crossref') || key.includes('wiki_summary') || key.includes('AFRICA_DATA_ATLAS')) {
           cat = 'other';
-          desc = 'Bounded client API or offline cache entry';
+          descKey = 'privacy.ls_desc_cache';
+          descFallback = 'Bounded client API or offline cache entry';
         } else if (key.includes('custom_') || key.includes('unesco_xml') || key.includes('doi_concordance')) {
           cat = 'other';
-          desc = 'User-imported research document or concordance entry';
+          descKey = 'privacy.ls_desc_custom';
+          descFallback = 'User-imported research document or concordance entry';
         }
 
         items.push({
           key,
           value: val,
           category: cat,
-          description: desc
+          descKey,
+          descFallback
         });
       }
     } catch {
@@ -163,7 +173,11 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   };
 
   const handleCopyCitationText = (text: string, type: string) => {
-    void copyToClipboard(text, type, `Copied ${type} citation to clipboard`);
+    void copyToClipboard(
+      text,
+      type,
+      tOr('privacy.copied_citation_tpl', 'Copied {type} citation to clipboard').replace('{type}', type)
+    );
   };
 
   const bibtexText = `@software{correia_africa_atlas_2026,
@@ -257,7 +271,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
           </h1>
 
           <p className="density-prose text-sm sm:text-base text-zinc-600 dark:text-zinc-300 leading-relaxed font-normal">
-            {tOr('privacy.subtitle', 'The Africa Digital Atlas harmonizes strict data minimization with academic rigor. Here you can inspect client-side state, review verified multilateral data sources, verify institutional decoupling, and generate standardized academic citations.')}
+            {e('privacy.subtitle')}
           </p>
         </div>
 
@@ -342,7 +356,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     {tOr('privacy.zero_surv_title', 'Zero-Surveillance & Client-Side Isolation')}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {tOr('privacy.zero_surv_body', 'Afriata complies with Articles 12–22 of the EU GDPR, the EU ePrivacy Directive, CCPA/CPRA, and the African Union Malabo Convention on Personal Data Protection. We do not deploy advertising trackers, behavioral fingerprinting scripts, third-party pixel beacons, or cross-site tracking telemetry.')}
+                    {e('privacy.zero_surv_body')}
                   </p>
                   <ul className="space-y-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
@@ -369,7 +383,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     {tOr('privacy.audio_title', 'Serverless Audio Narration Protocol')}
                   </h2>
                   <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                    {tOr('privacy.audio_body', 'Our multilingual text-to-speech audio engine prioritizes your browser’s native operating system Web Speech API, running 100% locally on your device without transmitting data. Any server-side neural speech synthesis requests execute as transient, stateless in-memory streams:')}
+                    {e('privacy.audio_body')}
                   </p>
                   <ul className="space-y-2 text-xs font-mono text-zinc-600 dark:text-zinc-400 pt-2 border-t border-zinc-100 dark:border-zinc-800">
                     <li className="flex items-center gap-2">
@@ -396,7 +410,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                       </h3>
                     </div>
                     <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                      {tOr('privacy.inspector_desc', 'Transparency utility showing all local keys stored on your device. You have the right to inspect and erase this state.')}
+                      {e('privacy.inspector_desc')}
                     </p>
                   </div>
 
@@ -459,16 +473,16 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                               {item.value}
                             </td>
                             <td className="p-3 text-zinc-500 font-sans text-xs">
-                              {item.description}
+                              {tOr(item.descKey, item.descFallback)}
                             </td>
                             <td className="p-3 text-right">
                               <button
                                 type="button"
                                 onClick={() => handleClearKey(item.key)}
                                 className="text-rose-600 dark:text-rose-400 hover:text-rose-800 dark:hover:text-rose-200 transition-colors cursor-pointer"
-                                title={`Erase key "${item.key}"`}
+                                title={tOr('privacy.erase_key_tpl', 'Erase key "{key}"').replace('{key}', item.key)}
                               >
-                                Delete
+                                {tOr('privacy.delete_btn', 'Delete')}
                               </button>
                             </td>
                           </tr>
@@ -493,47 +507,47 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                   </div>
                   <div>
                     <h2 className="text-2xl font-serif font-bold text-zinc-900 dark:text-white">
-                      Strict Non-Affiliation & Institutional Independence
+                      {tOr('privacy.ind_title', 'Strict Non-Affiliation & Institutional Independence')}
                     </h2>
                     <p className="text-xs font-mono text-zinc-500">
-                      Screen 4 Continuity • Scholarly Epistemology & Methodological Limits
+                      {tOr('privacy.ind_sub', 'Screen 4 Continuity · Scholarly Epistemology & Methodological Limits')}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  The Africa Digital Atlas is an independent scholarly and educational platform. Referenced academic scholars, economic historians, bioarchaeologists, and institutions (such as <strong className="text-zinc-900 dark:text-zinc-100">Prof. Nathan Nunn, Harvard University, the American Economic Review (AER), Quarterly Journal of Economics (QJE), the SlaveVoyages Consortium, and UNESCO</strong>) are cited strictly for empirical provenance under academic fair use and open research guidelines.
+                  {e('privacy.ind_intro_body')}
                 </p>
 
                 <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-300 leading-relaxed">
-                  <strong>Explicit Non-Endorsement Clause:</strong> Reference to specific peer-reviewed papers, published regression models, or curated archaeological catalogs does not constitute institutional endorsement, sponsorship, or formal partnership by the cited scholars or their respective universities.
+                  <strong>{tOr('privacy.ind_disclaimer_label', 'Explicit Non-Endorsement Clause:')}</strong> {e('privacy.ind_disclaimer_body')}
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-5 pt-4">
                   <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                      Historical Epistemology
+                      {tOr('privacy.epi_title', 'Historical Epistemology')}
                     </h3>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      We treat statistical metrics as historical artifacts subject to colonial archive distortions, under-enumeration in rural territories, and unequal census coverage.
+                      {e('privacy.epi_body')}
                     </p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                      Methodological Limitations
+                      {tOr('privacy.lim_title', 'Methodological Limitations')}
                     </h3>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      Every data point is cross-referenced with provenance quality flags in the in-app audit console to highlight estimation models versus primary census records.
+                      {e('privacy.lim_body')}
                     </p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <h3 className="font-mono text-xs font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">
-                      Independent Authorship
+                      {tOr('privacy.auth_title', 'Independent Authorship')}
                     </h3>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      Platform syntheses, cartographic boundary representations, and interactive exploratory tools are independently maintained by the Afriata research team.
+                      {e('privacy.auth_body')}
                     </p>
                   </div>
                 </div>
@@ -545,7 +559,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-medium transition-colors cursor-pointer flex items-center gap-2"
                   >
                     <Compass className="w-3.5 h-3.5" />
-                    <span>Open Provenance & Data Quality Console</span>
+                    <span>{tOr('privacy.open_prov_console', 'Open Provenance & Data Quality Console')}</span>
                   </button>
                   <button
                     type="button"
@@ -553,7 +567,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                     className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-medium transition-colors cursor-pointer flex items-center gap-2"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
-                    <span>Explore Scholarly Treatises Directory</span>
+                    <span>{tOr('privacy.explore_treatises', 'Explore Scholarly Treatises Directory')}</span>
                   </button>
                 </div>
               </div>
@@ -573,36 +587,36 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                   </div>
                   <div>
                     <h2 className="text-2xl font-serif font-bold text-zinc-900 dark:text-white">
-                      Dual Licensing Model & Academic Citation Protocols
+                      {tOr('privacy.lic_title', 'Dual Licensing Model & Academic Citation Protocols')}
                     </h2>
                     <p className="text-xs font-mono text-zinc-500">
-                      CC BY 4.0 Creative Assets (LICENSE-ASSETS) • MIT Source Code (LICENSE-CODE)
+                      {tOr('privacy.lic_sub', 'CC BY 4.0 Creative Assets (LICENSE-ASSETS) · MIT Source Code (LICENSE-CODE)')}
                     </p>
                   </div>
                 </div>
 
                 <p className="text-sm text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                  The Africa Data Atlas operates under an explicit two-file dual-licensing framework at the repository root (<code className="font-mono text-xs">LICENSE-ASSETS</code> and <code className="font-mono text-xs">LICENSE-CODE</code>):
+                  {e('privacy.lic_intro')}
                 </p>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold uppercase">
                       <Globe2 className="w-4 h-4" />
-                      <span>Creative Assets &amp; Visualizations (LICENSE-ASSETS)</span>
+                      <span>{tOr('privacy.lic_assets_title', 'Creative Assets & Visualizations (LICENSE-ASSETS)')}</span>
                     </div>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      Licensed under <strong>Creative Commons Attribution 4.0 International (CC BY 4.0)</strong>. <strong>ZéLuis F. Correia</strong> is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.
+                      {e('privacy.lic_assets_body')}
                     </p>
                   </div>
 
                   <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <div className="flex items-center gap-2 text-emerald-700 dark:text-emerald-400 font-mono text-xs font-bold uppercase">
                       <FileCode className="w-4 h-4" />
-                      <span>Source Code &amp; Software (LICENSE-CODE)</span>
+                      <span>{tOr('privacy.lic_code_title', 'Source Code & Software (LICENSE-CODE)')}</span>
                     </div>
                     <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
-                      The application source code, cartography rendering engine, and documentation framework are distributed under the <strong>MIT License</strong> (<code className="font-mono">LICENSE-CODE</code>). Underlying datasets remain subject to the licenses of their originating institutions.
+                      {e('privacy.lic_code_body')}
                     </p>
                   </div>
                 </div>
@@ -621,14 +635,14 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                   {/* APA 7th */}
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">APA 7th Edition</span>
+                      <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">{tOr('privacy.apa_title', 'APA 7th Edition')}</span>
                       <button
                         type="button"
                         onClick={() => handleCopyCitationText(apaText, 'apa')}
                         className="px-3 py-1 rounded-lg bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
                         {copiedCitation === 'apa' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedCitation === 'apa' ? 'Copied APA' : 'Copy APA'}</span>
+                        <span>{copiedCitation === 'apa' ? tOr('privacy.copied_apa', 'Copied APA') : tOr('privacy.copy_apa', 'Copy APA')}</span>
                       </button>
                     </div>
                     <p className="text-xs font-serif text-zinc-600 dark:text-zinc-400 italic">
@@ -639,14 +653,14 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
                   {/* BibTeX */}
                   <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200 dark:border-zinc-700 space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">BibTeX Format</span>
+                      <span className="text-xs font-mono font-bold text-zinc-700 dark:text-zinc-300">{tOr('privacy.bibtex_title', 'BibTeX Format')}</span>
                       <button
                         type="button"
                         onClick={() => handleCopyCitationText(bibtexText, 'bibtex')}
                         className="px-3 py-1 rounded-lg bg-zinc-200 hover:bg-zinc-300 dark:bg-zinc-700 dark:hover:bg-zinc-600 text-xs font-medium text-zinc-800 dark:text-zinc-200 transition-colors flex items-center gap-1.5 cursor-pointer"
                       >
                         {copiedCitation === 'bibtex' ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                        <span>{copiedCitation === 'bibtex' ? 'Copied BibTeX' : 'Copy BibTeX'}</span>
+                        <span>{copiedCitation === 'bibtex' ? tOr('privacy.copied_bibtex', 'Copied BibTeX') : tOr('privacy.copy_bibtex', 'Copy BibTeX')}</span>
                       </button>
                     </div>
                     <pre className="text-2xs font-mono text-zinc-600 dark:text-zinc-400 overflow-x-auto p-2 rounded bg-zinc-200/50 dark:bg-zinc-900/50">

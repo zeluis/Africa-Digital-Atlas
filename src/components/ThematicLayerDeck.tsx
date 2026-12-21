@@ -16,7 +16,7 @@ import {
   Sparkles
 } from 'lucide-react';
 import { LayerVisibilityState } from './ThematicOverlaysLayer';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface ThematicLayerDeckProps {
   layerVisibility: LayerVisibilityState;
@@ -52,92 +52,20 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
   className = ''
 }) => {
   const [isExpanded, setIsExpanded] = useState(false);
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const _er = useLocaleNamespace('editorial');
+  const e = (k: string) => _er(`layer_deck.${k}`);
 
   const layerItems: LayerItemDef[] = [
-    {
-      key: 'subseaCables',
-      label: 'Oceanic Subsea Fiber Cables',
-      badge: '2Africa, Equiano, ACE, SEACOM',
-      count: 5,
-      color: '#0284c7',
-      icon: Globe2,
-      category: 'connectivity'
-    },
-    {
-      key: 'landingStations',
-      label: 'Coastal Cable Landing Hubs',
-      badge: 'Alexandria, Lagos, Cape Town...',
-      count: 10,
-      color: '#0284c7',
-      icon: Globe2,
-      category: 'connectivity'
-    },
-    {
-      key: 'conflictBeacons',
-      label: 'Conflict & Security Beacons',
-      badge: 'ACLED Battles, Air Strikes, Disputes',
-      count: 8,
-      color: '#ef4444',
-      icon: ShieldAlert,
-      category: 'security'
-    },
-    {
-      key: 'hospitals',
-      label: 'Tertiary Referral Hospitals',
-      badge: 'Bed Capacity & Level-1 Trauma Hubs',
-      count: 7,
-      color: '#0891b2',
-      icon: Hospital,
-      category: 'social'
-    },
-    {
-      key: 'schools',
-      label: 'Universities & Education Hubs',
-      badge: 'Mega Campuses & Research Output',
-      count: 6,
-      color: '#d97706',
-      icon: GraduationCap,
-      category: 'social'
-    },
-    {
-      key: 'culturalHeritage',
-      label: 'UNESCO Cultural Monuments',
-      badge: 'Lalibela, Giza, Djenné, Axum...',
-      count: 7,
-      color: '#ca8a04',
-      icon: Landmark,
-      category: 'heritage'
-    },
-    {
-      key: 'naturalSanctuaries',
-      label: 'Natural Biospheres & Wonders',
-      badge: 'Kruger, Kilimanjaro, Victoria Falls',
-      count: 6,
-      color: '#059669',
-      icon: Trees,
-      category: 'heritage'
-    },
-    {
-      key: 'powerCorridors',
-      label: 'Power Pools & Trade Corridors',
-      badge: 'SAPP, WAPP, EAPP 500kV HVDC',
-      count: 5,
-      color: '#0284c7',
-      icon: Zap,
-      category: 'energy'
-    },
-    {
-      key: 'growthNodes',
-      label: 'Megacity & Energy Nodes',
-      badge: 'GERD, Benban, Johannesburg, Cairo',
-      count: 10,
-      color: '#7c3aed',
-      icon: Sparkles,
-      category: 'energy'
-    }
+    { key: 'subseaCables', label: e('cables_label'), badge: e('cables_badge'), count: 5, color: '#0284c7', icon: Globe2, category: 'connectivity' },
+    { key: 'landingStations', label: e('landings_label'), badge: e('landings_badge'), count: 10, color: '#0284c7', icon: Globe2, category: 'connectivity' },
+    { key: 'conflictBeacons', label: e('conflict_label'), badge: e('conflict_badge'), count: 8, color: '#ef4444', icon: ShieldAlert, category: 'security' },
+    { key: 'hospitals', label: e('hospitals_label'), badge: e('hospitals_badge'), count: 7, color: '#0891b2', icon: Hospital, category: 'social' },
+    { key: 'schools', label: e('schools_label'), badge: e('schools_badge'), count: 6, color: '#d97706', icon: GraduationCap, category: 'social' },
+    { key: 'culturalHeritage', label: e('cultural_label'), badge: e('cultural_badge'), count: 7, color: '#ca8a04', icon: Landmark, category: 'heritage' },
+    { key: 'naturalSanctuaries', label: e('sanctuaries_label'), badge: e('sanctuaries_badge'), count: 6, color: '#059669', icon: Trees, category: 'heritage' },
+    { key: 'powerCorridors', label: e('power_label'), badge: e('power_badge'), count: 5, color: '#0284c7', icon: Zap, category: 'energy' },
+    { key: 'growthNodes', label: e('growth_label'), badge: e('growth_badge'), count: 10, color: '#7c3aed', icon: Sparkles, category: 'energy' },
   ];
 
   const activeCount =
@@ -170,10 +98,10 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
         <button
           onClick={() => setIsExpanded(!isExpanded)}
           className="flex items-center gap-2.5 px-3.5 py-2 rounded-xl bg-white/95 dark:bg-zinc-900/95 hover:bg-zinc-50 dark:hover:bg-zinc-800/90 text-zinc-900 dark:text-zinc-100 border border-zinc-200/90 dark:border-zinc-800/90 shadow-md backdrop-blur-md transition-all text-xs font-semibold cursor-pointer group"
-          title="Toggle Thematic Overlays Deck"
+          title={e('toggle_title')}
         >
           <SlidersHorizontal className="w-4 h-4 text-emerald-600 dark:text-emerald-400 group-hover:rotate-45 transition-transform" />
-          <span className="font-medium">Thematic Layer Deck</span>
+          <span className="font-medium">{e('deck_btn')}</span>
           <span className="font-mono text-2xs font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
             {activeCount}/{totalCount}
           </span>
@@ -266,7 +194,7 @@ export const ThematicLayerDeck: React.FC<ThematicLayerDeckProps> = ({
           </div>
 
           <div className="mt-3 pt-2.5 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-2xs text-zinc-500 dark:text-zinc-400">
-            <span>Click any beacon to open top-docked inspector</span>
+            <span>{e('beacon_hint')}</span>
             <button
               onClick={() => setIsExpanded(false)}
               className="px-2.5 py-1 rounded-lg bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-3xs font-bold cursor-pointer"

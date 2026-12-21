@@ -3,6 +3,7 @@ import { Volume2 } from 'lucide-react';
 import { AFRIATA_SPEECH_STOP_EVENT } from '../data/topBarGreetings';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 const VoiceWelcomeToast = lazyWithRetry(
   () => import('./VoiceWelcomeToast').then((m) => ({ default: m.VoiceWelcomeToast })),
@@ -34,6 +35,7 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
   ariaLabel,
   className = ''
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const [isPlaying, setIsPlaying] = useState(false);
   const isPlayingRef = useRef(false);
   const isStartingRef = useRef(false);
@@ -154,8 +156,8 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
               ? 'bg-emerald-500/20 dark:bg-emerald-500/30 border-emerald-500 text-emerald-700 dark:text-emerald-300 shadow-md ring-2 ring-emerald-500/30 motion-safe:animate-pulse'
               : 'bg-zinc-100/90 dark:bg-zinc-900/90 hover:bg-zinc-200 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400'
           } ${className}`}
-          title={tooltip || (isPlaying ? 'Stop Voice Welcome' : 'Listen to Afriata Welcome in current language')}
-          aria-label={ariaLabel || 'Play warm African female welcome greeting'}
+          title={tooltip || (isPlaying ? ed('vwf.stop_welcome') : ed('vwf.listen_welcome'))}
+          aria-label={ariaLabel || ed('vwf.play_aria')}
         >
           {isPlaying ? (
             <div className="flex items-center gap-1">
@@ -165,14 +167,14 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
                 <span className="w-0.5 h-2 bg-emerald-600 dark:bg-emerald-400 rounded-full motion-safe:animate-bounce [animation-delay:300ms]" />
               </span>
               <span className="hidden xl:inline text-2xs font-mono font-bold text-emerald-700 dark:text-emerald-300">
-                Playing
+                {ed('vwf.playing')}
               </span>
             </div>
           ) : (
             <>
               <Volume2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
               <span className="hidden xl:inline text-2xs font-medium">
-                Welcome Audio
+                {ed('vwf.welcome_audio')}
               </span>
             </>
           )}
@@ -206,8 +208,8 @@ export const VoiceWelcomeFab: React.FC<VoiceWelcomeFabProps> = ({
             ? 'bg-gradient-to-tr from-emerald-600 to-amber-500 text-white shadow-emerald-600/30 scale-105 ring-2 ring-emerald-400 ring-offset-2 dark:ring-offset-zinc-950'
             : 'bg-white/90 dark:bg-zinc-900/90 hover:bg-emerald-500 dark:hover:bg-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-white border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 hover:shadow-lg'
         }`}
-        title={tooltip || 'Listen to authentic greeting: "Welcome to Afriata—The Atlantic Ethnic Explorer. Please enjoy."'}
-        aria-label={ariaLabel || `Listen to welcome greeting in ${languageName || 'indigenous language'}`}
+        title={tooltip || ed('vwf.fab_tooltip')}
+        aria-label={ariaLabel || ed('vwf.fab_aria', { lang: languageName || ed('vwf.indigenous_fallback') })}
       >
         {isPlaying ? (
           <span className="flex items-end gap-0.5 h-3.5 w-3.5">

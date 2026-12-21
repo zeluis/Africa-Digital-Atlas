@@ -23,6 +23,7 @@ import { AtlasTabList } from './AtlasTabList';
 import { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { deriveSiteBiome } from '../../data/unescoHeritageRegistry';
 import { ArchivalAcademiaDossierTab } from './ArchivalAcademiaDossierTab';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export type ArchivalAcademiaVariant = 'slavery-images' | 'castas' | 'unesco';
 export type ArchivalCitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
@@ -91,6 +92,9 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
   onExportPDF,
   isExportingPDF,
 }) => {
+  const ed = useLocaleNamespace('editorial');
+  const e = (k: string) => ed(`ap_insp.${k}`);
+
   return (
     <>
       {/* Panel Header & Tabs: Metadata, Citation & Academia */}
@@ -100,40 +104,40 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
           <button
             type="button"
             onClick={onCloseInspector}
-            aria-label="Hide Dossier"
+            aria-label={e('hide_dossier')}
             className="group flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-900/10 hover:bg-amber-900/20 text-amber-900 dark:bg-amber-500/20 dark:text-amber-300 border border-amber-900/25 dark:border-amber-500/30 shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-            title="Hide Dossier"
+            title={e('hide_dossier')}
           >
             <DynamicIcon icon="codicon:layout-sidebar-right-off" className="w-4 h-4 text-amber-800 dark:text-amber-400 shrink-0" />
             <span className="max-w-0 overflow-hidden opacity-0 group-hover:max-w-xs group-hover:opacity-100 transition-all duration-300 text-2xs font-mono font-bold whitespace-nowrap">
-              Hide Dossier
+              {e('hide_dossier')}
             </span>
           </button>
         </div>
 
         <AtlasTabList<ArchivalInspectorTab>
-          ariaLabel="Archival plate dossier sections"
+          ariaLabel={e('tablist_aria')}
           className="flex items-center flex-1"
           value={activeTab}
           onChange={onTabChange}
           items={[
             {
               id: 'metadata',
-              label: 'Metadata',
+              label: e('tab_metadata'),
               tabId: 'tab-archival-metadata',
               controlsId: 'panel-archival-metadata',
               icon: <Info className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400 shrink-0" />,
             },
             {
               id: 'citation',
-              label: 'Citation',
+              label: e('tab_citation'),
               tabId: 'tab-archival-citation',
               controlsId: 'panel-archival-citation',
               icon: <FileText className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400 shrink-0" />,
             },
             {
               id: 'academia',
-              label: 'Academia',
+              label: e('tab_academia'),
               tabId: 'tab-archival-academia',
               controlsId: 'panel-archival-academia',
               icon: <GraduationCap className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400 shrink-0" />,
@@ -168,8 +172,8 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
             <div className="space-y-2">
               <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
                 {illustration.unescoMeta
-                  ? `UNESCO World Heritage Property • WHC #${illustration.unescoMeta.idNumber}`
-                  : `Catalog Entry ${illustration.regId}`}
+                  ? e('unesco_prop_id').replace('{id}', String(illustration.unescoMeta.idNumber))
+                  : e('catalog_entry').replace('{id}', illustration.regId)}
               </span>
               <h3 className="text-[clamp(1.05rem,1.4vw,1.35rem)] font-serif font-bold text-stone-900 dark:text-stone-100 leading-snug">
                 {illustration.title}
@@ -177,7 +181,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
               <div className="flex flex-wrap items-center gap-2 text-[clamp(0.78rem,1vw,0.875rem)] font-mono text-stone-600 dark:text-stone-400 pt-1">
                 <span className="flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-amber-800 dark:text-amber-400" />
-                  {illustration.date || 'Historical Epoch'}
+                  {illustration.date || e('historical_epoch')}
                 </span>
                 <span>•</span>
                 <span className="flex items-center gap-1">
@@ -192,10 +196,10 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
               <div className="flex items-center gap-2 p-3 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-850 dark:text-rose-350 text-xs font-mono font-bold">
                 <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
                 <div>
-                  <span>UNESCO Conservation Alert: Inscribed on List of World Heritage in Danger</span>
+                  <span>{e('danger_alert')}</span>
                   {illustration.unescoMeta.dangerDates && (
                     <span className="block text-2xs font-normal text-rose-800/80 dark:text-rose-300/80 mt-0.5">
-                      Danger Listing Period: {illustration.unescoMeta.dangerDates}
+                      {e('danger_period').replace('{dates}', illustration.unescoMeta.dangerDates)}
                     </span>
                   )}
                 </div>
@@ -206,28 +210,28 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
             {illustration.unescoMeta && (
               <div className="grid grid-cols-2 gap-2.5 p-3.5 rounded-2xl bg-stone-100/90 dark:bg-stone-900/80 border border-stone-200/90 dark:border-stone-800 text-xs font-mono">
                 <div className="space-y-0.5">
-                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">UNESCO Region</span>
+                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('unesco_region')}</span>
                   <span className="font-bold text-stone-900 dark:text-stone-100">{illustration.unescoMeta.region}</span>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">State Party</span>
+                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('state_party')}</span>
                   <span className="font-bold text-stone-900 dark:text-stone-100">{illustration.unescoMeta.states}</span>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">Category &amp; Criteria</span>
+                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('category_criteria')}</span>
                   <span className="font-bold text-amber-900 dark:text-amber-400">
                     {illustration.unescoMeta.category} {illustration.unescoMeta.criteriaTxt}
                   </span>
                 </div>
                 <div className="space-y-0.5">
-                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">Conservation Status</span>
+                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('conservation_status')}</span>
                   <span className={`font-bold ${illustration.unescoMeta.danger ? 'text-rose-700 dark:text-rose-400 flex items-center gap-1' : 'text-emerald-700 dark:text-emerald-400'}`}>
                     {illustration.unescoMeta.danger && <AlertTriangle className="w-3 h-3 shrink-0" />}
-                    {illustration.unescoMeta.danger ? 'In Danger List' : 'Regular Standing'}
+                    {illustration.unescoMeta.danger ? e('in_danger_list') : e('regular_standing')}
                   </span>
                 </div>
                 <div className="space-y-0.5 col-span-2">
-                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">Ecological Biome</span>
+                  <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('ecological_biome')}</span>
                   <span className="font-bold text-emerald-800 dark:text-emerald-400 flex items-center gap-1.5">
                     <Globe2 className="w-3.5 h-3.5 text-emerald-700 dark:text-emerald-400 shrink-0" />
                     {deriveSiteBiome(illustration.unescoMeta)}
@@ -235,7 +239,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 </div>
                 {(illustration.unescoMeta.latitude !== undefined && illustration.unescoMeta.longitude !== undefined) && (
                   <div className="space-y-0.5">
-                    <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">Coordinates</span>
+                    <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{ed('slave_trade.port_coords_label')}</span>
                     <span className="font-semibold text-stone-800 dark:text-stone-200">
                       {illustration.unescoMeta.latitude.toFixed(4)}°, {illustration.unescoMeta.longitude.toFixed(4)}°
                     </span>
@@ -243,7 +247,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 )}
                 {illustration.unescoMeta.areaHectares !== undefined && illustration.unescoMeta.areaHectares !== '' && (
                   <div className="space-y-0.5">
-                    <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">Inscribed Area</span>
+                    <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('inscribed_area')}</span>
                     <span className="font-semibold text-stone-800 dark:text-stone-200">
                       {Number(illustration.unescoMeta.areaHectares) > 0
                         ? `${Number(illustration.unescoMeta.areaHectares).toLocaleString()} ha`
@@ -257,7 +261,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
             {illustration.description && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 shadow-2xs">
                 <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
-                  {illustration.unescoMeta ? 'Official UNESCO Property Synthesis' : 'Historical Note & Significance'}
+                  {illustration.unescoMeta ? e('unesco_synthesis') : e('historical_note')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
                   {illustration.description}
@@ -268,7 +272,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
             {illustration.unescoMeta?.historicalDescription && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 shadow-2xs">
                 <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
-                  Historical Context &amp; Chronology
+                  {e('historical_context')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
                   {illustration.unescoMeta.historicalDescription}
@@ -279,7 +283,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
             {illustration.unescoMeta?.justification && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-amber-900/5 dark:bg-amber-950/25 border border-amber-900/15 dark:border-amber-500/25 shadow-2xs">
                 <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
-                  Justification for Inscription (OUV)
+                  {e('justification_ouv')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.95rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
                   {illustration.unescoMeta.justification}
@@ -289,7 +293,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 
             <div className="space-y-2.5">
               <span className="text-2xs font-mono uppercase font-bold tracking-wider text-stone-600 dark:text-stone-400">
-                Classification &amp; Categorization
+                {e('classification_heading')}
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {illustration.collectionNames.map((col, idx) => (
@@ -307,11 +311,11 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 
             <div className="space-y-2 pt-1 border-t border-stone-200 dark:border-stone-800">
               <span className="text-2xs font-mono uppercase font-bold tracking-wider text-stone-600 dark:text-stone-400">
-                Research Provenance
+                {e('research_provenance')}
               </span>
               <div className="space-y-1.5 text-[clamp(0.8rem,1.05vw,0.9rem)] font-mono text-stone-600 dark:text-stone-400">
-                <p><strong className="text-stone-900 dark:text-stone-300">{illustration.unescoMeta ? 'Authority / State Party:' : 'Curators / Artists:'}</strong> {illustration.researchers.join(', ')}</p>
-                <p><strong className="text-stone-900 dark:text-stone-300">Identifier:</strong> {illustration.identifier || `SI-OB-${illustration.objectId}`}</p>
+                <p><strong className="text-stone-900 dark:text-stone-300">{illustration.unescoMeta ? e('authority_label') : e('curators_label')}</strong> {illustration.researchers.join(', ')}</p>
+                <p><strong className="text-stone-900 dark:text-stone-300">{e('identifier_label')}</strong> {illustration.identifier || `SI-OB-${illustration.objectId}`}</p>
               </div>
             </div>
 
@@ -325,13 +329,13 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       <ShieldCheck className="w-3.5 h-3.5" />
                     </div>
                     <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-950 dark:text-amber-400">
-                      Attribution &amp; Licensing Metadata
+                      {e('attr_card_heading')}
                     </span>
                   </div>
                   {resolvedLicense && (
                     <span
                       className="font-mono text-3xs font-bold tracking-wide text-amber-950 dark:text-amber-300"
-                      title="Creative Commons Attribution-ShareAlike 3.0 Intergovernmental Organizations"
+                      title={e('cc_full_name')}
                     >
                       {resolvedLicense}
                     </span>
@@ -342,24 +346,24 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 <div className="p-3.5 rounded-xl bg-white/90 dark:bg-stone-900/90 border border-amber-900/15 dark:border-amber-500/20 space-y-2.5 shadow-2xs">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-3xs uppercase font-mono font-bold tracking-wider text-amber-900 dark:text-amber-400">
-                      Curated Attribution Notice
+                      {e('curated_attr_notice')}
                     </span>
                     {resolvedAttributionText && (
                       <button
                         type="button"
                         onClick={onCopyAttribution}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-3xs font-mono font-semibold text-stone-700 dark:text-stone-300 border border-stone-200 dark:border-stone-700 transition-colors cursor-pointer"
-                        title="Copy formal attribution notice"
+                        title={e('copy_formal_notice_tip')}
                       >
                         {hasCopiedAttribution ? (
                           <>
                             <Check className="w-3 h-3 text-emerald-500" />
-                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">Copied!</span>
+                            <span className="text-emerald-700 dark:text-emerald-400 font-bold">{e('copied_bang')}</span>
                           </>
                         ) : (
                           <>
                             <Copy className="w-3 h-3 text-stone-500" />
-                            <span>Copy Notice</span>
+                            <span>{ed('cartography.unesco_copy_notice')}</span>
                           </>
                         )}
                       </button>
@@ -380,14 +384,14 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       </span>
                       <div className="min-w-0">
                         <span className="text-3xs uppercase text-amber-900 dark:text-amber-300 font-bold block">
-                          Photographer / Inscription Photo Credits (Official Attribution)
+                          {e('photo_credits_heading')}
                         </span>
                         <span className="font-bold text-stone-900 dark:text-stone-100 block text-[12.5px] mt-0.5">
                           {resolvedPhotographer}
                         </span>
                         {resolvedAuthorRole && (
                           <span className="text-3xs text-stone-600 dark:text-stone-400 block mt-0.5 font-sans">
-                            Role: {resolvedAuthorRole}
+                            {ed('cartography.unesco_role_prefix')} {resolvedAuthorRole}
                           </span>
                         )}
                       </div>
@@ -400,7 +404,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {resolvedCreator && (
                     <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
                       <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
-                        Creator / State Party
+                        {e('creator_party')}
                       </span>
                       <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedCreator}>
                         {resolvedCreator}
@@ -411,7 +415,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {resolvedInstitution && (
                     <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
                       <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
-                        Institution
+                        {e('institution_label')}
                       </span>
                       <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedInstitution}>
                         {resolvedInstitution}
@@ -422,7 +426,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {resolvedAuthorRole && (
                     <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
                       <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
-                        Author Role / Inscription Agency
+                        {e('author_role_agency')}
                       </span>
                       <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedAuthorRole}>
                         {resolvedAuthorRole}
@@ -433,7 +437,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {resolvedRegistryId && (
                     <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
                       <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
-                        Collection or Registry ID
+                        {e('collection_reg_id')}
                       </span>
                       <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
                         {resolvedRegistryId}
@@ -446,14 +450,14 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 <div className="p-3 rounded-xl bg-white/80 dark:bg-stone-900/70 border border-stone-200/80 dark:border-stone-800 space-y-2.5 text-xs font-mono">
                   <div className="flex flex-col gap-1">
                     <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400">
-                      License Specification
+                      {e('license_spec')}
                     </span>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-stone-900 dark:text-stone-100 font-bold">
                         {resolvedLicense || 'CC BY-SA 3.0 IGO'}
                       </span>
                       <span className="text-stone-600 dark:text-stone-400 text-2xs">
-                        (Creative Commons Attribution-ShareAlike 3.0 Intergovernmental Organizations)
+                        ({e('cc_full_name')})
                       </span>
                     </div>
                   </div>
@@ -461,11 +465,11 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {resolvedRightsStatement && (
                     <div className="flex flex-col gap-1 pt-2 border-t border-stone-200/60 dark:border-stone-800">
                       <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400">
-                        Rights Statement
+                        {ed('cartography.unesco_rights_stmt')}
                       </span>
                       <div className="flex items-center gap-2 flex-wrap">
                         <span className="text-stone-900 dark:text-stone-100 font-bold">
-                          In Copyright - Educational Use Permitted
+                          {e('in_copyright_edu')}
                         </span>
                         <span className="font-mono text-3xs text-stone-500 dark:text-stone-400 truncate">
                           ({resolvedRightsStatement})
@@ -483,9 +487,9 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:hover:bg-stone-200 dark:text-stone-900 text-xs font-mono font-bold transition-all shadow-2xs"
-                      title="Canonical UNESCO World Heritage listing"
+                      title={e('canonical_whc_tip')}
                     >
-                      <span>Canonical UNESCO WHC Listing</span>
+                      <span>{e('canonical_whc_btn')}</span>
                       <ExternalLink className="w-3.5 h-3.5" />
                     </a>
                   )}
@@ -497,10 +501,10 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       rel="noopener noreferrer"
                       download
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-900/15 hover:bg-amber-900/25 dark:bg-amber-400/15 dark:hover:bg-amber-400/25 text-amber-950 dark:text-amber-200 border border-amber-900/25 dark:border-amber-400/30 text-xs font-mono font-bold transition-all shadow-2xs"
-                      title="Download high-resolution archival image"
+                      title={e('download_highres_tip')}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>Archival Image Asset</span>
+                      <span>{e('archival_image_asset')}</span>
                       <ExternalLink className="w-3 h-3 opacity-60" />
                     </a>
                   )}
@@ -512,7 +516,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1 text-2xs font-mono text-amber-900 dark:text-amber-400 hover:underline px-2 py-1"
                     >
-                      <span>CC BY-SA 3.0 IGO Terms</span>
+                      <span>{e('cc_terms_btn')}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   )}
@@ -540,7 +544,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-stone-900 hover:bg-stone-800 text-white dark:bg-stone-100 dark:hover:bg-stone-200 dark:text-stone-900 text-xs font-mono font-bold transition-all w-full justify-center shadow-sm"
                 >
-                  <span>{illustration.unescoMeta ? 'View Official UNESCO WHC Dossier' : 'View in External Repository'}</span>
+                  <span>{illustration.unescoMeta ? e('view_whc_dossier') : e('view_external_repo')}</span>
                   <ExternalLink className="w-3.5 h-3.5" />
                 </a>
               </div>
@@ -553,10 +557,10 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
           <div className="space-y-5">
             <div className="space-y-1.5">
               <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
-                Academic Citation Generator
+                {e('cite_gen_heading')}
               </span>
               <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-600 dark:text-stone-400 leading-[1.65]">
-                Copy standardized bibliographic references formatted for research publications and academic monographs.
+                {e('cite_gen_desc')}
               </p>
             </div>
 
@@ -594,12 +598,12 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {hasCopiedCitation ? (
                     <>
                       <Check className="w-4 h-4 text-emerald-300" />
-                      <span>Copied to Clipboard!</span>
+                      <span>{e('copied_clipboard')}</span>
                     </>
                   ) : (
                     <>
                       <Copy className="w-4 h-4" />
-                      <span>Copy Formatted Citation</span>
+                      <span>{e('copy_formatted_cite')}</span>
                     </>
                   )}
                 </button>
@@ -607,14 +611,14 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 {/* Reference Manager File Downloads */}
                 <div className="p-3 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
                   <span className="text-3xs font-mono uppercase font-bold tracking-wider text-stone-500 dark:text-stone-400 block">
-                    Export Reference Files
+                    {e('export_ref_files')}
                   </span>
                   <div className="grid grid-cols-3 gap-1.5">
                     <button
                       type="button"
                       onClick={onExportBibTeX}
                       className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
-                      title="Download BibTeX (.bib) for LaTeX/Overleaf"
+                      title={e('download_bib_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                       <span>.BIB</span>
@@ -623,7 +627,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       type="button"
                       onClick={onExportRIS}
                       className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
-                      title="Download RIS (.ris) for Zotero/EndNote/Mendeley"
+                      title={e('download_ris_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                       <span>.RIS</span>
@@ -632,7 +636,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                       type="button"
                       onClick={onExportCSL}
                       className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
-                      title="Download CSL-JSON (.json)"
+                      title={e('download_csl_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />
                       <span>.JSON</span>
@@ -650,12 +654,12 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                   {isExportingPDF ? (
                     <>
                       <Loader2 className="w-4 h-4 motion-safe:animate-spin text-amber-700 dark:text-amber-400" />
-                      <span>Rendering High-DPI PDF...</span>
+                      <span>{e('rendering_pdf')}</span>
                     </>
                   ) : (
                     <>
                       <FileDown className="w-4 h-4 text-amber-700 dark:text-amber-400" />
-                      <span>Export High-DPI Archival PDF</span>
+                      <span>{e('export_pdf_btn')}</span>
                     </>
                   )}
                 </button>

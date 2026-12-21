@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { EpistemicMode } from '../../data/slaveVoyagesTypes';
 import { Info, HelpCircle, CheckCircle2, Sliders, AlertTriangle } from 'lucide-react';
 import { AtlasDialog } from '../common/AtlasDialog';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface EpistemicStatusBadgeProps {
   currentMode: EpistemicMode;
@@ -20,6 +21,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
   imputedCount,
   observedCount
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const [showModal, setShowModal] = useState(false);
 
   const getBadgeStyle = () => {
@@ -28,22 +30,22 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
         return {
           bg: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-800 dark:text-emerald-300',
           dot: 'bg-emerald-500',
-          label: 'Observed Archival Data',
-          sub: 'Primary logbook & manifest records only'
+          label: ed('epist_b.mode_obs_label'),
+          sub: ed('epist_b.mode_obs_sub')
         };
       case 'imputed':
         return {
           bg: 'bg-amber-500/10 border-amber-500/30 text-amber-800 dark:text-amber-300',
           dot: 'bg-amber-500',
-          label: 'Observed + Imputed (IMP)',
-          sub: 'Eltis-Richardson standard methodology'
+          label: ed('epist_b.mode_imp_label'),
+          sub: ed('epist_b.mode_imp_sub')
         };
       case 'estimates':
         return {
           bg: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-800 dark:text-indigo-300',
           dot: 'bg-indigo-500',
-          label: 'Historical Estimates Model',
-          sub: 'Demographic macro-projections'
+          label: ed('epist_b.mode_est_label'),
+          sub: ed('epist_b.mode_est_sub')
         };
     }
   };
@@ -62,10 +64,10 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                 ? 'bg-white dark:bg-zinc-800 text-emerald-800 dark:text-emerald-300 shadow-xs font-bold'
                 : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
-            title="Show only records explicitly documented in surviving logbooks and manifests"
+            title={ed('epist_b.btn_obs_title')}
           >
             <span className="w-2 h-2 rounded-full bg-emerald-500" />
-            <span>Observed Data</span>
+            <span>{ed('epist_b.btn_obs')}</span>
           </button>
 
           <button
@@ -75,10 +77,10 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                 ? 'bg-white dark:bg-zinc-800 text-amber-800 dark:text-amber-300 shadow-xs font-bold'
                 : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
-            title="Recommended standard: Combines observed data with statistical imputation for missing variables"
+            title={ed('epist_b.btn_imp_title')}
           >
             <span className="w-2 h-2 rounded-full bg-amber-500" />
-            <span>Observed + Imputed</span>
+            <span>{ed('epist_b.btn_imp')}</span>
           </button>
 
           <button
@@ -88,10 +90,10 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                 ? 'bg-white dark:bg-zinc-800 text-indigo-800 dark:text-indigo-300 shadow-xs font-bold'
                 : 'text-zinc-700 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
             }`}
-            title="Macro demographic estimates accounting for missing/clandestine voyages"
+            title={ed('epist_b.btn_est_title')}
           >
             <span className="w-2 h-2 rounded-full bg-indigo-500" />
-            <span>Historical Estimates</span>
+            <span>{ed('epist_b.btn_est')}</span>
           </button>
         </div>
       ) : (
@@ -105,10 +107,10 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
       <button
         onClick={() => setShowModal(true)}
         className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-mono transition-colors px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
-        aria-label="Epistemic status and methodology explanation"
+        aria-label={ed('epist_b.note_aria')}
       >
         <HelpCircle className="w-3.5 h-3.5" />
-        <span>Epistemic Note</span>
+        <span>{ed('epist_b.note_btn')}</span>
       </button>
 
       {/* Epistemic Detail Modal */}
@@ -116,7 +118,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
         <AtlasDialog
           isOpen={showModal}
           onClose={() => setShowModal(false)}
-          label="Epistemic Certainty in SlaveVoyages"
+          label={ed('epist_b.modal_title')}
           overlayClassName="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs"
           className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in duration-150 text-left"
         >
@@ -127,14 +129,14 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                 </div>
                 <div>
                   <h3 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100">
-                    Epistemic Certainty in SlaveVoyages
+                    {ed('epist_b.modal_title')}
                   </h3>
-                  <p className="text-xs text-zinc-500">Methodological distinction of quantitative data</p>
+                  <p className="text-xs text-zinc-500">{ed('epist_b.modal_sub')}</p>
                 </div>
               </div>
               <button
                 type="button"
-                aria-label="Close epistemic note"
+                aria-label={ed('epist_b.close_aria')}
                 onClick={() => setShowModal(false)}
                 className="p-1.5 rounded-lg hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 cursor-pointer"
               >
@@ -144,37 +146,37 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
 
             <div className="space-y-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">
               <p>
-                A core principle of the <strong className="text-zinc-900 dark:text-zinc-100">SlaveVoyages</strong> project (David Eltis, David Richardson et al.) is that <em>not all historical numbers carry equal epistemic certainty</em>.
+                {ed('epist_b.intro_pre')} <strong className="text-zinc-900 dark:text-zinc-100">SlaveVoyages</strong> {ed('epist_b.intro_mid')} <em>{ed('epist_b.intro_emph')}</em>.
               </p>
 
               <div className="space-y-2 pt-1">
                 <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/40">
                   <div className="flex items-center gap-1.5 font-bold text-emerald-900 dark:text-emerald-300 mb-1">
                     <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                    <span>1. Observed Archival Data</span>
+                    <span>{ed('epist_b.c1_title')}</span>
                   </div>
                   <p className="text-2xs text-emerald-800/80 dark:text-emerald-300/80">
-                    Values recorded verbatim in surviving historical sources (customs ledgers, captain logbooks, port clearance registers). Many voyages only recorded either embarked or disembarked totals, resulting in partial totals.
+                    {ed('epist_b.c1_body')}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/40">
                   <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-300 mb-1">
                     <span className="w-2 h-2 rounded-full bg-amber-500" />
-                    <span>2. Observed + Imputed (IMP - Standard Model)</span>
+                    <span>{ed('epist_b.c2_title')}</span>
                   </div>
                   <p className="text-2xs text-amber-800/80 dark:text-amber-300/80">
-                    Calculated using peer-reviewed statistical regression algorithms for the <strong>seven major imputed variables</strong>: Year, National Carrier, Tonnage, Port of Departure, Captives Embarked, Captives Disembarked, and Middle Passage Mortality.
+                    {ed('epist_b.c2_pre')} <strong>{ed('epist_b.c2_bold')}</strong>: {ed('epist_b.c2_post')}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-800/40">
                   <div className="flex items-center gap-1.5 font-bold text-indigo-900 dark:text-indigo-300 mb-1">
                     <span className="w-2 h-2 rounded-full bg-indigo-500" />
-                    <span>3. Historical Estimates (Macro Demographic Bound)</span>
+                    <span>{ed('epist_b.c3_title')}</span>
                   </div>
                   <p className="text-2xs text-indigo-800/80 dark:text-indigo-300/80">
-                    Continental estimates estimating ~12.52 million embarked and ~10.70 million disembarked captives between 1501 and 1866, accounting for unrecorded early Portuguese voyages and clandestine post-1808 traffic.
+                    {ed('epist_b.c3_body')}
                   </p>
                 </div>
               </div>
@@ -186,7 +188,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
                 onClick={() => setShowModal(false)}
                 className="px-4 py-2 bg-zinc-900 dark:bg-zinc-100 text-white dark:text-zinc-900 text-xs font-bold rounded-xl hover:opacity-90 transition-opacity cursor-pointer"
               >
-                Understood
+                {ed('epist_b.understood')}
               </button>
             </div>
         </AtlasDialog>

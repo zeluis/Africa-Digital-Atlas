@@ -13,7 +13,7 @@ import {
   useUnescoHeritageSitesLoaded
 } from '../data/unescoHeritageRegistry';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { useOptionalTranslation } from '../i18n/LanguageContext';
+import { useOptionalTranslation, useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { AfricanRegion } from '../data/types';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
@@ -145,8 +145,8 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   };
   const i18n = useOptionalTranslation();
   const activeLanguage = i18n?.language ?? 'en';
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const e = useLocaleNamespace('editorial');
   const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
   const extendedLoaded = useAtlasExtendedLoaded();
@@ -436,9 +436,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             <EditorialCard
               category={tOr('overview.editorial_cat', 'CONTINENTAL TRAJECTORY')}
               title={tOr('overview.editorial_title', 'The Demographic Dividend and Single-Market Convergence')}
-              subtitle={tOr('overview.editorial_sub', 'How demographic expansion and AfCFTA integration are restructuring African economic gravity')}
-              narrative={tOr('overview.editorial_body', 'With over 1.48 billion people and a median age below 20 years, Africa represents the fastest-growing workforce globally. Macroeconomic structural realignments—accelerated by the African Continental Free Trade Area (AfCFTA)—are unlocking intra-continental manufacturing, digital services, and sustainable energy corridors.')}
-              readMoreContent={tOr('overview.editorial_more', 'Harmonized regional data indicates that regional economic communities (ECOWAS, EAC, SADC) are increasingly converging on standard customs classifications, renewable grid interconnects, and cross-border digital payment systems (PAPSS). This statistical atlas provides continuous verification across trade velocity, human capital investment, and environmental stewardship.')}
+              subtitle={e('overview.editorial_sub')}
+              narrative={e('overview.editorial_body')}
+              readMoreContent={e('overview.editorial_more')}
               authorOrSource={tOr('overview.editorial_source', 'African Geospatial Research Initiative')}
               regionalAccent="#10b981"
               actionText={tOr('overview.editorial_cta', 'Explore 50+ Time-Series Indicators')}
@@ -565,7 +565,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             <div className="font-semibold text-xs text-zinc-800 dark:text-zinc-200 group-hover:text-zinc-950 dark:group-hover:text-zinc-100">
                               {item.entity.name}
                             </div>
-                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
+                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">
+                              {tOr(`nav.${item.entity.region.toLowerCase().replace(/\s+/g, '_')}`, item.entity.region)}
+                            </span>
                           </div>
                         </div>
                         <div className="text-right">
@@ -606,7 +608,9 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                             <div className="font-semibold text-xs text-zinc-800 dark:text-zinc-200 group-hover:text-zinc-950 dark:group-hover:text-zinc-100">
                               {item.entity.name}
                             </div>
-                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">{item.entity.region}</span>
+                            <span className="text-3xs text-zinc-600 dark:text-zinc-400">
+                              {tOr(`nav.${item.entity.region.toLowerCase().replace(/\s+/g, '_')}`, item.entity.region)}
+                            </span>
                           </div>
                         </div>
                         <div className="text-right">
@@ -636,7 +640,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <Compass className="w-5 h-5 text-emerald-500" /> {tOr('overview.obs_title', 'Curated Research Observatories & Monographs')}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {tOr('overview.obs_sub', 'Direct doorways into primary historical datasets, transatlantic genomics, and quantitative econometric studies.')}
+                {e('overview.obs_sub')}
               </p>
             </div>
 
@@ -644,7 +648,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ExplorationCard
                 title={tOr('overview.obs_tast_title', 'Transatlantic Slave Trade GIS')}
                 badge={tOr('overview.obs_tast_badge', '36,108 VOYAGES')}
-                description={tOr('overview.obs_tast_desc', 'Interactive spatial network tracing 36,108 archival maritime voyages, 47 African embarkation forts, and hydrodynamic trade wind corridors across the Atlantic.')}
+                description={e('overview.obs_tast_desc')}
                 actionPrompt={tOr('overview.obs_tast_cta', 'Launch Voyages Explorer')}
                 onClick={() => onNavigateTab('slave-trade')}
                 regionalAccent="#f59e0b"
@@ -653,7 +657,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ExplorationCard
                 title={tOr('overview.obs_tree_title', 'Sovereign Ethnic Tree of Life')}
                 badge={tOr('overview.obs_tree_badge', '310 LINEAGES')}
-                description={tOr('overview.obs_tree_desc', 'Full-vector phylogenetic radial tree mapping 310 ethnolinguistic lineages across the African continent and the transatlantic diaspora.')}
+                description={e('overview.obs_tree_desc')}
                 actionPrompt={tOr('overview.obs_tree_cta', 'Launch Ethnic Tree')}
                 onClick={() => onNavigateTab('ethnic-tree')}
                 regionalAccent="#10b981"
@@ -662,7 +666,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ExplorationCard
                 title={tOr('overview.obs_mol_title', 'Molecular & Genetic Legacies')}
                 badge={tOr('overview.obs_mol_badge', 'GENOMIC MONOGRAPH')}
-                description={tOr('overview.obs_mol_desc', 'Scholarly treatise on continental genetic divergence, chromosomal lineages, sickle cell selection gradients, and mitochondrial diversity.')}
+                description={e('overview.obs_mol_desc')}
                 actionPrompt={tOr('overview.obs_mol_cta', 'Open Monograph')}
                 onClick={() => onNavigateTab('molecular-legacies')}
                 regionalAccent="#6366f1"
@@ -671,7 +675,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ExplorationCard
                 title={tOr('overview.obs_inst_title', 'Pre-Colonial State Institutions')}
                 badge={tOr('overview.obs_inst_badge', 'ECONOMETRIC STUDY')}
-                description={tOr('overview.obs_inst_desc', "Quantitative econometric analysis investigating long-term extraction costs, Nathan Nunn's slave export vulnerability index, and colonial commercial monopsonies.")}
+                description={e('overview.obs_inst_desc')}
                 actionPrompt={tOr('overview.obs_inst_cta', 'Open Master Report')}
                 onClick={() => onNavigateTab('african-development-foundations')}
                 regionalAccent="#d97706"
@@ -680,7 +684,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ExplorationCard
                 title={tOr('overview.obs_lang_title', 'Linguistic Diversity Matrix')}
                 badge={tOr('overview.obs_lang_badge', '2,000+ LANGUAGES')}
-                description={tOr('overview.obs_lang_desc', 'Explore the 6 major African language phyla (Niger-Congo, Afroasiatic, Nilo-Saharan, Austronesian, Khoisan, Indo-European) with national distribution matrices and audio specimens.')}
+                description={e('overview.obs_lang_desc')}
                 actionPrompt={tOr('overview.obs_lang_cta', 'Launch Linguistics Workspace')}
                 onClick={() => onNavigateTab('languages')}
                 regionalAccent="#06b6d4"
@@ -691,8 +695,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 badge={unescoPropertyCount > 0 ? `${unescoPropertyCount} ${tOr('overview.obs_whc_props', 'PROPERTIES')}` : 'UNESCO WHC'}
                 description={
                   unescoPropertyCount > 0 && heritageNationsCount > 0
-                    ? `${tOr('overview.obs_whc_desc_prefix', 'Curated cultural and natural landmarks across')} ${heritageNationsCount} ${tOr('overview.obs_whc_desc_mid', 'African nations')} (${unescoTotalRegistryCount} ${tOr('overview.obs_whc_desc_reg', 'Africa & Arab States registry records')}) ${tOr('overview.obs_whc_desc_suffix', 'with inscription criteria, danger status monitoring, and spatial coordinate mapping.')}`
-                    : tOr('overview.obs_whc_desc_fallback', 'Curated cultural and natural landmarks across Africa and Arab States with inscription criteria, danger status monitoring, and spatial coordinate mapping.')
+                    ? e('overview.obs_whc_desc_tpl')
+                        .replace('{nations}', String(heritageNationsCount))
+                        .replace('{records}', String(unescoTotalRegistryCount))
+                    : e('overview.obs_whc_desc_fallback')
                 }
                 actionPrompt={tOr('overview.obs_whc_cta', 'Launch Heritage Explorer')}
                 onClick={() => onNavigateTab('heritage')}
@@ -715,7 +721,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 <ShieldCheck className="w-5 h-5 text-emerald-500" /> {tOr('overview.prov_title', 'Methodological Standards & Provenance Registry')}
               </h3>
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                {tOr('overview.prov_sub', 'Rigorous data harmonization criteria, license documentation, and multilateral API verification registries.')}
+                {e('overview.prov_sub')}
               </p>
             </div>
 
@@ -723,7 +729,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ReferenceCard
                 sourceAgency="World Bank Group"
                 indicatorCode="WDI.2024.REV3"
-                methodologyNote={tOr('overview.prov_wb_note', 'Macroeconomic and demographic series harmonized via World Development Indicators API. Currency figures standardized in constant 2015 USD and nominal 2024 USD.')}
+                methodologyNote={e('overview.prov_wb_note')}
                 updateCadence={tOr('overview.prov_wb_cadence', 'Quarterly Sync')}
                 license={tOr('overview.prov_wb_license', 'CC-BY 4.0 Open Access')}
                 verifiedYear={2024}
@@ -733,7 +739,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               <ReferenceCard
                 sourceAgency="UN DESA Population Division"
                 indicatorCode="WPP.2024.M49"
-                methodologyNote={tOr('overview.prov_un_note', 'Population estimates, fertility rates, median age, and urban distribution ratios indexed under UN Geoscheme M49 continental standard definitions.')}
+                methodologyNote={e('overview.prov_un_note')}
                 updateCadence={tOr('overview.prov_un_cadence', 'Biennial Revision')}
                 license={tOr('overview.prov_un_license', 'Public Domain (UN Open Data)')}
                 verifiedYear={2024}
@@ -745,8 +751,11 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 indicatorCode={unescoPropertyCount > 0 ? `WHC.STAT.${unescoPropertyCount}` : 'WHC.STAT.AFR'}
                 methodologyNote={
                   unescoPropertyCount > 0 && heritageNationsCount > 0
-                    ? `${unescoPropertyCount} ${tOr('overview.prov_whc_prefix', 'inscribed cultural and natural properties across')} ${heritageNationsCount} ${tOr('overview.prov_whc_mid', 'African state parties')} (${unescoTotalRegistryCount} ${tOr('overview.obs_whc_desc_reg', 'Africa & Arab States registry records')}), ${tOr('overview.prov_whc_suffix', 'including danger list status tracking and geospatial boundary polygons.')}`
-                    : tOr('overview.prov_whc_fallback', 'Inscribed cultural and natural properties across African state parties and Arab States, including danger list status tracking and geospatial boundary polygons.')
+                    ? e('overview.prov_whc_tpl')
+                        .replace('{props}', String(unescoPropertyCount))
+                        .replace('{nations}', String(heritageNationsCount))
+                        .replace('{records}', String(unescoTotalRegistryCount))
+                    : e('overview.prov_whc_fallback')
                 }
                 updateCadence={tOr('overview.prov_whc_cadence', 'Annual Committee Session')}
                 license={tOr('overview.prov_whc_license', 'Open UNESCO Metadata')}

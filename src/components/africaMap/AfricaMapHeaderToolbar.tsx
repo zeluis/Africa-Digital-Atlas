@@ -25,7 +25,7 @@ import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { CartographicScaleBar } from '../cartography/CartographicScaleBar';
 import { triggerHaptic } from '../../utils/mobileHaptics';
-import { useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { AfricanRegion } from '../../data/types';
 import {
   AKP_CHOROPLETH_METRICS,
@@ -158,9 +158,9 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
   onOpenAnalyticsCorrelation,
   liveOverrideCount = 0,
 }) => {
-  const i18n = useOptionalTranslation();
-  const tOr = (key: string, enExact: string) =>
-    i18n && i18n.language !== 'en' ? i18n.t(key, enExact) : enExact;
+  const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
+  const mht = (k: string) => ed(`mht.${k}`);
 
   return (
     <div
@@ -184,14 +184,14 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 {tOr('map.heading', 'African Map')}
               </h2>
               <span className="text-3xs font-mono font-semibold text-zinc-500 dark:text-zinc-400">
-                · {isFinalMode ? tOr('map.mode_authentic', 'Authentic') : 'UN M49'}
+                · {isFinalMode ? tOr('map.mode_authentic', 'Authentic') : mht('un_m49')}
               </span>
             </div>
           </div>
 
           <div
             role="radiogroup"
-            aria-label="Cartographic Map Mode"
+            aria-label={mht('mode_group_aria')}
             className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl relative overflow-x-auto scrollbar-none max-w-full"
           >
             <button
@@ -202,7 +202,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="Curated original colors extracted from vector atlas"
+              title={mht('mode_auth_tip')}
             >
               {mapMode === 'authentic_palette' && (
                 <m.div
@@ -223,7 +223,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="Antique Parchment Cartography Map"
+              title={mht('mode_ant_tip')}
             >
               {mapMode === 'antique_parchment' && (
                 <m.div
@@ -244,7 +244,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="Socio-economic indicator choropleth"
+              title={mht('mode_choro_tip')}
             >
               {mapMode === 'choropleth' && (
                 <m.div
@@ -265,7 +265,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="Bivariate 2D choropleth"
+              title={mht('mode_biv_tip')}
             >
               {mapMode === 'bivariate' && (
                 <m.div
@@ -286,7 +286,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
               }`}
-              title="UN Geoscheme regional macro grouping"
+              title={mht('mode_schem_tip')}
             >
               {mapMode === 'un_geoscheme' && (
                 <m.div
@@ -359,7 +359,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 onClick={() => setIsExportMenuOpen(prev => !prev)}
                 disabled={isExporting || isExportingSvg}
                 className="flex items-center gap-1 px-2.5 py-1 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-2xs font-semibold transition-all shadow-xs cursor-pointer active:scale-95 disabled:opacity-50"
-                title="Export High-Resolution Vector/Raster Map"
+                title={mht('export_tip')}
               >
                 {isExporting || isExportingSvg ? (
                   <Loader2 className="w-3 h-3 motion-safe:animate-spin" />
@@ -409,7 +409,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 pt-1.5 border-t border-zinc-200/70 dark:border-zinc-800/70">
         <div
           role="toolbar"
-          aria-label="Unified Cartographic Controls"
+          aria-label={mht('controls_aria')}
           className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl shadow-2xs gap-0.5 overflow-x-auto scrollbar-none max-w-full relative"
         >
           <button
@@ -422,7 +422,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 ? 'text-white font-bold'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
             }`}
-            title="Filter by UN M49 Sub-regions & Regional Economic Blocs (ECOWAS, SADC, EAC, AMU, ECCAS, COMESA)"
+            title={mht('deck_reg_tip')}
           >
             {isUnifiedDeckOpen && unifiedDeckTab === 'regions' && (
               <m.div
@@ -458,7 +458,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 ? 'text-white font-bold'
                 : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
             }`}
-            title="UNESCO Sites, Admin-1, Minerals, Graticule/Cartouche, AKP Registry & Cite (DOI)"
+            title={mht('deck_atlas_tip')}
           >
             {isUnifiedDeckOpen && unifiedDeckTab === 'atlas' && (
               <m.div
@@ -489,7 +489,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
               }`}
-              title="Clean Power & Dams, Biosphere Reserves, and Continental Flows"
+              title={mht('deck_flows_tip')}
             >
               {isUnifiedDeckOpen && unifiedDeckTab === 'flows' && (
                 <m.div
@@ -521,7 +521,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
               }`}
-              title="Toggle Admin-1 Subdivisions Inspector"
+              title={mht('deck_insp_tip')}
             >
               {isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') && (
                 <m.div
@@ -553,7 +553,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                   ? 'text-white font-bold'
                   : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
               }`}
-              title="Toggle 9-Layer Thematic Overlays Deck"
+              title={mht('deck_layers_tip')}
             >
               {isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') && (
                 <m.div
@@ -593,7 +593,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                 onResetZoom();
               }}
               className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
-              title="Clear active region or bloc filter and show all 54 nations"
+              title={mht('reset_scope_tip')}
             >
               {tOr('map.reset_scope', 'Reset Scope')}
             </button>
@@ -603,14 +603,14 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
               type="button"
               onClick={() => atlasModalStore.openApiHub()}
               className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300/80 dark:border-emerald-700/80 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer shrink-0 tabular-nums"
-              title={`${liveOverrideCount} live API session override${liveOverrideCount === 1 ? '' : 's'} active — click to open Multi-Source API Hub`}
+              title={mht('live_tip').replace('{count}', String(liveOverrideCount))}
             >
               <Activity className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
-              <span>Live ({liveOverrideCount})</span>
+              <span>{mht('live_badge').replace('{count}', String(liveOverrideCount))}</span>
             </button>
           )}
           <span className="hidden xl:inline text-2xs font-mono text-zinc-500 dark:text-zinc-400 select-none">
-            54 Nations · 1,017 Admin-1 · {unescoSitesCount} UNESCO
+            {mht('stats_line').replace('{unesco}', String(unescoSitesCount))}
           </span>
         </div>
       </div>
@@ -664,7 +664,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                           key={m.id}
                           type="button"
                           onClick={() => setActiveMetric(m.id)}
-                          title={`${m.label} — Source: ${m.source}`}
+                          title={`${m.label} — ${mht('src_label')} ${m.source}`}
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                             isSelected
                               ? 'bg-cyan-600 text-white shadow-xs font-bold ring-2 ring-cyan-500/30'

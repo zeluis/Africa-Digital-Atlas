@@ -8,6 +8,7 @@ import {
   Layers,
 } from 'lucide-react';
 import type { EthnicNode, CoreClusterNode } from '../../data/ethnicTreeData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface EthnicTreeInfoCardsProps {
   selectedNode: EthnicNode | null;
@@ -25,7 +26,9 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
   onCloseCluster,
   onSelectReport,
   onNavigateToSlaveTrade,
-}) => (
+}) => {
+  const e = useLocaleNamespace('editorial');
+  return (
   <>
     {/* Floating Desktop Info Surface Card */}
     {selectedNode && (
@@ -50,7 +53,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
           <button
             type="button"
             onClick={onCloseNode}
-            aria-label="Close ethnic node details"
+            aria-label={e('ethnic_tree.info_close_node')}
             className="p-1 rounded-xl hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -62,7 +65,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
           <div className="max-h-[min(52vh,360px)] overflow-y-auto stable-gutter sleek-scrollbar-amber pr-1 pb-4 space-y-3 text-xs">
             {/* Demographic TAST share metric */}
             <div className="flex items-center justify-between p-2.5 rounded-2xl bg-zinc-900/80 border border-zinc-800/80">
-              <span className="text-zinc-400 font-medium">Estimated TAST Share:</span>
+              <span className="text-zinc-400 font-medium">{e('ethnic_tree.info_est_share')}:</span>
               <span className="font-mono font-bold text-amber-400 text-sm">
                 {selectedNode.percentage}%
               </span>
@@ -70,7 +73,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
 
             {/* Linguistic classification */}
             <div className="flex items-center justify-between px-1">
-              <span className="text-zinc-400">Linguistic Phylum:</span>
+              <span className="text-zinc-400">{e('ethnic_tree.info_phylum')}:</span>
               <span className="text-zinc-200 font-medium truncate max-w-[200px]">
                 {selectedNode.linguisticFamily}
               </span>
@@ -79,13 +82,13 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
             {/* Embarkation & diaspora context */}
             <div className="space-y-1 bg-zinc-900/50 p-2.5 rounded-xl border border-zinc-800/60">
               <div className="text-3xs uppercase font-mono tracking-wider text-amber-400 font-semibold">
-                Historical Context & Embarkation
+                {e('ethnic_tree.info_context_heading')}
               </div>
               <p className="text-zinc-300 leading-relaxed text-2xs">
                 {selectedNode.tastContext}
               </p>
               <p className="text-3xs text-zinc-400 pt-1">
-                <strong className="text-zinc-300">Ports:</strong> {selectedNode.historicalEmbarkation}
+                <strong className="text-zinc-300">{e('ethnic_tree.info_ports', 'Ports')}:</strong> {selectedNode.historicalEmbarkation}
               </p>
             </div>
           </div>
@@ -108,7 +111,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
             >
               <span className="flex items-center gap-2">
                 <Globe2 className="w-3.5 h-3.5 text-blue-400" />
-                <span>Wikipedia Encyclopedia</span>
+                <span>{e('ethnic_tree.info_wiki_link')}</span>
               </span>
               <ExternalLink className="w-3 h-3 text-zinc-500 group-hover:text-zinc-300" />
             </a>
@@ -122,7 +125,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
             >
               <span className="flex items-center gap-2">
                 <BookOpen className="w-3.5 h-3.5 text-amber-400" />
-                <span>Read Cited Master Report</span>
+                <span>{e('ethnic_tree.info_read_report')}</span>
               </span>
               <ChevronRight className="w-3 h-3 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
             </button>
@@ -148,13 +151,13 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
               </h3>
             </div>
             <p className="text-xs text-amber-400 font-mono mt-0.5">
-              Primary Embarkation Focus ({selectedCluster.percentage}% Volume)
+              {e('ethnic_tree.info_cluster_sub').replace('{pct}', String(selectedCluster.percentage))}
             </p>
           </div>
           <button
             type="button"
             onClick={onCloseCluster}
-            aria-label="Close cluster details"
+            aria-label={e('ethnic_tree.info_close_cluster')}
             className="p-1 rounded-xl hover:bg-zinc-800 text-zinc-400 hover:text-white transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -180,7 +183,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
             >
               <span className="flex items-center gap-2">
                 <Layers className="w-3.5 h-3.5 text-emerald-400" />
-                <span>Explore Voyage Database & Flow Map</span>
+                <span>{e('ethnic_tree.info_explore_voyages')}</span>
               </span>
               <ChevronRight className="w-3 h-3 text-emerald-400 group-hover:translate-x-0.5 transition-transform" />
             </button>
@@ -189,6 +192,7 @@ export const EthnicTreeInfoCards: React.FC<EthnicTreeInfoCardsProps> = ({
       </div>
     )}
   </>
-);
+  );
+};
 
 export default EthnicTreeInfoCards;
