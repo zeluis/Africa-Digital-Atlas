@@ -32,9 +32,13 @@ interface ActualSvgOverlayViewerProps {
   onNavigateToSlaveTrade?: () => void;
 }
 
-// Built-in pristine Authentic SVG representation of the Transatlantic Ethnic Tree of Life
-// All paths, arcs, clusters, and typography are defined as pure vector geometry.
-const DEFAULT_AUTHENTIC_SVG = `
+const escapeSvgXml = (raw: string): string =>
+  raw.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function buildDefaultAuthenticSvg(ed: ReturnType<typeof useLocaleNamespace>): string {
+  const tx = (k: string) => escapeSvgXml(ed(k));
+  const volFmt = (pct: string) => escapeSvgXml(ed('et_svg.volume_fmt', { pct }) || `${pct} Volume`);
+  return `
 <svg id="authentic-ethnic-tree-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 2000 2000" width="100%" height="100%">
   <defs>
     <radialGradient id="auth-grad-bg" cx="50%" cy="50%" r="50%">
@@ -83,22 +87,22 @@ const DEFAULT_AUTHENTIC_SVG = `
     <!-- West Central Africa -->
     <g id="cluster-west-central" data-cluster="west-central" transform="translate(1180, 920)">
       <circle r="72" fill="#065F46" fill-opacity="0.4" stroke="#10B981" stroke-width="3" />
-      <text y="-6" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="14">WEST CENTRAL</text>
-      <text y="14" text-anchor="middle" fill="#A7F3D0" font-family="monospace" font-size="11">45.0% Volume</text>
+      <text y="-6" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="14">${tx('et_svg.cluster_wca')}</text>
+      <text y="14" text-anchor="middle" fill="#A7F3D0" font-family="monospace" font-size="11">${volFmt('45.0%')}</text>
     </g>
 
     <!-- Bight of Benin & Biafra -->
     <g id="cluster-bights" data-cluster="bight-coastal" transform="translate(1080, 1160)">
       <circle r="84" fill="#78350F" fill-opacity="0.4" stroke="#F59E0B" stroke-width="3" />
-      <text y="-8" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="14">BIGHTS OF BENIN &amp; BIAFRA</text>
-      <text y="12" text-anchor="middle" fill="#FDE68A" font-family="monospace" font-size="11">32.6% Volume</text>
+      <text y="-8" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="14">${tx('et_svg.cluster_bights')}</text>
+      <text y="12" text-anchor="middle" fill="#FDE68A" font-family="monospace" font-size="11">${volFmt('32.6%')}</text>
     </g>
 
     <!-- Senegambia & Cabo Verde Crucible -->
     <g id="cluster-senegambia" data-cluster="creole-sudanic" transform="translate(820, 780)">
       <circle r="65" fill="#4C1D95" fill-opacity="0.4" stroke="#8B5CF6" stroke-width="3" />
-      <text y="-6" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="13">SENEGAMBIA &amp; CREOLE</text>
-      <text y="14" text-anchor="middle" fill="#DDD6FE" font-family="monospace" font-size="11">12.4% Volume</text>
+      <text y="-6" text-anchor="middle" fill="#FFFFFF" font-family="system-ui, sans-serif" font-weight="700" font-size="13">${tx('et_svg.cluster_creole')}</text>
+      <text y="14" text-anchor="middle" fill="#DDD6FE" font-family="monospace" font-size="11">${volFmt('12.4%')}</text>
     </g>
   </g>
 
@@ -108,19 +112,20 @@ const DEFAULT_AUTHENTIC_SVG = `
 
   <!-- Peripheral Country Nodes -->
   <g id="country-perimeter-nodes" fill="#FFFFFF" font-family="system-ui, sans-serif" font-size="12" font-weight="600">
-    <text x="1560" y="1190" fill="#34D399">ANGOLA / CONGO</text>
-    <text x="1420" y="1460" fill="#FBBF24">NIGERIA (BIAFRA / BONNY)</text>
-    <text x="760" y="1580" fill="#F59E0B">BENIN / DAHOMEY (OUIDAH)</text>
-    <text x="460" y="1360" fill="#FACC15">GHANA (ELMINA / CAPE COAST)</text>
-    <text x="320" y="1100" fill="#FB923C">LIBERIA &amp; CÔTE D'IVOIRE</text>
-    <text x="310" y="850" fill="#F87171">SIERRA LEONE (BUNCE ISLAND)</text>
-    <text x="410" y="550" fill="#F472B6">SENEGAMBIA &amp; GUINEA</text>
-    <text x="760" y="380" fill="#A78BFA">CABO VERDE ARCHIPELAGO</text>
-    <text x="1310" y="460" fill="#38BDF8">CHAD &amp; CENTRAL SAHEL</text>
-    <text x="1620" y="790" fill="#60A5FA">MOZAMBIQUE &amp; MADAGASCAR</text>
+    <text x="1560" y="1190" fill="#34D399">${tx('et_svg.node_angola')}</text>
+    <text x="1420" y="1460" fill="#FBBF24">${tx('et_svg.node_nigeria')}</text>
+    <text x="760" y="1580" fill="#F59E0B">${tx('et_svg.node_benin')}</text>
+    <text x="460" y="1360" fill="#FACC15">${tx('et_svg.node_ghana')}</text>
+    <text x="320" y="1100" fill="#FB923C">${tx('et_svg.node_liberia')}</text>
+    <text x="310" y="850" fill="#F87171">${tx('et_svg.node_sierra')}</text>
+    <text x="410" y="550" fill="#F472B6">${tx('et_svg.node_senegambia')}</text>
+    <text x="760" y="380" fill="#A78BFA">${tx('et_svg.node_caboverde')}</text>
+    <text x="1310" y="460" fill="#38BDF8">${tx('et_svg.node_chad')}</text>
+    <text x="1620" y="790" fill="#60A5FA">${tx('et_svg.node_mozambique')}</text>
   </g>
 </svg>
 `;
+}
 
 export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   onSelectReport,
@@ -130,9 +135,13 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
   // SVG Content state (pre-extracted to CSSStyleSheet + CSP-clean SVG markup)
-  const [svgAsset, setSvgAsset] = useState<CspSafeSvgResult>(() =>
-    extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG)
+  const defaultSvgAsset = useMemo(
+    () => extractCspSafeSvg(buildDefaultAuthenticSvg(ed)),
+    [ed]
   );
+  const [customSvgAsset, setCustomSvgAsset] = useState<CspSafeSvgResult | null>(null);
+  const svgAsset = customSvgAsset ?? defaultSvgAsset;
+  const setSvgAsset = setCustomSvgAsset;
   const [isCustomSvgLoaded, setIsCustomSvgLoaded] = useState<boolean>(false);
   const [svgFileName, setSvgFileName] = useState<string>('ethnic_tree_authentic_master.svg');
 
@@ -668,7 +677,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         onPastedSvgTextChange={setPastedSvgText}
         onFileUpload={handleFileUpload}
         onResetDefault={() => {
-          setSvgAsset(extractCspSafeSvg(DEFAULT_AUTHENTIC_SVG));
+          setCustomSvgAsset(null);
           setIsCustomSvgLoaded(false);
           setSvgFileName('ethnic_tree_authentic_master.svg');
           setUploadError(null);

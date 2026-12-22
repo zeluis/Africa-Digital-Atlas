@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "de",
+  "bodyLanguageNotice": "Titel, Zusammenfassung, Kernbefunde und Abschnittsgliederung sind auf Deutsch übersetzt. Der vollständige Text des technischen Manuskripts (Formeln und hypothetische Tabellen) wird in der englischen Originalfassung angezeigt.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Revisionsübersicht",
+    "sec-2-0-normative-and-legal-scope": "0. Normativer und rechtlicher Rahmen",
+    "sec-3-1-research-questions": "1. Forschungsfragen",
+    "sec-4-2-conceptual-framework": "2. Konzeptrahmen",
+    "sec-5-3-estimands-and-definitions": "3. Schätzgrößen und Definitionen",
+    "sec-6-4-counterfactual-design": "4. Kontrafaktisches Design",
+    "sec-7-5-what-would-constitute-stro": "5. Was gilt als belastbare Evidenz?",
+    "sec-8-6-identification-tiered-by-u": "6. Identifikation nach Analyseeinheit",
+    "sec-9-7-structural-model": "7. Strukturmodell",
+    "sec-10-8-decomposing-the-divergence": "8. Zerlegung der Divergenz",
+    "sec-11-9-worked-illustration-gross-": "9. Rechenbeispiel: Brutto gegen Netto (hypothetisch)",
+    "sec-12-10-colonial-extraction-modul": "10. Modul zur kolonialen Extraktion",
+    "sec-13-11-documented-transfers-and-": "11. Dokumentierte Transfers und institutionelle Zuordnung",
+    "sec-14-12-african-side-and-caribbea": "12. Afrikanisches und karibisches Modul",
+    "sec-15-13-remedy-form-map": "13. Übersicht der Ausgleichsformen",
+    "sec-16-14-robustness-falsification-": "14. Robustheit, Falsifikation und Inferenz",
+    "sec-17-15-interpretation-guardrails": "15. Interpretationsleitplanken und Publikationszusage",
+    "sec-18-16-consultation-and-data-gov": "16. Konsultation und Daten-Governance",
+    "sec-19-17-data-architecture": "17. Datenarchitektur",
+    "sec-20-18-uncertainty": "18. Unsicherheit",
+    "sec-21-19-what-the-project-could-es": "19. Was das Projekt belegen könnte",
+    "sec-22-20-what-the-project-should-n": "20. Was ohne Belege nicht behauptet werden sollte",
+    "sec-23-21-research-sequence": "21. Forschungsablauf",
+    "sec-24-22-limitations-and-risks": "22. Grenzen und Risiken",
+    "sec-25-23-conclusion": "23. Fazit"
+  }
+}

@@ -1,11 +1,12 @@
 import React, { useState, useRef } from 'react';
-import { useTranslation } from '../i18n/LanguageContext';
+import { useTranslation, useLocaleNamespace } from '../i18n/LanguageContext';
 import { SupportedLanguage } from '../i18n/types';
 import { Globe, Check, ChevronDown } from 'lucide-react';
 import { useDismissibleLayer } from '../hooks/useDismissibleLayer';
 
 export const LanguageSelector: React.FC<{ className?: string }> = ({ className = '' }) => {
   const { language, setLanguage, currentLanguageOption, availableLanguages } = useTranslation();
+  const ed = useLocaleNamespace('editorial');
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -31,7 +32,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
         className="flex items-center gap-1 sm:gap-2 px-2 sm:px-3 py-1.5 rounded-xl border border-zinc-800 bg-zinc-900/90 hover:bg-zinc-800 text-xs font-medium text-zinc-200 hover:text-white transition-all cursor-pointer shadow-xs focus:outline-hidden focus:ring-2 focus:ring-emerald-500/50"
         aria-expanded={isOpen}
         aria-haspopup="true"
-        aria-label={`Display language: ${currentLanguageOption.name}`}
+        aria-label={ed('lang.display_aria', 'Display language: {lang}', { lang: currentLanguageOption.name })}
       >
         <Globe className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
         <span className="hidden sm:inline font-semibold">{currentLanguageOption.nativeName}</span>
@@ -44,7 +45,7 @@ export const LanguageSelector: React.FC<{ className?: string }> = ({ className =
       {isOpen && (
         <div className="absolute right-0 mt-2 w-64 origin-top-right rounded-2xl border border-zinc-800 bg-zinc-900/95 backdrop-blur-md shadow-2xl z-50 p-2 space-y-1 animate-in fade-in zoom-in-95 duration-100 max-h-80 overflow-y-auto">
           <div className="px-2 py-1 text-3xs uppercase font-bold tracking-wider text-zinc-400 border-b border-zinc-800/80 mb-1">
-            Display Language / ቋንቋ / لغة
+            {ed('lang.selector_heading', 'Display Language')} / ቋንቋ / لغة
           </div>
           {availableLanguages.map(opt => {
             const isSelected = opt.code === language;

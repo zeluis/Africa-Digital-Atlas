@@ -12,7 +12,7 @@ import type {
   SimulationResult,
   TradeCorridorPreset,
 } from '../../data/afcftaSimulatorData';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface AfcftaLogisticsTabProps {
   selectedCorridor: TradeCorridorPreset;
@@ -24,6 +24,7 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
   useSingleWindow,
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
   return (
   <div className="space-y-8">
     {/* Topographic Elevation Profile & Transit Cross-Section */}
@@ -38,7 +39,7 @@ export const AfcftaLogisticsTab: React.FC<AfcftaLogisticsTabProps> = ({
             {tOr('afcfta.log_elev_sub', 'Sea-Level to Interior Transit: {origin} ➔ {dest} ({km} km)')
               .replace('{origin}', selectedCorridor.originPort)
               .replace('{dest}', selectedCorridor.destinationHub)
-              .replace('{km}', selectedCorridor.distanceKm.toLocaleString())}
+              .replace('{km}', fmtNum(selectedCorridor.distanceKm))}
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -224,6 +225,7 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
   usePapss,
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
   return (
   <div className="space-y-8">
     {/* Rules of Origin (RoO) Compliance Certification Box */}
@@ -292,7 +294,7 @@ export const AfcftaModalitiesTab: React.FC<AfcftaModalitiesTabProps> = ({
         </div>
         <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
           {tOr('afcfta.mod_papss_desc', 'PAPSS enables instant cross-border settlement in local African currencies without routing through European or US correspondent banks. Estimated foreign exchange markup savings on this shipment:')}{' '}
-          <strong className="font-mono text-cyan-700 dark:text-cyan-300">${simulation.papssFxSavingsUSD.toLocaleString()} USD</strong>.
+          <strong className="font-mono text-cyan-700 dark:text-cyan-300">${fmtNum(simulation.papssFxSavingsUSD)} USD</strong>.
         </p>
       </div>
     </div>

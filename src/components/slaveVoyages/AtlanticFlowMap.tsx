@@ -40,7 +40,7 @@ import {
   AtlanticFlowSeasonalityDrawer,
 } from './AtlanticFlowMapPanels';
 import { AtlanticFlowMapSvgLayers } from './AtlanticFlowMapSvgLayers';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 const CORRIDOR_LABEL_KEY: Record<DestinationCorridorFilter, string> = {
   all: 'corr_all',
@@ -69,6 +69,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
   const _er = useLocaleNamespace('editorial');
   const fl = (k: string) => _er(`flw.${k}`);
   const st = (k: string) => _er(`slave_trade.${k}`);
+  const fmtNum = useFormatNumber();
   const onOff = (b: boolean) => (b ? tOr('common.on_caps', 'ON') : tOr('common.off_caps', 'OFF'));
   useAtlanticPathsLoaded();
   const [hoveredRoute, setHoveredRoute] = useState<RegionalRouteFlow | null>(null);
@@ -552,8 +553,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           rows={filteredRoutes.map((route) => [
             route.sourceRegion,
             route.targetRegion,
-            route.embarkedCount.toLocaleString(),
-            route.disembarkedCount.toLocaleString(),
+            fmtNum(route.embarkedCount),
+            fmtNum(route.disembarkedCount),
             `${route.avgMortalityRate.toFixed(1)}%`,
           ])}
         />

@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "es",
+  "bodyLanguageNotice": "El título, el resumen, los hallazgos principales y el esquema de secciones están traducidos al español. El texto íntegro del manuscrito técnico (fórmulas y tablas hipotéticas) se muestra en su edición original en inglés.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Resumen de la revisión",
+    "sec-2-0-normative-and-legal-scope": "0. Alcance normativo y jurídico",
+    "sec-3-1-research-questions": "1. Preguntas de investigación",
+    "sec-4-2-conceptual-framework": "2. Marco conceptual",
+    "sec-5-3-estimands-and-definitions": "3. Estimandos y definiciones",
+    "sec-6-4-counterfactual-design": "4. Diseño contrafactual",
+    "sec-7-5-what-would-constitute-stro": "5. ¿Qué constituiría evidencia sólida?",
+    "sec-8-6-identification-tiered-by-u": "6. Identificación por unidad de análisis",
+    "sec-9-7-structural-model": "7. Modelo estructural",
+    "sec-10-8-decomposing-the-divergence": "8. Descomponer la divergencia",
+    "sec-11-9-worked-illustration-gross-": "9. Ilustración práctica: bruto frente a neto (hipotético)",
+    "sec-12-10-colonial-extraction-modul": "10. Módulo de extracción colonial",
+    "sec-13-11-documented-transfers-and-": "11. Transferencias documentadas y atribución institucional",
+    "sec-14-12-african-side-and-caribbea": "12. Módulos africano y caribeño",
+    "sec-15-13-remedy-form-map": "13. Mapa de formas de reparación",
+    "sec-16-14-robustness-falsification-": "14. Robustez, falsificación e inferencia",
+    "sec-17-15-interpretation-guardrails": "15. Criterios de interpretación y compromiso de publicación",
+    "sec-18-16-consultation-and-data-gov": "16. Consulta y gobernanza de datos",
+    "sec-19-17-data-architecture": "17. Arquitectura de datos",
+    "sec-20-18-uncertainty": "18. Incertidumbre",
+    "sec-21-19-what-the-project-could-es": "19. Qué podría establecer el proyecto",
+    "sec-22-20-what-the-project-should-n": "20. Qué no debe afirmar el proyecto sin evidencia",
+    "sec-23-21-research-sequence": "21. Secuencia de investigación",
+    "sec-24-22-limitations-and-risks": "22. Limitaciones y riesgos",
+    "sec-25-23-conclusion": "23. Conclusión"
+  }
+}

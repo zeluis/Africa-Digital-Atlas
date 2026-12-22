@@ -135,7 +135,10 @@ export const THEMATIC_DECK_ITEMS = [
   }
 ];
 
-export function getThematicItemDisplay(item: AnyThematicItem) {
+export function getThematicItemDisplay(
+  item: AnyThematicItem,
+  fmtNum: (value: number) => string = (v) => new Intl.NumberFormat('en').format(v)
+) {
   if ('fatalities12M' in item) {
     const conf = item as ConflictBeacon;
     return {
@@ -146,7 +149,7 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
       description: conf.description,
       stats: [
         { label: 'Conflict Intensity', value: conf.intensity.toUpperCase() },
-        { label: 'Fatalities (12M)', value: `${conf.fatalities12M.toLocaleString()} Reported` },
+        { label: 'Fatalities (12M)', value: `${fmtNum(conf.fatalities12M)} Reported` },
         { label: 'Event Count (12M)', value: `${conf.eventCount12M} Armed Events` },
         { label: 'Key Actors', value: conf.actorsInvolved.join(', ') },
         { label: 'Humanitarian Impact', value: conf.humanitarianImpact },
@@ -164,7 +167,7 @@ export function getThematicItemDisplay(item: AnyThematicItem) {
       badge: `🌐 Subsea Cable (${cable.designCapacityTbps} Tbps)`,
       category: 'Telecommunications & Cloud Optics',
       name: cable.name,
-      subtitle: `${cable.lengthKm.toLocaleString()} km System • Live Operational Route`,
+      subtitle: `${fmtNum(cable.lengthKm)} km System • Live Operational Route`,
       description: cable.description,
       stats: cable.stats,
       source: cable.source,

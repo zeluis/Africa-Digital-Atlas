@@ -440,7 +440,15 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
                     ? 'p-3.5 grid-rows-[auto_1fr_auto] h-[116px]'
                     : 'p-2.5 grid-rows-3 h-[88px]'
               }`}
-              title={`${item.entity.name} (${item.region})\nCapital: ${item.entity.capital || 'N/A'}\nGDP: $${item.gdpBillion.toFixed(1)}B • Pop: ${item.populationMillion.toFixed(1)}M • Growth: ${item.growthPct}% • HDI: ${item.hdiScore}`}
+              title={_er('mosaic.tile_tooltip', '{name} ({region})\nCapital: {capital}\nGDP: ${gdp}B • Pop: {pop}M • Growth: {growth}% • HDI: {hdi}', {
+                name: item.entity.name,
+                region: item.region,
+                capital: item.entity.capital || 'N/A',
+                gdp: item.gdpBillion.toFixed(1),
+                pop: item.populationMillion.toFixed(1),
+                growth: item.growthPct,
+                hdi: item.hdiScore
+              })}
             >
               {/* Top Row: Flag + ISO3 + Region Dot */}
               <div className="flex items-center justify-between w-full">

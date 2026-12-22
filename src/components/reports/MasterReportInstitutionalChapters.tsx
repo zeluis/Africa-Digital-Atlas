@@ -17,7 +17,7 @@ import {
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface MasterReportInstitutionalChaptersProps {
   prefersReducedMotion: boolean | null;
@@ -29,6 +29,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
   onNavigateTab,
 }) => {
   const r = useLocaleNamespace('reports');
+  const fmtNum = useFormatNumber();
   const [activeCommodityIndex, setActiveCommodityIndex] = useState<number>(0);
   const activeCommodity =
     TADEI_MONOPSONY_CASE_STUDIES[activeCommodityIndex] || TADEI_MONOPSONY_CASE_STUDIES[0];
@@ -176,11 +177,11 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
             </div>
             <ChartAccessibleTable
               caption={r('master.ch3.fig_title')}
-              headers={['Region / Modern Country', r('master.ch3.chart_exports'), r('master.ch3.chart_gdppc')]}
+              headers={[r('master.ch3.col_region', 'Region / Modern Country'), r('master.ch3.chart_exports'), r('master.ch3.chart_gdppc')]}
               rows={NUNN_SLAVE_TRADE_EXTRACTION.map((row) => [
                 row.regionOrModernCountry,
                 row.totalExportsMillions,
-                `$${row.currentGdpPerCapitaUsd.toLocaleString()}`,
+                `$${fmtNum(row.currentGdpPerCapitaUsd)}`,
               ])}
               summaryLabel={r('master.ch3.table_summary')}
             />

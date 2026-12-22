@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "fr",
+  "bodyLanguageNotice": "Le titre, le résumé, les principaux résultats et le plan des sections sont traduits en français. Le corps intégral du manuscrit technique (équations et tableaux hypothétiques) est affiché dans son édition originale anglaise.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Résumé de la révision",
+    "sec-2-0-normative-and-legal-scope": "0. Cadre normatif et juridique",
+    "sec-3-1-research-questions": "1. Questions de recherche",
+    "sec-4-2-conceptual-framework": "2. Cadre conceptuel",
+    "sec-5-3-estimands-and-definitions": "3. Estimands et définitions",
+    "sec-6-4-counterfactual-design": "4. Conception contrefactuelle",
+    "sec-7-5-what-would-constitute-stro": "5. Qu’est-ce qui constituerait une preuve solide ?",
+    "sec-8-6-identification-tiered-by-u": "6. Identification par unité d’analyse",
+    "sec-9-7-structural-model": "7. Modèle structurel",
+    "sec-10-8-decomposing-the-divergence": "8. Décomposer la divergence",
+    "sec-11-9-worked-illustration-gross-": "9. Illustration chiffrée : brut contre net (hypothétique)",
+    "sec-12-10-colonial-extraction-modul": "10. Module d’extraction coloniale",
+    "sec-13-11-documented-transfers-and-": "11. Transferts documentés et attribution institutionnelle",
+    "sec-14-12-african-side-and-caribbea": "12. Modules africain et caribéen",
+    "sec-15-13-remedy-form-map": "13. Carte des formes de réparation",
+    "sec-16-14-robustness-falsification-": "14. Robustesse, falsification et inférence",
+    "sec-17-15-interpretation-guardrails": "15. Garde-fous d’interprétation et engagement de publication",
+    "sec-18-16-consultation-and-data-gov": "16. Consultation et gouvernance des données",
+    "sec-19-17-data-architecture": "17. Architecture des données",
+    "sec-20-18-uncertainty": "18. Incertitude",
+    "sec-21-19-what-the-project-could-es": "19. Ce que le projet pourrait établir",
+    "sec-22-20-what-the-project-should-n": "20. Ce que le projet ne doit pas affirmer sans preuve",
+    "sec-23-21-research-sequence": "21. Séquence de recherche",
+    "sec-24-22-limitations-and-risks": "22. Limites et risques",
+    "sec-25-23-conclusion": "23. Conclusion"
+  }
+}

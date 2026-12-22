@@ -7,7 +7,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { formatCompactOrgName } from '../data/atlas-formatters';
 import { ATLAS_DISPLAY_VERSION, ATLAS_SCHEMA_VERSION } from '../data/platformMetadata';
 import { AtlasDialog } from './common/AtlasDialog';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 interface DataProvenanceModalProps {
   isOpen: boolean;
@@ -27,6 +27,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
   const tOr = useTOr();
   const _er = useLocaleNamespace('editorial');
   const e = (k: string) => _er(`provenance_ui.${k}`);
+  const fmtNum = useFormatNumber();
   if (!isOpen) return null;
 
   const entity = atlas.getEntity(entityId);
@@ -78,7 +79,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
             </span>
             <div className="mt-2 flex flex-wrap items-baseline justify-between gap-2">
               <div className="text-3xl font-bold font-mono text-zinc-900 dark:text-zinc-50 tabular-nums">
-                {latestObs?.value !== null && latestObs?.value !== undefined ? latestObs.value.toLocaleString() : '—'}
+                {latestObs?.value !== null && latestObs?.value !== undefined ? fmtNum(latestObs.value) : '—'}
                 <span className="ml-2 text-sm font-normal text-zinc-500 dark:text-zinc-400">{latestObs?.unit}</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-zinc-600 dark:text-zinc-400 bg-white dark:bg-zinc-800/60 px-2.5 py-1 rounded-md border border-zinc-200 dark:border-zinc-700/50">
@@ -167,7 +168,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                     {observations.map((obs, idx) => (
                       <tr key={idx} className="hover:bg-zinc-50 dark:hover:bg-zinc-800/20">
                         <td className="py-2 px-3 font-semibold text-zinc-900 dark:text-zinc-200">{obs.period}</td>
-                        <td className="py-2 px-3 text-emerald-700 dark:text-emerald-300 font-semibold">{obs.value?.toLocaleString()}</td>
+                        <td className="py-2 px-3 text-emerald-700 dark:text-emerald-300 font-semibold">{obs.value != null ? fmtNum(obs.value) : ''}</td>
                         <td className="py-2 px-3 text-zinc-600 dark:text-zinc-400">{obs.unit}</td>
                         <td className="py-2 px-3">
                           <span className={`px-1.5 py-0.5 rounded text-3xs font-sans ${

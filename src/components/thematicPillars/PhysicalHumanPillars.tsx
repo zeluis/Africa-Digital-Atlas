@@ -19,7 +19,7 @@ import {
   Anchor,
   Building
 } from 'lucide-react';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface PillarSectionCommonProps {
   currentEntity: AtlasEntity;
@@ -51,6 +51,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
   const tOr = useTOr();
   const _ed = useLocaleNamespace('editorial');
   const ph = (k: string) => _ed(`tp_ph.${k}`);
+  const fmtNum = useFormatNumber();
   const forestCoverDisplay = formatPctMetric(
     currentEntity.facts?.forestCover,
     atlas.getIndicatorValue(currentEntity.id, 'AG.LND.FRST.ZS')
@@ -93,7 +94,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
 
           <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
             <span className="text-zinc-700 dark:text-zinc-300">
-              {currentEntity.landAreaKm2 ? ph('geo_surface_val').replace('{area}', currentEntity.landAreaKm2.toLocaleString()) : ph('geo_surface_na')}
+              {currentEntity.landAreaKm2 ? ph('geo_surface_val').replace('{area}', fmtNum(currentEntity.landAreaKm2)) : ph('geo_surface_na')}
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400 capitalize">

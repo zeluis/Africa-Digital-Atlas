@@ -28,7 +28,7 @@ import {
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../../utils/motion';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export type RegistrySubTab = 'voyages' | 'routes' | 'people' | 'enslavers';
 
@@ -61,6 +61,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const [peopleSearch, setPeopleSearch] = useState('');
   const [enslaverSearch, setEnslaverSearch] = useState('');
   const [showMobileVoyageFilters, setShowMobileVoyageFilters] = useState(false);
@@ -211,7 +212,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                 aria-live="polite"
                 className="text-xs font-mono tabular-nums text-stone-500 dark:text-zinc-400"
               >
-                {tOr('slave_trade.matches_label', 'Matches:')} <strong className="text-orange-700 dark:text-emerald-400">{filterResult.totalMatches.toLocaleString()}</strong> {tOr('slave_trade.curated_voyages', 'curated voyages')}
+                {tOr('slave_trade.matches_label', 'Matches:')} <strong className="text-orange-700 dark:text-emerald-400">{fmtNum(filterResult.totalMatches)}</strong> {tOr('slave_trade.curated_voyages', 'curated voyages')}
               </div>
             </div>
 
@@ -395,8 +396,8 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
             <div className="md:hidden divide-y divide-zinc-200 dark:divide-zinc-800">
               {filterResult.voyages.map((v) => {
                 const embarkedVal = filters.epistemicMode === 'observed'
-                  ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : tOr('slave_trade.unrecorded', 'Unrecorded'))
-                  : v.enslaved.embarkedImputed.toLocaleString();
+                  ? (v.enslaved.embarkedObserved != null ? fmtNum(v.enslaved.embarkedObserved) : tOr('slave_trade.unrecorded', 'Unrecorded'))
+                  : fmtNum(v.enslaved.embarkedImputed);
                 const mortalityVal = filters.epistemicMode === 'observed'
                   ? (v.enslaved.mortalityObserved != null ? `${v.enslaved.mortalityObserved}%` : '—')
                   : `${v.enslaved.mortalityRateImputed}%`;
@@ -452,11 +453,11 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   {filterResult.voyages.map((v) => {
                     const isObserved = filters.epistemicMode === 'observed';
                     const embarkedStr = isObserved
-                      ? (v.enslaved.embarkedObserved != null ? v.enslaved.embarkedObserved.toLocaleString() : '—')
-                      : v.enslaved.embarkedImputed.toLocaleString();
+                      ? (v.enslaved.embarkedObserved != null ? fmtNum(v.enslaved.embarkedObserved) : '—')
+                      : fmtNum(v.enslaved.embarkedImputed);
                     const disembarkedStr = isObserved
-                      ? (v.enslaved.disembarkedObserved != null ? v.enslaved.disembarkedObserved.toLocaleString() : '—')
-                      : v.enslaved.disembarkedImputed.toLocaleString();
+                      ? (v.enslaved.disembarkedObserved != null ? fmtNum(v.enslaved.disembarkedObserved) : '—')
+                      : fmtNum(v.enslaved.disembarkedImputed);
                     const mortalityNum = isObserved ? v.enslaved.mortalityObserved : v.enslaved.mortalityRateImputed;
                     return (
                       <tr
@@ -566,7 +567,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                       {route.peakCentury}
                     </span>
                     <span className="text-xs font-mono tabular-nums text-zinc-500">
-                      {route.voyagesCount.toLocaleString()} {tOr('slave_trade.voyages_unit', 'voyages')}
+                      {fmtNum(route.voyagesCount)} {tOr('slave_trade.voyages_unit', 'voyages')}
                     </span>
                   </div>
 
@@ -580,7 +581,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
                       <p className="text-3xs text-zinc-400 uppercase font-mono">{tOr('slave_trade.kpi_embarked', 'Captives Embarked')}</p>
                       <p className="text-base font-black font-mono tabular-nums text-zinc-900 dark:text-zinc-100">
-                        {route.embarkedCount.toLocaleString()}
+                        {fmtNum(route.embarkedCount)}
                       </p>
                     </div>
                     <div className="p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
@@ -745,7 +746,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     </div>
                     <div>
                       <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.captives_trafficked', 'Captives Trafficked')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ens.totalCaptivesHandled.toLocaleString()} {tOr('slave_trade.souls_unit', 'souls')}</p>
+                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{fmtNum(ens.totalCaptivesHandled)} {tOr('slave_trade.souls_unit', 'souls')}</p>
                     </div>
                   </div>
 

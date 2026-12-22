@@ -37,7 +37,7 @@ import {
   buildEntityEthnicTreeRoute,
   buildEntityLanguagesRoute,
 } from '../../data/atlasCrossLinks';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface UnescoSiteDetailModalProps {
   site: UnescoSiteMetadata | null;
@@ -54,6 +54,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
 }) => {
   const _er = useLocaleNamespace('editorial');
   const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
+  const fmtNum = useFormatNumber();
   const { copied: hasCopiedAttribution, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
   if (!site) return null;
 
@@ -303,7 +304,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
               <div className="p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left">
                 <div className="text-3xs font-mono uppercase text-stone-400">{e('unesco_protected_area', 'Protected Area')}</div>
                 <div className="text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5">
-                  {site.areaHectares ? `${Number(site.areaHectares).toLocaleString()} ha` : e('unesco_boundary_defined')}
+                  {site.areaHectares ? `${fmtNum(Number(site.areaHectares))} ha` : e('unesco_boundary_defined')}
                 </div>
               </div>
 

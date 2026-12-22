@@ -3,7 +3,7 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from './common/AtlasTabList';
 import { AtlasDialog } from './common/AtlasDialog';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { 
   ShieldCheck, 
   Database, 
@@ -58,6 +58,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
   const reducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
 
   const handleCopy = (text: string, key: string) => {
     void copyToClipboard(text, key, tOr('methodology.copied_sha', 'Copied SHA-256 digest to clipboard'));
@@ -313,7 +314,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
                     {e('methodology.s3_body')
                       .replace('{database}', facts.voyages.database)
-                      .replace('{documented}', facts.voyages.documented.toLocaleString())
+                      .replace('{documented}', fmtNum(facts.voyages.documented))
                       .replace('{yearsObserved}', facts.voyages.yearsObserved)
                       .replace('{curatedDossiers}', String(facts.voyages.curatedDossiers))}
                   </p>
@@ -410,7 +411,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                               {hash.datasetName}
                             </span>
                             <span className="text-3xs text-stone-500 block font-mono">
-                              {hash.fileScope} • {hash.bytes.toLocaleString()} B • {hash.recordCount.toLocaleString()}
+                              {hash.fileScope} • {fmtNum(hash.bytes)} B • {fmtNum(hash.recordCount)}
                             </span>
                           </div>
 

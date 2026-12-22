@@ -595,7 +595,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="315" cy="1820" r="44" fill="#c4895c" stroke="#ffffff" strokeWidth="12" />
                 <text x="380" y="1800" fill="#1c1917" fontSize="88" fontWeight="800" fontFamily="sans-serif">
-                  Cabo Verde
+                  {ed('onb_map.cabo_verde')}
                 </text>
 
                 {/* Gorée / Senegal (720, 1920) */}
@@ -605,7 +605,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="720" cy="1920" r="48" fill="#b87446" stroke="#ffffff" strokeWidth="12" />
                 <text x="790" y="1900" fill="#1c1917" fontSize="90" fontWeight="800" fontFamily="sans-serif">
-                  Gorée (Senegambia)
+                  {ed('onb_map.goree')}
                 </text>
 
                 {/* Sierra Leone (1000, 2420) */}
@@ -615,7 +615,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="1000" cy="2420" r="42" fill="#b85c38" stroke="#ffffff" strokeWidth="11" />
                 <text x="1070" y="2430" fill="#1c1917" fontSize="82" fontWeight="800" fontFamily="sans-serif">
-                  Sierra Leone
+                  {ed('onb_map.sierra_leone')}
                 </text>
 
                 {/* Elmina & Cape Coast / Ghana (1850, 2690) */}
@@ -625,13 +625,13 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="1850" cy="2690" r="48" fill="#9e4c56" stroke="#ffffff" strokeWidth="12" />
                 <text x="1480" y="2820" fill="#1c1917" fontSize="85" fontWeight="800" fontFamily="sans-serif">
-                  Gold Coast (Elmina)
+                  {ed('onb_map.gold_coast')}
                 </text>
 
                 {/* Ouidah / Benin (2110, 2580) */}
                 <circle cx="2110" cy="2580" r="44" fill="#b85c38" stroke="#ffffff" strokeWidth="11" />
                 <text x="2170" y="2550" fill="#1c1917" fontSize="82" fontWeight="800" fontFamily="sans-serif">
-                  Bight of Benin (Ouidah)
+                  {ed('onb_map.bight_benin')}
                 </text>
 
                 {/* Bonny & Calabar / Nigeria (2520, 2720) */}
@@ -641,7 +641,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="2520" cy="2720" r="48" fill="#b87446" stroke="#ffffff" strokeWidth="12" />
                 <text x="2590" y="2680" fill="#1c1917" fontSize="88" fontWeight="800" fontFamily="sans-serif">
-                  Biafra (Bonny & Calabar)
+                  {ed('onb_map.biafra')}
                 </text>
 
                 {/* Cameroon / Bimbia (2650, 2800) */}
@@ -655,7 +655,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 <circle cx="2850" cy="3700" r="50" fill="#c4895c" stroke="#ffffff" strokeWidth="13" />
                 <circle cx="2860" cy="4040" r="44" fill="#c4895c" stroke="#ffffff" strokeWidth="11" />
                 <text x="2940" y="3740" fill="#1c1917" fontSize="92" fontWeight="800" fontFamily="sans-serif">
-                  Angola (Luanda & Benguela)
+                  {ed('onb_map.angola')}
                 </text>
 
                 {/* Mozambique (4760, 4250) */}
@@ -665,7 +665,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="4760" cy="4250" r="46" fill="#c45d3e" stroke="#ffffff" strokeWidth="12" />
                 <text x="3950" y="4230" fill="#1c1917" fontSize="88" fontWeight="800" fontFamily="sans-serif">
-                  Mozambique
+                  {ed('onb_map.mozambique')}
                 </text>
 
                 {/* Madagascar (5255, 4622) */}
@@ -675,7 +675,7 @@ export const OnboardingContinentVisualizer: React.FC<OnboardingContinentVisualiz
                 </circle>
                 <circle cx="5255" cy="4622" r="46" fill="#c45d3e" stroke="#ffffff" strokeWidth="12" />
                 <text x="4950" y="4820" fill="#1c1917" fontSize="88" fontWeight="800" fontFamily="sans-serif">
-                  Madagascar
+                  {ed('onb_map.madagascar')}
                 </text>
               </g>
             )}

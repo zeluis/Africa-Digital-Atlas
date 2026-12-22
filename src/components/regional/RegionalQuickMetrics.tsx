@@ -1,6 +1,7 @@
 import React from 'react';
 import { Layers, TrendingUp, RefreshCw } from 'lucide-react';
 import { formatGDP, formatPopulation, formatHDI } from '../../data/atlas-formatters';
+import { useFormatNumber } from '../../i18n/LanguageContext';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import type { AfricanRegion } from '../../data/types';
 import type { RegionalWikiDossier } from '../../data/wikipediaRegionalAtlas';
@@ -30,6 +31,7 @@ export const RegionalQuickMetrics: React.FC<RegionalQuickMetricsProps> = ({
   onNavigateTab,
   tOr,
 }) => {
+  const fmtNum = useFormatNumber();
   return (
     <>
       {/* Quick Indicators Capsule */}
@@ -55,7 +57,7 @@ export const RegionalQuickMetrics: React.FC<RegionalQuickMetricsProps> = ({
             {tOr('regional.gdp_per_capita', 'GDP Per Capita')}
           </span>
           <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
-            ${wikiDossier.economy.gdpPerCapitaAvg.toLocaleString()}
+            ${fmtNum(wikiDossier.economy.gdpPerCapitaAvg)}
           </span>
         </div>
         <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">

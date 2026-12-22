@@ -240,3 +240,24 @@ export function useLocaleNamespace(
     [activeDict]
   );
 }
+
+export function formatLocaleNumber(
+  value: number,
+  locale = 'en',
+  options?: Intl.NumberFormatOptions
+): string {
+  try {
+    return new Intl.NumberFormat(locale, options).format(value);
+  } catch {
+    return value.toLocaleString();
+  }
+}
+
+export function useFormatNumber(): (value: number, options?: Intl.NumberFormatOptions) => string {
+  const i18n = useOptionalTranslation();
+  const locale = i18n?.language ?? 'en';
+  return useCallback(
+    (value: number, options?: Intl.NumberFormatOptions) => formatLocaleNumber(value, locale, options),
+    [locale]
+  );
+}

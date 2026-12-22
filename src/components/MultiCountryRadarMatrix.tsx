@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { useLocaleNamespace } from '../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import {
   Radar,
   RadarChart,
@@ -86,7 +86,8 @@ interface PillarScoreData {
 // Normalized indicator helpers (0 - 100 benchmark against continental extremes)
 function computePillarScores(
   countryId: string,
-  ed: (key: string, vars?: Record<string, string | number>) => string
+  ed: (key: string, vars?: Record<string, string | number>) => string,
+  fmtNum: (value: number, options?: Intl.NumberFormatOptions) => string
 ): { scores: Record<ThematicPillarId, number>; raw: Record<ThematicPillarId, string> } {
   const entity = atlas.getEntity(countryId);
   if (!entity) {
@@ -162,7 +163,7 @@ function computePillarScores(
       future: futureScore,
     },
     raw: {
-      geography: ed('mrm.raw_geo', { area: area.toLocaleString() }),
+      geography: ed('mrm.raw_geo', { area: fmtNum(area) }),
       history: ed('mrm.raw_hist', { year: unDate }),
       people: ed('mrm.raw_people', { hdi: hdi.toFixed(3), years: lifeExp.toFixed(1) }),
       languages: ed('mrm.raw_lang', { lit: literacy.toFixed(0), count: langCount }),
@@ -179,6 +180,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
   onSelectCountry
 }) => {
   const ed = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -188,7 +190,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
   // Compute scores for each country
   const countryDossiers = useMemo(() => {
     return countries.map((c, idx) => {
-      const { scores, raw } = computePillarScores(c.id, ed);
+      const { scores, raw } = computePillarScores(c.id, ed, fmtNum);
       const color = COUNTRY_RADAR_COLORS[idx % COUNTRY_RADAR_COLORS.length];
       return {
         country: c,
@@ -200,7 +202,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
         )
       };
     });
-  }, [countries, extendedLoaded, obsRevision, ed]);
+  }, [countries, extendedLoaded, obsRevision, ed, fmtNum]);
 
   // Transform into Recharts Radar dataset
   const radarChartData = useMemo(() => {

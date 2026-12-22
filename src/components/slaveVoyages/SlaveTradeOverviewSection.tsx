@@ -25,7 +25,7 @@ import {
 import { usePrefersReducedMotion } from '../../utils/motion';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 const EMBARKATION_MATRIX = [
   { name: 'West Central Africa', embarked: 5694574, pct: 45.5, dest: 'Brazil (90%) · Spanish Caribbean', mortality: '10.8%' },
@@ -61,6 +61,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
 
   return (
     <div
@@ -149,7 +150,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
                 <div
                   className="w-full h-1.5 rounded-full bg-zinc-200 dark:bg-zinc-800 overflow-hidden"
                   role="progressbar"
-                  aria-label={`${region.name} embarkation share`}
+                  aria-label={e('slave_trade.embarkation_share_aria', '{region} embarkation share', { region: region.name })}
                   aria-valuenow={region.pct}
                   aria-valuemin={0}
                   aria-valuemax={100}
@@ -231,7 +232,7 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
                 content={
                   <AtlasChartTooltip
                     valueFormatter={(val) => [
-                      typeof val === 'number' ? val.toLocaleString() : String(val ?? '—'),
+                      typeof val === 'number' ? fmtNum(val) : String(val ?? '—'),
                       tOr('slave_trade.captives_unit', 'Captives'),
                     ]}
                   />
@@ -254,9 +255,9 @@ export const SlaveTradeOverviewSection: React.FC<SlaveTradeOverviewSectionProps>
           ]}
           rows={CENTURY_TIME_SERIES.map(c => [
             c.century,
-            c.observed.toLocaleString(),
-            c.imputed.toLocaleString(),
-            c.estimates.toLocaleString(),
+            fmtNum(c.observed),
+            fmtNum(c.imputed),
+            fmtNum(c.estimates),
           ])}
         />
       </div>

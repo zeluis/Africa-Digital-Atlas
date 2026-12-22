@@ -1,5 +1,5 @@
 import React from 'react';
-import { useLocaleNamespace } from '../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { AfricanRegion } from '../data/types';
 import { REGIONAL_POWER_POOLS, RegionalPowerPool, useRegionalSpecializedAtlasLoaded } from '../data/regionalSpecializedAtlas';
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -26,6 +26,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
 }) => {
   useRegionalSpecializedAtlasLoaded();
   const ed = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const pool: RegionalPowerPool | undefined = REGIONAL_POWER_POOLS[region];
   const tonal = getRegionTonalPalette(region);
   const calmClass = getRegionCalmClass(region);
@@ -241,7 +242,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
                 <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between text-xs">
                   <span className="text-zinc-500">{ed('rpp.wheeling_cap')}</span>
                   <span className="font-mono font-bold text-amber-600 dark:text-amber-400">
-                    {ed('rpp.mw_fmt', { mw: proj.capacityMW.toLocaleString() })}
+                    {ed('rpp.mw_fmt', { mw: fmtNum(proj.capacityMW) })}
                   </span>
                 </div>
               </div>

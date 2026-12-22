@@ -25,7 +25,7 @@ import { AfricaUnLogo } from './AfricaUnLogo';
 import { exportPublicationPDF } from '../utils/academicExport';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
-import { useTOr } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface WorkingPapersModalProps {
   isOpen: boolean;
@@ -46,6 +46,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
+  const r = useLocaleNamespace('reports');
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -56,13 +57,59 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   const allPapers = useMemo(() => getUnifiedWorkingPaperEntries(), [refreshTick, detailsLoaded]);
   const [selectedPaperId, setSelectedPaperId] = useState<string>(() => allPapers[0]?.id || '');
 
-  const selectedPaper = useMemo(
+  const baseSelectedPaper = useMemo(
     () => allPapers.find(p => p.id === selectedPaperId) || allPapers[0],
     [allPapers, selectedPaperId]
   );
 
+  const selectedPaper = useMemo(() => {
+    if (!baseSelectedPaper) return baseSelectedPaper;
+    const rid = baseSelectedPaper.reportId;
+    const pid = baseSelectedPaper.id;
+    const typeKey =
+      baseSelectedPaper.type === 'Policy Brief'
+        ? 'wp.type.policy_brief'
+        : baseSelectedPaper.type === 'Research Note'
+          ? 'wp.type.research_note'
+          : baseSelectedPaper.type === 'Working Paper'
+            ? 'wp.type.working_paper'
+            : null;
+    const localizedType = typeKey ? r(typeKey, baseSelectedPaper.type) : baseSelectedPaper.type;
+    const localizedFindings = baseSelectedPaper.keyFindings.map((fb, idx) => {
+      if (rid === 'rep-bantu-expansion-genomics') {
+        const keys = [
+          'rd.rep-bantu-expansion-genomics.s.sec-1-1-demographic-radiations-alo.k',
+          'rd.rep-bantu-expansion-genomics.s.sec-2-2-admixture-dynamics-with-in.k',
+          'rd.rep-bantu-expansion-genomics.s.sec-3-3-methodological-convergence.c',
+        ];
+        return keys[idx] ? r(keys[idx], fb) : fb;
+      }
+      if (rid === 'rep-trans-saharan-jurisprudence') {
+        const keys = [
+          'rd.rep-trans-saharan-jurisprudence.s.sec-1-1-the-legal-architecture-of-.k',
+          'rd.rep-trans-saharan-jurisprudence.s.sec-2-2-invalidation-of-unlawful-c.k',
+          'rd.rep-trans-saharan-jurisprudence.s.sec-3-3-commercial-arbitration-and.c',
+        ];
+        return keys[idx] ? r(keys[idx], fb) : fb;
+      }
+      return r(`wp.${rid || pid}.k${idx}`, fb);
+    });
+    return {
+      ...baseSelectedPaper,
+      type: localizedType,
+      title: rid ? r(`rd.${rid}.t`, baseSelectedPaper.title) : r(`wp.${pid}.t`, baseSelectedPaper.title),
+      subtitle: baseSelectedPaper.subtitle
+        ? rid
+          ? r(`rd.${rid}.st`, baseSelectedPaper.subtitle)
+          : r(`wp.${pid}.st`, baseSelectedPaper.subtitle)
+        : baseSelectedPaper.subtitle,
+      abstract: rid ? r(`rd.${rid}.es`, baseSelectedPaper.abstract) : r(`wp.${pid}.es`, baseSelectedPaper.abstract),
+      keyFindings: localizedFindings,
+    };
+  }, [baseSelectedPaper, r]);
+
   const handleCopy = (text: string, key: string) => {
-    void copyToClipboard(text, key, 'Copied working paper citation to clipboard');
+    void copyToClipboard(text, key, r('wp.copied_apa_aria', 'Copied working paper citation to clipboard'));
   };
 
   const handleDownloadPdf = async () => {
@@ -91,7 +138,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
           sections: [
             {
               id: 'sec-findings',
-              title: 'Synthesis Scope & Methodological Architecture',
+              title: r('wp.findings_title', 'Synthesis Scope & Methodological Architecture'),
               content: selectedPaper.keyFindings.join('\n\n')
             }
           ],
@@ -317,7 +364,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
           {/* Footer */}
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 px-4 sm:px-6 py-3.5 sm:py-4 safe-pb bg-white dark:bg-stone-900 border-t border-stone-200 dark:border-stone-800 shrink-0">
             <span className="text-xs text-stone-500 font-mono text-center sm:text-left">
-              Published by Afriata Cartographic & Econometric Observatory • Drop-in dir: <code className="text-amber-600 dark:text-amber-400">/src/content/working-papers/*.md</code>
+              {r('wp.footer_published', 'Published by Afriata Cartographic & Econometric Observatory · Drop-in dir:')} <code className="text-amber-600 dark:text-amber-400">/src/content/working-papers/*.md</code>
             </span>
             <div className="flex items-center gap-2">
               {selectedPaper.isIngestedMarkdown && selectedPaper.reportId && onSelectReport && (

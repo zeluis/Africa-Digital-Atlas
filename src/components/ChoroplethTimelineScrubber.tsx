@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
 import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Calendar, Sparkles, Clock } from 'lucide-react';
-import { useLocaleNamespace } from '../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 interface ChoroplethTimelineScrubberProps {
   currentYear: number;
@@ -36,6 +36,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const _ir = useLocaleNamespace('indicators');
   const d = (k: string) => _ir(`tl_scrub.${k}`);
+  const fmtNum = useFormatNumber();
 
   // Autoplay loop timer with variable speed
   useEffect(() => {
@@ -57,7 +58,7 @@ export const ChoroplethTimelineScrubber: React.FC<ChoroplethTimelineScrubberProp
 
   const formatMean = (val?: number) => {
     if (val === undefined || isNaN(val)) return null;
-    if (val >= 1000) return val.toLocaleString(undefined, { maximumFractionDigits: 1 });
+    if (val >= 1000) return fmtNum(val, { maximumFractionDigits: 1 });
     return val.toFixed(1);
   };
 

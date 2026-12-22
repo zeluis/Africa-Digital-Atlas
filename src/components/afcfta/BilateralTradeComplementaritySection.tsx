@@ -24,7 +24,7 @@ import {
   CheckCircle2, 
   Layers 
 } from 'lucide-react';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 interface BilateralTradeComplementaritySectionProps {
   countryIds: string[];
@@ -36,6 +36,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
   onSelectCountry
 }) => {
   const _ir = useLocaleNamespace('indicators');
+  const fmtNum = useFormatNumber();
   const corridorsLoaded = useAfcftaSimulatorDataLoaded();
   // If user selected multiple, let them choose a focus bilateral pair (Country A and Country B)
   const [pairA, setPairA] = useState<string>(countryIds[0] || 'NGA');
@@ -331,7 +332,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
                   {corridor.name}
                 </h5>
                 <span className="text-2xs font-mono text-zinc-600 dark:text-zinc-300 font-bold shrink-0">
-                  {corridor.distanceKm.toLocaleString()} km
+                  {fmtNum(corridor.distanceKm)} km
                 </span>
               </div>
 

@@ -16,7 +16,7 @@ import {
 } from '../../data/africanDevelopmentMasterData';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { AtlasChartTooltip } from '../common/AtlasChartTooltip';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 const EPOCH_ACCENT_BAR_CLASSES: Record<string, string> = {
   'rao-deep-time': 'report-bar-amber',
@@ -161,8 +161,8 @@ export const MasterEpochTrajectoryFigure: React.FC<MasterEpochTrajectoryFigurePr
         <ChartAccessibleTable
           caption={r('master.fig1.chart_subtitle')}
           headers={[
-            'Epoch',
-            'Time Range',
+            r('master.fig1.col_epoch', 'Epoch'),
+            r('master.fig1.col_range', 'Time Range'),
             r('master.fig1.s1_name'),
             r('master.fig1.s2_name'),
             r('master.fig1.s3_name'),
@@ -297,6 +297,7 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
   prefersReducedMotion,
 }) => {
   const r = useLocaleNamespace('reports');
+  const fmtNum = useFormatNumber();
   return (
     <figure className="my-12 sm:my-14 pb-6 border-b border-report-border dark:border-report-border-dark space-y-5">
       <figcaption className="mb-2">
@@ -369,14 +370,14 @@ export const AshrafGalorTradeoffFigure: React.FC<AshrafGalorTradeoffFigureProps>
         <ChartAccessibleTable
           caption={r('master.fig2.title')}
           headers={[
-            'Migratory Distance (km)',
-            'Region',
+            r('master.fig2.col_dist', 'Migratory Distance (km)'),
+            r('master.fig2.col_region', 'Region'),
             r('master.fig2.s1_name'),
             r('master.fig2.s2_name'),
             r('master.fig2.s3_name'),
           ]}
           rows={GEONOMIC_DIVERSITY_GRADIENT.map((d) => [
-            d.migratoryDistanceKm.toLocaleString(),
+            fmtNum(d.migratoryDistanceKm),
             d.region,
             d.cognitiveSpecializationScore,
             d.socialCoordinationTrustScore,

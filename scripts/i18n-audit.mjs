@@ -140,9 +140,45 @@ if (fs.existsSync(CONTENT_DIR)) {
   }
 }
 
+// 3. Audit per-paper lazy translation bundles (src/i18n/papers/<paperId>/*.json)
+const PAPERS_DIR = path.resolve('src/i18n/papers');
+let paperSummary = [];
+if (fs.existsSync(PAPERS_DIR)) {
+  const paperIds = fs.readdirSync(PAPERS_DIR).filter((d) => fs.statSync(path.join(PAPERS_DIR, d)).isDirectory()).sort();
+  for (const paperId of paperIds) {
+    const pDir = path.join(PAPERS_DIR, paperId);
+    const pEnPath = path.join(pDir, 'en.json');
+    if (!fs.existsSync(pEnPath)) {
+      errors.push(`papers/${paperId}: missing en.json`);
+      continue;
+    }
+    const pEn = JSON.parse(fs.readFileSync(pEnPath, 'utf8'));
+    const pEnTitleKeys = Object.keys(pEn.sectionTitles || {});
+    const pEnSet = new Set(pEnTitleKeys);
+    scanRules(`papers/${paperId}/en.json`, pEn.sectionTitles || {}, errors, warnings);
+
+    const files = fs.readdirSync(pDir).filter((f) => f.endsWith('.json')).sort();
+    for (const file of files) {
+      if (file === 'en.json') continue;
+      const doc = JSON.parse(fs.readFileSync(path.join(pDir, file), 'utf8'));
+      const titles = doc.sectionTitles || {};
+      const keys = Object.keys(titles);
+      const missing = pEnTitleKeys.filter((k) => !(k in titles));
+      const extra = keys.filter((k) => !pEnSet.has(k));
+      const empty = keys.filter((k) => typeof titles[k] !== 'string' || titles[k].trim().length === 0);
+      if (missing.length) errors.push(`papers/${paperId}/${file} missing ${missing.length} sectionTitle key(s): ${missing.slice(0, 5).join(', ')}`);
+      if (extra.length) errors.push(`papers/${paperId}/${file} extra sectionTitle keys: ${extra.slice(0, 5).join(', ')}`);
+      if (empty.length) errors.push(`papers/${paperId}/${file} empty sectionTitle values: ${empty.slice(0, 5).join(', ')}`);
+      scanRules(`papers/${paperId}/${file}`, { ...titles, ...(doc.bodyLanguageNotice ? { bodyLanguageNotice: doc.bodyLanguageNotice } : {}) }, errors, warnings);
+    }
+    paperSummary.push(`${paperId}:${pEnTitleKeys.length}sec/${files.length}loc`);
+  }
+}
+
 console.log(`=== Afriata i18n Audit ===`);
 console.log(`UI locales: ${localeFiles.length} files, ${enKeys.length} keys`);
 if (nsSummary.length) console.log(`Content overlays: ${nsSummary.join(', ')}`);
+if (paperSummary.length) console.log(`Paper bundles: ${paperSummary.join(', ')}`);
 console.log(`Result: ${errors.length} error(s), ${warnings.length} warning(s)`);
 if (warnings.length) {
   for (const w of warnings.slice(0, 20)) console.warn(`  WARN  ${w}`);

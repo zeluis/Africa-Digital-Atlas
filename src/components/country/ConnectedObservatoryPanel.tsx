@@ -12,7 +12,7 @@ import {
   MapPin,
 } from 'lucide-react';
 import type { HeritageSite } from '../../data/types';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface ConnectedObservatorySummary {
   unescoMatches: Array<{ id: number; name: string; category: string; danger: boolean }>;
@@ -52,6 +52,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
   onOpenCiteDossier,
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
 
   return (
     <div className="lg:col-span-12">
@@ -226,7 +227,7 @@ export const ConnectedObservatoryPanel: React.FC<ConnectedObservatoryPanelProps>
                   <div className="text-xs text-zinc-600 dark:text-zinc-400 line-clamp-2">
                     {connectedObservatory.ports.slice(0, 3).map(p => p.name).join(' · ')}
                     {connectedObservatory.totalPortEmbarkations > 0
-                      ? ` · ~${connectedObservatory.totalPortEmbarkations.toLocaleString()} ${tOr('country.est_embarkations', 'est. embarkations')}`
+                      ? ` · ~${fmtNum(connectedObservatory.totalPortEmbarkations)} ${tOr('country.est_embarkations', 'est. embarkations')}`
                       : ''}
                   </div>
                 </div>

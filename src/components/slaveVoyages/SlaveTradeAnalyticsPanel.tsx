@@ -21,7 +21,7 @@ import {
 } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { usePrefersReducedMotion } from '../../utils/motion';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface SlaveTradeAnalyticsPanelProps {
   epistemicMode: EpistemicMode;
@@ -35,6 +35,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const _er = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
 
   const captivesLabel = tOr('slave_trade.unit_captives', 'Captives');
   const embarkedLabel = tOr('slave_trade.col_embarked', 'Captives Embarked');
@@ -70,7 +71,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
                   width={110}
                   {...ATLAS_CHART_AXIS_PROPS}
                 />
-                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), captivesLabel]} />} />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [fmtNum(Number(val ?? 0)), captivesLabel]} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#10b981"
@@ -85,7 +86,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
             headers={[tOr('slave_trade.col_carrier', 'Carrier'), embarkedLabel, shareLabel]}
             rows={CARRIER_BREAKDOWN.map(c => [
               c.carrier,
-              c.embarkedImputed.toLocaleString(),
+              fmtNum(c.embarkedImputed),
               `${c.pct}%`
             ])}
           />
@@ -114,7 +115,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
                   {...ATLAS_CHART_AXIS_PROPS}
                   fontSize={10}
                 />
-                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [Number(val ?? 0).toLocaleString(), captivesLabel]} />} />
+                <Tooltip content={<AtlasChartTooltip valueFormatter={(val) => [fmtNum(Number(val ?? 0)), captivesLabel]} />} />
                 <Bar
                   dataKey={epistemicMode === 'observed' ? 'embarkedObserved' : 'embarkedImputed'}
                   fill="#6366f1"
@@ -129,7 +130,7 @@ export const SlaveTradeAnalyticsPanel: React.FC<SlaveTradeAnalyticsPanelProps> =
             headers={[tOr('slave_trade.col_region', 'Region'), embarkedLabel, shareLabel]}
             rows={EMBARKATION_REGION_TOTALS.map(r => [
               r.region,
-              r.embarkedImputed.toLocaleString(),
+              fmtNum(r.embarkedImputed),
               `${r.pct}%`
             ])}
           />

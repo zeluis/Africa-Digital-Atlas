@@ -18,7 +18,7 @@ import {
   AFRICAN_LANDLOCKED_ISO3,
 } from '../../utils/countryClassification';
 import type { ExploreViewLayout } from '../../utils/urlRouting';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface ExploreResultsViewsProps {
   viewLayout: ExploreViewLayout;
@@ -46,6 +46,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
   const tOr = useTOr();
   const _ir = useLocaleNamespace('indicators');
   const d = (k: string) => _ir(`explore_res.${k}`);
+  const fmtNum = useFormatNumber();
 
   if (entities.length === 0) return null;
 
@@ -396,7 +397,7 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                 </div>
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
                   <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_per_capita', 'PER CAPITA')}</span>
-                  <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${gdpPerCap.toLocaleString()}` : '—'}</span>
+                  <span className="font-bold text-zinc-800 dark:text-zinc-200">{gdpPerCap ? `$${fmtNum(gdpPerCap)}` : '—'}</span>
                 </div>
                 <div className="p-1.5 rounded-lg bg-zinc-50 dark:bg-zinc-900/60">
                   <span className="text-zinc-600 dark:text-zinc-400 block text-4xs">{tOr('explore.matrix_hdi_elec', 'HDI / ELEC')}</span>

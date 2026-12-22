@@ -67,5 +67,9 @@ Before modifying text or documentation in `src/`, `docs/`, `documentation/`, `he
 - **GitHub Pages Configuration**: Maintain `public/.nojekyll` to bypass Jekyll parsing, `public/404.html` for single-page routing deep links, and support dynamic base path resolution (`process.env.BASE_URL || process.env.VITE_BASE_PATH || './'`).
 - **Continuous Validation**: Run `node scripts/verify-views-and-chunks.mjs` before committing any new view or modal.
 
-
-
+## 7. Absolute Stale-State, Hydration & Pipeline Verification Directive (PERMANENT)
+From now on, **stale states, view/component hydration safety, and GitHub Actions pipelines MUST always be verified error-free with zero errors and zero unresolved warnings** on every task and PR:
+- **Stale-State & Locale-Race Prevention**: Every locale/namespace/summary hook (`useLocaleNamespace`, `useContentNamespaceDict`, `useOfflineLanguageSummary`) must key cached state by active language/namespace (`cacheId` / `key` / `pack?.lang === lang`) and never render stale previous-locale data during transitions.
+- **Async Hydration Cleanup**: Every `useEffect` that triggers async hydration (`fetch`, `.then`, dynamic `import`) and updates React state must guard callbacks with a cleanup cancellation flag (`cancelled`, `isMounted`, `aborted`, or `AbortController`), and views/components reading hydrated stores must subscribe via their store hook.
+- **GitHub Pipeline Integrity**: Every workflow in `.github/workflows/*.yml` must define explicit `permissions:`, `concurrency:`, and `timeout-minutes:`, reference only existing `scripts/*.mjs` files, and keep `deploy.yml` gated on `npm run lint`, `i18n-audit.mjs`, `test:unit`, `offline-audit.mjs --check`, `perf-budget.mjs`, and `feature-inventory.mjs --check`.
+- **Permanent Automated Enforcement**: Sections 5–7 of `scripts/verify-views-and-chunks.mjs` run automatically inside `npm run lint`, `npm test`, and every GitHub Actions workflow so regressions fail immediately at zero runtime bundle cost.

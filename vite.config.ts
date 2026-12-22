@@ -484,6 +484,7 @@ export default defineConfig(({ command }) => {
     },
     build: {
       target: 'es2022',
+      assetsInlineLimit: (filePath) => (filePath.replace(/\\/g, '/').includes('/i18n/papers/') ? false : undefined),
       cssMinify: 'lightningcss',
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {

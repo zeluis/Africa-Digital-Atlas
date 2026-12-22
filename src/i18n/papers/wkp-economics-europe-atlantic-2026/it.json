@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "it",
+  "bodyLanguageNotice": "Titolo, riassunto, risultati principali e struttura delle sezioni sono tradotti in italiano. Il testo integrale del manoscritto tecnico (formule e tabelle ipotetiche) è visualizzato nell’edizione originale in inglese.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Riepilogo della revisione",
+    "sec-2-0-normative-and-legal-scope": "0. Ambito normativo e giuridico",
+    "sec-3-1-research-questions": "1. Domande di ricerca",
+    "sec-4-2-conceptual-framework": "2. Quadro concettuale",
+    "sec-5-3-estimands-and-definitions": "3. Stimandi e definizioni",
+    "sec-6-4-counterfactual-design": "4. Disegno controfattuale",
+    "sec-7-5-what-would-constitute-stro": "5. Cosa costituirebbe una prova solida?",
+    "sec-8-6-identification-tiered-by-u": "6. Identificazione per unità di analisi",
+    "sec-9-7-structural-model": "7. Modello strutturale",
+    "sec-10-8-decomposing-the-divergence": "8. Scomporre la divergenza",
+    "sec-11-9-worked-illustration-gross-": "9. Illustrazione pratica: lordo contro netto (ipotetico)",
+    "sec-12-10-colonial-extraction-modul": "10. Modulo di estrazione coloniale",
+    "sec-13-11-documented-transfers-and-": "11. Trasferimenti documentati e attribuzione istituzionale",
+    "sec-14-12-african-side-and-caribbea": "12. Moduli africano e caraibico",
+    "sec-15-13-remedy-form-map": "13. Mappa delle forme di riparazione",
+    "sec-16-14-robustness-falsification-": "14. Robustezza, falsificazione e inferenza",
+    "sec-17-15-interpretation-guardrails": "15. Limiti interpretativi e impegno di pubblicazione",
+    "sec-18-16-consultation-and-data-gov": "16. Consultazione e governance dei dati",
+    "sec-19-17-data-architecture": "17. Architettura dei dati",
+    "sec-20-18-uncertainty": "18. Incertezza",
+    "sec-21-19-what-the-project-could-es": "19. Cosa potrebbe stabilire il progetto",
+    "sec-22-20-what-the-project-should-n": "20. Cosa il progetto non deve affermare senza prove",
+    "sec-23-21-research-sequence": "21. Sequenza di ricerca",
+    "sec-24-22-limitations-and-risks": "22. Limiti e rischi",
+    "sec-25-23-conclusion": "23. Conclusione"
+  }
+}

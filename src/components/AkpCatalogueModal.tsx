@@ -53,6 +53,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
 }) => {
   const akpRegistryLoaded = useAkpRegistry241Loaded();
   const _ir = useLocaleNamespace('indicators');
+  const ed = useLocaleNamespace('editorial');
   const akp = (k: string) => _ir(`akp_mod.${k}`);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPillar, setSelectedPillar] = useState<string>('all');
@@ -274,7 +275,7 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
                       ? 'bg-amber-700 hover:bg-amber-800 text-white border-amber-700 shadow-md ring-2 ring-amber-700/20'
                       : 'bg-white dark:bg-zinc-900/90 text-zinc-700 dark:text-zinc-300 border-zinc-200/90 dark:border-zinc-800/90 hover:border-amber-400/70 dark:hover:border-amber-600/70 hover:bg-amber-50/30 dark:hover:bg-amber-950/20 shadow-xs'
                   }`}
-                  title={`${meta.label} (${meta.count} datasets)`}
+                  title={ed('akp.pillar_count_title', '{label} ({count} datasets)', { label: meta.label, count: meta.count })}
                 >
                   <div className="flex items-center justify-between gap-1 mb-1.5">
                     <div

@@ -15,7 +15,7 @@ import {
   Clock,
   Skull
 } from 'lucide-react';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 
 interface VoyageDossierModalProps {
   voyage: CanonicalVoyage | null;
@@ -27,6 +27,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
   onClose
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
 
   if (!voyage) return null;
 
@@ -71,7 +72,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
               <p className="text-3xs text-zinc-400 uppercase font-mono">{tOr('slave_trade.col_embarked_short', 'Embarked')}</p>
               <p className="text-lg font-black text-zinc-900 dark:text-zinc-100">
-                {voyage.enslaved.embarkedImputed.toLocaleString()}
+                {fmtNum(voyage.enslaved.embarkedImputed)}
               </p>
               <span className="text-3xs text-zinc-500">
                 {voyage.enslaved.embarkedObserved ? `${tOr('slave_trade.modal_observed_prefix', 'Observed:')} ${voyage.enslaved.embarkedObserved}` : tOr('slave_trade.modal_stat_imputation', 'Statistical Imputation')}
@@ -81,7 +82,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
             <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800">
               <p className="text-3xs text-zinc-400 uppercase font-mono">{tOr('slave_trade.col_disembarked_short', 'Disembarked')}</p>
               <p className="text-lg font-black text-emerald-600 dark:text-emerald-400">
-                {voyage.enslaved.disembarkedImputed.toLocaleString()}
+                {fmtNum(voyage.enslaved.disembarkedImputed)}
               </p>
               <span className="text-3xs text-zinc-500">
                 {voyage.enslaved.disembarkedObserved ? `${tOr('slave_trade.modal_observed_prefix', 'Observed:')} ${voyage.enslaved.disembarkedObserved}` : tOr('slave_trade.modal_stat_imputation', 'Statistical Imputation')}

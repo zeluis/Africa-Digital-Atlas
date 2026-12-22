@@ -20,7 +20,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { CountryFlag } from '../CountryFlag';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 import type { SearchItemType } from './searchIndexBuilder';
 import { SearchEmptyStatePanel } from './SearchEmptyStatePanel';
 
@@ -230,7 +230,10 @@ function getSearchItemTitle(item: SearchItemType): string {
   }
 }
 
-function getSearchItemTag(item: SearchItemType): { text: string; className: string } | null {
+function getSearchItemTag(
+  item: SearchItemType,
+  fmtNum: (value: number, options?: Intl.NumberFormatOptions) => string
+): { text: string; className: string } | null {
   switch (item.type) {
     case 'command':
       return { text: item.data.category, className: 'text-3xs font-mono px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold' };
@@ -243,7 +246,7 @@ function getSearchItemTag(item: SearchItemType): { text: string; className: stri
     case 'region':
       return { text: `UN M49-${item.data.m49Code}`, className: 'text-3xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' };
     case 'powerPool':
-      return { text: `${item.data.pool.totalInstalledCapacityMW.toLocaleString()} MW`, className: 'text-3xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' };
+      return { text: `${fmtNum(item.data.pool.totalInstalledCapacityMW)} MW`, className: 'text-3xs font-mono px-1.5 py-0.5 rounded bg-cyan-500/10 text-cyan-700 dark:text-cyan-300' };
     case 'corridor':
       return { text: item.data.source === 'precolonial' ? item.data.corridor.commodity : item.data.corridor.rec, className: 'text-3xs font-mono px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-800 dark:text-amber-300' };
     case 'mineral':
@@ -275,7 +278,10 @@ function getSearchItemTag(item: SearchItemType): { text: string; className: stri
   }
 }
 
-function getSearchItemSubtitle(item: SearchItemType): string {
+function getSearchItemSubtitle(
+  item: SearchItemType,
+  fmtNum: (value: number, options?: Intl.NumberFormatOptions) => string
+): string {
   switch (item.type) {
     case 'command':
       return item.data.action ? item.data.subtitle : `${item.data.subtitle} (Route: #${item.data.tab})`;
@@ -304,7 +310,7 @@ function getSearchItemSubtitle(item: SearchItemType): string {
     case 'ethnic':
       return `${item.data.country} · ${item.data.region} · ${item.data.historicalEmbarkation}`;
     case 'port':
-      return `${item.data.countryModern} · ${item.data.fortOrType} · ${item.data.estimatedEmbarkations.toLocaleString()} embarked`;
+      return `${item.data.countryModern} · ${item.data.fortOrType} · ${fmtNum(item.data.estimatedEmbarkations)} embarked`;
     case 'language':
       return `${item.data.family} · ${item.data.country} · “${item.data.greetingText}”`;
     case 'report':
@@ -332,6 +338,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
   onSelectSuggestion,
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
 
   return (
   <div className="relative flex-1 min-h-0 overflow-hidden">
@@ -347,7 +354,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
       ) : (
         items.map((item, idx) => {
           const isSelected = idx === selectedIndex;
-          const tag = getSearchItemTag(item);
+          const tag = getSearchItemTag(item, fmtNum);
           return (
             <button
               key={getSearchItemKey(item, idx)}
@@ -373,7 +380,7 @@ export const SearchResultsList: React.FC<SearchResultsListProps> = ({
                     {tag && <span className={tag.className}>{tag.text}</span>}
                   </div>
                   <span className="text-xs font-serif text-zinc-500 dark:text-zinc-400 truncate">
-                    {getSearchItemSubtitle(item)}
+                    {getSearchItemSubtitle(item, fmtNum)}
                   </span>
                 </div>
               </div>

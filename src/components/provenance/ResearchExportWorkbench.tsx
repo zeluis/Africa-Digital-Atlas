@@ -29,11 +29,12 @@ import {
   unpinExtendedOfflineArchive,
   unpinOfflineArchiveTier,
 } from '../../utils/offlineArchivePin';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export const ResearchExportWorkbench: React.FC = () => {
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const [archivePinStatus, setArchivePinStatus] = useState<ExtendedArchivePinStatus | null>(null);
   const [storageEstimate, setStorageEstimate] = useState<{ usageMB: number; quotaMB: number } | null>(null);
   const [isPinningArchive, setIsPinningArchive] = useState(false);
@@ -228,7 +229,7 @@ export const ResearchExportWorkbench: React.FC = () => {
               </p>
               {storageEstimate && (
                 <p className="text-2xs font-mono tabular-nums text-[#66665E] dark:text-report-muted-dark">
-                  {tOr('quality.cache_storage', 'Cache Storage')}: {storageEstimate.usageMB.toFixed(1)} MB {tOr('quality.used_word', 'used')}{storageEstimate.quotaMB > 0 ? ` · ${storageEstimate.quotaMB.toLocaleString()} MB ${tOr('quality.quota_word', 'available quota')}` : ''}
+                  {tOr('quality.cache_storage', 'Cache Storage')}: {storageEstimate.usageMB.toFixed(1)} MB {tOr('quality.used_word', 'used')}{storageEstimate.quotaMB > 0 ? ` · ${fmtNum(storageEstimate.quotaMB)} MB ${tOr('quality.quota_word', 'available quota')}` : ''}
                 </p>
               )}
             </div>

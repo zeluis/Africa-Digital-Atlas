@@ -53,7 +53,7 @@ import { PortsMapToolbar } from './PortsMapToolbar';
 import { PortsTimelineFilmstrip } from './PortsTimelineFilmstrip';
 import { PortsMapOceanVectors } from './PortsMapOceanVectors';
 import { PortsMapBeaconLayer } from './PortsMapBeaconLayer';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 interface AfricanPortsMapProps {
   onSelectPort?: (port: AfricanEmbarkationPort) => void;
@@ -90,6 +90,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   mode = 'embedded'
 }) => {
   const ed = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   // Hide global app footer while AfricanPortsMap is mounted
   useEffect(() => {
     document.body.classList.add('hide-app-footer');
@@ -421,7 +422,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
     const name = activePort.name;
     const country = activePort.countryModern;
     const region = activePort.region;
-    const embarkations = activePort.estimatedEmbarkations.toLocaleString();
+    const embarkations = fmtNum(activePort.estimatedEmbarkations);
     const accessDate = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
     const url = 'https://www.slavevoyages.org/voyage/database';
 

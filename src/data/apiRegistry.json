@@ -200,6 +200,14 @@
       "maxEntries": 60,
       "maxAgeSeconds": 1209600,
       "statuses": [200]
+    },
+    {
+      "host": "rightsstatements.org",
+      "cacheName": "rightsstatements-cache",
+      "handler": "CacheFirst",
+      "maxEntries": 20,
+      "maxAgeSeconds": 5184000,
+      "statuses": [0, 200]
     }
   ]
 }

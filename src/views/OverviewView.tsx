@@ -13,7 +13,7 @@ import {
   useUnescoHeritageSitesLoaded
 } from '../data/unescoHeritageRegistry';
 import { AtlasTabList } from '../components/common/AtlasTabList';
-import { useOptionalTranslation, useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useOptionalTranslation, useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { AfricanRegion } from '../data/types';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
@@ -146,6 +146,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
   const i18n = useOptionalTranslation();
   const activeLanguage = i18n?.language ?? 'en';
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
   const e = useLocaleNamespace('editorial');
   const offlineSummaryPack = useOfflineLanguageSummary(activeLanguage);
 
@@ -281,7 +282,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
-                {continental.weightedGdpPerCapitaUsd !== null ? `$${continental.weightedGdpPerCapitaUsd.toLocaleString()}` : '—'}
+                {continental.weightedGdpPerCapitaUsd !== null ? `$${fmtNum(continental.weightedGdpPerCapitaUsd)}` : '—'}
               </div>
               <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
                 {tOr('overview.pop_weighted', 'Pop-Weighted')}

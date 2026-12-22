@@ -17,7 +17,7 @@ import {
 } from '../data/externalApisIngestion';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { ApiConnectorsSection } from '../components/provenance/ApiConnectorsSection';
 import { ResearchExportWorkbench } from '../components/provenance/ResearchExportWorkbench';
 
@@ -61,6 +61,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   const [syncedObsKeys, setSyncedObsKeys] = useState<Record<string, boolean>>({});
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const [isAkpModalOpen, setIsAkpModalOpen] = useState(false);
 
   const extendedLoaded = useAtlasExtendedLoaded();
@@ -379,7 +380,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
             <Layers className="w-4 h-4 text-cyan-500" />
           </div>
           <div className="text-2xl font-extrabold text-cyan-700 dark:text-cyan-400 font-mono">
-            {(auditResult?.totalObservationsChecked ?? 0).toLocaleString()}
+            {fmtNum(auditResult?.totalObservationsChecked ?? 0)}
           </div>
           <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_obs_sub', 'Canonical data points ingested')}</p>
         </div>

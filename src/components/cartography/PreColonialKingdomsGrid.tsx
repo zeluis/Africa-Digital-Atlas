@@ -2,7 +2,7 @@ import React from 'react';
 import { m } from 'motion/react';
 import { ArrowRight, Crown, Sparkles } from 'lucide-react';
 import { StaggerGrid, SPRING_SNAPPY, SPRING_TACTILE } from '../../utils/motion';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import {
   PRE_COLONIAL_ENTITIES,
   type PreColonialEntity,
@@ -24,6 +24,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
   onOpenOnCurtain,
 }) => {
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
 
   return (
     <StaggerGrid
@@ -111,7 +112,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 type="button"
                 onClick={() => onOpenArtifact(entity)}
                 className="py-2 px-2 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-900 dark:text-purple-200 border border-purple-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                title={`Inspect ${entity.name} 3D Material Culture Artifacts`}
+                title={ed('cartography.inspect_artifacts_title', 'Inspect {name} 3D Material Culture Artifacts', { name: entity.name })}
               >
                 <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
                 <span>{tOr('cartography.btn_3d_artifact', '3D Artifact')}</span>
@@ -121,7 +122,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 type="button"
                 onClick={() => onOpenDynasty(entity)}
                 className="py-2 px-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 text-amber-900 dark:text-amber-200 border border-amber-500/30 text-3xs font-mono font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                title={`Inspect ${entity.name} Dynastic Succession & Queen Mothers`}
+                title={ed('cartography.inspect_dynasty_title', 'Inspect {name} Dynastic Succession & Queen Mothers', { name: entity.name })}
               >
                 <Crown className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                 <span>{tOr('cartography.btn_dynasty', 'Dynasty')}</span>
@@ -131,7 +132,7 @@ export const PreColonialKingdomsGrid: React.FC<PreColonialKingdomsGridProps> = (
                 type="button"
                 onClick={() => onOpenOnCurtain(entity)}
                 className="py-2 px-2 rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300/80 dark:border-stone-700 text-3xs font-sans font-bold flex items-center justify-center gap-1 transition-colors cursor-pointer shadow-2xs"
-                title={`View ${entity.name} on Map Curtain`}
+                title={ed('cartography.view_curtain_title', 'View {name} on Map Curtain', { name: entity.name })}
               >
                 <span>{tOr('cartography.btn_curtain', 'Curtain')}</span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />

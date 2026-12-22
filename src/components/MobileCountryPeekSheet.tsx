@@ -33,7 +33,7 @@ import {
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
 
@@ -62,6 +62,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
   useCountryHeaderDataLoaded();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const dragStartY = useRef<number | null>(null);
   const dragStartTime = useRef<number>(0);
   const lastTouchY = useRef<number | null>(null);
@@ -371,7 +372,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                       <div className="flex items-center justify-between">
                         <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.area')}</span>
                         <span className="font-mono text-zinc-800 dark:text-zinc-200">
-                          {areaKm2.toLocaleString()} km²
+                          {fmtNum(areaKm2)} km²
                         </span>
                       </div>
                     )}

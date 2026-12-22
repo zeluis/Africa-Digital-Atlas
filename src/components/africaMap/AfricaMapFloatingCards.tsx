@@ -20,7 +20,7 @@ import { AnyThematicItem } from '../ThematicOverlaysLayer';
 import { AkpInfrastructurePoint, AkpMetricDef, AkpProtectedArea } from '../../data/akpDatasets';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { getThematicItemDisplay } from './africaMapPresets';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 const UnifiedInspectorDrawer = lazyWithRetry(
   () => import('../UnifiedInspectorDrawer').then(m => ({ default: m.UnifiedInspectorDrawer })),
@@ -110,11 +110,12 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
   const tOr = useTOr();
   const _ed = useLocaleNamespace('editorial');
   const fc = (k: string) => _ed(`mfc.${k}`);
+  const fmtNum = useFormatNumber();
   return (
     <>
       {/* Rich Interactive Floating Hover Card for All Thematic Overlays & Beacons */}
       {hoveredThematicItem && !selectedThematicItem && (() => {
-        const info = getThematicItemDisplay(hoveredThematicItem);
+        const info = getThematicItemDisplay(hoveredThematicItem, fmtNum);
         const boundsW = containerRef.current?.clientWidth || window.innerWidth;
         const boundsH = containerRef.current?.clientHeight || window.innerHeight;
         return (
@@ -171,7 +172,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
       {/* Unified Top-Docked Inspector Drawer (Slide-Over Card with Full Tactical Telemetry) */}
       <AnimatePresence>
         {selectedThematicItem && (() => {
-          const info = getThematicItemDisplay(selectedThematicItem);
+          const info = getThematicItemDisplay(selectedThematicItem, fmtNum);
           return (
             <m.div
               initial={{ opacity: 0, y: -24, scale: 0.97 }}
@@ -507,7 +508,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                 )}:
               </span>
               <span className="font-mono font-bold font-tabular text-emerald-700 dark:text-emerald-300 text-2xs">
-                {metricValues[hoveredEntity.id].toLocaleString(undefined, { maximumFractionDigits: 1 })} {currentMetricDef.unit}
+                {fmtNum(metricValues[hoveredEntity.id], { maximumFractionDigits: 1 })} {currentMetricDef.unit}
               </span>
             </div>
           )}

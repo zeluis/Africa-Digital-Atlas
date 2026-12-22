@@ -32,7 +32,7 @@ import {
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 // Lazy-load overview, heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const SlaveTradeOverviewSection = lazyWithRetry(
@@ -148,6 +148,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
   const { density } = useDensity();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const [activeSubTab, setActiveSubTab] = useState<SlaveTradeSubTab>(
     initialSubTab || (initialPortId ? 'ports' : 'overview')
   );
@@ -378,7 +379,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                   <Compass className="w-4 h-4 text-orange-700 dark:text-emerald-400" />
                 </div>
                 <p className="text-xl sm:text-2xl font-black font-mono tabular-nums text-stone-900 dark:text-zinc-100">
-                  {headline.voyagesCount.toLocaleString()}
+                  {fmtNum(headline.voyagesCount)}
                 </p>
                 <span className="text-3xs text-stone-500 dark:text-zinc-400 block font-mono">
                   {headline.voyagesLabel}
@@ -476,7 +477,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                     {tOr('slave_trade.title', 'Atlantic Slave Trade Data Atlas')}
                   </h1>
                   <p className="text-2xs font-mono text-stone-500 dark:text-zinc-400 truncate">
-                    {headline.voyagesCount.toLocaleString()} {tOr('slave_trade.voyages_word', 'voyages')} · {(headline.embarked / 1000000).toFixed(2)}M {tOr('slave_trade.embarked_word', 'embarked')} · {headline.mortalityRate}% {tOr('slave_trade.mortality_word', 'mortality')}
+                    {fmtNum(headline.voyagesCount)} {tOr('slave_trade.voyages_word', 'voyages')} · {(headline.embarked / 1000000).toFixed(2)}M {tOr('slave_trade.embarked_word', 'embarked')} · {headline.mortalityRate}% {tOr('slave_trade.mortality_word', 'mortality')}
                   </p>
                 </div>
               </div>

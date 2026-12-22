@@ -292,7 +292,8 @@ export function buildSearchDatasetSnapshots(): SearchDatasetSnapshots {
 
 export function buildUnifiedSearchIndex(
   commands: SearchCommandSpec[],
-  snapshots: SearchDatasetSnapshots
+  snapshots: SearchDatasetSnapshots,
+  locale = 'en'
 ): UnifiedSearchBundle {
   const {
     kingdoms,
@@ -562,7 +563,7 @@ export function buildUnifiedSearchIndex(
       kind: 'powerPool',
       primary: `${pp.pool.acronym} ${pp.pool.name}`,
       code: `${pp.region} ${pp.pool.headquarters}`,
-      secondary: `${pp.pool.participatingNations} nations · ${pp.pool.totalInstalledCapacityMW.toLocaleString()} MW`,
+      secondary: `${pp.pool.participatingNations} nations · ${new Intl.NumberFormat(locale).format(pp.pool.totalInstalledCapacityMW)} MW`,
       meta: `${pp.pool.strategicVision} ${pp.pool.flagshipTransmissionProjects.map((p) => p.name).join(' ')} power pool electricity grid transmission`,
       payload: { type: 'powerPool', data: pp },
     });

@@ -499,6 +499,11 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
 
   const canGoBack = navHistory.length > 0 || state.currentTab !== 'overview';
   const previousHistoryItem = navHistory.length > 0 ? navHistory[navHistory.length - 1] : null;
+  const previousPageTab: CanonicalNavTab | undefined = previousHistoryItem
+    ? previousHistoryItem.currentTab
+    : state.currentTab !== 'overview'
+      ? 'overview'
+      : undefined;
   const previousPageTitle = useMemo(
     () =>
       previousHistoryItem
@@ -527,6 +532,7 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
     handleSelectIndicator,
     handleGoBack,
     canGoBack,
+    previousPageTab,
     previousPageTitle,
     isRegionalTab,
     pageInfo,

@@ -9,7 +9,7 @@ import {
 import type { AtlasEntity, IndicatorDefinition } from '../../data/types';
 import { CountryFlag } from '../CountryFlag';
 import { DataSourceBadge } from '../DataSourceBadge';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface AnalyticsRankingRow {
   rank: number;
@@ -48,6 +48,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
 }) => {
   const tOr = useTOr();
   const _ir = useLocaleNamespace('indicators');
+  const fmtNum = useFormatNumber();
   const d = (k: string, f?: string) => _ir(`analytics_rank.${k}`, f);
 
   return (
@@ -186,7 +187,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
               </td>
               <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-400">{item.entity.region}</td>
               <td className="py-3.5 px-4 text-right font-mono tabular-nums font-bold text-emerald-700 dark:text-emerald-400 text-sm">
-                {item.value != null && !isNaN(item.value) ? item.value.toLocaleString() : '—'}{' '}
+                {item.value != null && !isNaN(item.value) ? fmtNum(item.value) : '—'}{' '}
                 <span className="text-xs font-normal text-zinc-600 dark:text-zinc-400">{item.unit}</span>
               </td>
               <td className="py-3.5 px-4 text-right font-mono tabular-nums text-zinc-600 dark:text-zinc-400">{item.year}</td>

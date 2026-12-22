@@ -13,7 +13,7 @@ import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useDialogIsolation } from './common/AtlasDialog';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
@@ -69,6 +69,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
   const tOr = useTOr();
   const _er = useLocaleNamespace('editorial');
   const e = (k: string) => _er(`inspector_ui.${k}`);
+  const fmtNum = useFormatNumber();
   const drawerRef = React.useRef<HTMLElement | null>(null);
   const entity = atlas.getEntity(entityId);
 
@@ -116,7 +117,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               : 'md:w-[460px]'
         } max-h-[calc(88dvh-1.5rem)] flex flex-col z-50 rounded-2xl bg-parchment/98 dark:bg-stone-900/98 text-stone-900 dark:text-stone-100 border border-[#dcd3c1] dark:border-stone-800 shadow-2xl backdrop-blur-md overflow-hidden font-sans select-text pointer-events-auto focus:outline-none`}
         role="region"
-        aria-label={`Tactical Inspector for ${entity.name}`}
+        aria-label={_er('inspector.region_aria', 'Tactical Inspector for {name}', { name: entity.name })}
       >
         {/* Top Architectural Banner: Editorial Parchment Styling */}
         <div className="density-card-sm p-4 border-b border-[#e5dccb] dark:border-stone-800/80 bg-[#f4eee1] dark:bg-stone-900/90 flex items-start justify-between gap-3 shrink-0">
@@ -222,7 +223,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
                 <Globe2 className="w-3 h-3 text-stone-400" /> {tOr('inspector.land_area', 'Land Area')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 font-mono block">
-                {entity.landAreaKm2 ? `${entity.landAreaKm2.toLocaleString()} km²` : 'N/A'}
+                {entity.landAreaKm2 ? `${fmtNum(entity.landAreaKm2)} km²` : 'N/A'}
               </span>
             </div>
 
@@ -275,7 +276,7 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
               <div>
                 <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.gdp_per_capita', 'GDP Per Capita')}</span>
                 <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${gdpPerCapita.toLocaleString()}` : 'N/A'}
+                  {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${fmtNum(gdpPerCapita)}` : 'N/A'}
                 </span>
               </div>
 

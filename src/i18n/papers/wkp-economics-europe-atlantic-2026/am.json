@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "am",
+  "bodyLanguageNotice": "ርዕሱ፣ ማጠቃለያው፣ ዋና ግኝቶች እና የክፍል ዝርዝሩ ወደ አማርኛ ተተርጉመዋል። ሙሉው ቴክኒካዊ ጽሑፍ (ቀመሮችን እና ግምታዊ ሰንጠረዦችን ጨምሮ) በዋናው የእንግሊዝኛ እትም ይታያል።",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. የክለሳ ማጠቃለያ",
+    "sec-2-0-normative-and-legal-scope": "0. መደበኛ እና ሕጋዊ ወሰን",
+    "sec-3-1-research-questions": "1. የምርምር ጥያቄዎች",
+    "sec-4-2-conceptual-framework": "2. የጽንሰ-ሐሳብ ማዕቀፍ",
+    "sec-5-3-estimands-and-definitions": "3. መለኪያዎች እና ትርጉሞች",
+    "sec-6-4-counterfactual-design": "4. አማራጭ-ሁኔታ (Counterfactual) ንድፍ",
+    "sec-7-5-what-would-constitute-stro": "5. ጠንካራ ማስረጃ ምንን ያካትታል?",
+    "sec-8-6-identification-tiered-by-u": "6. በትንተና ክፍል የተለየ መለያ",
+    "sec-9-7-structural-model": "7. መዋቅራዊ ሞዴል",
+    "sec-10-8-decomposing-the-divergence": "8. ልዩነትን መተንተን",
+    "sec-11-9-worked-illustration-gross-": "9. ምሳሌ፡ አጠቃላይ ከተጣራ ጋር (ግምታዊ)",
+    "sec-12-10-colonial-extraction-modul": "10. የቅኝ ግዛት ምዝበራ ክፍል",
+    "sec-13-11-documented-transfers-and-": "11. የተመዘገቡ ዝውውሮች እና ተቋማዊ ምደባ",
+    "sec-14-12-african-side-and-caribbea": "12. የአፍሪካ እና የካሪቢያን ክፍሎች",
+    "sec-15-13-remedy-form-map": "13. የካሳ ቅርጾች ካርታ",
+    "sec-16-14-robustness-falsification-": "14. ጥንካሬ፣ ማስተባበል እና መደምደሚያ",
+    "sec-17-15-interpretation-guardrails": "15. የትርጓሜ ገደቦች እና የህትመት ቁርጠኝነት",
+    "sec-18-16-consultation-and-data-gov": "16. ምክክር እና የመረጃ አስተዳደር",
+    "sec-19-17-data-architecture": "17. የመረጃ መዋቅር",
+    "sec-20-18-uncertainty": "18. እርግጠኛ አለመሆን",
+    "sec-21-19-what-the-project-could-es": "19. ፕሮጀክቱ ሊያረጋግጣቸው የሚችላቸው ነገሮች",
+    "sec-22-20-what-the-project-should-n": "20. ያለ ማስረጃ ሊቀርቡ የማይገባቸው ነጥቦች",
+    "sec-23-21-research-sequence": "21. የምርምር ቅደም ተከተል",
+    "sec-24-22-limitations-and-risks": "22. ገደቦች እና አደጋዎች",
+    "sec-25-23-conclusion": "23. ማጠቃለያ"
+  }
+}

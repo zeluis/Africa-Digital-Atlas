@@ -142,11 +142,160 @@ if (fs.existsSync(notFoundPath) && fs.existsSync(assetPathFile)) {
   }
 }
 
+// 5. Verify stale-state & locale-race guards in i18n hooks
+console.log(`\n5. Auditing stale-state & locale-race guards in i18n hooks...`);
+const i18nGuards = [
+  {
+    file: 'src/i18n/contentRegistry.ts',
+    checks: ['getContentNamespaceMergedSync', 'hasContentNamespaceCached'],
+    desc: 'merged sync getter and exact-lang cache check',
+  },
+  {
+    file: 'src/i18n/LanguageContext.tsx',
+    checks: ['namespaceCacheKey(ns, lang)', 'state.key === cacheId', 'getContentNamespaceMergedSync(ns, lang)'],
+    desc: 'keyed useLocaleNamespace state (no stale-language flash)',
+  },
+  {
+    file: 'src/i18n/contentLoader.ts',
+    checks: ['state.key === key', 'getContentNamespaceMergedSync(ns, lang)'],
+    desc: 'keyed useContentNamespaceDict state (no stale-language flash)',
+  },
+  {
+    file: 'src/i18n/offlineSummariesLoader.ts',
+    checks: ['pack?.lang === lang'],
+    desc: 'lang-matched useOfflineLanguageSummary return',
+  },
+];
+for (const g of i18nGuards) {
+  const full = path.join(rootDir, g.file);
+  if (!fs.existsSync(full)) {
+    fail(`Missing i18n module ${g.file}.`);
+    continue;
+  }
+  const src = fs.readFileSync(full, 'utf8');
+  const missing = g.checks.filter((needle) => !src.includes(needle));
+  if (missing.length) {
+    fail(`${g.file} missing stale-state guard(s): ${missing.join(', ')}`);
+  } else {
+    pass(`${g.file} enforces ${g.desc}.`);
+  }
+}
+
+// 6. Verify async useEffect hydration hooks guard state updates against unmount/stale races
+console.log(`\n6. Auditing async hydration useEffect cancellation guards...`);
+function walkTsx(dir) {
+  const out = [];
+  if (!fs.existsSync(dir)) return out;
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (entry.name === '__tests__' || entry.name === 'node_modules') continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) out.push(...walkTsx(full));
+    else if (entry.name.endsWith('.tsx')) out.push(full);
+  }
+  return out;
+}
+function extractBalancedBlock(text, openBraceIdx) {
+  let depth = 0;
+  let inSingle = false;
+  let inDouble = false;
+  let inTemplate = false;
+  let inLineComment = false;
+  let inBlockComment = false;
+  for (let i = openBraceIdx; i < text.length; i++) {
+    const ch = text[i];
+    const next = text[i + 1];
+    if (inLineComment) { if (ch === '\n') inLineComment = false; continue; }
+    if (inBlockComment) { if (ch === '*' && next === '/') { inBlockComment = false; i++; } continue; }
+    if (inSingle) { if (ch === '\\') { i++; continue; } if (ch === "'") inSingle = false; continue; }
+    if (inDouble) { if (ch === '\\') { i++; continue; } if (ch === '"') inDouble = false; continue; }
+    if (inTemplate) { if (ch === '\\') { i++; continue; } if (ch === '`') inTemplate = false; continue; }
+    if (ch === '/' && next === '/') { inLineComment = true; i++; continue; }
+    if (ch === '/' && next === '*') { inBlockComment = true; i++; continue; }
+    if (ch === "'") { inSingle = true; continue; }
+    if (ch === '"') { inDouble = true; continue; }
+    if (ch === '`') { inTemplate = true; continue; }
+    if (ch === '{') depth++;
+    else if (ch === '}') {
+      depth--;
+      if (depth === 0) return text.slice(openBraceIdx, i + 1);
+    }
+  }
+  return text.slice(openBraceIdx, openBraceIdx + 1200);
+}
+const uiFiles = [...walkTsx(path.join(rootDir, 'src/views')), ...walkTsx(path.join(rootDir, 'src/components'))];
+let unguardedEffects = 0;
+const useEffectRe = /useEffect\(\s*\(\)\s*=>\s*\{/g;
+for (const full of uiFiles) {
+  const rel = path.relative(rootDir, full);
+  const src = fs.readFileSync(full, 'utf8');
+  let m;
+  useEffectRe.lastIndex = 0;
+  while ((m = useEffectRe.exec(src)) !== null) {
+    const openBraceIdx = m.index + m[0].length - 1;
+    const body = extractBalancedBlock(src, openBraceIdx);
+    const hasAsyncPromise = /\b(?:fetch\(|verifyDoiWithCrossref\(|getEthnicDossier\(|\.then\()|\bawait\s+/.test(body);
+    const hasStateSetter = /\bset[A-Z]\w*\(/.test(body);
+    const hasGuard = /\b(?:cancelled|canceled|isMounted|mounted|aborted|controller|AbortController|signal|active)\b/.test(body);
+    if (hasAsyncPromise && hasStateSetter && !hasGuard) {
+      const lineNo = src.slice(0, m.index).split('\n').length;
+      unguardedEffects++;
+      fail(`Unguarded async useEffect in ${rel}:${lineNo} (add cancelled/isMounted/AbortController guard).`);
+    }
+  }
+}
+if (unguardedEffects === 0) {
+  pass(`Audited ${uiFiles.length} UI modules: 0 unguarded async hydration effects found.`);
+}
+
+// 7. Verify GitHub Actions workflows & static hosting invariants
+console.log(`\n7. Auditing GitHub Actions workflows & static hosting invariants...`);
+for (const rel of ['public/.nojekyll', 'public/404.html']) {
+  if (!fs.existsSync(path.join(rootDir, rel))) {
+    fail(`Missing required static hosting file ${rel}.`);
+  }
+}
+const wfDir = path.join(rootDir, '.github/workflows');
+if (fs.existsSync(wfDir)) {
+  const wfFiles = fs.readdirSync(wfDir).filter((f) => /\.(ya?ml)$/.test(f)).sort();
+  if (wfFiles.length === 0) {
+    fail('No GitHub Actions workflow files found in .github/workflows/.');
+  }
+  for (const wf of wfFiles) {
+    const full = path.join(wfDir, wf);
+    const src = fs.readFileSync(full, 'utf8');
+    const rel = `.github/workflows/${wf}`;
+    for (const key of ['permissions:', 'concurrency:', 'timeout-minutes:']) {
+      if (!src.includes(key)) fail(`${rel} missing required key "${key}".`);
+    }
+    const scriptRefs = [...src.matchAll(/\bnode\s+(scripts\/[a-zA-Z0-9._/-]+\.mjs)\b/g)].map((m) => m[1]);
+    for (const sRef of scriptRefs) {
+      if (!fs.existsSync(path.join(rootDir, sRef))) {
+        fail(`${rel} references missing script "${sRef}".`);
+      }
+    }
+    if (wf === 'deploy.yml') {
+      for (const gate of [
+        'npm run lint',
+        'scripts/i18n-audit.mjs',
+        'npm run test:unit',
+        'scripts/offline-audit.mjs --check',
+        'scripts/perf-budget.mjs',
+        'scripts/feature-inventory.mjs --check',
+      ]) {
+        if (!src.includes(gate)) fail(`${rel} missing required CI gate "${gate}".`);
+      }
+    }
+    pass(`${rel} validated (${scriptRefs.length} script ref(s)).`);
+  }
+} else {
+  fail('.github/workflows directory not found.');
+}
+
 console.log('\n=== Guardrail Audit Result ===');
 if (errors > 0) {
   console.error(`FAILED: ${errors} violation(s) detected.`);
   process.exit(1);
 } else {
-  console.log('PASSED: All view exports, lazy modules, and bundler configurations verified with zero errors.');
+  console.log('PASSED: All view exports, lazy modules, stale-state guards, hydration checks, bundler configs, and CI pipelines verified with zero errors.');
   process.exit(0);
 }

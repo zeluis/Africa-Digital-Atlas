@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "yo",
+  "bodyLanguageNotice": "A ti tú àkọlé, àkótán, àwọn àbájáde pàtàkì àti ètò àwọn apá sí èdè Yorùbá. Ìwé àfọwọ́kọ ìmọ̀-ẹ̀rọ ní kíkún (pẹ̀lú àwọn àgbékalẹ̀ àti tábìlì àpẹẹrẹ) hàn ní ẹ̀dà Gẹ̀ẹ́sì àkọ́kọ́ rẹ̀.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Àkótán àtúnṣe",
+    "sec-2-0-normative-and-legal-scope": "0. Ààlà ìlànà àti òfin",
+    "sec-3-1-research-questions": "1. Àwọn ìbéèrè ìwádìí",
+    "sec-4-2-conceptual-framework": "2. Ètò èrò",
+    "sec-5-3-estimands-and-definitions": "3. Àwọn ìwọ̀n àti ìtumọ̀",
+    "sec-6-4-counterfactual-design": "4. Àpẹẹrẹ àyíká mìíràn (Counterfactual)",
+    "sec-7-5-what-would-constitute-stro": "5. Kí ló lè jẹ́ ẹ̀rí tó lágbára?",
+    "sec-8-6-identification-tiered-by-u": "6. Ìdámọ̀ nípa ẹ̀ka ìtúpalẹ̀",
+    "sec-9-7-structural-model": "7. Àwòrán ìṣètò",
+    "sec-10-8-decomposing-the-divergence": "8. Pínpín ìyàtọ̀ ìdàgbàsókè",
+    "sec-11-9-worked-illustration-gross-": "9. Àpẹẹrẹ ìṣirò: àpapọ̀ vs èrè gidi (àpẹẹrẹ)",
+    "sec-12-10-colonial-extraction-modul": "10. Apá ìkórè amúnisìn",
+    "sec-13-11-documented-transfers-and-": "11. Àwọn ìgbéwọlé àkọsílẹ̀ àti ìtọ́kasí ilé-iṣẹ́",
+    "sec-14-12-african-side-and-caribbea": "12. Àwọn apá Áfíríkà àti Karíbíànì",
+    "sec-15-13-remedy-form-map": "13. Àwòrán ọ̀nà àtúnṣe",
+    "sec-16-14-robustness-falsification-": "14. Agbára, ìtakò àti ìpinnu",
+    "sec-17-15-interpretation-guardrails": "15. Ààlà ìtumọ̀ àti ìlérí ìtẹ̀jáde",
+    "sec-18-16-consultation-and-data-gov": "16. Ìfọ̀rọ̀wérọ̀ àti ìṣàkóso dátà",
+    "sec-19-17-data-architecture": "17. Ìṣètò dátà",
+    "sec-20-18-uncertainty": "18. Àìdánilójú",
+    "sec-21-19-what-the-project-could-es": "19. Ohun tí iṣẹ́ náà lè fi ìdí rẹ̀ múlẹ̀",
+    "sec-22-20-what-the-project-should-n": "20. Ohun tí kò gbọdọ̀ sọ láìní ẹ̀rí",
+    "sec-23-21-research-sequence": "21. Àtẹ̀lé ìwádìí",
+    "sec-24-22-limitations-and-risks": "22. Àwọn ìdènà àti ewu",
+    "sec-25-23-conclusion": "23. Ìparí"
+  }
+}

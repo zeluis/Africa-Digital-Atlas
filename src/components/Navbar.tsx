@@ -36,6 +36,7 @@ interface NavbarProps {
   activeRegion?: string;
   onGoBack?: () => void;
   canGoBack?: boolean;
+  previousPageTab?: CanonicalNavTab;
   previousPageTitle?: string;
   onPreloadTab?: (tab: CanonicalNavTab) => void;
 }
@@ -56,6 +57,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   activeRegion,
   onGoBack,
   canGoBack = false,
+  previousPageTab,
   previousPageTitle,
   onPreloadTab
 }) => {
@@ -72,6 +74,9 @@ export const Navbar: React.FC<NavbarProps> = ({
     selectedEntityId,
     activeRegion as AfricanRegion | undefined
   );
+  const resolvedPrevPageTitle = previousPageTab
+    ? ed(`nav_page.${previousPageTab}.t`, previousPageTitle || nb('prev_page'))
+    : (previousPageTitle || nb('prev_page'));
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-zinc-200 dark:border-zinc-800 bg-white/95 dark:bg-zinc-950/95 backdrop-blur-md">
@@ -92,8 +97,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                   ? 'border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/90 dark:bg-zinc-900/90 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-100 hover:border-amber-400/70 dark:hover:border-amber-600/70 active:scale-95 shadow-2xs'
                   : 'border-zinc-200/30 dark:border-zinc-800/30 bg-zinc-50/40 dark:bg-zinc-900/20 text-zinc-300 dark:text-zinc-700 cursor-not-allowed opacity-40'
               }`}
-              title={canGoBack ? nb('back_title').replace('{page}', previousPageTitle || nb('prev_page')) : nb('no_back')}
-              aria-label={canGoBack ? nb('back_aria').replace('{page}', previousPageTitle || nb('prev_page')) : nb('back_disabled')}
+              title={canGoBack ? nb('back_title').replace('{page}', resolvedPrevPageTitle) : nb('no_back')}
+              aria-label={canGoBack ? nb('back_aria').replace('{page}', resolvedPrevPageTitle) : nb('back_disabled')}
             >
               <ArrowLeft className="w-4 h-4 rtl:rotate-180" />
             </button>
@@ -158,13 +163,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex flex-col min-w-0 justify-center">
                 <span 
                   className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate tracking-tight leading-tight"
-                  title={activePageInfo.fullTitle}
+                  title={ed(`nav_page.${currentTab}.ft`, activePageInfo.fullTitle)}
                 >
-                  {activePageInfo.title}
+                  {ed(`nav_page.${currentTab}.t`, activePageInfo.title)}
                 </span>
                 {activePageInfo.category && (
                   <span className="font-mono text-4xs text-zinc-600 dark:text-zinc-400 truncate leading-none mt-0.5">
-                    {activePageInfo.category}
+                    {ed(`nav_page.${currentTab}.cat`, activePageInfo.category)}
                   </span>
                 )}
               </div>

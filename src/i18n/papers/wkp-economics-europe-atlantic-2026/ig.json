@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "ig",
+  "bodyLanguageNotice": "Atụgharịala aha, nchịkọta, isi nchọpụta na nhazi ngalaba n’asụsụ Igbo. A na-egosi ederede teknụzụ zuru ezu (gụnyere usoro mgbakọ na tebụl atụmatụ) n’ụdị mbụ ya n’asụsụ Bekee.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Nchịkọta ndozigharị",
+    "sec-2-0-normative-and-legal-scope": "0. Oke iwu na ụkpụrụ",
+    "sec-3-1-research-questions": "1. Ajụjụ nchọpụta",
+    "sec-4-2-conceptual-framework": "2. Nhazi echiche",
+    "sec-5-3-estimands-and-definitions": "3. Ihe ọsịsa na nkọwa",
+    "sec-6-4-counterfactual-design": "4. Nhazi ọnọdụ ọzọ (Counterfactual)",
+    "sec-7-5-what-would-constitute-stro": "5. Gịnị ga-abụ ezigbo ihe akaebe?",
+    "sec-8-6-identification-tiered-by-u": "6. Nchọpụta kpatara site na ngalaba nyocha",
+    "sec-9-7-structural-model": "7. Ụdị nhazi",
+    "sec-10-8-decomposing-the-divergence": "8. Ịkekọta ọdịiche",
+    "sec-11-9-worked-illustration-gross-": "9. Ihe atụ: ngụkọta megide uru dị ọcha (atụmatụ)",
+    "sec-12-10-colonial-extraction-modul": "10. Ngalaba nchụpụta akụ ọchịchị",
+    "sec-13-11-documented-transfers-and-": "11. Nnyefe edere na ikenye ụlọ ọrụ",
+    "sec-14-12-african-side-and-caribbea": "12. Ngalaba Afrịka na Karibian",
+    "sec-15-13-remedy-form-map": "13. Maapụ ụdị nkwụghachi",
+    "sec-16-14-robustness-falsification-": "14. Ike, mgbagha na nkwubi",
+    "sec-17-15-interpretation-guardrails": "15. Oke nkọwa na nkwa mbipụta",
+    "sec-18-16-consultation-and-data-gov": "16. Ndụmọdụ na ọchịchị data",
+    "sec-19-17-data-architecture": "17. Nhazi data",
+    "sec-20-18-uncertainty": "18. Enweghị nkwenye zuru oke",
+    "sec-21-19-what-the-project-could-es": "19. Ihe oru ngo ahụ nwere ike igosi",
+    "sec-22-20-what-the-project-should-n": "20. Ihe ekwesịghị ikwu na-enweghị ihe akaebe",
+    "sec-23-21-research-sequence": "21. Usoro nchọpụta",
+    "sec-24-22-limitations-and-risks": "22. Oke na ihe egwu",
+    "sec-25-23-conclusion": "23. Nkwubi okwu"
+  }
+}

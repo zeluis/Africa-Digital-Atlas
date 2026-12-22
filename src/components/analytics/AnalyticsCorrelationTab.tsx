@@ -23,7 +23,7 @@ import {
 } from '../../utils/exportUtils';
 import { buildRegressionTrendline, type LinearRegressionResult } from '../../utils/statistics';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface CorrelationPoint {
   entityId: string;
@@ -72,6 +72,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
   onNavigateTab,
 }) => {
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
   const [bubbleSizing, setBubbleSizing] = useState<'population' | 'uniform'>('population');
   const [showRegressionLine, setShowRegressionLine] = useState<boolean>(true);
   const chartContainerRef = useRef<HTMLDivElement>(null);
@@ -339,7 +340,7 @@ export const AnalyticsCorrelationTab: React.FC<AnalyticsCorrelationTabProps> = (
                         : `${corrIndicatorX} vs ${corrIndicatorY}`;
                     }}
                     valueFormatter={(val, name) => [
-                      val != null && !isNaN(Number(val)) ? Number(val).toLocaleString() : '—',
+                      val != null && !isNaN(Number(val)) ? fmtNum(Number(val)) : '—',
                       name,
                     ]}
                   />

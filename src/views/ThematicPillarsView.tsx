@@ -38,7 +38,7 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { ExternalLink } from 'lucide-react';
 
 interface ThematicPillarsViewProps {
@@ -67,6 +67,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   const { density } = useDensity();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const headerLoaded = useCountryHeaderDataLoaded();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -308,7 +309,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             name: e('pillars.ind_land_name'),
             domain: tOr('pillars.dom_geography', 'Geography'),
             unit: 'km²',
-            formattedValue: currentEntity.landAreaKm2 ? `${currentEntity.landAreaKm2.toLocaleString()} km²` : 'N/A',
+            formattedValue: currentEntity.landAreaKm2 ? `${fmtNum(currentEntity.landAreaKm2)} km²` : 'N/A',
             subtext: e('pillars.ind_land_sub')
               .replace('{morph}', currentEntity.geographicType)
               .replace('{sub}', currentEntity.subregion || ''),
@@ -354,7 +355,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             unit: e('pillars.unit_inhabitants'),
             formattedValue: rawVal !== null ? `${rawVal.toFixed(2)}M` : 'N/A',
             subtext: popNum !== null
-              ? e('pillars.ind_pop_sub').replace('{count}', popNum.toLocaleString(undefined, { maximumFractionDigits: 0 }))
+              ? e('pillars.ind_pop_sub').replace('{count}', fmtNum(popNum, { maximumFractionDigits: 0 }))
               : e('pillars.ind_series_pending'),
             source: 'UN DESA / World Bank',
             status: rawVal !== null ? stVer : stUnavail
@@ -449,7 +450,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             name: e('pillars.ind_tourism_name'),
             domain: tOr('pillars.dom_culture', 'Culture'),
             unit: e('pillars.unit_annual_arrivals'),
-            formattedValue: arrivals !== null ? `${arrivals.toLocaleString()} ${tOr('pillars.arrivals_word', 'arrivals')}` : 'N/A',
+            formattedValue: arrivals !== null ? `${fmtNum(arrivals)} ${tOr('pillars.arrivals_word', 'arrivals')}` : 'N/A',
             subtext: e('pillars.ind_tourism_sub'),
             source: 'UN Tourism (UNWTO)',
             status: arrivals !== null ? stProxy : stUnavail
@@ -506,7 +507,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             unit: e('pillars.unit_usd_billion'),
             formattedValue: rawVal !== null ? `$${rawVal.toFixed(2)}B` : 'N/A',
             subtext: perCap !== null
-              ? e('pillars.ind_gdp_pc_sub').replace('{val}', `$${perCap.toLocaleString()}`)
+              ? e('pillars.ind_gdp_pc_sub').replace('{val}', `$${fmtNum(perCap)}`)
               : e('pillars.ind_gdp_pc_na'),
             source: 'World Bank WDI / IMF WEO',
             status: rawVal !== null ? stDoc : stUnavail
@@ -593,7 +594,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
         default: {
           const formattedVal = rawVal !== null 
-            ? (typeof rawVal === 'number' && rawVal > 1000 ? rawVal.toLocaleString() : String(rawVal)) 
+            ? (typeof rawVal === 'number' && rawVal > 1000 ? fmtNum(rawVal) : String(rawVal)) 
             : 'N/A';
           return {
             id: indId,

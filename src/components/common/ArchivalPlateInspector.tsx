@@ -23,7 +23,7 @@ import { AtlasTabList } from './AtlasTabList';
 import { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { deriveSiteBiome } from '../../data/unescoHeritageRegistry';
 import { ArchivalAcademiaDossierTab } from './ArchivalAcademiaDossierTab';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export type ArchivalAcademiaVariant = 'slavery-images' | 'castas' | 'unesco';
 export type ArchivalCitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
@@ -94,6 +94,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 }) => {
   const ed = useLocaleNamespace('editorial');
   const e = (k: string) => ed(`ap_insp.${k}`);
+  const fmtNum = useFormatNumber();
 
   return (
     <>
@@ -250,7 +251,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                     <span className="text-3xs uppercase text-stone-600 dark:text-stone-400 block">{e('inscribed_area')}</span>
                     <span className="font-semibold text-stone-800 dark:text-stone-200">
                       {Number(illustration.unescoMeta.areaHectares) > 0
-                        ? `${Number(illustration.unescoMeta.areaHectares).toLocaleString()} ha`
+                        ? `${fmtNum(Number(illustration.unescoMeta.areaHectares))} ha`
                         : String(illustration.unescoMeta.areaHectares)}
                     </span>
                   </div>

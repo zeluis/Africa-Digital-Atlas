@@ -24,7 +24,7 @@ import {
   buildEntityKingdomsRoute,
   buildEntityEthnicTreeRoute,
 } from '../../data/atlasCrossLinks';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export type AfricanPortTabType = 'dossier' | 'citation' | 'network';
 export type AfricanPortCitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
@@ -83,6 +83,7 @@ export const AfricanPortInspectorDrawer: React.FC<AfricanPortInspectorDrawerProp
 }) => {
   const _er = useLocaleNamespace('editorial');
   const ed = (k: string, f?: string) => _er(`slave_trade.${k}`, f);
+  const fmtNum = useFormatNumber();
   return (
     <>
       {/* Drawer Tab Headers with Dedicated Collapse Toggle */}
@@ -233,7 +234,7 @@ export const AfricanPortInspectorDrawer: React.FC<AfricanPortInspectorDrawerProp
                   <div>
                     <div className="text-3xs uppercase tracking-wider font-sans text-stone-500">{ed('port_captives_label')}</div>
                     <div className="text-base font-mono font-bold text-stone-900 dark:text-stone-100 tabular-nums">
-                      {activePort.estimatedEmbarkations.toLocaleString()}
+                      {fmtNum(activePort.estimatedEmbarkations)}
                     </div>
                   </div>
                   <div>

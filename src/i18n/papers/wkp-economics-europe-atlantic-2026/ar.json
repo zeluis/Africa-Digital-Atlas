@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "ar",
+  "bodyLanguageNotice": "تمت ترجمة العنوان والملخص والنتائج الرئيسة وهيكل الأقسام إلى العربية. يُعرض النص الكامل للمخطوطة التقنية (بما في ذلك المعادلات والجداول الافتراضية) في نسخته الأصلية باللغة الإنجليزية.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. ملخص المراجعة",
+    "sec-2-0-normative-and-legal-scope": "0. النطاق المعياري والقانوني",
+    "sec-3-1-research-questions": "1. أسئلة البحث",
+    "sec-4-2-conceptual-framework": "2. الإطار المفاهيمي",
+    "sec-5-3-estimands-and-definitions": "3. المقدّرات والتعريفات",
+    "sec-6-4-counterfactual-design": "4. التصميم المقابل للواقع",
+    "sec-7-5-what-would-constitute-stro": "5. ما الذي يشكّل دليلاً قوياً؟",
+    "sec-8-6-identification-tiered-by-u": "6. التحديد الإحصائي بحسب وحدة التحليل",
+    "sec-9-7-structural-model": "7. النموذج الهيكلي",
+    "sec-10-8-decomposing-the-divergence": "8. تفكيك التباعد الاقتصادي",
+    "sec-11-9-worked-illustration-gross-": "9. مثال تطبيقي: الإجمالي مقابل الصافي (افتراضي)",
+    "sec-12-10-colonial-extraction-modul": "10. وحدة الاستخراج الاستعماري",
+    "sec-13-11-documented-transfers-and-": "11. التحويلات الموثّقة والإسناد المؤسسي",
+    "sec-14-12-african-side-and-caribbea": "12. الوحدتان الإفريقية والكاريبيّة",
+    "sec-15-13-remedy-form-map": "13. خريطة أشكال الجبر والتعويض",
+    "sec-16-14-robustness-falsification-": "14. المتانة والتفنيد والاستدلال",
+    "sec-17-15-interpretation-guardrails": "15. ضوابط التفسير والتزام النشر",
+    "sec-18-16-consultation-and-data-gov": "16. التشاور وحوكمة البيانات",
+    "sec-19-17-data-architecture": "17. بنية البيانات",
+    "sec-20-18-uncertainty": "18. عدم اليقين",
+    "sec-21-19-what-the-project-could-es": "19. ما يمكن للمشروع إثباته",
+    "sec-22-20-what-the-project-should-n": "20. ما لا ينبغي ادعاؤه دون دليل",
+    "sec-23-21-research-sequence": "21. التسلسل البحثي",
+    "sec-24-22-limitations-and-risks": "22. القيود والمخاطر",
+    "sec-25-23-conclusion": "23. الخاتمة"
+  }
+}

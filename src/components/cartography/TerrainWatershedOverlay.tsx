@@ -1,6 +1,6 @@
 import React from 'react';
 import { Waves, Mountain, Compass } from 'lucide-react';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface WatershedBasin {
   id: string;
@@ -32,6 +32,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
   onSelectBasin
 }) => {
   const ed = useLocaleNamespace('editorial');
+  const fmtNum = useFormatNumber();
   const activeBasin = MAJOR_WATERSHEDS.find(b => b.id === selectedBasinId) || MAJOR_WATERSHEDS[0];
 
   return (
@@ -71,7 +72,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
                   }`}
                 >
                   <div className="text-xs font-serif font-bold">{ed('terrain.basin_fmt', { name: basin.name.split(' ')[0] })}</div>
-                  <div className="text-3xs font-mono text-stone-500">{basin.lengthKm.toLocaleString()} km</div>
+                  <div className="text-3xs font-mono text-stone-500">{fmtNum(basin.lengthKm)} km</div>
                 </button>
               );
             })}

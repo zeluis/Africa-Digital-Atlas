@@ -1,10 +1,12 @@
 import React from 'react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface OnboardingCorridorOverlaysProps {
   theme: 'history' | 'economy' | 'future';
 }
 
 export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProps> = ({ theme }) => {
+  const ed = useLocaleNamespace('editorial');
   if (theme === 'economy') {
     return (
       <g className="animate-in fade-in duration-500">
@@ -71,7 +73,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="2250" cy="2600" r="52" fill="#059669" stroke="#ffffff" strokeWidth="15" />
         <text x="1450" y="2630" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Lagos Hub
+          {ed('onb_cor.lagos')}
         </text>
 
         {/* Nairobi Hub (4540, 3250) */}
@@ -81,7 +83,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="4540" cy="3250" r="52" fill="#d97706" stroke="#ffffff" strokeWidth="15" />
         <text x="4640" y="3280" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Nairobi Hub
+          {ed('onb_cor.nairobi')}
         </text>
 
         {/* Cairo Hub (4130, 720) */}
@@ -91,7 +93,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="4130" cy="720" r="52" fill="#2563eb" stroke="#ffffff" strokeWidth="15" />
         <text x="4240" y="750" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Cairo Hub
+          {ed('onb_cor.cairo')}
         </text>
 
         {/* Johannesburg (3770, 5200) */}
@@ -101,7 +103,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="3770" cy="5200" r="52" fill="#dc2626" stroke="#ffffff" strokeWidth="15" />
         <text x="3880" y="5230" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Johannesburg
+          {ed('onb_cor.jhb')}
         </text>
       </g>
     );
@@ -199,7 +201,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="4080" cy="3260" r="52" fill="#7c3aed" stroke="#ffffff" strokeWidth="15" />
         <text x="4190" y="3250" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Kigali Tech
+          {ed('onb_cor.kigali')}
         </text>
 
         {/* Yaba FinTech (2250, 2600) */}
@@ -209,7 +211,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="2250" cy="2600" r="52" fill="#059669" stroke="#ffffff" strokeWidth="15" />
         <text x="1450" y="2580" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Yaba FinTech
+          {ed('onb_cor.yaba')}
         </text>
 
         {/* Cape Tech Hub (3200, 5750) */}
@@ -219,7 +221,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="3200" cy="5750" r="52" fill="#e11d48" stroke="#ffffff" strokeWidth="15" />
         <text x="2380" y="5830" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Cape Tech Hub
+          {ed('onb_cor.cape')}
         </text>
 
         {/* Cairo AI Hub (4130, 720) */}
@@ -229,7 +231,7 @@ export const OnboardingCorridorOverlays: React.FC<OnboardingCorridorOverlaysProp
         </circle>
         <circle cx="4130" cy="720" r="52" fill="#2563eb" stroke="#ffffff" strokeWidth="15" />
         <text x="4240" y="750" fill="#0f172a" fontSize="96" fontWeight="800" fontFamily="sans-serif">
-          Cairo AI Hub
+          {ed('onb_cor.cairo_ai')}
         </text>
       </g>
     );

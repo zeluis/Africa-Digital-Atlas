@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "nl",
+  "bodyLanguageNotice": "Titel, samenvatting, kernbevindingen en sectie-indeling zijn in het Nederlands vertaald. De volledige tekst van het technische manuscript (formules en hypothetische tabellen) wordt weergegeven in de oorspronkelijke Engelse editie.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Herzieningsoverzicht",
+    "sec-2-0-normative-and-legal-scope": "0. Normatief en juridisch kader",
+    "sec-3-1-research-questions": "1. Onderzoeksvragen",
+    "sec-4-2-conceptual-framework": "2. Conceptueel kader",
+    "sec-5-3-estimands-and-definitions": "3. Estimands en definities",
+    "sec-6-4-counterfactual-design": "4. Contrafactueel ontwerp",
+    "sec-7-5-what-would-constitute-stro": "5. Wat geldt als sterk bewijs?",
+    "sec-8-6-identification-tiered-by-u": "6. Identificatie per analyse-eenheid",
+    "sec-9-7-structural-model": "7. Structureel model",
+    "sec-10-8-decomposing-the-divergence": "8. Decompositie van de divergentie",
+    "sec-11-9-worked-illustration-gross-": "9. Rekenvoorbeeld: bruto versus netto (hypothetisch)",
+    "sec-12-10-colonial-extraction-modul": "10. Module koloniale extractie",
+    "sec-13-11-documented-transfers-and-": "11. Gedocumenteerde overdrachten en institutionele toerekening",
+    "sec-14-12-african-side-and-caribbea": "12. Afrikaanse en Caribische modules",
+    "sec-15-13-remedy-form-map": "13. Overzicht van herstelvormen",
+    "sec-16-14-robustness-falsification-": "14. Robuustheid, falsificatie en inferentie",
+    "sec-17-15-interpretation-guardrails": "15. Interpretatiekaders en publicatiebelofte",
+    "sec-18-16-consultation-and-data-gov": "16. Consultatie en datagovernance",
+    "sec-19-17-data-architecture": "17. Data-architectuur",
+    "sec-20-18-uncertainty": "18. Onzekerheid",
+    "sec-21-19-what-the-project-could-es": "19. Wat het project kan aantonen",
+    "sec-22-20-what-the-project-should-n": "20. Wat het project zonder bewijs niet moet beweren",
+    "sec-23-21-research-sequence": "21. Onderzoeksfasering",
+    "sec-24-22-limitations-and-risks": "22. Beperkingen en risico’s",
+    "sec-25-23-conclusion": "23. Conclusie"
+  }
+}

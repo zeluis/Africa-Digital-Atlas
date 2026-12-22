@@ -15,7 +15,7 @@ import { AtlasTabList } from '../common/AtlasTabList';
 import { ChartAccessibleTable } from '../common/ChartAccessibleTable';
 import { downloadFile, escapeCsvCell } from '../../utils/exportUtils';
 import { useCopyToClipboard } from '../../hooks/useCopyToClipboard';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 import { 
   TrendingUp, 
   Truck, 
@@ -59,6 +59,7 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
   const reducedMotion = usePrefersReducedMotion();
   const simulatorDataLoaded = useAfcftaSimulatorDataLoaded();
   const tOr = useTOr();
+  const fmtNum = useFormatNumber();
 
   // Perspective Tab Switcher: Tariff & Financial Simulation vs Logistics & Topography vs Rules of Origin
   const [activeSimulatorTab, setActiveSimulatorTab] = useState<'simulation' | 'logistics' | 'modalities'>('simulation');
@@ -152,8 +153,8 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
       return [
         r.label,
         `${sim.simulatedDutyPct.toFixed(1)}%`,
-        `$${sim.simulatedDutyUSD.toLocaleString()}`,
-        `$${sim.totalLandedSavingsUSD.toLocaleString()}`,
+        `$${fmtNum(sim.simulatedDutyUSD)}`,
+        `$${fmtNum(sim.totalLandedSavingsUSD)}`,
         `${sim.simulatedTransitDays} d`,
         `${sim.borderClearanceHoursTotal} h`,
         sim.rooCompliant ? 'Compliant' : 'Below RoO Threshold (MFN Fallback)',
@@ -190,15 +191,15 @@ Origin: ${selectedCorridor.originPort} (${selectedCorridor.originCountry})
 Destination: ${selectedCorridor.destinationHub} (${selectedCorridor.destinationCountry})
 
 Commodity: ${selectedCommodity.name} (${selectedCommodity.hsCode})
-Shipment Value: $${(consignmentValue * containerCount).toLocaleString()} USD (${containerCount} TEUs)
+Shipment Value: $${fmtNum(consignmentValue * containerCount)} USD (${containerCount} TEUs)
 Regime Applied: ${regime.toUpperCase()} | PAPSS: ${usePapss ? 'Enabled' : 'Disabled'} | Single Window: ${useSingleWindow ? 'Enabled' : 'Disabled'}
 
 RESULTS:
-- Baseline MFN Duty: $${simulation.mfnDutyUSD.toLocaleString()} (${simulation.mfnDutyPct}%)
-- Preferential Duty: $${simulation.simulatedDutyUSD.toLocaleString()} (${simulation.simulatedDutyPct}%)
-- Direct Tariff Savings: $${simulation.directTariffSavingsUSD.toLocaleString()} (${simulation.directTariffSavingsPct.toFixed(1)}%)
-- PAPSS Currency Settlement Savings: $${simulation.papssFxSavingsUSD.toLocaleString()}
-- Total Landed Savings: $${simulation.totalLandedSavingsUSD.toLocaleString()}
+- Baseline MFN Duty: $${fmtNum(simulation.mfnDutyUSD)} (${simulation.mfnDutyPct}%)
+- Preferential Duty: $${fmtNum(simulation.simulatedDutyUSD)} (${simulation.simulatedDutyPct}%)
+- Direct Tariff Savings: $${fmtNum(simulation.directTariffSavingsUSD)} (${simulation.directTariffSavingsPct.toFixed(1)}%)
+- PAPSS Currency Settlement Savings: $${fmtNum(simulation.papssFxSavingsUSD)}
+- Total Landed Savings: $${fmtNum(simulation.totalLandedSavingsUSD)}
 - Transit Time: ${simulation.simulatedTransitDays} Days (vs ${simulation.baselineTransitDays} Days baseline; Saved: ${simulation.daysSaved} Days)
 - Total Border Clearance: ${simulation.borderClearanceHoursTotal} Hours (vs ${simulation.borderClearanceHoursBaseline} Hours)
 
@@ -384,7 +385,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                             {corridor.rec}
                           </span>
                           <span className="text-2xs font-mono text-stone-500">
-                            {corridor.distanceKm.toLocaleString()} km
+                            {fmtNum(corridor.distanceKm)} km
                           </span>
                         </div>
                         <div className="font-bold text-sm text-stone-900 dark:text-stone-100 mt-2 font-serif leading-snug">
@@ -482,7 +483,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-stone-600 dark:text-stone-400 font-medium">{tOr('afcfta.container_value', 'Container Value:')}</span>
                       <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
-                        ${consignmentValue.toLocaleString()}
+                        ${fmtNum(consignmentValue)}
                       </span>
                     </div>
                     <input
@@ -501,7 +502,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                     <div className="flex items-center justify-between text-xs">
                       <span className="text-stone-600 dark:text-stone-400 font-medium">{tOr('afcfta.shipment_volume', 'Shipment Volume:')}</span>
                       <span className="font-mono font-bold text-stone-900 dark:text-stone-100">
-                        {containerCount} TEUs (${(consignmentValue * containerCount).toLocaleString()})
+                        {containerCount} TEUs (${fmtNum(consignmentValue * containerCount)})
                       </span>
                     </div>
                     <input
@@ -660,7 +661,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                   {tOr('afcfta.step4_outcomes', '4. Simulated Economic & Logistics Outcomes:')}
                 </h3>
                 <span className="text-xs font-mono text-emerald-700 dark:text-emerald-400 font-bold tabular-nums">
-                  {tOr('afcfta.total_savings', 'Total Landed Savings: ${amount} USD').replace('{amount}', simulation.totalLandedSavingsUSD.toLocaleString())}
+                  {tOr('afcfta.total_savings', 'Total Landed Savings: ${amount} USD').replace('{amount}', fmtNum(simulation.totalLandedSavingsUSD))}
                 </span>
               </div>
 
@@ -674,14 +675,14 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         {tOr('afcfta.kpi_duty_label', 'Customs Duty Savings')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-300 mt-1">
-                        ${simulation.directTariffSavingsUSD.toLocaleString()}
+                        ${fmtNum(simulation.directTariffSavingsUSD)}
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
                       {tOr('afcfta.kpi_duty_sub', 'Reduced from ${mfnUsd} ({mfnPct}%) to ${simUsd} ({simPct}%)')
-                        .replace('{mfnUsd}', simulation.mfnDutyUSD.toLocaleString())
+                        .replace('{mfnUsd}', fmtNum(simulation.mfnDutyUSD))
                         .replace('{mfnPct}', String(simulation.mfnDutyPct))
-                        .replace('{simUsd}', simulation.simulatedDutyUSD.toLocaleString())
+                        .replace('{simUsd}', fmtNum(simulation.simulatedDutyUSD))
                         .replace('{simPct}', String(simulation.simulatedDutyPct))}
                     </p>
                   </div>
@@ -695,7 +696,7 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                         {tOr('afcfta.kpi_papss_label', 'PAPSS FX Elimination Gain')}
                       </span>
                       <div className="text-2xl sm:text-3xl font-black font-mono text-cyan-700 dark:text-cyan-300 mt-1">
-                        ${simulation.papssFxSavingsUSD.toLocaleString()}
+                        ${fmtNum(simulation.papssFxSavingsUSD)}
                       </div>
                     </div>
                     <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-cyan-200/50 dark:border-cyan-800/40">

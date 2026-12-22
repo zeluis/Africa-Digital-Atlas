@@ -17,6 +17,7 @@ import {
 import type { TelemetryData } from './OceanCurrentParticleCanvas';
 import { StreamlineInfoDrawers } from './StreamlineInfoDrawers';
 import type { SEASONAL_HYDRO_METRICS } from '../../services/oceanHydrodynamicsService';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 type HydroMetrics = (typeof SEASONAL_HYDRO_METRICS)[keyof typeof SEASONAL_HYDRO_METRICS];
 
@@ -62,7 +63,9 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
   activeHydroMetrics,
   telemetry,
   tOr,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  return (
   <m.div
     layout
     initial={{ opacity: 0, y: -8 }}
@@ -218,7 +221,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
                     ? 'text-stone-900 hover:text-black hover:bg-stone-300/80 font-black'
                     : 'text-slate-200 hover:text-white hover:bg-white/20 font-black'
               }`}
-              title={`Set particle velocity to ${s}x`}
+              title={ed('cartography.set_speed_title', 'Set particle velocity to {speed}x', { speed: s })}
             >
               {s}x
             </button>
@@ -415,6 +418,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
       activeHydroMetrics={activeHydroMetrics}
     />
   </m.div>
-);
+  );
+};
 
 export default StreamlinesControlHud;

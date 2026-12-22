@@ -53,6 +53,8 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const [refreshTick, setRefreshTick] = useState<number>(0);
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const r = useLocaleNamespace('reports');
+  const rText = (id: string, field: string, fallback: string) => r(`rd.${id}.${field}`, fallback);
 
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
@@ -101,18 +103,26 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   }, [refreshTick]);
 
   const filteredReports = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
     return allReportsList.filter(rep => {
       const matchesCategory =
         selectedCategory === 'all' ||
         (selectedCategory === 'working-papers' ? Boolean(rep.isWorkingPaper) : rep.category === selectedCategory);
-      const matchesSearch = !searchQuery.trim() || 
-        rep.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        (rep.subtitle || '').toLowerCase().includes(searchQuery.toLowerCase()) ||
-        rep.authors.some(a => a.toLowerCase().includes(searchQuery.toLowerCase())) ||
-        rep.executiveSummary.toLowerCase().includes(searchQuery.toLowerCase());
+      if (!q) return matchesCategory;
+      const locTitle = rText(rep.id, 't', rep.title).toLowerCase();
+      const locSub = (rep.subtitle ? rText(rep.id, 'st', rep.subtitle) : '').toLowerCase();
+      const locSum = rText(rep.id, 'es', rep.executiveSummary).toLowerCase();
+      const matchesSearch =
+        locTitle.includes(q) ||
+        rep.title.toLowerCase().includes(q) ||
+        locSub.includes(q) ||
+        (rep.subtitle || '').toLowerCase().includes(q) ||
+        rep.authors.some(a => a.toLowerCase().includes(q)) ||
+        locSum.includes(q) ||
+        rep.executiveSummary.toLowerCase().includes(q);
       return matchesCategory && matchesSearch;
     });
-  }, [allReportsList, selectedCategory, searchQuery]);
+  }, [allReportsList, selectedCategory, searchQuery, r]);
 
   const { density } = useDensity();
 
@@ -322,10 +332,10 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                 </div>
 
                 <h2 className="text-base font-bold font-serif text-zinc-900 dark:text-white group-hover:text-amber-700 dark:group-hover:text-amber-400 transition-colors line-clamp-2">
-                  {rep.title}
+                  {rText(rep.id, 't', rep.title)}
                 </h2>
                 <p className="text-xs text-zinc-500 dark:text-zinc-400 line-clamp-3 leading-relaxed">
-                  {rep.executiveSummary}
+                  {rText(rep.id, 'es', rep.executiveSummary)}
                 </p>
               </div>
 

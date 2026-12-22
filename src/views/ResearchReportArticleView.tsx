@@ -43,7 +43,12 @@ import { downloadFile } from '../utils/exportUtils';
 import { AFRIATA_SITE_URL } from '../utils/citationFormatter';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../i18n/LanguageContext';
+import {
+  getCachedPaperTranslation,
+  loadPaperTranslation,
+  type PaperTranslationBundle,
+} from '../i18n/paperTranslationLoader';
 import '../components/reports/editorialReport.css';
 
 interface ResearchReportArticleViewProps {
@@ -62,24 +67,92 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   onSelectOtherReport
 }) => {
   const isReportBodyLoaded = useReportContentLoaded(reportId);
-  const report: ResearchReport = React.useMemo(
+  const baseReport: ResearchReport = React.useMemo(
     () => getReportById(reportId) || RESEARCH_REPORTS[reportId] || RESEARCH_REPORTS['report-genetic-linguistic-blueprints'],
     [reportId, isReportBodyLoaded]
   );
 
-  const [activeSectionId, setActiveSectionId] = useState<string>(report.sections[0]?.id || 'sec-intro');
+  const [activeSectionId, setActiveSectionId] = useState<string>(baseReport.sections[0]?.id || 'sec-intro');
 
   useEffect(() => {
-    if (report.sections.length > 0 && !report.sections.some(s => s.id === activeSectionId)) {
-      setActiveSectionId(report.sections[0].id);
+    if (baseReport.sections.length > 0 && !baseReport.sections.some(s => s.id === activeSectionId)) {
+      setActiveSectionId(baseReport.sections[0].id);
     }
-  }, [report.sections, activeSectionId]);
+  }, [baseReport.sections, activeSectionId]);
   const [fontSize, setFontSize] = useState<'normal' | 'large'>('normal');
   const [crossrefStatus, setCrossrefStatus] = useState<DoiVerificationResult | null>(null);
   const readingProgress = useReadingProgress();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState<boolean>(false);
   const tOr = useTOr();
   const r = useLocaleNamespace('reports');
+  const activeLanguage = useOptionalTranslation()?.language ?? 'en';
+  const [paperBundle, setPaperBundle] = useState<PaperTranslationBundle | null>(() =>
+    getCachedPaperTranslation(baseReport.id, activeLanguage)
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    const cached = getCachedPaperTranslation(baseReport.id, activeLanguage);
+    if (activeLanguage === 'en') {
+      setPaperBundle(null);
+      return () => {
+        cancelled = true;
+      };
+    }
+    if (cached) {
+      setPaperBundle(cached);
+      return () => {
+        cancelled = true;
+      };
+    }
+    setPaperBundle(null);
+    void loadPaperTranslation(baseReport.id, activeLanguage).then((bundle) => {
+      if (!cancelled) {
+        setPaperBundle(bundle);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseReport.id, activeLanguage]);
+
+  const report: ResearchReport = React.useMemo(() => {
+    const id = baseReport.id;
+    const tr = (field: string, fb: string) => r(`rd.${id}.${field}`, fb);
+    const activePaper =
+      paperBundle && paperBundle.paperId === id && paperBundle.lang === activeLanguage
+        ? paperBundle
+        : null;
+    return {
+      ...baseReport,
+      title: activePaper?.title ?? tr('t', baseReport.title),
+      subtitle: baseReport.subtitle ? (activePaper?.subtitle ?? tr('st', baseReport.subtitle)) : null,
+      classification:
+        typeof baseReport.classification === 'string'
+          ? (activePaper?.classification ?? tr('cl', baseReport.classification))
+          : baseReport.classification,
+      executiveSummary: activePaper?.executiveSummary ?? tr('es', baseReport.executiveSummary),
+      sections: baseReport.sections.map((sec) => {
+        const secOverride = activePaper?.sections?.[sec.id];
+        const titleOverride = activePaper?.sectionTitles?.[sec.id];
+        return {
+          ...sec,
+          title: secOverride?.t ?? titleOverride ?? tr(`s.${sec.id}.t`, sec.title),
+          content: secOverride?.c ?? tr(`s.${sec.id}.c`, sec.content),
+          keyTakeaway: sec.keyTakeaway ? (secOverride?.k ?? tr(`s.${sec.id}.k`, sec.keyTakeaway)) : undefined,
+        };
+      }),
+    };
+  }, [baseReport, r, paperBundle, activeLanguage]);
+  const showEnglishBodyNotice =
+    activeLanguage !== 'en' &&
+    Boolean(
+      paperBundle &&
+        paperBundle.paperId === baseReport.id &&
+        paperBundle.lang === activeLanguage &&
+        paperBundle.bodyLanguageNotice &&
+        !paperBundle.sections
+    );
 
   const handleDownloadPdf = async () => {
     try {
@@ -144,7 +217,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
         "name": a
       })),
       "datePublished": report.publicationDate,
-      "inLanguage": "en",
+      "inLanguage": activeLanguage,
       "identifier": `https://doi.org/${report.doi || '10.6084/m9.figshare.34065711'}`,
       ...(concordance?.canonicalUrl ? {
         "isBasedOn": {
@@ -166,7 +239,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
       const existing = document.getElementById(scriptId);
       if (existing) existing.remove();
     };
-  }, [report, concordance]);
+  }, [report, concordance, activeLanguage]);
 
   const sectionIds = useMemo(() => report.sections.map(s => s.id), [report.sections]);
   useSectionSpy(sectionIds, (id) => {
@@ -385,7 +458,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               href={resolveDoi(report.doi || '10.6084/m9.figshare.34065711')} 
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="font-mono text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-bold"
-              title={`Afriata Repository DOI: ${report.doi || '10.6084/m9.figshare.34065711'}`}
+              title={r('ra.repo_doi_title', 'Afriata Repository DOI: {doi}', { doi: report.doi || '10.6084/m9.figshare.34065711' })}
             >
               <span>{report.doi || '10.6084/m9.figshare.34065711'}</span>
               <ExternalLink className="w-3 h-3" />
@@ -587,6 +660,16 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               {report.executiveSummary}
             </p>
           </section>
+
+          {showEnglishBodyNotice && paperBundle?.bodyLanguageNotice && (
+            <div
+              role="note"
+              className="flex items-start gap-2.5 px-4 py-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed"
+            >
+              <Globe2 className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+              <span>{paperBundle.bodyLanguageNotice}</span>
+            </div>
+          )}
 
           {/* Structured Report Sections */}
           {report.sections.length === 0 && (

@@ -1,0 +1,32 @@
+{
+  "paperId": "wkp-economics-europe-atlantic-2026",
+  "lang": "zu",
+  "bodyLanguageNotice": "Isihloko, isifinyezo, imiphumela esemqoka nohlaka lwezigaba kuhunyushelwe esiZulwini. Umbhalo ophelele wocwaningo (okuhlanganisa amafomula namathebula ayizibonelo) uvezwa ngolimi lwesiNgisi lwangempela.",
+  "sectionTitles": {
+    "sec-1-revision-summary": "1. Isifinyezo sokubukeza",
+    "sec-2-0-normative-and-legal-scope": "0. Ububanzi bezindinganiso nezomthetho",
+    "sec-3-1-research-questions": "1. Imibuzo yocwaningo",
+    "sec-4-2-conceptual-framework": "2. Uhlaka lwemiqondo",
+    "sec-5-3-estimands-and-definitions": "3. Izilinganiso nezincazelo",
+    "sec-6-4-counterfactual-design": "4. Idizayini yezimo ezingenzeka (Counterfactual)",
+    "sec-7-5-what-would-constitute-stro": "5. Yini engaba ubufakazi obuqinile?",
+    "sec-8-6-identification-tiered-by-u": "6. Ukukhomba imbangela ngokwezigaba zokuhlaziya",
+    "sec-9-7-structural-model": "7. Imodeli yesakhiwo",
+    "sec-10-8-decomposing-the-divergence": "8. Ukuhlukanisa ukuhlukana",
+    "sec-11-9-worked-illustration-gross-": "9. Isibonelo: isamba vs inzuzo eqondile (isibonelo)",
+    "sec-12-10-colonial-extraction-modul": "10. Ingxenye yokuxhaphaza kwamakoloni",
+    "sec-13-11-documented-transfers-and-": "11. Ukudluliswa okubhaliwe nokwabela izikhungo",
+    "sec-14-12-african-side-and-caribbea": "12. Izingxenye zase-Afrika neCaribbean",
+    "sec-15-13-remedy-form-map": "13. Imephu yezindlela zokunxeshezelwa",
+    "sec-16-14-robustness-falsification-": "14. Ukuqina, ukuphikiswa nokukhipha isiphetho",
+    "sec-17-15-interpretation-guardrails": "15. Imikhawulo yokuhumusha nesibopho sokushicilela",
+    "sec-18-16-consultation-and-data-gov": "16. Ukubonisana nokuphathwa kwedatha",
+    "sec-19-17-data-architecture": "17. Isakhiwo sedatha",
+    "sec-20-18-uncertainty": "18. Ukungaqiniseki",
+    "sec-21-19-what-the-project-could-es": "19. Lokho iphrojekthi engakuqinisekisa",
+    "sec-22-20-what-the-project-should-n": "20. Okungafanele kushiwo ngaphandle kobufakazi",
+    "sec-23-21-research-sequence": "21. Ukulandelana kocwaningo",
+    "sec-24-22-limitations-and-risks": "22. Imikhawulo nezingozi",
+    "sec-25-23-conclusion": "23. Isiphetho"
+  }
+}

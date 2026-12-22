@@ -15,7 +15,7 @@ import { OrganizationLogo } from './OrganizationLogo';
 import { AtlasSelect } from './common/AtlasSelect';
 import { AtlasDialog } from './common/AtlasDialog';
 import { downloadFile } from '../utils/exportUtils';
-import { useTOr } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Database, 
   X, 
@@ -63,6 +63,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   const [inspectedConnector, setInspectedConnector] = useState<ExternalApiConnector | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
 
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -522,7 +523,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                                 }
                               }}
                               className="px-2 py-0.5 text-3xs font-mono font-semibold rounded bg-[#F7EFE1] dark:bg-stone-800/90 hover:bg-[#EFE3CF] dark:hover:bg-amber-950/80 text-stone-900 dark:text-stone-200 hover:text-amber-950 dark:hover:text-amber-200 border border-parchment-tan dark:border-stone-700 hover:border-amber-600 transition-colors text-left flex items-center gap-0.5"
-                              title={`Load "${indDef?.name || indId}" into Analytics and Map View`}
+                              title={ed('api_hub.load_indicator_title', 'Load "{name}" into Analytics and Map View', { name: indDef?.name || indId })}
                             >
                               <span className="truncate max-w-[130px]">{indDef?.label || indId}</span>
                               <ChevronRight className="w-2.5 h-2.5 opacity-50 shrink-0" />

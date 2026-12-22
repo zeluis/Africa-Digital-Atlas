@@ -207,27 +207,27 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2.5 text-xs">
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="WB" size={16} />
-                <span>World Bank Data API</span>
+                <span>{e('footer.src_wb')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="IMF" size={16} />
-                <span>IMF World Economic Outlook</span>
+                <span>{e('footer.src_imf')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="UN" size={16} />
-                <span>UN DESA Population Division</span>
+                <span>{e('footer.src_un_desa')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="UNESCO" size={16} />
-                <span>UNESCO World Heritage</span>
+                <span>{e('footer.src_unesco')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="UN_COMTRADE" size={16} />
-                <span>UN Comtrade & M49 Standard</span>
+                <span>{e('footer.src_comtrade')}</span>
               </li>
               <li className="flex items-center gap-2">
                 <OrganizationLogo org="AU" size={16} />
-                <span>African Union & AfCFTA</span>
+                <span>{e('footer.src_au')}</span>
               </li>
             </ul>
           </div>

@@ -216,6 +216,7 @@ function AppContent() {
     handleSelectIndicator,
     handleGoBack,
     canGoBack,
+    previousPageTab,
     previousPageTitle,
     isRegionalTab,
     pageInfo,
@@ -447,6 +448,7 @@ function AppContent() {
         activeRegion={activeRegion}
         onGoBack={handleGoBack}
         canGoBack={canGoBack}
+        previousPageTab={previousPageTab}
         previousPageTitle={previousPageTitle}
         onPreloadTab={preloadTabView}
       />

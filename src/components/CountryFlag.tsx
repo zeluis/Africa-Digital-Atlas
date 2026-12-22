@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { atlas } from '../data/atlas-store';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface CountryFlagProps {
   entityId: string;
@@ -17,6 +18,8 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
   const [hasError, setHasError] = useState(false);
   const media = atlas.getMedia(entityId);
   const entity = atlas.getEntity(entityId);
+  const ed = useLocaleNamespace('editorial');
+  const flagAlt = ed('flag.alt', 'Flag of {country}', { country: entity?.name || entityId });
 
   const sizeClasses = {
     xs: 'w-4 h-3 text-xs',
@@ -37,7 +40,7 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
         {!hasError ? (
           <img
             src={flagUrl}
-            alt={`Flag of ${entity?.name || entityId}`}
+            alt={flagAlt}
             width={32}
             height={24}
             className="w-full h-full object-cover"
@@ -47,7 +50,7 @@ export const CountryFlag: React.FC<CountryFlagProps> = ({
             onError={() => setHasError(true)}
           />
         ) : (
-          <span className="select-none font-emoji leading-none" role="img" aria-label={`Flag of ${entity?.name || entityId}`}>
+          <span className="select-none font-emoji leading-none" role="img" aria-label={flagAlt}>
             {media.flagEmoji || '🌍'}
           </span>
         )}

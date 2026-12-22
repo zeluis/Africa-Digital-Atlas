@@ -13,7 +13,7 @@ import {
 import type { CastasArchivalItem } from '../data/castasArchive';
 import type { ResearchReport } from '../data/reportsData';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
-import { useTOr } from '../i18n/LanguageContext';
+import { useTOr, useOptionalTranslation } from '../i18n/LanguageContext';
 import { AtlasDialog } from './common/AtlasDialog';
 import { normalizeSearchText } from '../utils/textNormalize';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -171,6 +171,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   const listboxRef = useRef<HTMLDivElement>(null);
   const { addRecentSearch } = useSavedEntities();
   const tOr = useTOr();
+  const activeLanguage = useOptionalTranslation()?.language ?? 'en';
 
   useEffect(() => {
     if (!isOpen) {
@@ -304,9 +305,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       return null;
     }
     const snapshots = loadedIndexBuilder.buildSearchDatasetSnapshots();
-    const bundle = loadedIndexBuilder.buildUnifiedSearchIndex(resolvedCommandRegistry, snapshots);
+    const bundle = loadedIndexBuilder.buildUnifiedSearchIndex(resolvedCommandRegistry, snapshots, activeLanguage);
     return { mod: loadedIndexBuilder, snapshots, bundle };
-  }, [isOpen, indexBuilderReady, lazyDataVersion, resolvedCommandRegistry]);
+  }, [isOpen, indexBuilderReady, lazyDataVersion, resolvedCommandRegistry, activeLanguage]);
 
   const groupedResults = useMemo(() => {
     if (!searchState) {

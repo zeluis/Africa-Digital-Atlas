@@ -14,7 +14,7 @@ import {
   RotateCcw, 
   SlidersHorizontal 
 } from 'lucide-react';
-import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 export interface SahelStation {
   id: string;
@@ -201,6 +201,7 @@ export const SahelCorridorSimulator: React.FC = () => {
   const [activeSeason, setActiveSeason] = useState<'monsoon' | 'harmattan'>('monsoon');
   const _er = useLocaleNamespace('editorial');
   const e = (k: string) => _er(`sahel.${k}`);
+  const fmtNum = useFormatNumber();
 
   const currentStation = SAHEL_CORRIDOR_STATIONS[activeStationIndex];
 
@@ -351,7 +352,7 @@ export const SahelCorridorSimulator: React.FC = () => {
               {currentStation.name}
             </h4>
             <div className="text-xs text-zinc-500 mt-0.5">
-              {e('station_meta').replace('{country}', currentStation.country).replace('{iso}', currentStation.iso3).replace('{km}', currentStation.kmPosition.toLocaleString())}
+              {e('station_meta').replace('{country}', currentStation.country).replace('{iso}', currentStation.iso3).replace('{km}', fmtNum(currentStation.kmPosition))}
             </div>
           </div>
 
@@ -411,8 +412,8 @@ export const SahelCorridorSimulator: React.FC = () => {
               </svg>
             </div>
             <div className="flex justify-between text-2xs text-zinc-500 font-mono">
-              <span>{e('ha_restored').replace('{ha}', currentStation.restoredHaProgress.toLocaleString())}</span>
-              <span>{e('ha_target').replace('{ha}', currentStation.restorationTargetHa.toLocaleString())}</span>
+              <span>{e('ha_restored').replace('{ha}', fmtNum(currentStation.restoredHaProgress))}</span>
+              <span>{e('ha_target').replace('{ha}', fmtNum(currentStation.restorationTargetHa))}</span>
             </div>
           </div>
 
