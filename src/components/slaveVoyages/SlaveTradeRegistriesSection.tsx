@@ -249,13 +249,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     className="w-full font-medium"
                   >
                     <option value="">{tOr('slave_trade.all_coasts', 'All African Coasts')}</option>
-                    <option value="West Central Africa">West Central Africa</option>
-                    <option value="Bight of Benin">Bight of Benin</option>
-                    <option value="Bight of Biafra">Bight of Biafra</option>
-                    <option value="Gold Coast">Gold Coast</option>
-                    <option value="Senegambia">Senegambia</option>
-                    <option value="Sierra Leone">Sierra Leone</option>
-                    <option value="Southeast Africa & Indian Ocean">Southeast Africa &amp; Indian Ocean</option>
+                    <option value="West Central Africa">{ed('sv_reg.emb_wca')}</option>
+                    <option value="Bight of Benin">{ed('sv_reg.emb_benin')}</option>
+                    <option value="Bight of Biafra">{ed('sv_reg.emb_biafra')}</option>
+                    <option value="Gold Coast">{ed('sv_reg.emb_gold')}</option>
+                    <option value="Senegambia">{ed('sv_reg.emb_senegambia')}</option>
+                    <option value="Sierra Leone">{ed('sv_reg.emb_sierra')}</option>
+                    <option value="Southeast Africa & Indian Ocean">{ed('sv_reg.emb_sea')}</option>
                   </AtlasSelect>
                 </div>
 
@@ -273,13 +273,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     className="w-full font-medium"
                   >
                     <option value="">{tOr('slave_trade.all_landings', 'All American Landing Zones')}</option>
-                    <option value="Brazil">Brazil</option>
-                    <option value="British Caribbean">British Caribbean</option>
-                    <option value="French Caribbean">French Caribbean</option>
-                    <option value="Spanish Americas">Spanish Americas</option>
-                    <option value="Mainland North America (USA)">Mainland North America (USA)</option>
-                    <option value="Dutch Caribbean & Guianas">Dutch Caribbean &amp; Guianas</option>
-                    <option value="Danish West Indies">Danish West Indies</option>
+                    <option value="Brazil">{ed('sv_reg.dis_brazil')}</option>
+                    <option value="British Caribbean">{ed('sv_reg.dis_brit_carib')}</option>
+                    <option value="French Caribbean">{ed('sv_reg.dis_fr_carib')}</option>
+                    <option value="Spanish Americas">{ed('sv_reg.dis_span_am')}</option>
+                    <option value="Mainland North America (USA)">{ed('sv_reg.dis_usa')}</option>
+                    <option value="Dutch Caribbean & Guianas">{ed('sv_reg.dis_dutch')}</option>
+                    <option value="Danish West Indies">{ed('sv_reg.dis_danish')}</option>
                   </AtlasSelect>
                 </div>
 
@@ -297,13 +297,13 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     className="w-full font-medium"
                   >
                     <option value="">{tOr('slave_trade.all_carriers', 'All Imperial Carriers')}</option>
-                    <option value="Portugal / Brazil">Portugal / Brazil</option>
-                    <option value="Great Britain">Great Britain</option>
-                    <option value="France">France</option>
-                    <option value="Spain / Uruguay">Spain / Uruguay</option>
-                    <option value="Netherlands">Netherlands</option>
-                    <option value="United States">United States</option>
-                    <option value="Denmark / Baltic">Denmark / Baltic</option>
+                    <option value="Portugal / Brazil">{ed('sv_reg.car_pt_br')}</option>
+                    <option value="Great Britain">{ed('sv_reg.car_gb')}</option>
+                    <option value="France">{ed('sv_reg.car_fr')}</option>
+                    <option value="Spain / Uruguay">{ed('sv_reg.car_es_uy')}</option>
+                    <option value="Netherlands">{ed('sv_reg.car_nl')}</option>
+                    <option value="United States">{ed('sv_reg.car_us')}</option>
+                    <option value="Denmark / Baltic">{ed('sv_reg.car_dk')}</option>
                   </AtlasSelect>
                 </div>
               </div>

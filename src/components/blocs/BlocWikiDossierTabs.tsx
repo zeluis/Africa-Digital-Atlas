@@ -126,7 +126,7 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
       {wikiDossier && activeWikiTab === 'demographics' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
           <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
-            <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{tOr('country.population_label')}</div>
+            <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{tOr('country.population_label', 'Population')}</div>
             <div className="text-lg font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.demographics.estimatedPopulation}</div>
             <div className="text-3xs text-zinc-500 mt-1">{w('regional_est')}</div>
           </div>

@@ -19,7 +19,7 @@ import {
   Flame,
   Info
 } from 'lucide-react';
-import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../i18n/LanguageContext';
 
 interface CountryHeaderInfoProps {
   entityId: string;
@@ -32,6 +32,8 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
   className = ''
 }) => {
   useCountryHeaderDataLoaded();
+  const i18n = useOptionalTranslation();
+  const activeLocale = i18n?.language || 'en';
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
   const [currentTime, setCurrentTime] = useState<Date>(new Date());
@@ -49,14 +51,14 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
   // Format local time for the country's timezone
   const formatTime = (timeZone: string) => {
     try {
-      const timeFormatter = new Intl.DateTimeFormat('en-GB', {
+      const timeFormatter = new Intl.DateTimeFormat(activeLocale === 'en' ? 'en-GB' : activeLocale, {
         timeZone,
         hour: '2-digit',
         minute: '2-digit',
         second: '2-digit',
         hour12: false
       });
-      const dateFormatter = new Intl.DateTimeFormat('en-US', {
+      const dateFormatter = new Intl.DateTimeFormat(activeLocale === 'en' ? 'en-US' : activeLocale, {
         timeZone,
         weekday: 'short',
         month: 'short',
@@ -77,8 +79,8 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
     } catch {
       // Fallback if IANA timezone is invalid
       return {
-        timeStr: currentTime.toLocaleTimeString(),
-        dateStr: currentTime.toLocaleDateString(),
+        timeStr: currentTime.toLocaleTimeString(activeLocale),
+        dateStr: currentTime.toLocaleDateString(activeLocale),
         localHour: currentTime.getHours()
       };
     }

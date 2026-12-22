@@ -227,7 +227,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           <div className="flex flex-wrap items-center gap-1.5">
             {Object.keys(regionDetails).map((reg) => {
               const isSelected = highlightedZone === reg;
-              const locLabel = tOr(regionDetails[reg].labelKey);
+              const locLabel = tOr(regionDetails[reg].labelKey, reg);
               return (
                 <button
                   key={reg}
@@ -256,7 +256,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   <circle cx="5" cy="5" r="5" fill={regionDetails[highlightedZone].color} />
                 </svg>
                 <span className="font-serif font-bold text-sm text-stone-900">
-                  {tOr(regionDetails[highlightedZone].labelKey)}
+                  {tOr(regionDetails[highlightedZone].labelKey, highlightedZone)}
                 </span>
               </div>
               <span className="text-3xs font-mono font-semibold text-indigo-800">
@@ -264,7 +264,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               </span>
             </div>
             <div className="flex items-center justify-between text-2xs text-stone-600 pt-0.5">
-              <span>{tOr('country.population_label')}: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
+              <span>{tOr('country.population_label', 'Population')}: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
               <span className="text-stone-500">{sp('key_nodes')} {regionDetails[highlightedZone].capitalNodes}</span>
             </div>
           </div>

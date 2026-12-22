@@ -3,7 +3,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { Activity, Info, Skull, Thermometer, Wind } from 'lucide-react';
 import type { SeasonalWindRegime } from '../../data/archivalCartographyData';
 import type { SEASONAL_HYDRO_METRICS } from '../../services/oceanHydrodynamicsService';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 type SeasonalHydroMetric = (typeof SEASONAL_HYDRO_METRICS)[keyof typeof SEASONAL_HYDRO_METRICS];
 
@@ -21,6 +21,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
   activeHydroMetrics,
 }) => {
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
 
   const isLight = streamlinesTheme === 'light';
   const daysTransitLabel = tOr('cartography.days_transit', 'days transit');
@@ -295,9 +296,9 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
             </div>
 
             <div className="flex flex-wrap items-center gap-3 text-xs font-bold font-sans">
-              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>ITCZ: <strong className={isLight ? 'text-cyan-950 font-black' : 'text-cyan-300 font-black'}>{activeSeason.itczPosition}</strong></span>
+              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>{ed('streamline.itcz_label')} <strong className={isLight ? 'text-cyan-950 font-black' : 'text-cyan-300 font-black'}>{activeSeason.itczPosition}</strong></span>
               <span>•</span>
-              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>Harmattan: <strong className={isLight ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{activeSeason.harmattanIntensity}</strong></span>
+              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>{ed('streamline.harmattan_label')} <strong className={isLight ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{activeSeason.harmattanIntensity}</strong></span>
             </div>
           </div>
         </m.div>

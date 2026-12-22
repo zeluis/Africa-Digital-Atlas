@@ -623,12 +623,12 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                           className="font-medium"
                         >
                           <option value="All">{ed('ports_map.all_flags')}</option>
-                          <option value="Portugal">Portugal</option>
-                          <option value="Great Britain">Great Britain</option>
-                          <option value="France">France</option>
-                          <option value="Netherlands">Netherlands</option>
-                          <option value="Denmark">Denmark</option>
-                          <option value="Brandenburg/Prussia">Brandenburg/Prussia</option>
+                          <option value="Portugal">{ed('ports_map.flag_pt')}</option>
+                          <option value="Great Britain">{ed('ports_map.flag_gb')}</option>
+                          <option value="France">{ed('ports_map.flag_fr')}</option>
+                          <option value="Netherlands">{ed('ports_map.flag_nl')}</option>
+                          <option value="Denmark">{ed('ports_map.flag_dk')}</option>
+                          <option value="Brandenburg/Prussia">{ed('ports_map.flag_prussia')}</option>
                         </AtlasSelect>
 
                         <AtlasSelect
@@ -640,10 +640,10 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                           className="font-medium"
                         >
                           <option value="All">{ed('ports_map.all_centuries')}</option>
-                          <option value="16th">16th C.</option>
-                          <option value="17th">17th C.</option>
-                          <option value="18th">18th C.</option>
-                          <option value="19th">19th C.</option>
+                          <option value="16th">{ed('ports_map.century_fmt', { c: ed('ports_tb.century_16th') })}</option>
+                          <option value="17th">{ed('ports_map.century_fmt', { c: ed('ports_tb.century_17th') })}</option>
+                          <option value="18th">{ed('ports_map.century_fmt', { c: ed('ports_tb.century_18th') })}</option>
+                          <option value="19th">{ed('ports_map.century_fmt', { c: ed('ports_tb.century_19th') })}</option>
                         </AtlasSelect>
 
                         <div className="relative flex items-center ml-auto">

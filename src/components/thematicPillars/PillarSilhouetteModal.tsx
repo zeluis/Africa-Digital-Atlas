@@ -164,7 +164,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
           className="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-xs font-semibold text-white dark:text-zinc-950 flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
         >
           {downloadSuccess ? <CheckCircle2 className="w-4 h-4 text-emerald-500" /> : <Download className="w-4 h-4" />}
-          <span>{downloadSuccess ? tOr('pillars.downloaded_short') : sm('download_svg')}</span>
+          <span>{downloadSuccess ? tOr('pillars.downloaded_short', 'Downloaded!') : sm('download_svg')}</span>
         </button>
       </div>
     </div>

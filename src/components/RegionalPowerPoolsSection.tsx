@@ -201,7 +201,7 @@ export const RegionalPowerPoolsSection: React.FC<RegionalPowerPoolsSectionProps>
               ? ed('rpp.status_operational')
               : isUc
               ? ed('rpp.status_under_construction')
-              : proj.status === 'Planned'
+              : (proj.status as string) === 'Planned'
               ? ed('rpp.status_planned')
               : proj.status;
             return (

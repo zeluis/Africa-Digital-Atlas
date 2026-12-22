@@ -165,7 +165,7 @@ export function useOfflineLanguageSummary(lang: SupportedLanguage): OfflineLangu
     };
   }, [lang]);
 
-  return pack;
+  return pack?.lang === lang ? pack : getOfflineLanguagePackSync(lang);
 }
 
 export function __resetOfflineSummariesCacheForTest(): void {

@@ -6,6 +6,7 @@ import { VBW, VBH } from '../../data/afriataMasterTreeData';
 import type { SelectedEntityData } from './afriataExplorerMaps';
 import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
 import { RadialTreeSkeleton } from './RadialTreeSkeleton';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 const MolecularMigrationDrawer = lazyWithRetry(
   () => import('./MolecularMigrationOverlay').then((mod) => ({ default: mod.MolecularMigrationDrawer })),
@@ -108,7 +109,9 @@ export const AfriataStageScreenOverlays: React.FC<AfriataStageScreenOverlaysProp
   showPinchFeedback,
   isPinching,
   zoom,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  return (
   <>
     {isMolecularOverlayOpen && (
       <Suspense fallback={null}>
@@ -149,11 +152,11 @@ export const AfriataStageScreenOverlays: React.FC<AfriataStageScreenOverlaysProp
         >
           <div className="px-4 py-2 rounded-2xl bg-stone-900/95 text-amber-200 border border-amber-500/40 shadow-2xl flex items-center gap-2 text-xs font-mono font-bold tracking-wider">
             <Sparkles className="w-3.5 h-3.5 text-amber-400 motion-safe:animate-spin-3s" />
-            <span>Zoom Scale:</span>
+            <span>{ed('ethnic_tree.zoom_scale_label')}</span>
             <span className="text-white text-sm font-black">{Math.round(zoom * 100)}%</span>
             {zoom < 0.8 && (
               <span className="text-3xs text-amber-400/80 uppercase font-sans font-normal ml-1">
-                (Overview LOD)
+                {ed('ethnic_tree.overview_lod')}
               </span>
             )}
           </div>
@@ -161,4 +164,5 @@ export const AfriataStageScreenOverlays: React.FC<AfriataStageScreenOverlaysProp
       )}
     </AnimatePresence>
   </>
-));
+  );
+});

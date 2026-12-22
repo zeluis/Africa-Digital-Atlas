@@ -127,19 +127,23 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   });
 
   useEffect(() => {
+    let cancelled = false;
     const unsub = subscribeUnescoHeritageSites(() => {
-      if (!hasCustomXml) {
+      if (!cancelled && !hasCustomXml) {
         setUnescoSites([...INITIAL_UNESCO_HERITAGE_SITES]);
       }
     });
     if (!hasCustomXml) {
       ensureUnescoHeritageSitesLoaded().then(sites => {
-        if (!hasCustomXml && sites.length > 0) {
+        if (!cancelled && !hasCustomXml && sites.length > 0) {
           setUnescoSites([...sites]);
         }
       });
     }
-    return unsub;
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, [hasCustomXml]);
 
   const reducedMotion = usePrefersReducedMotion();

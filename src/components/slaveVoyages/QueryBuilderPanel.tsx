@@ -115,31 +115,31 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
 
         {/* Natural Language Query Flow */}
         <div className="p-4 rounded-xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800/80 leading-relaxed text-sm text-zinc-700 dark:text-zinc-300 flex flex-wrap items-center gap-2">
-          <span>Show</span>
+          <span>{_er('qb_ui.show')}</span>
           <strong className="text-emerald-700 dark:text-emerald-300 font-bold bg-emerald-500/10 px-2 py-1 rounded-md">
-            Trans-Atlantic Voyages & Captives
+            {_er('qb_ui.voyages_scope')}
           </strong>
-          <span>between</span>
+          <span>{_er('qb_ui.between')}</span>
           <strong className="text-zinc-900 dark:text-zinc-100 font-mono bg-zinc-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
             {filters.yearRange[0]}
           </strong>
-          <span>and</span>
+          <span>{_er('qb_ui.and')}</span>
           <strong className="text-zinc-900 dark:text-zinc-100 font-mono bg-zinc-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
             {filters.yearRange[1]}
           </strong>
-          <span>embarked from</span>
+          <span>{_er('qb_ui.embarked_from')}</span>
           <strong className="text-zinc-900 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
-            {filters.embarkationRegions.length > 0 ? filters.embarkationRegions.join(', ') : 'All African Coasts'}
+            {filters.embarkationRegions.length > 0 ? filters.embarkationRegions.join(', ') : tOr('slave_trade.all_coasts', 'All African Coasts')}
           </strong>
-          <span>arrived in</span>
+          <span>{_er('qb_ui.arrived_in')}</span>
           <strong className="text-zinc-900 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
-            {filters.disembarkationRegions.length > 0 ? filters.disembarkationRegions.join(', ') : 'All American Ports'}
+            {filters.disembarkationRegions.length > 0 ? filters.disembarkationRegions.join(', ') : _er('qb_ui.all_american_ports')}
           </strong>
-          <span>under carrier nationality</span>
+          <span>{_er('qb_ui.under_carrier')}</span>
           <strong className="text-zinc-900 dark:text-zinc-100 bg-zinc-200 dark:bg-zinc-800 px-2 py-1 rounded-md">
-            {filters.carriers.length > 0 ? filters.carriers.join(', ') : 'All Imperial Flags'}
+            {filters.carriers.length > 0 ? filters.carriers.join(', ') : _er('qb_ui.all_flags')}
           </strong>
-          <span>using epistemic mode</span>
+          <span>{_er('qb_ui.using_epistemic')}</span>
           <strong className="text-amber-800 dark:text-amber-300 bg-amber-500/10 px-2 py-1 rounded-md uppercase font-mono text-xs">
             {filters.epistemicMode}
           </strong>

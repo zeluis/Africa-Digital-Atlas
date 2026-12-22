@@ -1,7 +1,7 @@
 import React from 'react';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
-import { useTOr } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Keyboard, 
   X, 
@@ -47,6 +47,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
 }) => {
   const reducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
 
   const categories: ShortcutCategory[] = [
     {
@@ -173,7 +174,7 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                         <div className="flex items-center gap-1 shrink-0">
                           {item.badge && (
                             <svg className="w-2 h-2 mr-1 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
-                              <title>Region Accent</title>
+                              <title>{ed('kbd_ui.region_accent')}</title>
                               <circle cx="4" cy="4" r="4" fill={item.badge} />
                             </svg>
                           )}

@@ -166,11 +166,11 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
                 <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('geo_center')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
-                  {silhouette?.geoCenter ? `${silhouette.geoCenter.lat.toFixed(2)}°N, ${silhouette.geoCenter.lng.toFixed(2)}°E` : tOr('pillars.status_documented')}
+                  {silhouette?.geoCenter ? `${silhouette.geoCenter.lat.toFixed(2)}°N, ${silhouette.geoCenter.lng.toFixed(2)}°E` : tOr('pillars.status_documented', 'Documented')}
                 </div>
               </div>
               <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{tOr('country.capital_city')}</div>
+                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{tOr('country.capital_city', 'Capital City')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {headerData?.capital || currentEntity.capital || '—'}
                 </div>
@@ -493,7 +493,7 @@ export const PeoplePillarSection: React.FC<
     currentEntity.facts?.lifeExpectancy && Number.isFinite(parseFloat(String(currentEntity.facts.lifeExpectancy)))
       ? parseFloat(String(currentEntity.facts.lifeExpectancy))
       : atlas.getIndicatorValue(currentEntity.id, 'SP.DYN.LE00.IN');
-  const lifeExpShort = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? `${rawLifeExp.toFixed(1)}${tOr('pillars.yrs_short')}` : '—';
+  const lifeExpShort = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? `${rawLifeExp.toFixed(1)}${tOr('pillars.yrs_short', 'yrs')}` : '—';
   const lifeExpFull = rawLifeExp !== null && Number.isFinite(rawLifeExp) ? ph('peop_yrs_full').replace('{v}', rawLifeExp.toFixed(1)) : '—';
 
   const literacyDisplay = formatPctMetric(
@@ -503,7 +503,7 @@ export const PeoplePillarSection: React.FC<
 
   const medianAgeVal = atlas.getIndicatorValue(currentEntity.id, 'SP.POP.MEDN.AGE');
   const medianAgeDisplay =
-    medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}${tOr('pillars.yrs_short')}` : '—';
+    medianAgeVal !== null && Number.isFinite(medianAgeVal) ? `${medianAgeVal.toFixed(1)}${tOr('pillars.yrs_short', 'yrs')}` : '—';
 
   return (
     <div className="space-y-8 animate-in fade-in duration-200">
@@ -573,7 +573,7 @@ export const PeoplePillarSection: React.FC<
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              {ph('peop_yth_desc').replace('{sub}', currentEntity.subregion)}
+              {ph('peop_yth_desc').replace('{sub}', currentEntity.subregion || '')}
             </p>
           </div>
 
@@ -666,7 +666,7 @@ export const PeoplePillarSection: React.FC<
                 </div>
               </div>
               <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{tOr('country.population_label')}</div>
+                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{tOr('country.population_label', 'Population')}</div>
                 <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {populationDisplay}
                 </div>

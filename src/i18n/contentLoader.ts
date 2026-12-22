@@ -8,6 +8,8 @@ import {
   namespaceCacheKey as cacheKey,
   seedContentNamespaceForTest,
   getContentNamespaceSync,
+  getContentNamespaceMergedSync,
+  hasContentNamespaceCached,
 } from './contentRegistry';
 
 export type { ContentNamespace };
@@ -130,16 +132,17 @@ export function useContentNamespaceDict(
   ns: ContentNamespace,
   lang: SupportedLanguage
 ): TranslationDictionary {
-  const [dict, setDict] = useState<TranslationDictionary>(
-    () => getContentNamespaceSync(ns, lang) ?? {}
-  );
+  const key = cacheKey(ns, lang);
+  const [state, setState] = useState<{ key: string; dict: TranslationDictionary }>(() => ({
+    key,
+    dict: getContentNamespaceMergedSync(ns, lang) ?? {},
+  }));
 
   useEffect(() => {
     let cancelled = false;
-    const syncEn = namespaceCache.get(cacheKey(ns, 'en'));
-    const syncLang = namespaceCache.get(cacheKey(ns, lang));
-    if (syncLang || (lang === 'en' && syncEn)) {
-      setDict(syncLang ?? syncEn ?? {});
+    if (hasContentNamespaceCached(ns, lang)) {
+      const merged = getContentNamespaceMergedSync(ns, lang) ?? {};
+      setState({ key, dict: merged });
       return;
     }
 
@@ -148,13 +151,13 @@ export function useContentNamespaceDict(
       lang !== 'en' ? loadContentNamespace(ns, lang) : Promise.resolve<TranslationDictionary>({}),
     ]).then(([enDict, langDict]) => {
       if (cancelled) return;
-      setDict(lang === 'en' ? enDict : { ...enDict, ...langDict });
+      setState({ key, dict: lang === 'en' ? enDict : { ...enDict, ...langDict } });
     });
 
     return () => {
       cancelled = true;
     };
-  }, [ns, lang]);
+  }, [ns, lang, key]);
 
-  return dict;
+  return state.key === key ? state.dict : getContentNamespaceMergedSync(ns, lang) ?? {};
 }

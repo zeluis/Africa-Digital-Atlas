@@ -451,7 +451,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
           <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 mb-3 text-xs">
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">{tOr('country.population_label')}</span>
+                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">{tOr('country.population_label', 'Population')}</span>
                 {atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').length > 1 && (
                   <MicroSparkline
                     data={atlas.getObservations(hoveredEntity.id, 'SP.POP.TOTL').map(o => o.value).filter((v): v is number => v !== null)}
@@ -467,7 +467,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             </div>
             <div className="space-y-1">
               <div className="flex items-center justify-between">
-                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">{tOr('country.nominal_gdp_label')}</span>
+                <span className="text-3xs text-zinc-500 dark:text-zinc-400 block font-medium">{tOr('country.nominal_gdp_label', 'Nominal GDP')}</span>
                 {atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').length > 1 && (
                   <MicroSparkline
                     data={atlas.getObservations(hoveredEntity.id, 'NY.GDP.MKTP.CD').map(o => o.value).filter((v): v is number => v !== null)}
@@ -514,9 +514,9 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
 
           {mapMode === 'bivariate' && bivariateData.countryCoords[hoveredEntity.id] && (() => {
             const coord = bivariateData.countryCoords[hoveredEntity.id];
-            const tierLow = tOr('map.scale_low');
+            const tierLow = tOr('map.scale_low', 'Low');
             const tierMid = fc('tier_mid');
-            const tierHigh = tOr('map.scale_high');
+            const tierHigh = tOr('map.scale_high', 'High');
             const xTier = coord.x === 0 ? tierLow : coord.x === 1 ? tierMid : tierHigh;
             const yTier = coord.y === 0 ? tierLow : coord.y === 1 ? tierMid : tierHigh;
             return (

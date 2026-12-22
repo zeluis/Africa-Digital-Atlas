@@ -202,7 +202,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
                 className="px-2.5 py-1 rounded-lg bg-blue-500/20 hover:bg-blue-500/30 text-blue-300 border border-blue-500/40 font-mono text-3xs font-bold transition-colors cursor-pointer flex items-center gap-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
               >
                 <BookOpen className="w-3 h-3" aria-hidden="true" />
-                <span>{tOr('cartography.concordance')}</span>
+                <span>{tOr('cartography.concordance', 'Concordance')}</span>
               </button>
               <button
                 type="button"
@@ -236,7 +236,7 @@ export const CurtainToponymPlacard: React.FC<CurtainToponymPlacardProps> = ({
           </p>
 
           <div className="mt-2 text-3xs font-mono text-stone-400 flex items-center justify-between">
-            <span className="truncate">{tOr('slave_trade.source_label')} {selectedToponymPin.plateSource}</span>
+            <span className="truncate">{tOr('slave_trade.source_label', 'Source:')} {selectedToponymPin.plateSource}</span>
             <span className="uppercase tracking-wider px-1.5 py-0.5 rounded bg-stone-800 text-stone-300 font-bold">
               {selectedToponymPin.category}
             </span>

@@ -416,7 +416,7 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-xs">
             <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
               <span className="text-zinc-500 text-2xs">{ce('clim_carbon_sinks')}</span>
-              <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">{tOr('pillars.status_documented')}</span>
+              <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">{tOr('pillars.status_documented', 'Documented')}</span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
               <span className="text-zinc-500 text-2xs">{ce('clim_weather_stream')}</span>
@@ -559,7 +559,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
           </div>
 
           <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            {ce('fut_desc')}
+            {ce('fut_desc').replace('{name}', currentEntity.name)}
           </p>
         </div>
 

@@ -139,7 +139,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                     title={nb('atlas_ver_tip').replace('{v}', manifest.atlasVersion)}
                     aria-label={nb('atlas_ver_tip').replace('{v}', manifest.atlasVersion)}
                   >
-                    <span className="font-semibold uppercase tracking-widest text-[8px] text-amber-900 dark:text-amber-200">Atlas</span>
+                    <span className="font-semibold uppercase tracking-widest text-[8px] text-amber-900 dark:text-amber-200">{nb('atlas_badge')}</span>
                     <span className="font-medium text-[8px] text-amber-900 dark:text-amber-200">v{manifest.atlasVersion}</span>
                   </button>
                 </div>

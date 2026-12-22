@@ -1,5 +1,6 @@
 import React from 'react';
 import { Waves, Mountain, Compass } from 'lucide-react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface WatershedBasin {
   id: string;
@@ -30,6 +31,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
   selectedBasinId,
   onSelectBasin
 }) => {
+  const ed = useLocaleNamespace('editorial');
   const activeBasin = MAJOR_WATERSHEDS.find(b => b.id === selectedBasinId) || MAJOR_WATERSHEDS[0];
 
   return (
@@ -45,14 +47,14 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
           }`}
         >
           <Waves className="w-3.5 h-3.5" />
-          <span>3D Terrain & Watersheds {isEnabled ? 'ON' : 'OFF'}</span>
+          <span>{isEnabled ? ed('terrain.toggle_on') : ed('terrain.toggle_off')}</span>
         </button>
       </div>
 
       {isEnabled && (
         <div className="space-y-2 mt-2 pt-2 border-t border-stone-100 dark:border-stone-800">
           <div className="text-2xs font-mono font-bold text-stone-500 uppercase tracking-wider">
-            Major River Basins & Elevation
+            {ed('terrain.heading')}
           </div>
           <div className="grid grid-cols-2 gap-1.5">
             {MAJOR_WATERSHEDS.map(basin => {
@@ -68,7 +70,7 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
                       : 'bg-stone-100 dark:bg-stone-800/80 hover:bg-stone-200 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300'
                   }`}
                 >
-                  <div className="text-xs font-serif font-bold">{basin.name.split(' ')[0]} Basin</div>
+                  <div className="text-xs font-serif font-bold">{ed('terrain.basin_fmt', { name: basin.name.split(' ')[0] })}</div>
                   <div className="text-3xs font-mono text-stone-500">{basin.lengthKm.toLocaleString()} km</div>
                 </button>
               );
@@ -78,14 +80,14 @@ export const TerrainWatershedOverlay: React.FC<TerrainWatershedOverlayProps> = (
           <div className="p-2.5 rounded-xl bg-blue-50/80 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs space-y-1">
             <div className="font-mono font-bold text-blue-900 dark:text-blue-200 flex items-center gap-1.5">
               <Mountain className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              <span>{activeBasin.name}</span>
+              <span>{ed(`terrain.${activeBasin.id}_name`) || activeBasin.name}</span>
             </div>
             <p className="text-stone-600 dark:text-stone-300 text-2xs leading-snug">
-              {activeBasin.description}
+              {ed(`terrain.${activeBasin.id}_desc`) || activeBasin.description}
             </p>
             <div className="flex justify-between font-mono text-3xs text-blue-700 dark:text-blue-300 pt-1 border-t border-blue-200/60 dark:border-blue-800/60">
-              <span>Discharge: {activeBasin.discharge}</span>
-              <span>Riparian States: {activeBasin.countries.length}</span>
+              <span>{ed('terrain.discharge_fmt', { val: activeBasin.discharge })}</span>
+              <span>{ed('terrain.riparian_fmt', { count: activeBasin.countries.length })}</span>
             </div>
           </div>
         </div>

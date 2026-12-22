@@ -1,6 +1,11 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, ReactNode } from 'react';
 import { SupportedLanguage, LanguageOption, TranslationDictionary } from './types';
-import { getContentNamespaceSync, type ContentNamespace } from './contentRegistry';
+import {
+  getContentNamespaceMergedSync,
+  hasContentNamespaceCached,
+  namespaceCacheKey,
+  type ContentNamespace,
+} from './contentRegistry';
 import { LANGUAGE_OPTIONS } from './languages';
 import { initNativeTranslationEngine, syncNativeTranslation } from '../utils/nativeTranslationBridge';
 import { readStorageString, writeStorageString } from '../utils/storageCache';
@@ -175,31 +180,43 @@ export function useLocaleNamespace(
 ) => string {
   const i18n = useOptionalTranslation();
   const lang = i18n?.language ?? 'en';
-  const [dict, setDict] = useState<TranslationDictionary>(
-    () => getContentNamespaceSync(ns, lang) ?? {}
-  );
+  const cacheId = namespaceCacheKey(ns, lang);
+  const [state, setState] = useState<{ key: string; dict: TranslationDictionary }>(() => ({
+    key: cacheId,
+    dict: getContentNamespaceMergedSync(ns, lang) ?? {},
+  }));
 
   useEffect(() => {
     let cancelled = false;
-    const syncHit = getContentNamespaceSync(ns, lang);
-    if (syncHit && lang === 'en') {
-      setDict(syncHit);
+    if (hasContentNamespaceCached(ns, lang)) {
+      const merged = getContentNamespaceMergedSync(ns, lang) ?? {};
+      setState((prev) => (prev.key === cacheId && prev.dict === merged ? prev : { key: cacheId, dict: merged }));
       return;
     }
     void import('./contentLoader')
       .then(async (mod) => {
         if (cancelled) return;
-        const enDict = await mod.loadContentNamespace(ns, 'en');
-        const langDict = lang !== 'en' ? await mod.loadContentNamespace(ns, lang) : {};
+        const [enDict, langDict] = await Promise.all([
+          mod.loadContentNamespace(ns, 'en'),
+          lang !== 'en' ? mod.loadContentNamespace(ns, lang) : Promise.resolve<TranslationDictionary>({}),
+        ]);
         if (!cancelled) {
-          setDict(lang === 'en' ? enDict : { ...enDict, ...langDict });
+          setState({
+            key: cacheId,
+            dict: lang === 'en' ? enDict : { ...enDict, ...langDict },
+          });
         }
       })
       .catch(() => {});
     return () => {
       cancelled = true;
     };
-  }, [ns, lang]);
+  }, [ns, lang, cacheId]);
+
+  const activeDict = useMemo(
+    () => (state.key === cacheId ? state.dict : getContentNamespaceMergedSync(ns, lang) ?? {}),
+    [state, cacheId, ns, lang]
+  );
 
   return useCallback(
     (
@@ -207,13 +224,12 @@ export function useLocaleNamespace(
       fallbackOrParams?: string | Record<string, string | number>,
       params?: Record<string, string | number>
     ) => {
-      const sync = getContentNamespaceSync(ns, lang);
       const fallback = typeof fallbackOrParams === 'string' ? fallbackOrParams : undefined;
       const vars =
         typeof fallbackOrParams === 'object' && fallbackOrParams !== null
           ? fallbackOrParams
           : params;
-      let val = dict[key] || sync?.[key] || fallback || '';
+      let val = activeDict[key] || fallback || '';
       if (vars && val) {
         for (const [k, v] of Object.entries(vars)) {
           val = val.replaceAll(`{${k}}`, String(v));
@@ -221,6 +237,6 @@ export function useLocaleNamespace(
       }
       return val;
     },
-    [dict, ns, lang]
+    [activeDict]
   );
 }
