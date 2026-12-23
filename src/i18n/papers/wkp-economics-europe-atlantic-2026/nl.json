@@ -1,7 +1,6 @@
 {
   "paperId": "wkp-economics-europe-atlantic-2026",
   "lang": "nl",
-  "bodyLanguageNotice": "Titel, samenvatting, kernbevindingen en sectie-indeling zijn in het Nederlands vertaald. De volledige tekst van het technische manuscript (formules en hypothetische tabellen) wordt weergegeven in de oorspronkelijke Engelse editie.",
   "sectionTitles": {
     "sec-1-revision-summary": "1. Herzieningsoverzicht",
     "sec-2-0-normative-and-legal-scope": "0. Normatief en juridisch kader",
@@ -28,5 +27,109 @@
     "sec-23-21-research-sequence": "21. Onderzoeksfasering",
     "sec-24-22-limitations-and-risks": "22. Beperkingen en risico’s",
     "sec-25-23-conclusion": "23. Conclusie"
+  },
+  "sections": {
+    "sec-1-revision-summary": {
+      "t": "1. Herzieningsoverzicht",
+      "c": "**Wijzigingen in v2 (methodologische herziening):** (1) netto-overschot vervangt bruto toegevoegde waarde; (2) contrafactuele werelden worden gedefinieerd door het alternatief; (3) Shapley-decompositie vervangt additieve aandelen; (4) niet-Europese vergelijkingsregio's; (5) gelaagde identificatie; (6) indirecte blootstelling; (7) ruimtelijk algemeen evenwicht voor opschaling; (8) afzonderlijke module koloniale extractie netto van rijkskosten; (9) volledige Afrikaanse module; (10) preregistratie en specificatiecurve.\n\n**Wijzigingen in v3 (reactie op VN-resolutie maart 2026):** (11) normatief en juridisch kader (Sectie 0); (12) Q5 en Q6; (13) Caribische module (Sectie 12.2); (14) gedocumenteerde overdrachten en institutionele toerekening (Sectie 11); (15) overzicht herstelvormen (Sectie 13); (16) interpretatiekaders (Sectie 15); (17) consultatie en datagovernance (Sectie 16)."
+    },
+    "sec-2-0-normative-and-legal-scope": {
+      "t": "0. Normatief en juridisch kader",
+      "c": "**Deze studie schat economische effecten. Zij doet geen uitspraken over juridische of morele vragen.**\n\nOnderzoeksvraag richt zich **niet** op de morele veroordeling van slavernij, juridische aansprakelijkheid voor herstelbetalingen, rangordes van misdrijven tegen de menselijkheid of het in geld uitdrukken van mensenlevens en leed (Sectie 12). De studie levert wel empirische input over omvang en netto-overschot, langetermijnverliezen in Afrika en het Caribisch gebied, traceerbare overdrachten en institutionele toerekening.\n\n**Symmetrieregel.** Een bevinding dat de Europese nettowinst klein was, zou de onrechtmatigheid van slavernij of herstelclaims niet verzwakken; een bevinding dat zij groot was, schept op zichzelf geen juridische aansprakelijkheid. Het rapport vermeldt deze regel bij iedere samenvatting.\n\n## 0.1 Context\n\nOp 25 maart 2026 nam de Algemene Vergadering van de VN op voorstel van Ghana resolutie A/RES/80/250 aan (123 voor, 52 onthoudingen, 3 tegen):\n\n| Actor | Gemeld standpunt |\n|----|----|\n| Ghana, Afrikaanse Unie | Steunden de resolutie in het kader van historische rechtvaardigheid en Agenda 2063 |\n| CARICOM | Herziene Tienpuntenplan (juli 2026) gericht tot VK, Europese staten en Haïti als kerngeval |\n| VS, Argentinië, Israël | Tegen (afwijzing van terugwerkende aansprakelijkheid en hiërarchie van misdrijven) |\n| EU-lidstaten, VK | Onthouding wegens bezwaren tegen impliciete hiërarchie |\n| Rusland, China | Voor |",
+      "k": "Een bevinding dat de Europese nettowinst klein was, zou de onrechtmatigheid van slavernij of herstelclaims niet verzwakken; een bevinding dat zij groot was, schept op zichzelf geen juridische aansprakelijkheid. Het rapport vermeldt deze regel bij iedere samenvatting."
+    },
+    "sec-3-1-research-questions": {
+      "t": "1. Onderzoeksvragen",
+      "c": "* **Q1 (omvang en netto-overschot)** boven het beste alternatieve gebruik.\n* **Q2 (lokale causale effecten)** op bevolking, lonen, nijverheid, vastgoed en kapitaal.\n* **Q3 (aggregatie en persistentie)** na ruimtelijke herallocatie.\n* **Q4 (divergentie 1500–1900)** ten opzichte van China, India, Ottomaanse Rijk en Japan.\n* **Q5 (Caribische uitkomsten)** van plantageslavernij en post-emancipatie.\n* **Q6 (gedocumenteerde overdrachten en toerekening)** van betalers, ontvangers en instellingen.\n\nKoloniale extractie (ca. 1750–1914) volgt afzonderlijk in Sectie 10."
+    },
+    "sec-4-2-conceptual-framework": {
+      "t": "2. Conceptueel kader",
+      "c": "Drie onderling verbonden paden: **Pad A** (slavensysteem naar kapitaal), **Pad B** (Atlantische handel naar instituties — niet uitsluitend door slavernij gedreven) en **Pad C** (koloniale extractie).\n\n**Kernonderscheid.** Pad A kan worden gemeten als *bruto* activiteit (toegevoegde waarde) of als *netto-overschot* (minus het rendement bij alternatieve inzet). Alleen netto-overschot is een causale bijdrage; bruto waarde meet omvang.",
+      "k": "Pad A kan worden gemeten als *bruto* activiteit (toegevoegde waarde) of als *netto-overschot* (minus het rendement bij alternatieve inzet). Alleen netto-overschot is een causale bijdrage; bruto waarde meet omvang."
+    },
+    "sec-5-3-estimands-and-definitions": {
+      "t": "3. Estimands en definities",
+      "c": "## 3.1 Bruto toegevoegde waarde\n`VA_system = VA_trade + VA_plantation + VA_dependent_industries` (netto van intermediair verbruik).\n\n## 3.2 Netto-overschot & 3.3 Dwangrente\nVerschil met de best haalbare alternatieve inzet (vrije/contractarbeid) onder een expliciete **herallocatieregel**.\n\n## 3.4 Blootstelling als vector & 3.5 Koloniale extractie\nReizen naar *financierings- en eigendomslocatie*, verwerking, financiële diensten en indirecte toeleveringsregio's zonder havens; koloniale overdrachten gemeten **netto van rijkskosten** (Sectie 10)."
+    },
+    "sec-6-4-counterfactual-design": {
+      "t": "4. Contrafactueel ontwerp",
+      "c": "Scenario's **C0–C5** specificeren wat verdwijnt, wat het vervangt en de herallocatieregel `ρ ∈ {volledig, gedeeltelijk, geen}`, gecombineerd met dynamische kapitaalaccumulatie (`I0_t = I_other_t + φ_t · I_S_t`, φ ∈ [0, 1]) en algemeen evenwicht (Sectie 7)."
+    },
+    "sec-7-5-what-would-constitute-stro": {
+      "t": "5. Wat geldt als sterk bewijs?",
+      "c": "Vijf criteria: (1) temporele prioriteit en exogeniteit; (2) niet-parametrische dosis-respons; (3) exogene variatie; (4) contrafactuele grootte; (5) toetsing tegen concurrerende verklaringen (instituties, technologie, steenkool, landbouw, overige handel, demografie, financiën, oorlog, geografie)."
+    },
+    "sec-8-6-identification-tiered-by-u": {
+      "t": "6. Identificatie per analyse-eenheid",
+      "c": "Vier lagen: **Laag A** individuen/Britse plaatsen (1833-registers en mortaliteitsschokken, Heblich/Redding/Voth); **Laag B** Europees stedenpanel (Callaway & Sant'Anna; Sun & Abraham, relatieve stadswinsten); **Laag C** landenniveau (slechts ondersteunend wegens indirecte blootstelling); **Laag D** mondiale vergelijkers gekalibreerd via het structurele model."
+    },
+    "sec-9-7-structural-model": {
+      "t": "7. Structureel model",
+      "c": "Multiregionaal kwantitatief evenwichtsmodel (Europa, Caribisch gebied/Atlantische koloniën, Afrika, Azië) met prijsgevoelige vraag, ruimtelijke migratie, endogene besparingen met φ en institutioneel kanaal (Sectie 8.3)."
+    },
+    "sec-10-8-decomposing-the-divergence": {
+      "t": "8. Decompositie van de divergentie",
+      "c": "Niet-additieve **Shapley-decompositie** over zes mechanismen (64 modelruns), met **Versie 1** (instituties onafhankelijk) en **Versie 2** (instituties als mediator) en vooraf geregistreerde criteria voor «hoofdaanjager» (meerderheid > 50 %, dominantie, robuustheid)."
+    },
+    "sec-11-9-worked-illustration-gross-": {
+      "t": "9. Rekenvoorbeeld: bruto versus netto (hypothetisch)",
+      "c": "**Hypothetisch rekenvoorbeeld** (bij 11 % bbp bruto): herallocatie tegen 95 %, 85 % of 70 % productiviteit geeft respectievelijk 0,55 %, 1,65 % of 3,30 % eerste-ronde nettoverlies; het langetermijneffect hangt af van dynamische kanalen."
+    },
+    "sec-12-10-colonial-extraction-modul": {
+      "t": "10. Module koloniale extractie",
+      "c": "Nettotransfers na aftrek van militaire, bestuurlijke en subsidiekosten, geschat met `Y_ct = ρ Y_c,t−1 + β_S S_ct + γ C_ct + θ X_ct + α_c + τ_t + ε_ct` en strikte scheiding tussen slavernij- en later koloniaal tijdperk."
+    },
+    "sec-13-11-documented-transfers-and-": {
+      "t": "11. Gedocumenteerde overdrachten en institutionele toerekening",
+      "c": "Directe registratie van Britse emancipatiecompensatie (jaren 1830), Haïtiaanse schadeloosstelling en post-emancipatie-arbeidsregimes (in tijdssnedes emancipatie/1900/1950/vandaag gelinkt aan φ). Institutionele toerekening in drie graden (**Gedocumenteerd**, **Waarschijnlijk**, **Structureel**), met dubbele externe toetsing en bescherming van privépersonen."
+    },
+    "sec-14-12-african-side-and-caribbea": {
+      "t": "12. Afrikaanse en Caribische modules",
+      "c": "**Afrikaanse zijde:** langetermijneffecten van slavenexporten op inkomen, demografie, staatsvorming en vertrouwen (Nunn; Nunn & Wantchekon); menselijk leed wordt apart gerapporteerd. **Caribische zijde:** inkomen, gezondheid, grondbezit, schuld, gerepatrieerde vs. behouden plantagewinst en toetsing van CARICOM-hypothesen."
+    },
+    "sec-15-13-remedy-form-map": {
+      "t": "13. Overzicht van herstelvormen",
+      "c": "Koppeling aan de vijf VN-herstelvormen (compensatie, restitutie, rehabilitatie, genoegdoening, garanties van niet-herhaling): wat kwantitatieve economische geschiedenis wel kan aanreiken en welke juridische vragen daarbuiten vallen."
+    },
+    "sec-16-14-robustness-falsification-": {
+      "t": "14. Robuustheid, falsificatie en inferentie",
+      "c": "Preregistratie, volledige specificatiecurve, placebo-blootstelling, pre-trends, niet-slavenhavens, indirecte-blootstellingstest, alternatieve niet-circulaire uitkomsten en leave-one-country-out-inferentie."
+    },
+    "sec-17-15-interpretation-guardrails": {
+      "t": "15. Interpretatiekaders en publicatiebelofte",
+      "c": "Publicatie ongeacht uitkomst, beweringenregister (Secties 0 en 20), onzekerheidsmarges (95 %-BI) voorop, toegankelijke samenvattingen, geen enkelvoudig schadebedrag en versiebeheer."
+    },
+    "sec-18-16-consultation-and-data-gov": {
+      "t": "16. Consultatie en datagovernance",
+      "c": "Adviesraad van Afrikaanse en Caribische historici en archivarissen, samenwerking met CARICOM- en Afrikaanse instituten, open data/code met privacybescherming en gebudgetteerde capaciteitsopbouw."
+    },
+    "sec-19-17-data-architecture": {
+      "t": "17. Data-architectuur",
+      "c": "Relationele databank met bron- en kwaliteitsvelden voor `slave_voyages`, `european_economy`, `colonial_extraction`, `plantation_commodity_flows`, `wealth_holders`, `documented_transfers`, `institutions`, `caribbean_economy`, `african_exposure` en `comparators`."
+    },
+    "sec-20-18-uncertainty": {
+      "t": "18. Onzekerheid",
+      "c": "Rapportage van puntschattingen, standaardfouten, 95 %-intervallen, spreiding over herallocatieregels en specificatiecurve, Bayesiaanse posteriors en datakwaliteitsscores."
+    },
+    "sec-21-19-what-the-project-could-es": {
+      "t": "19. Wat het project kan aantonen",
+      "c": "Hiërarchie van zeven claims van economische omvang tot aandeel in mondiale divergentie, waarbij nul- of negatieve bevindingen gelijkwaardig worden gerapporteerd naast Afrikaanse/Caribische uitkomsten en gedocumenteerde overdrachten."
+    },
+    "sec-22-20-what-the-project-should-n": {
+      "t": "20. Wat het project zonder bewijs niet moet beweren",
+      "c": "Elf beweringen die zonder bewijs niet mogen worden gedaan, waaronder deterministische claims over Europese industrialisatie, gelijkheid tussen landen, verwarring van bruto waarde met causale winst, en juridische conclusies uit Sectie 0."
+    },
+    "sec-23-21-research-sequence": {
+      "t": "21. Onderzoeksfasering",
+      "c": "Fasen 0 t/m VII: preregistratie → databouw → beschrijvende reconstructie → causale identificatie → structureel model → contrafactuele scenario's C0–C5 en Shapley → robuustheid → synthese over deelnemende staten (inclusief Portugal's Brazilië-Afrika-route apart) en regio's."
+    },
+    "sec-24-22-limitations-and-risks": {
+      "t": "22. Beperkingen en risico’s",
+      "c": "Beperkt aantal behandelde landen, modelafhankelijkheid, ongelijke datavergelijkbaarheid, directe Brazilië-Afrika-vaart, kleine Caribische steekproeven, rentegevoeligheid, politisering, juridische grenzen en onderscheid met menselijk leed."
+    },
+    "sec-25-23-conclusion": {
+      "t": "23. Conclusie",
+      "c": "Handelswinsten optellen bij het bbp bewijst geen causaliteit. De zuivere vraag vergelijkt Europese ontwikkeling met het historische systeem minus een gespecificeerde vervangingswereld onder interactieve mechanismen en mondiale vergelijkers, binnen strikte economische grenzen."
+    }
   }
 }

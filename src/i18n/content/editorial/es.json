@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Subregión ONU M49",
   "nav_page.region-southern.t": "África Austral",
   "nav_page.region-southern.ft": "África Austral — Perfil regional ONU M49",
-  "nav_page.region-southern.cat": "Subregión ONU M49"
+  "nav_page.region-southern.cat": "Subregión ONU M49",
+  "shell.skip_main": "Ir al contenido principal",
+  "shell.viewing_page": "Viendo {page}",
+  "shell.viewing_atlas": "Viendo Afriata: Atlas de Datos de África",
+  "shell.expand_drawer": "Expandir panel de navegación (⌘B)",
+  "shell.expand_drawer_aria": "Expandir panel de navegación",
+  "shell.drawer_unavailable": "Panel de navegación no disponible",
+  "shell.module_unavailable": "Módulo no disponible",
+  "export_modal.err_zip": "No se pudo compilar el archivo de exportación (.zip).",
+  "export_modal.err_pdf": "No se pudo compilar el dossier académico en PDF.",
+  "export_modal.figshare_tag": "Figshare / Ciencia abierta",
+  "export_modal.repo_author": "Repositorio de ciencia abierta Afriata • Autor: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Recursos) • MIT (Código)"
 }

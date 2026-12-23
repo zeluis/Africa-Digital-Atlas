@@ -179,6 +179,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={() => handleDownloadFile()}
               className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition cursor-pointer"
             >
@@ -186,6 +187,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               <span>{tOr('cite_modal.download_file', 'Download File')}</span>
             </button>
             <button
+              type="button"
               onClick={handleCopy}
               className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold shadow-sm transition cursor-pointer active:scale-95"
             >
@@ -202,6 +204,7 @@ export const CitePublicationModal: React.FC<CitePublicationModalProps> = ({
               )}
             </button>
             <button
+              type="button"
               onClick={onClose}
               className="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold shadow-xs transition cursor-pointer active:scale-95"
             >

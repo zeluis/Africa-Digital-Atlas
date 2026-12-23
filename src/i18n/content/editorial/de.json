@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "UN-M49-Subregion",
   "nav_page.region-southern.t": "Südliches Afrika",
   "nav_page.region-southern.ft": "Südliches Afrika — UN-M49-Regionalprofil",
-  "nav_page.region-southern.cat": "UN-M49-Subregion"
+  "nav_page.region-southern.cat": "UN-M49-Subregion",
+  "shell.skip_main": "Zum Hauptinhalt springen",
+  "shell.viewing_page": "Ansicht: {page}",
+  "shell.viewing_atlas": "Ansicht: Afriata – Afrika-Datenatlas",
+  "shell.expand_drawer": "Navigationsleiste ausklappen (⌘B)",
+  "shell.expand_drawer_aria": "Navigationsleiste ausklappen",
+  "shell.drawer_unavailable": "Navigationsleiste nicht verfügbar",
+  "shell.module_unavailable": "Modul nicht verfügbar",
+  "export_modal.err_zip": "Exportarchiv (.zip) konnte nicht erstellt werden.",
+  "export_modal.err_pdf": "Akademisches Dossier (PDF) konnte nicht erstellt werden.",
+  "export_modal.figshare_tag": "Figshare / Open Science",
+  "export_modal.repo_author": "Afriata Open-Science-Repositorium • Autor: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Inhalte) • MIT (Code)"
 }

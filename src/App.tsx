@@ -9,7 +9,7 @@ import { MainContentSkeleton } from './components/MainContentSkeleton';
 import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
 import { ActiveFocusProvider, useActiveFocus } from './contexts/ActiveFocusContext';
-import { LanguageProvider } from './i18n/LanguageContext';
+import { LanguageProvider, useLocaleNamespace } from './i18n/LanguageContext';
 import { lazyWithRetry, preloadSafely, ViewErrorBoundary } from './utils/lazyWithRetry';
 import { runViewTransition } from './utils/motionCore';
 import { PanelLeftOpen } from 'lucide-react';
@@ -202,6 +202,7 @@ if (typeof window !== 'undefined') {
 }
 
 function AppContent() {
+  const ed = useLocaleNamespace('editorial');
   const { activeModal } = useAtlasModalStore();
   const { focus: activeFocus, setFocusCountry } = useActiveFocus();
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -425,11 +426,13 @@ function AppContent() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-emerald-500 selection:text-zinc-950 transition-colors duration-200">
       <a href="#main-content-workspace" className="skip-link">
-        Skip to main content
+        {ed('shell.skip_main', 'Skip to main content')}
       </a>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {pageInfo.title ? `Viewing ${pageInfo.title}` : 'Viewing Africa Data Atlas'}
+        {pageInfo.title
+          ? ed('shell.viewing_page', 'Viewing {page}', { page: ed(`nav_page.${currentTab}.t`, pageInfo.title) })
+          : ed('shell.viewing_atlas', 'Viewing Africa Data Atlas')}
       </div>
 
       <Navbar
@@ -456,10 +459,11 @@ function AppContent() {
       <div className="flex-1 w-full flex relative">
         {!isDesktopDrawerOpen && (
           <button
+            type="button"
             onClick={handleToggleMenu}
             className="hidden lg:flex fixed top-[4.75rem] start-3 sm:start-6 lg:start-8 z-30 p-2 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-white/95 dark:bg-zinc-900/95 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-600 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 shadow-md backdrop-blur-md transition-all duration-200 cursor-pointer items-center justify-center hover:scale-105 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-            title="Expand Navigation Drawer (⌘B)"
-            aria-label="Expand Navigation Drawer"
+            title={ed('shell.expand_drawer', 'Expand Navigation Drawer (⌘B)')}
+            aria-label={ed('shell.expand_drawer_aria', 'Expand Navigation Drawer')}
           >
             <PanelLeftOpen className="w-4 h-4 text-zinc-700 dark:text-zinc-300" />
           </button>
@@ -473,7 +477,7 @@ function AppContent() {
           onPreloadTab={preloadTabView}
         />
 
-        <ViewErrorBoundary compact fallbackTitle="Navigation Drawer Unavailable">
+        <ViewErrorBoundary compact fallbackTitle={ed('shell.drawer_unavailable', 'Navigation Drawer Unavailable')}>
           <Suspense fallback={<div className="hidden lg:block w-[272px] shrink-0" />}>
             <NavigationDrawer
               currentTab={currentTab}
@@ -537,7 +541,7 @@ function AppContent() {
             transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`core-${activeCore} w-full min-w-0 flex-1 flex flex-col`}
           >
-            <ViewErrorBoundary fallbackTitle="Module Unavailable" resetKey={currentTab}>
+            <ViewErrorBoundary fallbackTitle={ed('shell.module_unavailable', 'Module Unavailable')} resetKey={currentTab}>
               <Suspense fallback={<MainContentSkeleton viewType={currentTab} />}>
                 {currentTab === 'overview' && (
                   <OverviewView

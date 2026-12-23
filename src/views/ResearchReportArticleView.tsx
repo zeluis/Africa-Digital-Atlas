@@ -45,6 +45,14 @@ import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../i18n/LanguageContext';
 import {
+  formatLocalizedReportDate,
+  localizePublicationType,
+  localizeReportAttribution,
+  localizeReportCategoryLabel,
+  localizeReportRegion,
+  toCanonicalReportId,
+} from '../utils/reportLocalization';
+import {
   getCachedPaperTranslation,
   loadPaperTranslation,
   type PaperTranslationBundle,
@@ -117,7 +125,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   }, [baseReport.id, activeLanguage]);
 
   const report: ResearchReport = React.useMemo(() => {
-    const id = baseReport.id;
+    const id = toCanonicalReportId(baseReport.id);
     const tr = (field: string, fb: string) => r(`rd.${id}.${field}`, fb);
     const activePaper =
       paperBundle && paperBundle.paperId === id && paperBundle.lang === activeLanguage
@@ -191,7 +199,11 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   const afReport = report as Partial<AfriataReport>;
   const geoCoverage = afReport.geography?.countries || [];
   const primaryRegions = afReport.geography?.regions || [];
-  const pubType = afReport.publication?.type ? afReport.publication.type.replace(/_/g, ' ') : r('ra.pub_type_default');
+  const pubType = localizePublicationType(afReport.publication?.type, r);
+  const localizedCategoryLabel = localizeReportCategoryLabel(report.category, report.categoryLabel, r);
+  const localizedPubDate = formatLocalizedReportDate(report.publicationDate, activeLanguage);
+  const localizedAuthors = report.authors.map((a) => localizeReportAttribution(a, r));
+  const localizedInstitutions = report.institutions.map((inst) => localizeReportAttribution(inst, r));
   const shaFingerprint = afReport.provenance?.source_hash;
 
   // Dynamically inject and synchronize Schema.org JSON-LD ScholarlyArticle
@@ -279,7 +291,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           <span
             className={`font-semibold truncate ${getCategoryTextClass(report.categoryColor)}`}
           >
-            {report.categoryLabel}
+            {localizedCategoryLabel}
           </span>
         </div>
 
@@ -401,7 +413,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
 
             <span className="text-xs text-zinc-500 dark:text-zinc-400 inline-flex items-center gap-1.5 tabular-nums">
               <Calendar className="w-3.5 h-3.5 text-zinc-400" />
-              <span>{report.publicationDate}</span>
+              <span>{localizedPubDate}</span>
             </span>
 
             <span aria-hidden="true" className="text-zinc-300 dark:text-zinc-700">·</span>
@@ -423,7 +435,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           {/* Geographic Coverage ISO-3 Metadata */}
           {geoCoverage.length > 0 && (
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 pt-1 text-2xs">
-              <span className="font-mono text-zinc-400 dark:text-zinc-500 flex items-center gap-1">
+              <span className="font-mono text-zinc-500 dark:text-zinc-400 flex items-center gap-1">
                 <Globe2 className="w-3 h-3" />
                 <span>{tOr('report_article.scope_label', 'Scope:')}</span>
               </span>
@@ -434,7 +446,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
               ))}
               {primaryRegions.map((reg, idx) => (
                 <span key={reg} className="font-sans font-semibold text-emerald-700 dark:text-emerald-300">
-                  {reg}{idx < primaryRegions.length - 1 ? ' ·' : ''}
+                  {localizeReportRegion(reg, r)}{idx < primaryRegions.length - 1 ? ' ·' : ''}
                 </span>
               ))}
             </div>
@@ -445,10 +457,10 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
         <div className="relative pt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-between gap-4 text-xs">
           <div translate="no" className="notranslate">
             <div className="font-bold text-zinc-900 dark:text-zinc-100">
-              {report.authors.join(' • ')}
+              {localizedAuthors.join(' • ')}
             </div>
             <div className="text-zinc-500 dark:text-zinc-400 mt-0.5">
-              {report.institutions.join(' | ')}
+              {localizedInstitutions.join(' | ')}
             </div>
           </div>
 

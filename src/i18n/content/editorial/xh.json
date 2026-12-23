@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Ummandla UN M49",
   "nav_page.region-southern.t": "UMzantsi Afrika",
   "nav_page.region-southern.ft": "UMzantsi Afrika — Iprofayili UN M49",
-  "nav_page.region-southern.cat": "Ummandla UN M49"
+  "nav_page.region-southern.cat": "Ummandla UN M49",
+  "shell.skip_main": "Tsibela kumxholo ophambili",
+  "shell.viewing_page": "Kubukelwa: {page}",
+  "shell.viewing_atlas": "Kubukelwa i-Afriata: i-Atlas Yedatha yase-Afrika",
+  "shell.expand_drawer": "Yandisa isixhobo sokukhangela (⌘B)",
+  "shell.expand_drawer_aria": "Yandisa isixhobo sokukhangela",
+  "shell.drawer_unavailable": "Isixhobo sokukhangela asifumaneki",
+  "shell.module_unavailable": "Icandelo alifumaneki",
+  "export_modal.err_zip": "Ayikwazanga ukuqulunqa i-akhayivu yokuthumela (.zip).",
+  "export_modal.err_pdf": "Ayikwazanga ukuqulunqa idosi ye-PDF yokuphanda.",
+  "export_modal.figshare_tag": "Figshare / INzululwazi eVulekileyo",
+  "export_modal.repo_author": "UVimba weNzululwazi we-Afriata • Umbhali: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Izixhobo) • MIT (Ikhowudi)"
 }

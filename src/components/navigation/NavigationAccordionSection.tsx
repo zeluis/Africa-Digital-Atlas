@@ -46,6 +46,8 @@ export interface NavigationAccordionSectionProps {
   onCloseMobile: () => void;
   onPreloadTab?: (tab: CanonicalNavTab) => void;
   formatItemLabel?: (sub: AccordionSubItem) => string;
+  formatItemBadge?: (sub: AccordionSubItem) => string;
+  formatGroupTitle?: (group: AccordionSubGroup) => string;
   useCompactItemLayout?: boolean;
 }
 
@@ -144,21 +146,25 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
   onCloseMobile,
   onPreloadTab,
   formatItemLabel,
+  formatItemBadge,
+  formatGroupTitle,
   useCompactItemLayout = false,
 }) => {
   const tOr = useTOr();
   const renderSubItem = (sub: AccordionSubItem) => {
     const isSubActive = !sub.isAction && currentTab === sub.id;
     const displayLabel = formatItemLabel ? formatItemLabel(sub) : sub.label;
+    const displayBadge = formatItemBadge ? formatItemBadge(sub) : sub.badge;
     const iconSizeClass = useCompactItemLayout ? 'w-3.5 h-3.5' : 'w-4 h-4';
     const inactiveIconClass =
       accent === 'emerald'
-        ? 'text-zinc-500 group-hover:text-zinc-700 dark:group-hover:text-zinc-300'
-        : 'text-zinc-500 group-hover:text-zinc-300';
+        ? 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'
+        : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200';
 
     return (
       <m.div key={sub.id} variants={submenuItemVariants}>
         <button
+          type="button"
           onClick={() => {
             if (sub.onClick) {
               sub.onClick();
@@ -193,7 +199,7 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
                   useCompactItemLayout ? 'text-4xs' : 'text-3xs'
                 } font-mono text-zinc-700 dark:text-zinc-300 truncate`}
               >
-                {sub.badge}
+                {displayBadge}
               </span>
             </div>
           </div>
@@ -229,7 +235,7 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
         >
           {renderAccordionIcon(
             icon,
-            `w-5 h-5 shrink-0 ${isGroupActive ? HEADER_ICON_ACTIVE_CLASSES[accent] : 'text-zinc-500 group-hover:text-zinc-300'}`
+            `w-5 h-5 shrink-0 ${isGroupActive ? HEADER_ICON_ACTIVE_CLASSES[accent] : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200'}`
           )}
           {!isDesktopCollapsed && <span className="truncate">{label}</span>}
         </button>
@@ -272,7 +278,7 @@ export const NavigationAccordionSection: React.FC<NavigationAccordionSectionProp
                 ? groups.map((group) => (
                     <div key={group.title} className="space-y-1">
                       <div className="text-3xs uppercase font-mono tracking-wider text-zinc-500 dark:text-zinc-400 px-2 pt-1 font-semibold">
-                        {group.title}
+                        {formatGroupTitle ? formatGroupTitle(group) : group.title}
                       </div>
                       {group.items.map(renderSubItem)}
                     </div>

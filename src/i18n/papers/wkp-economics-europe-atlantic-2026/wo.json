@@ -1,7 +1,6 @@
 {
   "paperId": "wkp-economics-europe-atlantic-2026",
   "lang": "wo",
-  "bodyLanguageNotice": "Bopp, tënk, njariñ yu mag yi ak seddaleg wàll yi tekki nañu leen ci Wolof. Mbind mu mat ci xam-xam bi (ak ay xayma ak tablo yu misaal) ñu ngi koy wone ci wersiyoŋu Angale bu njëkk bi.",
   "sectionTitles": {
     "sec-1-revision-summary": "1. Tëggale xoolaat",
     "sec-2-0-normative-and-legal-scope": "0. Diggante yoon ak sàrt",
@@ -28,5 +27,109 @@
     "sec-23-21-research-sequence": "21. Tëggu gëstu",
     "sec-24-22-limitations-and-risks": "22. Dig ak fitna",
     "sec-25-23-conclusion": "23. Mujjantel"
+  },
+  "sections": {
+    "sec-1-revision-summary": {
+      "t": "1. Tëggale xoolaat",
+      "c": "**Coppite yi ñu dugal ci v2 (xoolaatu yoonu gëstu):**\n\n 1. Njariñ bu set (net surplus) moo wuutu boole njariñ bi ci ni nattukaay bu jëkk.\n 2. Counterfactuals ñu ngi leen di tekkee ci li wuutu jaam yi, du rekk ci li ñu dindi.\n 3. Seddale Shapley moo wuutu «wàlli firi» yu boole, te wone jëflante yi ci seen bopp.\n 4. Yokk nañu réew yi dul Tugal, ndax mëneesul natt wuuteef bi ci Tugal rekk.\n 5. Ràññee sabab bi dafa taaxe ci wàlli gëstu yi; nattukaayu réew yi jàppale rekk lañu.\n 6. Natt nañu jëf ju dul jëmm-ak-jëmm ci lu leer.\n 7. Jëf yi ci gox yi duñu leen jàppee jëfi réew mi te amul modelu.\n 8. Génnug koloni wàll wu wuute la, ñu natt ko ginaaw xàllikaay yi.\n 9. Wàllu Afrig wàll wu mat la.\n10. Yokk nañu bind bu njëkk ak specification curve.\n\n**Coppite yi ñu dugal ci v3 (tontu ci ndaje ONU bu Maars 2026 ak waxtaanu fey-yi):**\n\n11. Tëggu sàrt ak yoon ak tablo bi (Wàll 0).\n12. Yokk laaji Q5 (njariñi Karayib) ak Q6 (wàccale yi ñu bind ak kureel yi).\n13. Wàllu Karayib (Wàll 12.2).\n14. Wàllu wàccale yi ñu bind ak jàppale ci kureel yi (Wàll 11).\n15. Kàrtu pexey fey-yi (Wàll 13).\n16. Diggante firi ak dige siiwal (Wàll 15).\n17. Pexe gise ak saytu done (Wàll 16)."
+    },
+    "sec-2-0-normative-and-legal-scope": {
+      "t": "0. Diggante yoon ak sàrt",
+      "c": "**Gëstu bii dafay xayma njariñi koom. Du àtte laaji yoon walla jikko.**\n\nGëstu bi **du** waxtaane:\n\n1. Ndax njaayum jaam ci Atlantik ak jaamug nit dafa bon ci jikko. Loolu du laaju lim.\n2. Ndax réew, kureel walla njaboot am na boru fey-yi, walla ci ban anam. Yoon moo koy àtte.\n3. Naka lañuy tolloo njàngu bàkkaar yu mag ci nit. Kàddu «bàkkaar bi gën a metti» ci ONU waxu sàrt la.\n4. Njariñu dundu nit, metit walla ñàkk aada. Limu GDP mëneesul ko jàpp, te duñu ko xayma ak koom (Wàll 12).\n\nGëstu bi **dafay** joxe firnde ngir jàppale waxtaan bi:\n\n* yaatuwaay ak njariñ bu set bu sàrtu jaam;\n* ñàkk koom ci diir bu yàgg ci Afrig ak Karayib;\n* wàccale yi ñu bind (feyu goreel, feyu Haiti) ak ñi ko fey ak ñi ko jot;\n* jàppale ci kureel yi fu kayit yi mayee.\n\n**Sàrtu yemoo (Symmetry rule).** Gis ne njariñ bu set bu Tugal tuuti na du wàññi bàkkaar bi. Gis ne bare na du tax mu nekk àtte yoon ci boppam.\n\n## 0.1 Jamono\n\nCi 25 Maars 2026, Ndaje Mag gu ONU nangu na ndigal gi Ghana jiite (A/RES/80/250) ak 123 wote ci kaw, 52 ñàkk wote, 3 bañ.\n\n| Kureel | Xalaat bi ñu nettali |\n|----|----|\n| Ghana, Union Africaine | Ñoo ko dugal te nangu ko; ñu ngi wut yoonu fey-yi ci Agenda 2063 |\n| CARICOM | Pexe fukki tomb bu Ñu xoolaat ci Sulet 2026; di laaj UK ak Tugal baal, fàttaliku, dindi bor, joxe xarala, xaalis ak mbirum Haiti |\n| États-Unis, Argentine, Israël | Ñu bañ. USA ne nanguwul sàrtu yoon ngir lu dul lu yoon àddina terewoon ci jamono jooju |\n| Réewi UE, UK | Ñu bañ a wote ndax tooñ ci sàrtu bàkkaar |\n| Russie, Chine | Ñu wote ci kaw |",
+      "k": "Gis ne njariñ bu set bu Tugal tuuti na du wàññi bàkkaar bi. Gis ne bare na du tax mu nekk àtte yoon ci boppam."
+    },
+    "sec-3-1-research-questions": {
+      "t": "1. Laaji gëstu",
+      "c": "Benn laaj la njëkk bi amoon. Ñu seddale ko ci juróom-benn:\n\n* **Q1 (yaatuwaay ak njariñ bu set).** Naka la sàrtu jaam tolloo ci koomu Tugal, te ñaata moo ci ëpp li liggéey, alal ak gaal yi mënoon a indi ci beneen yoon?\n* **Q2 (jëfi gox yi).** Ndax bokk ci sàrtu jaam dafa indi coppite ci gox yi gën a tàggoo (nit ñi, pey, defaraay, alal)?\n* **Q3 (jëf bu booloo).** Ndax jëfi gox yi dañuy dajaleeku nekk jëfi réew?\n* **Q4 (wuuteef).** Ban wàll ci wuuteefu 1500–1900 diggante Tugal ak Chine, End, Ottomaan, Sapon moo bàyyikoo ci jaam, koloni ak yeneen pexe?\n* **Q5 (njariñi Karayib).** Lan moo di njariñi diir bu yàgg ci Karayib ci jaamug tool, goreel ak ginaaw goreel?\n* **Q6 (wàccale yi ñu bind).** Ci wàccale yi ñu bind, ñaata lañu, kan moo fey te kan moo jot?\n\nGénnug koloni (1750–1914) dafa am wàllam bopp (Wàll 10) ndax dafa wuute ci jamono."
+    },
+    "sec-4-2-conceptual-framework": {
+      "t": "2. Tabaxu xalaat",
+      "c": "Ñetti yoon lañu ràññee. Ñu ngi jëflante ci seen biir.\n\n| Yoon A: Sàrtu jaam jëm alal | Yoon B: Njaayum Atlantik jëm kureel yi | Yoon C: Génnug koloni |\n|----|----|----|\n| Afrig | Njaayum Atlantik | Nangu koloni |\n| ↓ nit ñi ñu jaamloo | ↓ alalu njaaykat yi | ↓ jël suuf, alal ak liggéey |\n| ↓ tooli Amerig | ↓ dooley politig | ↓ xaalis, impoo ak jaay Tugal |\n| ↓ suukar, wëttën, tàmba ak kafe | ↓ coppite kureel |    |\n| ↓ njaaykati Tugal | ↓ dugal alal |    |\n| ↓ gaal, asiraas ak bànk | ↓ yokkute |    |\n| ↓ defaraay ak dajale alal |    |    |\n\nYoon B **du ngir jaam rekk**: njaayum Atlantik amoon na njaay yu dul yu jaam.\n\n**Wuuteef bu mag.** Mën nañu natt Yoon A ni *boole* walla ni *njariñ bu set*. Njariñ bu set rekk moo di sabab bi; boole bi yaatuwaay la rekk.",
+      "k": "Mën nañu natt Yoon A ni *boole* walla ni *njariñ bu set*. Njariñ bu set rekk moo di sabab bi; boole bi yaatuwaay la rekk."
+    },
+    "sec-5-3-estimands-and-definitions": {
+      "t": "3. Xayma ak firi",
+      "c": "## 3.1 Boole njariñ (firi)\n\n```\nVA_system = VA_trade + VA_plantation + VA_dependent_industries\n```\n\nci dindi lu ñu boole ñaari yoon. Loolu dafay tontu Q1 ci wàll rekk.\n\n## 3.2 Njariñ bu set (nattukaay bu jëkk)\n\nNjariñ bu set mooy boole njariñu bépp jumtukaay (liggéey, alal, gaal, suuf, xam-xam) ci sàrtu jaam dindi li ñu mënoon a am ci yeneen liggéey. Dafa laaj **sàrtu seddaleef**.\n\n## 3.3 Loyeru sañ-sañ (Coercion rent)\n\nNgir tool yi, méngale gi mooy tool ci jaam vs tool ci liggéey bu gore walla kontara.\n\n## 3.4 Bokk ci sàrtu jaam: vector, du boole\n\n* **Njaay:** tukki, ñi ñu jàpp ak ñi wàcc, dee, njariñ ci *bérab bi ñu joxe xaalis ak boroom bi*.\n* **Tool:** dugal ak defar mbey.\n* **Bànk ak asiraas.**\n* **Jëf ju dul jëmm-ak-jëmm:** gox yi joxe mbàttu, weñ, fetal, garab, ba ci gox yi amul tefes.\n\n## 3.5 Génnug koloni\n\nImpoo, alalu suuf, liggéeyu sañ-sañ, njaay yu ñu teg loxo, natt ko **ginaaw xàllikaay yi Tugal fay** ngir yor koloni (Wàll 10)."
+    },
+    "sec-6-4-counterfactual-design": {
+      "t": "4. Modelu counterfactual",
+      "c": "## 4.1 Tekki àddina ji wuutu\n\n```\nY0_it = Y_it ( removed component , reallocation rule ρ )\nρ ∈ { full reallocation, partial reallocation, no reallocation }\n```\n\n| Scenario | Li ñu dindi | Li ko wuutu |\n|----|----|----|\n| C0 | Njaayum jaam | Tool yi wéy ak yeneen liggéeykat; pey gi yokk |\n| C1a | Jaamug tool | Mbey mi wéy ak liggéey bu gore walla kontara |\n| C1b | Jaamug tool | Mbey mu mag mi amul; alal ji dem feneen |\n| C2 | Sàrtu jaam bépp | Boole C0 ak C1 ak coppite njëg yi |\n| C3 | Génnug koloni | Dindi wàccale yu set ak xàllikaayi koloni |\n| C4 | Nguuru Atlantik | C2 ak C3 boole |\n| C5 | Bépp njaayum Atlantik (dig) | Du counterfactualu jaam; dafay natt jëflante |\n\n## 4.2 Alal ji soppeeku\n\n```\nK0_{t+1} = (1 − δ) K0_t + I0_t\nI0_t     = I_other_t + φ_t · I_S_t\n```\n\nφ mooy wàll ci alalu jaam gi ñu doon dugal ci biir réew mi, ci tënk kayit yu 1833.\n\n## 4.3 Jëfi yemoo bu mat\n\nDindi jaam dafay soppi njëg yi (suukar ak wëttën dañuy seer), moom lañuy xayma ci modelu bu am ay gox yu bare (Wàll 7)."
+    },
+    "sec-7-5-what-would-constitute-stro": {
+      "t": "5. Lan moo di firnde bu dëgër?",
+      "c": "Bokk ci sàrtu jaam ak am alal ginaaw ga wóorul sabab. Juróomi natt:\n\n1. **Jiitu ci jamono ak exogeneity.** Dafa laaj xool pre-trends.\n2. **Dose-response bu amul yoon wu dëgërlu.**\n3. **Coppite ci biti (Exogenous variation).** Dafa war a jàll natt yu bokkul ak yokkute gox bi.\n4. **Yaatuwaayu counterfactual.**\n5. **Yeneen sabab yi:** kureel yi, xarala, këriñ ak doole, mbey, njaay yu dul yu jaam, Asi, limu nit ñi, xaalis, xare ak geografi."
+    },
+    "sec-8-6-identification-tiered-by-u": {
+      "t": "6. Ràññee sabab ci wàll yu wuute",
+      "c": "## 6.1 Wàll A: nit ñi ak gox yi (Biritani)\n\n* Lëkkale kayiti boroom jaam ak fey-yi ak dugal alal ci ginaaw ga.\n* Jëfandikoo dee ci Middle Passage bu jaaroowul ci nit (Heblich, Redding ak Voth).\n* **Dig:** ngir Biritani rekk la.\n\n## 6.2 Wàll B: dëkki Tugal\n\n* Staggered-exposure ak Callaway ak Sant'Anna; Sun ak Abraham.\n* Natt ci tukki, pey, defaraay, alal, gaal, bànk.\n* **Dig:** njariñu dëkk mën na bàyyikoo ci wàll yu jëm feneen.\n\n## 6.3 Wàll C: réew mi\n\n* Ndax amul benn réew mu set (Suis, Almaañ, Irlande, Baltik am nañu jëf ju dul jëmm-ak-jëmm), firnde réew mi **jàppale** rekk la.\n\n## 6.4 Wàll D: àddina si\n\n* Yokk réew yi dul Tugal ngir Q4 ci modelu tabax."
+    },
+    "sec-9-7-structural-model": {
+      "t": "7. Modelu tabax",
+      "c": "Modelu lim bu am ay gox yu bare (Tugal, Karayib, Afrig, Asi) ak:\n\n* njaayum suukar, ndimo ak defaraay;\n* tukki nit ci Biritani ak Tugal;\n* dajale alal ak φ bu Wàll 4.2;\n* jàng ci liggéey;\n* yoonu kureel yi (Wàll 8.3).\n\nÑu ngi ko di dëppale ak Wàll A ak B, di wone njëkk ak ginaaw ga ci benn jamono."
+    },
+    "sec-10-8-decomposing-the-divergence": {
+      "t": "8. Seddale wuuteef bi",
+      "c": "## 8.1 Lu tax duñu boole 100%\n\n```\nMechanism A alone: +10    Mechanism B alone: +10    A and B together: +30\nAdditive reading: 10 + 10 = 20, with 10 unexplained \"interaction\"\nShapley reading:  A = 15, B = 15\n```\n\n## 8.2 Seddale Shapley\n\n```\nφ_j = Σ over T ⊆ N∖{j}   [ |T|! (n − |T| − 1)! / n! ] · [ V(T ∪ {j}) − V(T) ]\n```\n\nAk juróom-benni yoon, dafa laaj 64 natt.\n\n## 8.3 Kureel yi\n\n* **Sàrt 1:** kureel yi ni yoon wu moom boppam.\n* **Sàrt 2:** kureel yi ni lëkkalekaay ci Atlantik.\n\n## 8.4 Sàrtu «ndaw lu mag»\n\n* **Ëpp 50%.** * **Gën bépp beneen.** * **Dëgër ci specification curve (Wàll 14).**"
+    },
+    "sec-11-9-worked-illustration-gross-": {
+      "t": "9. Misaal: boole vs set (misaal)",
+      "c": "Lim yii **misaali xayma** rekk lañu.\n\nSu fekkee boole njariñ bi 11% ci GDP la, te ñu seddalewaat jumtukaay yi ci φ_prod:\n\n| Doole seddalewaat | Ñàkk bu jëkk (% GDP) |\n|----|----|\n| 95% | 0.55 |\n| 85% | 1.65 |\n| 70% | 3.30 |\n\nÑàkk bu jëkk bi tuuti na ci 11%. Li ci des ci diir bu yàgg dafa aju ci jàngu defaraay ak bànk."
+    },
+    "sec-12-10-colonial-extraction-modul": {
+      "t": "10. Wàllu génnug koloni",
+      "c": "* **Set, du boole.** Dindi xàllikaayi soldaar ak yor koloni.\n* **Yoon yi:** impoo, njariñ, liggéeyu sañ-sañ, suuf ak njaay.\n* **Xayma bu yëngatu:**\n\n```\nY_ct = ρ Y_c,t−1 + β_S S_ct + γ C_ct + θ X_ct + α_c + τ_t + ε_ct\n```\n\n* **Jëflante ak Yoon A.**\n* **Ràññee jamono:** duñu teg génnug koloni ci jaam, duñu teg jaam ci koloni."
+    },
+    "sec-13-11-documented-transfers-and-": {
+      "t": "11. Wàccale yi ñu bind ak jàppale ci kureel yi",
+      "c": "## 11.1 Wàccale yi ñu bind\n\n* **Feyu goreel Biritani (1830s):** fey boroom jaam yi; jaam yi jotuñu dara.\n* **Feyu Haiti ginaaw moom sa bopp.**\n* **Sàrtu jàngale ginaaw goreel.**\n\n**Yoonu counterfactual:** wone jamono yu wuute (goreel, 1900, 1950, tey) ak φ (Wàll 4.2).\n\n## 11.2 Jàppale ci kureel yi\n\n| Wàll | Sàrt |\n|----|----|\n| Bind (Documented) | Firnde ju leer ci jëf, moomeel walla fey |\n| Xëyna (Probable) | Firnde yu dëgër ci ay kayit yu bare |\n| Tabax (Structural) | Bokk gu ñu xalaat ci wàll walla bérab |\n\n«Bind» ak «Xëyna» rekk lañuy tudde ginaaw xoolaat ci Wàll 16. **Jikko:** duñu tudde nit ñu gën a tuuti ak seeni sët."
+    },
+    "sec-14-12-african-side-and-caribbea": {
+      "t": "12. Wàlli Afrig ak Karayib",
+      "c": "## 12.1 Wàllu Afrig\n\n* jëfi génnug jaam ci Afrig ci diir bu yàgg (Nunn; Nunn ak Wantchekon);\n* limu nit ñi, tabax réew, kureel yi ak kóolute;\n* xayma bu booloo ngir Tugal, Afrig ak Karayib.\n\nGDP mëneesul xayma metit ak dee; ñu ngi koy wax ci wet.\n\n## 12.2 Wàllu Karayib\n\nXaalis ci diir bu yàgg, wér-gi-yaram, suuf, boru réew; njariñ bi ñu yóbbu biti vs bi des ci réew mi; event-study (Wàll 6.2). Ndax tuuti réew yi, modeli tabax lañuy jëfandikoo."
+    },
+    "sec-15-13-remedy-form-map": {
+      "t": "13. Kàrtu pexey fey-yi",
+      "c": "Sàrtu àddina si (UN Basic Principles 2005):\n\n| Pexey fey | Li porose bi mën a joxe | Li mu mënul |\n|----|----|----|\n| Fey xaalis | Xayma njariñ ak ñàkk; wàccale yi ñu bind | Sàrtu yoon, limu bor walla ku ko war a fey |\n| Delloo alal | Ràññee alal, wàccale ak ñi ko jot (Wàll 11) | Ndax delloo war na |\n| Tabaxaat | Xayma wuuteefu koom | Naatange porogaraam |\n| Bégel (baal, fàttaliku) | Kayiti taarix | Lim (du laaju koom) |\n| Garanti baña delluwaat | Tuuti | Ci biti gëstu bi |"
+    },
+    "sec-16-14-robustness-falsification-": {
+      "t": "14. Dëgëraay, weddi ak àtte",
+      "c": "* **Bind bu njëkk** laata xayma.\n* **Specification curve** ci bépp firi ak jumtukaay.\n* **Placebo exposure.**\n* **Pre-trends.**\n* **Teef yi dul yu jaam ak mbey yu dul yu tool.**\n* **Natt jëf ju dul jëmm-ak-jëmm.**\n* **Yeneen njariñ:** GDP, nit ñi, pey, defaraay, alal, dëkk yu mag, impoo.\n* **Génne benn réew ci yoon** ak randomization."
+    },
+    "sec-17-15-interpretation-guardrails": {
+      "t": "15. Diggante firi ak dige siiwal",
+      "c": "1. **Siiwal bépp njariñ**, ba ci yi tus walla yu tuuti.\n2. **Kayitu wax (Claims ledger)** ci Wàll 20 ak 0.\n3. **Jiital ñàkk wóor** ak 95% interval.\n4. **Tënk ci làkk bu yomb.**\n5. **Amul benn limu «bor».**\n6. **Saytu coppite yi** ginaaw siiwal."
+    },
+    "sec-18-16-consultation-and-data-gov": {
+      "t": "16. Gise ak saytu done",
+      "c": "* **Kureel bu joxe xalaat** bu am taarixkat yi ak saytukati kayit yu Afrig ak Karayib laata Wàll I.\n* **Jëflante ak kureel yi** mel ni CARICOM ak Afrig.\n* **Saytu done:** ubbi done yi ak kood bi te aar sutura.\n* **Tàggat:** jàngale ak joxe done.\n* **Xoolaat ci biti laata tudde kureel yi** (Wàll 11.2)."
+    },
+    "sec-19-17-data-architecture": {
+      "t": "17. Tabaxu done",
+      "c": "Dàttub done bu lëkkaloo.\n\n| Tablo | Li ci biir |\n|----|----|\n| `slave_voyages` | voyage_id, at, raaya, tefes, **bérab xaalis, boroom**, gox, lim, dee, gaal |\n| `european_economy` | location_id, at, nit, GDP, GDP_pc, pey, defaraay, alal, dëkk, impoo, indirect_exposure |\n| `colonial_extraction` | nguur, koloni, at, impoo, alal, liggéey, suuf, **net_fiscal_transfer**, soldaar, saytu |\n| `plantation_commodity_flows` | mbey, askan, tefes, lim, njariñ, bérab defar |\n| `wealth_holders` | kayiti alal, fey, dugal alal |\n| `documented_transfers` | transfer_id, xeet, lim, xaalis, bes, feykat, jotkat, kayit, wàll |\n| `institutions` | institution_id, xeet, tur, wàccale, wàll, kayit |\n| `caribbean_economy` | gox, at, nguur, mbey, xaalis, wér-gi-yaram, bor, suuf |\n| `african_exposure` | génn ci xeet, njariñ |\n| `comparators` | réew yi dul Tugal: defaraay, nit, njaay, impoo |"
+    },
+    "sec-20-18-uncertainty": {
+      "t": "18. Ñàkk wóor",
+      "c": "Njuumte natt bare na, noonu itam ñàkk wóor ci **modelu** bi. Porose bi dafay siiwal:\n\n* point estimates, standard errors ak 95% intervals;\n* wuuteef ci sàrtu seddaleef ak specification curve;\n* Bayesian posteriors ngir Shapley;\n* melokaani done."
+    },
+    "sec-21-19-what-the-project-could-es": {
+      "t": "19. Li porose bi mën a dëgëral",
+      "c": "1. Sàrtu jaam amoon na solo ci koom.\n2. Indi na njariñ bu set.\n3. Bokk ci dafa indi jëfi gox.\n4. Jëfi gox yi dajaleeku ci réew.\n5. Jëf yi wéy nañu.\n6. Génnug koloni yokk na njariñ bu set.\n7. Sàrtu jaam moo firi wàll ci wuuteefu Tugal.\n\nTolluwaay 7 aju na ci modelu tabax ak Wàll 8.3. Ci wet gi, mën na dëgëral Afrig ak Karayib (Wàll 12) ak wàccale yi (Wàll 11)."
+    },
+    "sec-22-20-what-the-project-should-n": {
+      "t": "20. Li warul a wax te amul firnde",
+      "c": " 1. Ne defaraayu Tugal du amoon te amul jaam.\n 2. Ne bépp réewu Tugal jot na lu yem.\n 3. Ne bépp njaayum Atlantik aju woon na ci jaam.\n 4. Ne bépp alalu koloni ci jaam la jóge.\n 5. Ne njariñu tool yem na ak njariñu Tugal.\n 6. Ne boole njariñ bu mag dafay indi yokkute bu yàgg bu mag.\n 7. Ne lëkkale firnde sabab la.\n 8. Ne jëfi gox yem na ak jëfi réew.\n 9. Ne wàll yi dañu war a mat 100% te amul jëflante.\n10. Ne Biritani yem na ak bépp Tugal.\n11. Ne njariñ bi dafay àtte laaji yoon yu Wàll 0."
+    },
+    "sec-23-21-research-sequence": {
+      "t": "21. Tëggu gëstu",
+      "c": "* **Tolluwaay 0:** bind bu njëkk, Wàll 0, 15, 16.\n* **Tolluwaay I:** tabax done.\n* **Tolluwaay II:** boole vs set.\n* **Tolluwaay III:** Wàll A, B, C, Karayib.\n* **Tolluwaay IV:** modelu tabax.\n* **Tolluwaay V:** C0–C5, Shapley.\n* **Tolluwaay VI:** specification curve, placebo.\n* **Tolluwaay VII:** Biritani, Farans, Pays-Bas, Portugal, Espagne, Danemark; Afrig ak Karayib; kàrtu fey (Wàll 13)."
+    },
+    "sec-24-22-limitations-and-risks": {
+      "t": "22. Dig ak fitna",
+      "c": "* **Tuuti réew yi** ci tolluwaay réew.\n* **Aju ci modelu.**\n* **Wuuteefu done** ci réew ak jamono.\n* **Portugal ak Espagne:** njaay mu bare ci diggante Brezil ak Afrig.\n* **Tuuti goxi Karayib.**\n* **Soppeeku intere** ci diir bu yàgg (Wàll 11.1).\n* **Fitna politig.**\n* **Diggante yoon.**\n* **Fitna firi:** metitu nit duñu ko nëbb."
+    },
+    "sec-25-23-conclusion": {
+      "t": "23. Mujjantel",
+      "c": "Boole njariñu njaayum jaam ak méngale ko ak GDP Tugal wóorul sabab. Laaj bu dëggu bi mooy:\n\n```\nEuropean development with the historical system\n        minus\nEuropean development under a specified replacement world\n```\n\nxayma ko ci àddina yu wuutu yu bare, seddale ko te méngale ko ak réew yi dul Tugal. Porose bi dafay xool ndax da’awa bu mag bi am na firnde, walla mu wax lu leer bu amul.\n\nDafay def loolu ci dig yi ñu tëgg: koom lañuy xayma, du yoon walla jikko."
+    }
   }
 }

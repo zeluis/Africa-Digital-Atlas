@@ -2,6 +2,7 @@ import React from 'react';
 import { resolveDoi } from '../data/externalLinksRegistry';
 import { ReportCitation } from '../data/reportsData';
 import { BookOpen, ExternalLink } from 'lucide-react';
+import { useLocaleNamespace } from '../i18n/LanguageContext';
 import './reports/editorialReport.css';
 
 interface SemanticReportRendererProps {
@@ -27,6 +28,7 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
   className = '',
   onCitationClick
 }) => {
+  const r = useLocaleNamespace('reports');
   const citationMap = React.useMemo(() => {
     const map = new Map<string, ReportCitation>();
     citations.forEach(c => map.set(c.id, c));
@@ -129,7 +131,7 @@ export const SemanticReportRenderer: React.FC<SemanticReportRendererProps> = ({
               }
             }}
             className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-md text-2xs font-mono font-bold font-tabular bg-amber-100 dark:bg-amber-950/80 text-amber-900 dark:text-amber-300 border border-amber-300/80 dark:border-amber-700/60 hover:bg-amber-200 dark:hover:bg-amber-900 transition-all cursor-pointer shadow-2xs"
-            title={cit ? `${cit.authors} (${cit.year}): ${cit.title}` : `Citation: ${label}`}
+            title={cit ? `${cit.authors} (${cit.year}): ${cit.title}` : r('ra.citation_label', 'Citation: {label}', { label })}
           >
             <BookOpen className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" />
             <span className="tracking-tight">{label || 'REF'}</span>

@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Goxu UN M49",
   "nav_page.region-southern.t": "Afrig gu Bëj-saalum",
   "nav_page.region-southern.ft": "Afrig gu Bëj-saalum — UN M49",
-  "nav_page.region-southern.cat": "Goxu UN M49"
+  "nav_page.region-southern.cat": "Goxu UN M49",
+  "shell.skip_main": "Dem ci biir jukki bu mag bi",
+  "shell.viewing_page": "Wone: {page}",
+  "shell.viewing_atlas": "Wone Afriata: Atlasu Done yu Afrig",
+  "shell.expand_drawer": "Yaatal tablo bu joow bi (⌘B)",
+  "shell.expand_drawer_aria": "Yaatal tablo bu joow bi",
+  "shell.drawer_unavailable": "Tablo bu joow bi jàppandiwul",
+  "shell.module_unavailable": "Wàll wi jàppandiwul",
+  "export_modal.err_zip": "Manul a defar dencuwaayub génnee (.zip).",
+  "export_modal.err_pdf": "Manul a defar këyitu gëstu ci PDF.",
+  "export_modal.figshare_tag": "Figshare / Xam-xam bu ubbiku",
+  "export_modal.repo_author": "Déncukaayub xam-xam bu Afriata • Bindkat: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Mbër yi) • MIT (Kod)"
 }

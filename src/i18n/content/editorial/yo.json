@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Agbègbè UN M49",
   "nav_page.region-southern.t": "Gúúsù Áfíríkà",
   "nav_page.region-southern.ft": "Gúúsù Áfíríkà — Àpèjúwe UN M49",
-  "nav_page.region-southern.cat": "Agbègbè UN M49"
+  "nav_page.region-southern.cat": "Agbègbè UN M49",
+  "shell.skip_main": "Fò lọ sí àkóónú pàtàkì",
+  "shell.viewing_page": "N wo: {page}",
+  "shell.viewing_atlas": "N wo Afriata: Àwòrán Dátà Áfíríkà",
+  "shell.expand_drawer": "Fẹ àpótí ìtọ́sọ́nà síi (⌘B)",
+  "shell.expand_drawer_aria": "Fẹ àpótí ìtọ́sọ́nà síi",
+  "shell.drawer_unavailable": "Àpótí ìtọ́sọ́nà kò sí",
+  "shell.module_unavailable": "Apá ètò kò sí",
+  "export_modal.err_zip": "Kò ṣeé ṣe láti ṣàkójọpọ̀ àkópọ̀ ìkójáde (.zip).",
+  "export_modal.err_pdf": "Kò ṣeé ṣe láti ṣàkójọpọ̀ ìwé ìwádìí PDF.",
+  "export_modal.figshare_tag": "Figshare / Ìmọ̀ Sáyẹ́ǹsì Ọ̀fẹ́",
+  "export_modal.repo_author": "Ibi Ìpamọ́ Ìmọ̀ Afriata • Olùkọ̀wé: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Àwọn ohun èlò) • MIT (Kóòdù)"
 }

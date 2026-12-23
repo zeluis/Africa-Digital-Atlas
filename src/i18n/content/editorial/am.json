@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "UN M49 ንዑስ ክልል",
   "nav_page.region-southern.t": "ደቡባዊ አፍሪካ",
   "nav_page.region-southern.ft": "ደቡባዊ አፍሪካ — UN M49 ክልላዊ መገለጫ",
-  "nav_page.region-southern.cat": "UN M49 ንዑስ ክልል"
+  "nav_page.region-southern.cat": "UN M49 ንዑስ ክልል",
+  "shell.skip_main": "ወደ ዋናው ይዘት ይዝለሉ",
+  "shell.viewing_page": "በመታየት ላይ፡ {page}",
+  "shell.viewing_atlas": "የአፍሪካ የመረጃ አትላስ (Afriata) በመታየት ላይ",
+  "shell.expand_drawer": "የአሰሳ መሳቢያን ዘርጋ (⌘B)",
+  "shell.expand_drawer_aria": "የአሰሳ መሳቢያን ዘርጋ",
+  "shell.drawer_unavailable": "የአሰሳ መሳቢያ አይገኝም",
+  "shell.module_unavailable": "ክፍሉ አይገኝም",
+  "export_modal.err_zip": "የወጪ ማህደር (.zip) ማዘጋጀት አልተቻለም።",
+  "export_modal.err_pdf": "የአካዳሚክ ዶሴ ፒዲኤፍ ማዘጋጀት አልተቻለም።",
+  "export_modal.figshare_tag": "Figshare / ክፍት ሳይንስ",
+  "export_modal.repo_author": "የአፍሪያታ ክፍት ሳይንስ ማከማቻ • ደራሲ፦ ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (ይዘቶች) • MIT (ኮድ)"
 }

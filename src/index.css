@@ -570,6 +570,52 @@ body.hide-app-footer #app-footer-container {
   }
 }
 
+/* Elevated High-Contrast Theme Parity (Light, Dark & Windows Forced Colors) */
+@media (prefers-contrast: more) {
+  :root,
+  html.light {
+    --bg-primary: #FFFFFF;
+    --surface-card: #FFFFFF;
+    --text-primary: #000000;
+    --border-strong: #52525B;
+    --tooltip-bg: #FFFFFF;
+    --tooltip-text-title: #000000;
+    --tooltip-border: #3F3F46;
+  }
+
+  html.dark {
+    --bg-primary: #090B10;
+    --surface-card: #111622;
+    --text-primary: #FFFFFF;
+    --border-strong: #94A3B8;
+    --color-zinc-500: #CBD5E1;
+    --color-zinc-400: #E2E8F0;
+    --color-zinc-300: #F8FAFC;
+    --tooltip-bg: #0F172A;
+    --tooltip-text-title: #FFFFFF;
+    --tooltip-border: #CBD5E1;
+  }
+
+  :focus-visible {
+    outline-width: 3px !important;
+    outline-offset: 2px !important;
+  }
+}
+
+@media (forced-colors: active) {
+  button,
+  [role="tab"],
+  [role="dialog"],
+  .density-card {
+    border: 1px solid CanvasText !important;
+  }
+
+  :focus-visible {
+    outline: 2px solid Highlight !important;
+    outline-offset: 2px !important;
+  }
+}
+
 /* Mobile Touch Ergonomics */
 
 .touch-sheet {

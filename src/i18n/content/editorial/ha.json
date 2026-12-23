@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Yankin UN M49",
   "nav_page.region-southern.t": "Kudancin Afirka",
   "nav_page.region-southern.ft": "Kudancin Afirka — Bayanin yanki UN M49",
-  "nav_page.region-southern.cat": "Yankin UN M49"
+  "nav_page.region-southern.cat": "Yankin UN M49",
+  "shell.skip_main": "Tsallaka zuwa babban abun ciki",
+  "shell.viewing_page": "Ana kallo: {page}",
+  "shell.viewing_atlas": "Ana kallon Taswirar Bayanan Afirka ta Afriata",
+  "shell.expand_drawer": "Faɗaɗa Aljihun Kewayawa (⌘B)",
+  "shell.expand_drawer_aria": "Faɗaɗa Aljihun Kewayawa",
+  "shell.drawer_unavailable": "Aljihun kewayawa ba ya samuwa",
+  "shell.module_unavailable": "Sashin ba ya samuwa",
+  "export_modal.err_zip": "Ba a iya haɗa kundin fitarwa (.zip) ba.",
+  "export_modal.err_pdf": "Ba a iya haɗa kundin ilimi na PDF ba.",
+  "export_modal.figshare_tag": "Figshare / Buɗaɗɗen Kimiyya",
+  "export_modal.repo_author": "Ma'ajiyar Kimiyyar Afriata • Marubuci: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Kayan aiki) • MIT (Lamba)"
 }

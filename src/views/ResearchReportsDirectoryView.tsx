@@ -29,6 +29,11 @@ import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import {
+  localizeReportAttribution,
+  localizeReportCategoryLabel,
+  localizeSeriesNumber,
+} from '../utils/reportLocalization';
 
 interface ResearchReportsDirectoryViewProps {
   onSelectReport: (reportId: string) => void;
@@ -307,20 +312,16 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
                         className="w-3 h-3 text-indigo-700 dark:text-indigo-300" 
                       />
                       <span>
-                        {rep.category === 'genetics'
-                          ? tOr('report.category_genetics', rep.categoryLabel)
-                          : rep.category === 'international-law'
-                            ? tOr('report.category_law', rep.categoryLabel)
-                            : rep.category === 'development-sociology'
-                              ? tOr('report.category_development', rep.categoryLabel)
-                              : rep.categoryLabel}
+                        {localizeReportCategoryLabel(rep.category, rep.categoryLabel, r)}
                       </span>
                     </span>
                     {rep.isWorkingPaper && (
                       <>
                         <span aria-hidden="true" className="text-zinc-400">·</span>
                         <span className="text-amber-800 dark:text-amber-300">
-                          {rep.seriesNumber ? rep.seriesNumber.replace('Afriata ', '') : tOr('cite_modal.working_paper', 'Working Paper')}
+                          {rep.seriesNumber
+                            ? localizeSeriesNumber(rep.seriesNumber.replace(/^Afriata\s+/i, ''), r)
+                            : r('wp.type.working_paper', tOr('cite_modal.working_paper', 'Working Paper'))}
                         </span>
                       </>
                     )}
@@ -341,7 +342,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
 
               <div className="w-full pt-4 mt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex items-center justify-between text-xs">
                 <span className="text-zinc-600 dark:text-zinc-400 font-mono text-2xs truncate max-w-[150px]">
-                  {rep.authors[0]}
+                  {localizeReportAttribution(rep.authors[0], r)}
                 </span>
                 <span className="font-semibold text-amber-700 dark:text-amber-400 flex items-center gap-0.5 group-hover:translate-x-0.5 transition-transform">
                   <span>{tOr('report.read_report', 'Read Report')}</span>

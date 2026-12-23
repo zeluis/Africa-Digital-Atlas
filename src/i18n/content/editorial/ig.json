@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Mpaghara UN M49",
   "nav_page.region-southern.t": "Ndịda Afrịka",
   "nav_page.region-southern.ft": "Ndịda Afrịka — Profaịlụ UN M49",
-  "nav_page.region-southern.cat": "Mpaghara UN M49"
+  "nav_page.region-southern.cat": "Mpaghara UN M49",
+  "shell.skip_main": "Wụga na isi ọdịnaya",
+  "shell.viewing_page": "Na-ele: {page}",
+  "shell.viewing_atlas": "Na-ele Afriata: Atlas Data nke Afrịka",
+  "shell.expand_drawer": "Meghee ogwe nchọgharị (⌘B)",
+  "shell.expand_drawer_aria": "Meghee ogwe nchọgharị",
+  "shell.drawer_unavailable": "Ogwe nchọgharị adịghị ugbu a",
+  "shell.module_unavailable": "Ngalaba adịghị ugbu a",
+  "export_modal.err_zip": "Enweghị ike ịhazi faịlụ nzipụ (.zip).",
+  "export_modal.err_pdf": "Enweghị ike ịhazi akwụkwọ agụmakwụkwọ PDF.",
+  "export_modal.figshare_tag": "Figshare / Sayensị Mepee Anya",
+  "export_modal.repo_author": "Ebe Nchekwa Sayensị Afriata • Odee: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Akụrụngwa) • MIT (Koodu)"
 }

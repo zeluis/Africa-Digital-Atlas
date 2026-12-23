@@ -1,7 +1,6 @@
 {
   "paperId": "wkp-economics-europe-atlantic-2026",
   "lang": "it",
-  "bodyLanguageNotice": "Titolo, riassunto, risultati principali e struttura delle sezioni sono tradotti in italiano. Il testo integrale del manoscritto tecnico (formule e tabelle ipotetiche) è visualizzato nell’edizione originale in inglese.",
   "sectionTitles": {
     "sec-1-revision-summary": "1. Riepilogo della revisione",
     "sec-2-0-normative-and-legal-scope": "0. Ambito normativo e giuridico",
@@ -28,5 +27,109 @@
     "sec-23-21-research-sequence": "21. Sequenza di ricerca",
     "sec-24-22-limitations-and-risks": "22. Limiti e rischi",
     "sec-25-23-conclusion": "23. Conclusione"
+  },
+  "sections": {
+    "sec-1-revision-summary": {
+      "t": "1. Riepilogo della revisione",
+      "c": "**Modifiche introdotte nella v2 (revisione metodologica):**\n\n 1. Il surplus netto sostituisce il valore aggiunto lordo come grandezza obiettivo.\n 2. I controfattuali sono definiti da ciò che sostituisce la schiavitù, non solo da ciò che viene rimosso.\n 3. Le «quote esplicative» additive sono sostituite da una decomposizione di Shapley con interazioni riportate separatamente.\n 4. Si aggiungono comparatori extraeuropei, poiché la divergenza non può essere verificata su un campione solo europeo.\n 5. L'identificazione è graduata per unità di analisi; i controlli sintetici nazionali sono solo evidenza di supporto.\n 6. L'esposizione indiretta è misurata esplicitamente.\n 7. Gli effetti locali non vengono estrapolati a livello nazionale senza un modello spaziale di equilibrio generale.\n 8. L'estrazione coloniale è un modulo distinto, misurato al netto dei costi dell'impero.\n 9. Il versante africano costituisce un modulo completo.\n10. Vengono introdotti preregistrazione e curva delle specifiche.\n\n**Modifiche introdotte nella v3 (risposta alla risoluzione ONU di marzo 2026 e al dibattito sulla giustizia riparativa):**\n\n11. Dichiarazione sull'ambito normativo e giuridico e tabella di contesto (Sezione 0).\n12. Aggiunta delle domande di ricerca Q5 (esiti caraibici) e Q6 (trasferimenti documentati e attribuzione).\n13. Modulo caraibico (Sezione 12.2).\n14. Modulo sui trasferimenti documentati e sull'attribuzione istituzionale (Sezione 11).\n15. Mappa delle forme di riparazione (Sezione 13).\n16. Limiti interpretativi e impegno di pubblicazione (Sezione 15).\n17. Piano di consultazione e governance dei dati (Sezione 16)."
+    },
+    "sec-2-0-normative-and-legal-scope": {
+      "t": "0. Ambito normativo e giuridico",
+      "c": "**Questo studio stima effetti economici. Non decide questioni giuridiche né morali.**\n\nLo studio **non** affronta: se la tratta transatlantica e la schiavitù fossero moralmente illecite (questione non empirica); se uno Stato, un'istituzione o una famiglia debba riparazioni o in quale forma; come graduare la gravità dei crimini contro l'umanità; il valore della vita umana, della sofferenza o della perdita culturale, che la contabilità di tipo PIL non può cogliere né compensare (Sezione 12).\n\nLo studio produce **evidenza empirica** utile al dibattito: scala e surplus netto del sistema schiavistico; perdite economiche misurate a lungo termine nelle economie africane e caraibiche; trasferimenti documentati (indennizzi di emancipazione, indennità di Haiti) con pagatori e beneficiari tracciabili; attribuzione istituzionale ove gli archivi lo consentano.\n\n**Regola di simmetria.** Rilevare che i guadagni economici netti europei furono modesti non attenuerebbe l'illiceità della schiavitù né alcuna rivendicazione riparativa su essa fondata; rilevare che furono ingenti non stabilirebbe di per sé responsabilità giuridica. Il rapporto enuncia questa regola in ogni sintesi.\n\n## 0.1 Contesto\n\nIl 25 marzo 2026 l'Assemblea Generale dell'ONU ha adottato una risoluzione promossa dal Ghana (A/RES/80/250, bozza A/80/L.48) con 123 voti a favore, 52 astensioni e 3 contrari:\n\n| Attore | Posizione riportata |\n|----|----|\n| Ghana, Unione Africana | Promotori della risoluzione nel quadro della giustizia storica e dell'Agenda 2063 |\n| CARICOM | Piano rivisto in dieci punti (luglio 2026) rivolto a Regno Unito, Stati europei e «tutte le nazioni schiaviste», incluso il caso di Haiti |\n| Stati Uniti, Argentina, Israele | Voto contrario (opposizione a diritti legali retroattivi e gerarchie tra crimini) |\n| Stati UE, Regno Unito | Astensione per riserve sulla gerarchia implicita |\n| Russia, Cina | Voto favorevole |",
+      "k": "Rilevare che i guadagni economici netti europei furono modesti non attenuerebbe l'illiceità della schiavitù né alcuna rivendicazione riparativa su essa fondata; rilevare che furono ingenti non stabilirebbe di per sé responsabilità giuridica. Il rapporto enuncia questa regola in ogni sintesi."
+    },
+    "sec-3-1-research-questions": {
+      "t": "1. Domande di ricerca",
+      "c": "* **Q1 (scala e surplus netto):** quota delle economie europee ed eccedenza rispetto al miglior uso alternativo di lavoro, capitale e naviglio.\n* **Q2 (effetti locali causali):** variazioni misurabili di popolazione, salari, manifattura, valori immobiliari e capitale.\n* **Q3 (effetti aggregati e persistenti):** aggregazione nazionale dopo riallocazione e persistenza tramite accumulazione e cambio strutturale.\n* **Q4 (divergenza):** quota della divergenza 1500–1900 rispetto a comparatori extraeuropei (Cina, India, Impero ottomano, Giappone).\n* **Q5 (esiti caraibici):** conseguenze di lungo periodo della schiavitù di piantagione, dell'abolizione e dei regimi post-emancipazione.\n* **Q6 (trasferimenti documentati e attribuzione):** entità, pagatori, beneficiari, rendimenti controfattuali e collegamenti istituzionali.\n\nL'estrazione coloniale (c. 1750–1914) è analizzata separatamente nella Sezione 10."
+    },
+    "sec-4-2-conceptual-framework": {
+      "t": "2. Quadro concettuale",
+      "c": "Si distinguono tre percorsi connessi le cui interazioni vengono stimate:\n\n| Percorso A: Sistema schiavistico → capitale | Percorso B: Commercio atlantico → istituzioni | Percorso C: Estrazione coloniale |\n|----|----|----|\n| Africa | Commercio atlantico | Conquista coloniale |\n| ↓ persone schiavizzate | ↓ ricchezza mercantile | ↓ estrazione di terre, risorse e lavoro |\n| ↓ Americhe di piantagione | ↓ influenza politica | ↓ redditi, entrate, capitale e mercati europei |\n| ↓ zucchero, cotone, tabacco, caffè | ↓ mutamento istituzionale |    |\n| ↓ mercanti europei | ↓ investimenti |    |\n| ↓ navigazione, assicurazioni, finanza | ↓ crescita |    |\n| ↓ manifattura e accumulazione di capitale |    |    |\n\nIl Percorso B **non è esclusivo della schiavitù**; la componente specificamente schiavistica viene stimata.\n\n**Distinzione concettuale chiave.** Il Percorso A può essere misurato come attività *lorda* (valore aggiunto nel sistema schiavistico) o come *surplus netto* (valore aggiunto meno quanto gli stessi fattori avrebbero reso altrove). Solo il surplus netto è un contributo causale; il valore lordo misura la scala.",
+      "k": "Il Percorso A può essere misurato come attività *lorda* (valore aggiunto nel sistema schiavistico) o come *surplus netto* (valore aggiunto meno quanto gli stessi fattori avrebbero reso altrove). Solo il surplus netto è un contributo causale; il valore lordo misura la scala."
+    },
+    "sec-5-3-estimands-and-definitions": {
+      "t": "3. Stimandi e definizioni",
+      "c": "## 3.1 Valore aggiunto lordo (descrittivo)\n\n```\nVA_system = VA_trade + VA_plantation + VA_dependent_industries\n```\n\nal netto dei consumi intermedi (benchmark come in Rönnbäck; risponde solo in parte a Q1).\n\n## 3.2 Surplus netto\n\nSomma su lavoro, capitale, naviglio, terra e competenza commerciale dei rendimenti nel sistema meno i rendimenti nella migliore alternativa fattibile, sotto una **regola di riallocazione** esplicita.\n\n## 3.3 Rendita di coercizione\n\nConfronto tra produzione di piantagione sotto schiavitù e il regime di lavoro alternativo più economico fattibile (lavoro libero o a contratto), più l'output perduto ove nessun altro regime sarebbe stato sostenibile.\n\n## 3.4 Esposizione come vettore\n\n* **Tratta:** viaggi, imbarcati/sbarcati, mortalità, valore per *luogo di finanziamento e proprietà* oltre che porto di partenza.\n* **Piantagione e catena del valore:** importazioni, lavorazione, tonnellaggio, assicurazioni, banche.\n* **Esposizione indiretta:** regioni fornitrici prive di porti (tessili, lino, metalli, armi, legname).\n\n## 3.5 Estrazione coloniale\n\nTrasferimenti coloniali misurati **al netto dei costi metropolitani dell'impero** (Sezione 10)."
+    },
+    "sec-6-4-counterfactual-design": {
+      "t": "4. Disegno controfattuale",
+      "c": "## 4.1 Specificare il mondo sostitutivo\n\n```\nY0_it = Y_it ( componente rimossa , regola di riallocazione ρ )\nρ ∈ { riallocazione completa, riallocazione parziale, nessuna riallocazione }\n```\n\n| Scenario | Rimosso | Ipotesi di sostituzione |\n|----|----|----|\n| C0 | Tratta degli schiavi | Le piantagioni proseguono con lavoro alternativo a costi più alti |\n| C1a | Schiavitù di piantagione | Produzione con lavoro libero/a contratto; scala e prezzi si adeguano |\n| C1b | Schiavitù di piantagione | I settori di piantagione non si sviluppano; fattori riallocati |\n| C2 | Intero sistema schiavistico atlantico | Combinazione di C0 e C1 con aggiustamento dei prezzi |\n| C3 | Estrazione coloniale | Rimozione di trasferimenti netti e costi imperiali |\n| C4 | Impero atlantico | C2 e C3 combinati |\n| C5 | Tutto il commercio atlantico (limite) | Misura l'integrazione atlantica complessiva |\n\n## 4.2 Capitale dinamico con investimento endogeno\n\n```\nK0_{t+1} = (1 − δ) K0_t + I0_t\nI0_t     = I_other_t + φ_t · I_S_t\n```\n\nφ ∈ [0, 1] è calibrato sull'evidenza storica dei portafogli (es. registri britannici del 1833).\n\n## 4.3 Equilibrio generale\n\nLe variazioni dei prezzi (zucchero, cotone) e dei flussi richiedono un modello strutturale multiregionale (Sezione 7)."
+    },
+    "sec-7-5-what-would-constitute-stro": {
+      "t": "5. Cosa costituirebbe una prova solida?",
+      "c": "Cinque test necessari oltre alla semplice correlazione: (1) precedenza temporale ed esogeneità con test sui pre-trend; (2) relazione dose-risposta non parametrica; (3) variazione esogena; (4) grandezza controfattuale esplicita; (5) confronto con spiegazioni concorrenti (istituzioni, tecnologia, carbone, agricoltura, commercio non schiavistico e asiatico, demografia, finanza, guerre, geografia)."
+    },
+    "sec-8-6-identification-tiered-by-u": {
+      "t": "6. Identificazione per unità di analisi",
+      "c": "## 6.1 Livello A: individui e località (Gran Bretagna)\n\nCollegamento tra registri di proprietari/indennizzi e investimenti successivi tramite mortalità meteorologica nella Traversata Media (Heblich, Redding e Voth); specifico al caso britannico.\n\n## 6.2 Livello B: panel di città europee\n\nDisegni sfalsati con stimatori robusti all'eterogeneità (Callaway & Sant'Anna; Sun & Abraham), esposizione pesata per distanza e strumenti oceanografici/eolici; rileva guadagni urbani relativi.\n\n## 6.3 Livello C: livello nazionale\n\nCon circa sette Stati trattati ed esposizione indiretta dei non partecipanti, l'evidenza nazionale è solo **descrittiva e di supporto**; controlli sintetici limitati a singoli episodi via permutazione.\n\n## 6.4 Livello D: comparatori globali\n\nSerie extraeuropee per Q4 risolte tramite il modello strutturale calibrato sui livelli A–C."
+    },
+    "sec-9-7-structural-model": {
+      "t": "7. Modello strutturale",
+      "c": "Modello quantitativo multiregionale (Europa, Caraibi/colonie atlantiche, Africa, principali economie asiatiche) con domanda sensibile ai prezzi, migrazione spaziale (modello Heblich, Redding e Voth), risparmio endogeno con φ (Sezione 4.2), scelta settoriale con learning-by-doing industriale e canale istituzionale esplicito (Sezione 8.3)."
+    },
+    "sec-10-8-decomposing-the-divergence": {
+      "t": "8. Scomporre la divergenza",
+      "c": "## 8.1 Perché non usare quote additive\n\n```\nMeccanismo A da solo: +10    Meccanismo B da solo: +10    A e B insieme: +30\nLettura additiva: 10 + 10 = 20 (10 di «interazione» non assegnata)\nLettura Shapley: A = 15, B = 15\n```\n\n## 8.2 Decomposizione di Shapley\n\nSu sei meccanismi (64 simulazioni), il contributo di j è:\n\n```\nφ_j = Σ su T ⊆ N∖{j}   [ |T|! (n − |T| − 1)! / n! ] · [ V(T ∪ {j}) − V(T) ]\n```\n\n## 8.3 Istituzioni\n\n**Versione 1** (meccanismo indipendente) e **Versione 2** (mediatore riassegnato ai meccanismi atlantici).\n\n## 8.4 Criteri preregistrati di «motore principale»\n\nMaggioranza (> 50 %), dominanza su ogni alternativa e robustezza sulla curva delle specifiche (Sezione 14)."
+    },
+    "sec-11-9-worked-illustration-gross-": {
+      "t": "9. Illustrazione pratica: lordo contro netto (ipotetico)",
+      "c": "**Aritmetica ipotetica**, non stime. Con l'11 % del PIL di valore aggiunto lordo e produttività riallocata φ_prod:\n\n| Produttività riallocata | Perdita netta di 1.° turno (% del PIL) |\n|----|----|\n| 95 % | 0,55 |\n| 85 % | 1,65 |\n| 70 % | 3,30 |\n\nL'effetto di lungo periodo dipende dai canali dinamici misurati ai livelli A–B e dal modello strutturale."
+    },
+    "sec-12-10-colonial-extraction-modul": {
+      "t": "10. Modulo di estrazione coloniale",
+      "c": "* **Netto, non lordo:** dedotti i costi militari, amministrativi e i sussidi metropolitani.\n* **Canali:** fisco, profitti, lavoro forzato, terre, monopoli, ragioni di scambio e rendimenti di capitale.\n* **Specifica dinamica:**\n\n```\nY_ct = ρ Y_c,t−1 + β_S S_ct + γ C_ct + θ X_ct + α_c + τ_t + ε_ct\n```\n\n* Verifica di mediazione con il Percorso A e **rigorosa separazione delle epoche**."
+    },
+    "sec-13-11-documented-transfers-and-": {
+      "t": "11. Trasferimenti documentati e attribuzione istituzionale",
+      "c": "## 11.1 Trasferimenti documentati\n\nIndennizzo britannico di emancipazione (anni 1830), indennità post-indipendenza di Haiti, regimi di apprendistato/lavoro post-emancipazione, esposti a intervalli temporali (emancipazione, 1900, 1950, oggi) con ventagli di rendimento legati a φ (Sezione 4.2).\n\n## 11.2 Attribuzione istituzionale\n\n| Grado | Criterio |\n|----|----|\n| Documentato | Prova diretta della transazione, proprietà o pagamento |\n| Probabile | Forte collegamento circostanziale in più fonti |\n| Strutturale | Partecipazione desunta da settore o località senza atto diretto |\n\nSolo i casi «documentati» e «probabili» sono citati nominalmente dopo revisione esterna (Sezione 16), tutelando i privati."
+    },
+    "sec-14-12-african-side-and-caribbea": {
+      "t": "12. Moduli africano e caraibico",
+      "c": "## 12.1 Versante africano\n\nEffetti di lungo periodo delle esportazioni di schiavi su reddito, demografia, formazione dello Stato, istituzioni e fiducia (Nunn; Nunn & Wantchekon). Il costo umano è riportato separatamente e non compensato.\n\n## 12.2 Versante caraibico\n\nStime su reddito, salute, concentrazione fondiaria, debito e capacità fiscale; destinazione dei profitti di piantagione; effetti post-emancipazione; verifica delle vulnerabilità richiamate da CARICOM mediante strumenti geografici (Engerman & Sokoloff) e calibrazione strutturale."
+    },
+    "sec-15-13-remedy-form-map": {
+      "t": "13. Mappa delle forme di riparazione",
+      "c": "| Forma di riparazione | Contributo dello studio | Ciò che non stabilisce |\n|----|----|----|\n| Risarcimento | Stime basate su guadagni/perdite; trasferimenti documentati; intervalli | Diritto legale, importo dovuto o soggetto obbligato |\n| Restituzione | Identificazione di beni, trasferimenti e beneficiari (Sezione 11) | Se la restituzione sia giuridicamente dovuta |\n| Riabilitazione e sviluppo | Divari economici persistenti e priorità regionali | Disegno dei programmi |\n| Soddisfazione (scuse, memoria, educazione) | Documentazione storica | Quantificazione |\n| Garanzie di non ripetizione | Minimo | Fuori dall'ambito dello studio |"
+    },
+    "sec-16-14-robustness-falsification-": {
+      "t": "14. Robustezza, falsificazione e inferenza",
+      "c": "Preregistrazione, curva delle specifiche completa, esposizione placebo, pre-trend, porti non negrieri, test di esposizione indiretta, indicatori alternativi privi di circolarità commerciale e inferenza leave-one-country-out."
+    },
+    "sec-17-15-interpretation-guardrails": {
+      "t": "15. Limiti interpretativi e impegno di pubblicazione",
+      "c": "1. Pubblicazione indipendente dal segno dei risultati; 2. Registro delle affermazioni (Sezioni 0 e 20); 3. Incertezza sempre in primo piano (intervalli 95 %); 4. Sintesi divulgative revisionate; 5. Nessun importo unico di risarcimento; 6. Controllo delle versioni."
+    },
+    "sec-18-16-consultation-and-data-gov": {
+      "t": "16. Consultazione e governance dei dati",
+      "c": "Comitato consultivo con storici economici e archivisti africani e caraibici; collaborazione con CARICOM e istituzioni africane; dati e codice aperti con tutela dei dati personali; formazione in bilancio e doppia revisione esterna prima di nominare istituzioni."
+    },
+    "sec-19-17-data-architecture": {
+      "t": "17. Architettura dei dati",
+      "c": "Database relazionale con tracciamento di fonte e qualità su `slave_voyages`, `european_economy`, `colonial_extraction`, `plantation_commodity_flows`, `wealth_holders`, `documented_transfers`, `institutions`, `caribbean_economy`, `african_exposure` e `comparators`."
+    },
+    "sec-20-18-uncertainty": {
+      "t": "18. Incertezza",
+      "c": "Vengono riportati stime puntuali, errori standard, IC 95 %, variabilità fra regole di riallocazione e curva delle specifiche, posteriori bayesiane e valutazioni di qualità dei dati."
+    },
+    "sec-21-19-what-the-project-could-es": {
+      "t": "19. Cosa potrebbe stabilire il progetto",
+      "c": "Gerarchia dal livello più debole al più forte (risultati nulli inclusi): (1) scala economica, (2) surplus netto positivo, (3) effetti locali causali, (4) aggregazione nazionale, (5) persistenza di capitale, (6) benefici netti coloniali, (7) quota nella divergenza globale (livello 7), oltre agli esiti africani/caraibici e ai trasferimenti documentati."
+    },
+    "sec-22-20-what-the-project-should-n": {
+      "t": "20. Cosa il progetto non deve affermare senza prove",
+      "c": "Non si deve affermare senza prova che l'industrializzazione europea fosse impossibile senza schiavitù, che tutti i paesi ne beneficiarono ugualmente, che tutto il commercio atlantico dipendesse dalla schiavitù, che il valore lordo misuri il profitto o la causalità, che effetti urbani equivalgano a nazionali, né che risultati economici decidano questioni giuridiche o morali."
+    },
+    "sec-23-21-research-sequence": {
+      "t": "21. Sequenza di ricerca",
+      "c": "Fasi 0–VII: preregistrazione → costruzione dataset → ricostruzione descrittiva (**lordo vs. netto**) → identificazione causale (Livelli A–C e Caraibi) → modello strutturale → controfattuali C0–C5 e Shapley → robustezza → sintesi comparata (Gran Bretagna, Francia, Paesi Bassi, Portogallo con traffico Brasile-Africa distinto, Spagna, Danimarca) e registro delle affermazioni."
+    },
+    "sec-24-22-limitations-and-risks": {
+      "t": "22. Limiti e rischi",
+      "c": "Poche unità trattate a livello nazionale, dipendenza dal modello, comparabilità diseguale dei dati, traffico diretto Brasile-Africa del Portogallo, piccoli numeri caraibici, sensibilità all'interesse composto, rischio di politicizzazione, limiti del diritto intertemporale e separazione netta dal costo umano."
+    },
+    "sec-25-23-conclusion": {
+      "t": "23. Conclusione",
+      "c": "Sommare i profitti della tratta o sottrarre meccanicamente la produzione delle piantagioni non dimostra causalità. La domanda rigorosa confronta:\n\n```\nSviluppo europeo con il sistema storico\n        meno\nSviluppo europeo in un mondo sostitutivo specificato\n```\n\nvalutato su più scenari di sostituzione, decomposto senza additività forzata e confrontato con comparatori extraeuropei, fornendo evidenza economica entro confini dichiarati senza sostituire il giudizio giuridico o morale."
+    }
   }
 }

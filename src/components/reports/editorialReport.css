@@ -356,3 +356,27 @@ html.dark .report-cta-amber {
 }
 html.dark .report-cta-amber:hover { background-color: #C57C41; }
 
+@media (prefers-contrast: more) {
+  :root {
+    --rep-heading: #000000;
+    --rep-prose: #18181B;
+    --rep-body: #18181B;
+    --rep-subtle: #3F3F46;
+    --rep-muted-2: #3F3F46;
+    --rep-border: #71717A;
+    --rep-toc-border: #71717A;
+    --rep-toc-btn-text: #18181B;
+  }
+
+  html.dark {
+    --rep-heading: #FFFFFF;
+    --rep-prose: #F1F5F9;
+    --rep-body: #F8FAFC;
+    --rep-subtle: #CBD5E1;
+    --rep-muted-2: #CBD5E1;
+    --rep-border: #64748B;
+    --rep-toc-border: #64748B;
+    --rep-toc-btn-text: #F8FAFC;
+  }
+}
+

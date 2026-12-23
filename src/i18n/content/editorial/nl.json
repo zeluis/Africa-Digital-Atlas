@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "VN M49-subregio",
   "nav_page.region-southern.t": "Zuidelijk Afrika",
   "nav_page.region-southern.ft": "Zuidelijk Afrika — VN M49-regioprofiel",
-  "nav_page.region-southern.cat": "VN M49-subregio"
+  "nav_page.region-southern.cat": "VN M49-subregio",
+  "shell.skip_main": "Ga naar hoofdinhoud",
+  "shell.viewing_page": "Weergave: {page}",
+  "shell.viewing_atlas": "Weergave: Afriata Gegevensatlas van Afrika",
+  "shell.expand_drawer": "Navigatiepaneel uitklappen (⌘B)",
+  "shell.expand_drawer_aria": "Navigatiepaneel uitklappen",
+  "shell.drawer_unavailable": "Navigatiepaneel niet beschikbaar",
+  "shell.module_unavailable": "Module niet beschikbaar",
+  "export_modal.err_zip": "Kan exportarchief (.zip) niet compileren.",
+  "export_modal.err_pdf": "Kan academisch dossier (PDF) niet compileren.",
+  "export_modal.figshare_tag": "Figshare / Open Science",
+  "export_modal.repo_author": "Afriata Open Science-archief • Auteur: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Bronnen) • MIT (Code)"
 }

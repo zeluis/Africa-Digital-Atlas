@@ -29,7 +29,7 @@ import {
   PlatformCitationFormat,
   buildPlatformCitations,
 } from '../utils/citationFormatter';
-import { useTOr } from '../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface AcademicExportModalProps {
   isOpen: boolean;
@@ -71,6 +71,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   const [exportError, setExportError] = useState<string | null>(null);
   const { savedCountries, savedPlates, toggleSaveCountry, toggleSavePlate } = useSavedEntities();
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
 
   if (!isOpen) return null;
 
@@ -132,7 +133,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
         version: citationMetadata.version,
       });
     } catch (err) {
-      setExportError(err instanceof Error ? err.message : 'Unable to compile export archive (.zip).');
+      setExportError(err instanceof Error ? err.message : ed('export_modal.err_zip', 'Unable to compile export archive (.zip).'));
     } finally {
       setIsPackagingZip(false);
     }
@@ -190,7 +191,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               DOI: {doi}
             </span>
             <span className="text-2xs font-mono text-amber-800 dark:text-amber-300">
-              · Figshare / Open Science
+              · {ed('export_modal.figshare_tag', 'Figshare / Open Science')}
             </span>
           </div>
 
@@ -327,9 +328,9 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             </pre>
           </div>
 
-          <div className="flex items-center justify-between text-2xs font-mono text-stone-500 px-1">
-            <span>Afriata Open Science Repository • Author: ZéLuis F. Correia</span>
-            <span>CC BY 4.0 (Assets) • MIT (Code)</span>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-2xs font-mono text-stone-500 dark:text-stone-400 px-1">
+            <span>{ed('export_modal.repo_author', 'Afriata Open Science Repository • Author: ZéLuis F. Correia')}</span>
+            <span>{ed('export_modal.license_line', 'CC BY 4.0 (Assets) • MIT (Code)')}</span>
           </div>
         </div>
 
@@ -338,6 +339,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
           {/* Download Formats */}
           <div className="flex flex-wrap items-center gap-2">
             <button
+              type="button"
               onClick={handleDownloadBibtex}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -345,6 +347,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               <span>.bib</span>
             </button>
             <button
+              type="button"
               onClick={handleDownloadRis}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -352,6 +355,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               <span>.ris</span>
             </button>
             <button
+              type="button"
               onClick={handleDownloadCff}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -359,6 +363,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
               <span>.cff</span>
             </button>
             <button
+              type="button"
               onClick={handleDownloadEnw}
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
             >
@@ -380,6 +385,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
           {/* Action Row: [Copy Citation] [Close] */}
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleCopy}
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer active:scale-95"
             >
@@ -388,6 +394,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={onClose}
               className="px-5 py-2 rounded-xl bg-stone-900 dark:bg-stone-100 hover:bg-stone-800 dark:hover:bg-white text-white dark:text-stone-900 text-xs font-bold transition-colors cursor-pointer active:scale-95"
             >
@@ -482,7 +489,7 @@ export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
                   try {
                     await exportCustomBriefingDossierPDF(savedCountries, savedPlates);
                   } catch (err) {
-                    setExportError(err instanceof Error ? err.message : 'Unable to compile academic dossier PDF.');
+                    setExportError(err instanceof Error ? err.message : ed('export_modal.err_pdf', 'Unable to compile academic dossier PDF.'));
                   } finally {
                     setIsGeneratingDossier(false);
                   }

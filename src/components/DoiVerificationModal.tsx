@@ -40,6 +40,11 @@ import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile } from '../utils/exportUtils';
 import { readUploadedTextFile } from '../utils/fileUpload';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
+import {
+  localizeConcordanceStatus,
+  localizeReportCategoryLabel,
+  toCanonicalReportId,
+} from '../utils/reportLocalization';
 
 interface DoiVerificationModalProps {
   isOpen: boolean;
@@ -53,6 +58,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   initialReportId
 }) => {
   const _er = useLocaleNamespace('editorial');
+  const rep = useLocaleNamespace('reports');
   const dv = (k: string) => _er(`doi_mod.${k}`);
   const [activeTab, setActiveTab] = useState<'audit' | 'upload' | 'template'>('audit');
   const [selectedReportId, setSelectedReportId] = useState<string>(initialReportId || '');
@@ -215,7 +221,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
         journal: existing?.journal || '',
         authors: existing?.authors || r.authors,
         year: existing?.year ?? null,
-        notes: existing?.notes || 'Fill in the verified paper DOI or publisher URL'
+        notes: existing?.notes || rep('ra.doi_tpl_note', 'Fill in the verified paper DOI or publisher URL')
       };
     });
 
@@ -365,7 +371,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                         <div className="space-y-1 max-w-2xl">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-3xs font-mono font-bold">
                             <span className={getCategoryTextClass(report.categoryColor)}>
-                              {report.categoryLabel}
+                              {localizeReportCategoryLabel(report.category, report.categoryLabel, rep)}
                             </span>
 
                             {isUserOverridden && (
@@ -376,13 +382,13 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
 
                             {concordance && !isUserOverridden && (
                               <span className="text-emerald-700 dark:text-emerald-300">
-                                · {concordance.status.replace(/_/g, ' ').toUpperCase()}
+                                · {localizeConcordanceStatus(concordance.status, rep)}
                               </span>
                             )}
                           </div>
 
                           <h3 className="text-sm font-bold text-zinc-900 dark:text-white leading-snug">
-                            {report.title}
+                            {rep(`rd.${toCanonicalReportId(report.id)}.t`, report.title)}
                           </h3>
 
                           <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-500">
@@ -532,7 +538,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                                     <div className="truncate">
                                       <span className="font-bold text-zinc-800 dark:text-zinc-200 block truncate">{cand.title}</span>
                                       <span className="text-zinc-500 font-mono text-3xs">
-                                        DOI: {cand.doi} • {cand.containerTitle} ({cand.publishedYear || 'N/A'})
+                                        DOI: {cand.doi} • {cand.containerTitle} ({cand.publishedYear || rep('ra.not_available', 'N/A')})
                                       </span>
                                     </div>
 

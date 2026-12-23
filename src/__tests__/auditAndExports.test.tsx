@@ -34,6 +34,13 @@ import {
   clearUserConcordanceOverrides,
 } from '../data/reportDoiConcordance';
 import type { UnescoSiteMetadata } from '../data/slaveTradeIllustrations';
+import {
+  extractDoiFromCitationOrFallback,
+  formatLocalizedReportDate,
+  localizeReportNavBadge,
+  localizeSeriesNumber,
+  toCanonicalReportId,
+} from '../utils/reportLocalization';
 
 function resolveTestJsonPath(rawUrl: string): string | null {
   const cleanUrl = rawUrl.split('?')[0].split('#')[0];
@@ -377,6 +384,43 @@ describe('Audit Specification, Density Wiring, i18n Parity & Scholarly Modals', 
       expect(document.querySelector('.density-prose')).toBeTruthy();
       expect(document.querySelector('.density-card')).toBeTruthy();
       expect(document.querySelector('.density-grid')).toBeTruthy();
+    });
+
+    it('localizes report metadata, Figshare paper DOIs, ISO/month dates, and canonical aliases cleanly', () => {
+      expect(toCanonicalReportId('report-bantu-expansion-genomics')).toBe('rep-bantu-expansion-genomics');
+      expect(toCanonicalReportId('rep-economics-europe-atlantic-2026')).toBe('wkp-economics-europe-atlantic-2026');
+
+      expect(
+        extractDoiFromCitationOrFallback(
+          'Correia, Z. F. (2026). Atlantic Slavery, European Development. https://doi.org/10.6084/m9.figshare.34063314.'
+        )
+      ).toBe('10.6084/m9.figshare.34063314');
+      expect(extractDoiFromCitationOrFallback('No external identifier present')).toBe('10.6084/m9.figshare.34065711');
+
+      const frIsoDate = formatLocalizedReportDate('2026-03-15', 'fr');
+      expect(frIsoDate).toContain('2026');
+      expect(frIsoDate).not.toBe('2026-03-15');
+
+      const ptMonthYear = formatLocalizedReportDate('October 2025', 'pt');
+      expect(ptMonthYear.toLowerCase()).toContain('outubro');
+
+      const lookupMock = (key: string, fb?: string | Record<string, string | number>, params?: Record<string, string | number>) => {
+        const dict: Record<string, string> = {
+          'wp.series.working_paper': 'Document de travail Afriata n° {n}',
+          'wp.series.wp_badge': 'Doc. de travail n° {n}',
+          'nav_badge.archaeogenomics': 'Archéogénomique',
+        };
+        let out = dict[key] || (typeof fb === 'string' ? fb : key);
+        const vars = typeof fb === 'object' ? fb : params;
+        if (vars) {
+          for (const [k, v] of Object.entries(vars)) out = out.replaceAll(`{${k}}`, String(v));
+        }
+        return out;
+      };
+
+      expect(localizeSeriesNumber('Afriata Working Paper No. 08', lookupMock)).toBe('Document de travail Afriata n° 08');
+      expect(localizeReportNavBadge('Working Paper No. 08', lookupMock)).toBe('Doc. de travail n° 08');
+      expect(localizeReportNavBadge('Archaeogenomics', lookupMock)).toBe('Archéogénomique');
     });
   });
 });

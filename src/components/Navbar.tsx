@@ -9,7 +9,8 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { PreferencesDropdown } from './PreferencesDropdown';
 import { PWAInstallButton } from './PWAInstallButton';
-import { getPageInfo } from '../utils/navigationTitles';
+import { getPageInfo, isReportOrPaperTab } from '../utils/navigationTitles';
+import { toCanonicalReportId } from '../utils/reportLocalization';
 import { AfricanRegion } from '../data/types';
 import { ATLAS_VERSION, ATLAS_CONNECTORS_COUNT } from '../data/platformMetadata';
 import { 
@@ -64,9 +65,30 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { language, currentLanguageOption } = useTranslation();
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
+  const rep = useLocaleNamespace('reports');
   const nb = (k: string) => ed(`nb.${k}`);
   const isOnline = useNetworkStatus();
   const manifest = { atlasVersion: ATLAS_VERSION };
+
+  const resolvePageText = (
+    tab: CanonicalNavTab,
+    field: 't' | 'ft' | 'cat',
+    fallback: string
+  ): string => {
+    const edVal = ed(`nav_page.${tab}.${field}`);
+    if (edVal) return edVal;
+    if (typeof tab === 'string' && isReportOrPaperTab(tab)) {
+      const canonical = toCanonicalReportId(tab);
+      if (field === 't' || field === 'ft') {
+        const repTitle = rep(`rd.${canonical}.t`);
+        if (repTitle) return repTitle;
+      } else if (field === 'cat') {
+        const isWp = canonical.startsWith('wkp-') || canonical.startsWith('wp-');
+        return rep(isWp ? 'wp.type.working_paper' : 'ra.cat.monograph', fallback);
+      }
+    }
+    return fallback;
+  };
 
   const currentGreeting = TOP_BAR_UI_GREETINGS[language] || TOP_BAR_UI_GREETINGS['en'];
   const activePageInfo = getPageInfo(
@@ -75,7 +97,7 @@ export const Navbar: React.FC<NavbarProps> = ({
     activeRegion as AfricanRegion | undefined
   );
   const resolvedPrevPageTitle = previousPageTab
-    ? ed(`nav_page.${previousPageTab}.t`, previousPageTitle || nb('prev_page'))
+    ? resolvePageText(previousPageTab, 't', previousPageTitle || nb('prev_page'))
     : (previousPageTitle || nb('prev_page'));
 
   return (
@@ -163,13 +185,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex flex-col min-w-0 justify-center">
                 <span 
                   className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate tracking-tight leading-tight"
-                  title={ed(`nav_page.${currentTab}.ft`, activePageInfo.fullTitle)}
+                  title={resolvePageText(currentTab, 'ft', activePageInfo.fullTitle)}
                 >
-                  {ed(`nav_page.${currentTab}.t`, activePageInfo.title)}
+                  {resolvePageText(currentTab, 't', activePageInfo.title)}
                 </span>
                 {activePageInfo.category && (
                   <span className="font-mono text-4xs text-zinc-600 dark:text-zinc-400 truncate leading-none mt-0.5">
-                    {ed(`nav_page.${currentTab}.cat`, activePageInfo.category)}
+                    {resolvePageText(currentTab, 'cat', activePageInfo.category)}
                   </span>
                 )}
               </div>
@@ -230,6 +252,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                 regionalAccent="#10b981"
               >
                 <button 
+                  type="button"
                   onClick={onOpenApiHub}
                   className="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-emerald-300/80 dark:border-emerald-800/80 bg-emerald-50/90 dark:bg-emerald-950/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-2xs font-mono font-bold text-emerald-800 dark:text-emerald-300 shadow-xs cursor-pointer select-none transition-colors"
                   title={nb('api_btn_title')}
@@ -258,7 +281,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                   title={nb('keys_btn_title')}
                   aria-label={nb('keys_btn_aria')}
                 >
-                  <Keyboard className="w-3.5 h-3.5 text-zinc-500" />
+                  <Keyboard className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                   <kbd className="text-3xs font-mono bg-white dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-700 px-1 rounded shadow-2xs">?</kbd>
                 </button>
               </JapandiTooltip>

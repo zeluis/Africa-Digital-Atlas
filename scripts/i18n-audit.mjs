@@ -170,6 +170,22 @@ if (fs.existsSync(PAPERS_DIR)) {
       if (extra.length) errors.push(`papers/${paperId}/${file} extra sectionTitle keys: ${extra.slice(0, 5).join(', ')}`);
       if (empty.length) errors.push(`papers/${paperId}/${file} empty sectionTitle values: ${empty.slice(0, 5).join(', ')}`);
       scanRules(`papers/${paperId}/${file}`, { ...titles, ...(doc.bodyLanguageNotice ? { bodyLanguageNotice: doc.bodyLanguageNotice } : {}) }, errors, warnings);
+      if (doc.sections && typeof doc.sections === 'object') {
+        const secKeys = Object.keys(doc.sections);
+        const missingSec = pEnTitleKeys.filter((k) => !(k in doc.sections));
+        const extraSec = secKeys.filter((k) => !pEnSet.has(k));
+        if (missingSec.length) errors.push(`papers/${paperId}/${file} sections missing ${missingSec.length} key(s): ${missingSec.slice(0, 5).join(', ')}`);
+        if (extraSec.length) errors.push(`papers/${paperId}/${file} extra sections keys: ${extraSec.slice(0, 5).join(', ')}`);
+        const flatSecText = {};
+        for (const [sid, sobj] of Object.entries(doc.sections)) {
+          if (!sobj || typeof sobj.t !== 'string' || !sobj.t.trim()) errors.push(`papers/${paperId}/${file} sections[${sid}].t empty`);
+          if (!sobj || typeof sobj.c !== 'string' || !sobj.c.trim()) errors.push(`papers/${paperId}/${file} sections[${sid}].c empty`);
+          if (sobj?.t) flatSecText[`${sid}.t`] = sobj.t;
+          if (sobj?.c) flatSecText[`${sid}.c`] = sobj.c;
+          if (sobj?.k) flatSecText[`${sid}.k`] = sobj.k;
+        }
+        scanRules(`papers/${paperId}/${file}`, flatSecText, errors, warnings);
+      }
     }
     paperSummary.push(`${paperId}:${pEnTitleKeys.length}sec/${files.length}loc`);
   }

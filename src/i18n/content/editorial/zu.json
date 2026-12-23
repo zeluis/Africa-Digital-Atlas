@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "Isifunda UN M49",
   "nav_page.region-southern.t": "I-Southern Africa",
   "nav_page.region-southern.ft": "I-Southern Africa — Iphrofayili UN M49",
-  "nav_page.region-southern.cat": "Isifunda UN M49"
+  "nav_page.region-southern.cat": "Isifunda UN M49",
+  "shell.skip_main": "Eqa uye kokuqukethwe okuyinhloko",
+  "shell.viewing_page": "Kubukwa: {page}",
+  "shell.viewing_atlas": "Kubukwa i-Afriata: i-Atlas Yedatha Yase-Afrika",
+  "shell.expand_drawer": "Nweba ikhabethe lokuzulazula (⌘B)",
+  "shell.expand_drawer_aria": "Nweba ikhabethe lokuzulazula",
+  "shell.drawer_unavailable": "Ikhabethe lokuzulazula alitholakali",
+  "shell.module_unavailable": "Imojuli ayitholakali",
+  "export_modal.err_zip": "Ayikwazanga ukuhlanganisa ingobo yokuthumela (.zip).",
+  "export_modal.err_pdf": "Ayikwazanga ukuhlanganisa idosi yocwaningo lwe-PDF.",
+  "export_modal.figshare_tag": "Figshare / Isayensi Evulekile",
+  "export_modal.repo_author": "Indlalifa Yesayensi ye-Afriata • Umbhali: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (Izinto) • MIT (Ikhodi)"
 }

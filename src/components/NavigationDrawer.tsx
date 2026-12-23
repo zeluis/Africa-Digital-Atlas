@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { useTranslation, useTOr } from '../i18n/LanguageContext';
+import { useTranslation, useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { localizeReportNavBadge, toCanonicalReportId } from '../utils/reportLocalization';
 import { m, AnimatePresence } from 'motion/react';
 import { readStorageString, writeStorageString, removeStorageKey } from '../utils/storageCache';
 import {
@@ -86,6 +87,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 }) => {
   const { t, isRTL } = useTranslation();
   const tOr = useTOr();
+  const r = useLocaleNamespace('reports');
   const prefersReducedMotion = usePrefersReducedMotion();
   useRegionalSilhouettesLoaded();
 
@@ -338,8 +340,9 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 </span>
               )}
               <button
+                type="button"
                 onClick={onToggleDesktop}
-                className="p-1.5 rounded-lg border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                className="p-1.5 rounded-lg border border-transparent hover:border-zinc-200 dark:hover:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 transition-colors cursor-pointer"
                 title={t('nav.collapse_drawer_title', 'Collapse Navigation Drawer (⌘B)')}
                 aria-label={t('nav.collapse_drawer', 'Collapse Navigation Drawer')}
               >
@@ -363,6 +366,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
             <div className="space-y-1">
               {/* 1. Overview (Single Link, untouched) */}
               <button
+                type="button"
                 onClick={() => {
                   onSelectTab('overview');
                   if (isMobile) onCloseMobile();
@@ -387,7 +391,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                     className={`w-5 h-5 shrink-0 transition-colors ${
                       currentTab === 'overview'
                         ? 'text-emerald-500 stroke-emerald-500'
-                        : 'text-zinc-500 group-hover:text-zinc-300 stroke-zinc-500 group-hover:stroke-zinc-300'
+                        : 'text-zinc-500 dark:text-zinc-400 group-hover:text-zinc-800 dark:group-hover:text-zinc-200 stroke-zinc-500 dark:stroke-zinc-400 group-hover:stroke-zinc-800 dark:group-hover:stroke-zinc-200'
                     }`}
                     strokeColor="currentColor"
                     strokeWidth={1.8}
@@ -472,7 +476,22 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
                 onSelectTab={onSelectTab}
                 onCloseMobile={onCloseMobile}
                 onPreloadTab={onPreloadTab}
-                formatItemLabel={(sub) => t(`report.title.${sub.id}`, sub.label)}
+                formatItemLabel={(sub) => {
+                  if (sub.id === 'research-directory') return tOr('report.title.research-directory', sub.label);
+                  const canonical = toCanonicalReportId(sub.id);
+                  return r(`rd.${canonical}.t`, t(`report.title.${sub.id}`, sub.label));
+                }}
+                formatGroupTitle={(group) => {
+                  const keyMap: Record<string, string> = {
+                    Overview: 'nav_grp.overview',
+                    Genetics: 'nav_grp.genetics',
+                    'Law & Reparations': 'nav_grp.law',
+                    Development: 'nav_grp.development',
+                    'Working Papers': 'nav_grp.working_papers',
+                  };
+                  return keyMap[group.title] ? r(keyMap[group.title], group.title) : group.title;
+                }}
+                formatItemBadge={(sub) => localizeReportNavBadge(sub.badge, r)}
                 useCompactItemLayout={true}
               />
 
@@ -556,6 +575,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
                 return (
                   <button
+                    type="button"
                     key={item.id}
                     onClick={() => {
                       onSelectTab(item.id);

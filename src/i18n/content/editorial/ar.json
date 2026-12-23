@@ -2842,5 +2842,17 @@
   "nav_page.region-eastern.cat": "إقليم فرعي M49",
   "nav_page.region-southern.t": "جنوب إفريقيا",
   "nav_page.region-southern.ft": "جنوب إفريقيا — الملف الإقليمي للأمم المتحدة M49",
-  "nav_page.region-southern.cat": "إقليم فرعي M49"
+  "nav_page.region-southern.cat": "إقليم فرعي M49",
+  "shell.skip_main": "الانتقال إلى المحتوى الرئيسي",
+  "shell.viewing_page": "عرض: {page}",
+  "shell.viewing_atlas": "عرض أطلس بيانات إفريقيا (أفرياتا)",
+  "shell.expand_drawer": "توسيع قائمة التنقل (⌘B)",
+  "shell.expand_drawer_aria": "توسيع قائمة التنقل",
+  "shell.drawer_unavailable": "قائمة التنقل غير متاحة",
+  "shell.module_unavailable": "الوحدة غير متاحة",
+  "export_modal.err_zip": "تعذر تجميع أرشيف التصدير (.zip).",
+  "export_modal.err_pdf": "تعذر تجميع الملف الأكاديمي بصيغة PDF.",
+  "export_modal.figshare_tag": "Figshare / العلوم المفتوحة",
+  "export_modal.repo_author": "مستودع أفرياتا للعلوم المفتوحة • المؤلف: ZéLuis F. Correia",
+  "export_modal.license_line": "CC BY 4.0 (المحتوى) • MIT (الشيفرة)"
 }
