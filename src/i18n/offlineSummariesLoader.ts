@@ -23,6 +23,9 @@ export const OFFLINE_SUMMARY_LANGUAGES = [
 ] as const;
 export type OfflineSummaryLanguage = (typeof OFFLINE_SUMMARY_LANGUAGES)[number];
 
+export const OFFLINE_COUNTRY_BRIEF_LOCALES = OFFLINE_SUMMARY_LANGUAGES;
+export type OfflineCountryBriefLocale = OfflineSummaryLanguage;
+
 export interface OfflineLanguageSummaryPack {
   lang: OfflineSummaryLanguage;
   badgeLabel: string;
@@ -57,17 +60,51 @@ const OfflineSummariesBundleSchema = v.object({
   packs: v.record(v.string(), OfflineLanguageSummaryPackSchema),
 });
 
+const OfflineCountryBriefsBundleSchema = v.object({
+  version: v.string(),
+  lang: v.string(),
+  count: v.number(),
+  briefs: v.record(v.string(), v.string()),
+});
+
 type OfflineSummariesBundle = v.InferOutput<typeof OfflineSummariesBundleSchema>;
+type OfflineCountryBriefsBundle = v.InferOutput<typeof OfflineCountryBriefsBundleSchema>;
 
 const offlineSummariesJsonUrl = resolveLazyAssetUrl(
   () => new URL('./offlineSummaries.json', import.meta.url).href
 );
 
+const OFFLINE_COUNTRY_BRIEF_URLS: Record<OfflineCountryBriefLocale, string> = {
+  en: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.json', import.meta.url).href),
+  fr: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.fr.json', import.meta.url).href),
+  de: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.de.json', import.meta.url).href),
+  pt: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.pt.json', import.meta.url).href),
+  es: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.es.json', import.meta.url).href),
+  it: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.it.json', import.meta.url).href),
+  nl: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.nl.json', import.meta.url).href),
+  ar: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.ar.json', import.meta.url).href),
+  am: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.am.json', import.meta.url).href),
+  ha: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.ha.json', import.meta.url).href),
+  ig: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.ig.json', import.meta.url).href),
+  yo: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.yo.json', import.meta.url).href),
+  wo: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.wo.json', import.meta.url).href),
+  zu: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.zu.json', import.meta.url).href),
+  xh: resolveLazyAssetUrl(() => new URL('./offlineCountryBriefs.xh.json', import.meta.url).href),
+};
+
 let cachedBundle: OfflineSummariesBundle | null = null;
 let loadPromise: Promise<OfflineSummariesBundle | null> | null = null;
+const cachedCountryBriefsByLang = new Map<OfflineCountryBriefLocale, OfflineCountryBriefsBundle>();
+const countryBriefsPromises = new Map<OfflineCountryBriefLocale, Promise<OfflineCountryBriefsBundle | null>>();
 
 export function hasOfflineSummaryPack(lang: SupportedLanguage): lang is OfflineSummaryLanguage {
   return (OFFLINE_SUMMARY_LANGUAGES as readonly string[]).includes(lang);
+}
+
+export function resolveOfflineCountryBriefLocale(lang: SupportedLanguage | string): OfflineCountryBriefLocale {
+  return (OFFLINE_COUNTRY_BRIEF_LOCALES as readonly string[]).includes(lang)
+    ? (lang as OfflineCountryBriefLocale)
+    : 'en';
 }
 
 export async function ensureOfflineSummariesLoaded(): Promise<OfflineSummariesBundle | null> {
@@ -100,6 +137,82 @@ export async function ensureOfflineSummariesLoaded(): Promise<OfflineSummariesBu
   return loadPromise;
 }
 
+export async function ensureOfflineCountryBriefsLoaded(
+  lang: SupportedLanguage | string = 'en'
+): Promise<OfflineCountryBriefsBundle | null> {
+  const targetLang = resolveOfflineCountryBriefLocale(lang);
+  const existing = cachedCountryBriefsByLang.get(targetLang);
+  if (existing) return existing;
+  const inflight = countryBriefsPromises.get(targetLang);
+  if (inflight) return inflight;
+
+  const url = OFFLINE_COUNTRY_BRIEF_URLS[targetLang];
+  if (typeof fetch === 'undefined' || !url) {
+    return null;
+  }
+
+  const promise = fetchWithTimeout(url, { timeoutMs: 12000 })
+    .then(async (res) => {
+      if (!res.ok) {
+        countryBriefsPromises.delete(targetLang);
+        return null;
+      }
+      const raw = await res.json();
+      const parsed = v.safeParse(OfflineCountryBriefsBundleSchema, raw);
+      if (!parsed.success) {
+        countryBriefsPromises.delete(targetLang);
+        return null;
+      }
+      cachedCountryBriefsByLang.set(targetLang, parsed.output);
+      return parsed.output;
+    })
+    .catch(() => {
+      countryBriefsPromises.delete(targetLang);
+      return null;
+    });
+
+  countryBriefsPromises.set(targetLang, promise);
+  return promise;
+}
+
+export function getOfflineCountryBriefsSync(
+  lang: SupportedLanguage | string = 'en'
+): Record<string, string> | null {
+  const targetLang = resolveOfflineCountryBriefLocale(lang);
+  return cachedCountryBriefsByLang.get(targetLang)?.briefs ?? null;
+}
+
+export function useOfflineCountryBriefs(
+  lang: SupportedLanguage | string = 'en'
+): Record<string, string> | null {
+  const targetLang = resolveOfflineCountryBriefLocale(lang);
+  const [state, setState] = useState<{ lang: OfflineCountryBriefLocale; briefs: Record<string, string> } | null>(
+    () => {
+      const existing = cachedCountryBriefsByLang.get(targetLang);
+      return existing ? { lang: targetLang, briefs: existing.briefs } : null;
+    }
+  );
+
+  useEffect(() => {
+    const existing = cachedCountryBriefsByLang.get(targetLang);
+    if (existing) {
+      setState({ lang: targetLang, briefs: existing.briefs });
+      return;
+    }
+    let cancelled = false;
+    void ensureOfflineCountryBriefsLoaded(targetLang).then((bundle) => {
+      if (!cancelled && bundle) {
+        setState({ lang: targetLang, briefs: bundle.briefs });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [targetLang]);
+
+  return state?.lang === targetLang ? state.briefs : getOfflineCountryBriefsSync(targetLang);
+}
+
 export async function loadOfflineLanguageSummaries(
   lang: SupportedLanguage
 ): Promise<OfflineLanguageSummaryPack | null> {
@@ -123,10 +236,16 @@ export function getOfflineContinentalSummary(
 
 export function getOfflineCountrySummary(
   pack: OfflineLanguageSummaryPack | null,
-  entity: { id: string; name: string; region: string; capital?: string }
+  entity: { id: string; name: string; region: string; capital?: string },
+  extendedBriefs?: Record<string, string> | null
 ): { headline: string; narrative: string; regionContext: string } | null {
   if (!pack) return null;
-  const countrySpecific = pack.countries[entity.id];
+  const localizedBriefLang = resolveOfflineCountryBriefLocale(pack.lang);
+  const countrySpecific =
+    pack.countries[entity.id] ||
+    extendedBriefs?.[entity.id] ||
+    cachedCountryBriefsByLang.get(localizedBriefLang)?.briefs[entity.id] ||
+    cachedCountryBriefsByLang.get('en')?.briefs[entity.id];
   const regionContext = pack.regions[entity.region] || pack.continental.summary;
   const narrative = countrySpecific || regionContext;
   const headline = entity.capital
@@ -171,4 +290,6 @@ export function useOfflineLanguageSummary(lang: SupportedLanguage): OfflineLangu
 export function __resetOfflineSummariesCacheForTest(): void {
   cachedBundle = null;
   loadPromise = null;
+  cachedCountryBriefsByLang.clear();
+  countryBriefsPromises.clear();
 }

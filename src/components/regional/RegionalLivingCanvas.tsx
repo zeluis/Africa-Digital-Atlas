@@ -1,14 +1,31 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
 import './regionalCanvas.css';
 import { AfricanRegion } from '../../data/types';
 import { AfricaUnLogo } from '../AfricaUnLogo';
 import { getRegionTonalPalette } from '../../data/unGeoschemeColors';
-import { WesternAfricaLivingOverlay } from './overlays/WesternAfricaLivingOverlay';
-import { NorthernAfricaLivingOverlay } from './overlays/NorthernAfricaLivingOverlay';
-import { CentralAfricaLivingOverlay } from './overlays/CentralAfricaLivingOverlay';
-import { EasternAfricaLivingOverlay } from './overlays/EasternAfricaLivingOverlay';
-import { SouthernAfricaLivingOverlay } from './overlays/SouthernAfricaLivingOverlay';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+
+const WesternAfricaLivingOverlay = lazyWithRetry(
+  () => import('./overlays/WesternAfricaLivingOverlay').then((mod) => ({ default: mod.WesternAfricaLivingOverlay })),
+  'WesternAfricaLivingOverlay'
+);
+const NorthernAfricaLivingOverlay = lazyWithRetry(
+  () => import('./overlays/NorthernAfricaLivingOverlay').then((mod) => ({ default: mod.NorthernAfricaLivingOverlay })),
+  'NorthernAfricaLivingOverlay'
+);
+const CentralAfricaLivingOverlay = lazyWithRetry(
+  () => import('./overlays/CentralAfricaLivingOverlay').then((mod) => ({ default: mod.CentralAfricaLivingOverlay })),
+  'CentralAfricaLivingOverlay'
+);
+const EasternAfricaLivingOverlay = lazyWithRetry(
+  () => import('./overlays/EasternAfricaLivingOverlay').then((mod) => ({ default: mod.EasternAfricaLivingOverlay })),
+  'EasternAfricaLivingOverlay'
+);
+const SouthernAfricaLivingOverlay = lazyWithRetry(
+  () => import('./overlays/SouthernAfricaLivingOverlay').then((mod) => ({ default: mod.SouthernAfricaLivingOverlay })),
+  'SouthernAfricaLivingOverlay'
+);
 import { 
   Sparkles, 
   Cpu, 
@@ -17,13 +34,10 @@ import {
   Anchor, 
   Pause, 
   Play, 
-  Leaf, 
   X, 
   ExternalLink,
   ShieldCheck,
-  Compass,
-  Crosshair,
-  Maximize2
+  Crosshair
 } from 'lucide-react';
 
 const REGION_NAME_KEY: Record<AfricanRegion, string> = {
@@ -172,6 +186,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
               const isCurrent = themeFilter === opt.id;
               return (
                 <button
+                  type="button"
                   key={opt.id}
                   onClick={() => setThemeFilter(opt.id)}
                   className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
@@ -189,6 +204,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
 
           {/* Focus Zoom vs Continental Perspective Toggle */}
           <button
+            type="button"
             onClick={() => setZoomMode(prev => prev === 'focused' ? 'continental' : 'focused')}
             title={zoomMode === 'focused' ? rlc('zoom_full_title') : rlc('zoom_focus_title').replace('{region}', localizedRegion)}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer border ${
@@ -203,6 +219,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
 
           {/* Eco Mode / Battery Saver Toggle */}
           <button
+            type="button"
             onClick={() => setEcoMode(!ecoMode)}
             title={ecoMode ? rlc('eco_resume_title') : rlc('eco_on_title')}
             className={`flex items-center gap-1.5 px-3 py-2 rounded-2xl text-xs font-mono font-bold transition-all cursor-pointer border ${
@@ -239,40 +256,42 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
           showIslands={true}
         >
           {/* Dynamic Regional Overlay Driven by Selected UN Geoscheme Region */}
-          {region === 'Western Africa' && (
-            <WesternAfricaLivingOverlay
-              themeFilter={themeFilter}
-              onSelectHub={setSelectedHub}
-            />
-          )}
+          <Suspense fallback={null}>
+            {region === 'Western Africa' && (
+              <WesternAfricaLivingOverlay
+                themeFilter={themeFilter}
+                onSelectHub={setSelectedHub}
+              />
+            )}
 
-          {region === 'Northern Africa' && (
-            <NorthernAfricaLivingOverlay
-              themeFilter={themeFilter}
-              onSelectHub={setSelectedHub}
-            />
-          )}
+            {region === 'Northern Africa' && (
+              <NorthernAfricaLivingOverlay
+                themeFilter={themeFilter}
+                onSelectHub={setSelectedHub}
+              />
+            )}
 
-          {region === 'Central Africa' && (
-            <CentralAfricaLivingOverlay
-              themeFilter={themeFilter}
-              onSelectHub={setSelectedHub}
-            />
-          )}
+            {region === 'Central Africa' && (
+              <CentralAfricaLivingOverlay
+                themeFilter={themeFilter}
+                onSelectHub={setSelectedHub}
+              />
+            )}
 
-          {region === 'Eastern Africa' && (
-            <EasternAfricaLivingOverlay
-              themeFilter={themeFilter}
-              onSelectHub={setSelectedHub}
-            />
-          )}
+            {region === 'Eastern Africa' && (
+              <EasternAfricaLivingOverlay
+                themeFilter={themeFilter}
+                onSelectHub={setSelectedHub}
+              />
+            )}
 
-          {region === 'Southern Africa' && (
-            <SouthernAfricaLivingOverlay
-              themeFilter={themeFilter}
-              onSelectHub={setSelectedHub}
-            />
-          )}
+            {region === 'Southern Africa' && (
+              <SouthernAfricaLivingOverlay
+                themeFilter={themeFilter}
+                onSelectHub={setSelectedHub}
+              />
+            )}
+          </Suspense>
         </AfricaUnLogo>
 
         {/* Floating Selected Hub Dossier Modal */}
@@ -310,6 +329,7 @@ export const RegionalLivingCanvas: React.FC<RegionalLivingCanvasProps> = ({
 
             {selectedHub.countryCode && onSelectCountry && (
               <button
+                type="button"
                 onClick={() => {
                   if (selectedHub.countryCode) {
                     onSelectCountry(selectedHub.countryCode);

@@ -2,6 +2,7 @@
  * Monograph & Multi-Page Scholarly Publication PDF Builders
  */
 
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { drawPdfTextLines } from './pdfSharedHelpers';
 
 export interface PublicationPdfInput {
@@ -70,7 +71,7 @@ export const exportMonographPDF = async (
   doc.setFont('courier', 'normal');
   doc.setFontSize(9);
   doc.setTextColor(100, 100, 100);
-  doc.text(`DOI: 10.6084/m9.figshare.34065711`, pageWidth - margin - 55, margin + 6);
+  doc.text(`DOI: ${ATLAS_DOI}`, pageWidth - margin - 55, margin + 6);
 
   // Document Title
   doc.setFont('times', 'bold');
@@ -189,7 +190,7 @@ export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<vo
   const margin = 16;
   const contentWidth = pageWidth - (margin * 2);
 
-  const cleanDoi = pub.doi ? pub.doi.replace('https://doi.org/', '').trim() : '10.6084/m9.figshare.34065711';
+  const cleanDoi = pub.doi ? pub.doi.replace('https://doi.org/', '').trim() : ATLAS_DOI;
   const authorsList = pub.authors && pub.authors.length > 0 
     ? pub.authors 
     : (pub.isWorkingPaper ? ['Afriata Interdisciplinary Research & Knowledge Initiative'] : ['Afriata']);

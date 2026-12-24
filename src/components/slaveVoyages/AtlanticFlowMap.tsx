@@ -54,10 +54,8 @@ const CORRIDOR_LABEL_KEY: Record<DestinationCorridorFilter, string> = {
 export { COASTAL_ANCHORS };
 
 export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
-  epistemicMode,
   selectedRouteId,
   onSelectRoute,
-  yearRange,
   onYearChange,
   onNavigateToCartography,
   isSeasonalityOpen,
@@ -289,6 +287,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={() => setShowContinents(!showContinents)}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showContinents
@@ -302,6 +301,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowMortalityColors(!showMortalityColors)}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showMortalityColors
@@ -313,6 +313,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowPorts(!showPorts)}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showPorts
@@ -325,6 +326,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => setShowOceanCurrents(!showOceanCurrents)}
             className={`px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all border cursor-pointer flex items-center gap-1.5 shadow-xs ${
               showOceanCurrents
@@ -473,6 +475,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
       <div className="p-4 bg-parchment-warm dark:bg-zinc-900 border-t border-parchment-sand dark:border-zinc-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex items-center gap-3 w-full sm:w-auto">
           <button
+            type="button"
             onClick={() => setIsPlaying(!isPlaying)}
             className="p-2.5 rounded-xl bg-orange-700 hover:bg-orange-800 text-white font-bold transition-all shadow-xs cursor-pointer flex items-center gap-1.5 text-xs shrink-0"
             title={isPlaying ? fl('pause_title') : fl('play_title')}
@@ -482,6 +485,7 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => {
               setPlaybackYear(1520);
               if (onYearChange) onYearChange(1520);

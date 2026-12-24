@@ -1,22 +1,14 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
-import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, AnimatePresence } from 'motion/react';
 import { 
-  SPRING_TACTILE, 
-  SPRING_SNAPPY,
   SlidingPill,
-  StaggerGrid,
-  getRegionCardTonalStyle,
   usePrefersReducedMotion 
 } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
-import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
-import { ProgressiveImage } from '../components/common/ProgressiveImage';
 import { useDensity } from '../contexts/DensityContext';
 import { useTOr } from '../i18n/LanguageContext';
 const ArchivalLoupeModal = lazyWithRetry(
@@ -43,17 +35,10 @@ import { readStorageJson, writeStorageJson } from '../utils/storageCache';
 import {
   Landmark,
   Search,
-  MapPin,
-  Calendar,
-  ExternalLink,
   Upload,
   X,
-  Check,
   AlertTriangle,
   Globe2,
-  Eye,
-  Camera,
-  ChevronDown,
   SlidersHorizontal,
   Dna,
   Volume2,

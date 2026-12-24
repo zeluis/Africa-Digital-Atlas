@@ -5,6 +5,7 @@ import {
   getCachedEthnicTreeSvg,
   loadSharedEthnicTreeSvg,
 } from './afriataExplorerMaps';
+import { ATLAS_DOI } from '../../data/platformMetadata';
 
 export interface UseAfriataSvgAssetsParams {
   silhouetteGlowEnabled: boolean;
@@ -65,7 +66,7 @@ export function useAfriataSvgAssets({
     if (!svg.includes('data-author=')) {
       svg = svg.replace(
         /<svg(?=[\s>])/i,
-        '<svg data-author="ZéLuis F. Correia" data-curator="Afriata" data-license="CC BY 4.0 (LICENSE-ASSETS)" data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0." data-doi="10.6084/m9.figshare.34065711"'
+        `<svg data-author="ZéLuis F. Correia" data-curator="Afriata" data-license="CC BY 4.0 (LICENSE-ASSETS)" data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0." data-doi="${ATLAS_DOI}"`
       );
     }
     return {

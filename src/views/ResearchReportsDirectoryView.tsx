@@ -4,27 +4,19 @@ import {
   BookOpen, 
   Search, 
   Clock, 
-  Calendar, 
   Sparkles, 
-  Dna, 
-  Scale, 
-  TrendingUp, 
   Anchor, 
-  ExternalLink, 
   ChevronRight,
-  Filter,
   Layers,
   Upload,
-  Plus,
   ShieldCheck
 } from 'lucide-react';
-import { RESEARCH_REPORTS, ResearchReport, ReportCategory, useReportsBodiesLoaded } from '../data/reportsData';
+import { RESEARCH_REPORTS, ResearchReport, useReportsBodiesLoaded } from '../data/reportsData';
 import { getAllReports } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('../components/NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
   'NotebookIngestionModal'
 );
-import type { IngestionResult } from '../data/notebookIngestionPipeline';
 import { DynamicIcon } from '../components/DynamicIcon';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
 import { useDensity } from '../contexts/DensityContext';
@@ -46,7 +38,6 @@ interface ResearchReportsDirectoryViewProps {
 export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryViewProps> = ({
   onSelectReport,
   onNavigateToEthnicTree,
-  onNavigateToSlaveTrade,
   onNavigateToMolecular,
   onNavigateToFoundations
 }) => {
@@ -132,7 +123,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const { density } = useDensity();
 
   return (
-    <section aria-label={tOr('report.directory_title', 'African Research and Analytical Reports Directory')} className="density-section space-y-8 pb-16 animate-in fade-in duration-300" id="research-reports-directory-view" data-density={density}>
+    <section aria-label={tOr('report.directory_title', 'African Research and Analytical Reports Directory')} className="density-section space-y-8 pb-16" id="research-reports-directory-view" data-density={density}>
       {/* Directory Banner Card */}
       <div className="density-card p-6 md:p-10 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-sm relative overflow-hidden space-y-6">
         <div aria-hidden="true" className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/5 dark:bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />

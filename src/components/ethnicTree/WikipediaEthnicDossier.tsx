@@ -1,6 +1,6 @@
 import React, { useEffect, useState, Suspense } from 'react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
-import { m, AnimatePresence } from 'motion/react';
+import { m } from 'motion/react';
 import { 
   BookOpen, 
   ExternalLink, 
@@ -15,9 +15,7 @@ import {
   ChevronRight, 
   ChevronLeft, 
   ChevronDown, 
-  ChevronUp, 
   Volume2,
-  Minimize2,
   Maximize2
 } from 'lucide-react';
 import { WikipediaEthnicEntry } from '../../data/wikipediaEthnicAtlas';

@@ -8,13 +8,10 @@ import {
   Activity, 
   MapPin, 
   Layers, 
-  ShieldCheck, 
   Sun, 
-  Wind, 
   Flame, 
   Waves,
-  Sparkles,
-  ArrowRight
+  Sparkles
 } from 'lucide-react';
 
 interface RegionalPowerPoolsSectionProps {

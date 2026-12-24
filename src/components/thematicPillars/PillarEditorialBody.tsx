@@ -58,6 +58,7 @@ export const PillarEditorialBody: React.FC<PillarEditorialBodyProps> = ({
 
         <div className="flex items-center justify-between pt-1">
           <button
+            type="button"
             onClick={onToggleFullWiki}
             className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 flex items-center gap-1 cursor-pointer transition-colors"
           >

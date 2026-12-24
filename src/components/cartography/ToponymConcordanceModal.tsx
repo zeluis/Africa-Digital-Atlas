@@ -7,14 +7,11 @@ import { speakToponymConcordance } from '../../utils/historicalVoiceNarrations';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Search, 
-  MapPin, 
   Globe, 
   BookOpen, 
   X, 
   Crosshair, 
   ArrowRight, 
-  Sparkles, 
-  Filter,
   Volume2,
   VolumeX
 } from 'lucide-react';

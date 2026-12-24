@@ -3,27 +3,22 @@ import { usePrefersReducedMotion } from '../utils/motion';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
+import { ATLAS_DOI, ATLAS_DOI_URL } from '../data/platformMetadata';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
-import { 
-  Compass, 
-  Map as MapIcon, 
-  ShieldCheck, 
-  Award, 
-  X, 
-  Copy, 
-  Check, 
-  ExternalLink, 
+import {
+  Compass,
+  Map as MapIcon,
+  ShieldCheck,
+  Award,
+  X,
+  Copy,
+  Check,
   Sparkles,
-  Fingerprint,
   Database,
   HardDrive,
-  Cpu,
   CheckCircle2,
   RefreshCw,
-  Zap,
   Gauge,
-  Wifi,
-  WifiOff
 } from 'lucide-react';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { CartographicCartouche } from './CartographicCartouche';
@@ -51,7 +46,7 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
   const [activeTab, setActiveTab] = useState<'cartouche' | 'narrative' | 'expedition'>('cartouche');
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
-  const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey, copyToClipboard } = useCopyToClipboard();
   const [isPrewarming, setIsPrewarming] = useState(false);
   const [prewarmResult, setPrewarmResult] = useState<{ cached: number; total: number } | null>(null);
   const [readinessScore, setReadinessScore] = useState(96);
@@ -247,26 +242,18 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
 
                 {/* Key Technical Geodetic Metrics Summary */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                  <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.primary_grid', 'Primary Grid Space')}</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">5,796 × 5,867 px</span>
-                    <span className="text-3xs text-emerald-600 dark:text-emerald-400 block mt-0.5">{tOr('colophon.metric_vector', 'High-Precision Vector')}</span>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.admin1_topo', 'Admin-1 Topology')}</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">1,017 {tOr('colophon.subdivisions_unit', 'Subdivisions')}</span>
-                    <span className="text-3xs text-amber-600 dark:text-amber-400 block mt-0.5">{tOr('colophon.metric_polygons', 'Provincial Polygons')}</span>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.projection_std', 'Projection Standard')}</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-sm font-mono">WGS-84 Planar</span>
-                    <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.metric_geodesic', 'Geodesic Calibration')}</span>
-                  </div>
-                  <div className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
-                    <span className="text-3xs font-mono text-stone-500 block">{tOr('colophon.permanent_doi', 'Permanent DOI')}</span>
-                    <span className="font-bold text-stone-900 dark:text-stone-100 text-2xs font-mono">10.6084/m9.figshare.34065711</span>
-                    <span className="text-3xs text-indigo-600 dark:text-indigo-400 block mt-0.5">Figshare / OpenAIRE</span>
-                  </div>
+                  {([
+                    [tOr('colophon.primary_grid', 'Primary Grid Space'), '5,796 × 5,867 px', 'text-sm', tOr('colophon.metric_vector', 'High-Precision Vector'), 'text-emerald-600 dark:text-emerald-400'],
+                    [tOr('colophon.admin1_topo', 'Admin-1 Topology'), `1,017 ${tOr('colophon.subdivisions_unit', 'Subdivisions')}`, 'text-sm', tOr('colophon.metric_polygons', 'Provincial Polygons'), 'text-amber-600 dark:text-amber-400'],
+                    [tOr('colophon.projection_std', 'Projection Standard'), 'WGS-84 Planar', 'text-sm', tOr('colophon.metric_geodesic', 'Geodesic Calibration'), 'text-stone-400'],
+                    [tOr('colophon.permanent_doi', 'Permanent DOI'), ATLAS_DOI, 'text-2xs', 'Figshare / OpenAIRE', 'text-indigo-600 dark:text-indigo-400'],
+                  ] as const).map(([lbl, val, valCls, sub, subCls]) => (
+                    <div key={lbl} className="p-3.5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800">
+                      <span className="text-3xs font-mono text-stone-500 block">{lbl}</span>
+                      <span className={`font-bold text-stone-900 dark:text-stone-100 ${valCls} font-mono`}>{val}</span>
+                      <span className={`text-3xs ${subCls} block mt-0.5`}>{sub}</span>
+                    </div>
+                  ))}
                 </div>
               </div>
             ) : activeTab === 'narrative' ? (
@@ -330,26 +317,18 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                     </h3>
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">{tOr('colophon.coord_space', 'Coordinate Space')}</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100">5,796 × 5,867 px</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.high_precision_cartesian', 'High-Precision Cartesian')}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">{tOr('colophon.subnational_detail', 'Sub-National Detail')}</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100">1,017 Admin-1</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.metric_polygons', 'Provincial Polygons')}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">{tOr('colophon.sovereignty_scope', 'Sovereignty Scope')}</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100">54 {tOr('colophon.nations_unit', 'Nations')}</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">{e('colophon.au_un_compliant')}</span>
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="text-stone-500 text-3xs block">{tOr('colophon.graticule_precision', 'Graticule Precision')}</span>
-                      <span className="font-bold text-stone-900 dark:text-stone-100">0.5px – 1.6px</span>
-                      <span className="text-3xs text-stone-400 block mt-0.5">{tOr('colophon.hairline_strokes', 'Hairline Vector Strokes')}</span>
-                    </div>
+                    {([
+                      [tOr('colophon.coord_space', 'Coordinate Space'), '5,796 × 5,867 px', tOr('colophon.high_precision_cartesian', 'High-Precision Cartesian')],
+                      [tOr('colophon.subnational_detail', 'Sub-National Detail'), '1,017 Admin-1', tOr('colophon.metric_polygons', 'Provincial Polygons')],
+                      [tOr('colophon.sovereignty_scope', 'Sovereignty Scope'), `54 ${tOr('colophon.nations_unit', 'Nations')}`, e('colophon.au_un_compliant')],
+                      [tOr('colophon.graticule_precision', 'Graticule Precision'), '0.5px – 1.6px', tOr('colophon.hairline_strokes', 'Hairline Vector Strokes')],
+                    ] as const).map(([lbl, val, sub]) => (
+                      <div key={lbl} className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
+                        <span className="text-stone-500 text-3xs block">{lbl}</span>
+                        <span className="font-bold text-stone-900 dark:text-stone-100">{val}</span>
+                        <span className="text-3xs text-stone-400 block mt-0.5">{sub}</span>
+                      </div>
+                    ))}
                   </div>
                 </div>
 
@@ -363,8 +342,9 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
                       </h3>
                     </div>
                     <button
+                      type="button"
                       onClick={() => handleCopy(
-                        `ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.\nCreative Assets License (LICENSE-ASSETS): Creative Commons Attribution 4.0 International (CC BY 4.0).\nSource Code License (LICENSE-CODE): MIT License.\nDOI: https://doi.org/10.6084/m9.figshare.34065711`,
+                        `ZéLuis F. Correia is the author of all SVG maps and the Ethnic Tree Visualization and SVG. Unless stated otherwise, all graphics and visualizations have the same author.\nCreative Assets License (LICENSE-ASSETS): Creative Commons Attribution 4.0 International (CC BY 4.0).\nSource Code License (LICENSE-CODE): MIT License.\nDOI: ${ATLAS_DOI_URL}`,
                         'colophon-legal'
                       )}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-900 dark:text-amber-200 text-2xs font-mono font-semibold transition-colors cursor-pointer"
@@ -478,107 +458,66 @@ export const CartographicColophonModal: React.FC<CartographicColophonModalProps>
 
                 {/* Subsystem Health Matrix */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                  {/* Subsystem 1: Vector Geodesy */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="p-2 rounded-xl bg-amber-500/10 text-amber-700 dark:text-amber-400">
-                        <MapIcon className="w-4 h-4" />
+                  {[
+                    {
+                      icon: MapIcon,
+                      iconCls: 'bg-amber-500/10 text-amber-700 dark:text-amber-400',
+                      status: `✓ ${e('colophon.in_memory_badge')}`,
+                      title: tOr('colophon.sub1_title', 'Continental Vector Topology'),
+                      meta: `5,796 × 5,867 ${tOr('colophon.coord_space', 'Coordinate Space')}`,
+                      desc: e('colophon.sub1_desc'),
+                    },
+                    {
+                      icon: Compass,
+                      iconCls: 'bg-purple-500/10 text-purple-700 dark:text-purple-400',
+                      status: `✓ ${tOr('colophon.status_ready', 'Ready')}`,
+                      title: tOr('colophon.sub2_title', 'Pre-Colonial Corridors & Dynasties'),
+                      meta: `18 ${tOr('colophon.conduits_unit', 'Conduits')} • 10 ${tOr('colophon.kingdoms_unit', 'Kingdoms')}`,
+                      desc: e('colophon.sub2_desc'),
+                    },
+                    {
+                      icon: HardDrive,
+                      iconCls: 'bg-cyan-500/10 text-cyan-700 dark:text-cyan-400',
+                      status: cacheStats?.isStorageAvailable ? '✓ CacheStorage' : `✓ ${tOr('colophon.in_memory_bundle', 'In-Memory Bundle')}`,
+                      title: tOr('colophon.sub3_title', 'Archival Engravings & Castas'),
+                      meta: cacheStats
+                        ? tOr('colophon.plates_verified', '{cached} of {total} Plates Verified')
+                            .replace('{cached}', String(cacheStats.cachedCount))
+                            .replace('{total}', String(cacheStats.totalCount))
+                        : e('colophon.plates_fallback'),
+                      desc: e('colophon.sub3_desc'),
+                    },
+                    {
+                      icon: Database,
+                      iconCls: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400',
+                      status: `✓ ${tOr('colophon.local_store', 'Local Store')}`,
+                      title: tOr('colophon.sub4_title', '54 Sovereign Indicator & Corpus Packs'),
+                      meta: pinStatus
+                        ? e('colophon.tiers_corpora_fmt')
+                            .replace('{pt}', String(pinStatus.pinnedTierCount))
+                            .replace('{tt}', String(pinStatus.totalTierCount))
+                            .replace('{pu}', String(pinStatus.unifiedPinnedCount))
+                            .replace('{tu}', String(pinStatus.unifiedTotalCount))
+                        : e('colophon.macro_ind_fallback'),
+                      desc: e('colophon.sub4_desc'),
+                    },
+                  ].map(({ icon: Icon, iconCls, status, title, meta, desc }) => (
+                    <div key={title} className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className={`p-2 rounded-xl ${iconCls}`}>
+                          <Icon className="w-4 h-4" />
+                        </div>
+                        <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
+                          {status}
+                        </span>
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ {e('colophon.in_memory_badge')}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        {tOr('colophon.sub1_title', 'Continental Vector Topology')}
-                      </h4>
-                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        5,796 × 5,867 {tOr('colophon.coord_space', 'Coordinate Space')}
-                      </p>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      {e('colophon.sub1_desc')}
-                    </p>
-                  </div>
-
-                  {/* Subsystem 2: Trade Corridors */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="p-2 rounded-xl bg-purple-500/10 text-purple-700 dark:text-purple-400">
-                        <Compass className="w-4 h-4" />
+                      <div>
+                        <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">{title}</h4>
+                        <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">{meta}</p>
                       </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ {tOr('colophon.status_ready', 'Ready')}
-                      </span>
+                      <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">{desc}</p>
                     </div>
-                    <div>
-                      <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        {tOr('colophon.sub2_title', 'Pre-Colonial Corridors & Dynasties')}
-                      </h4>
-                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        18 {tOr('colophon.conduits_unit', 'Conduits')} • 10 {tOr('colophon.kingdoms_unit', 'Kingdoms')}
-                      </p>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      {e('colophon.sub2_desc')}
-                    </p>
-                  </div>
-
-                  {/* Subsystem 3: Archival Image Precache */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="p-2 rounded-xl bg-cyan-500/10 text-cyan-700 dark:text-cyan-400">
-                        <HardDrive className="w-4 h-4" />
-                      </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        {cacheStats?.isStorageAvailable ? '✓ CacheStorage' : `✓ ${tOr('colophon.in_memory_bundle', 'In-Memory Bundle')}`}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        {tOr('colophon.sub3_title', 'Archival Engravings & Castas')}
-                      </h4>
-                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        {cacheStats
-                          ? tOr('colophon.plates_verified', '{cached} of {total} Plates Verified')
-                              .replace('{cached}', String(cacheStats.cachedCount))
-                              .replace('{total}', String(cacheStats.totalCount))
-                          : e('colophon.plates_fallback')}
-                      </p>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      {e('colophon.sub3_desc')}
-                    </p>
-                  </div>
-
-                  {/* Subsystem 4: Multilateral Indicators */}
-                  <div className="p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="p-2 rounded-xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400">
-                        <Database className="w-4 h-4" />
-                      </div>
-                      <span className="text-emerald-800 dark:text-emerald-300 font-mono text-3xs font-bold">
-                        ✓ {tOr('colophon.local_store', 'Local Store')}
-                      </span>
-                    </div>
-                    <div>
-                      <h4 className="font-serif font-bold text-xs text-stone-900 dark:text-stone-100">
-                        {tOr('colophon.sub4_title', '54 Sovereign Indicator & Corpus Packs')}
-                      </h4>
-                      <p className="text-2xs font-mono text-stone-500 dark:text-stone-400 pt-0.5">
-                        {pinStatus
-                          ? e('colophon.tiers_corpora_fmt')
-                              .replace('{pt}', String(pinStatus.pinnedTierCount))
-                              .replace('{tt}', String(pinStatus.totalTierCount))
-                              .replace('{pu}', String(pinStatus.unifiedPinnedCount))
-                              .replace('{tu}', String(pinStatus.unifiedTotalCount))
-                          : e('colophon.macro_ind_fallback')}
-                      </p>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 leading-snug">
-                      {e('colophon.sub4_desc')}
-                    </p>
-                  </div>
+                  ))}
                 </div>
 
                 {/* Pre-warming Action Bar */}

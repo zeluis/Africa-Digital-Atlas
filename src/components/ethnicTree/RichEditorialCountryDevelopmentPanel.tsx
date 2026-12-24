@@ -6,14 +6,8 @@ import {
   BookOpen, 
   ExternalLink, 
   ArrowRight, 
-  Layers, 
-  Scale, 
-  Globe2, 
-  Sparkles, 
   ChevronDown, 
   ChevronUp, 
-  ShieldCheck,
-  Compass,
   Ship
 } from 'lucide-react';
 import { 
@@ -37,9 +31,7 @@ interface RichEditorialCountryDevelopmentPanelProps {
 
 export const RichEditorialCountryDevelopmentPanel: React.FC<RichEditorialCountryDevelopmentPanelProps> = ({
   countryName,
-  countryCode,
   regionName,
-  tastVolumeShare,
   onNavigateToMolecular,
   onNavigateToFoundations,
   onNavigateToSlaveTrade,

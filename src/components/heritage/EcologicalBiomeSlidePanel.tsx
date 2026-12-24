@@ -13,11 +13,9 @@ import {
   Shield,
   Landmark,
   RotateCcw,
-  SlidersHorizontal,
-  ChevronRight,
   ArrowRight
 } from 'lucide-react';
-import { BiomeFilter, BIOME_OPTIONS } from '../../data/unescoHeritageRegistry';
+import { BiomeFilter } from '../../data/unescoHeritageRegistry';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
@@ -232,6 +230,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                 <div className="flex items-center gap-2 shrink-0">
                   {selectedBiome !== 'All Biomes' && (
                     <button
+                      type="button"
                       onClick={() => onSelectBiome('All Biomes')}
                       className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors cursor-pointer"
                       title={e('reset_title')}
@@ -242,6 +241,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                   )}
 
                   <button
+                    type="button"
                     onClick={onClose}
                     className="p-1.5 rounded-xl text-stone-500 hover:text-stone-900 dark:text-stone-400 dark:hover:text-stone-100 hover:bg-stone-200/70 dark:hover:bg-stone-800 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                     aria-label={e('close_aria')}
@@ -275,6 +275,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
 
                   return (
                     <button
+                      type="button"
                       key={biome.id}
                       onClick={() => onSelectBiome(biome.id)}
                       className={`w-full text-left p-4 rounded-2xl border transition-all cursor-pointer relative group flex flex-col gap-2.5 ${
@@ -360,6 +361,7 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
                 </div>
 
                 <button
+                  type="button"
                   onClick={onClose}
                   className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 dark:bg-stone-100 dark:hover:bg-white text-white dark:text-stone-950 text-xs font-mono font-bold shadow-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-600"
                 >

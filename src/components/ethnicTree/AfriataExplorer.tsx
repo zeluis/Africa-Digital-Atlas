@@ -16,6 +16,7 @@ import {
   SelectedEntityData,
   COUNTRY_TO_GEO_ID_MAP,
   getGeoCountryId,
+  useAfriataExplorerMapsLoaded,
 } from './afriataExplorerMaps';
 import {
   DisplacedGeoElement,
@@ -97,6 +98,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const e = useLocaleNamespace('editorial');
   const wikiAtlasLoaded = useWikipediaAtlasLoaded();
   const geographyLoaded = useAfriataGeographyLoaded();
+  const explorerMapsLoaded = useAfriataExplorerMapsLoaded();
   useEthnicToCountryMapLoaded();
   const containerRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -112,7 +114,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     setFitScale,
     pos,
     setPos,
-    isDragging,
     isDraggingState,
     dragStart,
     isPinching,
@@ -149,10 +150,6 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const [isLayersDropdownOpen, setIsLayersDropdownOpen] = useState<boolean>(false);
   const [isTastDropdownOpen, setIsTastDropdownOpen] = useState<boolean>(false);
   
-  // Expandable bottom control bar state (user requested: only expand by clicking icon)
-  const [isControlBarExpanded, setIsControlBarExpanded] = useState<boolean>(false);
-  // Top bar expanded/collapsed title state
-  const [isTopBarExpanded, setIsTopBarExpanded] = useState<boolean>(false);
   // Africa UN Geo Scheme continent visibility on geography layer
   const [showUnGeoScheme, setShowUnGeoScheme] = useState<boolean>(true);
   // Sovereign silhouette spotlight glow (dims tree and highlights country contour)
@@ -169,8 +166,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   }, [selectedEntity, selectedCountry]);
 
   const activeGeoCountryId = useMemo(() => {
+    void explorerMapsLoaded;
     return getGeoCountryId(activeCountryName || undefined);
-  }, [activeCountryName]);
+  }, [activeCountryName, explorerMapsLoaded]);
 
   const activeCountrySlug = useMemo(() => {
     if (!activeCountryName) return null;
@@ -300,6 +298,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     selectedLinguisticFamily,
     wikiAtlasLoaded,
     geographyLoaded,
+    explorerMapsLoaded,
   });
 
   // Track active pinching to display floating feedback chip

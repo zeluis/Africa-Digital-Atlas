@@ -1,11 +1,9 @@
 import React, { useState, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
-import { AtlasEntity, AfricanRegion } from '../data/types';
 import { atlas } from '../data/atlas-store';
 import { CountryFlag } from './CountryFlag';
 import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
-import { AfriataAdmin1 } from '../data/types';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
@@ -26,15 +24,7 @@ import {
   Landmark,
   Coins,
   Globe2,
-  Users,
-  TrendingUp,
-  HeartHandshake,
-  Layers,
-  ExternalLink,
   ShieldCheck,
-  Building2,
-  Clock,
-  Compass,
   FileText,
   Star,
   GitCompare
@@ -259,47 +249,19 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
             </div>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-2.5 text-xs">
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('country.population_label', 'Population')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {formatPopulation(population)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('country.nominal_gdp_label', 'Nominal GDP')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {formatGDP(gdp)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.gdp_per_capita', 'GDP Per Capita')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {gdpPerCapita !== null && gdpPerCapita > 0 ? `$${fmtNum(gdpPerCapita)}` : 'N/A'}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.life_expectancy', 'Life Expectancy')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {lifeExp !== null ? `${lifeExp} ${tOr('inspector.yrs_short', 'yrs')}` : 'N/A'}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('explore.hdi_score', 'HDI Score')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {formatHDI(hdi)}
-                </span>
-              </div>
-
-              <div>
-                <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{tOr('inspector.world_heritage', 'World Heritage')}</span>
-                <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">
-                  {heritageSites} {heritageSites === 1 ? tOr('inspector.site_singular', 'Site') : tOr('overview.sites_unit', 'Sites')}
-                </span>
-              </div>
+              {[
+                { key: 'pop', label: tOr('country.population_label', 'Population'), value: formatPopulation(population) },
+                { key: 'gdp', label: tOr('country.nominal_gdp_label', 'Nominal GDP'), value: formatGDP(gdp) },
+                { key: 'gdppc', label: tOr('inspector.gdp_per_capita', 'GDP Per Capita'), value: gdpPerCapita !== null && gdpPerCapita > 0 ? `$${fmtNum(gdpPerCapita)}` : 'N/A' },
+                { key: 'life', label: tOr('inspector.life_expectancy', 'Life Expectancy'), value: lifeExp !== null ? `${lifeExp} ${tOr('inspector.yrs_short', 'yrs')}` : 'N/A' },
+                { key: 'hdi', label: tOr('explore.hdi_score', 'HDI Score'), value: formatHDI(hdi) },
+                { key: 'heritage', label: tOr('inspector.world_heritage', 'World Heritage'), value: `${heritageSites} ${heritageSites === 1 ? tOr('inspector.site_singular', 'Site') : tOr('overview.sites_unit', 'Sites')}` },
+              ].map(item => (
+                <div key={item.key}>
+                  <span className="text-3xs text-stone-500 dark:text-stone-400 block font-medium">{item.label}</span>
+                  <span className="font-bold font-mono font-tabular tabular-nums text-stone-950 dark:text-stone-50">{item.value}</span>
+                </div>
+              ))}
             </div>
           </div>
 

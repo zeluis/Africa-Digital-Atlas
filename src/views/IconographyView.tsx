@@ -1,20 +1,15 @@
 import React, { useState, useEffect, useCallback, Suspense } from 'react';
-import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { SlidingPill, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { 
   BookOpen, 
-  Sparkles, 
   Image as ImageIcon, 
   RefreshCw, 
   Calendar, 
   Tag, 
-  Upload, 
-  Eye, 
   Database,
-  SlidersHorizontal,
   Maximize2
 } from 'lucide-react';
 import {
@@ -74,7 +69,6 @@ const getCandidateState = (excludeId?: number): HeroState => {
 export const IconographyView: React.FC<IconographyViewProps> = ({
   initialPlateId,
   initialSearchQuery,
-  onClearInitialPlate,
   onIngestionModeChange
 }) => {
   const [heroState, setHeroState] = useState<HeroState>(() => getCandidateState());

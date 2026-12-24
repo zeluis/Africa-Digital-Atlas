@@ -1,8 +1,9 @@
 import type { ResearchReport } from '../data/reportsData';
 import type { AfriataReport } from '../types/afriataReport';
 import { writeTextWithFallback } from '../hooks/useCopyToClipboard';
+import { ATLAS_DOI } from '../data/platformMetadata';
 
-export const AFRIATA_DOI = '10.6084/m9.figshare.34065711';
+export const AFRIATA_DOI = ATLAS_DOI;
 export const AFRIATA_ORCID = '0000-0001-9421-6555';
 export const AFRIATA_ORCID_URL = `https://orcid.org/${AFRIATA_ORCID}`;
 export const AFRIATA_REPO_URL = 'https://github.com/zeluis/Africa-Digital-Atlas';

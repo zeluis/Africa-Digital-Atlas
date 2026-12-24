@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { m, AnimatePresence } from 'motion/react';
+import { AnimatePresence } from 'motion/react';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
@@ -86,7 +86,6 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
     }
   }, [initialPillar]);
   const [wikiData, setWikiData] = useState<WikiSummaryData | null>(null);
-  const [isLoadingWiki, setIsLoadingWiki] = useState<boolean>(false);
   const [showFullWiki, setShowFullWiki] = useState<boolean>(false);
   const [isSilhouetteModalOpen, setIsSilhouetteModalOpen] = useState<boolean>(false);
   const { copied: copiedPath, copyToClipboard } = useCopyToClipboard();
@@ -143,7 +142,6 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
   useEffect(() => {
     let isMounted = true;
-    setIsLoadingWiki(true);
     setShowFullWiki(false);
 
     // 1. Fetch general country summary
@@ -151,12 +149,9 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
       .then(data => {
         if (isMounted) {
           setWikiData(data);
-          setIsLoadingWiki(false);
         }
       })
-      .catch(() => {
-        if (isMounted) setIsLoadingWiki(false);
-      });
+      .catch(() => {});
 
     // 2. Fetch pillar-specific topic article from Wikipedia (e.g. Demographics, Wildlife, Science/Economy)
     const searchQueries = getPillarWikiSearchCandidates(currentEntity.name, activePillar);

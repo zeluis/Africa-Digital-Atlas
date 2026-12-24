@@ -10,15 +10,10 @@ import {
   Clock,
   Calendar,
   User,
-  Quote,
-  FileText,
-  ChevronRight,
-  ExternalLink,
-  Bookmark
+  FileText
 } from 'lucide-react';
 import {
   SLAVEVOYAGES_ESSAYS,
-  SlaveVoyagesEssay,
   useSlaveVoyagesEssaysLoaded
 } from '../../data/slaveVoyagesEssays';
 import '../reports/editorialReport.css';
@@ -95,6 +90,7 @@ export const SlaveVoyagesEssaysViewer: React.FC<SlaveVoyagesEssaysViewerProps> =
             const isSelected = essay.id === activeEssay.id;
             return (
               <button
+                type="button"
                 key={essay.id}
                 onClick={() => setSelectedEssayId(essay.id)}
                 className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-serif whitespace-nowrap transition-all cursor-pointer border ${

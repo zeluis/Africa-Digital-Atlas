@@ -234,6 +234,7 @@ export const IconographyPaginationControls: React.FC<IconographyPaginationContro
       {paginationMode === 'stream' && visibleStreamCount < totalFiltered && (
         <div className="flex flex-col items-center justify-center gap-2 pt-6">
           <button
+            type="button"
             onClick={onLoadMoreStream}
             className="px-6 py-3 rounded-xl bg-amber-800 hover:bg-amber-900 dark:bg-amber-700 dark:hover:bg-amber-800 text-white font-sans font-bold text-xs tracking-wide shadow-md transition-all cursor-pointer flex items-center gap-2 hover:scale-[1.01] active:scale-[0.99]"
           >
@@ -241,6 +242,7 @@ export const IconographyPaginationControls: React.FC<IconographyPaginationContro
             <span>{_er('icon_pg.load_more').replace('{rem}', String(totalFiltered - visibleStreamCount))}</span>
           </button>
           <button
+            type="button"
             onClick={onSwitchToWindowed}
             className="text-2xs font-mono text-amber-800 dark:text-amber-400 hover:underline cursor-pointer"
           >

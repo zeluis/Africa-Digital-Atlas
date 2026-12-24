@@ -14,3 +14,5 @@ export const ATLAS_CONNECTORS_COUNT = 17;
 export const ATLAS_PHYLA_COUNT = 6;
 export const ATLAS_LANGUAGE_COUNT = 2000;
 export const ATLAS_SOVEREIGN_COUNT = 54;
+export const ATLAS_DOI = '10.6084/m9.figshare.34065711';
+export const ATLAS_DOI_URL = `https://doi.org/${ATLAS_DOI}`;

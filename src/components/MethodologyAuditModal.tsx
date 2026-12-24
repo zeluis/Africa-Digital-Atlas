@@ -4,23 +4,20 @@ import { AtlasTabList } from './common/AtlasTabList';
 import { AtlasDialog } from './common/AtlasDialog';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
-import { 
-  ShieldCheck, 
-  Database, 
-  CheckCircle2, 
-  AlertTriangle, 
-  Copy, 
-  Check, 
-  Fingerprint, 
-  Scale, 
-  X, 
-  BookOpen,
+import {
+  ShieldCheck,
+  CheckCircle2,
+  AlertTriangle,
+  Copy,
+  Check,
+  Fingerprint,
+  Scale,
+  X,
   RefreshCw,
   Sliders,
-  Layers,
   FileCheck,
   Anchor,
-  GitBranch
+  GitBranch,
 } from 'lucide-react';
 import { 
   MULTILATERAL_HARMONIZATION_RULES, 
@@ -52,7 +49,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
 }) => {
   useMethodologyDetailsLoaded();
   const [activeTab, setActiveTab] = useState<MethodologyTab>('provenance');
-  const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey, copyToClipboard } = useCopyToClipboard();
   const [verificationStates, setVerificationStates] = useState<Record<string, HashVerificationState>>({});
   const [isVerifyingAll, setIsVerifyingAll] = useState(false);
   const reducedMotion = usePrefersReducedMotion();
@@ -261,41 +258,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-4">
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400 block">
-                      • {e('methodology.status_observed')} (status: &apos;observed&apos;)
-                    </span>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.flag_observed')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400 block">
-                      • {e('methodology.status_estimated')} (status: &apos;estimated&apos;)
-                    </span>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.flag_estimated')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400 block">
-                      • {e('methodology.status_forecast')} (status: &apos;forecast&apos;)
-                    </span>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.flag_forecast')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                    <span className="text-xs font-mono font-bold text-purple-600 dark:text-purple-400 block">
-                      • {e('methodology.status_derived')} (status: &apos;derived&apos;)
-                    </span>
-                    <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.flag_derived')}
-                    </p>
-                  </div>
+                  {([
+                    ['text-emerald-600 dark:text-emerald-400', `${e('methodology.status_observed')} (status: 'observed')`, e('methodology.flag_observed')],
+                    ['text-amber-600 dark:text-amber-400', `${e('methodology.status_estimated')} (status: 'estimated')`, e('methodology.flag_estimated')],
+                    ['text-indigo-600 dark:text-indigo-400', `${e('methodology.status_forecast')} (status: 'forecast')`, e('methodology.flag_forecast')],
+                    ['text-purple-600 dark:text-purple-400', `${e('methodology.status_derived')} (status: 'derived')`, e('methodology.flag_derived')],
+                  ] as const).map(([cls, title, body]) => (
+                    <div key={title} className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
+                      <span className={`text-xs font-mono font-bold ${cls} block`}>• {title}</span>
+                      <p className="text-xs text-stone-600 dark:text-stone-400 leading-relaxed">{body}</p>
+                    </div>
+                  ))}
                 </div>
               </div>
             )}
@@ -324,24 +297,16 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                       {tOr('methodology.layers_apart', 'Three layers are kept apart:')}
                     </span>
                     <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
-                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-emerald-700 dark:text-emerald-400 font-mono block">{e('methodology.status_observed')} ({facts.voyages.yearsObserved})</strong>
-                        <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          {e('methodology.layer_observed')}
-                        </p>
-                      </div>
-                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-amber-700 dark:text-amber-400 font-mono block">{e('methodology.status_imputed')} ({facts.voyages.yearsObserved})</strong>
-                        <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          {e('methodology.layer_imputed')}
-                        </p>
-                      </div>
-                      <div className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
-                        <strong className="text-indigo-700 dark:text-indigo-400 font-mono block">{e('methodology.status_estimated')} ({facts.voyages.yearsEstimates})</strong>
-                        <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                          {e('methodology.layer_estimated').replace('{yearsEstimates}', facts.voyages.yearsEstimates)}
-                        </p>
-                      </div>
+                      {([
+                        ['text-emerald-700 dark:text-emerald-400', `${e('methodology.status_observed')} (${facts.voyages.yearsObserved})`, e('methodology.layer_observed')],
+                        ['text-amber-700 dark:text-amber-400', `${e('methodology.status_imputed')} (${facts.voyages.yearsObserved})`, e('methodology.layer_imputed')],
+                        ['text-indigo-700 dark:text-indigo-400', `${e('methodology.status_estimated')} (${facts.voyages.yearsEstimates})`, e('methodology.layer_estimated').replace('{yearsEstimates}', facts.voyages.yearsEstimates)],
+                      ] as const).map(([cls, title, body]) => (
+                        <div key={title} className="density-card-sm p-3.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800 space-y-1">
+                          <strong className={`${cls} font-mono block`}>{title}</strong>
+                          <p className="text-stone-600 dark:text-stone-400 leading-relaxed">{body}</p>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 </div>
@@ -510,43 +475,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 <div className="density-grid grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
-                    <strong className="text-amber-800 dark:text-amber-300 font-mono text-xs uppercase block">
-                      {e('methodology.fair_f_title')}
-                    </strong>
-                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.fair_f')
-                        .replace('{orcid}', facts.orcid)
-                        .replace('{doi}', facts.doi || '')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
-                    <strong className="text-emerald-800 dark:text-emerald-300 font-mono text-xs uppercase block">
-                      {e('methodology.fair_a_title')}
-                    </strong>
-                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.fair_a')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
-                    <strong className="text-blue-800 dark:text-blue-300 font-mono text-xs uppercase block">
-                      {e('methodology.fair_i_title')}
-                    </strong>
-                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.fair_i')}
-                    </p>
-                  </div>
-
-                  <div className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
-                    <strong className="text-purple-800 dark:text-purple-300 font-mono text-xs uppercase block">
-                      {e('methodology.fair_r_title')}
-                    </strong>
-                    <p className="text-stone-600 dark:text-stone-400 leading-relaxed">
-                      {e('methodology.fair_r')}
-                    </p>
-                  </div>
+                  {([
+                    ['text-amber-800 dark:text-amber-300', e('methodology.fair_f_title'), e('methodology.fair_f').replace('{orcid}', facts.orcid).replace('{doi}', facts.doi || '')],
+                    ['text-emerald-800 dark:text-emerald-300', e('methodology.fair_a_title'), e('methodology.fair_a')],
+                    ['text-blue-800 dark:text-blue-300', e('methodology.fair_i_title'), e('methodology.fair_i')],
+                    ['text-purple-800 dark:text-purple-300', e('methodology.fair_r_title'), e('methodology.fair_r')],
+                  ] as const).map(([cls, title, body]) => (
+                    <div key={title} className="density-card-sm p-4 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-1.5">
+                      <strong className={`${cls} font-mono text-xs uppercase block`}>{title}</strong>
+                      <p className="text-stone-600 dark:text-stone-400 leading-relaxed">{body}</p>
+                    </div>
+                  ))}
                 </div>
 
                 {/* Public Errata & Corrections Log (CORRECTIONS.md) */}
@@ -572,22 +511,17 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-2xs text-stone-600 dark:text-stone-400">
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-01</span>
-                      {e('methodology.corr_1')}
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-02</span>
-                      {e('methodology.corr_2')}
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-03</span>
-                      {e('methodology.corr_3')}
-                    </div>
-                    <div className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
-                      <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">CORR-2026-05/06</span>
-                      {e('methodology.corr_4')}
-                    </div>
+                    {([
+                      ['CORR-2026-01', e('methodology.corr_1')],
+                      ['CORR-2026-02', e('methodology.corr_2')],
+                      ['CORR-2026-03', e('methodology.corr_3')],
+                      ['CORR-2026-05/06', e('methodology.corr_4')],
+                    ] as const).map(([id, text]) => (
+                      <div key={id} className="p-3 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200/80 dark:border-stone-800">
+                        <span className="font-mono font-bold text-stone-800 dark:text-stone-200 block">{id}</span>
+                        {text}
+                      </div>
+                    ))}
                   </div>
                 </div>
               </div>

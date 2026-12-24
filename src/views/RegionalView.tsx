@@ -5,22 +5,21 @@ import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { getRegionalSummaries, getBlocSummaries } from '../data/atlas-selectors';
-import { AfricanRegion, UNRegionName } from '../data/types';
-import { CountryFlag } from '../components/CountryFlag';
+import { AfricanRegion } from '../data/types';
 import { RegionalSilhouette } from '../components/RegionalSilhouette';
 import { RegionalQuickMetrics } from '../components/regional/RegionalQuickMetrics';
 import { RegionalOverviewSection } from '../components/regional/RegionalOverviewSection';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
-import { UN_M49_REGIONS } from '../data/svgGeographySystem';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
+import { useOptionalActiveFocus } from '../contexts/ActiveFocusContext';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { useTOr } from '../i18n/LanguageContext';
-import { formatPopulation, formatGDP, formatHDI } from '../data/atlas-formatters';
+import { formatPopulation, formatGDP } from '../data/atlas-formatters';
 import { WIKIPEDIA_REGIONAL_ATLAS, RegionalWikiDossier, useWikipediaRegionalAtlasStatus } from '../data/wikipediaRegionalAtlas';
 import {
   Globe2,
-  Layers,
   DollarSign,
   Users,
   TrendingUp,
@@ -34,7 +33,7 @@ import {
   Languages,
   TableProperties,
   Zap,
-  RefreshCw,
+  Star,
 } from 'lucide-react';
 import type { RegionalCoreSectionId } from '../components/regional/RegionalCoreSections';
 
@@ -62,7 +61,6 @@ const RegionalMatrixSection = lazyWithRetry(
   () => import('../components/regional/RegionalMatrixSection').then(m => ({ default: m.RegionalMatrixSection })),
   'RegionalMatrixSection'
 );
-import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 interface RegionalViewProps {
   onSelectCountry: (entityId: string) => void;
@@ -166,7 +164,6 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     base[GROUP_FOR_SECTION[resolvedInitialSection]] = resolvedInitialSection;
     return base;
   });
-  const [hoveredMapRegion, setHoveredMapRegion] = useState<UNRegionName | null>(null);
 
   const activeGroup: RegionalPrimaryGroup = GROUP_FOR_SECTION[activeSection] || 'overview';
 
@@ -215,11 +212,21 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
     }
   }, [initialSection]);
 
+  const activeFocusCtx = useOptionalActiveFocus();
+  const savedCtx = useOptionalSavedEntities();
+
+  useEffect(() => {
+    if (viewMode === 'region-dossier' && selectedRegion && activeFocusCtx) {
+      if (activeFocusCtx.focus?.region !== selectedRegion || activeFocusCtx.focus?.countryId) {
+        activeFocusCtx.setFocusRegion(selectedRegion, 'regions');
+      }
+    }
+  }, [viewMode, selectedRegion, activeFocusCtx]);
+
   const regionalSummaries = useMemo(() => getRegionalSummaries(), [extendedLoaded, obsRevision]);
   const blocSummaries = useMemo(() => getBlocSummaries(), [extendedLoaded, obsRevision]);
 
   const currentRegionSummary = regionalSummaries.find(r => r.region === selectedRegion) || regionalSummaries[0];
-  const m49RegionMeta = UN_M49_REGIONS[selectedRegion];
   const selectedRegionTonal = getRegionTonalPalette(selectedRegion);
   const wikiDossier: RegionalWikiDossier = WIKIPEDIA_REGIONAL_ATLAS[selectedRegion];
   const selectedRegionCalmClass = getRegionCalmClass(selectedRegion);
@@ -356,7 +363,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
   }
 
   return (
-    <section aria-label={tOr('regional.aria_label', 'UN M49 African Regional Portals and Macro-Geoscheme Observatory')} className="density-section space-y-6 animate-in fade-in duration-200">
+    <section aria-label={tOr('regional.aria_label', 'UN M49 African Regional Portals and Macro-Geoscheme Observatory')} className="density-section space-y-6">
       {/* 1. MASTER REGIONAL SELECTOR PANEL */}
       <div 
         id="regional-selector-panel"
@@ -472,7 +479,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
           id="regional-main-tabpanel"
           role="tabpanel"
           aria-labelledby={`btn-region-${selectedRegion.toLowerCase().replace(/\s+/g, '-')}`}
-          className="density-section space-y-6 animate-in fade-in duration-200"
+          className="density-section space-y-6"
         >
           {/* Full Hero on Overview; Compact Sticky Regional Header on Deep-Dive Tabs */}
           {activeSection === 'overview' ? (
@@ -488,14 +495,35 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
               <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-8 relative z-10">
                 <div className="flex-1 space-y-4 max-w-3xl">
                   {/* Clean Unboxed Metadata */}
-                  <div className="flex flex-wrap items-center gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
-                    <span className={`font-bold ${selectedRegionTonal.badge.text}`}>
-                      UN M49: {wikiDossier.m49Code}
-                    </span>
-                    <span aria-hidden="true">·</span>
-                    <span>{wikiDossier.auRegion}</span>
-                    <span aria-hidden="true">·</span>
-                    <span>{currentRegionSummary.countryCount} {tOr('regional.member_states_suffix', 'Member States & Territories')}</span>
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-zinc-600 dark:text-zinc-400">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className={`font-bold ${selectedRegionTonal.badge.text}`}>
+                        UN M49: {wikiDossier.m49Code}
+                      </span>
+                      <span aria-hidden="true">·</span>
+                      <span>{wikiDossier.auRegion}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{currentRegionSummary.countryCount} {tOr('regional.member_states_suffix', 'Member States & Territories')}</span>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => savedCtx.toggleSaveRegion(selectedRegion)}
+                      aria-pressed={savedCtx.isRegionSaved(selectedRegion)}
+                      aria-label={savedCtx.isRegionSaved(selectedRegion)
+                        ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}`
+                        : `${tOr('inspector.save_workspace', 'Pin to Saved Workspace')}: ${tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}`}
+                      title={savedCtx.isRegionSaved(selectedRegion)
+                        ? tOr('inspector.remove_saved', 'Remove from Saved Workspace')
+                        : tOr('inspector.save_workspace', 'Pin to Saved Workspace')}
+                      className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl border text-2xs font-sans font-semibold transition-colors cursor-pointer ${
+                        savedCtx.isRegionSaved(selectedRegion)
+                          ? 'bg-amber-500/15 border-amber-500/50 text-amber-800 dark:text-amber-300'
+                          : 'bg-white/80 hover:bg-white dark:bg-zinc-900 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                      }`}
+                    >
+                      <Star className={`w-3.5 h-3.5 ${savedCtx.isRegionSaved(selectedRegion) ? 'fill-amber-500 text-amber-500' : ''}`} />
+                      <span>{savedCtx.isRegionSaved(selectedRegion) ? tOr('explore.saved_label', 'Saved') : tOr('country.save_quick', 'Save')}</span>
+                    </button>
                   </div>
 
                   <div>
@@ -580,13 +608,34 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => selectSubSection('overview')}
-                className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
-              >
-                {tOr('regional.full_overview', '← Full Regional Overview')}
-              </button>
+              <div className="flex items-center gap-2.5 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => savedCtx.toggleSaveRegion(selectedRegion)}
+                  aria-pressed={savedCtx.isRegionSaved(selectedRegion)}
+                  aria-label={savedCtx.isRegionSaved(selectedRegion)
+                    ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}`
+                    : `${tOr('inspector.save_workspace', 'Pin to Saved Workspace')}: ${tOr(REGION_KEY_MAP[selectedRegion], selectedRegion)}`}
+                  title={savedCtx.isRegionSaved(selectedRegion)
+                    ? tOr('inspector.remove_saved', 'Remove from Saved Workspace')
+                    : tOr('inspector.save_workspace', 'Pin to Saved Workspace')}
+                  className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-xl border text-2xs font-semibold transition-colors cursor-pointer ${
+                    savedCtx.isRegionSaved(selectedRegion)
+                      ? 'bg-amber-500/15 border-amber-500/50 text-amber-800 dark:text-amber-300'
+                      : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300'
+                  }`}
+                >
+                  <Star className={`w-3.5 h-3.5 ${savedCtx.isRegionSaved(selectedRegion) ? 'fill-amber-500 text-amber-500' : ''}`} />
+                  <span>{savedCtx.isRegionSaved(selectedRegion) ? tOr('explore.saved_label', 'Saved') : tOr('country.save_quick', 'Save')}</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => selectSubSection('overview')}
+                  className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer shrink-0"
+                >
+                  {tOr('regional.full_overview', '← Full Regional Overview')}
+                </button>
+              </div>
             </div>
           )}
 

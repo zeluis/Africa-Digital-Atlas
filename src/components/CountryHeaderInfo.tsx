@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CountryHeaderMetadata, getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import { getCountryHeaderData, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import {
   Landmark,
   Scale,
@@ -8,16 +8,11 @@ import {
   Languages,
   Church,
   Clock,
-  Thermometer,
   Sun,
   CloudSun,
   Cloud,
   CloudRain,
-  Wind,
-  Compass,
-  Sparkles,
-  Flame,
-  Info
+  Wind
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../i18n/LanguageContext';
 

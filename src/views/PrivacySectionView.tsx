@@ -1,15 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
-import '../styles/lazyViews.css';
 import { m, AnimatePresence } from 'motion/react';
+import { ATLAS_DOI, ATLAS_DOI_URL } from '../data/platformMetadata';
 import { 
   ShieldCheck, 
   Globe2, 
   Lock, 
-  Database, 
   CheckCircle2, 
   ArrowLeft, 
   ExternalLink,
-  Server,
   Key,
   Users,
   BookOpen,
@@ -17,10 +15,6 @@ import {
   Copy,
   Check,
   AlertTriangle,
-  Info,
-  Sliders,
-  Sparkles,
-  Layers,
   Scale,
   Compass,
   FileCode,
@@ -66,10 +60,9 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   const { density } = useDensity();
   const { resetSavedEntities } = useOptionalSavedEntities();
   const [activeTab, setActiveTab] = useState<PillarTab>('privacy');
-  const { copiedKey: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 3000 });
+  const { copiedKey: copiedCitation, copyToClipboard } = useCopyToClipboard({ resetMs: 3000 });
   const [localCacheCleared, setLocalCacheCleared] = useState<boolean>(false);
   const [storageItems, setStorageItems] = useState<LocalStorageEntry[]>([]);
-  const [showRawJson, setShowRawJson] = useState<boolean>(false);
   const clearNoticeTimerRef = useRef<number | null>(null);
 
   // Scan localStorage on mount & when cache is cleared
@@ -185,14 +178,12 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   title = {Africa Data Atlas \\& Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows},
   year = {2026},
   publisher = {Afriata},
-  doi = {10.6084/m9.figshare.34065711},
-  url = {https://doi.org/10.6084/m9.figshare.34065711},
+  doi = {${ATLAS_DOI}},
+  url = {${ATLAS_DOI_URL}},
   note = {Repository: https://github.com/zeluis/Africa-Digital-Atlas; ORCID: 0000-0001-9421-6555}
 }`;
 
-  const apaText = `Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711 (ORCID: https://orcid.org/0000-0001-9421-6555)`;
-
-  const chicagoText = `Correia, ZéLuis F. 2026. "Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows." Afriata. https://doi.org/10.6084/m9.figshare.34065711 (ORCID: https://orcid.org/0000-0001-9421-6555).`;
+  const apaText = `Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. ${ATLAS_DOI_URL} (ORCID: https://orcid.org/0000-0001-9421-6555)`;
 
   // Material Design 3 inspired tab definitions with warm tonal active tokens
   const TAB_ITEMS: { id: PillarTab; label: string; subtitle: string; icon: React.FC<{ className?: string }> }[] = [
@@ -223,7 +214,7 @@ export const PrivacySectionView: React.FC<PrivacySectionViewProps> = ({
   ];
 
   return (
-    <section aria-label={tOr('privacy.aria_label', 'Legal Governance Privacy and Academic Protocol')} className="density-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10 animate-in fade-in duration-300" id="privacy-section-view" data-density={density}>
+    <section aria-label={tOr('privacy.aria_label', 'Legal Governance Privacy and Academic Protocol')} className="density-section max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-14 space-y-10" id="privacy-section-view" data-density={density}>
       
       {/* Breadcrumb & Context Navigation */}
       <div className="flex items-center justify-between gap-4 text-xs font-mono text-zinc-500 dark:text-zinc-400">

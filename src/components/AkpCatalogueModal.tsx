@@ -114,8 +114,6 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
     }
   };
 
-  const activePillarMeta = AKP_PILLARS_META.find((p) => p.id === selectedPillar);
-
   if (!isOpen) return null;
 
   return (

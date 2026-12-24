@@ -38,7 +38,24 @@ import {
   ConnectedObservatoryPanel,
   type ConnectedObservatorySummary,
 } from './ConnectedObservatoryPanel';
-import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../../i18n/LanguageContext';
+import {
+  resolveOfflineCountryBriefLocale,
+  useOfflineCountryBriefs,
+} from '../../i18n/offlineSummariesLoader';
+
+const INCOME_LEVEL_KEY: Record<string, string> = {
+  'High income': 'country_meta.income_high',
+  'Upper middle income': 'country_meta.income_upper_mid',
+  'Lower middle income': 'country_meta.income_lower_mid',
+  'Low income': 'country_meta.income_low',
+};
+
+const GEO_TYPE_KEY: Record<string, string> = {
+  Coastal: 'country_meta.geo_coastal',
+  Landlocked: 'country_meta.geo_landlocked',
+  Island: 'country_meta.geo_island',
+};
 
 export interface CountryOverviewTabProps {
   entity: AtlasEntity;
@@ -83,6 +100,10 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
 }) => {
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const translationCtx = useOptionalTranslation();
+  const briefLang = resolveOfflineCountryBriefLocale(translationCtx?.language ?? 'en');
+  const offlineBriefs = useOfflineCountryBriefs(briefLang);
+  const offlineCountryBrief = offlineBriefs?.[entity.id] ?? null;
 
   return (
     <div className="density-grid grid grid-cols-1 lg:grid-cols-12 gap-6">
@@ -109,6 +130,18 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               .replace('{gdp}', formatGDP(gdp))
               .replace('{blocs}', entity.blocs.join(', '))}
           </p>
+          {offlineCountryBrief && (
+            <p
+              lang={briefLang}
+              dir={briefLang === 'ar' ? 'rtl' : 'ltr'}
+              className="density-prose text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed border-t border-zinc-200/60 dark:border-zinc-800/80 pt-2.5"
+            >
+              <span className="font-mono text-3xs uppercase tracking-wider text-emerald-700 dark:text-emerald-400 mr-1.5">
+                {`${tOr('country.offline_brief_label', 'Offline brief')} · ${briefLang.toUpperCase()}`}
+              </span>
+              {offlineCountryBrief}
+            </p>
+          )}
           <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
             <span>{tOr('country.capita_short', 'Capita')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
             <span aria-hidden="true" className="text-zinc-400">·</span>
@@ -167,7 +200,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
             <div>
               <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.income_class', 'Income Classification')}</span>
               <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
-                {entity.incomeLevel} • {entity.geographicType}
+                {INCOME_LEVEL_KEY[entity.incomeLevel] ? e(INCOME_LEVEL_KEY[entity.incomeLevel]) : entity.incomeLevel}
+                {' · '}
+                {GEO_TYPE_KEY[entity.geographicType] ? e(GEO_TYPE_KEY[entity.geographicType]) : entity.geographicType}
               </div>
             </div>
             <div>
@@ -191,6 +226,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
                   const borderEntity = atlas.getEntity(borderId);
                   return (
                     <button
+                      type="button"
                       key={borderId}
                       onClick={() => onSelectCountry(borderId)}
                       className="flex items-center gap-1.5 bg-white/80 dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs px-2.5 py-1 rounded-lg border border-zinc-200/80 dark:border-zinc-700 transition-colors cursor-pointer shadow-xs"

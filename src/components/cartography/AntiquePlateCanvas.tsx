@@ -13,7 +13,6 @@ export const AntiquePlateCanvas: React.FC<AntiquePlateCanvasProps> = ({
   isThumbnail = false,
   className = ''
 }) => {
-  const [isLoaded, setIsLoaded] = useState<boolean>(false);
   const [imageIdx, setImageIdx] = useState<number>(0);
   const [hasFailedAll, setHasFailedAll] = useState<boolean>(false);
 
@@ -33,7 +32,6 @@ export const AntiquePlateCanvas: React.FC<AntiquePlateCanvasProps> = ({
   ])).filter(Boolean);
 
   useEffect(() => {
-    setIsLoaded(true);
     setImageIdx(0);
     setHasFailedAll(false);
   }, [plate.id, isThumbnail, plate.imageUrl, plate.thumbnailUrl]);

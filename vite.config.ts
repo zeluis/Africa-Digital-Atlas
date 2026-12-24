@@ -484,7 +484,12 @@ export default defineConfig(({ command }) => {
     },
     build: {
       target: 'es2022',
-      assetsInlineLimit: (filePath) => (filePath.replace(/\\/g, '/').includes('/i18n/papers/') ? false : undefined),
+      assetsInlineLimit: (filePath) => {
+        const norm = filePath.replace(/\\/g, '/');
+        return norm.includes('/i18n/papers/') || norm.endsWith('/data/molecularDivergenceNodes.json')
+          ? false
+          : undefined;
+      },
       cssMinify: 'lightningcss',
       cssTarget: ['chrome115', 'safari16.4', 'firefox115'],
       modulePreload: {

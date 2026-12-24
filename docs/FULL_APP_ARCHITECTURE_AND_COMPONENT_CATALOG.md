@@ -2,7 +2,7 @@
 **Technical Specification, View Registry, Common Primitives, Hooks, Utilities, Services, Security & Build Pipeline**
 
 *Scientific Direction & Cartographic Curation: **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-12-11*  
+*Observatory Edition: 2026.2 • Updated 2026-12-24*  
 *DOI: [10.6084/m9.figshare.34065711](https://doi.org/10.6084/m9.figshare.34065711) • Dual-Licensed: MIT (Code) & CC BY 4.0 (Cartography & SVG Assets)*
 
 ---
@@ -14,13 +14,13 @@ Afriata (the Africa Data Atlas) is a full-stack, offline-ready cartographic obse
 ### Current System Verification Matrix
 | Verification Domain | Standard / Tool | Status | Metrics / Details |
 | :--- | :--- | :---: | :--- |
-| **TypeScript Compilation** | `tsc --noEmit` (TypeScript 5.8.2) | **PASSED** | Zero compiler errors in strict module mode across views, hooks, stores, and Express handlers. |
-| **Dual-Export & Chunk Check** | `scripts/verify-views-and-chunks.mjs` | **PASSED** | Verifies named + default exports across all 21 views and modularized/lazy components (`NavigationAccordionSection`, `SavedWorkspaceSection`, `PreColonialKingdomBeaconsLayer`, `CurtainSideBySideViewport`, `ArchivalPlateInspector`, `AfricanPortInspectorDrawer`, `MasterReportInstitutionalChapters`, `MasterReportGeopoliticsBibliography`, etc.) plus `vite.config.ts` pre-bundling rules. |
+| **TypeScript Compilation** | `scripts/typecheck-strict.mjs` (TypeScript 5.8.2) | **PASSED** | Zero compiler errors and zero non-allowlisted `noUnusedLocals`/`noUnusedParameters` across `src/` and `src/__tests__/` (allowlisted only for SHA-256-locked `slaveVoyagesData.ts` and barrel `slaveVoyagesApi.ts`). |
+| **Dual-Export & Chunk Check** | `scripts/verify-views-and-chunks.mjs` | **PASSED** | Verifies named + default exports across all 21 views and 13 lazy-loaded navigation/modal components (`EntityBlocsBrowser.tsx` in `src/components/`, `CartographicColophonModal`, `MethodologyAuditModal`, etc.), `238` UI modules with `0` unguarded async hydration effects, `4` CI workflows, and `vite.config.ts` pre-bundling rules. |
 | **Research Lexicon & Baseline** | `scripts/research-check.mjs` | **PASSED** | Zero errors and zero warnings across `src/`, `docs/`, `documentation/`, `help-center/`, `api-reference/`, `home/`, and `README.md`. |
 | **Cryptographic Integrity** | `scripts/research-integrity.mjs` | **PASSED** | All 8 tracked foundational datasets verified against SHA-256 digests (`research/datasets.json`). |
-| **Unit Test Suite** | Vitest 5.1 (`npm run test:unit`) | **PASSED** | **9 Vitest suites (`jsdom`)**: density tokens, i18n parity, ARIA/dialog semantics, URL routing, cross-links, pan/zoom engines, map analytics, navigation accordions, offline cache eviction, export loaders, SVG sanitizer, server validation. |
+| **Unit Test Suite** | Vitest 5.1 (`npm run test:unit`) | **PASSED** | **13 Vitest suites (`222` tests, `jsdom`)**: density tokens, i18n parity (incl. `country.offline_brief_label`, `src.*.coverage`, `cm_layer.rank_*`, `country_meta.*`, `provenance_ui.tier_*`, and `provenance_ui.obs_*`), ARIA/dialog semantics, URL routing, cross-links, pan/zoom engines, map analytics, navigation accordions, hydration integrity (including 15-locale 54-country offline briefs, `languagesCatalog`, `afriataExplorerMaps`, `spatialMineralNodes`, `sahelCorridorStations`, and `molecularDivergenceNodes`), offline cache eviction, export loaders, SVG sanitizer, server validation. |
 | **Optional E2E & Accessibility** | Playwright + Axe-core (`npm run test:e2e`) | **SUPPORTED** | 15-step smoke + density persistence + WCAG 2.2 accessibility audit (run manually when desired). |
-| **Production Bundler & Perf** | Vite 6.2.3 + VitePress 1.6.4 | **PASSED** | Enforced against `perf/budget.json`, `perf/features.json`, and `perf/offline.json` (`scripts/perf-budget.mjs`, `scripts/offline-audit.mjs --check`). |
+| **Production Bundler & Perf** | Vite 6.2.3 + VitePress 1.6.4 | **PASSED** | Enforced against tightened `perf/budget.json`, `perf/features.json`, and `perf/offline.json` (Wave 46 verified baseline: `dist/assets/*.js = 4,633,902 B` across `207` files, `84,690 B` headroom under `4,718,592 B`; `totalJsRawMB 4.4`, `startupJsGzipKB 154`, `entryRawKB 143`, `cssRawKB 233`, `223/223` precached files, `157` deferred JSONs, `12/12` remote hosts). |
 | **Dual-Licensing Compliance** | `LICENSE-CODE` & `LICENSE-ASSETS` | **PASSED** | MIT License for application code; CC BY 4.0 for cartographic SVG assets and Ethnic Tree graphics. |
 
 ---
@@ -146,4 +146,4 @@ The Node.js 22 / Express 4 server (`server.ts`) enforces strict defense-in-depth
 
 ---
 
-*Catalog updated for the Afriata Observatory • Permanent Engineering Reference (`2026-12-11`)*
+*Catalog updated for the Afriata Observatory • Permanent Engineering Reference (`2026-12-23`)*

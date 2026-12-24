@@ -136,6 +136,7 @@ export const ApiConnectorsSection: React.FC<ApiConnectorsSectionProps> = ({
 
                   {connector.id === 'ec_jrc_akp' && (
                     <button
+                      type="button"
                       onClick={onOpenAkpModal}
                       className="px-2 py-0.5 rounded text-3xs font-bold font-mono bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800/60 hover:opacity-90 transition-opacity flex items-center gap-1 cursor-pointer"
                     >
@@ -145,6 +146,7 @@ export const ApiConnectorsSection: React.FC<ApiConnectorsSectionProps> = ({
                 </div>
 
                 <button
+                  type="button"
                   onClick={() => onTestApiConnector(connector.id)}
                   disabled={isTesting}
                   className="px-2.5 py-1 text-2xs font-semibold rounded-lg bg-zinc-200 dark:bg-zinc-800 hover:bg-zinc-300 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 flex items-center gap-1 transition-colors cursor-pointer"

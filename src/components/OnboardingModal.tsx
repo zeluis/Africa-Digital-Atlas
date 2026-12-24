@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef } from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { AtlasDialog } from './common/AtlasDialog';
 import { 
-  Compass, 
-  BarChart3, 
   ArrowRight, 
   ArrowLeft, 
   Sparkles, 
@@ -11,8 +9,6 @@ import {
   X, 
   ChevronRight, 
   Keyboard,
-  Database,
-  Globe2,
 } from 'lucide-react';
 import { CanonicalNavTab } from './NavigationDrawer';
 import { useTranslation, useTOr } from '../i18n/LanguageContext';
@@ -367,7 +363,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">Esc</kbd> {tOr('onboarding.key_exit', 'Exit to Atlas')}</span>
                 <span><kbd className="px-1.5 py-0.5 bg-stone-100 dark:bg-zinc-800 border border-stone-300 dark:border-zinc-700 rounded text-amber-800 dark:text-amber-300 font-semibold">{tOr('onboarding.key_swipe', 'Swipe')}</kbd> {tOr('onboarding.key_gesture', 'Mobile gesture')}</span>
               </div>
-              <button 
+              <button type="button" 
                 onClick={() => setShowKeyboardShortcuts(false)}
                 className="text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 text-xs cursor-pointer"
               >
@@ -486,6 +482,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                                   : 'nav.analytics';
                         return (
                           <button
+                            type="button"
                             key={topic.id}
                             onClick={() => handleChooseDestination(topic.id)}
                             className={`text-left p-3.5 rounded-2xl border ${topic.cardBorder} ${topic.cardHoverBorder} ${topic.cardBg} transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-2`}
@@ -517,6 +514,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
                       {/* Master Continental Dashboard Entry Card */}
                       <button
+                        type="button"
                         onClick={() => handleChooseDestination('overview')}
                         className="text-left p-3.5 rounded-2xl border border-dashed border-emerald-300 dark:border-emerald-700 bg-white dark:bg-zinc-900/90 hover:bg-emerald-50/50 dark:hover:bg-emerald-950/40 hover:border-emerald-500 transition-all duration-200 cursor-pointer group flex flex-col justify-between gap-2 shadow-xs"
                       >
@@ -599,6 +597,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
           <div className="flex items-center gap-2.5">
             {(currentStepIndex > 0 || showDualEntryPanels) && (
               <button
+                type="button"
                 onClick={handlePrev}
                 className="px-3.5 py-2 rounded-xl border border-stone-200 dark:border-zinc-700 bg-stone-100 dark:bg-zinc-800 text-stone-700 dark:text-zinc-200 hover:bg-stone-200 dark:hover:bg-zinc-700 hover:text-stone-900 dark:hover:text-white text-xs sm:text-sm font-medium transition-all cursor-pointer flex items-center gap-1.5"
               >
@@ -609,6 +608,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 
             {currentStepIndex < ONBOARDING_SCREENS.length - 1 ? (
               <button
+                type="button"
                 onClick={handleNext}
                 className={`px-5 py-2 rounded-xl ${activeScreen.actionBtnBg} ${activeScreen.actionBtnHover} ${activeScreen.actionBtnText} text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${activeScreen.actionBtnBorder}`}
               >
@@ -617,6 +617,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </button>
             ) : !showDualEntryPanels ? (
               <button
+                type="button"
                 onClick={() => setShowDualEntryPanels(true)}
                 className={`px-5 py-2 rounded-xl ${activeScreen.actionBtnBg} ${activeScreen.actionBtnHover} ${activeScreen.actionBtnText} text-xs sm:text-sm font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${activeScreen.actionBtnBorder}`}
               >

@@ -76,7 +76,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
   const { language } = useTranslation();
   const ed = useLocaleNamespace('editorial');
   const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [isPaused, setIsPaused] = useState<boolean>(false);
   const [mode, setMode] = useState<'summary' | 'full'>('summary');
 
   const targetLang = langTag || language;
@@ -90,7 +89,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
       queueTokenRef.current += 1;
       isPlayingRef.current = false;
       setIsPlaying(false);
-      setIsPaused(false);
     };
 
     window.addEventListener(AFRIATA_SPEECH_STOP_EVENT, handleGlobalStop);
@@ -121,7 +119,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
       if (queueTokenRef.current === token) {
         isPlayingRef.current = false;
         setIsPlaying(false);
-        setIsPaused(false);
       }
       return;
     }
@@ -136,7 +133,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
           if (queueTokenRef.current !== token) return;
           isPlayingRef.current = true;
           setIsPlaying(true);
-          setIsPaused(false);
         },
         onEnd: () => {
           if (queueTokenRef.current !== token) return;
@@ -145,14 +141,12 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
           } else {
             isPlayingRef.current = false;
             setIsPlaying(false);
-            setIsPaused(false);
           }
         },
         onError: () => {
           if (queueTokenRef.current !== token) return;
           isPlayingRef.current = false;
           setIsPlaying(false);
-          setIsPaused(false);
         }
       });
     } finally {
@@ -165,7 +159,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
     isPlayingRef.current = false;
     stopAfriataSpeech();
     setIsPlaying(false);
-    setIsPaused(false);
   };
 
   const handleTogglePlay = () => {
@@ -180,7 +173,6 @@ export const ReportVoiceReader: React.FC<ReportVoiceReaderProps> = ({
     const token = ++queueTokenRef.current;
     isPlayingRef.current = true;
     setIsPlaying(true);
-    setIsPaused(false);
     playChunkAt(chunks, 0, token);
   };
 

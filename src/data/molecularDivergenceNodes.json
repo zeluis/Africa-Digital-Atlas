@@ -1,0 +1,74 @@
+[
+  {
+    "id": "h1-l0-l1",
+    "haplogroup": "Haplogroup L0 & L1 (Mitochondrial Eve)",
+    "name": "East-Central African Ancestral Roots",
+    "timeframe": "~150,000–200,000 Years BP",
+    "region": "Eastern & Central Africa (Great Rift Valley & Congo Basin)",
+    "coords": { "x": 2214, "y": 2228 },
+    "description": "The deepest rooting branches of human mitochondrial DNA (mtDNA), representing the earliest maternal divergences among Homo sapiens populations.",
+    "significance": "Establishes the genetic baseline for all modern human lineages worldwide, with deepest diversity concentrated in Khoisan and Pygmy populations.",
+    "downstreamBranches": [
+      "L0a (Southern/Eastern Africa)",
+      "L1c (Central African Rainforest)",
+      "L2 (West Africa expansion)",
+      "L3 (Out-of-Africa & Macro-haplogroups M & N)"
+    ]
+  },
+  {
+    "id": "h2-l2-west",
+    "haplogroup": "Haplogroup L2 & E1b1a (Y-DNA)",
+    "name": "West African Niger-Congo Expansion Node",
+    "timeframe": "~15,000–5,000 Years BP",
+    "region": "West African Forest & Savannah Borderlands",
+    "coords": { "x": 1960, "y": 1980 },
+    "description": "Major genetic divergence associated with the agricultural intensification and demographic expansion of Niger-Congo speaking populations.",
+    "significance": "Correlates directly with the Bantu Expansion vector and the domestication of West African yam and pearl millet.",
+    "downstreamBranches": [
+      "E-M2 (E1b1a1 - predominant Y-DNA lineage across Sub-Saharan & Afro-descendant populations)",
+      "L2a1 (Western & Central African maternal lines)"
+    ]
+  },
+  {
+    "id": "h3-bantu-stream",
+    "haplogroup": "Bantu Expansion Genetic Wave",
+    "name": "Central-to-Southern Rainforest & Savannah Corridor",
+    "timeframe": "~4,000–1,500 Years BP",
+    "region": "Congo Basin to Southern Africa & East African Coast",
+    "coords": { "x": 2150, "y": 2680 },
+    "description": "The sweeping demographic and linguistic dispersal originating from the Nigeria-Cameroon borderlands into the Congo Basin, East African coast, and South Africa.",
+    "significance": "Unified the linguistic, iron-working, and agricultural profile of southern and central Africa.",
+    "downstreamBranches": [
+      "Bantu-speaking agriculturalist lineages",
+      "Admixture pulses with indigenous hunter-gatherer populations (Batwa, San)"
+    ]
+  },
+  {
+    "id": "h4-trans-saharan",
+    "haplogroup": "Trans-Saharan & Afroasiatic Node",
+    "name": "Sahelian & Horn of Africa Gene Flow",
+    "timeframe": "~10,000–3,000 Years BP",
+    "region": "Sahara, Sahel & Horn of Africa",
+    "coords": { "x": 2620, "y": 1720 },
+    "description": "Ancient bi-directional gene flow connecting North Africa, the Nile Valley, the Horn, and West African Sahelian trade networks.",
+    "significance": "Reflected in Afroasiatic and Nilo-Saharan linguistic distributions and pastoralist genetic adaptations.",
+    "downstreamBranches": [
+      "E-M78 (East African & North African lineages)",
+      "E-V38 (Pan-African savannah lineage)"
+    ]
+  },
+  {
+    "id": "h5-atlantic-diaspora",
+    "haplogroup": "Transatlantic Genetic Legacy (TAST)",
+    "name": "Macaronesian & Afro-Atlantic Diaspora Node",
+    "timeframe": "16th–19th Century CE",
+    "region": "West/Central Africa to Cabo Verde, Brazil, Caribbean & Americas",
+    "coords": { "x": 1250, "y": 1780 },
+    "description": "Molecular legacies preserved in American and Macaronesian populations, tracking the involuntary maritime dispersion of millions of African captives.",
+    "significance": "Demonstrates deep genealogical connections between specific African ethnolinguistic groups and modern African diaspora communities.",
+    "downstreamBranches": [
+      "Afriata-Cabo Verde transatlantic maritime crucible",
+      "Afro-descendant genomic lineages across the Americas"
+    ]
+  }
+]

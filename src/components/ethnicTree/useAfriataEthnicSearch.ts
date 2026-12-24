@@ -15,6 +15,7 @@ export interface UseAfriataEthnicSearchParams {
   selectedLinguisticFamily: string;
   wikiAtlasLoaded: boolean;
   geographyLoaded: boolean;
+  explorerMapsLoaded?: boolean;
 }
 
 export function useAfriataEthnicSearch({
@@ -24,6 +25,7 @@ export function useAfriataEthnicSearch({
   selectedLinguisticFamily,
   wikiAtlasLoaded,
   geographyLoaded,
+  explorerMapsLoaded,
 }: UseAfriataEthnicSearchParams) {
   const [workerSearchResults, setWorkerSearchResults] = useState<AfriataWorkerSearchItem[] | null>(null);
   const ethnicWorkerRef = useRef<Worker | null>(null);
@@ -95,12 +97,13 @@ export function useAfriataEthnicSearch({
   }, [wikiAtlasLoaded, geographyLoaded]);
 
   const searchResults = useMemo(() => {
+    void explorerMapsLoaded;
     return filterAfriataSearchResults({
       searchQuery,
       searchIndex,
       workerSearchResults,
     });
-  }, [searchQuery, searchIndex, workerSearchResults]);
+  }, [searchQuery, searchIndex, workerSearchResults, explorerMapsLoaded]);
 
   const linguisticFilteredGroups = useMemo(() => {
     if (selectedLinguisticFamily === 'All') return [];
@@ -111,13 +114,14 @@ export function useAfriataEthnicSearch({
   }, [selectedLinguisticFamily, searchIndex]);
 
   const availableCountries = useMemo(() => {
+    void explorerMapsLoaded;
     if (selectedRegion === 'All') return AFRIATA_COUNTRY_CONDUITS;
     const mappedCountrySlugs = HISTORICAL_REGION_COUNTRY_MAP[selectedRegion];
     if (mappedCountrySlugs && mappedCountrySlugs.length > 0) {
       return AFRIATA_COUNTRY_CONDUITS.filter(c => mappedCountrySlugs.includes(c.id));
     }
     return AFRIATA_COUNTRY_CONDUITS.filter(c => c.region === selectedRegion);
-  }, [selectedRegion]);
+  }, [selectedRegion, explorerMapsLoaded]);
 
   return {
     searchIndex,

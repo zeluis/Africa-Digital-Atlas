@@ -3,17 +3,12 @@ import { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
 import { AtlasDialog } from '../common/AtlasDialog';
 import {
   Anchor,
-  Compass,
-  Calendar,
   MapPin,
   Users,
   ShieldAlert,
   BookOpen,
   ExternalLink,
-  X,
-  FileText,
-  Clock,
-  Skull
+  X
 } from 'lucide-react';
 import { useTOr, useFormatNumber } from '../../i18n/LanguageContext';
 
@@ -57,6 +52,7 @@ export const VoyageDossierModal: React.FC<VoyageDossierModalProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={onClose}
             className="p-2 rounded-xl hover:bg-zinc-200 dark:hover:bg-zinc-800 text-zinc-400 hover:text-zinc-700 dark:hover:text-zinc-200 transition-colors cursor-pointer"
             aria-label={tOr('slave_trade.modal_close', 'Close Dossier')}

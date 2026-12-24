@@ -3,10 +3,10 @@ import { atlas } from '../data/atlas-store';
 import { CountryFlag } from './CountryFlag';
 import { CountrySilhouette } from './CountrySilhouette';
 import { AtlasDialog } from './common/AtlasDialog';
-import { UN_M49_NUMERIC_CODES, getEntityGeographyMetadata, useM49EntitiesLoaded } from '../data/svgGeographySystem';
+import { UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { ENTITY_BLOC_MEMBERSHIP } from '../data/entityBlocs';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
-import { getCountryHistoricalDevelopmentDossier, useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
+import { useCountryHistoricalLoaded } from '../data/countryHistoricalDevelopmentData';
 import { 
   formatPopulation, 
   formatGDP, 
@@ -33,11 +33,7 @@ import {
   Check, 
   X, 
   Landmark, 
-  ShieldCheck, 
   Globe2, 
-  Sparkles, 
-  Layers, 
-  Calendar,
   Zap,
   Building2,
   Trees,
@@ -86,8 +82,6 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
   if (!country) return null;
 
   const header = COUNTRY_HEADER_DATA[entityId];
-  const geo = getEntityGeographyMetadata(entityId);
-  const hist = getCountryHistoricalDevelopmentDossier(country.name || entityId);
   const heritageSites = atlas.getHeritageSites(entityId);
   const memberBlocs = (ENTITY_BLOC_MEMBERSHIP[entityId.toUpperCase()] || ['AU']) as string[];
 

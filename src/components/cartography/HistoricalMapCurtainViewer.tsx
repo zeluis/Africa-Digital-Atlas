@@ -1,4 +1,5 @@
-import React, { useState, useRef, useCallback, useEffect } from 'react';
+import React, { useState, useRef, useCallback, useEffect, Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import {
   useTransformPanZoom,
@@ -19,8 +20,12 @@ import {
   type ComparisonMode,
   type BorderVibrancy,
 } from './PreColonialKingdomBeaconsLayer';
-import { CurtainSideBySideViewport } from './CurtainSideBySideViewport';
 import { CurtainLayeredViewport } from './CurtainLayeredViewport';
+
+const CurtainSideBySideViewport = lazyWithRetry(
+  () => import('./CurtainSideBySideViewport').then((mod) => ({ default: mod.CurtainSideBySideViewport })),
+  'CurtainSideBySideViewport'
+);
 import { CurtainTopBar } from './CurtainTopBar';
 import { CurtainInspectorDrawer } from './CurtainInspectorDrawer';
 import { CurtainFilmstripRail, CurtainControlDeck } from './CurtainControlDeck';
@@ -97,7 +102,7 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   const [showTradeCorridors, setShowTradeCorridors] = useState<boolean>(true);
   const [activeCommodityFilter, setActiveCommodityFilter] = useState<string>('all');
   const [showModernBorders, setShowModernBorders] = useState<boolean>(true);
-  const [showGraticules, setShowGraticules] = useState<boolean>(true);
+  const [showGraticules] = useState<boolean>(true);
   const [selectedEntity, setSelectedEntity] = useState<PreColonialEntity | null>(null);
   const [hoveredEntity, setHoveredEntity] = useState<PreColonialEntity | null>(null);
   const [selectedTradeCorridor, setSelectedTradeCorridor] = useState<TradeCorridorPath | null>(null);
@@ -123,15 +128,10 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
   // Deep link & citation sharing state
   const {
     copiedKey: copiedItemKey,
-    liveAnnouncement: copyLiveAnnouncement,
     copyToClipboard,
   } = useCopyToClipboard({ resetMs: 2500 });
-  const copiedDeepLink = copiedItemKey === 'deeplink';
   const copiedCitation = copiedItemKey === 'citation';
   const [isExportingPlatePDF, setIsExportingPlatePDF] = useState<boolean>(false);
-
-  // Vector map country hover in side-by-side
-  const [hoveredCountryInfo, setHoveredCountryInfo] = useState<{ name: string; region: string } | null>(null);
 
   // Immersive layout state - Single-Active Drawer System
   const [isDossierOpen, setIsDossierOpen] = useState<boolean>(() => {
@@ -388,20 +388,6 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
     return selectedChronologyYear >= span.start && selectedChronologyYear <= span.end;
   }, [selectedChronologyYear]);
 
-  // Deep-link copy handler
-  const handleCopyDeepLink = async () => {
-    const origin = window.location.origin;
-    const pathname = window.location.pathname;
-    const params = new URLSearchParams();
-    params.set('plate', selectedPlate.id);
-    if (comparisonMode !== 'curtain') params.set('mode', comparisonMode);
-    if (selectedEntity) params.set('kingdom', selectedEntity.id);
-    if (selectedChronologyYear !== null) params.set('year', String(selectedChronologyYear));
-    if (activeToponymFocus?.name) params.set('toponym', activeToponymFocus.name);
-    const url = `${origin}${pathname}#archival-cartography?${params.toString()}`;
-    await copyToClipboard(url, 'deeplink', e('curtain_v.copied_link'));
-  };
-
   // Copy citation handler
   const handleCopyCitation = async () => {
     const text = `${selectedPlate.cartographer} (${selectedPlate.year}). "${selectedPlate.title}." ${selectedPlate.source}. Preserved at ${selectedPlate.institution}.`;
@@ -520,52 +506,54 @@ export const HistoricalMapCurtainViewer: React.FC<HistoricalMapCurtainViewerProp
           className={`flex-1 relative w-full ${isDossierOpen ? 'lg:w-7/12 xl:w-2/3' : ''} h-full overflow-hidden flex items-center justify-center select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500`}
         >
           {comparisonMode === 'sideBySide' ? (
-            <CurtainSideBySideViewport
-              selectedPlate={selectedPlate}
-              mapData={mapData}
-              borderVibrancy={borderVibrancy}
-              isSyncedPanZoom={isSyncedPanZoom}
-              onToggleSyncPanZoom={() => setIsSyncedPanZoom(s => !s)}
-              zoomLevel={zoomLevel}
-              plateZoom={plateZoom}
-              vectorZoom={vectorZoom}
-              panOffset={panOffset}
-              platePanOffset={platePanOffset}
-              vectorPanOffset={vectorPanOffset}
-              platePaneRef={platePaneRef}
-              vectorPaneRef={vectorPaneRef}
-              onSyncMouseDown={primaryPanZoom.handleMouseDown}
-              onSyncMouseMove={primaryPanZoom.handleMouseMove}
-              onSyncMouseUp={primaryPanZoom.handleMouseUp}
-              onPlateMouseDown={platePanZoom.handleMouseDown}
-              onPlateMouseMove={platePanZoom.handleMouseMove}
-              onPlateMouseUp={platePanZoom.handleMouseUp}
-              onVectorMouseDown={vectorPanZoom.handleMouseDown}
-              onVectorMouseMove={vectorPanZoom.handleMouseMove}
-              onVectorMouseUp={vectorPanZoom.handleMouseUp}
-              onZoomPane={zoomPane}
-              onResetPane={resetPane}
-              onNudgePan={nudgePan}
-              showGraticules={showGraticules}
-              getCountryFill={getCountryFill}
-              showPreColonialKingdoms={showPreColonialKingdoms}
-              preColonialEntities={PRE_COLONIAL_ENTITIES}
-              selectedEntityId={selectedEntity?.id || null}
-              hoveredEntityId={hoveredEntity?.id || null}
-              selectedTradeCorridorId={selectedTradeCorridor?.id || null}
-              selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
-              hoveredTradeCorridorId={hoveredTradeCorridor?.id || null}
-              dimInactiveKingdoms={dimInactiveKingdoms}
-              isEntityActiveInChronology={isEntityActiveInChronology}
-              onFocusEntity={focusOnEntity}
-              onSelectPreColonialEntity={onSelectPreColonialEntity}
-              onHoverEntity={setHoveredEntity}
-              showTradeCorridors={showTradeCorridors}
-              onFocusTradeCorridor={focusOnTradeCorridor}
-              onHoverTradeCorridor={setHoveredTradeCorridor}
-              selectedChronologyYear={selectedChronologyYear}
-              activeCommodityFilter={activeCommodityFilter}
-            />
+            <Suspense fallback={null}>
+              <CurtainSideBySideViewport
+                selectedPlate={selectedPlate}
+                mapData={mapData}
+                borderVibrancy={borderVibrancy}
+                isSyncedPanZoom={isSyncedPanZoom}
+                onToggleSyncPanZoom={() => setIsSyncedPanZoom(s => !s)}
+                zoomLevel={zoomLevel}
+                plateZoom={plateZoom}
+                vectorZoom={vectorZoom}
+                panOffset={panOffset}
+                platePanOffset={platePanOffset}
+                vectorPanOffset={vectorPanOffset}
+                platePaneRef={platePaneRef}
+                vectorPaneRef={vectorPaneRef}
+                onSyncMouseDown={primaryPanZoom.handleMouseDown}
+                onSyncMouseMove={primaryPanZoom.handleMouseMove}
+                onSyncMouseUp={primaryPanZoom.handleMouseUp}
+                onPlateMouseDown={platePanZoom.handleMouseDown}
+                onPlateMouseMove={platePanZoom.handleMouseMove}
+                onPlateMouseUp={platePanZoom.handleMouseUp}
+                onVectorMouseDown={vectorPanZoom.handleMouseDown}
+                onVectorMouseMove={vectorPanZoom.handleMouseMove}
+                onVectorMouseUp={vectorPanZoom.handleMouseUp}
+                onZoomPane={zoomPane}
+                onResetPane={resetPane}
+                onNudgePan={nudgePan}
+                showGraticules={showGraticules}
+                getCountryFill={getCountryFill}
+                showPreColonialKingdoms={showPreColonialKingdoms}
+                preColonialEntities={PRE_COLONIAL_ENTITIES}
+                selectedEntityId={selectedEntity?.id || null}
+                hoveredEntityId={hoveredEntity?.id || null}
+                selectedTradeCorridorId={selectedTradeCorridor?.id || null}
+                selectedTradeCorridorKingdomId={selectedTradeCorridor?.kingdomId || null}
+                hoveredTradeCorridorId={hoveredTradeCorridor?.id || null}
+                dimInactiveKingdoms={dimInactiveKingdoms}
+                isEntityActiveInChronology={isEntityActiveInChronology}
+                onFocusEntity={focusOnEntity}
+                onSelectPreColonialEntity={onSelectPreColonialEntity}
+                onHoverEntity={setHoveredEntity}
+                showTradeCorridors={showTradeCorridors}
+                onFocusTradeCorridor={focusOnTradeCorridor}
+                onHoverTradeCorridor={setHoveredTradeCorridor}
+                selectedChronologyYear={selectedChronologyYear}
+                activeCommodityFilter={activeCommodityFilter}
+              />
+            </Suspense>
           ) : (
             <CurtainLayeredViewport
               mapData={mapData}

@@ -127,6 +127,7 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
 
       <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800">
         <button
+            type="button"
             onClick={async () => {
               removeStorageKey(storageKey, 'africalia_unesco_xml_sites_v1');
               const defaultSites = await ensureUnescoHeritageSitesLoaded();
@@ -143,12 +144,14 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
 
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-mono font-bold cursor-pointer"
           >
             {tOr('heritage.xml_cancel', 'Cancel')}
           </button>
           <button
+            type="button"
             onClick={onParseSubmit}
             disabled={!xmlInputText.trim()}
             className="px-4 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 disabled:opacity-40 text-white text-xs font-mono font-bold cursor-pointer"

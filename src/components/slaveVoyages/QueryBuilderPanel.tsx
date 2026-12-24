@@ -20,9 +20,7 @@ import {
   Download, 
   Share2, 
   Quote, 
-  BookOpen, 
-  Code, 
-  RefreshCw 
+  Code 
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
@@ -35,7 +33,6 @@ interface QueryBuilderPanelProps {
 
 export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
   filters,
-  onUpdateFilters,
   filteredVoyages: filteredVoyagesProp,
   aggregateStats: aggregateStatsProp
 }) => {
@@ -152,6 +149,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
             <span className="truncate">{shareableUrl}</span>
           </div>
           <button
+            type="button"
             onClick={() => handleCopy(shareableUrl, 'url')}
             className="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer shrink-0 shadow-xs"
           >
@@ -175,6 +173,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           <div className="flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-mono font-bold">
             {(['apa', 'chicago', 'mla', 'bibtex'] as const).map(fmt => (
               <button
+                type="button"
                 key={fmt}
                 onClick={() => setCitationFormat(fmt)}
                 className={`px-3 py-1 rounded-lg uppercase transition-all cursor-pointer ${
@@ -196,6 +195,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           </pre>
 
           <button
+            type="button"
             onClick={() => handleCopy(citations[citationFormat], 'citation')}
             className="absolute top-3 right-3 p-2 rounded-lg bg-white dark:bg-zinc-800 border border-zinc-200 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs font-medium transition-all shadow-xs flex items-center gap-1 cursor-pointer"
             title={_er('qb_ui.copy_citation_tip')}
@@ -226,6 +226,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
 
         <div className="flex flex-wrap items-center gap-3 pt-1">
           <button
+            type="button"
             onClick={handleDownloadCSV}
             className="px-4 py-2.5 bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-white dark:text-zinc-900 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer shadow-xs"
           >
@@ -234,6 +235,7 @@ export const QueryBuilderPanel: React.FC<QueryBuilderPanelProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={handleDownloadJSON}
             className="px-4 py-2.5 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 border border-zinc-300 dark:border-zinc-700 text-xs font-bold rounded-xl transition-all flex items-center gap-2 cursor-pointer"
           >

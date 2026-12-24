@@ -225,3 +225,5 @@ export const WesternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
     </g>
   );
 };
+
+export default WesternAfricaLivingOverlay;

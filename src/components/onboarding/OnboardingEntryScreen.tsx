@@ -169,6 +169,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={() => setShowDualEntryPanels(true)}
             className="w-full py-3.5 px-6 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-sm sm:text-base transition-all cursor-pointer flex items-center justify-center gap-2 border border-amber-800/40 shadow-sm active:scale-[0.99]"
           >
@@ -191,6 +192,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
               </h2>
             </div>
             <button
+              type="button"
               onClick={() => setShowDualEntryPanels(false)}
               className="text-xs text-stone-500 dark:text-zinc-400 hover:text-stone-800 dark:hover:text-zinc-200 underline cursor-pointer"
             >
@@ -252,6 +254,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
               </div>
 
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onChooseDestination('ethnic-tree');
@@ -319,6 +322,7 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
               </div>
 
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   onChooseDestination('overview');

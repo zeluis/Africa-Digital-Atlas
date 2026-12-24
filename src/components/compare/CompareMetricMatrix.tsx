@@ -584,6 +584,7 @@ export const CompareMetricMatrix: React.FC<CompareMetricMatrixProps> = ({
                       <FileText className="w-3 h-3" /> {tOr('compare.one_page_brief', '1-Page Brief')}
                     </button>
                     <button
+                      type="button"
                       onClick={() => onSelectCountry(country.id)}
                       className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer"
                     >

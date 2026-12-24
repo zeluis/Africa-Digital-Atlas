@@ -1,7 +1,6 @@
 import React from 'react';
-import { UN_GEOSCHEME_REGIONS } from '../data/africaData';
 import { AfricanRegion } from '../data/types';
-import { Eye, EyeOff, Compass, RotateCcw, ZoomIn, ZoomOut, Layers } from 'lucide-react';
+import { Eye, EyeOff, RotateCcw, ZoomIn, ZoomOut, Layers } from 'lucide-react';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 export interface InteractiveMapLegendProps {

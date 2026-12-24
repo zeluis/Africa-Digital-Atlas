@@ -5,11 +5,9 @@ import { REGIONAL_TRADE_PROFILES, RegionalTradeCorridor, useRegionalSpecializedA
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   TrendingUp, 
-  ArrowRight, 
   Clock, 
   ShieldCheck, 
   Truck, 
-  CheckCircle2, 
   FileText, 
   Layers, 
   Sparkles, 
@@ -211,6 +209,7 @@ export const RegionalAfcftaTradeSection: React.FC<RegionalAfcftaTradeSectionProp
             const isSelected = c.id === activeCorridor?.id;
             return (
               <button
+                type="button"
                 key={c.id}
                 onClick={() => setSelectedCorridorId(c.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${

@@ -19,6 +19,7 @@ import {
   FileCode,
   Landmark,
   Activity,
+  Star,
 } from 'lucide-react';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
@@ -101,6 +102,10 @@ export interface AfricaMapHeaderToolbarProps {
   setBivariateThresholds: React.Dispatch<React.SetStateAction<BivariateThresholds>>;
   onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
   liveOverrideCount?: number;
+  savedCount?: number;
+  showSavedOnly?: boolean;
+  onToggleSavedOnly?: () => void;
+  onResetSavedOnly?: () => void;
 }
 
 export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
@@ -157,6 +162,10 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
   setBivariateThresholds,
   onOpenAnalyticsCorrelation,
   liveOverrideCount = 0,
+  savedCount = 0,
+  showSavedOnly = false,
+  onToggleSavedOnly,
+  onResetSavedOnly,
 }) => {
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
@@ -584,18 +593,35 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             centerLon={geoCoordinatesHud ? parseFloat(geoCoordinatesHud.lon) * (geoCoordinatesHud.lon.includes('W') ? -1 : 1) : 21.7}
             className="md:hidden"
           />
-          {(selectedBlocId !== 'ALL' || visibleRegions.size < 5) && (
+          {(selectedBlocId !== 'ALL' || visibleRegions.size < 5 || showSavedOnly) && (
             <button
               type="button"
               onClick={() => {
                 setSelectedBlocId('ALL');
                 onShowAllRegions();
+                onResetSavedOnly?.();
                 onResetZoom();
               }}
               className="text-2xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer shrink-0"
               title={mht('reset_scope_tip')}
             >
               {tOr('map.reset_scope', 'Reset Scope')}
+            </button>
+          )}
+          {savedCount > 0 && onToggleSavedOnly && (
+            <button
+              type="button"
+              onClick={onToggleSavedOnly}
+              aria-pressed={showSavedOnly}
+              title={tOr('explore.saved_only_title', 'Filter map to bookmarked countries in your Saved Workspace')}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg text-2xs font-mono font-bold transition-colors cursor-pointer shrink-0 tabular-nums border ${
+                showSavedOnly
+                  ? 'bg-amber-600 text-white border-amber-700 shadow-2xs'
+                  : 'bg-amber-50 dark:bg-amber-950/50 text-amber-800 dark:text-amber-300 border-amber-300/70 dark:border-amber-700/70 hover:bg-amber-100 dark:hover:bg-amber-900/50'
+              }`}
+            >
+              <Star className={`w-3 h-3 ${showSavedOnly ? 'fill-white text-white' : 'fill-amber-500 text-amber-500'}`} aria-hidden="true" />
+              <span>{tOr('explore.saved_label', 'Saved')} · {savedCount}</span>
             </button>
           )}
           {liveOverrideCount > 0 && (

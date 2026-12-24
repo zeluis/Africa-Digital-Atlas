@@ -192,6 +192,7 @@ export const MolecularLegaciesLateChapters: React.FC<MolecularLegaciesLateChapte
       <div className="flex items-center gap-2 overflow-x-auto scroll-shadow-x pb-2 no-scrollbar">
         {CITATION_FILTERS.map((filter) => (
           <button
+            type="button"
             key={filter.id}
             onClick={() => setCitationFilter(filter.id)}
             className={`px-3.5 py-1.5 min-h-[38px] rounded-xl text-xs font-medium uppercase tracking-wider transition-colors cursor-pointer whitespace-nowrap shrink-0 ${

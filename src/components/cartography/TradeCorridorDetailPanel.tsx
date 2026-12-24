@@ -442,3 +442,5 @@ export const TradeCorridorDetailPanel: React.FC<TradeCorridorDetailPanelProps> =
     </m.div>
   );
 };
+
+export default TradeCorridorDetailPanel;

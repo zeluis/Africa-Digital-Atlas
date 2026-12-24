@@ -17,7 +17,6 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
   });
   const showTech = themeFilter === 'all' || themeFilter === 'tech';
   const showEnergy = themeFilter === 'all' || themeFilter === 'energy';
-  const showClimate = themeFilter === 'all' || themeFilter === 'climate';
   const showHistory = themeFilter === 'all' || themeFilter === 'history';
 
   return (
@@ -146,3 +145,5 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
     </g>
   );
 };
+
+export default SouthernAfricaLivingOverlay;

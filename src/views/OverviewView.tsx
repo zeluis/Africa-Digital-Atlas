@@ -15,7 +15,6 @@ import {
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { useOptionalTranslation, useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
-import { AfricanRegion } from '../data/types';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
 import { CountryFlag } from '../components/CountryFlag';
 import { 
@@ -40,13 +39,9 @@ import {
   Landmark, 
   TrendingUp, 
   ShieldCheck, 
-  ArrowRight,
   Globe2,
   Compass,
   Grid3X3,
-  Dna,
-  BookOpen,
-  MapPin,
   ChevronRight
 } from 'lucide-react';
 
@@ -469,6 +464,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                     </p>
                   </div>
                   <button
+                    type="button"
                     onClick={() => onNavigateTab('regions')}
                     className="text-xs text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 font-semibold flex items-center gap-1 cursor-pointer"
                   >
@@ -523,6 +519,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
                         <div className="pt-2 border-t border-zinc-200/80 dark:border-zinc-800/50 flex items-center justify-between text-xs">
                           <span className="text-zinc-500">{tOr('overview.anchor_economy', 'Anchor Economy')}:</span>
                           <button
+                            type="button"
                             onClick={() => onSelectCountry(reg.leadingEconomy!.id)}
                             className="flex items-center gap-1.5 font-semibold text-zinc-800 dark:text-zinc-200 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                           >

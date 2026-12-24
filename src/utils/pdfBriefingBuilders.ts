@@ -3,6 +3,7 @@
  */
 
 import { atlas } from '../data/atlas-store';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import {
   captureCountryHeaderImage,
   drawPdfTextLines,
@@ -74,7 +75,7 @@ export const exportCountryIntelligenceBriefingPDF = async (
   doc.setFont('courier', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(110, 110, 110);
-  doc.text(`ISO-3: ${country.id} • DOI: 10.6084/m9.figshare.34065711`, pageWidth - margin - 70, margin + 2);
+  doc.text(`ISO-3: ${country.id} • DOI: ${ATLAS_DOI}`, pageWidth - margin - 70, margin + 2);
 
   let currentY = margin + 5;
 
@@ -398,7 +399,7 @@ export const exportCountryIntelligenceBriefingPDF = async (
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7);
   doc.setTextColor(90, 90, 90);
-  doc.text('Compiled from World Bank World Development Indicators (WDI), UNESCO World Heritage Centre, USGS Mineral Commodity Summaries, and the UN Comtrade database. Cryptographically anchored under DOI: 10.6084/m9.figshare.34065711.', margin, provenanceY + 9, { maxWidth: contentWidth });
+  doc.text(`Compiled from World Bank World Development Indicators (WDI), UNESCO World Heritage Centre, USGS Mineral Commodity Summaries, and the UN Comtrade database. Cryptographically anchored under DOI: ${ATLAS_DOI}.`, margin, provenanceY + 9, { maxWidth: contentWidth });
 
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(7);
@@ -663,7 +664,7 @@ export const exportCustomBriefingDossierPDF = async (
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(120, 115, 110);
-    doc.text('Afriata Cartographic Observatory & Research Repository • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0', margin, pageHeight - margin - 5);
+    doc.text(`Afriata Cartographic Observatory & Research Repository • DOI: ${ATLAS_DOI} • CC BY 4.0`, margin, pageHeight - margin - 5);
     doc.setFont('courier', 'bold');
     doc.text(`Page ${p} of ${totalPages}`, pageWidth - margin - 20, pageHeight - margin - 5);
   }

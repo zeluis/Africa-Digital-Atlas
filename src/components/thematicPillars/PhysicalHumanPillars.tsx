@@ -250,6 +250,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               <div className="flex flex-wrap gap-2">
                 {atlas.getEntitiesByRegion(currentEntity.region).slice(0, 8).map(neighbor => (
                   <button
+                    type="button"
                     key={neighbor.id}
                     onClick={() => onSelectCountry(neighbor.id)}
                     className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-xs font-semibold transition-all cursor-pointer ${
@@ -339,6 +340,7 @@ export const HistoryPillarSection: React.FC<
               </div>
               {onNavigateTab && (
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('slave-trade')}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
                 >

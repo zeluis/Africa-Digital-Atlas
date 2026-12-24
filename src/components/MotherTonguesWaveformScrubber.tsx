@@ -1,18 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
-import { m, AnimatePresence } from 'motion/react';
 import { 
   Play, 
   Pause, 
   RotateCcw, 
   Volume2, 
   Sparkles, 
-  Languages, 
   Info,
   Radio,
-  Sliders,
-  Globe2,
-  ChevronRight,
   BookOpen
 } from 'lucide-react';
 import { 

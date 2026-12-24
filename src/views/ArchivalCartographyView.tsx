@@ -1,25 +1,17 @@
 import React, { useState, useCallback, Suspense } from 'react';
-import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { useTOr } from '../i18n/LanguageContext';
 import { m, AnimatePresence } from 'motion/react';
 import { 
-  SPRING_TACTILE, 
-  SPRING_SNAPPY, 
-  SlidingPill, 
-  StaggerGrid, 
   usePrefersReducedMotion 
 } from '../utils/motion';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { 
   HISTORICAL_MAP_PLATES, 
   PRE_COLONIAL_ENTITIES, 
-  OCEAN_CURRENTS, 
   SEASONAL_WIND_REGIMES, 
   HistoricalMapPlate, 
   PreColonialEntity, 
-  OceanCurrentDef, 
-  SeasonalWindRegime,
   useArchivalCartographyStatus
 } from '../data/archivalCartographyData';
 import type { TelemetryData } from '../components/cartography/OceanCurrentParticleCanvas';
@@ -45,26 +37,9 @@ import { navigateToAtlasRoute } from '../utils/urlRouting';
 
 const Footer = lazyWithRetry(() => import('../components/Footer').then(m => ({ default: m.Footer })), 'Footer');
 import { 
-  Map as MapIcon, 
   BookOpen, 
-  ExternalLink, 
-  Calendar, 
-  ShieldCheck, 
-  Copy, 
-  Check, 
-  Info, 
-  Clock, 
-  ArrowRight, 
-  SlidersHorizontal, 
-  Anchor, 
-  Globe2,
-  Crown,
   Sun,
-  Moon,
-  Gauge,
-  X,
-  Thermometer,
-  Skull
+  Moon
 } from 'lucide-react';
 
 type CartographyWorkbenchTab = 'curtain' | 'streamlines' | 'kingdoms';
@@ -177,7 +152,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
   const [particleDensity, setParticleDensity] = useState<'low' | 'medium' | 'high'>('medium');
   const [streamlineDrawer, setStreamlineDrawer] = useState<'none' | 'diagnostics' | 'corridors' | 'commentary' | 'legend'>('none');
   const [streamlinesTheme, setStreamlinesTheme] = useState<'dark' | 'light'>('dark');
-  const { copiedKey: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
+  const { liveAnnouncement } = useCopyToClipboard({ resetMs: 2500 });
   const [telemetry, setTelemetry] = useState<TelemetryData | null>(null);
 
   const handleTelemetryChange = useCallback((data: TelemetryData | null) => {
@@ -186,10 +161,6 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
 
   const activeSeason = SEASONAL_WIND_REGIMES.find(s => s.id === activeSeasonId) || SEASONAL_WIND_REGIMES[0];
   const activeHydroMetrics = SEASONAL_HYDRO_METRICS[activeSeasonId];
-
-  const handleCopyCitation = async (text: string, id: string) => {
-    await copyToClipboard(text, id, tOr('cartography.copied_citation', 'Copied archival cartography citation to clipboard'));
-  };
 
   const handleFooterNavigate = (tab: CanonicalNavTab) => {
     navigateToAtlasRoute(tab, onNavigateTab);
@@ -509,7 +480,7 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
               {isToponymConcordanceOpen && (
                 <ToponymConcordanceModal
                   onClose={() => setIsToponymConcordanceOpen(false)}
-                  onLocateToponym={(item: ToponymConcordanceItem) => {
+                  onLocateToponym={(_item: ToponymConcordanceItem) => {
                     setIsToponymConcordanceOpen(false);
                     handleSelectWorkbenchTab('curtain');
                   }}

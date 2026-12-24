@@ -6,10 +6,8 @@ import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeCo
 import { 
   Compass, 
   MapPin, 
-  Sparkles, 
   BookOpen, 
   ArrowRightLeft, 
-  Anchor, 
   Ship, 
   Landmark,
   Coins
@@ -71,6 +69,7 @@ export const RegionalHistoricCorridorsSection: React.FC<RegionalHistoricCorridor
             const isSelected = r.id === activeRoute?.id;
             return (
               <button
+                type="button"
                 key={r.id}
                 onClick={() => setSelectedRouteId(r.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${

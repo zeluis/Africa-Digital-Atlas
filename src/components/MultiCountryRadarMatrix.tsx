@@ -7,22 +7,18 @@ import {
   PolarAngleAxis,
   PolarRadiusAxis,
   ResponsiveContainer,
-  Tooltip as RechartsTooltip,
-  Legend
+  Tooltip as RechartsTooltip
 } from 'recharts';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AtlasEntity } from '../data/types';
 import { CountryFlag } from './CountryFlag';
-import { THEMATIC_PILLARS, ThematicPillarId } from '../services/wikipediaService';
+import { ThematicPillarId } from '../services/wikipediaService';
 import { usePrefersReducedMotion } from '../utils/motion';
 import { ChartAccessibleTable } from './common/ChartAccessibleTable';
 import { 
   Sparkles, 
-  Layers, 
   Award, 
-  BarChart3, 
-  Info, 
   Compass, 
   TrendingUp, 
   Zap, 
@@ -72,16 +68,6 @@ export const COUNTRY_RADAR_COLORS = [
     textClass: 'text-rose-600 dark:text-rose-400',
   },
 ];
-
-interface PillarScoreData {
-  pillarId: ThematicPillarId;
-  pillarName: string;
-  shortName: string;
-  icon: React.ReactNode;
-  description: string;
-  scores: Record<string, number>;
-  rawMetrics: Record<string, string>;
-}
 
 // Normalized indicator helpers (0 - 100 benchmark against continental extremes)
 function computePillarScores(

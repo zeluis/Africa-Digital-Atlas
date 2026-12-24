@@ -8,14 +8,13 @@ import {
   Check, 
   BookOpen, 
   X, 
-  Sparkles, 
   Award,
   Printer,
   Upload,
   ArrowRight,
   Download
 } from 'lucide-react';
-import { WorkingPaperEntry, useMethodologyDetailsLoaded } from '../data/methodologyDossierData';
+import { useMethodologyDetailsLoaded } from '../data/methodologyDossierData';
 import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('./NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
@@ -49,7 +48,7 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   const detailsLoaded = useMethodologyDetailsLoaded();
   const [refreshTick, setRefreshTick] = useState(0);
   const [isIngestionOpen, setIsIngestionOpen] = useState(false);
-  const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey, copyToClipboard } = useCopyToClipboard();
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();

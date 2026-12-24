@@ -1,223 +1,21 @@
 import React, { useState, useMemo } from 'react';
-import { m } from 'motion/react';
 import { 
-  Languages, 
   ArrowRightLeft, 
   Volume2, 
   Check, 
-  X, 
-  Sparkles, 
-  BookOpen, 
-  Layers, 
-  SlidersHorizontal, 
-  Mic,
   Radio
 } from 'lucide-react';
 import { speakAcademicNarration } from '../../utils/afriataVoiceEngine';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import {
+  COMPARATIVE_LANGUAGES,
+  useLanguagesCatalogLoaded,
+  type LanguageTypologyProfile,
+} from './languagesCatalog';
 
-export interface LanguageTypologyProfile {
-  id: string;
-  name: string;
-  nativeName: string;
-  family: string;
-  branch: string;
-  speakers: string;
-  nounClasses: string;
-  nounClassCount: number;
-  wordOrder: 'SVO' | 'SOV' | 'VSO';
-  toneSystem: 'Poly-tone (3+ registers)' | 'Two-tone (High/Low)' | 'Pitch Accent' | 'Non-tonal';
-  hasClicks: boolean;
-  hasImplosives: boolean;
-  hasLabialVelars: boolean;
-  morphologyType: 'Agglutinative / Polysynthetic' | 'Fusional / Introflexive' | 'Isolating / Analytic';
-  writingTraditions: string[];
-  greetingWord: string;
-  greetingIpa: string;
-  greetingMeaning: string;
-  bcp47Tag: string;
-  audioClipId: string;
-}
-
-export const COMPARATIVE_LANGUAGES: LanguageTypologyProfile[] = [
-  {
-    id: 'swahili',
-    name: 'Swahili',
-    nativeName: 'Kiswahili',
-    family: 'Niger-Congo',
-    branch: 'Bantu (Sabaki)',
-    speakers: '150–200M',
-    nounClasses: '18 active Bantu noun classes with strict concord',
-    nounClassCount: 18,
-    wordOrder: 'SVO',
-    toneSystem: 'Non-tonal', // Penultimate stress accent
-    hasClicks: false,
-    hasImplosives: true, // /ɓ, ɗ/
-    hasLabialVelars: false,
-    morphologyType: 'Agglutinative / Polysynthetic',
-    writingTraditions: ['Latin script', 'Historical Arabic Ajami'],
-    greetingWord: 'Habari za asubuhi',
-    greetingIpa: '[haˈɓa.ri za a.suˈɓu.hi]',
-    greetingMeaning: 'Good morning / How is the morning?',
-    bcp47Tag: 'sw-KE',
-    audioClipId: 'mother-swahili'
-  },
-  {
-    id: 'zulu',
-    name: 'Zulu',
-    nativeName: 'isiZulu',
-    family: 'Niger-Congo',
-    branch: 'Bantu (Nguni)',
-    speakers: '28–30M',
-    nounClasses: '15 active noun classes with alliterative concord',
-    nounClassCount: 15,
-    wordOrder: 'SVO',
-    toneSystem: 'Two-tone (High/Low)',
-    hasClicks: true, // 15 phonemic clicks: c / q / x
-    hasImplosives: true,
-    hasLabialVelars: false,
-    morphologyType: 'Agglutinative / Polysynthetic',
-    writingTraditions: ['Latin script'],
-    greetingWord: 'Sawubona',
-    greetingIpa: '[sa.wou̯ˈɓɔ́ːna]',
-    greetingMeaning: 'I see you / We see you',
-    bcp47Tag: 'zu-ZA',
-    audioClipId: 'mother-zulu'
-  },
-  {
-    id: 'yoruba',
-    name: 'Yoruba',
-    nativeName: 'Èdè Yorùbá',
-    family: 'Niger-Congo',
-    branch: 'Volta-Niger (Defoid)',
-    speakers: '50–55M',
-    nounClasses: 'No noun classes; vowel-initial nominalization',
-    nounClassCount: 0,
-    wordOrder: 'SVO',
-    toneSystem: 'Poly-tone (3+ registers)', // High, Mid, Low
-    hasClicks: false,
-    hasImplosives: false,
-    hasLabialVelars: true, // /kp, gb/
-    morphologyType: 'Isolating / Analytic',
-    writingTraditions: ['Latin script with subdots (ẹ, ọ, ṣ)'],
-    greetingWord: 'Ẹ n lẹ́ o',
-    greetingIpa: '[ɛ̄ ń lɛ́ ō]',
-    greetingMeaning: 'Greetings to you (honorific)',
-    bcp47Tag: 'yo-NG',
-    audioClipId: 'mother-yoruba'
-  },
-  {
-    id: 'hausa',
-    name: 'Hausa',
-    nativeName: 'Harshen Hausa (هَرْشَن هَوْسَ)',
-    family: 'Afroasiatic',
-    branch: 'Chadic (West Chadic)',
-    speakers: '85–90M',
-    nounClasses: 'Grammatical gender (Masculine / Feminine)',
-    nounClassCount: 2,
-    wordOrder: 'SVO',
-    toneSystem: 'Poly-tone (3+ registers)', // High, Low, Falling
-    hasClicks: false,
-    hasImplosives: true, // /ɓ, ɗ/ and ejective /ƙ/
-    hasLabialVelars: false,
-    morphologyType: 'Fusional / Introflexive',
-    writingTraditions: ['Latin Boko', 'Arabic Ajami'],
-    greetingWord: 'Sannu da safe',
-    greetingIpa: '[sàn.núː dà sàː.féː]',
-    greetingMeaning: 'Greetings in the morning',
-    bcp47Tag: 'ha-NG',
-    audioClipId: 'mother-hausa'
-  },
-  {
-    id: 'amharic',
-    name: 'Amharic',
-    nativeName: 'አማርኛ (Amarəñña)',
-    family: 'Afroasiatic',
-    branch: 'Semitic (South Semitic / Ethiopic)',
-    speakers: '35–40M',
-    nounClasses: 'Grammatical gender (Masculine / Feminine)',
-    nounClassCount: 2,
-    wordOrder: 'SOV', // Typological SOV shift due to Cushitic substrate
-    toneSystem: 'Non-tonal', // Dynamic stress
-    hasClicks: false,
-    hasImplosives: false, // Rich ejective series /pʼ, tʼ, kʼ, sʼ, t͡sʼ/
-    hasLabialVelars: false,
-    morphologyType: 'Fusional / Introflexive',
-    writingTraditions: ['Ge\'ez script (Fidel / አቡጊዳ)'],
-    greetingWord: 'እንደምን አደሩ (Indemin aderru)',
-    greetingIpa: '[ɨndəmin adərru]',
-    greetingMeaning: 'Good morning (How did you spend the night?)',
-    bcp47Tag: 'am-ET',
-    audioClipId: 'mother-amharic'
-  },
-  {
-    id: 'oromo',
-    name: 'Oromo',
-    nativeName: 'Afaan Oromoo',
-    family: 'Afroasiatic',
-    branch: 'Cushitic (Lowland East Cushitic)',
-    speakers: '40–45M',
-    nounClasses: 'Grammatical gender & singulative/plurative system',
-    nounClassCount: 2,
-    wordOrder: 'SOV',
-    toneSystem: 'Pitch Accent',
-    hasClicks: false,
-    hasImplosives: true, // Retroflex implosive /ᶑ/
-    hasLabialVelars: false,
-    morphologyType: 'Fusional / Introflexive',
-    writingTraditions: ['Qubee (Latin-based)', 'Historic Sapalo script'],
-    greetingWord: 'Akkam bultan',
-    greetingIpa: '[ak.kam bul.tan]',
-    greetingMeaning: 'Good morning (honorific)',
-    bcp47Tag: 'om-ET',
-    audioClipId: 'mother-oromo'
-  },
-  {
-    id: 'lingala',
-    name: 'Lingala',
-    nativeName: 'Lingála',
-    family: 'Niger-Congo',
-    branch: 'Bantu (Bangala)',
-    speakers: '45–50M',
-    nounClasses: '15 noun classes with reduced concord prefixes',
-    nounClassCount: 15,
-    wordOrder: 'SVO',
-    toneSystem: 'Two-tone (High/Low)',
-    hasClicks: false,
-    hasImplosives: false,
-    hasLabialVelars: false,
-    morphologyType: 'Agglutinative / Polysynthetic',
-    writingTraditions: ['Latin script', 'Mandombe script'],
-    greetingWord: 'Mbote na yo',
-    greetingIpa: '[ᵐbó.te na jɔ]',
-    greetingMeaning: 'Greetings to you',
-    bcp47Tag: 'ln-CD',
-    audioClipId: 'mother-lingala'
-  },
-  {
-    id: 'khoekhoegowab',
-    name: 'Nama / Damara',
-    nativeName: 'Khoekhoegowab',
-    family: 'Khoe-Kwadi',
-    branch: 'Khoe (Khoekhoe)',
-    speakers: '250,000',
-    nounClasses: '3 genders (M/F/Common) x 3 numbers (Sing/Dual/Plural)',
-    nounClassCount: 9,
-    wordOrder: 'SOV',
-    toneSystem: 'Poly-tone (3+ registers)', // 4 tone melodies
-    hasClicks: true, // 20 click consonants (ǀ, ǁ, ǃ, ǂ)
-    hasImplosives: false,
-    hasLabialVelars: false,
-    morphologyType: 'Agglutinative / Polysynthetic',
-    writingTraditions: ['Latin script with standard click orthography'],
-    greetingWord: '!Gâi tsēs',
-    greetingIpa: '[!kã́ĩ̀ t͡sèːs]',
-    greetingMeaning: 'Good day',
-    bcp47Tag: 'naq-NA',
-    audioClipId: 'mother-khoekhoegowab'
-  }
-];
+export { COMPARATIVE_LANGUAGES };
+export type { LanguageTypologyProfile };
 
 export interface LinguisticTypologyComparatorProps {
   onOpenWaveform?: (langId: string) => void;
@@ -226,16 +24,24 @@ export interface LinguisticTypologyComparatorProps {
 export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparatorProps> = ({
   onOpenWaveform,
 }) => {
+  const catalogLoaded = useLanguagesCatalogLoaded();
   const [langAId, setLangAId] = useState<string>('swahili');
   const [langBId, setLangBId] = useState<string>('zulu');
   const _er = useLocaleNamespace('editorial');
   const e = (k: string) => _er(`lang_cmp.${k}`);
 
-  const langA = COMPARATIVE_LANGUAGES.find(l => l.id === langAId) || COMPARATIVE_LANGUAGES[0];
-  const langB = COMPARATIVE_LANGUAGES.find(l => l.id === langBId) || COMPARATIVE_LANGUAGES[1];
+  const langA = useMemo(
+    () => COMPARATIVE_LANGUAGES.find(l => l.id === langAId) || COMPARATIVE_LANGUAGES[0],
+    [langAId, catalogLoaded]
+  );
+  const langB = useMemo(
+    () => COMPARATIVE_LANGUAGES.find(l => l.id === langBId) || COMPARATIVE_LANGUAGES[1] || COMPARATIVE_LANGUAGES[0],
+    [langBId, catalogLoaded]
+  );
 
   // Calculate typological concordance score (0 - 100%)
   const similarityScore = useMemo(() => {
+    if (!langA || !langB) return 0;
     let score = 0;
     let totalWeights = 0;
 
@@ -278,6 +84,10 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
       playChime: true,
     });
   };
+
+  if (!langA || !langB) {
+    return null;
+  }
 
   return (
     <div className="space-y-6 animate-in fade-in duration-150">

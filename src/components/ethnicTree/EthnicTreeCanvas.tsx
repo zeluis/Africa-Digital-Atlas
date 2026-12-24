@@ -1,14 +1,12 @@
-import React, { useState, useRef, useEffect, useMemo, useCallback, Suspense } from 'react';
+import React, { useState, useRef, useMemo, useCallback, Suspense } from 'react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
+import { ATLAS_DOI } from '../../data/platformMetadata';
 import { 
   ZoomIn, 
   ZoomOut, 
   RotateCcw, 
   Search,
-  Info,
   X,
-  Maximize2,
-  Sparkles,
   Layers,
   Dna
 } from 'lucide-react';
@@ -19,7 +17,6 @@ import {
   COUNTRY_BRANCHES, 
   CORE_CLUSTERS, 
   EthnicNode, 
-  CountryBranch,
   CoreClusterNode,
   useEthnicTreeDataLoaded
 } from '../../data/ethnicTreeData';
@@ -32,7 +29,7 @@ const MolecularMigrationCanvasLayer = lazyWithRetry(
   () => import('./MolecularMigrationOverlay').then(m => ({ default: m.MolecularMigrationCanvasLayer })),
   'MolecularMigrationCanvasLayer'
 );
-import { VBW, VBH, CX, CY } from '../../data/afriataMasterTreeData';
+import { VBW } from '../../data/afriataMasterTreeData';
 import {
   useTransformPanZoom,
   dispatchViewportKeyboardShortcut,
@@ -48,8 +45,7 @@ interface EthnicTreeCanvasProps {
 
 export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
   onSelectReport,
-  onNavigateToSlaveTrade,
-  onNavigateToMolecular
+  onNavigateToSlaveTrade
 }) => {
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
@@ -449,7 +445,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
         data-curator="Afriata"
         data-license="CC BY 4.0 (LICENSE-ASSETS)"
         data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0."
-        data-doi="10.6084/m9.figshare.34065711"
+        data-doi={ATLAS_DOI}
         style={{
           transform: `translate(${position.x}px, ${position.y}px) scale(${scale})`,
           transition: isDragging ? 'none' : 'transform 0.15s ease-out'

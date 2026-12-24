@@ -26,7 +26,7 @@ function getOrBuildIndex(): WikipediaEthnicEntry[] {
 
 self.onmessage = async (e: MessageEvent<WorkerSearchRequest>) => {
   await ensureWikipediaAtlasLoaded();
-  const { query, region, country, linguisticFamily } = e.data;
+  const { query, country, linguisticFamily } = e.data;
   const entries = getOrBuildIndex();
 
   const q = (query || '').trim().toLowerCase();

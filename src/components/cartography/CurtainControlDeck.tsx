@@ -15,10 +15,16 @@ import {
   TradeCorridorPath,
 } from '../../data/preColonialKingdomsDetailed';
 import { AntiquePlateCanvas } from './AntiquePlateCanvas';
-import { KingdomRichBottomPanel } from './KingdomRichBottomPanel';
-import { TradeCorridorDetailPanel } from './TradeCorridorDetailPanel';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
+const KingdomRichBottomPanel = lazyWithRetry(
+  () => import('./KingdomRichBottomPanel').then((mod) => ({ default: mod.KingdomRichBottomPanel })),
+  'KingdomRichBottomPanel'
+);
+const TradeCorridorDetailPanel = lazyWithRetry(
+  () => import('./TradeCorridorDetailPanel').then((mod) => ({ default: mod.TradeCorridorDetailPanel })),
+  'TradeCorridorDetailPanel'
+);
 const KingdomDynasticTreeModal = lazyWithRetry(
   () => import('./KingdomDynasticTreeModal').then((mod) => ({ default: mod.KingdomDynasticTreeModal })),
   'KingdomDynasticTreeModal'
@@ -231,54 +237,53 @@ export const CurtainControlDeck: React.FC<CurtainControlDeckProps> = ({
 }) => {
   return (
     <>
-      {/* Sleek Floating Rich Bottom-Left Kingdom Panel */}
-      <AnimatePresence>
-        {selectedEntity && (
-          <KingdomRichBottomPanel
-            entity={selectedEntity}
-            isFilmstripOpen={isFilmstripOpen}
-            onClose={onClearEntity}
-            onRecenterMap={onFocusEntity}
-            onOpenDynasticTree={onOpenDynasticTree}
-            onOpenArtifact3D={onOpenArtifact3D}
-            onNavigateToCountry={onNavigateToCountry}
-            currentIndex={PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id)}
-            totalCount={PRE_COLONIAL_ENTITIES.length}
-            onPrevKingdom={() => {
-              const currIdx = PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id);
-              const prevIdx = (currIdx - 1 + PRE_COLONIAL_ENTITIES.length) % PRE_COLONIAL_ENTITIES.length;
-              onFocusEntity(PRE_COLONIAL_ENTITIES[prevIdx]);
-            }}
-            onNextKingdom={() => {
-              const currIdx = PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id);
-              const nextIdx = (currIdx + 1) % PRE_COLONIAL_ENTITIES.length;
-              onFocusEntity(PRE_COLONIAL_ENTITIES[nextIdx]);
-            }}
-          />
-        )}
-      </AnimatePresence>
-
-      {/* Sleek Floating Rich Trade Corridor Dossier Panel */}
-      <AnimatePresence>
-        {selectedTradeCorridor && (
-          <TradeCorridorDetailPanel
-            corridor={selectedTradeCorridor}
-            allCorridors={ALL_TRADE_CORRIDORS}
-            isFilmstripOpen={isFilmstripOpen}
-            onClose={onClearTradeCorridor}
-            onSelectCorridor={onFocusTradeCorridor}
-            onRecenterMap={onFocusTradeCorridor}
-            onNavigateToKingdom={(kingdomId) => {
-              const found = PRE_COLONIAL_ENTITIES.find((k) => k.id === kingdomId);
-              if (found) {
-                onFocusEntity(found);
-              }
-            }}
-          />
-        )}
-      </AnimatePresence>
-
       <Suspense fallback={null}>
+        {/* Sleek Floating Rich Bottom-Left Kingdom Panel */}
+        <AnimatePresence>
+          {selectedEntity && (
+            <KingdomRichBottomPanel
+              entity={selectedEntity}
+              isFilmstripOpen={isFilmstripOpen}
+              onClose={onClearEntity}
+              onRecenterMap={onFocusEntity}
+              onOpenDynasticTree={onOpenDynasticTree}
+              onOpenArtifact3D={onOpenArtifact3D}
+              onNavigateToCountry={onNavigateToCountry}
+              currentIndex={PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id)}
+              totalCount={PRE_COLONIAL_ENTITIES.length}
+              onPrevKingdom={() => {
+                const currIdx = PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id);
+                const prevIdx = (currIdx - 1 + PRE_COLONIAL_ENTITIES.length) % PRE_COLONIAL_ENTITIES.length;
+                onFocusEntity(PRE_COLONIAL_ENTITIES[prevIdx]);
+              }}
+              onNextKingdom={() => {
+                const currIdx = PRE_COLONIAL_ENTITIES.findIndex((e) => e.id === selectedEntity.id);
+                const nextIdx = (currIdx + 1) % PRE_COLONIAL_ENTITIES.length;
+                onFocusEntity(PRE_COLONIAL_ENTITIES[nextIdx]);
+              }}
+            />
+          )}
+        </AnimatePresence>
+
+        {/* Sleek Floating Rich Trade Corridor Dossier Panel */}
+        <AnimatePresence>
+          {selectedTradeCorridor && (
+            <TradeCorridorDetailPanel
+              corridor={selectedTradeCorridor}
+              allCorridors={ALL_TRADE_CORRIDORS}
+              isFilmstripOpen={isFilmstripOpen}
+              onClose={onClearTradeCorridor}
+              onSelectCorridor={onFocusTradeCorridor}
+              onRecenterMap={onFocusTradeCorridor}
+              onNavigateToKingdom={(kingdomId) => {
+                const found = PRE_COLONIAL_ENTITIES.find((k) => k.id === kingdomId);
+                if (found) {
+                  onFocusEntity(found);
+                }
+              }}
+            />
+          )}
+        </AnimatePresence>
         {/* 1. Interactive Dynastic Succession & Queen Mothers Tree Modal */}
         <AnimatePresence>
           {isDynasticTreeOpen &&

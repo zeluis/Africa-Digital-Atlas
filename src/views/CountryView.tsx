@@ -374,7 +374,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   };
 
   return (
-    <section aria-label={`${entity.name} ${tOr('country.dossier_aria_suffix', 'Sovereign Country Dossier and Demographic Observatory')}`} className="density-section space-y-6 animate-in fade-in duration-200">
+    <section aria-label={`${entity.name} ${tOr('country.dossier_aria_suffix', 'Sovereign Country Dossier and Demographic Observatory')}`} className="density-section space-y-6">
       {/* Compact Sticky Country Bar on Deep-Dive Tabs */}
       {activeGroup !== 'overview' ? (
         <header

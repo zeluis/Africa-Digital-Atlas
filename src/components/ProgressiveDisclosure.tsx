@@ -129,6 +129,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
             </h2>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
               <button
+                type="button"
                 onClick={() => onExploreClick?.('explore')}
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
@@ -140,6 +141,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => onExploreClick?.('analytics')}
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
@@ -151,6 +153,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => onExploreClick?.('languages')}
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
@@ -162,6 +165,7 @@ export const FirstViewportClarity: React.FC<FirstViewportClarityProps> = ({
               </button>
 
               <button
+                type="button"
                 onClick={() => onExploreClick?.('heritage')}
                 className="p-3 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 hover:border-emerald-500 text-left transition-all group cursor-pointer shadow-xs bg-[var(--region-pan-african-calm)]"
               >
@@ -223,6 +227,7 @@ export const ProgressiveAccordion: React.FC<ProgressiveAccordionProps> = ({
             className="rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden transition-colors shadow-xs"
           >
             <button
+              type="button"
               onClick={() => toggle(item.id)}
               aria-expanded={isOpen}
               className="density-card-sm w-full flex items-center justify-between p-4 md:p-5 text-left cursor-pointer hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
@@ -287,6 +292,7 @@ export const ReadMore: React.FC<ReadMoreProps> = ({
         {children}
       </div>
       <button
+        type="button"
         onClick={() => setIsExpanded(prev => !prev)}
         className="mt-2 inline-flex items-center gap-1 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:text-emerald-500 dark:hover:text-emerald-300 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-md py-0.5"
         aria-expanded={isExpanded}

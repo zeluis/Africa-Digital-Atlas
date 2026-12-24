@@ -8,8 +8,6 @@ import {
   Info,
   FileText,
   GraduationCap,
-  BookOpen,
-  Award,
   FileDown,
   Download,
   Loader2,

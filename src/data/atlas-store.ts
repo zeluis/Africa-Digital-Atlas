@@ -25,7 +25,7 @@ import {
   generateExpandedObservations,
   ensureExpandedIndicatorsLoaded
 } from './expandedIndicators';
-import { ENTITY_BLOCS, ENTITY_BLOC_MEMBERSHIP, EntityBlocId } from './entityBlocs';
+import { ENTITY_BLOCS, EntityBlocId } from './entityBlocs';
 import {
   COUNTRY_HEADER_DATA,
   ensureCountryHeaderDataLoaded,

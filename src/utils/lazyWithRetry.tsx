@@ -180,11 +180,23 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
   return RetryableLazy;
 }
 
+export interface ViewErrorBoundaryLabels {
+  compactFallback?: string;
+  reload?: string;
+  chunkTitle?: string;
+  genericTitle?: string;
+  chunkBody?: string;
+  genericBody?: string;
+  reloadAndUpdate?: string;
+  dismissRetry?: string;
+}
+
 interface ErrorBoundaryProps {
   children: ReactNode;
   fallbackTitle?: string;
   compact?: boolean;
   resetKey?: string | number;
+  labels?: ViewErrorBoundaryLabels;
 }
 
 interface ErrorBoundaryState {
@@ -242,6 +254,7 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
 
   override render(): ReactNode {
     if (this.state.hasError) {
+      const labels = this.props.labels;
       const isChunkError = 
         this.state.error?.message?.includes('dynamically imported module') ||
         this.state.error?.message?.includes('Loading chunk') ||
@@ -252,13 +265,15 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
       if (this.props.compact) {
         return (
           <div className="p-3 rounded-xl border border-amber-200/80 dark:border-amber-900/40 bg-[#FCFAF7] dark:bg-[#181A16] text-xs text-stone-700 dark:text-stone-300 flex items-center justify-between gap-3">
-            <span className="font-medium truncate">{this.props.fallbackTitle || 'Navigation module interrupted'}</span>
+            <span className="font-medium truncate">
+              {this.props.fallbackTitle || labels?.compactFallback || 'Navigation module interrupted'}
+            </span>
             <button
               type="button"
               onClick={this.handleReload}
               className="px-2.5 py-1 rounded-lg bg-amber-700 hover:bg-amber-800 text-white font-semibold shrink-0 cursor-pointer"
             >
-              Reload
+              {labels?.reload || 'Reload'}
             </button>
           </div>
         );
@@ -274,27 +289,31 @@ export class ViewErrorBoundary extends React.Component<ErrorBoundaryProps, Error
             </div>
 
             <h3 className="text-xl font-bold font-display text-stone-900 dark:text-stone-100 mb-2">
-              {isChunkError ? 'Application Updated / Connection Interrupted' : (this.props.fallbackTitle || 'Unable to Load View')}
+              {isChunkError
+                ? (labels?.chunkTitle || 'Application Updated / Connection Interrupted')
+                : (this.props.fallbackTitle || labels?.genericTitle || 'Unable to Load View')}
             </h3>
 
             <p className="text-sm text-stone-600 dark:text-stone-300 mb-6 leading-relaxed">
               {isChunkError 
-                ? 'A new build of the Africa Data Atlas was recently deployed. Reloading the application will sync all data models and assets.'
-                : 'A temporary rendering or data synchronization issue occurred while displaying this module.'}
+                ? (labels?.chunkBody || 'A new build of the Africa Data Atlas was recently deployed. Reloading the application will sync all data models and assets.')
+                : (labels?.genericBody || 'A temporary rendering or data synchronization issue occurred while displaying this module.')}
             </p>
 
             <div className="flex flex-wrap items-center justify-center gap-3">
               <button
+                type="button"
                 onClick={this.handleReload}
-                className="px-5 py-2.5 text-xs font-bold rounded-xl bg-amber-700 hover:bg-amber-800 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 shadow-sm transition-all"
+                className="px-5 py-2.5 text-xs font-bold rounded-xl bg-amber-700 hover:bg-amber-800 text-white dark:bg-amber-500 dark:hover:bg-amber-400 dark:text-stone-950 shadow-sm transition-all cursor-pointer"
               >
-                Reload & Update Atlas
+                {labels?.reloadAndUpdate || 'Reload & Update Atlas'}
               </button>
               <button
+                type="button"
                 onClick={this.handleReset}
-                className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 transition-colors"
+                className="px-5 py-2.5 text-xs font-semibold rounded-xl bg-stone-100 hover:bg-stone-200 dark:bg-stone-800 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 border border-stone-300 dark:border-stone-700 transition-colors cursor-pointer"
               >
-                Dismiss & Retry
+                {labels?.dismissRetry || 'Dismiss & Retry'}
               </button>
             </div>
           </div>

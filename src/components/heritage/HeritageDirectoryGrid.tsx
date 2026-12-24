@@ -179,6 +179,7 @@ export const HeritageDirectoryGrid: React.FC<HeritageDirectoryGridProps> = ({
                 <div className="pt-3 border-t border-stone-100 dark:border-stone-800/80 flex items-center justify-between gap-2">
                   {meta.entityId && country ? (
                     <button
+                      type="button"
                       onClick={(e) => {
                         e.stopPropagation();
                         onSelectCountry(meta.entityId!);

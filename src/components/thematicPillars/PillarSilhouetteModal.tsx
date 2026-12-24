@@ -152,6 +152,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
 
       <div className="flex items-center gap-2">
         <button
+          type="button"
           onClick={onCopySvgPath}
           className="px-4 py-2 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-zinc-200 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-800 flex items-center gap-2 transition-colors cursor-pointer"
         >
@@ -160,6 +161,7 @@ export const PillarSilhouetteModal: React.FC<PillarSilhouetteModalProps> = ({
         </button>
 
         <button
+          type="button"
           onClick={onDownloadSVG}
           className="px-4 py-2 rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-white text-xs font-semibold text-white dark:text-zinc-950 flex items-center gap-2 transition-colors cursor-pointer shadow-sm"
         >

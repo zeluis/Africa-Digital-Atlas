@@ -30,8 +30,12 @@ import {
   THEMATIC_DECK_ITEMS,
 } from './africaMap/africaMapPresets';
 import { AfricaMapHeaderToolbar } from './africaMap/AfricaMapHeaderToolbar';
-import { AfricaMapFloatingCards } from './africaMap/AfricaMapFloatingCards';
 import { useAfricaMapAnalytics } from './africaMap/useAfricaMapAnalytics';
+
+const AfricaMapFloatingCards = lazyWithRetry(
+  () => import('./africaMap/AfricaMapFloatingCards').then((m) => ({ default: m.AfricaMapFloatingCards })),
+  'AfricaMapFloatingCards'
+);
 import {
   computeCountryZoomTransform,
   computeGeoCoordinatesFromPoint,
@@ -46,6 +50,7 @@ import { AfricaMapMobileChrome } from './africaMap/AfricaMapMobileChrome';
 import { useAfricaMapFocusEffects } from './africaMap/useAfricaMapFocusEffects';
 import { useFocalCanvasPanZoom } from '../hooks/usePanZoomViewport';
 import { LiveOverridesBanner } from './common/LiveOverridesBanner';
+import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
 
@@ -220,6 +225,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     setVisibleRegions,
     activeRegionHover,
     setActiveRegionHover,
+    showSavedOnly,
+    setShowSavedOnly,
     handleSelectMode,
   } = useAfricaMapLayerState({
     externalMapMode,
@@ -241,6 +248,14 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     initialAkpCategory,
     onAkpCategoryChange,
   });
+
+  const savedCtx = useOptionalSavedEntities();
+  const savedCountrySet = useMemo(() => new Set(savedCtx.savedCountries), [savedCtx.savedCountries]);
+  useEffect(() => {
+    if (showSavedOnly && savedCountrySet.size === 0) {
+      setShowSavedOnly(false);
+    }
+  }, [showSavedOnly, savedCountrySet.size, setShowSavedOnly]);
 
   const {
     isExporting,
@@ -420,6 +435,20 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
 
   // Target entity for tooltip: either pinned/active or hovered
   const displayEntityId = activeTooltipEntityId || hoveredEntityId;
+  const isFloatingCardActive = Boolean(
+    hoveredThematicItem ||
+      selectedThematicItem ||
+      hoveredAkpNode ||
+      hoveredUnescoSite ||
+      activeTooltipEntityId ||
+      displayEntityId
+  );
+  const [hasFloatingCardsOpened, setHasFloatingCardsOpened] = useState(isFloatingCardActive);
+  useEffect(() => {
+    if (isFloatingCardActive && !hasFloatingCardsOpened) {
+      setHasFloatingCardsOpened(true);
+    }
+  }, [isFloatingCardActive, hasFloatingCardsOpened]);
   const hoveredCountryData = displayEntityId
     ? (AFRICA_FINAL_MAP[displayEntityId] || AFRICA_SVG_MAP[displayEntityId])
     : null;
@@ -510,6 +539,10 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         setBivariateThresholds={setBivariateThresholds}
         onOpenAnalyticsCorrelation={onOpenAnalyticsCorrelation}
         liveOverrideCount={liveDiffs.length}
+        savedCount={savedCountrySet.size}
+        showSavedOnly={showSavedOnly}
+        onToggleSavedOnly={() => setShowSavedOnly(prev => !prev)}
+        onResetSavedOnly={() => setShowSavedOnly(false)}
       />
 
       <LiveOverridesBanner
@@ -649,6 +682,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           selectedMineralNode={selectedMineralNode}
           onSelectMineral={setSelectedMineralNode}
           onSelectCountry={handleSelectCountry}
+          savedCountrySet={savedCountrySet}
+          showSavedOnly={showSavedOnly}
         />
 
         {/* Critical Energy Transition Minerals Inspector Panel */}
@@ -663,42 +698,46 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           )}
         </AnimatePresence>
 
-        <AfricaMapFloatingCards
-          containerRef={containerRef}
-          cursorPos={cursorPos}
-          hoveredThematicItem={hoveredThematicItem}
-          selectedThematicItem={selectedThematicItem}
-          setSelectedThematicItem={setSelectedThematicItem}
-          hoveredAkpNode={hoveredAkpNode}
-          hoveredUnescoSite={hoveredUnescoSite}
-          selectedUnescoSite={selectedUnescoSite}
-          activeTooltipEntityId={activeTooltipEntityId}
-          setActiveTooltipEntityId={setActiveTooltipEntityId}
-          setFixedTooltipCoords={setFixedTooltipCoords}
-          displayEntityId={displayEntityId}
-          hoveredCountryData={hoveredCountryData}
-          hoveredEntity={hoveredEntity}
-          hoveredAdmin1={hoveredAdmin1}
-          selectedAdmin1={selectedAdmin1}
-          getTooltipPosition={getTooltipPosition}
-          handleTooltipMouseEnter={handleTooltipMouseEnter}
-          handleTooltipMouseLeave={handleTooltipMouseLeave}
-          mapMode={mapMode}
-          metricValues={metricValues}
-          currentMetricDef={currentMetricDef}
-          choroplethYear={choroplethYear}
-          modeledEntityIds={modeledEntityIds}
-          bivariateData={bivariateData}
-          activeBivariateMeta={activeBivariateMeta}
-          isolatedCountryId={isolatedCountryId}
-          setIsolatedCountryId={setIsolatedCountryId}
-          zoomToCountry={zoomToCountry}
-          setShowAdmin1Borders={setShowAdmin1Borders}
-          handleSelectCountry={handleSelectCountry}
-          onOpenCompare={onOpenCompare}
-          onNavigateRoute={onNavigateRoute}
-          onOpenAkpCatalogue={() => setIsCatalogueModalOpen(true)}
-        />
+        {(hasFloatingCardsOpened || isFloatingCardActive) && (
+          <Suspense fallback={null}>
+            <AfricaMapFloatingCards
+              containerRef={containerRef}
+              cursorPos={cursorPos}
+              hoveredThematicItem={hoveredThematicItem}
+              selectedThematicItem={selectedThematicItem}
+              setSelectedThematicItem={setSelectedThematicItem}
+              hoveredAkpNode={hoveredAkpNode}
+              hoveredUnescoSite={hoveredUnescoSite}
+              selectedUnescoSite={selectedUnescoSite}
+              activeTooltipEntityId={activeTooltipEntityId}
+              setActiveTooltipEntityId={setActiveTooltipEntityId}
+              setFixedTooltipCoords={setFixedTooltipCoords}
+              displayEntityId={displayEntityId}
+              hoveredCountryData={hoveredCountryData}
+              hoveredEntity={hoveredEntity}
+              hoveredAdmin1={hoveredAdmin1}
+              selectedAdmin1={selectedAdmin1}
+              getTooltipPosition={getTooltipPosition}
+              handleTooltipMouseEnter={handleTooltipMouseEnter}
+              handleTooltipMouseLeave={handleTooltipMouseLeave}
+              mapMode={mapMode}
+              metricValues={metricValues}
+              currentMetricDef={currentMetricDef}
+              choroplethYear={choroplethYear}
+              modeledEntityIds={modeledEntityIds}
+              bivariateData={bivariateData}
+              activeBivariateMeta={activeBivariateMeta}
+              isolatedCountryId={isolatedCountryId}
+              setIsolatedCountryId={setIsolatedCountryId}
+              zoomToCountry={zoomToCountry}
+              setShowAdmin1Borders={setShowAdmin1Borders}
+              handleSelectCountry={handleSelectCountry}
+              onOpenCompare={onOpenCompare}
+              onNavigateRoute={onNavigateRoute}
+              onOpenAkpCatalogue={() => setIsCatalogueModalOpen(true)}
+            />
+          </Suspense>
+        )}
       </div>
 
       <AfricaMapModals

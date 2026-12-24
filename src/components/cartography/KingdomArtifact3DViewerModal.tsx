@@ -8,29 +8,20 @@ import { isImeComposingEvent, isFormOrEditableTarget } from '../../hooks/panZoom
 import { drawKingdomArtifact3DScene, type LightingPreset } from './kingdomArtifact3DRenderer';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
-  Box, 
   RotateCw, 
   Sun, 
   Sparkles, 
-  Maximize2, 
   X, 
-  Info, 
   Layers, 
   Award, 
   Scale, 
-  Eye, 
-  Sliders, 
-  Compass, 
   Check, 
   Copy,
   Globe2,
   MapPin,
-  ChevronLeft,
-  ChevronRight,
   Download,
   ShieldCheck,
-  BookOpen,
-  Camera
+  BookOpen
 } from 'lucide-react';
 
 interface KingdomArtifact3DViewerModalProps {
@@ -65,7 +56,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
   const [isAutoRotating, setIsAutoRotating] = useState<boolean>(true);
   const [showWireframe, setShowWireframe] = useState<boolean>(false);
   const [showParticleSparkles, setShowParticleSparkles] = useState<boolean>(true);
-  const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2400 });
+  const { copied: copiedCitation, copyToClipboard } = useCopyToClipboard({ resetMs: 2400 });
   const [activeTab, setActiveTab] = useState<'overview' | 'materiality' | 'provenance' | 'significance'>('overview');
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -240,6 +231,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
 
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handleExportPNG}
               className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 hover:text-white transition-all text-xs font-mono flex items-center gap-1.5 border border-zinc-700 cursor-pointer shadow-xs"
               title={e('art3d_export_title')}
@@ -249,6 +241,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             </button>
 
             <button
+              type="button"
               onClick={onClose}
               className="p-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-400 hover:text-white transition-all cursor-pointer"
               title={e('art3d_close_title')}
@@ -278,6 +271,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
               <span className="text-3xs font-mono text-zinc-400 font-bold px-2">{e('art3d_view_label', 'VIEW:')}</span>
               {(['front', 'isometric', 'profile', 'top'] as CameraAnglePreset[]).map(preset => (
                 <button
+                  type="button"
                   key={preset}
                   onClick={() => applyCameraPreset(preset)}
                   className="px-2.5 py-1 rounded-xl text-2xs font-mono font-bold uppercase transition-all bg-zinc-800/80 hover:bg-zinc-700 text-zinc-300 hover:text-white cursor-pointer"
@@ -292,6 +286,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
               <Sun className="w-3.5 h-3.5 text-amber-400 ml-1.5" />
               {(['museum_dramatic', 'studio', 'gold_warm', 'midnight'] as LightingPreset[]).map(l => (
                 <button
+                  type="button"
                   key={l}
                   onClick={() => setLightingPreset(l)}
                   className={`px-2 py-1 rounded-xl text-3xs font-mono font-bold uppercase transition-all cursor-pointer ${
@@ -309,6 +304,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
             <div className="absolute bottom-4 left-4 right-4 flex flex-wrap items-center justify-between gap-3 p-3 rounded-2xl bg-zinc-900/90 backdrop-blur-md border border-zinc-800 shadow-xl z-10">
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={() => setIsAutoRotating(prev => !prev)}
                   className={`p-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     isAutoRotating
@@ -322,6 +318,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setShowWireframe(prev => !prev)}
                   className={`p-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     showWireframe
@@ -335,6 +332,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => setShowParticleSparkles(prev => !prev)}
                   className={`p-2 rounded-xl text-xs font-mono font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
                     showParticleSparkles
@@ -377,6 +375,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                     const isSelected = selectedArtifact?.id === art.id;
                     return (
                       <button
+                        type="button"
                         key={art.id}
                         onClick={() => setSelectedArtifact(art)}
                         className={`shrink-0 p-2 rounded-xl text-left border transition-all cursor-pointer ${
@@ -406,6 +405,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                 const isActive = activeTab === tab.id;
                 return (
                   <button
+                    type="button"
                     key={tab.id}
                     onClick={() => setActiveTab(tab.id)}
                     className={`flex-1 py-1.5 px-2 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
@@ -529,6 +529,7 @@ export const KingdomArtifact3DViewerModal: React.FC<KingdomArtifact3DViewerModal
                         {e('art3d_chicago_label')}
                       </span>
                       <button
+                        type="button"
                         onClick={handleCopyCitation}
                         className="flex items-center gap-1 text-2xs font-mono text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
                       >

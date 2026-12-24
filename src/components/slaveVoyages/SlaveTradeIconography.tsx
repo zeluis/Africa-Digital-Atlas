@@ -2,7 +2,6 @@ import React, { useState, useMemo, useEffect, useRef, Suspense } from 'react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { m, AnimatePresence } from 'motion/react';
 import { 
-  SPRING_TACTILE, 
   SlidingPill, 
   StaggerGrid, 
   usePrefersReducedMotion 
@@ -12,23 +11,16 @@ import { AtlasSelect } from '../common/AtlasSelect';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
 import { 
   Search, 
-  Filter, 
-  Download, 
   BookOpen, 
-  ExternalLink, 
   Languages, 
-  User, 
-  MapPin, 
   Grid, 
   List, 
   HelpCircle,
   Info,
   ChevronDown,
-  ChevronUp,
   Tag,
   Check,
   X,
-  Sparkles,
   SlidersHorizontal,
   Layers
 } from 'lucide-react';
@@ -50,7 +42,6 @@ import {
   IconographyPaginationControls,
 } from './IconographyListAndPagination';
 import { IconographyGridCard } from './IconographyGridCard';
-import { resolveAssetPath, getAssetCandidateUrls } from '../../utils/assetPath';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface SlaveTradeIconographyProps {
@@ -371,6 +362,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
           <div className="flex items-center gap-2.5 flex-wrap">
             {/* All Historical Categories Button */}
             <button
+              type="button"
               onClick={() => {
                 setSelectedCollection('all');
                 setIsThemePanelOpen(false);
@@ -399,6 +391,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
 
             {/* Sleek Collapsed Pill (Expands with Smooth & Snappy Motion) */}
             <button
+              type="button"
               onClick={() => setIsThemePanelOpen(prev => !prev)}
               className={`px-4 py-2 rounded-xl text-xs font-sans font-bold flex items-center gap-2.5 transition-all cursor-pointer whitespace-nowrap group shrink-0 border shadow-xs ${
                 selectedCollection !== 'all'
@@ -436,6 +429,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             {/* Quick Clear Theme Pill */}
             {selectedCollection !== 'all' && (
               <button
+                type="button"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedCollection('all');
@@ -569,6 +563,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                     const isSelected = selectedCollection === name;
                     return (
                       <button
+                        type="button"
                         key={name}
                         onClick={() => {
                           setSelectedCollection(name);
@@ -601,6 +596,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 <div className="flex items-center justify-between pt-2 border-t border-stone-200 dark:border-stone-800/80 text-2xs font-mono text-stone-500">
                   <span>{ed('reg_drawer_hint')}</span>
                   <button
+                    type="button"
                     onClick={() => {
                       setSelectedCollection('all');
                       setIsThemePanelOpen(false);
@@ -643,6 +639,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               {ed('reg_empty_body')}
             </p>
             <button
+              type="button"
               onClick={() => {
                 setSearchTerm('');
                 setSelectedCollection('all');

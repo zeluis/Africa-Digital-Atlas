@@ -1,8 +1,6 @@
 import { 
   findWikipediaEntry, 
   WikipediaEthnicEntry, 
-  WIKIPEDIA_TABLE_ENTRIES,
-  normalizeEthnicKey,
   ensureWikipediaAtlasLoaded
 } from '../data/wikipediaEthnicAtlas';
 import { parseWikipediaSummaryResponse, WikipediaSummarySchema } from '../utils/apiSchemas';
@@ -186,7 +184,7 @@ export interface CuratedPillarNarrativeResult {
 
 export function getCuratedPillarNarrative(
   entityName: string, 
-  entityId: string, 
+  _entityId: string, 
   pillarId: ThematicPillarId, 
   entity?: any
 ): CuratedPillarNarrativeResult {

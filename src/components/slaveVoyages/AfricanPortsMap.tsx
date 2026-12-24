@@ -106,7 +106,6 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
   const [yearRange, setYearRange] = useState<[number, number]>([1514, 1866]);
   const [showOceanVectors, setShowOceanVectors] = useState<boolean>(true);
   const [isTimelinePlaying, setIsTimelinePlaying] = useState<boolean>(false);
-  const [isTimelineOpen, setIsTimelineOpen] = useState<boolean>(false);
   const portsLoaded = useSlaveVoyagesPortsLoaded();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [activePort, setActivePort] = useState<AfricanEmbarkationPort | null>(() => AFRICAN_EMBARKATION_PORTS[0] || null);
@@ -564,6 +563,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                     {ed('ports_map.captives_12m')}
                   </span>
                   <button
+                    type="button"
                     onClick={() => setIsLegendOpen(!isLegendOpen)}
                     className="p-0.5 rounded-lg hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-500 hover:text-stone-800 dark:hover:text-stone-200 transition-colors ml-0.5 cursor-pointer"
                     title={isLegendOpen ? ed('ports_map.collapse_legend') : ed('ports_map.expand_legend')}
@@ -590,6 +590,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                       <div className="grid grid-cols-2 gap-1.5">
                         {COASTAL_REGIONS_META.map(reg => (
                           <button
+                            type="button"
                             key={reg.name}
                             onMouseEnter={() => setHoveredRegion(reg.name)}
                             onMouseLeave={() => setHoveredRegion(null)}

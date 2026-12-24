@@ -4,6 +4,7 @@ import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
+import { ATLAS_DOI_URL } from '../data/platformMetadata';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Palette, 
@@ -19,9 +20,7 @@ import {
   Layers, 
   Award,
   X,
-  ScrollText,
-  Bookmark,
-  CheckCircle2
+  ScrollText
 } from 'lucide-react';
 import { CanonicalNavTab } from './NavigationDrawer';
 import { UN_GEOSCHEME_TONAL_PALETTES as UN_M49_REGIONAL_PALETTES } from '../data/unGeoschemeColors';
@@ -37,11 +36,10 @@ type GuideSection = 'all' | 'identity' | 'design-system' | 'cartography' | 'asse
 
 export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = ({
   isOpen,
-  onClose,
-  onNavigateTab
+  onClose
 }) => {
   const [activeSection, setActiveSection] = useState<GuideSection>('all');
-  const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey, copyToClipboard } = useCopyToClipboard();
   const reducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
@@ -183,7 +181,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                   <ul className="list-disc pl-5 space-y-2">
                     <li>{e('monograph.s1_lic_assets')}</li>
                     <li><strong>{tOr('monograph.req_attrib_label', 'Required Attribution')}</strong>: <br/>
-                    <em className="text-amber-800 dark:text-amber-300 font-medium">&quot;Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, https://doi.org/10.6084/m9.figshare.34065711).&quot;</em></li>
+                    <em className="text-amber-800 dark:text-amber-300 font-medium">&quot;Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, {ATLAS_DOI_URL}).&quot;</em></li>
                     <li>{e('monograph.s1_lic_code')}</li>
                   </ul>
                 </div>
@@ -349,7 +347,8 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300">{tOr('monograph.apa_label', 'APA 7th Edition Citation')}</span>
                       <button
-                        onClick={() => handleCopy('Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711', 'apa-cite')}
+                        type="button"
+                        onClick={() => handleCopy(`Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. ${ATLAS_DOI_URL}`, 'apa-cite')}
                         className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-2xs font-medium transition-colors cursor-pointer"
                       >
                         {copiedKey === 'apa-cite' ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -357,7 +356,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                       </button>
                     </div>
                     <p className="text-xs font-serif text-stone-600 dark:text-stone-400 italic">
-                      Correia, Z. F. (2026). Africa Data Atlas &amp; Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711
+                      Correia, Z. F. (2026). Africa Data Atlas &amp; Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. {ATLAS_DOI_URL}
                     </p>
                   </div>
                 </div>

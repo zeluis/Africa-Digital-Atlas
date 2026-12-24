@@ -9,11 +9,7 @@ import {
   Users, 
   DollarSign, 
   Award, 
-  Globe2, 
-  Compass, 
   Layers,
-  ExternalLink,
-  Share2,
   Languages,
   GitBranch,
   Landmark

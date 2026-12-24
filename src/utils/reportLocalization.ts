@@ -3,6 +3,7 @@ export type ReportLookupFn = (
   fallbackOrParams?: string | Record<string, string | number>,
   params?: Record<string, string | number>
 ) => string;
+import { ATLAS_DOI } from '../data/platformMetadata';
 
 const CANONICAL_REPORT_ALIASES: Record<string, string> = {
   'report-bantu-expansion-genomics': 'rep-bantu-expansion-genomics',
@@ -230,7 +231,7 @@ export function formatLocalizedReportDate(rawDate: string | undefined, language 
 export function extractDoiFromCitationOrFallback(
   citationApa: string | undefined,
   explicitDoi?: string,
-  fallbackDoi = '10.6084/m9.figshare.34065711'
+  fallbackDoi = ATLAS_DOI
 ): string {
   if (explicitDoi && explicitDoi.trim()) return explicitDoi.trim();
   if (citationApa) {

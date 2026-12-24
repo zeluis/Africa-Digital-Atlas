@@ -50,6 +50,8 @@ export interface AfricaMapFinalLayerProps {
   setHoveredAdmin1?: React.Dispatch<React.SetStateAction<{ id: string; name: string; countryId: string } | null>>;
   onOpenColophonModal?: () => void;
   isolatedCountryId?: string | null;
+  savedCountrySet?: ReadonlySet<string>;
+  showSavedOnly?: boolean;
 }
 
 const NOOP = () => {};
@@ -449,7 +451,6 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
   onSelectUnescoSite,
   visibleRegions,
   activeRegionFilter,
-  activeBlocFilter,
   blocMemberSet,
   getCountryFill,
   handleCountryHover = NOOP,
@@ -458,7 +459,9 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
   handleAdmin1Click,
   setHoveredAdmin1 = NOOP,
   onOpenColophonModal,
-  isolatedCountryId = null
+  isolatedCountryId = null,
+  savedCountrySet,
+  showSavedOnly = false,
 }) => {
   const { mapData: streamedMap } = useAfricaFinalMap();
   useAkpDatasetsLoaded();
@@ -576,7 +579,8 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
           const isBlocFiltered = !!blocMemberSet && !blocMemberSet.has(country.id);
           const isIsolated = isolatedCountryId ? country.id === isolatedCountryId : false;
           const isDimmedByIsolation = Boolean(isolatedCountryId && !isIsolated);
-          const isDimmed = isDimmedByIsolation || !isRegionVisible || isRegionFiltered || isBlocFiltered;
+          const isDimmedBySaved = Boolean(showSavedOnly && savedCountrySet && !savedCountrySet.has(country.id));
+          const isDimmed = isDimmedByIsolation || isDimmedBySaved || !isRegionVisible || isRegionFiltered || isBlocFiltered;
           const fill = getCountryFill(country, isSelected, isHovered);
           const hoveredAdmin1Id = hoveredAdmin1?.countryId === country.id ? hoveredAdmin1.id : null;
           const selAdminCountry = selectedAdmin1?.countryId || (selectedAdmin1 as { iso3?: string } | null | undefined)?.iso3;
@@ -616,7 +620,8 @@ export const AfricaMapFinalLayer: React.FC<AfricaMapFinalLayerProps> = React.mem
           const isRegionVisible = visibleRegions.has(country.unRegion);
           const isRegionFiltered = Boolean(activeRegionFilter && activeRegionFilter.toLowerCase() !== 'all' && country.unRegion !== activeRegionFilter);
           const isBlocFiltered = !!blocMemberSet && !blocMemberSet.has(country.id);
-          if (!isRegionVisible || isRegionFiltered || isBlocFiltered) return null;
+          const isDimmedBySaved = Boolean(showSavedOnly && savedCountrySet && !savedCountrySet.has(country.id));
+          if (!isRegionVisible || isRegionFiltered || isBlocFiltered || isDimmedBySaved) return null;
           if (!country.centroid || country.id === 'CPV') return null;
 
           const isSelected = selectedEntityId === country.id || activeTooltipEntityId === country.id;

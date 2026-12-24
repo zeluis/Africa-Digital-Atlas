@@ -1,5 +1,6 @@
 import { atlas } from '../data/atlas-store';
-import { AtlasEntity, IndicatorDefinition } from '../data/types';
+import { ATLAS_DOI, ATLAS_DOI_URL } from '../data/platformMetadata';
+import { IndicatorDefinition } from '../data/types';
 
 /**
  * Triggers a client-side Blob download with proper URL lifecycle cleanup
@@ -311,7 +312,7 @@ export function exportCountriesToCsv(selectedIndicatorIds?: string[]): void {
   const exportedAt = new Date().toISOString();
   const metaLines = [
     '# Afriata: Africa Data Atlas - Master Matrix Export',
-    '# DOI: 10.6084/m9.figshare.34065711',
+    `# DOI: ${ATLAS_DOI}`,
     '# License: CC BY 4.0 (Data/Assets) / MIT (Code)',
     `# Exported At: ${exportedAt}`,
     '# Epistemic Flags: Numeric values remain pure floats; companion *_Status columns record observed, derived, estimated, or forecast classification',
@@ -371,7 +372,7 @@ export function exportCountriesToJson(selectedIndicatorIds?: string[]): void {
     metadata: {
       title: 'Africa Data Atlas & Socio-Economic Database',
       version: manifest.atlasVersion,
-      doi: '10.6084/m9.figshare.34065711',
+      doi: ATLAS_DOI,
       correctionsUrl: 'https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md',
       observationStatusSchema: ['observed', 'derived', 'estimated', 'forecast'],
       exportedAt: new Date().toISOString(),
@@ -405,7 +406,7 @@ export function exportBivariateCorrelationToCsv(
 ): void {
   const metaLines = [
     `# Africa Data Atlas - Bivariate Correlation Export`,
-    `# DOI: 10.6084/m9.figshare.34065711`,
+    `# DOI: ${ATLAS_DOI}`,
     `# License: CC BY 4.0 (Data/Assets) / MIT (Code)`,
     `# Errata / Data Corrections: https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md`,
     `# Generated At: ${new Date().toISOString()}`,
@@ -480,7 +481,7 @@ export async function exportSlaveVoyagesToCsv(): Promise<void> {
   const metaLines = [
     '# Afriata: Africa Data Atlas - SlaveVoyages Regional Flows Export',
     '# Primary Source: SlaveVoyages Consortium (Trans-Atlantic & Intra-American Databases, 1514-1866)',
-    '# DOI: 10.6084/m9.figshare.34065711',
+    `# DOI: ${ATLAS_DOI}`,
     '# License: CC BY 4.0 (Data/Assets) / MIT (Code)',
     `# Exported At: ${exportedAt}`,
     '# Errata / Data Corrections: https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md',
@@ -501,8 +502,8 @@ export function exportAcademicBibtex(reportKey?: 'atlas' | 'molecular' | 'nunn')
   author = {Correia, Z{\\'e}Luis F.},
   year = {2026},
   publisher = {Afriata},
-  doi = {10.6084/m9.figshare.34065711},
-  url = {https://doi.org/10.6084/m9.figshare.34065711},
+  doi = {${ATLAS_DOI}},
+  url = {${ATLAS_DOI_URL}},
   note = {Repository: https://github.com/zeluis/Africa-Digital-Atlas; ORCID: 0000-0001-9421-6555; 2015-2024 curated indicator snapshot for 54 African states, SlaveVoyages summary (1514-1866), and ethnic-group cartography}
 }
 
@@ -587,7 +588,7 @@ export function exportAcademicBibtex(reportKey?: 'atlas' | 'molecular' | 'nunn')
 
   const headerLines = [
     '% Afriata: Africa Data Atlas - BibTeX Citations',
-    '% DOI: 10.6084/m9.figshare.34065711',
+    `% DOI: ${ATLAS_DOI}`,
     '% License: CC BY 4.0 (Data/Assets) / MIT (Code)',
     '% Errata / Data Corrections: https://github.com/zeluis/Africa-Digital-Atlas/blob/main/CORRECTIONS.md',
     '',

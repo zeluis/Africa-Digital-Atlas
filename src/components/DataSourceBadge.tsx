@@ -9,6 +9,25 @@ import { ATLAS_DISPLAY_VERSION, ATLAS_SCHEMA_VERSION } from '../data/platformMet
 import { AtlasDialog } from './common/AtlasDialog';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
+const RELIABILITY_TIER_KEY: Record<string, string> = {
+  'Tier 1 (Institutional/Multilateral)': 'tier_1',
+  'Tier 2 (Specialized Index)': 'tier_2',
+  'Tier 3 (Derived/Aggregated)': 'tier_3',
+};
+
+const OBSERVATION_STATUS_KEY: Record<string, string> = {
+  observed: 'obs_observed',
+  estimated: 'obs_estimated',
+  forecast: 'obs_forecast',
+  derived: 'obs_derived',
+  imputed: 'obs_imputed',
+  not_available: 'obs_not_available',
+  not_covered: 'obs_not_covered',
+  suppressed: 'obs_suppressed',
+  disputed: 'obs_disputed',
+  conflicting: 'obs_conflicting',
+};
+
 interface DataProvenanceModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -26,6 +45,7 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
   useAtlasObservationRevision();
   const tOr = useTOr();
   const _er = useLocaleNamespace('editorial');
+  const indNs = useLocaleNamespace('indicators');
   const e = (k: string) => _er(`provenance_ui.${k}`);
   const fmtNum = useFormatNumber();
   if (!isOpen) return null;
@@ -86,7 +106,12 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                 <Calendar className="w-3.5 h-3.5 text-zinc-500 dark:text-zinc-400" />
                 <span>{e('ref_period')} <strong className="text-zinc-900 dark:text-zinc-200">{latestObs?.period || e('latest')}</strong></span>
                 <span aria-hidden="true" className="mx-1">·</span>
-                <span className="capitalize font-medium text-zinc-700 dark:text-zinc-300">{e('status_label')} {latestObs?.status}</span>
+                <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                  {e('status_label')}{' '}
+                  {latestObs?.status && OBSERVATION_STATUS_KEY[latestObs.status]
+                    ? e(OBSERVATION_STATUS_KEY[latestObs.status])
+                    : latestObs?.status}
+                </span>
                 {isSessionOverride && (
                   <>
                     <span aria-hidden="true" className="mx-1">·</span>
@@ -126,11 +151,13 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                   <div className="text-xs text-zinc-600 dark:text-zinc-400">{source?.organization}</div>
                 </div>
                 <span className="text-xs bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-700/50 text-emerald-700 dark:text-emerald-400 px-2 py-0.5 rounded">
-                  {source?.reliabilityTier}
+                  {source?.reliabilityTier && RELIABILITY_TIER_KEY[source.reliabilityTier]
+                    ? e(RELIABILITY_TIER_KEY[source.reliabilityTier])
+                    : source?.reliabilityTier}
                 </span>
               </div>
               <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {source?.coverageSummary}
+                {source?.id ? indNs(`src.${source.id}.coverage`, source.coverageSummary) : source?.coverageSummary}
               </p>
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
                 <span className="text-zinc-500 font-mono">{e('dataset_id')} {latestObs?.datasetId || 'WDI_2024'}</span>
@@ -176,7 +203,9 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                             obs.status === 'estimated' ? 'bg-amber-50 dark:bg-amber-950 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-800/40' :
                             'bg-cyan-50 dark:bg-cyan-950 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-800/40'
                           }`}>
-                            {obs.status}
+                            {OBSERVATION_STATUS_KEY[obs.status]
+                              ? e(OBSERVATION_STATUS_KEY[obs.status])
+                              : obs.status}
                           </span>
                         </td>
                         <td className="py-2 px-3 text-zinc-500">{obs.datasetId}</td>

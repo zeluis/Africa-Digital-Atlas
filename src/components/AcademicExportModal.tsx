@@ -1,18 +1,13 @@
 import React, { useState } from 'react';
 import { 
   Download, 
-  Share2, 
   Copy, 
   Check, 
-  FileText, 
-  Image as ImageIcon, 
   Quote, 
   X, 
   ExternalLink, 
-  ShieldCheck,
   Sparkles,
-  Fingerprint,
-  Award
+  Fingerprint
 } from 'lucide-react';
 import { downloadFile } from '../utils/exportUtils';
 import {
@@ -50,22 +45,18 @@ export interface AcademicExportModalProps {
 export const AcademicExportModal: React.FC<AcademicExportModalProps> = ({
   isOpen,
   onClose,
-  title = 'Africa Data Atlas & Cartographic Observatory',
-  sourceContext = 'Multilateral Macroeconomic, Ethnographic & Cartographic Corpus',
   citationMetadata = {
     authors: ['ZéLuis F. Correia', 'Afriata Cartographic & Econometric Observatory'],
     year: 2026,
     datasetName: 'Africa Data Atlas & Cartographic Observatory',
     url: typeof window !== 'undefined' ? window.location.origin : AFRIATA_SITE_URL,
-    doi: '10.6084/m9.figshare.34065711',
+    doi: AFRIATA_DOI,
     version: '2026.1 (Observatory Canonical Edition)'
-  },
-  svgContainerId
+  }
 }) => {
   const [activeMainTab, setActiveMainTab] = useState<'citation' | 'dossier_builder'>('citation');
   const [citationTab, setCitationTab] = useState<PlatformCitationFormat>('apa');
   const { copied, copiedKey: copiedFormat, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
-  const [isExportingImage, setIsExportingImage] = useState<boolean>(false);
   const [isGeneratingDossier, setIsGeneratingDossier] = useState<boolean>(false);
   const [isPackagingZip, setIsPackagingZip] = useState<boolean>(false);
   const [exportError, setExportError] = useState<string | null>(null);

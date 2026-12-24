@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Dna, X, Globe, ShieldCheck, Activity, Users, Info } from 'lucide-react';
+import { Dna, X, ShieldCheck } from 'lucide-react';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 

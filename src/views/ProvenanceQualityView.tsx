@@ -1,12 +1,11 @@
 import React, { useState, Suspense } from 'react';
-import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { runAtlasIntegrityAudit, IntegrityAuditResult } from '../data/atlas-diagnostics';
 import { INITIAL_PIPELINE_STEPS, PipelineStep } from '../data/atlas-pipeline';
-import { refreshLocalCache, getCacheStatus } from '../data/atlas-cache';
-import { getSvgGeographySystemStats, UN_M49_REGIONS, UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
+import { refreshLocalCache } from '../data/atlas-cache';
+import { getSvgGeographySystemStats, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import {
   downloadFile
 } from '../utils/exportUtils';
@@ -53,7 +52,6 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   const [isRunningPipeline, setIsRunningPipeline] = useState(false);
   const pipelineIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
   const [auditResult, setAuditResult] = useState<IntegrityAuditResult>(() => runAtlasIntegrityAudit());
-  const [cacheInfo, setCacheInfo] = useState(getCacheStatus());
   const [testingApiId, setTestingApiId] = useState<string | null>(null);
   const [isSyncingBatchCors, setIsSyncingBatchCors] = useState(false);
   const [batchSyncSummary, setBatchSyncSummary] = useState<string | null>(null);
@@ -136,11 +134,6 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
     }
   };
 
-  const handleRunAudit = () => {
-    const result = runAtlasIntegrityAudit();
-    setAuditResult(result);
-  };
-
   React.useEffect(() => {
     return () => {
       if (pipelineIntervalRef.current !== null) {
@@ -175,7 +168,6 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
         }
         setIsRunningPipeline(false);
         refreshLocalCache();
-        setCacheInfo(getCacheStatus());
       }
     }, 400);
   };
@@ -213,7 +205,7 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
   const { density } = useDensity();
 
   return (
-    <section aria-label={tOr('quality.aria_label', 'Data Pipeline Provenance and Methodology Subsystem')} className="density-section space-y-8 animate-in fade-in duration-200" data-density={density}>
+    <section aria-label={tOr('quality.aria_label', 'Data Pipeline Provenance and Methodology Subsystem')} className="density-section space-y-8" data-density={density}>
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -260,12 +252,14 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
               <span>{tOr('quality.cite_doi', 'Cite (DOI)')}</span>
             </button>
             <button
+              type="button"
               onClick={handleDownloadCanonicalJson}
               className="flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs md:text-sm font-semibold border border-zinc-200 dark:border-zinc-700 transition-colors cursor-pointer"
             >
               <Download className="w-4 h-4" /> {tOr('quality.json_artifact', 'JSON Artifact')}
             </button>
             <button
+              type="button"
               onClick={handleExecutePipeline}
               disabled={isRunningPipeline}
               className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-50 text-zinc-950 text-xs md:text-sm font-bold shadow-lg transition-all cursor-pointer"

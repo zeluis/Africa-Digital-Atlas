@@ -10,12 +10,8 @@ import {
   X,
   ExternalLink,
   Calendar,
-  MapPin,
-  Maximize2,
-  Compass,
   AlertTriangle,
   Globe2,
-  CheckCircle2,
   ArrowRight,
   ShieldCheck,
   Camera,
@@ -184,6 +180,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
               <div className="flex items-center gap-2.5 min-w-0">
                 {site.entityId && country ? (
                   <button
+                    type="button"
                     onClick={() => {
                       if (onSelectCountry) onSelectCountry(site.entityId!);
                       onClose();
@@ -526,6 +523,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
 
             <div className="flex items-center gap-2 w-full sm:w-auto justify-end">
               <button
+                type="button"
                 onClick={onClose}
                 className="px-4 py-2 rounded-xl bg-stone-200 dark:bg-stone-800 text-stone-800 dark:text-stone-200 text-xs font-mono font-bold hover:bg-stone-300 transition-colors cursor-pointer"
               >
@@ -534,6 +532,7 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
 
               {/* PRIMARY ACTION: Link to Full UNESCO Viewer */}
               <button
+                type="button"
                 onClick={handleOpenViewer}
                 className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-5 py-2 rounded-xl bg-amber-900 hover:bg-amber-800 dark:bg-amber-700 dark:hover:bg-amber-800 text-white text-xs font-serif font-bold shadow-md hover:shadow-lg transition-all cursor-pointer"
               >

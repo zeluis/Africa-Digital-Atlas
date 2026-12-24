@@ -2,7 +2,7 @@
 **The Visual Design System, Cartographic Geodesy, Information Density & Technical Constitution of the Africa Data Atlas**
 
 *Under the scientific direction and cartographic curation of **ZéLuis F. Correia***  
-*Observatory Edition: 2026.2 • Updated 2026-12-10*
+*Observatory Edition: 2026.2 • Updated 2026-12-23*
 
 ---
 
@@ -195,8 +195,8 @@ The platform enforces a five-pillar engineering constitution codified in [`docs/
 2. **Spatial Math & Information Density**: Strict split ratios (`w-full lg:w-7/12 xl:w-2/3` vs. `w-full lg:w-5/12 xl:w-1/3`), dynamic collision-free minimaps (`bottom-[102px]` vs. `bottom-4`), container queries (`@container dossier`), `.hide-app-footer` on full-bleed GIS workspaces, and 3 persistent Information Density presets (`standard`, `analytical`, `editorial`).
 3. **Web Vitals & Modern CSS Baseline**: CLS < 0.02 via blocking theme hydration + self-hosted variable fonts (`src/fonts.css`) + `scrollbar-gutter: stable`; LCP < 1.2s via `.cv-auto` (`content-visibility: auto`), lazy data chunks, and `decoding="async"`; `@starting-style`, `interpolate-size: allow-keywords`, `::view-transition-*`, and `color-mix(in oklch, ...)`; INP < 100ms via `{ passive: false }` wheel isolation and `requestAnimationFrame`.
 4. **Typographic Pairings & Anti-Slop Discipline**: Self-hosted `Noto Serif Display Variable`, `Plus Jakarta Sans Variable` / `Noto Serif Variable`, and `JetBrains Mono`. Zero-Pill rule for static metadata (`·` interpuncts); human editorial numbering (`01. Overview`).
-5. **Color Fidelity & Build Guardrails**: WCAG AAA primary ink contrast, UN M49 / `africa-final.svg` hex fidelity, zero static inline `style` surface attributes (`style-src-attr 'none'`), plus automated verification (`npm run lint`, `npm run test:unit`, `npm run perf:budget`, `npm run perf:features`, `node scripts/offline-audit.mjs --check`).
+5. **Color Fidelity & Build Guardrails**: WCAG AAA primary ink contrast, paired light/dark mode parity across climate and onboarding modules, UN M49 / `africa-final.svg` hex fidelity, zero static inline `style` surface attributes (`style-src-attr 'none'`), and automated verification (`npm run lint` with single-pass `scripts/typecheck-strict.mjs`, `9` allowlisted; `npm run test:unit` — `13` suites / `222` tests; `node scripts/i18n-audit.mjs` — `15` locales / `2,343` UI keys / `editorial: 2,850`; `npm run perf:budget` — Wave 46 verified `dist/assets/*.js = 4,633,902 B` / `84,690 B` headroom, `totalJsRawMB 4.4` / `startupJsGzipKB 154` / `cssRawKB 233`; `npm run perf:features`; and `node scripts/offline-audit.mjs --check` — `223/223` precached files, `157` deferred JSONs, and `12/12` remote hosts).
 
 ---
 
-*Curated by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-12-10*
+*Curated by ZéLuis F. Correia • Afriata Cartographic & Econometric Observatory • Updated 2026-12-24*

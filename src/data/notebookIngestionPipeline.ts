@@ -14,7 +14,8 @@
  * 8. Generation of immutable, fully normalized `AfriataReport` JSON records
  */
 
-import { ResearchReport, ReportSection, ReportCitation, ReportCategory } from './reportsData';
+import { ATLAS_DOI } from './platformMetadata';
+import { ReportSection, ReportCitation, ReportCategory } from './reportsData';
 import { 
   AfriataReport, 
   AfriataPillar, 
@@ -883,7 +884,7 @@ export function ingestNotebookMarkdown(rawMarkdown: string, sourcePath: string =
 
   // 10. DOI Resolution
   const rawDoi = frontmatter.doi || (body.match(/(?:https?:\/\/doi\.org\/|doi:\s*)(10\.\d{4,9}\/[-._;()/:A-Za-z0-9]+)/i)?.[1] ?? null);
-  const normalizedDoi = rawDoi ? resolveDoi(rawDoi).replace('https://doi.org/', '') : '10.6084/m9.figshare.34065711';
+  const normalizedDoi = rawDoi ? resolveDoi(rawDoi).replace('https://doi.org/', '') : ATLAS_DOI;
 
   // 11. Keywords, Tags & Working Paper Series Metadata
   const keywords = Array.isArray(frontmatter.keywords) && frontmatter.keywords.length > 0

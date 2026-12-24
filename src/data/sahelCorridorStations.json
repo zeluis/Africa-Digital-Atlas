@@ -1,0 +1,202 @@
+[
+  {
+    "id": "st-senegal",
+    "name": "Ferlo Silvopastoral Zone",
+    "country": "Senegal",
+    "iso3": "SEN",
+    "kmPosition": 350,
+    "annualRainfallMm": 380,
+    "rainySeasonMonths": "July – September",
+    "ndviBaseline": 0.28,
+    "restorationTargetHa": 800000,
+    "restoredHaProgress": 520000,
+    "aquiferSystem": "Senegalo-Mauritanian Deep Basin",
+    "keystoneSpecies": [
+      "Acacia senegal (Gum Arabic)",
+      "Balanites aegyptiaca (Desert Date)",
+      "Acacia tortilis"
+    ],
+    "vulnerabilityFactor": "Rainfall Variability & Agricultural Stress",
+    "notes": "Western anchor of the Great Green Wall with mature community gum arabic plantations and livestock silvopastoral corridors."
+  },
+  {
+    "id": "st-mauritania",
+    "name": "Trarza & Brakna Dunes",
+    "country": "Mauritania",
+    "iso3": "MRT",
+    "kmPosition": 950,
+    "annualRainfallMm": 180,
+    "rainySeasonMonths": "August – September",
+    "ndviBaseline": 0.16,
+    "restorationTargetHa": 1200000,
+    "restoredHaProgress": 390000,
+    "aquiferSystem": "Trarza Coastal Sandstone Aquifer",
+    "keystoneSpecies": [
+      "Prosopis cineraria",
+      "Acacia raddiana",
+      "Aristida pungens"
+    ],
+    "vulnerabilityFactor": "Severe Aridity & Sand Encroachment",
+    "notes": "Intense active dune stabilization belt protecting trans-national paved trade corridors from sand encroachment."
+  },
+  {
+    "id": "st-mali",
+    "name": "Mopti & Inland Niger Delta Border",
+    "country": "Mali",
+    "iso3": "MLI",
+    "kmPosition": 1950,
+    "annualRainfallMm": 450,
+    "rainySeasonMonths": "June – October",
+    "ndviBaseline": 0.35,
+    "restorationTargetHa": 1500000,
+    "restoredHaProgress": 680000,
+    "aquiferSystem": "Taoudeni Sedimentary Basin",
+    "keystoneSpecies": [
+      "Faidherbia albida (Gao Tree)",
+      "Adansonia digitata (Baobab)",
+      "Acacia seyal"
+    ],
+    "vulnerabilityFactor": "High Transhumance Pressure",
+    "notes": "Critical intersection of pastoral migration routes with the seasonal flooding of the Inland Niger Delta."
+  },
+  {
+    "id": "st-burkina",
+    "name": "Yatenga & Dori Plateau",
+    "country": "Burkina Faso",
+    "iso3": "BFA",
+    "kmPosition": 2600,
+    "annualRainfallMm": 510,
+    "rainySeasonMonths": "May – September",
+    "ndviBaseline": 0.34,
+    "restorationTargetHa": 1000000,
+    "restoredHaProgress": 740000,
+    "aquiferSystem": "Liptako Crystalline Basement Aquifer",
+    "keystoneSpecies": [
+      "Piliostigma reticulatum",
+      "Faidherbia albida",
+      "Ziziphus mauritiana"
+    ],
+    "vulnerabilityFactor": "Erosion & Soil Crust Degradation",
+    "notes": "Global birthplace of the indigenous Zaï planting pit technique and stone bunds pioneered by Yacouba Sawadogo."
+  },
+  {
+    "id": "st-niger",
+    "name": "Tahoua & Maradi Agroforests",
+    "country": "Niger",
+    "iso3": "NER",
+    "kmPosition": 3500,
+    "annualRainfallMm": 360,
+    "rainySeasonMonths": "July – September",
+    "ndviBaseline": 0.26,
+    "restorationTargetHa": 2000000,
+    "restoredHaProgress": 1400000,
+    "aquiferSystem": "Iullemeden Continental Intercalaire",
+    "keystoneSpecies": [
+      "Faidherbia albida",
+      "Acacia nilotica",
+      "Combretum glutinosum"
+    ],
+    "vulnerabilityFactor": "Severe Aridity & Sand Encroachment",
+    "notes": "World-renowned Farmer Managed Natural Regeneration (FMNR) scaling over 5 million hectares of restored parklands."
+  },
+  {
+    "id": "st-nigeria",
+    "name": "Kano & Jigawa Shelterbelt",
+    "country": "Nigeria",
+    "iso3": "NGA",
+    "kmPosition": 4100,
+    "annualRainfallMm": 580,
+    "rainySeasonMonths": "June – September",
+    "ndviBaseline": 0.42,
+    "restorationTargetHa": 1800000,
+    "restoredHaProgress": 980000,
+    "aquiferSystem": "Chad Basin Upper Aquifer",
+    "keystoneSpecies": [
+      "Eucalyptus camaldulensis",
+      "Azadirachta indica (Neem)",
+      "Acacia senegal"
+    ],
+    "vulnerabilityFactor": "Rainfall Variability & Agricultural Stress",
+    "notes": "Dense network of multi-row windbreaks protecting rainfed sorghum and groundnut agricultural heartlands."
+  },
+  {
+    "id": "st-chad",
+    "name": "Kanem & Batha Lake Basin",
+    "country": "Chad",
+    "iso3": "TCD",
+    "kmPosition": 5050,
+    "annualRainfallMm": 290,
+    "rainySeasonMonths": "July – September",
+    "ndviBaseline": 0.22,
+    "restorationTargetHa": 1400000,
+    "restoredHaProgress": 460000,
+    "aquiferSystem": "Lake Chad Regional Aquifer System",
+    "keystoneSpecies": [
+      "Acacia senegal",
+      "Commiphora africana",
+      "Leptadenia pyrotechnica"
+    ],
+    "vulnerabilityFactor": "High Transhumance Pressure",
+    "notes": "Transitional pastoral zone buffering the retreating shores of Lake Chad and arid Sahel rangelands."
+  },
+  {
+    "id": "st-sudan",
+    "name": "North Kordofan & Blue Nile Belt",
+    "country": "Sudan",
+    "iso3": "SDN",
+    "kmPosition": 6200,
+    "annualRainfallMm": 340,
+    "rainySeasonMonths": "June – October",
+    "ndviBaseline": 0.25,
+    "restorationTargetHa": 2200000,
+    "restoredHaProgress": 810000,
+    "aquiferSystem": "Nubian Sandstone Aquifer System",
+    "keystoneSpecies": [
+      "Acacia senegal (Hashab)",
+      "Acacia seyal (Talh)",
+      "Boscia senegalensis"
+    ],
+    "vulnerabilityFactor": "Rainfall Variability & Agricultural Stress",
+    "notes": "The historic \"Gum Arabic Belt\" responsible for over 60% of the international supply of pharmaceutical-grade gum arabic."
+  },
+  {
+    "id": "st-ethiopia",
+    "name": "Tigray Highlands & Afar Escarpment",
+    "country": "Ethiopia",
+    "iso3": "ETH",
+    "kmPosition": 7400,
+    "annualRainfallMm": 460,
+    "rainySeasonMonths": "June – September (Kiremt)",
+    "ndviBaseline": 0.38,
+    "restorationTargetHa": 1600000,
+    "restoredHaProgress": 1100000,
+    "aquiferSystem": "East African Rift Volcanic Complex",
+    "keystoneSpecies": [
+      "Olea europaea subsp. cuspidata",
+      "Juniperus procera",
+      "Acacia etbaica"
+    ],
+    "vulnerabilityFactor": "Erosion & Soil Crust Degradation",
+    "notes": "Massive terracing and watershed enclosures transforming eroded basaltic ravines into recharged groundwater springs."
+  },
+  {
+    "id": "st-djibouti",
+    "name": "Gulf of Tadjoura Eastern Terminus",
+    "country": "Djibouti",
+    "iso3": "DJI",
+    "kmPosition": 7950,
+    "annualRainfallMm": 150,
+    "rainySeasonMonths": "October – February (Sporadic)",
+    "ndviBaseline": 0.14,
+    "restorationTargetHa": 400000,
+    "restoredHaProgress": 150000,
+    "aquiferSystem": "Coastal Alluvial Aquifers",
+    "keystoneSpecies": [
+      "Conocarpus lancifolius",
+      "Avicennia marina (Mangrove)",
+      "Hyphaene thebaica"
+    ],
+    "vulnerabilityFactor": "Severe Aridity & Sand Encroachment",
+    "notes": "Eastern terminus connecting the Sahelian green corridor to the Red Sea coastal mangrove ecosystems."
+  }
+]

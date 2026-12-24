@@ -30,7 +30,6 @@ import {
   Star,
 } from 'lucide-react';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
-import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { MultiCountryRadarMatrix } from '../components/MultiCountryRadarMatrix';
 import { CompareMetricMatrix } from '../components/compare/CompareMetricMatrix';
 import { CompareConvergenceCard } from '../components/compare/CompareConvergenceCard';
@@ -259,7 +258,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const COUNTRY_CHART_COLORS = ['#10b981', '#06b6d4', '#8b5cf6', '#f59e0b'];
 
   return (
-    <section aria-label={tOr('compare.aria_label', 'Multi-Nation Comparative Matrix and Head-to-Head Observatory')} className="density-section space-y-8 animate-in fade-in duration-200">
+    <section aria-label={tOr('compare.aria_label', 'Multi-Nation Comparative Matrix and Head-to-Head Observatory')} className="density-section space-y-8">
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

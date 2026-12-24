@@ -1,4 +1,5 @@
 import React from 'react';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface CartographicCartoucheProps {
@@ -215,7 +216,7 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
         <g transform="translate(1230, 0)">
           <rect x="0" y="0" width="390" height="82" rx="16" fill={accentBadgeBg} stroke={accentColor} strokeWidth="2" />
           <text x="24" y="30" fill={accentColor} fontSize="16" fontWeight="800" fontFamily="monospace" letterSpacing="1.2">{ed('ccart.research_doi')}</text>
-          <text x="24" y="62" fill={headerColor} fontSize="19" fontWeight="900" fontFamily="monospace">10.6084/m9.figshare.34065711</text>
+          <text x="24" y="62" fill={headerColor} fontSize="19" fontWeight="900" fontFamily="monospace">{ATLAS_DOI}</text>
         </g>
       </g>
 

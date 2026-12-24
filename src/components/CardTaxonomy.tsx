@@ -8,9 +8,7 @@ import {
   CheckCircle2, 
   ExternalLink,
   ChevronDown,
-  Sparkles,
-  Compass,
-  FileText
+  Compass
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
@@ -107,6 +105,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
       <div className="flex items-center justify-between gap-4 pt-2">
         {readMoreContent && (
           <button
+            type="button"
             onClick={() => setIsExpanded(prev => !prev)}
             className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:text-emerald-800 dark:hover:text-emerald-300 flex items-center gap-1 cursor-pointer transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg px-1.5 py-0.5"
             aria-expanded={isExpanded}
@@ -118,6 +117,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
 
         {actionText && onAction && (
           <button
+            type="button"
             onClick={onAction}
             className="ml-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white dark:bg-zinc-100 dark:hover:bg-white dark:text-zinc-950 text-xs font-bold shadow-md transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
           >
@@ -261,6 +261,7 @@ export const ExplorationCard: React.FC<ExplorationCardProps> = ({
   const resolvedPrompt = actionPrompt ?? _er('card_ui.launch_workspace');
   return (
     <button
+      type="button"
       id={id}
       onClick={onClick}
       className={`density-card group w-full text-left rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 shadow-xl hover:shadow-2xl transition-all duration-300 cursor-pointer flex flex-col justify-between relative overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${className}`}

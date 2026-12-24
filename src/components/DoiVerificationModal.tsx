@@ -26,7 +26,6 @@ import {
   generateAcademicFallbacks 
 } from '../services/crossrefService';
 import { 
-  BASELINE_DOI_CONCORDANCE, 
   getConcordanceEntry, 
   importUserConcordanceJson, 
   exportCurrentConcordanceJson, 
@@ -61,7 +60,6 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   const rep = useLocaleNamespace('reports');
   const dv = (k: string) => _er(`doi_mod.${k}`);
   const [activeTab, setActiveTab] = useState<'audit' | 'upload' | 'template'>('audit');
-  const [selectedReportId, setSelectedReportId] = useState<string>(initialReportId || '');
   const [verificationResults, setVerificationResults] = useState<Record<string, DoiVerificationResult>>({});
   const [isVerifying, setIsVerifying] = useState(false);
   const [uploadText, setUploadText] = useState('');
@@ -86,11 +84,6 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   useEffect(() => {
     if (isOpen) {
       setUserOverrides(getUserConcordanceOverrides());
-      if (initialReportId) {
-        setSelectedReportId(initialReportId);
-      } else if (allReports[0]) {
-        setSelectedReportId(allReports[0].id);
-      }
     }
   }, [isOpen, initialReportId, allReports]);
 

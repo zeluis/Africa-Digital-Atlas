@@ -237,7 +237,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   };
 
   return (
-    <section aria-label={tOr('explore.aria_label', 'Sovereign African Nations Continental Explorer')} className="density-section space-y-8 animate-in fade-in duration-200">
+    <section aria-label={tOr('explore.aria_label', 'Sovereign African Nations Continental Explorer')} className="density-section space-y-8">
       {/* Header Banner */}
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-2xl transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -313,6 +313,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               const pillBgClass = REGION_PILL_BG_CLASSES[r];
               return (
                 <button
+                  type="button"
                   key={r}
                   onClick={() => setRegionFilter(r)}
                   className={`relative px-3 py-1.5 min-h-[36px] rounded-xl text-xs font-bold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
@@ -351,6 +352,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               const isSelected = topologyFilter === tf.id;
               return (
                 <button
+                  type="button"
                   key={tf.id}
                   onClick={() => setTopologyFilter(tf.id)}
                   className={`relative px-3 py-1 min-h-[34px] rounded-xl text-xs font-mono font-semibold whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer select-none border border-zinc-200 dark:border-zinc-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
@@ -533,6 +535,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
               };
               return (
                 <button
+                  type="button"
                   key={field}
                   onClick={() => toggleSort(field)}
                   className={`relative px-2.5 py-1.5 rounded-lg font-semibold whitespace-nowrap shrink-0 cursor-pointer select-none transition-colors duration-150 flex items-center gap-1 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500 ${
@@ -568,13 +571,13 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
       {/* Empty State */}
       {filteredAndSortedEntities.length === 0 && (
         <div className="p-12 text-center rounded-3xl border border-dashed border-zinc-200 dark:border-zinc-800 bg-white/60 dark:bg-zinc-950/60 shadow-sm space-y-3">
-          <div className="w-12 h-12 mx-auto rounded-2xl bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center text-zinc-400">
+          <div className="w-12 h-12 mx-auto rounded-2xl bg-zinc-100 dark:bg-zinc-900 flex items-center justify-center text-zinc-500 dark:text-zinc-400">
             <Search className="w-6 h-6" />
           </div>
           <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
             {tOr('explore.empty_title', 'No sovereign nations match your current filter and threshold parameters.')}
           </p>
-          <p className="text-xs text-zinc-400 max-w-md mx-auto">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 max-w-md mx-auto">
             {tOr('explore.empty_desc', 'Try adjusting your search query, selecting another geographic region, or resetting econometric screener thresholds.')}
           </p>
           <button

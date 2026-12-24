@@ -236,101 +236,98 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </div>
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="sv-embark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    {tOr('slave_trade.african_embarkation', 'African Embarkation')}
-                  </label>
-                  <AtlasSelect
-                    id="sv-embark-region"
-                    aria-label={ed('sv_reg.embark_aria')}
-                    value={filters.embarkationRegions[0] || ''}
-                    onChange={(e) => onUpdateFilters({ embarkationRegions: e.target.value ? [e.target.value as AfricanEmbarkationRegion] : [] })}
-                    accent="emerald"
-                    size="sm"
-                    className="w-full font-medium"
-                  >
-                    <option value="">{tOr('slave_trade.all_coasts', 'All African Coasts')}</option>
-                    <option value="West Central Africa">{ed('sv_reg.emb_wca')}</option>
-                    <option value="Bight of Benin">{ed('sv_reg.emb_benin')}</option>
-                    <option value="Bight of Biafra">{ed('sv_reg.emb_biafra')}</option>
-                    <option value="Gold Coast">{ed('sv_reg.emb_gold')}</option>
-                    <option value="Senegambia">{ed('sv_reg.emb_senegambia')}</option>
-                    <option value="Sierra Leone">{ed('sv_reg.emb_sierra')}</option>
-                    <option value="Southeast Africa & Indian Ocean">{ed('sv_reg.emb_sea')}</option>
-                  </AtlasSelect>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="sv-disembark-region" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    {tOr('slave_trade.american_landing', 'American Landing Zone')}
-                  </label>
-                  <AtlasSelect
-                    id="sv-disembark-region"
-                    aria-label={ed('sv_reg.disembark_aria')}
-                    value={filters.disembarkationRegions[0] || ''}
-                    onChange={(e) => onUpdateFilters({ disembarkationRegions: e.target.value ? [e.target.value as AmericanDisembarkationRegion] : [] })}
-                    accent="emerald"
-                    size="sm"
-                    className="w-full font-medium"
-                  >
-                    <option value="">{tOr('slave_trade.all_landings', 'All American Landing Zones')}</option>
-                    <option value="Brazil">{ed('sv_reg.dis_brazil')}</option>
-                    <option value="British Caribbean">{ed('sv_reg.dis_brit_carib')}</option>
-                    <option value="French Caribbean">{ed('sv_reg.dis_fr_carib')}</option>
-                    <option value="Spanish Americas">{ed('sv_reg.dis_span_am')}</option>
-                    <option value="Mainland North America (USA)">{ed('sv_reg.dis_usa')}</option>
-                    <option value="Dutch Caribbean & Guianas">{ed('sv_reg.dis_dutch')}</option>
-                    <option value="Danish West Indies">{ed('sv_reg.dis_danish')}</option>
-                  </AtlasSelect>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="sv-carrier" className="text-xs font-mono text-zinc-500 uppercase font-bold">
-                    {tOr('slave_trade.carrier_nat', 'Carrier Nationality')}
-                  </label>
-                  <AtlasSelect
-                    id="sv-carrier"
-                    aria-label={ed('sv_reg.carrier_aria')}
-                    value={filters.carriers[0] || ''}
-                    onChange={(e) => onUpdateFilters({ carriers: e.target.value ? [e.target.value as CarrierNationality] : [] })}
-                    accent="emerald"
-                    size="sm"
-                    className="w-full font-medium"
-                  >
-                    <option value="">{tOr('slave_trade.all_carriers', 'All Imperial Carriers')}</option>
-                    <option value="Portugal / Brazil">{ed('sv_reg.car_pt_br')}</option>
-                    <option value="Great Britain">{ed('sv_reg.car_gb')}</option>
-                    <option value="France">{ed('sv_reg.car_fr')}</option>
-                    <option value="Spain / Uruguay">{ed('sv_reg.car_es_uy')}</option>
-                    <option value="Netherlands">{ed('sv_reg.car_nl')}</option>
-                    <option value="United States">{ed('sv_reg.car_us')}</option>
-                    <option value="Denmark / Baltic">{ed('sv_reg.car_dk')}</option>
-                  </AtlasSelect>
-                </div>
+                {[
+                  {
+                    id: 'sv-embark-region',
+                    label: tOr('slave_trade.african_embarkation', 'African Embarkation'),
+                    aria: ed('sv_reg.embark_aria'),
+                    value: filters.embarkationRegions[0] || '',
+                    onChange: (val: string) => onUpdateFilters({ embarkationRegions: val ? [val as AfricanEmbarkationRegion] : [] }),
+                    allLabel: tOr('slave_trade.all_coasts', 'All African Coasts'),
+                    options: [
+                      ['West Central Africa', ed('sv_reg.emb_wca')],
+                      ['Bight of Benin', ed('sv_reg.emb_benin')],
+                      ['Bight of Biafra', ed('sv_reg.emb_biafra')],
+                      ['Gold Coast', ed('sv_reg.emb_gold')],
+                      ['Senegambia', ed('sv_reg.emb_senegambia')],
+                      ['Sierra Leone', ed('sv_reg.emb_sierra')],
+                      ['Southeast Africa & Indian Ocean', ed('sv_reg.emb_sea')],
+                    ],
+                  },
+                  {
+                    id: 'sv-disembark-region',
+                    label: tOr('slave_trade.american_landing', 'American Landing Zone'),
+                    aria: ed('sv_reg.disembark_aria'),
+                    value: filters.disembarkationRegions[0] || '',
+                    onChange: (val: string) => onUpdateFilters({ disembarkationRegions: val ? [val as AmericanDisembarkationRegion] : [] }),
+                    allLabel: tOr('slave_trade.all_landings', 'All American Landing Zones'),
+                    options: [
+                      ['Brazil', ed('sv_reg.dis_brazil')],
+                      ['British Caribbean', ed('sv_reg.dis_brit_carib')],
+                      ['French Caribbean', ed('sv_reg.dis_fr_carib')],
+                      ['Spanish Americas', ed('sv_reg.dis_span_am')],
+                      ['Mainland North America (USA)', ed('sv_reg.dis_usa')],
+                      ['Dutch Caribbean & Guianas', ed('sv_reg.dis_dutch')],
+                      ['Danish West Indies', ed('sv_reg.dis_danish')],
+                    ],
+                  },
+                  {
+                    id: 'sv-carrier',
+                    label: tOr('slave_trade.carrier_nat', 'Carrier Nationality'),
+                    aria: ed('sv_reg.carrier_aria'),
+                    value: filters.carriers[0] || '',
+                    onChange: (val: string) => onUpdateFilters({ carriers: val ? [val as CarrierNationality] : [] }),
+                    allLabel: tOr('slave_trade.all_carriers', 'All Imperial Carriers'),
+                    options: [
+                      ['Portugal / Brazil', ed('sv_reg.car_pt_br')],
+                      ['Great Britain', ed('sv_reg.car_gb')],
+                      ['France', ed('sv_reg.car_fr')],
+                      ['Spain / Uruguay', ed('sv_reg.car_es_uy')],
+                      ['Netherlands', ed('sv_reg.car_nl')],
+                      ['United States', ed('sv_reg.car_us')],
+                      ['Denmark / Baltic', ed('sv_reg.car_dk')],
+                    ],
+                  },
+                ].map((sel) => (
+                  <div key={sel.id} className="space-y-1.5">
+                    <label htmlFor={sel.id} className="text-xs font-mono text-zinc-500 uppercase font-bold">
+                      {sel.label}
+                    </label>
+                    <AtlasSelect
+                      id={sel.id}
+                      aria-label={sel.aria}
+                      value={sel.value}
+                      onChange={(e) => sel.onChange(e.target.value)}
+                      accent="emerald"
+                      size="sm"
+                      className="w-full font-medium"
+                    >
+                      <option value="">{sel.allLabel}</option>
+                      {sel.options.map(([v, txt]) => (
+                        <option key={v} value={v}>{txt}</option>
+                      ))}
+                    </AtlasSelect>
+                  </div>
+                ))}
               </div>
 
               {/* Interactive Toggles, Year Range & Min Mortality */}
               <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-zinc-100 dark:border-zinc-800">
                 <div className="flex flex-wrap items-center gap-4 text-xs text-zinc-700 dark:text-zinc-300">
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={filters.onlyResistanceRebellions}
-                      onChange={(e) => onUpdateFilters({ onlyResistanceRebellions: e.target.checked })}
-                      className="accent-emerald-500 rounded"
-                    />
-                    <span>{tOr('slave_trade.rebellions_only', 'Rebellions / Insurrections Only')}</span>
-                  </label>
-
-                  <label className="flex items-center gap-1.5 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={filters.post1808IllicitOnly}
-                      onChange={(e) => onUpdateFilters({ post1808IllicitOnly: e.target.checked })}
-                      className="accent-emerald-500 rounded"
-                    />
-                    <span>{tOr('slave_trade.illicit_only', 'Post-1808 Illicit Trade Only')}</span>
-                  </label>
+                  {([
+                    [filters.onlyResistanceRebellions, (checked: boolean) => onUpdateFilters({ onlyResistanceRebellions: checked }), tOr('slave_trade.rebellions_only', 'Rebellions / Insurrections Only')],
+                    [filters.post1808IllicitOnly, (checked: boolean) => onUpdateFilters({ post1808IllicitOnly: checked }), tOr('slave_trade.illicit_only', 'Post-1808 Illicit Trade Only')],
+                  ] as const).map(([checked, onToggle, label]) => (
+                    <label key={label} className="flex items-center gap-1.5 cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => onToggle(e.target.checked)}
+                        className="accent-emerald-500 rounded"
+                      />
+                      <span>{label}</span>
+                    </label>
+                  ))}
                 </div>
 
                 <div className="flex flex-wrap items-center gap-3 text-xs font-mono text-zinc-600 dark:text-zinc-400">
@@ -658,22 +655,17 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
-                    <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.linguistic_group', 'Linguistic Group')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.linguisticGroup} ({person.languageFamily})</p>
-                    </div>
-                    <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.age_stature', 'Age / Stature')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{ed('sv_reg.age_stature_fmt').replace('{age}', String(person.age)).replace('{inches}', String(person.statureInches)).replace('{cm}', String(person.statureCm))}</p>
-                    </div>
-                    <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.vessel_interception', 'Vessel of Interception')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.vesselName}</p>
-                    </div>
-                    <div>
-                      <p className="text-3xs font-mono text-zinc-400 uppercase">{tOr('slave_trade.probable_origin', 'Probable Origin')}</p>
-                      <p className="font-bold text-zinc-800 dark:text-zinc-200">{person.countryOfOrigin}</p>
-                    </div>
+                    {([
+                      [tOr('slave_trade.linguistic_group', 'Linguistic Group'), `${person.linguisticGroup} (${person.languageFamily})`],
+                      [tOr('slave_trade.age_stature', 'Age / Stature'), ed('sv_reg.age_stature_fmt').replace('{age}', String(person.age)).replace('{inches}', String(person.statureInches)).replace('{cm}', String(person.statureCm))],
+                      [tOr('slave_trade.vessel_interception', 'Vessel of Interception'), person.vesselName],
+                      [tOr('slave_trade.probable_origin', 'Probable Origin'), person.countryOfOrigin],
+                    ] as const).map(([lbl, val]) => (
+                      <div key={lbl}>
+                        <p className="text-3xs font-mono text-zinc-400 uppercase">{lbl}</p>
+                        <p className="font-bold text-zinc-800 dark:text-zinc-200">{val}</p>
+                      </div>
+                    ))}
                   </div>
 
                   <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">

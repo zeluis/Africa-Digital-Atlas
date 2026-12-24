@@ -10,10 +10,11 @@ import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
 import { ActiveFocusProvider, useActiveFocus } from './contexts/ActiveFocusContext';
 import { LanguageProvider, useLocaleNamespace } from './i18n/LanguageContext';
-import { lazyWithRetry, preloadSafely, ViewErrorBoundary } from './utils/lazyWithRetry';
-import { runViewTransition } from './utils/motionCore';
+import type { AfricanRegion } from './data/types';
+import { lazyWithRetry, preloadSafely, ViewErrorBoundary, type ViewErrorBoundaryLabels } from './utils/lazyWithRetry';
+import { runViewTransition, usePrefersReducedMotion } from './utils/motionCore';
 import { PanelLeftOpen } from 'lucide-react';
-import { isReportOrPaperTab } from './utils/navigationTitles';
+import { isReportOrPaperTab, resolvePageText } from './utils/navigationTitles';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { readStorageString, writeStorageString } from './utils/storageCache';
 import { parseAtlasHash } from './utils/urlRouting';
@@ -203,6 +204,8 @@ if (typeof window !== 'undefined') {
 
 function AppContent() {
   const ed = useLocaleNamespace('editorial');
+  const rep = useLocaleNamespace('reports');
+  const prefersReducedMotion = usePrefersReducedMotion();
   const { activeModal } = useAtlasModalStore();
   const { focus: activeFocus, setFocusCountry } = useActiveFocus();
   const [theme, setTheme] = useState<'dark' | 'light'>(() => {
@@ -221,7 +224,7 @@ function AppContent() {
     previousPageTitle,
     isRegionalTab,
     pageInfo,
-  } = useAtlasRouter({ preloadTabView });
+  } = useAtlasRouter({ preloadTabView, ed, rep });
 
   const handleSelectCountry = React.useCallback(
     (entityId: string) => {
@@ -416,12 +419,58 @@ function AppContent() {
     onToggleTheme: toggleTheme,
   };
 
+  const localizedPageTitle = useMemo(
+    () =>
+      resolvePageText(
+        currentTab,
+        't',
+        pageInfo.title,
+        ed,
+        rep,
+        activeRegion as AfricanRegion | undefined
+      ),
+    [currentTab, pageInfo.title, ed, rep, activeRegion]
+  );
+
+  const localizedFullTitle = useMemo(
+    () =>
+      resolvePageText(
+        currentTab,
+        'ft',
+        pageInfo.fullTitle || pageInfo.title,
+        ed,
+        rep,
+        activeRegion as AfricanRegion | undefined
+      ),
+    [currentTab, pageInfo.fullTitle, pageInfo.title, ed, rep, activeRegion]
+  );
+
+  const errorBoundaryLabels = useMemo<ViewErrorBoundaryLabels>(
+    () => ({
+      compactFallback: ed('v_err.compact_fallback', 'Navigation module interrupted'),
+      reload: ed('v_err.reload', 'Reload'),
+      chunkTitle: ed('v_err.chunk_title', 'Application Updated / Connection Interrupted'),
+      genericTitle: ed('v_err.generic_title', 'Unable to Load View'),
+      chunkBody: ed(
+        'v_err.chunk_body',
+        'A new build of the Africa Data Atlas was recently deployed. Reloading the application will sync all data models and assets.'
+      ),
+      genericBody: ed(
+        'v_err.generic_body',
+        'A temporary rendering or data synchronization issue occurred while displaying this module.'
+      ),
+      reloadAndUpdate: ed('v_err.reload_update', 'Reload & Update Atlas'),
+      dismissRetry: ed('v_err.dismiss_retry', 'Dismiss & Retry'),
+    }),
+    [ed]
+  );
+
   useEffect(() => {
-    const baseTitle = 'Afriata: Africa Data Atlas';
+    const baseTitle = ed('v_err.app_title', 'Afriata: Africa Data Atlas');
     document.title = currentTab === 'overview'
       ? baseTitle
-      : `${pageInfo.fullTitle || pageInfo.title} — Afriata`;
-  }, [currentTab, pageInfo.title, pageInfo.fullTitle]);
+      : `${localizedFullTitle || localizedPageTitle} — Afriata`;
+  }, [currentTab, localizedFullTitle, localizedPageTitle, ed]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 flex flex-col selection:bg-emerald-500 selection:text-zinc-950 transition-colors duration-200">
@@ -430,8 +479,8 @@ function AppContent() {
       </a>
 
       <div className="sr-only" aria-live="polite" aria-atomic="true">
-        {pageInfo.title
-          ? ed('shell.viewing_page', 'Viewing {page}', { page: ed(`nav_page.${currentTab}.t`, pageInfo.title) })
+        {localizedPageTitle
+          ? ed('shell.viewing_page', 'Viewing {page}', { page: localizedPageTitle })
           : ed('shell.viewing_atlas', 'Viewing Africa Data Atlas')}
       </div>
 
@@ -477,7 +526,11 @@ function AppContent() {
           onPreloadTab={preloadTabView}
         />
 
-        <ViewErrorBoundary compact fallbackTitle={ed('shell.drawer_unavailable', 'Navigation Drawer Unavailable')}>
+        <ViewErrorBoundary
+          compact
+          fallbackTitle={ed('shell.drawer_unavailable', 'Navigation Drawer Unavailable')}
+          labels={errorBoundaryLabels}
+        >
           <Suspense fallback={<div className="hidden lg:block w-[272px] shrink-0" />}>
             <NavigationDrawer
               currentTab={currentTab}
@@ -536,12 +589,16 @@ function AppContent() {
           <m.div
             key={`view-${currentTab}`}
             data-core={activeCore}
-            initial={{ opacity: 0, y: 4 }}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 4 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.18, ease: [0.16, 1, 0.3, 1] }}
             className={`core-${activeCore} w-full min-w-0 flex-1 flex flex-col`}
           >
-            <ViewErrorBoundary fallbackTitle={ed('shell.module_unavailable', 'Module Unavailable')} resetKey={currentTab}>
+            <ViewErrorBoundary
+              fallbackTitle={ed('shell.module_unavailable', 'Module Unavailable')}
+              resetKey={currentTab}
+              labels={errorBoundaryLabels}
+            >
               <Suspense fallback={<MainContentSkeleton viewType={currentTab} />}>
                 {currentTab === 'overview' && (
                   <OverviewView
@@ -825,7 +882,11 @@ function AppContent() {
        currentTab !== 'heritage' &&
        !(currentTab === 'iconography' && isIconographyIngestion) &&
        !(currentTab === 'slave-trade' && (slaveTradeSubTab === 'flow-map' || slaveTradeSubTab === 'ports')) && (
-        <ViewErrorBoundary compact fallbackTitle="Footer Unavailable">
+        <ViewErrorBoundary
+          compact
+          fallbackTitle={ed('shell.footer_unavailable', 'Footer Unavailable')}
+          labels={errorBoundaryLabels}
+        >
           <Suspense fallback={null}>
             <div id="app-footer-container">
               <Footer

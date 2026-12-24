@@ -16,6 +16,7 @@ import {
 import { CX, CY } from '../../data/afriataMasterTreeData';
 import { atlasModalStore } from '../../stores/useAtlasModalStore';
 import { useDismissibleLayer } from '../../hooks/useDismissibleLayer';
+import { ATLAS_DOI } from '../../data/platformMetadata';
 import { useTOr } from '../../i18n/LanguageContext';
 
 export interface AfriataExplorerLayerVisibility {
@@ -502,14 +503,14 @@ export const AfriataExplorerTopBar: React.FC<AfriataExplorerTopBarProps> = ({
                   year: 2026,
                   datasetName: 'Pan-African Ethno-Linguistic Continuum and Conduit Lineages',
                   url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#ethnic-tree',
-                  doi: '10.6084/m9.figshare.34065711',
+                  doi: ATLAS_DOI,
                   version: '2026.2',
                 },
                 svgContainerId: 'afriata-master-sovereign-svg',
               })
             }
             className="px-2.5 py-1 rounded-lg text-3xs font-mono font-bold flex items-center gap-1 border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer"
-            title={tOr('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
+            title={tOr('nav.cite_doi_title', `Cite this Research Platform (DOI: ${ATLAS_DOI})`)}
           >
             <Quote className="w-3 h-3 text-amber-700 dark:text-amber-400" aria-hidden="true" />
             <span>{tOr('ethnic_tree.cite_doi', 'Cite (DOI)')}</span>

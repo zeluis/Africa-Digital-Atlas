@@ -25,7 +25,6 @@ import {
   Box, 
   Volume2, 
   VolumeX, 
-  Layers, 
   TrendingUp, 
   ArrowUpRight,
   ChevronLeft,
@@ -67,7 +66,7 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
   const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
   const [activeTab, setActiveTab] = useState<KingdomTabKey>('overview');
   const [isMinimized, setIsMinimized] = useState<boolean>(false);
-  const { copied: copiedCitation, liveAnnouncement, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
+  const { copied: copiedCitation, copyToClipboard } = useCopyToClipboard({ resetMs: 2500 });
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
 
   const detailedRecord: KingdomDetailedRecord | undefined = DETAILED_KINGDOMS_DATA[entity.id];
@@ -633,3 +632,5 @@ export const KingdomRichBottomPanel: React.FC<KingdomRichBottomPanelProps> = ({
     </m.div>
   );
 };
+
+export default KingdomRichBottomPanel;

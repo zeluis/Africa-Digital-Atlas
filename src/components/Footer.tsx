@@ -1,13 +1,10 @@
 import React from 'react';
 import { 
-  Globe, 
   ShieldCheck, 
   ExternalLink, 
   Database, 
   BookOpen, 
   Layers, 
-  Sparkles,
-  Heart,
   Compass,
   Globe2,
   Map as MapIcon,
@@ -20,6 +17,7 @@ import { atlas } from '../data/atlas-store';
 import { OrganizationLogo } from './OrganizationLogo';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { resolveDocsPath } from '../utils/assetPath';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 interface FooterProps {
@@ -34,8 +32,7 @@ export const Footer: React.FC<FooterProps> = ({
   onNavigateTab,
   onOpenColophon,
   onOpenCitationModal,
-  onOpenWorkingPapers,
-  onOpenMethodologyAudit
+  onOpenWorkingPapers
 }) => {
   const manifest = atlas.getManifest();
   const tOr = useTOr();
@@ -104,6 +101,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2.5 text-xs">
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('overview')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -113,6 +111,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('explore')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -122,6 +121,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('regions')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -131,6 +131,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('map')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -150,6 +151,7 @@ export const Footer: React.FC<FooterProps> = ({
             <ul className="space-y-2.5 text-xs">
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('languages')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -159,6 +161,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('heritage')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -168,6 +171,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('analytics')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -177,6 +181,7 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('provenance')}
                   className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
                 >
@@ -260,6 +265,7 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="flex flex-wrap items-center gap-2 shrink-0">
                 {onOpenColophon && (
                   <button
+                    type="button"
                     onClick={onOpenColophon}
                     className="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-amber-500 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
                   >
@@ -268,6 +274,7 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
                 {onOpenWorkingPapers && (
                   <button
+                    type="button"
                     onClick={onOpenWorkingPapers}
                     className="px-3 py-1.5 rounded-xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 hover:border-amber-500 text-stone-800 dark:text-stone-200 text-xs font-semibold transition-colors cursor-pointer"
                   >
@@ -276,10 +283,11 @@ export const Footer: React.FC<FooterProps> = ({
                 )}
                 {onOpenCitationModal && (
                   <button
+                    type="button"
                     onClick={onOpenCitationModal}
                     className="px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-colors cursor-pointer"
                   >
-                    {tOr('footer.cite_doi_btn', 'Cite (DOI: 10.6084/m9.figshare.34065711)')}
+                    {tOr('footer.cite_doi_btn', `Cite (DOI: ${ATLAS_DOI})`)}
                   </button>
                 )}
               </div>
@@ -289,7 +297,7 @@ export const Footer: React.FC<FooterProps> = ({
               <div className="flex items-center gap-2">
                 <span>{tOr('footer.edition', 'Observatory Edition')} {manifest.atlasVersion}</span>
                 <span>•</span>
-                <span>{tOr('footer.permanent_doi', 'Permanent DOI:')} 10.6084/m9.figshare.34065711</span>
+                <span>{tOr('footer.permanent_doi', 'Permanent DOI:')} {ATLAS_DOI}</span>
               </div>
 
               <div className="flex items-center gap-3">
@@ -304,6 +312,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </a>
                 <span>•</span>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('style-guide')}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
@@ -311,6 +320,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
                 <span>•</span>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('provenance')}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >
@@ -318,6 +328,7 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
                 <span>•</span>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('privacy')}
                   className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
                 >

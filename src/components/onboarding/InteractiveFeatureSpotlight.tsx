@@ -1,15 +1,5 @@
 import React, { useState } from 'react';
-import { 
-  TreeDeciduous, 
-  TrendingUp, 
-  Globe2, 
-  Layers, 
-  MousePointerClick,
-  Sparkles,
-  Search,
-  Maximize2
-} from 'lucide-react';
-import { AfricaUnLogo } from '../AfricaUnLogo';
+import { MousePointerClick } from 'lucide-react';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 interface InteractiveFeatureSpotlightProps {
@@ -18,8 +8,7 @@ interface InteractiveFeatureSpotlightProps {
 }
 
 export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightProps> = ({
-  stage,
-  onQuickAction
+  stage
 }) => {
   const tOr = useTOr();
   const _ed = useLocaleNamespace('editorial');
@@ -89,7 +78,7 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
   };
 
   return (
-    <div className="w-full rounded-2xl bg-stone-50/80 border border-stone-200 p-3.5 sm:p-4 backdrop-blur-md space-y-3 shadow-xs">
+    <div className="w-full rounded-2xl bg-stone-50/80 dark:bg-stone-900/80 border border-stone-200 dark:border-stone-800 p-3.5 sm:p-4 backdrop-blur-md space-y-3 shadow-xs">
       {/* Header with gentle interactive badge */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -97,14 +86,14 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
             <span className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-500 opacity-60" />
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-600" />
           </span>
-          <span className="text-xs font-mono font-medium tracking-wide uppercase text-stone-700">
+          <span className="text-xs font-mono font-medium tracking-wide uppercase text-stone-700 dark:text-stone-300">
             {stage === 'history' && sp('head_history')}
             {stage === 'economy' && sp('head_economy')}
             {stage === 'future' && sp('head_future')}
           </span>
         </div>
-        <span className="text-2xs text-stone-500 flex items-center gap-1 font-mono">
-          <MousePointerClick className="w-3 h-3 text-stone-400" />
+        <span className="text-2xs text-stone-500 dark:text-stone-400 flex items-center gap-1 font-mono">
+          <MousePointerClick className="w-3 h-3 text-stone-500 dark:text-stone-400" />
           <span>{sp('click_explore')}</span>
         </span>
       </div>
@@ -124,8 +113,8 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   onClick={() => setSelectedEthnicGroup(key)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
                     isSelected
-                      ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-xs'
-                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+                      ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700 shadow-xs'
+                      : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
                   }`}
                 >
                   {item.name}
@@ -136,23 +125,23 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
 
           {/* Active Ethnic Node Details Card */}
           {ethnicDetails[selectedEthnicGroup] && (
-            <div className="p-3 rounded-xl bg-white border border-amber-200 text-xs space-y-1.5 animate-in fade-in duration-150 shadow-xs">
+            <div className="p-3 rounded-xl bg-white dark:bg-stone-950 border border-amber-200 dark:border-amber-800/70 text-xs space-y-1.5 animate-in fade-in duration-150 shadow-xs">
               <div className="flex items-center justify-between">
-                <span className="font-serif font-bold text-sm text-stone-900">
+                <span className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
                   {ethnicDetails[selectedEthnicGroup].name}
                 </span>
-                <span className="text-3xs font-mono font-semibold text-amber-800">
+                <span className="text-3xs font-mono font-semibold text-amber-800 dark:text-amber-300">
                   {ethnicDetails[selectedEthnicGroup].family}
                 </span>
               </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 pt-1 text-2xs">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-stone-600 dark:text-stone-300 pt-1 text-2xs">
                 <div>
-                  <span className="text-stone-500 block text-3xs uppercase font-mono">{sp('homeland')}</span>
-                  <span className="font-medium text-stone-800">{ethnicDetails[selectedEthnicGroup].region}</span>
+                  <span className="text-stone-500 dark:text-stone-400 block text-3xs uppercase font-mono">{sp('homeland')}</span>
+                  <span className="font-medium text-stone-800 dark:text-stone-200">{ethnicDetails[selectedEthnicGroup].region}</span>
                 </div>
                 <div>
-                  <span className="text-stone-500 block text-3xs uppercase font-mono">{sp('transatlantic')}</span>
-                  <span className="text-amber-800 font-medium">{ethnicDetails[selectedEthnicGroup].diaspora}</span>
+                  <span className="text-stone-500 dark:text-stone-400 block text-3xs uppercase font-mono">{sp('transatlantic')}</span>
+                  <span className="text-amber-800 dark:text-amber-300 font-medium">{ethnicDetails[selectedEthnicGroup].diaspora}</span>
                 </div>
               </div>
             </div>
@@ -170,8 +159,8 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               onClick={() => setActiveIndicator('gdp')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
                 activeIndicator === 'gdp'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300 shadow-xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700 shadow-xs'
+                  : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               {sp('btn_gdp')}
@@ -181,8 +170,8 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               onClick={() => setActiveIndicator('energy')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
                 activeIndicator === 'energy'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300 shadow-xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700 shadow-xs'
+                  : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               {sp('btn_energy')}
@@ -192,8 +181,8 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
               onClick={() => setActiveIndicator('youth')}
               className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer border ${
                 activeIndicator === 'youth'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-300 shadow-xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+                  ? 'bg-emerald-100 dark:bg-emerald-950/60 text-emerald-900 dark:text-emerald-200 border-emerald-300 dark:border-emerald-700 shadow-xs'
+                  : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
               }`}
             >
               {sp('btn_youth')}
@@ -201,19 +190,19 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           </div>
 
           {/* Active Indicator Card */}
-          <div className="p-3 rounded-xl bg-white border border-emerald-200 text-xs space-y-1 animate-in fade-in duration-150 shadow-xs">
+          <div className="p-3 rounded-xl bg-white dark:bg-stone-950 border border-emerald-200 dark:border-emerald-800/70 text-xs space-y-1 animate-in fade-in duration-150 shadow-xs">
             <div className="flex items-center justify-between">
-              <span className="text-stone-500 font-mono text-2xs">
+              <span className="text-stone-500 dark:text-stone-400 font-mono text-2xs">
                 {indicatorStats[activeIndicator].label}
               </span>
-              <span className="text-3xs font-mono font-semibold text-emerald-800">
+              <span className="text-3xs font-mono font-semibold text-emerald-800 dark:text-emerald-300">
                 {indicatorStats[activeIndicator].change}
               </span>
             </div>
-            <div className="font-serif font-black text-lg text-stone-900">
+            <div className="font-serif font-black text-lg text-stone-900 dark:text-stone-100">
               {indicatorStats[activeIndicator].value}
             </div>
-            <p className="text-2xs text-stone-600 font-normal pt-0.5">
+            <p className="text-2xs text-stone-600 dark:text-stone-300 font-normal pt-0.5">
               {indicatorStats[activeIndicator].highlight}
             </p>
           </div>
@@ -235,8 +224,8 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
                   onClick={() => setHighlightedZone(reg)}
                   className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer border flex items-center gap-1.5 ${
                     isSelected
-                      ? 'bg-indigo-100 text-indigo-900 border-indigo-300 shadow-xs'
-                      : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-100 hover:text-stone-900'
+                      ? 'bg-indigo-100 dark:bg-indigo-950/60 text-indigo-900 dark:text-indigo-200 border-indigo-300 dark:border-indigo-700 shadow-xs'
+                      : 'bg-white dark:bg-stone-950 text-stone-600 dark:text-stone-300 border-stone-200 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 hover:text-stone-900 dark:hover:text-stone-100'
                   }`}
                 >
                   <svg className="w-2 h-2 shrink-0" viewBox="0 0 8 8" aria-hidden="true">
@@ -249,23 +238,23 @@ export const InteractiveFeatureSpotlight: React.FC<InteractiveFeatureSpotlightPr
           </div>
 
           {/* Active Region Highlights */}
-          <div className="p-3 rounded-xl bg-white border border-indigo-200 text-xs space-y-1.5 animate-in fade-in duration-150 shadow-xs">
+          <div className="p-3 rounded-xl bg-white dark:bg-stone-950 border border-indigo-200 dark:border-indigo-800/70 text-xs space-y-1.5 animate-in fade-in duration-150 shadow-xs">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <svg className="w-2.5 h-2.5 shrink-0" viewBox="0 0 10 10" aria-hidden="true">
                   <circle cx="5" cy="5" r="5" fill={regionDetails[highlightedZone].color} />
                 </svg>
-                <span className="font-serif font-bold text-sm text-stone-900">
+                <span className="font-serif font-bold text-sm text-stone-900 dark:text-stone-100">
                   {tOr(regionDetails[highlightedZone].labelKey, highlightedZone)}
                 </span>
               </div>
-              <span className="text-3xs font-mono font-semibold text-indigo-800">
+              <span className="text-3xs font-mono font-semibold text-indigo-800 dark:text-indigo-300">
                 {sp('sovereign_states').replace('{n}', String(regionDetails[highlightedZone].nations))}
               </span>
             </div>
-            <div className="flex items-center justify-between text-2xs text-stone-600 pt-0.5">
-              <span>{tOr('country.population_label', 'Population')}: <strong className="text-stone-900 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
-              <span className="text-stone-500">{sp('key_nodes')} {regionDetails[highlightedZone].capitalNodes}</span>
+            <div className="flex items-center justify-between text-2xs text-stone-600 dark:text-stone-300 pt-0.5">
+              <span>{tOr('country.population_label', 'Population')}: <strong className="text-stone-900 dark:text-stone-100 font-semibold">{regionDetails[highlightedZone].pop}</strong></span>
+              <span className="text-stone-500 dark:text-stone-400">{sp('key_nodes')} {regionDetails[highlightedZone].capitalNodes}</span>
             </div>
           </div>
         </div>

@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect } from 'react';
 import { getCountrySilhouette, useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
 import { UN_M49_NUMERIC_CODES, useM49EntitiesLoaded } from '../data/svgGeographySystem';
 import { atlas } from '../data/atlas-store';
-import { getCountryRegionTonalPalette, getRegionCalmColor } from '../data/unGeoschemeColors';
+import { getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { AtlasDialog } from './common/AtlasDialog';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
@@ -16,10 +16,7 @@ import {
   X,
   Crosshair, 
   Copy, 
-  CheckCircle2, 
-  Layers, 
-  Sparkles, 
-  Info 
+  CheckCircle2 
 } from 'lucide-react';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
 
@@ -37,7 +34,7 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
   className = ''
 }) => {
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [showGrid, setShowGrid] = useState(true);
+  const [showGrid] = useState(true);
   const [showCapital, setShowCapital] = useState(true);
   const [showSubdivisions, setShowSubdivisions] = useState(true);
   const { copied: copiedPath, copyToClipboard } = useCopyToClipboard();
@@ -55,7 +52,7 @@ export const CountrySilhouette: React.FC<CountrySilhouetteProps> = ({
 
   useCountrySilhouettesLoaded();
   useM49EntitiesLoaded();
-  const { mapData, isLoaded } = useAfricaFinalMap();
+  const { mapData } = useAfricaFinalMap();
   const countryMapItem = mapData[entityId];
   const silhouette = getCountrySilhouette(entityId);
   const entity = atlas.getEntity(entityId);

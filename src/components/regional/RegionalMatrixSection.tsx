@@ -268,6 +268,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
                       <td className="py-3.5 px-4 font-mono font-bold text-amber-600 dark:text-amber-400">{formatHDI(r.averageHdi)}</td>
                       <td className="py-3.5 px-4 text-right">
                         <button
+                          type="button"
                           onClick={() => onSelectRegion(r.region)}
                           className="px-3 py-1 rounded-xl bg-white/80 dark:bg-zinc-800 hover:bg-emerald-500 hover:text-zinc-950 dark:hover:bg-emerald-500 dark:hover:text-zinc-950 text-xs font-semibold transition-all cursor-pointer shadow-xs border border-zinc-200/60 dark:border-zinc-700/60"
                         >
@@ -292,6 +293,7 @@ export const RegionalMatrixSection: React.FC<RegionalMatrixSectionProps> = ({
           <div className="flex flex-wrap items-center gap-2">
             {blocSummaries.map(b => (
               <button
+                type="button"
                 key={b.bloc}
                 id={`btn-bloc-${b.bloc.toLowerCase()}`}
                 onClick={() => setSelectedBloc(b.bloc)}

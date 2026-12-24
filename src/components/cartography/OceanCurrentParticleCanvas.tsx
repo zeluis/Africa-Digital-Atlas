@@ -1,10 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useAnimationActive } from '../../hooks/useAnimationActive';
-import { 
-  OceanCurrentDef, 
-  SeasonalWindRegime 
-} from '../../data/archivalCartographyData';
-import { Compass } from 'lucide-react';
+import { OceanCurrentDef } from '../../data/archivalCartographyData';
 import {
   projectCoord,
   SOUTH_AMERICA_PATH,
@@ -26,7 +22,6 @@ import {
   useAtlanticPathsLoaded
 } from '../slaveVoyages/atlanticMapGeometry';
 import { AfricaVectorContinent } from '../common/AfricaVectorContinent';
-import { AFRICA_FINAL_TRANSFORM } from '../../data/africaFinalGeometry';
 import {
   HydrodynamicSeasonId,
   evaluateTradeWindVector,
@@ -73,7 +68,6 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
   particleDensity = 'medium',
   theme = 'dark',
   className = '',
-  onSelectCurrent,
   onTelemetryChange
 }) => {
   useAtlanticPathsLoaded();

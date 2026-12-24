@@ -20,6 +20,7 @@ import {
   MapPin,
   LucideIcon,
 } from 'lucide-react';
+import { toCanonicalReportId } from './reportLocalization';
 
 // [title, shortTitle, isWorkingPaper?]
 const KNOWN_REPORTS_META: Record<string, [string, string, true?]> = {
@@ -173,4 +174,44 @@ export function getPageInfo(
     category: 'Afriata Atlas',
     Icon: FileText,
   };
+}
+
+export type NamespaceLookupFn = (
+  key: string,
+  fallback?: string
+) => string;
+
+const REGION_TO_NAV_KEY: Record<string, string> = {
+  'Northern Africa': 'region-northern',
+  'Western Africa': 'region-western',
+  'Central Africa': 'region-central',
+  'Eastern Africa': 'region-eastern',
+  'Southern Africa': 'region-southern',
+};
+
+export function resolvePageText(
+  tab: CanonicalNavTab | string,
+  field: 't' | 'ft' | 'cat',
+  fallback: string,
+  ed: NamespaceLookupFn,
+  rep: NamespaceLookupFn,
+  activeRegion?: AfricanRegion
+): string {
+  const effectiveTab =
+    tab === 'regions' && activeRegion && REGION_TO_NAV_KEY[activeRegion]
+      ? REGION_TO_NAV_KEY[activeRegion]
+      : tab;
+  const edVal = ed(`nav_page.${effectiveTab}.${field}`, '');
+  if (edVal) return edVal;
+  if (typeof tab === 'string' && isReportOrPaperTab(tab)) {
+    const canonical = toCanonicalReportId(tab);
+    if (field === 't' || field === 'ft') {
+      const repTitle = rep(`rd.${canonical}.t`, '');
+      if (repTitle) return repTitle;
+    } else if (field === 'cat') {
+      const isWp = canonical.startsWith('wkp-') || canonical.startsWith('wp-');
+      return rep(isWp ? 'wp.type.working_paper' : 'ra.cat.monograph', fallback);
+    }
+  }
+  return fallback;
 }

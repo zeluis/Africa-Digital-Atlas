@@ -6,6 +6,7 @@
 
 import type { SlaveTradeIllustration } from '../data/slaveTradeIllustrations';
 import type { HistoricalMapPlate } from '../data/archivalCartographyData';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { downloadFile } from './exportUtils';
 import { escapeBibtexValue, sanitizeRisValue } from './citationFormatter';
 import type { LoadedImageData, PublicationPdfInput } from './academicPdfExport';
@@ -186,7 +187,7 @@ export const exportCountryDossierBibTeX = (country: { id: string; name: string; 
   title = {{${escapeBibtexValue(country.name)} (${escapeBibtexValue(country.id)}): Sovereign Macroeconomic and Development Dossier}},
   year = {${currentYear}},
   publisher = {Afriata: Africa Data Atlas \\& Cartographic Observatory},
-  note = {Multilateral Harmonization: World Bank, IMF, African Development Bank, and UNESCO archives. DOI: 10.6084/m9.figshare.34065711},
+  note = {Multilateral Harmonization: World Bank, IMF, African Development Bank, and UNESCO archives. DOI: ${ATLAS_DOI}},
   url = {${escapeBibtexValue(url)}}
 }`;
 
@@ -208,7 +209,7 @@ TI  - ${sanitizeRisValue(country.name)} (${sanitizeRisValue(country.id)}): Sover
 AU  - Afriata Sovereign Data Consortium
 PY  - ${currentYear}
 PB  - Afriata: Africa Data Atlas & Cartographic Observatory
-DO  - 10.6084/m9.figshare.34065711
+DO  - ${ATLAS_DOI}
 UR  - ${sanitizeRisValue(url)}
 N1  - Harmonized with World Bank WDI, IMF WEO, and UNESCO World Heritage Centre
 KW  - Africa
@@ -244,7 +245,7 @@ export function buildDatasetSliceBibTeX(input: DatasetSliceCitationInput): strin
     input.sourceDataset ? `Dataset: ${input.sourceDataset}` : '',
     codes ? `Indicator Codes: ${codes}` : '',
     `Coverage: ${entities}`,
-    'DOI: 10.6084/m9.figshare.34065711',
+    `DOI: ${ATLAS_DOI}`,
   ]
     .filter(Boolean)
     .join('; ');
@@ -272,7 +273,7 @@ TI  - ${sanitizeRisValue(input.title)}
 AU  - Afriata Sovereign Data Consortium
 PY  - ${year}
 PB  - Afriata: Africa Data Atlas & Cartographic Observatory
-DO  - 10.6084/m9.figshare.34065711
+DO  - ${ATLAS_DOI}
 UR  - ${sanitizeRisValue(url)}
 N1  - Primary Source: ${sanitizeRisValue(input.preferredSource || 'Multilateral Snapshot')}${input.sourceDataset ? ` | Dataset: ${sanitizeRisValue(input.sourceDataset)}` : ''} | Codes: ${sanitizeRisValue(codes || 'N/A')} | Scope: ${sanitizeRisValue(entities)}
 KW  - Africa
@@ -290,7 +291,7 @@ export function buildDatasetSliceCSLJSON(input: DatasetSliceCitationInput) {
       author: [{ literal: 'Afriata Sovereign Data Consortium' }],
       issued: { 'date-parts': [[year]] },
       publisher: 'Afriata: Africa Data Atlas & Cartographic Observatory',
-      DOI: '10.6084/m9.figshare.34065711',
+      DOI: ATLAS_DOI,
       URL: getCanonicalHashUrl(
         input.hashFragment || resolveContextualHashFragment('analytics', ['analytics', 'compare'])
       ),

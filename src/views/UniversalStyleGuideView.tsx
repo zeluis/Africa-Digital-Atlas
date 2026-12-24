@@ -1,5 +1,4 @@
 import React, { useState } from 'react';
-import '../styles/lazyViews.css';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { 
@@ -23,6 +22,7 @@ import { CanonicalNavTab } from '../components/NavigationDrawer';
 import { OrganizationLogo } from '../components/OrganizationLogo';
 import { UN_GEOSCHEME_TONAL_PALETTES as UN_M49_REGIONAL_PALETTES } from '../data/unGeoschemeColors';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
+import { ATLAS_DOI, ATLAS_DOI_URL } from '../data/platformMetadata';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { resolveDocsPath } from '../utils/assetPath';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -61,7 +61,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   const { density } = useDensity();
   const [activeTab, setActiveTab] = useState<GuideTab>('identity');
   const [lastCartographyTab, setLastCartographyTab] = useState<'cartography' | 'assets'>('cartography');
-  const { copiedKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey, copyToClipboard } = useCopyToClipboard();
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
   const usg = (k: string) => e(`usg.${k}`);
@@ -248,7 +248,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <div className="flex items-center justify-between pt-1 text-xs">
                   <span className="text-stone-600 dark:text-stone-400">{tOr('style_guide.required_attribution', 'Required Attribution Form:')}</span>
                   <button
-                    onClick={() => handleCopy('Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, https://doi.org/10.6084/m9.figshare.34065711).', 'legal-cite')}
+                    type="button"
+                    onClick={() => handleCopy(`Cartographic visualization by ZéLuis F. Correia (Afriata: Africa Data Atlas, CC BY 4.0, ${ATLAS_DOI_URL}).`, 'legal-cite')}
                     className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 hover:bg-stone-200 text-stone-700 dark:text-stone-300 text-2xs font-medium transition-colors cursor-pointer"
                   >
                     {copiedKey === 'legal-cite' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -381,6 +382,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('map')}
                   className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-amber-500 text-left transition-all cursor-pointer group"
                 >
@@ -390,6 +392,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('archival-cartography')}
                   className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-cyan-500 text-left transition-all cursor-pointer group"
                 >
@@ -399,6 +402,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 </button>
 
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('ethnic-tree')}
                   className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 hover:border-emerald-500 text-left transition-all cursor-pointer group"
                 >
@@ -452,6 +456,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 {e('style_guide.assets_collections_body')}
               </p>
               <button
+                type="button"
                 onClick={() => onNavigateTab('iconography')}
                 className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 text-xs font-semibold transition-colors cursor-pointer"
               >
@@ -472,6 +477,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   <p className="text-xs text-stone-500">{e('style_guide.apis_sample_sub')}</p>
                 </div>
                 <button
+                  type="button"
                   onClick={() => onNavigateTab('provenance')}
                   className="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition-colors cursor-pointer"
                 >
@@ -519,7 +525,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300">{tOr('style_guide.gov_apa_label', 'APA 7th Edition Citation')}</span>
                   <button
-                    onClick={() => handleCopy('Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711', 'apa-cite')}
+                    type="button"
+                    onClick={() => handleCopy(`Correia, Z. F. (2026). Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. ${ATLAS_DOI_URL}`, 'apa-cite')}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-3xs font-medium transition-colors cursor-pointer"
                   >
                     {copiedKey === 'apa-cite' ? <Check className="w-3 h-3 text-emerald-500" /> : <Copy className="w-3 h-3" />}
@@ -527,7 +534,7 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                   </button>
                 </div>
                 <p className="text-xs font-serif text-stone-600 dark:text-stone-400 italic">
-                  Correia, Z. F. (2026). Africa Data Atlas &amp; Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. https://doi.org/10.6084/m9.figshare.34065711
+                  Correia, Z. F. (2026). Africa Data Atlas &amp; Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows. Afriata. {ATLAS_DOI_URL}
                 </p>
               </div>
 
@@ -535,13 +542,14 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-mono font-bold text-stone-700 dark:text-stone-300">{tOr('style_guide.gov_bibtex_label', 'BibTeX Citation Entry')}</span>
                   <button
+                    type="button"
                     onClick={() => handleCopy(`@software{correia_africa_atlas_2026,
   author = {Correia, Z{\\'e}Luis F.},
   title = {Africa Data Atlas \\& Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows},
   year = {2026},
   publisher = {Afriata},
-  doi = {10.6084/m9.figshare.34065711},
-  url = {https://doi.org/10.6084/m9.figshare.34065711},
+  doi = {${ATLAS_DOI}},
+  url = {${ATLAS_DOI_URL}},
   note = {ORCID: 0000-0001-9421-6555}
 }`, 'bibtex-cite')}
                     className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-stone-200 dark:bg-stone-800 hover:bg-stone-300 text-3xs font-medium transition-colors cursor-pointer"
@@ -556,8 +564,8 @@ export const UniversalStyleGuideView: React.FC<UniversalStyleGuideViewProps> = (
   title = {Africa Data Atlas & Cartographic Observatory: An interactive atlas of geography, indicators and historical trade flows},
   year = {2026},
   publisher = {Afriata},
-  doi = {10.6084/m9.figshare.34065711},
-  url = {https://doi.org/10.6084/m9.figshare.34065711},
+  doi = {${ATLAS_DOI}},
+  url = {${ATLAS_DOI_URL}},
   note = {ORCID: 0000-0001-9421-6555}
 }`}
                 </pre>

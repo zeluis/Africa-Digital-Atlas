@@ -79,7 +79,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
       : ''
   );
   const [ingestionResult, setIngestionResult] = useState<IngestionResult | null>(null);
-  const { copiedKey: copiedItemKey, liveAnnouncement, copyToClipboard } = useCopyToClipboard();
+  const { copiedKey: copiedItemKey, copyToClipboard } = useCopyToClipboard();
   const copiedJson = copiedItemKey === 'json';
   const copiedTemplate = copiedItemKey === 'template';
   const [activeTab, setActiveTab] = useState<'editor' | 'preview' | 'json' | 'schema'>('editor');

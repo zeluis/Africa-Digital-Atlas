@@ -80,9 +80,7 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   onOpenColophon,
   onOpenCitationModal,
   onOpenWorkingPapers,
-  onOpenMethodologyAudit,
   onOpenAfcftaSimulator,
-  isIconographyIngestion,
   onPreloadTab
 }) => {
   const { t, isRTL } = useTranslation();

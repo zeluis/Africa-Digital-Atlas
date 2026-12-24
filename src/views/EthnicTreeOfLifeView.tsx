@@ -1,5 +1,4 @@
 import React from 'react';
-import '../styles/lazyViews.css';
 import { AfriataExplorer } from '../components/ethnicTree/AfriataExplorer';
 import { useTOr } from '../i18n/LanguageContext';
 

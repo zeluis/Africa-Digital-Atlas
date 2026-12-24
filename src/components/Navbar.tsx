@@ -9,8 +9,7 @@ import { useNetworkStatus } from '../hooks/useNetworkStatus';
 import { AfricaUnLogo } from './AfricaUnLogo';
 import { PreferencesDropdown } from './PreferencesDropdown';
 import { PWAInstallButton } from './PWAInstallButton';
-import { getPageInfo, isReportOrPaperTab } from '../utils/navigationTitles';
-import { toCanonicalReportId } from '../utils/reportLocalization';
+import { getPageInfo, resolvePageText } from '../utils/navigationTitles';
 import { AfricanRegion } from '../data/types';
 import { ATLAS_VERSION, ATLAS_CONNECTORS_COUNT } from '../data/platformMetadata';
 import { 
@@ -46,10 +45,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   currentTab,
   onSelectTab,
   selectedEntityId,
-  onSelectCountry,
   onOpenSearch,
-  onToggleMenu,
-  isDrawerOpen,
   theme = 'dark',
   onToggleTheme,
   onOpenApiHub,
@@ -70,34 +66,15 @@ export const Navbar: React.FC<NavbarProps> = ({
   const isOnline = useNetworkStatus();
   const manifest = { atlasVersion: ATLAS_VERSION };
 
-  const resolvePageText = (
-    tab: CanonicalNavTab,
-    field: 't' | 'ft' | 'cat',
-    fallback: string
-  ): string => {
-    const edVal = ed(`nav_page.${tab}.${field}`);
-    if (edVal) return edVal;
-    if (typeof tab === 'string' && isReportOrPaperTab(tab)) {
-      const canonical = toCanonicalReportId(tab);
-      if (field === 't' || field === 'ft') {
-        const repTitle = rep(`rd.${canonical}.t`);
-        if (repTitle) return repTitle;
-      } else if (field === 'cat') {
-        const isWp = canonical.startsWith('wkp-') || canonical.startsWith('wp-');
-        return rep(isWp ? 'wp.type.working_paper' : 'ra.cat.monograph', fallback);
-      }
-    }
-    return fallback;
-  };
-
   const currentGreeting = TOP_BAR_UI_GREETINGS[language] || TOP_BAR_UI_GREETINGS['en'];
+  const activeRegionTyped = activeRegion as AfricanRegion | undefined;
   const activePageInfo = getPageInfo(
     currentTab,
     selectedEntityId,
-    activeRegion as AfricanRegion | undefined
+    activeRegionTyped
   );
   const resolvedPrevPageTitle = previousPageTab
-    ? resolvePageText(previousPageTab, 't', previousPageTitle || nb('prev_page'))
+    ? resolvePageText(previousPageTab, 't', previousPageTitle || nb('prev_page'), ed, rep, activeRegionTyped)
     : (previousPageTitle || nb('prev_page'));
 
   return (
@@ -185,13 +162,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               <div className="flex flex-col min-w-0 justify-center">
                 <span 
                   className="font-bold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate tracking-tight leading-tight"
-                  title={resolvePageText(currentTab, 'ft', activePageInfo.fullTitle)}
+                  title={resolvePageText(currentTab, 'ft', activePageInfo.fullTitle, ed, rep, activeRegionTyped)}
                 >
-                  {resolvePageText(currentTab, 't', activePageInfo.title)}
+                  {resolvePageText(currentTab, 't', activePageInfo.title, ed, rep, activeRegionTyped)}
                 </span>
                 {activePageInfo.category && (
                   <span className="font-mono text-4xs text-zinc-600 dark:text-zinc-400 truncate leading-none mt-0.5">
-                    {resolvePageText(currentTab, 'cat', activePageInfo.category)}
+                    {resolvePageText(currentTab, 'cat', activePageInfo.category, ed, rep, activeRegionTyped)}
                   </span>
                 )}
               </div>
@@ -203,6 +180,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           {/* ========================================================= */}
           <div className="flex-1 min-w-0 flex justify-end sm:block max-w-sm md:max-w-md lg:max-w-lg mx-0.5 sm:mx-4">
             <button
+              type="button"
               onClick={onOpenSearch}
               className="w-9 h-9 sm:w-full sm:h-auto flex items-center justify-center sm:justify-between px-0 sm:px-3 py-2 rounded-xl border border-zinc-200/90 dark:border-zinc-800/90 bg-zinc-100/80 dark:bg-zinc-900/80 hover:bg-white dark:hover:bg-zinc-800/90 hover:border-amber-400/60 dark:hover:border-amber-600/60 text-zinc-600 dark:text-zinc-300 text-xs transition-all shadow-2xs group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
               aria-label={nb('search_aria')}

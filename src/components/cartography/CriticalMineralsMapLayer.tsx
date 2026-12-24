@@ -1,230 +1,22 @@
-import React, { useState, useMemo } from 'react';
-import { m, AnimatePresence } from 'motion/react';
+import React, { useMemo } from 'react';
+import { m } from 'motion/react';
 import { 
   CRITICAL_MINERALS_REGISTRY, 
-  CriticalMineralDeposit, 
-  CountryMineralsProfile,
   useCriticalMineralsLoaded
 } from '../../data/criticalMineralsData';
 import { 
-  Zap, 
-  Layers, 
-  ShieldCheck, 
   ExternalLink, 
-  X, 
-  Info, 
-  Cpu, 
-  BatteryCharging, 
-  Factory, 
-  Compass, 
-  SlidersHorizontal 
+  X
 } from 'lucide-react';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
-export interface SpatialMineralNode {
-  id: string;
-  countryCode: string;
-  countryName: string;
-  depositName: string;
-  mineral: string;
-  symbol: string;
-  category: 'Battery Mineral' | 'Magnet & REE' | 'Industrial Metallurgy' | 'Clean Tech Catalyst';
-  globalSharePct?: number;
-  africanRank?: string;
-  refiningStatus: 'Raw Ore Export' | 'Local Primary Smelting' | 'Downstream Processing Planned' | 'Domestic Value Addition';
-  strategicApplication: string;
-  // Normalized coordinates in native 5796 x 5867 SVG coordinate space
-  svgX: number;
-  svgY: number;
-}
+import {
+  SPATIAL_MINERAL_NODES,
+  useSpatialMineralNodesLoaded,
+  type SpatialMineralNode,
+} from '../../data/spatialMineralNodes';
 
-// Curated spatial coordinates for African critical mineral deposits within the native 5796 x 5867 map coordinate space
-export const SPATIAL_MINERAL_NODES: SpatialMineralNode[] = [
-  // DRC - Cobalt, Copper, Lithium
-  {
-    id: 'min-cod-co-1',
-    countryCode: 'COD',
-    countryName: 'Democratic Republic of the Congo',
-    depositName: 'Kolwezi & Tenke Fungurume',
-    mineral: 'Cobalt',
-    symbol: 'Co',
-    category: 'Battery Mineral',
-    globalSharePct: 70,
-    africanRank: '#1 in Africa & Global',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'NMC lithium-ion battery cathodes, aerospace superalloys',
-    svgX: 3050,
-    svgY: 3450
-  },
-  {
-    id: 'min-cod-cu-1',
-    countryCode: 'COD',
-    countryName: 'Democratic Republic of the Congo',
-    depositName: 'Kamoa-Kakula Copper Complex',
-    mineral: 'Copper',
-    symbol: 'Cu',
-    category: 'Industrial Metallurgy',
-    globalSharePct: 11,
-    africanRank: '#1 in Africa',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'High-voltage electric grids, EV wiring harnesses, wind generators',
-    svgX: 3120,
-    svgY: 3500
-  },
-  {
-    id: 'min-cod-li-1',
-    countryCode: 'COD',
-    countryName: 'Democratic Republic of the Congo',
-    depositName: 'Manono Lithium Deposit',
-    mineral: 'Lithium',
-    symbol: 'Li',
-    category: 'Battery Mineral',
-    africanRank: '#1 Potential Hard-Rock Deposit in Africa',
-    refiningStatus: 'Downstream Processing Planned',
-    strategicApplication: 'Lithium iron phosphate (LFP) and high-nickel EV battery cells',
-    svgX: 3250,
-    svgY: 3380
-  },
-  // South Africa - Platinum Group Metals, Manganese
-  {
-    id: 'min-zaf-pt-1',
-    countryCode: 'ZAF',
-    countryName: 'South Africa',
-    depositName: 'Bushveld Igneous Complex',
-    mineral: 'Platinum Group Metals',
-    symbol: 'Pt',
-    category: 'Clean Tech Catalyst',
-    globalSharePct: 72,
-    africanRank: '#1 in Africa & Global',
-    refiningStatus: 'Domestic Value Addition',
-    strategicApplication: 'Proton-exchange membrane (PEM) hydrogen electrolyzers & fuel cells',
-    svgX: 3260,
-    svgY: 4850
-  },
-  {
-    id: 'min-zaf-mn-1',
-    countryCode: 'ZAF',
-    countryName: 'South Africa',
-    depositName: 'Kalahari Manganese Basin',
-    mineral: 'Manganese',
-    symbol: 'Mn',
-    category: 'Battery Mineral',
-    globalSharePct: 37,
-    africanRank: '#1 in Africa & Global',
-    refiningStatus: 'Domestic Value Addition',
-    strategicApplication: 'LMFP battery chemistries, high-strength structural steel',
-    svgX: 3080,
-    svgY: 4920
-  },
-  // Guinea - Bauxite / Aluminum
-  {
-    id: 'min-gin-al-1',
-    countryCode: 'GIN',
-    countryName: 'Guinea',
-    depositName: 'Boké & Kindia Bauxite Belt',
-    mineral: 'Bauxite / Aluminum',
-    symbol: 'Al',
-    category: 'Industrial Metallurgy',
-    globalSharePct: 24,
-    africanRank: '#1 in Africa (#2 Global Reserves)',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'EV lightweighting chassis, solar panel frames, transmission cables',
-    svgX: 1350,
-    svgY: 2600
-  },
-  // Zimbabwe - Lithium
-  {
-    id: 'min-zwe-li-1',
-    countryCode: 'ZWE',
-    countryName: 'Zimbabwe',
-    depositName: 'Bikita & Arcadia Lithium Mines',
-    mineral: 'Lithium',
-    symbol: 'Li',
-    category: 'Battery Mineral',
-    africanRank: '#1 Producing Lithium Nation in Africa',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'Spodumene concentrate for global battery precursor converters',
-    svgX: 3480,
-    svgY: 4320
-  },
-  // Mozambique - Graphite
-  {
-    id: 'min-moz-c-1',
-    countryCode: 'MOZ',
-    countryName: 'Mozambique',
-    depositName: 'Balama Graphite District (Cabo Delgado)',
-    mineral: 'Natural Graphite',
-    symbol: 'C',
-    category: 'Battery Mineral',
-    globalSharePct: 10,
-    africanRank: '#1 in Africa',
-    refiningStatus: 'Raw Ore Export',
-    strategicApplication: 'Synthetic and natural spherical graphite for EV battery anodes',
-    svgX: 3820,
-    svgY: 4100
-  },
-  // Zambia - Copper
-  {
-    id: 'min-zmb-cu-1',
-    countryCode: 'ZMB',
-    countryName: 'Zambia',
-    depositName: 'Zambian Copperbelt (Kitwe & Ndola)',
-    mineral: 'Copper',
-    symbol: 'Cu',
-    category: 'Industrial Metallurgy',
-    africanRank: '#2 in Africa',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'Continental renewable power interconnection, transformer windings',
-    svgX: 3260,
-    svgY: 3850
-  },
-  // Morocco - Cobalt & Phosphate Catalysts
-  {
-    id: 'min-mar-co-1',
-    countryCode: 'MAR',
-    countryName: 'Morocco',
-    depositName: 'Bou Azzer High-Purity Cobalt Mine',
-    mineral: 'Cobalt',
-    symbol: 'Co',
-    category: 'Battery Mineral',
-    africanRank: '#2 Cobalt Producer in Africa',
-    refiningStatus: 'Domestic Value Addition',
-    strategicApplication: 'Direct cathode precursor manufacturing for European EV corridor',
-    svgX: 1720,
-    svgY: 1320
-  },
-  // Madagascar - Nickel & Graphite
-  {
-    id: 'min-mdg-ni-1',
-    countryCode: 'MDG',
-    countryName: 'Madagascar',
-    depositName: 'Ambatovy Nickel-Cobalt Mine',
-    mineral: 'Nickel',
-    symbol: 'Ni',
-    category: 'Battery Mineral',
-    africanRank: 'Top 5 in Africa',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'Class-1 battery-grade nickel briquettes for high-energy EV batteries',
-    svgX: 4380,
-    svgY: 4180
-  },
-  // Namibia - Uranium & Rare Earths
-  {
-    id: 'min-nam-u-1',
-    countryCode: 'NAM',
-    countryName: 'Namibia',
-    depositName: 'Rössing & Husab Uranium District',
-    mineral: 'Uranium',
-    symbol: 'U',
-    category: 'Clean Tech Catalyst',
-    globalSharePct: 11,
-    africanRank: '#1 in Africa (#3 Global)',
-    refiningStatus: 'Local Primary Smelting',
-    strategicApplication: 'Zero-carbon baseload nuclear energy fuel cycles',
-    svgX: 2750,
-    svgY: 4620
-  }
-];
+export { SPATIAL_MINERAL_NODES, type SpatialMineralNode };
 
 export const CATEGORY_COLORS: Record<string, { bg: string; text: string; ring: string; fill: string }> = {
   'Battery Mineral': {
@@ -283,6 +75,18 @@ const CATEGORY_KEY: Record<string, string> = {
   'Magnet & REE': 'cm_layer.cat_ree'
 };
 
+const AFRICAN_RANK_KEY: Record<string, string> = {
+  '#1 in Africa & Global': 'cm_layer.rank_1_global',
+  '#1 in Africa': 'cm_layer.rank_1_africa',
+  '#1 Potential Hard-Rock Deposit in Africa': 'cm_layer.rank_1_hardrock',
+  '#1 in Africa (#2 Global Reserves)': 'cm_layer.rank_1_res2',
+  '#1 Producing Lithium Nation in Africa': 'cm_layer.rank_1_lithium',
+  '#2 in Africa': 'cm_layer.rank_2_africa',
+  '#2 Cobalt Producer in Africa': 'cm_layer.rank_2_cobalt',
+  'Top 5 in Africa': 'cm_layer.rank_top5',
+  '#1 in Africa (#3 Global)': 'cm_layer.rank_1_global3'
+};
+
 interface CriticalMineralsMapLayerProps {
   onSelectCountry?: (countryCode: string) => void;
   activeMineralId?: string | null;
@@ -292,20 +96,21 @@ interface CriticalMineralsMapLayerProps {
 }
 
 export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> = ({
-  onSelectCountry,
   activeMineralId,
   onSelectMineral,
   categoryFilter = 'All',
   refiningFilter = 'All'
 }) => {
   const e = useLocaleNamespace('editorial');
+  const nodesLoaded = useSpatialMineralNodesLoaded();
   const filteredNodes = useMemo(() => {
+    if (!nodesLoaded && SPATIAL_MINERAL_NODES.length === 0) return [];
     return SPATIAL_MINERAL_NODES.filter(node => {
       const matchCat = categoryFilter === 'All' || node.category === categoryFilter;
       const matchRef = refiningFilter === 'All' || node.refiningStatus === refiningFilter;
       return matchCat && matchRef;
     });
-  }, [categoryFilter, refiningFilter]);
+  }, [nodesLoaded, categoryFilter, refiningFilter]);
 
   const handleNodeClick = (node: SpatialMineralNode, e: React.MouseEvent) => {
     e.stopPropagation();
@@ -334,6 +139,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
               }
             }}
           >
+            <title>{e('cm_layer.node_aria', { mineral: node.mineral, country: node.countryName })}</title>
             {/* Halo pulse when selected */}
             {isSelected && (
               <circle
@@ -481,7 +287,9 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
           <div className="p-2.5 rounded-xl bg-stone-100/80 dark:bg-stone-800/80">
             <div className="text-3xs text-stone-500">{e('cm_layer.cont_rank')}</div>
             <div className="text-xs font-bold text-stone-900 dark:text-stone-100 mt-0.5">
-              {activeNode.africanRank || e('cm_layer.top_producer')}
+              {activeNode.africanRank
+                ? (AFRICAN_RANK_KEY[activeNode.africanRank] ? e(AFRICAN_RANK_KEY[activeNode.africanRank]) : activeNode.africanRank)
+                : e('cm_layer.top_producer')}
             </div>
           </div>
         </div>

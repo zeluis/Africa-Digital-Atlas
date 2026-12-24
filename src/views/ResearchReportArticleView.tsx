@@ -1,5 +1,4 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import '../styles/lazyViews.css';
 import { 
   BookOpen, 
   ExternalLink, 
@@ -7,16 +6,11 @@ import {
   Clock, 
   Calendar, 
   Quote, 
-  Copy, 
   Check, 
-  Share2, 
   Printer, 
   Sparkles, 
   Layers, 
   Anchor, 
-  Dna, 
-  Scale, 
-  TrendingUp,
   FileText,
   HelpCircle,
   Sliders,
@@ -24,10 +18,9 @@ import {
   Download,
   ShieldCheck,
   Globe2,
-  Cpu,
-  Hash,
   ChevronDown
 } from 'lucide-react';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { RESEARCH_REPORTS, ResearchReport } from '../data/reportsData';
 import { getReportById, useReportContentLoaded } from '../data/reportsDataLoader';
 import { ReportVoiceReader } from '../components/ReportVoiceReader';
@@ -71,8 +64,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   reportId,
   onBackToDirectory,
   onNavigateToEthnicTree,
-  onNavigateToSlaveTrade,
-  onSelectOtherReport
+  onNavigateToSlaveTrade
 }) => {
   const isReportBodyLoaded = useReportContentLoaded(reportId);
   const baseReport: ResearchReport = React.useMemo(
@@ -230,7 +222,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
       })),
       "datePublished": report.publicationDate,
       "inLanguage": activeLanguage,
-      "identifier": `https://doi.org/${report.doi || '10.6084/m9.figshare.34065711'}`,
+      "identifier": `https://doi.org/${report.doi || ATLAS_DOI}`,
       ...(concordance?.canonicalUrl ? {
         "isBasedOn": {
           "@type": "ScholarlyArticle",
@@ -263,7 +255,7 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   };
 
   return (
-    <article aria-label={report.title} className="printable-article relative space-y-8 pb-16 animate-in fade-in duration-300" id="research-report-article-view">
+    <article aria-label={report.title} className="printable-article relative space-y-8 pb-16" id="research-report-article-view">
       {/* Top Reading Progress Bar */}
       <div
         aria-hidden="true"
@@ -467,12 +459,12 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
           <div translate="no" className="notranslate flex flex-wrap items-center gap-2">
             <span className="font-mono text-zinc-400">{tOr('report_article.synthesis_doi', 'Synthesis DOI:')}</span>
             <a 
-              href={resolveDoi(report.doi || '10.6084/m9.figshare.34065711')} 
+              href={resolveDoi(report.doi || ATLAS_DOI)} 
               {...SAFE_EXTERNAL_LINK_PROPS}
               className="font-mono text-amber-600 dark:text-amber-400 hover:underline flex items-center gap-1 font-bold"
-              title={r('ra.repo_doi_title', 'Afriata Repository DOI: {doi}', { doi: report.doi || '10.6084/m9.figshare.34065711' })}
+              title={r('ra.repo_doi_title', 'Afriata Repository DOI: {doi}', { doi: report.doi || ATLAS_DOI })}
             >
-              <span>{report.doi || '10.6084/m9.figshare.34065711'}</span>
+              <span>{report.doi || ATLAS_DOI}</span>
               <ExternalLink className="w-3 h-3" />
             </a>
 

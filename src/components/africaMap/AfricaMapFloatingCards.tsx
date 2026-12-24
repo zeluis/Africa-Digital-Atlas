@@ -8,6 +8,7 @@ import {
   Sparkles,
   AlertTriangle,
   ArrowUpRight,
+  Star,
 } from 'lucide-react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { atlas } from '../../data/atlas-store';
@@ -20,6 +21,7 @@ import { AnyThematicItem } from '../ThematicOverlaysLayer';
 import { AkpInfrastructurePoint, AkpMetricDef, AkpProtectedArea } from '../../data/akpDatasets';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { getThematicItemDisplay } from './africaMapPresets';
+import { useOptionalSavedEntities } from '../../contexts/SavedEntitiesContext';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 const UnifiedInspectorDrawer = lazyWithRetry(
@@ -111,6 +113,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
   const _ed = useLocaleNamespace('editorial');
   const fc = (k: string) => _ed(`mfc.${k}`);
   const fmtNum = useFormatNumber();
+  const savedCtx = useOptionalSavedEntities();
   return (
     <>
       {/* Rich Interactive Floating Hover Card for All Thematic Overlays & Beacons */}
@@ -447,6 +450,27 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                 </div>
               </div>
             </div>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                savedCtx.toggleSaveCountry(hoveredEntity.id);
+              }}
+              aria-pressed={savedCtx.isCountrySaved(hoveredEntity.id)}
+              aria-label={savedCtx.isCountrySaved(hoveredEntity.id)
+                ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${hoveredEntity.name}`
+                : `${tOr('inspector.save_workspace', 'Pin to Saved Workspace')}: ${hoveredEntity.name}`}
+              title={savedCtx.isCountrySaved(hoveredEntity.id)
+                ? tOr('inspector.remove_saved', 'Remove from Saved Workspace')
+                : tOr('inspector.save_workspace', 'Pin to Saved Workspace')}
+              className={`p-1.5 rounded-lg border transition-colors cursor-pointer shrink-0 ${
+                savedCtx.isCountrySaved(hoveredEntity.id)
+                  ? 'bg-amber-500/15 border-amber-500/50 text-amber-600 dark:text-amber-400'
+                  : 'bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-900 dark:hover:bg-zinc-800 border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400'
+              }`}
+            >
+              <Star className={`w-3.5 h-3.5 ${savedCtx.isCountrySaved(hoveredEntity.id) ? 'fill-amber-500 text-amber-500' : ''}`} />
+            </button>
           </div>
 
           <div className="grid grid-cols-2 gap-2 p-2 rounded-xl bg-zinc-50 dark:bg-zinc-900/80 border border-zinc-200/80 dark:border-zinc-800/80 mb-3 text-xs">
@@ -561,6 +585,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 handleSelectCountry(hoveredEntity.id);
                 setActiveTooltipEntityId(null);

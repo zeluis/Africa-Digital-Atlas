@@ -1,5 +1,5 @@
 import { atlas } from './atlas-store';
-import { AfricanRegion, RegionalBloc, AtlasEntity, IndicatorDefinition, Observation } from './types';
+import { AfricanRegion, RegionalBloc, AtlasEntity, Observation } from './types';
 import { ALL_AFRICAN_REGIONS } from '../utils/countryClassification';
 
 export interface ContinentalSummary {

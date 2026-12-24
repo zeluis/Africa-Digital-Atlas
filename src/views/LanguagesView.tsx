@@ -3,10 +3,8 @@ import { useAtlasEntities } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
-import { 
-  Globe2, 
-  BookOpen, 
-  Sparkles, 
+import {
+  Sparkles,
   Layers,
   Radio,
   ArrowRightLeft,
@@ -27,12 +25,11 @@ import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 
 import {
-  type LanguageFamily,
   LANGUAGE_FAMILIES,
-  type IndigenousLinguaFranca,
   INDIGENOUS_LINGUA_FRANCAS,
   FAMILY_ETHNIC_SEED,
   UN_REGION_LIST,
+  useLanguagesCatalogLoaded,
 } from '../components/languages/languagesCatalog';
 
 interface LanguagesViewProps {
@@ -61,6 +58,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   onNavigateTab
 }) => {
   useCountrySilhouettesLoaded();
+  useLanguagesCatalogLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const typologyLoaded = useAfricanTypologyLoaded();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -136,7 +134,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   ];
 
   return (
-    <section aria-label={tOr('languages.aria_label', 'Languages and Linguistics of Africa Observatory')} data-density={density} className="density-section animate-in fade-in duration-200">
+    <section aria-label={tOr('languages.aria_label', 'Languages and Linguistics of Africa Observatory')} data-density={density} className="density-section">
       {/* Header Banner */}
       <header className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-sm transition-colors space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -347,6 +345,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
           {/* Detailed Selected Family Deep Dive */}
           {(() => {
             const family = LANGUAGE_FAMILIES.find(f => f.id === selectedFamilyId) || LANGUAGE_FAMILIES[0];
+            if (!family) return null;
             const deepGreeting = LANGUAGE_FAMILY_GREETINGS[family.id];
             return (
               <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">

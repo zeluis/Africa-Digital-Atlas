@@ -4,7 +4,12 @@ import { AfriataAdmin1 } from '../../data/types';
 import { AFRICA_SVG_MAP } from '../../data/svgMaps';
 import { AFRICA_FINAL_MAP, AfricaFinalCountryPath } from '../../data/africaFinalGeometry';
 import { ALL_ADMIN1_SUBDIVISIONS } from '../../data/afriataGeographyData';
-import { SPATIAL_MINERAL_NODES, SpatialMineralNode } from '../cartography/CriticalMineralsMapLayer';
+import {
+  SPATIAL_MINERAL_NODES,
+  ensureSpatialMineralNodesLoaded,
+  useSpatialMineralNodesLoaded,
+  type SpatialMineralNode,
+} from '../../data/spatialMineralNodes';
 import type { MapDisplayMode } from './useAfricaMapLayerState';
 
 export interface UseAfricaMapFocusEffectsParams {
@@ -69,14 +74,29 @@ export function useAfricaMapFocusEffects({
     }
   }, [focusCountryId, initialAdmin1Name, finalMapData, svgMapLoaded, geographyLoaded, zoomToCountry]);
 
+  const mineralNodesLoaded = useSpatialMineralNodesLoaded();
+
   useEffect(() => {
     if (!showCriticalMinerals || !focusCountryId) return;
     const targetIso = focusCountryId.toUpperCase();
-    const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
-    if (mineralMatch) {
-      setSelectedMineralNode(mineralMatch);
+    const selectMatch = () => {
+      const mineralMatch = SPATIAL_MINERAL_NODES.find((node) => node.countryCode === targetIso);
+      if (mineralMatch) {
+        setSelectedMineralNode(mineralMatch);
+      }
+    };
+    if (mineralNodesLoaded || SPATIAL_MINERAL_NODES.length > 0) {
+      selectMatch();
+      return;
     }
-  }, [focusCountryId, showCriticalMinerals]);
+    let cancelled = false;
+    void ensureSpatialMineralNodesLoaded().then(() => {
+      if (!cancelled) selectMatch();
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [focusCountryId, showCriticalMinerals, mineralNodesLoaded, setSelectedMineralNode]);
 
   useEffect(() => {
     if (mapMode === 'choropleth' || mapMode === 'bivariate' || Boolean(activeTooltipEntityId)) {

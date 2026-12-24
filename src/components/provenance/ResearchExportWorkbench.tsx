@@ -151,6 +151,7 @@ export const ResearchExportWorkbench: React.FC = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => exportCountriesToCsv()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
@@ -170,6 +171,7 @@ export const ResearchExportWorkbench: React.FC = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => exportCountriesToJson()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
@@ -189,6 +191,7 @@ export const ResearchExportWorkbench: React.FC = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => exportSlaveVoyagesToCsv()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >
@@ -208,6 +211,7 @@ export const ResearchExportWorkbench: React.FC = () => {
             </p>
           </div>
           <button
+            type="button"
             onClick={() => exportAcademicBibtex()}
             className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
           >

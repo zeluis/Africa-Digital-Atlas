@@ -13,6 +13,7 @@ import {
   Grid,
   ChevronLeft,
   ChevronRight,
+  Star,
 } from 'lucide-react';
 import { DynamicIcon } from '../DynamicIcon';
 import { AtlasDialog } from './AtlasDialog';
@@ -26,6 +27,7 @@ import {
 } from './ArchivalPlateInspector';
 import { useFullscreenContainer } from '../../hooks/useFullscreenContainer';
 import { useTransformPanZoom, dispatchViewportKeyboardShortcut } from '../../hooks/usePanZoomViewport';
+import { useOptionalSavedEntities } from '../../contexts/SavedEntitiesContext';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import { SlaveTradeIllustration } from '../../data/slaveTradeIllustrations';
 import { 
@@ -67,6 +69,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
   const e = (k: string) => ed(`aiv.${k}`);
+  const savedCtx = useOptionalSavedEntities();
   const resolvedAcademiaVariant: AcademiaVariant =
     academiaVariant ||
     (illustration?.unescoMeta ||
@@ -77,10 +80,15 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
         illustration?.itemSets?.includes('Castas & Colonial Visual Archive')
       ? 'castas'
       : 'slavery-images');
+  const canonicalPlateId = illustration
+    ? resolvedAcademiaVariant === 'unesco' && illustration.unescoMeta
+      ? `WHC-${illustration.unescoMeta.idNumber}`
+      : illustration.regId || String(illustration.objectId)
+    : null;
+  const isPlateSaved = canonicalPlateId ? savedCtx.isPlateSaved(canonicalPlateId) : false;
   // Archival Scrutiny Filters & Layout Controls
   const [rotation, setRotation] = useState<number>(0);
   const [isHighContrast, setIsHighContrast] = useState<boolean>(false);
-  const [isInverted, setIsInverted] = useState<boolean>(false);
   const [isThumbnailsOpen, setIsThumbnailsOpen] = useState<boolean>(showThumbnails);
   
   // Collapsible Right Metadata Drawer state
@@ -145,7 +153,6 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
   useEffect(() => {
     setRotation(0);
     setIsHighContrast(false);
-    setIsInverted(false);
     setImageLoadError(false);
     setCandidateIndex(0);
   }, [illustration?.objectId]);
@@ -242,7 +249,6 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
     resetPanZoom();
     setRotation(0);
     setIsHighContrast(false);
-    setIsInverted(false);
   };
 
   const scrollFilmstrip = (direction: 'left' | 'right') => {
@@ -515,10 +521,33 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
             </button>
           </div>
 
+          {canonicalPlateId && (
+            <button
+              type="button"
+              onClick={() => savedCtx.toggleSavePlate(canonicalPlateId)}
+              aria-pressed={isPlateSaved}
+              aria-label={isPlateSaved
+                ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${illustration?.title || canonicalPlateId}`
+                : `${tOr('inspector.save_workspace', 'Pin to Saved Workspace')}: ${illustration?.title || canonicalPlateId}`}
+              title={isPlateSaved
+                ? tOr('inspector.remove_saved', 'Remove from Saved Workspace')
+                : tOr('inspector.save_workspace', 'Pin to Saved Workspace')}
+              className={`flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer border ${
+                isPlateSaved
+                  ? 'bg-amber-500/15 border-amber-500/50 text-amber-800 dark:text-amber-300 shadow-2xs'
+                  : 'bg-stone-200/70 dark:bg-stone-800 text-stone-700 dark:text-stone-300 hover:bg-stone-300/80 border-stone-300/70 dark:border-stone-700'
+              }`}
+            >
+              <Star className={`w-3.5 h-3.5 ${isPlateSaved ? 'fill-amber-500 text-amber-500' : ''}`} />
+              <span className="hidden md:inline">{isPlateSaved ? tOr('explore.saved_label', 'Saved') : tOr('country.save_quick', 'Save')}</span>
+            </button>
+          )}
+
           {/* Sleek Unified Pill containing Modal button */}
           {onOpenModal && (
             <div className="flex items-center bg-stone-200/70 dark:bg-stone-900 border border-stone-300/80 dark:border-stone-700/80 rounded-xl p-0.5">
               <button
+                type="button"
                 onClick={onOpenModal}
                 className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-mono font-bold transition-all cursor-pointer hover:bg-stone-300/80 dark:hover:bg-stone-800 text-stone-700 dark:text-stone-300"
                 title={e('open_modal_tip')}
@@ -532,6 +561,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
           {/* Toggle Thumbnails Strip */}
           {illustrationsList.length > 0 && (
             <button
+              type="button"
               onClick={() => setIsThumbnailsOpen(!isThumbnailsOpen)}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-bold transition-all cursor-pointer ${
                 isThumbnailsOpen 
@@ -580,6 +610,7 @@ export const ArchivalImageViewer: React.FC<ArchivalImageViewerProps> = ({
 
           {mode === 'modal' && onClose && (
             <button
+              type="button"
               onClick={onClose}
               className="p-2 rounded-xl bg-stone-200/70 hover:bg-red-100 hover:text-red-900 dark:bg-stone-800 dark:hover:bg-red-950/60 dark:hover:text-red-300 text-stone-700 dark:text-stone-300 transition-colors cursor-pointer border border-stone-300/70 dark:border-stone-700"
               aria-label={e('close_aria')}

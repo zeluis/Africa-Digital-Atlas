@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { m } from 'motion/react';
-import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Calendar, Sparkles, Clock } from 'lucide-react';
+import { Play, Pause, RotateCcw, ChevronLeft, ChevronRight, Clock } from 'lucide-react';
 import { useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 
 interface ChoroplethTimelineScrubberProps {

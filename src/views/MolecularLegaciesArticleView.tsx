@@ -1,5 +1,4 @@
 import React, { useState, useMemo } from 'react';
-import '../styles/lazyViews.css';
 import {
   Dna,
   Skull,
@@ -174,7 +173,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
           {/* Top Metadata Kicker */}
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono uppercase tracking-[0.15em] report-subtle font-semibold">
             <div className="flex items-center gap-2">
-              <button 
+              <button type="button" 
                 onClick={onNavigateToAtlas}
                 className="hover:underline report-body dark:text-report-ink-dark flex items-center gap-1.5 cursor-pointer transition-colors"
               >
@@ -322,6 +321,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
               {tOr('master_report.series_label', 'Interdisciplinary Research Series')}
             </div>
             <button
+              type="button"
               onClick={onNavigateToFoundations}
               className="report-cta-amber inline-flex items-center gap-2.5 px-4 py-2.5 rounded-xl font-sans text-xs font-semibold shadow-2xs hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all cursor-pointer group"
             >
@@ -346,6 +346,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
             const Icon = sec.icon;
             return (
               <button
+                type="button"
                 key={sec.id}
                 onClick={() => scrollToSection(sec.id)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] rounded-xl text-xs whitespace-nowrap transition-all cursor-pointer shrink-0 ${

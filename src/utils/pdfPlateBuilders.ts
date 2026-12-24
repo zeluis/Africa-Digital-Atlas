@@ -4,6 +4,7 @@
 
 import type { SlaveTradeIllustration } from '../data/slaveTradeIllustrations';
 import type { HistoricalMapPlate } from '../data/archivalCartographyData';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { drawPdfTextLines, loadImageAsDataUrl } from './pdfSharedHelpers';
 
 /**
@@ -280,7 +281,7 @@ export const exportHistoricalPlatePDF = async (
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(7);
     doc.setTextColor(120, 115, 110);
-    doc.text('Afriata Cartographic Observatory • DOI: 10.6084/m9.figshare.34065711 • CC BY 4.0 Open Access', margin, pageHeight - margin + 2);
+    doc.text(`Afriata Cartographic Observatory • DOI: ${ATLAS_DOI} • CC BY 4.0 Open Access`, margin, pageHeight - margin + 2);
   };
   const ensureHistPageSpace = (neededMm: number) => {
     if (currentY + neededMm > pageHeight - margin - 10) {

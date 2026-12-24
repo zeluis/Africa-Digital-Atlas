@@ -3,19 +3,12 @@ import {
   ZoomIn, 
   ZoomOut, 
   RotateCcw, 
-  Layers,
   Upload,
-  Info,
   X,
-  BookOpen,
   Search,
-  CheckCircle2,
-  Crosshair,
-  Maximize2,
-  Sliders,
-  Sparkles
+  Crosshair
 } from 'lucide-react';
-import { ETHNIC_NODES, CORE_CLUSTERS, EthnicNode, useEthnicTreeDataLoaded } from '../../data/ethnicTreeData';
+import { ETHNIC_NODES, EthnicNode, useEthnicTreeDataLoaded } from '../../data/ethnicTreeData';
 import { ActualSvgInspectorDrawer, ActualSvgUploadModal } from './ActualSvgInspectorAndModal';
 import { extractCspSafeSvg, CspSafeSvgResult } from '../../utils/sanitizeSvg';
 import { useAdoptedCssStyleSheet } from '../../hooks/useAdoptedCssStyleSheet';
@@ -128,7 +121,6 @@ function buildDefaultAuthenticSvg(ed: ReturnType<typeof useLocaleNamespace>): st
 }
 
 export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
-  onSelectReport,
   onNavigateToSlaveTrade
 }) => {
   useEthnicTreeDataLoaded();
@@ -149,8 +141,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   const [showBaseSvg, setShowBaseSvg] = useState<boolean>(true);
   const [showInteractiveOverlay, setShowInteractiveOverlay] = useState<boolean>(true);
   const [showHotspots, setShowHotspots] = useState<boolean>(true);
-  const [showCrosshairs, setShowCrosshairs] = useState<boolean>(true);
-  const [enableElementInspection, setEnableElementInspection] = useState<boolean>(true);
+  const [showCrosshairs] = useState<boolean>(true);
+  const [enableElementInspection] = useState<boolean>(true);
 
   // Inspection & Hover State
   const [inspectedElement, setInspectedElement] = useState<{

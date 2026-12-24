@@ -24,7 +24,6 @@ import { JapandiTooltip } from '../components/JapandiTooltip';
 import { OfflineIndicator } from '../components/OfflineIndicator';
 import { SearchModal } from '../components/SearchModal';
 import { SavedEntitiesProvider } from '../contexts/SavedEntitiesContext';
-import { LanguageProvider } from '../i18n/LanguageContext';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';

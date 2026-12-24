@@ -6,7 +6,7 @@ import type { CountryTabType } from '../views/CountryView';
 import type { ThematicPillarId } from '../services/wikipediaService';
 import type { OverviewPerspective } from '../views/OverviewView';
 import type { AfricanRegion } from '../data/types';
-import { getPageInfo } from '../utils/navigationTitles';
+import { getPageInfo, resolvePageText, type NamespaceLookupFn } from '../utils/navigationTitles';
 import { resolveAppBasePath } from '../utils/assetPath';
 import { parseAtlasHash, serializeAtlasRoute, type ParsedAtlasRoute } from '../utils/urlRouting';
 
@@ -299,9 +299,11 @@ function resetViewportScroll(): void {
 
 export interface UseAtlasRouterOptions {
   preloadTabView: (tab: CanonicalNavTab | string) => void;
+  ed?: NamespaceLookupFn;
+  rep?: NamespaceLookupFn;
 }
 
-export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
+export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOptions) {
   const initialRoute = useMemo(() => parseAtlasHash(), []);
 
   const [state, setState] = useState<AtlasRouteState>(() =>
@@ -504,19 +506,25 @@ export function useAtlasRouter({ preloadTabView }: UseAtlasRouterOptions) {
     : state.currentTab !== 'overview'
       ? 'overview'
       : undefined;
-  const previousPageTitle = useMemo(
-    () =>
-      previousHistoryItem
-        ? getPageInfo(
-            previousHistoryItem.currentTab,
-            previousHistoryItem.selectedEntityId,
-            previousHistoryItem.activeRegion
-          ).shortTitle
-        : state.currentTab !== 'overview'
-          ? 'Overview'
-          : undefined,
-    [previousHistoryItem, state.currentTab]
-  );
+  const previousPageTitle = useMemo(() => {
+    if (!previousHistoryItem && state.currentTab === 'overview') return undefined;
+    const rawFallback = previousHistoryItem
+      ? getPageInfo(
+          previousHistoryItem.currentTab,
+          previousHistoryItem.selectedEntityId,
+          previousHistoryItem.activeRegion
+        ).shortTitle
+      : 'Overview';
+    if (!ed || !rep || !previousPageTab) return rawFallback;
+    return resolvePageText(
+      previousPageTab,
+      't',
+      rawFallback,
+      ed,
+      rep,
+      previousHistoryItem?.activeRegion
+    );
+  }, [previousHistoryItem, previousPageTab, state.currentTab, ed, rep]);
 
   const isRegionalTab = state.currentTab === 'regions' || state.currentTab.startsWith('region-');
   const pageInfo = useMemo(

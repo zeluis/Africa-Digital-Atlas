@@ -1,3 +1,4 @@
+import { ATLAS_DOI } from '../../data/platformMetadata';
 import { downloadBlob, downloadFile, serializeSvgWithExportStyles, svgMarkupToPngBlob } from '../../utils/exportUtils';
 
 export async function exportAfricaMapPng(
@@ -52,7 +53,7 @@ export function exportAfricaMapSvg(
   License: CC BY 4.0 (LICENSE-ASSETS) • Code: MIT (LICENSE-CODE)
   Coordinate Space: 5796 x 5867 High-Precision Vector Grid
   Derived Admin-1 Subdivisions & Hydrographic Coastline Calibrations
-  DOI: 10.6084/m9.figshare.34065711 • Open Science Archive
+  DOI: ${ATLAS_DOI} • Open Science Archive
   ============================================================================
 -->\n`;
 
@@ -64,7 +65,7 @@ export function exportAfricaMapSvg(
       clonedSvg.setAttribute('data-curator', 'Afriata');
       clonedSvg.setAttribute('data-license', 'CC BY 4.0 (LICENSE-ASSETS)');
       clonedSvg.setAttribute('data-copyright', '© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0.');
-      clonedSvg.setAttribute('data-doi', '10.6084/m9.figshare.34065711');
+      clonedSvg.setAttribute('data-doi', ATLAS_DOI);
 
       if (bgChoice !== 'transparent') {
         const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');

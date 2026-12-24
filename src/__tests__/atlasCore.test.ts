@@ -5,8 +5,7 @@ import { atlas } from '../data/atlas-store';
 import { generateFullObservations } from '../data/atlas-observations-seed';
 import {
   getReportById,
-  getUnifiedWorkingPaperEntries,
-  getAllReports
+  getUnifiedWorkingPaperEntries
 } from '../data/reportsDataLoader';
 import {
   resolveReportDoi,

@@ -6,6 +6,22 @@ import { atlas } from '../../data/atlas-store';
 import { useAtlasExtendedLoaded } from '../../hooks/useAtlasExtendedLoaded';
 import type { CanonicalNavTab } from './navigationDrawerConfig';
 
+function resolveSavedPlateTab(plate: string): CanonicalNavTab {
+  if (plate.startsWith('WHC-')) {
+    const numericId = plate.slice(4);
+    return (/^\d+$/.test(numericId) ? `heritage?id=${encodeURIComponent(numericId)}` : 'heritage') as CanonicalNavTab;
+  }
+  if (
+    plate.startsWith('SI-OB-') ||
+    plate.startsWith('C-') ||
+    plate.startsWith('castas-') ||
+    /^\d+$/.test(plate)
+  ) {
+    return `iconography?plate=${encodeURIComponent(plate)}` as CanonicalNavTab;
+  }
+  return `archival-cartography?plate=${encodeURIComponent(plate)}` as CanonicalNavTab;
+}
+
 export interface SavedWorkspaceSectionProps {
   onSelectTab: (tab: CanonicalNavTab) => void;
   isMobile: boolean;
@@ -143,7 +159,7 @@ export const SavedWorkspaceSection: React.FC<SavedWorkspaceSectionProps> = ({
                       <button
                         type="button"
                         onClick={() => {
-                          onSelectTab(`archival-cartography?plate=${encodeURIComponent(plate)}` as CanonicalNavTab);
+                          onSelectTab(resolveSavedPlateTab(plate));
                           if (isMobile) onCloseMobile();
                         }}
                         className="flex-1 min-w-0 text-start text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-white truncate cursor-pointer"

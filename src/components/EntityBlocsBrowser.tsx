@@ -57,7 +57,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   const [showCompareMode, setShowCompareMode] = useState(false);
   const [activeWikiTab, setActiveWikiTab] = useState<BlocWikiTabId>('overview');
 
-  const wikiLoaded = useWikipediaBlocAtlasLoaded();
+  useWikipediaBlocAtlasLoaded();
   const headerLoaded = useCountryHeaderDataLoaded();
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -102,7 +102,6 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   ];
 
   const currentBloc = ENTITY_BLOCS[selectedBlocId] || ENTITY_BLOCS['ECOWAS'];
-  const targetCompareBloc = ENTITY_BLOCS[compareBlocId] || ENTITY_BLOCS['EAC'];
   const wikiDossier = WIKIPEDIA_BLOC_DOSSIERS[selectedBlocId] || WIKIPEDIA_BLOC_DOSSIERS['ECOWAS'];
 
   // Accordion state: only one accordion open at any time
@@ -227,6 +226,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
           </div>
 
           <button
+            type="button"
             onClick={() => setShowCompareMode(!showCompareMode)}
             className={`flex items-center justify-center gap-2.5 px-5 py-3 rounded-2xl border text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0 ${
               showCompareMode
@@ -374,6 +374,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                   >
                     {/* Accordion Header Button */}
                     <button
+                      type="button"
                       onClick={() => handleToggleCategory(cat)}
                       className="w-full flex items-center justify-between p-3.5 text-left cursor-pointer transition-colors hover:bg-zinc-100/70 dark:hover:bg-zinc-800/50"
                       aria-expanded={isOpen}

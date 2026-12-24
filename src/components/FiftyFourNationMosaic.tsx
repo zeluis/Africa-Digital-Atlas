@@ -11,12 +11,11 @@
  */
 
 import React, { useState, useMemo } from 'react';
-import { m, AnimatePresence } from 'motion/react';
+import { m } from 'motion/react';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion, AtlasEntity } from '../data/types';
 import { CountryFlag } from './CountryFlag';
-import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { 
   SPRING_TACTILE, 
   getRegionCardTonalStyle,
@@ -28,15 +27,6 @@ import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Search, 
-  ArrowUpDown, 
-  DollarSign, 
-  Users, 
-  TrendingUp, 
-  Sparkles, 
-  Filter, 
-  ExternalLink,
-  RotateCcw,
-  SlidersHorizontal,
   ChevronRight,
   ArrowDownNarrowWide,
   ArrowUpNarrowWide,
@@ -306,6 +296,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               const isActive = activeMetric === metric.id;
               return (
                 <button
+                  type="button"
                   key={metric.id}
                   onClick={() => setActiveMetric(metric.id)}
                   className={`relative px-2.5 py-1 rounded-lg font-medium cursor-pointer transition-colors duration-150 select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500 ${
@@ -340,6 +331,7 @@ export const FiftyFourNationMosaic: React.FC<FiftyFourNationMosaicProps> = ({
               const sortLabel = tOr(`mosaic.sort_${opt.id}`, opt.label);
               return (
                 <button
+                  type="button"
                   key={opt.id}
                   onClick={() => setSortOrder(opt.id)}
                   className={`relative px-2.5 py-1 rounded-lg font-mono flex items-center gap-1 cursor-pointer transition-colors duration-150 select-none focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-emerald-500 ${

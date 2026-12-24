@@ -141,6 +141,7 @@ export const MolecularSynthesisSection: React.FC<MolecularSynthesisSectionProps>
               { id: 'Public Archaeology', key: 'mls.cat_public_arch' },
             ].map((cat) => (
               <button
+                type="button"
                 key={cat.id}
                 onClick={() => onCitationFilterChange(cat.id)}
                 className={`px-3 py-1 rounded-lg transition-all cursor-pointer ${

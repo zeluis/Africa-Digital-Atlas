@@ -1,14 +1,10 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { m, AnimatePresence } from 'motion/react';
-import { 
-  SPRING_TACTILE, 
-  SPRING_SNAPPY, 
-  SlidingPill, 
-  StaggerGrid, 
-  StaggerGridItem, 
-  usePrefersReducedMotion, 
-  TACTILE_CARD_INTERACTIONS, 
-  TACTILE_BUTTON_INTERACTIONS 
+import { m } from 'motion/react';
+import {
+  SlidingPill,
+  StaggerGrid,
+  StaggerGridItem,
+  usePrefersReducedMotion,
 } from '../../utils/motion';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { AtlasTabList } from '../common/AtlasTabList';
@@ -52,7 +48,6 @@ interface AfcftaTradeCorridorSimulatorProps {
 export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulatorProps> = ({
   initialRegion,
   initialCorridorId,
-  onSelectCountry,
   onClose,
   isModal = false
 }) => {
@@ -166,17 +161,13 @@ export const AfcftaTradeCorridorSimulator: React.FC<AfcftaTradeCorridorSimulator
     return (
       <div
         aria-busy="true"
-        className={`w-full bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${classNameFallbackPlaceholder()}`}
+        className={`w-full bg-parchment dark:bg-stone-950 text-stone-900 dark:text-stone-100 rounded-t-3xl sm:rounded-3xl border border-stone-200/90 dark:border-stone-800 shadow-xl p-8 flex items-center justify-center min-h-[320px] ${isModal ? 'max-h-[92dvh]' : ''}`}
       >
         <p className="text-xs font-mono text-stone-500 dark:text-stone-400">
           {tOr('afcfta.loading', 'Loading AfCFTA trade corridors and HS commodity schedules…')}
         </p>
       </div>
     );
-  }
-
-  function classNameFallbackPlaceholder() {
-    return isModal ? 'max-h-[92dvh]' : '';
   }
 
   // Handle Export / Copy Simulation Summary
@@ -543,112 +534,50 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
                 <div className="space-y-2">
                   <span className="text-xs font-mono text-stone-500 block font-semibold">{tOr('afcfta.regime_heading', 'Tariff Protocol Regime:')}</span>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 p-1 rounded-2xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700">
-                    <button
-                      type="button"
-                      onClick={() => setRegime('mfn')}
-                      className={`relative px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none text-center ${
-                        regime === 'mfn'
-                          ? 'text-red-700 dark:text-red-300 font-bold'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
-                      }`}
-                    >
-                      {regime === 'mfn' && (
-                        <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
-                      )}
-                      <span className="relative z-10 block">{tOr('afcfta.regime_mfn', 'Pre-AfCFTA MFN')}</span>
-                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.defaultMfnTariffRate}%</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRegime('rec')}
-                      className={`relative px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none text-center ${
-                        regime === 'rec'
-                          ? 'text-blue-700 dark:text-blue-300 font-bold'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
-                      }`}
-                    >
-                      {regime === 'rec' && (
-                        <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
-                      )}
-                      <span className="relative z-10 block">{tOr('afcfta.regime_rec', 'REC Protocol')}</span>
-                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.recTariffRate}%</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRegime('afcfta_cat_a')}
-                      className={`relative px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none text-center ${
-                        regime === 'afcfta_cat_a'
-                          ? 'text-emerald-700 dark:text-emerald-300 font-bold'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
-                      }`}
-                    >
-                      {regime === 'afcfta_cat_a' && (
-                        <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
-                      )}
-                      <span className="relative z-10 block">{tOr('afcfta.regime_cat_a', 'AfCFTA Cat A')}</span>
-                      <span className="relative z-10 text-3xs font-mono text-emerald-600 dark:text-emerald-400 font-bold block">{tOr('afcfta.zero_duty', '0% Duty')}</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={() => setRegime('afcfta_cat_b')}
-                      className={`relative px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none text-center ${
-                        regime === 'afcfta_cat_b'
-                          ? 'text-amber-700 dark:text-amber-300 font-bold'
-                          : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
-                      }`}
-                    >
-                      {regime === 'afcfta_cat_b' && (
-                        <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
-                      )}
-                      <span className="relative z-10 block">{tOr('afcfta.regime_cat_b', 'Sensitive Cat B')}</span>
-                      <span className="relative z-10 text-3xs font-mono text-stone-400 block">{selectedCommodity.afcftaCatBTariffRate}%</span>
-                    </button>
+                    {([
+                      ['mfn', 'text-red-700 dark:text-red-300 font-bold', tOr('afcfta.regime_mfn', 'Pre-AfCFTA MFN'), `${selectedCommodity.defaultMfnTariffRate}%`, 'text-stone-400'],
+                      ['rec', 'text-blue-700 dark:text-blue-300 font-bold', tOr('afcfta.regime_rec', 'REC Protocol'), `${selectedCommodity.recTariffRate}%`, 'text-stone-400'],
+                      ['afcfta_cat_a', 'text-emerald-700 dark:text-emerald-300 font-bold', tOr('afcfta.regime_cat_a', 'AfCFTA Cat A'), tOr('afcfta.zero_duty', '0% Duty'), 'text-emerald-600 dark:text-emerald-400 font-bold'],
+                      ['afcfta_cat_b', 'text-amber-700 dark:text-amber-300 font-bold', tOr('afcfta.regime_cat_b', 'Sensitive Cat B'), `${selectedCommodity.afcftaCatBTariffRate}%`, 'text-stone-400'],
+                    ] as const).map(([id, activeCls, label, sub, subCls]) => (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => setRegime(id)}
+                        className={`relative px-2.5 py-2 rounded-xl text-xs font-semibold transition-colors cursor-pointer select-none text-center ${
+                          regime === id ? activeCls : 'text-stone-600 dark:text-stone-400 hover:text-stone-900'
+                        }`}
+                      >
+                        {regime === id && (
+                          <SlidingPill layoutId="simulatorRegimePill" className="absolute inset-0 rounded-xl bg-white dark:bg-stone-950 shadow-xs" />
+                        )}
+                        <span className="relative z-10 block">{label}</span>
+                        <span className={`relative z-10 text-3xs font-mono block ${subCls}`}>{sub}</span>
+                      </button>
+                    ))}
                   </div>
                 </div>
 
                 {/* Fast-Track Modernization Toggles */}
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
-                  <label className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-900/60 cursor-pointer text-xs transition-colors hover:border-emerald-400">
-                    <input
-                      type="checkbox"
-                      checked={usePapss}
-                      onChange={(e) => setUsePapss(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
-                    />
-                    <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_papss', 'PAPSS Clearing')}</span>
-                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_papss_sub', 'Instant FX (saves 3.8%)')}</span>
-                    </div>
-                  </label>
-
-                  <label className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-900/60 cursor-pointer text-xs transition-colors hover:border-emerald-400">
-                    <input
-                      type="checkbox"
-                      checked={useSingleWindow}
-                      onChange={(e) => setUseSingleWindow(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
-                    />
-                    <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_sw', 'Single Window')}</span>
-                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_sw_sub', 'Digital OSBP clearance')}</span>
-                    </div>
-                  </label>
-
-                  <label className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-900/60 cursor-pointer text-xs transition-colors hover:border-emerald-400">
-                    <input
-                      type="checkbox"
-                      checked={useGreenLane}
-                      onChange={(e) => setUseGreenLane(e.target.checked)}
-                      className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
-                    />
-                    <div>
-                      <span className="font-bold text-stone-900 dark:text-stone-100 block">{tOr('afcfta.toggle_aeo', 'AEO Green Lane')}</span>
-                      <span className="text-2xs text-stone-500 font-mono">{tOr('afcfta.toggle_aeo_sub', 'Fast-track inspection')}</span>
-                    </div>
-                  </label>
+                  {([
+                    [usePapss, setUsePapss, tOr('afcfta.toggle_papss', 'PAPSS Clearing'), tOr('afcfta.toggle_papss_sub', 'Instant FX (saves 3.8%)')],
+                    [useSingleWindow, setUseSingleWindow, tOr('afcfta.toggle_sw', 'Single Window'), tOr('afcfta.toggle_sw_sub', 'Digital OSBP clearance')],
+                    [useGreenLane, setUseGreenLane, tOr('afcfta.toggle_aeo', 'AEO Green Lane'), tOr('afcfta.toggle_aeo_sub', 'Fast-track inspection')],
+                  ] as const).map(([checked, setter, title, sub]) => (
+                    <label key={title} className="flex items-center gap-3 p-3 rounded-2xl border border-stone-200/80 dark:border-stone-800 bg-white/80 dark:bg-stone-900/60 cursor-pointer text-xs transition-colors hover:border-emerald-400">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={(e) => setter(e.target.checked)}
+                        className="w-4 h-4 rounded text-emerald-600 accent-emerald-600"
+                      />
+                      <div>
+                        <span className="font-bold text-stone-900 dark:text-stone-100 block">{title}</span>
+                        <span className="text-2xs text-stone-500 font-mono">{sub}</span>
+                      </div>
+                    </label>
+                  ))}
                 </div>
               </div>
             </div>
@@ -667,82 +596,65 @@ Audit Reference: AfCFTA Secretariat Modalities Annex 2
 
               {/* 4 Metric KPI Cards with StaggerGrid */}
               <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                {/* Tariff Savings Card */}
-                <StaggerGridItem>
-                  <div className="p-5 rounded-2xl border border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20 space-y-2 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="text-3xs uppercase font-mono font-bold text-emerald-800 dark:text-emerald-400 block">
-                        {tOr('afcfta.kpi_duty_label', 'Customs Duty Savings')}
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-700 dark:text-emerald-300 mt-1">
-                        ${fmtNum(simulation.directTariffSavingsUSD)}
-                      </div>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-emerald-200/50 dark:border-emerald-800/40">
-                      {tOr('afcfta.kpi_duty_sub', 'Reduced from ${mfnUsd} ({mfnPct}%) to ${simUsd} ({simPct}%)')
-                        .replace('{mfnUsd}', fmtNum(simulation.mfnDutyUSD))
-                        .replace('{mfnPct}', String(simulation.mfnDutyPct))
-                        .replace('{simUsd}', fmtNum(simulation.simulatedDutyUSD))
-                        .replace('{simPct}', String(simulation.simulatedDutyPct))}
-                    </p>
-                  </div>
-                </StaggerGridItem>
-
-                {/* PAPSS FX Clearing Savings */}
-                <StaggerGridItem>
-                  <div className="p-5 rounded-2xl border border-cyan-500/30 bg-cyan-50/50 dark:bg-cyan-950/20 space-y-2 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="text-3xs uppercase font-mono font-bold text-cyan-800 dark:text-cyan-400 block">
-                        {tOr('afcfta.kpi_papss_label', 'PAPSS FX Elimination Gain')}
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-black font-mono text-cyan-700 dark:text-cyan-300 mt-1">
-                        ${fmtNum(simulation.papssFxSavingsUSD)}
-                      </div>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-cyan-200/50 dark:border-cyan-800/40">
-                      {tOr('afcfta.kpi_papss_sub', 'Zero 3rd-party USD correspondent banking fees on bilateral trade settlement')}
-                    </p>
-                  </div>
-                </StaggerGridItem>
-
-                {/* Transit Lead Time Card */}
-                <StaggerGridItem>
-                  <div className="p-5 rounded-2xl border border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20 space-y-2 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="text-3xs uppercase font-mono font-bold text-amber-800 dark:text-amber-400 block">
-                        {tOr('afcfta.kpi_transit_label', 'Corridor Transit Time')}
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-black font-mono text-amber-700 dark:text-amber-300 flex items-center gap-2 mt-1">
+                {[
+                  {
+                    card: 'border-emerald-500/30 bg-emerald-50/50 dark:bg-emerald-950/20',
+                    lbl: 'text-emerald-800 dark:text-emerald-400',
+                    val: 'text-emerald-700 dark:text-emerald-300',
+                    div: 'border-emerald-200/50 dark:border-emerald-800/40',
+                    label: tOr('afcfta.kpi_duty_label', 'Customs Duty Savings'),
+                    value: <>${fmtNum(simulation.directTariffSavingsUSD)}</>,
+                    sub: tOr('afcfta.kpi_duty_sub', 'Reduced from ${mfnUsd} ({mfnPct}%) to ${simUsd} ({simPct}%)')
+                      .replace('{mfnUsd}', fmtNum(simulation.mfnDutyUSD))
+                      .replace('{mfnPct}', String(simulation.mfnDutyPct))
+                      .replace('{simUsd}', fmtNum(simulation.simulatedDutyUSD))
+                      .replace('{simPct}', String(simulation.simulatedDutyPct)),
+                  },
+                  {
+                    card: 'border-cyan-500/30 bg-cyan-50/50 dark:bg-cyan-950/20',
+                    lbl: 'text-cyan-800 dark:text-cyan-400',
+                    val: 'text-cyan-700 dark:text-cyan-300',
+                    div: 'border-cyan-200/50 dark:border-cyan-800/40',
+                    label: tOr('afcfta.kpi_papss_label', 'PAPSS FX Elimination Gain'),
+                    value: <>${fmtNum(simulation.papssFxSavingsUSD)}</>,
+                    sub: tOr('afcfta.kpi_papss_sub', 'Zero 3rd-party USD correspondent banking fees on bilateral trade settlement'),
+                  },
+                  {
+                    card: 'border-amber-500/30 bg-amber-50/50 dark:bg-amber-950/20',
+                    lbl: 'text-amber-800 dark:text-amber-400',
+                    val: 'text-amber-700 dark:text-amber-300 flex items-center gap-2',
+                    div: 'border-amber-200/50 dark:border-amber-800/40',
+                    label: tOr('afcfta.kpi_transit_label', 'Corridor Transit Time'),
+                    value: (
+                      <>
                         <span>{tOr('afcfta.days_value', '{days} Days').replace('{days}', String(simulation.simulatedTransitDays))}</span>
-                        <span className="text-xs font-sans text-stone-500 line-through">
-                          {simulation.baselineTransitDays}d
-                        </span>
+                        <span className="text-xs font-sans text-stone-500 line-through">{simulation.baselineTransitDays}d</span>
+                      </>
+                    ),
+                    sub: tOr('afcfta.kpi_transit_sub', 'Saved {days} days of idle transit demurrage and driver per-diem').replace('{days}', String(simulation.daysSaved)),
+                  },
+                  {
+                    card: 'border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20',
+                    lbl: 'text-indigo-800 dark:text-indigo-400',
+                    val: 'text-indigo-700 dark:text-indigo-300',
+                    div: 'border-indigo-200/50 dark:border-indigo-800/40',
+                    label: tOr('afcfta.kpi_border_label', 'Total Border Clearance'),
+                    value: <>{tOr('afcfta.hours_value', '{hours} Hours').replace('{hours}', String(simulation.borderClearanceHoursTotal))}</>,
+                    sub: tOr('afcfta.kpi_border_sub', 'Down from {base}h across {count} international border crossings')
+                      .replace('{base}', String(simulation.borderClearanceHoursBaseline))
+                      .replace('{count}', String(selectedCorridor.borderPosts.length)),
+                  },
+                ].map((k) => (
+                  <StaggerGridItem key={k.label}>
+                    <div className={`p-5 rounded-2xl border ${k.card} space-y-2 h-full flex flex-col justify-between`}>
+                      <div>
+                        <span className={`text-3xs uppercase font-mono font-bold ${k.lbl} block`}>{k.label}</span>
+                        <div className={`text-2xl sm:text-3xl font-black font-mono ${k.val} mt-1`}>{k.value}</div>
                       </div>
+                      <p className={`text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t ${k.div}`}>{k.sub}</p>
                     </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-amber-200/50 dark:border-amber-800/40">
-                      {tOr('afcfta.kpi_transit_sub', 'Saved {days} days of idle transit demurrage and driver per-diem').replace('{days}', String(simulation.daysSaved))}
-                    </p>
-                  </div>
-                </StaggerGridItem>
-
-                {/* Border Clearance Hours */}
-                <StaggerGridItem>
-                  <div className="p-5 rounded-2xl border border-indigo-500/30 bg-indigo-50/50 dark:bg-indigo-950/20 space-y-2 h-full flex flex-col justify-between">
-                    <div>
-                      <span className="text-3xs uppercase font-mono font-bold text-indigo-800 dark:text-indigo-400 block">
-                        {tOr('afcfta.kpi_border_label', 'Total Border Clearance')}
-                      </span>
-                      <div className="text-2xl sm:text-3xl font-black font-mono text-indigo-700 dark:text-indigo-300 mt-1">
-                        {tOr('afcfta.hours_value', '{hours} Hours').replace('{hours}', String(simulation.borderClearanceHoursTotal))}
-                      </div>
-                    </div>
-                    <p className="text-2xs text-stone-600 dark:text-stone-400 pt-1 border-t border-indigo-200/50 dark:border-indigo-800/40">
-                      {tOr('afcfta.kpi_border_sub', 'Down from {base}h across {count} international border crossings')
-                        .replace('{base}', String(simulation.borderClearanceHoursBaseline))
-                        .replace('{count}', String(selectedCorridor.borderPosts.length))}
-                    </p>
-                  </div>
-                </StaggerGridItem>
+                  </StaggerGridItem>
+                ))}
               </StaggerGrid>
 
               <ChartAccessibleTable

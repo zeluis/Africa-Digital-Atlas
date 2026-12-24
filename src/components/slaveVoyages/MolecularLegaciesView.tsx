@@ -11,15 +11,11 @@ import {
   Skull,
   BookOpen,
   Scale,
-  Globe2,
-  Search,
   FileText,
-  Layers,
   ShieldAlert,
   TrendingDown,
   Award,
   AlertCircle,
-  CheckCircle2,
   Compass,
   Users,
   Activity,
@@ -34,9 +30,7 @@ import {
   YAxis, 
   Tooltip, 
   CartesianGrid, 
-  Legend, 
-  ComposedChart, 
-  Line 
+  Legend
 } from 'recharts';
 import { 
   IBD_GENOMIC_CONCORDANCE, 
@@ -45,7 +39,6 @@ import {
   SCIENTIFIC_RACISM_CHRONOLOGY, 
   STRUCTURAL_UNDERDEVELOPMENT_DATA, 
   NY_AFRICAN_BURIAL_GROUND, 
-  PUBLIC_ARCHAEOLOGY_AND_MYTHS, 
   MOLECULAR_RESEARCH_CITATIONS,
   ResearchCitation,
   useMolecularLegaciesLoaded
@@ -136,6 +129,7 @@ export const MolecularLegaciesView: React.FC = () => {
           const isActive = activeSection === tab.id;
           return (
             <button
+              type="button"
               key={tab.id}
               onClick={() => setActiveSection(tab.id as MolecularSubSection)}
               className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 whitespace-nowrap cursor-pointer ${

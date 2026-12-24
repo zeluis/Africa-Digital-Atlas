@@ -12,17 +12,18 @@ import {
   MapPin,
   BookOpen,
   Compass,
-  Wind,
   Link2,
   Unlink2,
   Clock,
   Crosshair,
+  Star,
 } from 'lucide-react';
 import { HistoricalMapPlate } from '../../data/archivalCartographyData';
 import { TOPONYM_CONCORDANCE_INDEX } from '../../data/preColonialKingdomsDetailed';
 import type { ComparisonMode, BorderVibrancy } from './PreColonialKingdomBeaconsLayer';
 import { CurtainChronologyScrubber } from './CurtainChronologyScrubber';
 import { ArchivalWorkbenchTabs } from './ArchivalWorkbenchTabs';
+import { useOptionalSavedEntities } from '../../contexts/SavedEntitiesContext';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface CurtainTopBarProps {
@@ -113,6 +114,8 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
 }) => {
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const savedCtx = useOptionalSavedEntities();
+  const isPlateSaved = savedCtx.isPlateSaved(selectedPlate.id);
 
   return (
     <header className="w-full shrink-0 border-b border-stone-200/90 dark:border-stone-800/90 bg-parchment/98 dark:bg-stone-950/98 backdrop-blur-md pl-14 sm:pl-16 lg:pl-18 pr-3 sm:pr-4 lg:pr-5 py-2 flex flex-col gap-1.5 z-20 overflow-x-auto no-scrollbar shadow-xs">
@@ -127,6 +130,25 @@ export const CurtainTopBar: React.FC<CurtainTopBarProps> = ({
           <span className="font-mono text-3xs font-bold text-amber-900 dark:text-amber-300 truncate max-w-[260px] sm:max-w-none">
             {selectedPlate.year} · {selectedPlate.shortTitle || selectedPlate.cartographer}
           </span>
+          <button
+            type="button"
+            onClick={() => savedCtx.toggleSavePlate(selectedPlate.id)}
+            aria-pressed={isPlateSaved}
+            aria-label={isPlateSaved
+              ? `${tOr('inspector.remove_saved', 'Remove from Saved Workspace')}: ${selectedPlate.shortTitle || selectedPlate.title}`
+              : `${tOr('inspector.save_workspace', 'Pin to Saved Workspace')}: ${selectedPlate.shortTitle || selectedPlate.title}`}
+            title={isPlateSaved
+              ? tOr('inspector.remove_saved', 'Remove from Saved Workspace')
+              : tOr('inspector.save_workspace', 'Pin to Saved Workspace')}
+            className={`inline-flex items-center gap-1 px-1.5 py-0.5 rounded-lg border text-3xs font-mono font-bold transition-colors cursor-pointer shrink-0 ${
+              isPlateSaved
+                ? 'bg-amber-500/20 border-amber-500/50 text-amber-800 dark:text-amber-300'
+                : 'bg-black/5 hover:bg-black/10 dark:bg-white/5 dark:hover:bg-white/10 border-parchment-border dark:border-parchment-border-dark text-stone-600 dark:text-stone-300'
+            }`}
+          >
+            <Star className={`w-3 h-3 ${isPlateSaved ? 'fill-amber-500 text-amber-500' : ''}`} aria-hidden="true" />
+            <span className="hidden lg:inline">{isPlateSaved ? tOr('explore.saved_label', 'Saved') : tOr('country.save_quick', 'Save')}</span>
+          </button>
           <span className="text-3xs font-mono text-stone-500 dark:text-stone-400 hidden 2xl:inline truncate">
             · {e('cart_tb.era_span')}
           </span>

@@ -27,14 +27,8 @@ import {
   Zap, 
   ShieldCheck, 
   Search, 
-  Globe2, 
   Layers, 
-  Terminal, 
-  TrendingUp,
   Download,
-  Activity,
-  Cpu,
-  Sparkles,
   Check,
   ChevronRight,
   Info
@@ -60,7 +54,6 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
   const [syncedKeys, setSyncedKeys] = useState<Record<string, boolean>>({});
   const [isBatchSyncing, setIsBatchSyncing] = useState<boolean>(false);
   const [batchProgress, setBatchProgress] = useState<number>(0);
-  const [inspectedConnector, setInspectedConnector] = useState<ExternalApiConnector | null>(null);
   const reducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
   const ed = useLocaleNamespace('editorial');
@@ -515,6 +508,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                           const indDef = atlas.getIndicator(indId);
                           return (
                             <button
+                              type="button"
                               key={indId}
                               onClick={() => {
                                 if (onSelectIndicator) {
@@ -612,6 +606,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                       </a>
 
                       <button
+                        type="button"
                         onClick={() => handleTestApi(connector)}
                         disabled={isTesting}
                         className={`px-2.5 py-1 text-2xs font-bold rounded-lg flex items-center gap-1 border transition-all shadow-2xs ${

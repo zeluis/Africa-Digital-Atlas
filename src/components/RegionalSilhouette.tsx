@@ -8,16 +8,12 @@ import { AtlasDialog } from './common/AtlasDialog';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { 
-  Globe2, 
   Download, 
   MapPin, 
   Maximize2, 
   Crosshair, 
   CheckCircle2, 
-  Compass,
   Layers,
-  ChevronRight,
-  Info,
   X,
   Navigation,
   Copy,
@@ -52,7 +48,6 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
 }) => {
   useRegionalSilhouettesLoaded();
   useAfricaSvgMapLoaded();
-  const [hoveredMember, setHoveredMember] = useState<string | null>(null);
   const [showCapitals, setShowCapitals] = useState<boolean>(true);
   const [showGrid, setShowGrid] = useState<boolean>(true);
   const [downloadSuccess, setDownloadSuccess] = useState<boolean>(false);
@@ -136,6 +131,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               </span>
               {interactive && (
                 <button
+                  type="button"
                   onClick={() => setIsModalOpen(true)}
                   className="p-1 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-500 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 hover:bg-zinc-200 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
                   title={e('rsil.expand_title')}
@@ -236,6 +232,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
 
             <div className="flex items-center gap-1.5">
               <button
+                type="button"
                 onClick={() => setShowGrid(!showGrid)}
                 className={`p-1 rounded-md text-3xs font-mono border transition-colors cursor-pointer ${
                   showGrid ? 'bg-zinc-100 dark:bg-zinc-800 border-zinc-300 dark:border-zinc-700 text-emerald-700 dark:text-emerald-400' : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400'
@@ -245,6 +242,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                 {e('rsil.grid_btn')}
               </button>
               <button
+                type="button"
                 onClick={handleDownloadSVG}
                 className="p-1 rounded-md text-3xs font-mono border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer flex items-center gap-1"
                 title={e('rsil.download_title')}
@@ -319,6 +317,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                 </span>
                 <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={handleCopyPath}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-200 transition-colors cursor-pointer"
                   >
@@ -326,6 +325,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                     <span>{copiedPath ? e('rsil.copied_path') : e('rsil.copy_path')}</span>
                   </button>
                   <button
+                    type="button"
                     onClick={handleDownloadSVG}
                     className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition-colors cursor-pointer"
                   >
@@ -369,6 +369,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
         {/* Vector actions */}
         <div className="flex items-center gap-1.5">
           <button
+            type="button"
             onClick={() => setShowGrid(!showGrid)}
             className={`p-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
               showGrid 
@@ -380,6 +381,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             <Crosshair className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={() => setShowCapitals(!showCapitals)}
             className={`p-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
               showCapitals 
@@ -391,6 +393,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             <MapPin className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={() => setIsModalOpen(true)}
             className="p-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-600 dark:text-zinc-300 text-xs transition-colors cursor-pointer"
             title={e('rsil.expand_btn_title')}
@@ -398,6 +401,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
             <Maximize2 className="w-4 h-4" />
           </button>
           <button
+            type="button"
             onClick={handleDownloadSVG}
             className="flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 dark:hover:bg-zinc-700 text-zinc-800 dark:text-zinc-200 text-xs font-semibold transition-all cursor-pointer shadow-xs"
             title={e('rsil.download_standalone_title')}
@@ -503,10 +507,9 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
 
               return (
                 <button
+                  type="button"
                   key={iso}
                   onClick={() => onSelectCountry && onSelectCountry(iso)}
-                  onMouseEnter={() => setHoveredMember(iso)}
-                  onMouseLeave={() => setHoveredMember(null)}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 hover:bg-emerald-500 hover:text-zinc-950 dark:hover:bg-emerald-500 dark:hover:text-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs font-medium text-zinc-700 dark:text-zinc-300 transition-all cursor-pointer shadow-xs"
                 >
                   <CountryFlag entityId={iso} size="xs" />
@@ -582,6 +585,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
               </span>
               <div className="flex items-center gap-2">
                 <button
+                  type="button"
                   onClick={handleCopyPath}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-zinc-700 bg-zinc-900 hover:bg-zinc-800 text-xs font-mono text-zinc-200 transition-colors cursor-pointer"
                 >
@@ -589,6 +593,7 @@ export const RegionalSilhouette: React.FC<RegionalSilhouetteProps> = ({
                   <span>{copiedPath ? e('rsil.copied_path') : e('rsil.copy_path')}</span>
                 </button>
                 <button
+                  type="button"
                   onClick={handleDownloadSVG}
                   className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-zinc-950 font-bold text-xs transition-colors cursor-pointer"
                 >

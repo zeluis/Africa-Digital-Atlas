@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect, Suspense } from 'react';
-import '../styles/lazyViews.css';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import { ATLAS_DOI } from '../data/platformMetadata';
 import { SLAVEVOYAGES_METADATA } from '../data/slaveVoyagesData';
 import {
   CanonicalVoyage,
@@ -335,7 +335,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
     <section
       aria-label={tOr('slave_trade.aria_label', 'Atlantic Slave Trade Data Atlas and Historical Demography Observatory')}
       data-density={density}
-      className={isMapActive ? 'w-full flex-1 flex flex-col animate-in fade-in duration-200 text-left' : 'density-section animate-in fade-in duration-200 text-left'}
+      className={isMapActive ? 'w-full flex-1 flex flex-col text-left' : 'density-section text-left'}
     >
       {/* 1. HEADER: Full Atmospheric Hero on Overview, Compact Sticky Workspace Bar on Other Tabs */}
       {!isMapActive && (
@@ -454,7 +454,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                       year: 2026,
                       datasetName: 'Trans-Atlantic and Intra-American Slave Trade Databases',
                       url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#slave-trade',
-                      doi: '10.6084/m9.figshare.34065711',
+                      doi: ATLAS_DOI,
                       version: SLAVEVOYAGES_METADATA.version,
                     },
                     svgContainerId: 'atlantic-flow-map-svg',
@@ -499,7 +499,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                         year: 2026,
                         datasetName: 'Trans-Atlantic and Intra-American Slave Trade Databases',
                         url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#slave-trade',
-                        doi: '10.6084/m9.figshare.34065711',
+                        doi: ATLAS_DOI,
                         version: SLAVEVOYAGES_METADATA.version,
                       },
                       svgContainerId: 'atlantic-flow-map-svg',

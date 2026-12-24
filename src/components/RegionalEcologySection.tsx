@@ -5,12 +5,8 @@ import { REGIONAL_ECOLOGICAL_SYSTEMS, TransboundaryEcology, useRegionalSpecializ
 import { getRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { 
   Trees, 
-  Droplets, 
-  ShieldCheck, 
   Sparkles, 
-  MapPin, 
   Globe2, 
-  Compass, 
   Leaf,
   FileCheck2
 } from 'lucide-react';
@@ -72,6 +68,7 @@ export const RegionalEcologySection: React.FC<RegionalEcologySectionProps> = ({
             const isSelected = eco.id === activeEco?.id;
             return (
               <button
+                type="button"
                 key={eco.id}
                 onClick={() => setSelectedEcoId(eco.id)}
                 className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer border ${

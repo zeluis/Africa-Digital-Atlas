@@ -8,6 +8,7 @@ import { AkpCategory, AkpInfrastructurePoint, AkpProtectedArea } from '../../dat
 import { CriticalMineralsMapLayer, SpatialMineralNode } from '../cartography/CriticalMineralsMapLayer';
 import type { MapDisplayMode } from './useAfricaMapLayerState';
 import { useTOr } from '../../i18n/LanguageContext';
+import { ATLAS_DOI } from '../../data/platformMetadata';
 
 export interface AfricaMapSvgCanvasProps {
   svgRef: React.RefObject<SVGSVGElement | null>;
@@ -68,6 +69,8 @@ export interface AfricaMapSvgCanvasProps {
   selectedMineralNode: SpatialMineralNode | null;
   onSelectMineral: (node: SpatialMineralNode | null) => void;
   onSelectCountry: (entityId: string) => void;
+  savedCountrySet?: ReadonlySet<string>;
+  showSavedOnly?: boolean;
 }
 
 export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
@@ -125,6 +128,8 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
   selectedMineralNode,
   onSelectMineral,
   onSelectCountry,
+  savedCountrySet,
+  showSavedOnly,
 }) => {
   const tOr = useTOr();
   return (
@@ -139,7 +144,7 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
     data-curator="Afriata"
     data-license="CC BY 4.0 (LICENSE-ASSETS)"
     data-copyright="© 2024-2026 ZéLuis F. Correia (Afriata). Licensed under CC BY 4.0."
-    data-doi="10.6084/m9.figshare.34065711"
+    data-doi={ATLAS_DOI}
     role="region"
     aria-label={tOr('map.aria_label', 'Interactive Cartographic Map Observatory')}
     className="w-full h-full cursor-grab active:cursor-grabbing select-none block touch-none"
@@ -218,6 +223,8 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
         setHoveredAdmin1={setHoveredAdmin1}
         onOpenColophonModal={onOpenColophonModal}
         isolatedCountryId={isolatedCountryId}
+        savedCountrySet={savedCountrySet}
+        showSavedOnly={showSavedOnly}
       />
 
       {showCriticalMinerals && (

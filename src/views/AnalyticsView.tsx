@@ -330,7 +330,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
   const handleExportRIS = () => exportDatasetSliceRIS(buildActiveSliceCitationInput());
 
   return (
-    <section aria-label={tOr('analytics.aria_label', 'Indicator Analytics and Comparative Engine')} className="density-section space-y-8 animate-in fade-in duration-200">
+    <section aria-label={tOr('analytics.aria_label', 'Indicator Analytics and Comparative Engine')} className="density-section space-y-8">
       {/* Header Banner - Matches Global Japandi Standard */}
       <header className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-4 sm:p-6 md:p-8 shadow-sm transition-colors">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

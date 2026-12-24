@@ -106,6 +106,7 @@ export const LanguagesPillarSection: React.FC<
             </div>
             {onNavigateTab && (
               <button
+                type="button"
                 onClick={() => onNavigateTab(languagesRoute)}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
               >
@@ -246,6 +247,7 @@ export const CulturePillarSection: React.FC<
           </span>
           {onNavigateTab && (
             <button
+              type="button"
               onClick={() => onNavigateTab('heritage')}
               className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer ml-auto"
             >
@@ -275,6 +277,7 @@ export const CulturePillarSection: React.FC<
             </div>
             {onNavigateTab && (
               <button
+                type="button"
                 onClick={() => onNavigateTab('heritage')}
                 className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition-all shadow-xs cursor-pointer shrink-0"
               >

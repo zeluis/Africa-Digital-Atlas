@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ResearchReport } from '../data/reportsData';
 import { AfriataReport } from '../types/afriataReport';
-import { Copy, Check, Download, BookOpen, X, Code2, Share2 } from 'lucide-react';
+import { Copy, Check, Download, BookOpen, X } from 'lucide-react';
 import { AtlasDialog } from './common/AtlasDialog';
 import { AtlasTabList } from './common/AtlasTabList';
 import { getConcordanceEntry, useDoiConcordanceLoaded } from '../data/reportDoiConcordance';

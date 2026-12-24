@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { EpistemicMode } from '../../data/slaveVoyagesTypes';
-import { Info, HelpCircle, CheckCircle2, Sliders, AlertTriangle } from 'lucide-react';
+import { Info, HelpCircle } from 'lucide-react';
 import { AtlasDialog } from '../common/AtlasDialog';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
@@ -16,10 +16,7 @@ interface EpistemicStatusBadgeProps {
 export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
   currentMode,
   onSelectMode,
-  interactive = true,
-  showExplanation = false,
-  imputedCount,
-  observedCount
+  interactive = true
 }) => {
   const ed = useLocaleNamespace('editorial');
   const [showModal, setShowModal] = useState(false);
@@ -58,6 +55,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
       {interactive && onSelectMode ? (
         <div className="inline-flex p-1 rounded-xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xs text-xs font-medium">
           <button
+            type="button"
             onClick={() => onSelectMode('observed')}
             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
               currentMode === 'observed'
@@ -71,6 +69,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => onSelectMode('imputed')}
             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
               currentMode === 'imputed'
@@ -84,6 +83,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
           </button>
 
           <button
+            type="button"
             onClick={() => onSelectMode('estimates')}
             className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 cursor-pointer ${
               currentMode === 'estimates'
@@ -105,6 +105,7 @@ export const EpistemicStatusBadge: React.FC<EpistemicStatusBadgeProps> = ({
 
       {/* Methodology Info Trigger */}
       <button
+        type="button"
         onClick={() => setShowModal(true)}
         className="inline-flex items-center gap-1 text-2xs text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200 font-mono transition-colors px-2 py-1 rounded-md hover:bg-zinc-100 dark:hover:bg-zinc-900 cursor-pointer"
         aria-label={ed('epist_b.note_aria')}

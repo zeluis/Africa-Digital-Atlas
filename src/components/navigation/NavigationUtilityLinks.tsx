@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useTranslation } from '../../i18n/LanguageContext';
 import { resolveDocsPath } from '../../utils/assetPath';
+import { ATLAS_DOI } from '../../data/platformMetadata';
 import type { CanonicalNavTab } from './navigationDrawerConfig';
 
 export interface NavigationUtilityLinksProps {
@@ -43,6 +44,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
   return (
     <div className={`pt-4 border-t border-zinc-200 dark:border-zinc-800/80 space-y-1 ${isDesktopCollapsed ? 'px-0' : 'px-1'}`}>
       <button
+        type="button"
         onClick={() => {
           onSelectTab('provenance');
           if (isMobile) onCloseMobile();
@@ -71,6 +73,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
       {/* Institutional Policy Brief & Working Paper Series */}
       {onOpenWorkingPapers && (
         <button
+          type="button"
           onClick={() => {
             if (isMobile) onCloseMobile();
             onOpenWorkingPapers();
@@ -96,6 +99,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
       {/* Orientation & Onboarding Trigger */}
       {onOpenOnboarding && (
         <button
+          type="button"
           onClick={() => {
             if (isMobile) onCloseMobile();
             onOpenOnboarding();
@@ -121,6 +125,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
       {/* Cartographic Colophon & Imprint */}
       {onOpenColophon && (
         <button
+          type="button"
           onClick={() => {
             if (isMobile) onCloseMobile();
             onOpenColophon();
@@ -146,12 +151,13 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
       {/* Cite Platform (DOI) */}
       {onOpenCitationModal && (
         <button
+          type="button"
           onClick={() => {
             if (isMobile) onCloseMobile();
             onOpenCitationModal();
           }}
-          aria-label={t('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
-          title={t('nav.cite_doi_title', 'Cite this Research Platform (DOI: 10.6084/m9.figshare.34065711)')}
+          aria-label={t('nav.cite_doi_title', `Cite this Research Platform (DOI: ${ATLAS_DOI})`)}
+          title={t('nav.cite_doi_title', `Cite this Research Platform (DOI: ${ATLAS_DOI})`)}
           className={`w-full flex items-center ${
             isDesktopCollapsed ? 'justify-center p-2' : 'justify-between py-2 px-3 text-xs'
           } text-start rounded-xl transition-all cursor-pointer text-amber-800 dark:text-amber-300 hover:bg-amber-500/10 dark:hover:bg-amber-500/15 mt-1 font-medium`}
@@ -170,6 +176,7 @@ export const NavigationUtilityLinks: React.FC<NavigationUtilityLinksProps> = ({
 
       {/* Style & Architecture */}
       <button
+        type="button"
         onClick={() => {
           onSelectTab('style-guide' as CanonicalNavTab);
           if (isMobile) onCloseMobile();

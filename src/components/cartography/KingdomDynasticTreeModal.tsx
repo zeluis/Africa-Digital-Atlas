@@ -10,17 +10,11 @@ import { HISTORICAL_ENTITY_PRONUNCIATIONS } from '../../utils/historicalVoiceNar
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Crown, 
-  Sparkles, 
   Scale, 
   X, 
   Volume2, 
   VolumeX, 
-  ChevronRight, 
-  Info, 
-  Calendar, 
-  ShieldAlert, 
-  Award,
-  Layers
+  ChevronRight
 } from 'lucide-react';
 
 interface KingdomDynasticTreeModalProps {
@@ -219,7 +213,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
             </span>
 
             <div className="relative pl-6 space-y-4 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-gradient-to-b before:from-amber-500 before:via-purple-500 before:to-emerald-500">
-              {filteredNodes.map((node, idx) => {
+              {filteredNodes.map((node) => {
                 const isSelected = selectedNode?.id === node.id;
                 const badge = getNodeBadge(node.type);
 

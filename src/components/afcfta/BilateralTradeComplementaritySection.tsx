@@ -1,29 +1,12 @@
 import React, { useState, useMemo } from 'react';
-import { m } from 'motion/react';
 import { atlas } from '../../data/atlas-store';
 import { getCountryTradeFlows } from '../../data/criticalMineralsData';
-import { AFCFTA_CORRIDOR_PRESETS, TradeCorridorPreset, useAfcftaSimulatorDataLoaded } from '../../data/afcftaSimulatorData';
+import { AFCFTA_CORRIDOR_PRESETS, useAfcftaSimulatorDataLoaded } from '../../data/afcftaSimulatorData';
 import { ENTITY_BLOCS } from '../../data/entityBlocs';
 import { CountryFlag } from '../CountryFlag';
 import { AtlasSelect } from '../common/AtlasSelect';
-import { 
-  formatCurrency, 
-  formatGDP, 
-  formatPercentage 
-} from '../../data/atlas-formatters';
-import { 
-  ArrowRightLeft, 
-  TrendingUp, 
-  ShieldCheck, 
-  Truck, 
-  Percent, 
-  Boxes, 
-  MapPin, 
-  Clock, 
-  DollarSign, 
-  CheckCircle2, 
-  Layers 
-} from 'lucide-react';
+import { formatGDP } from '../../data/atlas-formatters';
+import { ArrowRightLeft, Truck } from 'lucide-react';
 import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
 interface BilateralTradeComplementaritySectionProps {
@@ -57,7 +40,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
   // Find shared Regional Economic Communities
   const sharedBlocs = useMemo(() => {
     const blocs: string[] = [];
-    for (const [key, bloc] of Object.entries(ENTITY_BLOCS)) {
+    for (const bloc of Object.values(ENTITY_BLOCS)) {
       if (bloc.memberIso3s.includes(validPairA) && bloc.memberIso3s.includes(validPairB)) {
         blocs.push(bloc.name);
       }
@@ -213,105 +196,59 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
 
       {/* 3. Side-by-Side Trade Structures & Partners */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Country A Profile */}
-        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-            <div className="flex items-center gap-3">
-              <CountryFlag entityId={validPairA} size="md" />
-              <div>
-                <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 font-display">
-                  {countryA?.name || validPairA}
-                </h4>
-                <div className="text-xs text-zinc-500 font-mono">
-                  {_ir('afcfta_bi.intra_trade')} <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileA.intraAfricanSharePct}%</strong>
+        {[
+          { id: validPairA, country: countryA, profile: tradeProfileA },
+          { id: validPairB, country: countryB, profile: tradeProfileB },
+        ].map(({ id, country, profile }) => (
+          <div key={id} className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm space-y-4">
+            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+              <div className="flex items-center gap-3">
+                <CountryFlag entityId={id} size="md" />
+                <div>
+                  <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 font-display">
+                    {country?.name || id}
+                  </h4>
+                  <div className="text-xs text-zinc-500 font-mono">
+                    {_ir('afcfta_bi.intra_trade')} <strong className="text-emerald-600 dark:text-emerald-400">{profile.intraAfricanSharePct}%</strong>
+                  </div>
                 </div>
               </div>
+              {onSelectCountry && (
+                <button
+                  type="button"
+                  onClick={() => onSelectCountry(id)}
+                  className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
+                >
+                  {_ir('afcfta_bi.view_dossier')}
+                </button>
+              )}
             </div>
-            {onSelectCountry && (
-              <button
-                type="button"
-                onClick={() => onSelectCountry(validPairA)}
-                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-              >
-                {_ir('afcfta_bi.view_dossier')}
-              </button>
-            )}
-          </div>
 
-          <div>
-            <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-2">
-              {_ir('afcfta_bi.primary_flows')}
-            </div>
-            <div className="space-y-2">
-              {tradeProfileA.flows.slice(0, 3).map(flow => (
-                <div key={flow.destination} className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">{flow.destination}</span>
-                    <div className="text-2xs text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
+            <div>
+              <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-2">
+                {_ir('afcfta_bi.primary_flows')}
+              </div>
+              <div className="space-y-2">
+                {profile.flows.slice(0, 3).map(flow => (
+                  <div key={flow.destination} className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-between text-xs">
+                    <div>
+                      <span className="font-semibold text-zinc-900 dark:text-zinc-100">{flow.destination}</span>
+                      <div className="text-2xs text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
+                    </div>
+                    <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">{flow.sharePct}%</span>
                   </div>
-                  <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">{flow.sharePct}%</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-            <div className="font-semibold text-emerald-900 dark:text-emerald-200">{_ir('afcfta_bi.corridor_integration')}</div>
-            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
-              {tradeProfileA.afcftaCorridorNote}
-            </p>
-          </div>
-        </div>
-
-        {/* Country B Profile */}
-        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-6 shadow-sm space-y-4">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-            <div className="flex items-center gap-3">
-              <CountryFlag entityId={validPairB} size="md" />
-              <div>
-                <h4 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 font-display">
-                  {countryB?.name || validPairB}
-                </h4>
-                <div className="text-xs text-zinc-500 font-mono">
-                  {_ir('afcfta_bi.intra_trade')} <strong className="text-emerald-600 dark:text-emerald-400">{tradeProfileB.intraAfricanSharePct}%</strong>
-                </div>
+                ))}
               </div>
             </div>
-            {onSelectCountry && (
-              <button
-                type="button"
-                onClick={() => onSelectCountry(validPairB)}
-                className="text-xs font-semibold text-emerald-600 dark:text-emerald-400 hover:underline"
-              >
-                {_ir('afcfta_bi.view_dossier')}
-              </button>
-            )}
-          </div>
 
-          <div>
-            <div className="text-xs font-bold text-zinc-700 dark:text-zinc-300 mb-2">
-              {_ir('afcfta_bi.primary_flows')}
-            </div>
-            <div className="space-y-2">
-              {tradeProfileB.flows.slice(0, 3).map(flow => (
-                <div key={flow.destination} className="p-2.5 rounded-xl bg-zinc-50 dark:bg-zinc-800/60 flex items-center justify-between text-xs">
-                  <div>
-                    <span className="font-semibold text-zinc-900 dark:text-zinc-100">{flow.destination}</span>
-                    <div className="text-2xs text-zinc-500 mt-0.5">{flow.primaryGoods}</div>
-                  </div>
-                  <span className="font-mono font-bold text-zinc-700 dark:text-zinc-300">{flow.sharePct}%</span>
-                </div>
-              ))}
+            <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
+              <div className="font-semibold text-emerald-900 dark:text-emerald-200">{_ir('afcfta_bi.corridor_integration')}</div>
+              <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
+                {profile.afcftaCorridorNote}
+              </p>
             </div>
           </div>
-
-          <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-            <div className="font-semibold text-emerald-900 dark:text-emerald-200">{_ir('afcfta_bi.corridor_integration')}</div>
-            <p className="text-emerald-800/90 dark:text-emerald-300/90 text-2xs mt-0.5">
-              {tradeProfileB.afcftaCorridorNote}
-            </p>
-          </div>
-        </div>
+        ))}
       </div>
 
       {/* 4. Strategic Trans-African Corridors */}

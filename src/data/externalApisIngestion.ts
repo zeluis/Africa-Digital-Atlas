@@ -1,6 +1,5 @@
 import { DataSource, IndicatorDefinition, Observation, ObservationStatus } from './types';
 import * as v from 'valibot';
-import apiRegistry from './apiRegistry.json';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 import {
   fetchWithTimeout,
@@ -370,7 +369,17 @@ export interface LiveApiTestResult {
  * Upstream institutional APIs whose public endpoints send permissive CORS headers
  * and can be probed directly from static deployments (e.g. GitHub Pages).
  */
-export const CORS_DIRECT_CONNECTOR_IDS = new Set<string>(apiRegistry.corsDirectConnectorIds);
+export const CORS_DIRECT_CONNECTOR_IDS = new Set<string>([
+  'wgi',
+  'wb_gender',
+  'spid',
+  'wb_pip',
+  'wb_aspire',
+  'wb_ids',
+  'wb_cpia',
+  'who_gho',
+  'unesco_uis',
+]);
 
 export function isCorsDirectConnector(connectorId: string): boolean {
   return CORS_DIRECT_CONNECTOR_IDS.has(connectorId);

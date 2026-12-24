@@ -112,6 +112,7 @@ export const ArchivalFilmstripBar: React.FC<ArchivalFilmstripBarProps> = ({
         const rawThumb = item.imageUrls?.[0] || '';
         return (
           <button
+            type="button"
             key={item.objectId}
             data-thumb-id={item.objectId}
             onClick={() => onSelectIllustration?.(item)}

@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { 
   BookOpen, 
   ChevronLeft, 
@@ -8,9 +8,7 @@ import {
   ExternalLink, 
   FileText, 
   Quote, 
-  ArrowRight,
-  Sparkles,
-  Info
+  ArrowRight
 } from 'lucide-react';
 import { CANONICAL_VOYAGES } from '../../data/slaveVoyagesData';
 import { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
@@ -48,7 +46,6 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
   const ed = useLocaleNamespace('editorial');
   const [slides, setSlides] = useState<StorySlide[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
-  const sliderRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     let active = true;
@@ -118,6 +115,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
           </div>
           <div className="flex items-center gap-2">
             <button
+              type="button"
               onClick={handlePrev}
               className="p-2 rounded-full border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors text-stone-700 dark:text-stone-300 cursor-pointer"
               aria-label={ed('slave_trade.story_prev_aria')}
@@ -128,6 +126,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
               0{activeIndex + 1} / 0{STORY_SLIDES.length}
             </span>
             <button
+              type="button"
               onClick={handleNext}
               className="p-2 rounded-full border border-stone-300 dark:border-stone-700 hover:bg-stone-100 dark:hover:bg-stone-800 transition-colors text-stone-700 dark:text-stone-300 cursor-pointer"
               aria-label={ed('slave_trade.story_next_aria')}
@@ -171,6 +170,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
           <div className="relative z-10 flex flex-wrap gap-1.5 overflow-x-auto py-2">
             {STORY_SLIDES.map((slide, idx) => (
               <button
+                type="button"
                 key={slide.id}
                 onClick={() => setActiveIndex(idx)}
                 className={`px-3 py-1 text-2xs font-sans transition-all rounded-md cursor-pointer ${
@@ -231,6 +231,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
               {/* TAST Database Link */}
               <button
+                type="button"
                 onClick={handleInspectVoyage}
                 className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/20 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-950/30 border border-amber-200/60 dark:border-amber-900/40 text-xs font-sans font-bold transition-all cursor-pointer group"
               >
@@ -243,6 +244,7 @@ export const StorytellingGallery: React.FC<StorytellingGalleryProps> = ({
 
               {/* Scholarly Monograph Link */}
               <button
+                type="button"
                 onClick={handleReadMonograph}
                 className="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-stone-100 dark:bg-stone-800/60 text-stone-800 dark:text-stone-200 hover:bg-stone-200 dark:hover:bg-stone-800 border border-stone-200 dark:border-stone-700 text-xs font-sans font-bold transition-all cursor-pointer group"
               >

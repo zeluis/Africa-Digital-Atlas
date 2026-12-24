@@ -327,11 +327,12 @@ export function useAfricaMapLayerState({
     }
   };
 
-  // Region visibility state for interactive legend
+  // Region visibility & saved-country filter state
   const [visibleRegions, setVisibleRegions] = useState<Set<AfricanRegion>>(
     () => new Set<AfricanRegion>(ALL_AFRICAN_REGIONS)
   );
   const [activeRegionHover, setActiveRegionHover] = useState<AfricanRegion | null>(null);
+  const [showSavedOnly, setShowSavedOnly] = useState<boolean>(false);
 
   const handleSelectMode = (mode: 'authentic' | 'choropleth' | 'schematic' | 'bivariate' | 'antique') => {
     if (mode === 'authentic') {
@@ -434,6 +435,8 @@ export function useAfricaMapLayerState({
     setVisibleRegions,
     activeRegionHover,
     setActiveRegionHover,
+    showSavedOnly,
+    setShowSavedOnly,
     handleSelectMode,
   };
 }

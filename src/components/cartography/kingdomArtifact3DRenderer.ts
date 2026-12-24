@@ -55,21 +55,13 @@ export function drawKingdomArtifact3DScene(
 
     // 1. Lighting & Ambient Atmosphere
     let lightColor = '#ffffff';
-    let lightIntensity = 0.7;
-    let bgAmbient = 'rgba(24, 24, 27, 0.4)';
 
     if (lightingPreset === 'gold_warm') {
       lightColor = '#fbbf24';
-      lightIntensity = 0.9;
-      bgAmbient = 'rgba(217, 119, 6, 0.15)';
     } else if (lightingPreset === 'museum_dramatic') {
       lightColor = '#fef08a';
-      lightIntensity = 1.0;
-      bgAmbient = 'rgba(0, 0, 0, 0.5)';
     } else if (lightingPreset === 'midnight') {
       lightColor = '#38bdf8';
-      lightIntensity = 0.85;
-      bgAmbient = 'rgba(2, 6, 23, 0.6)';
     }
 
     // Pedestal Shadow with dynamic perspective

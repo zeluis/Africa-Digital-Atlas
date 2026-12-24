@@ -134,7 +134,7 @@ export const AfricaVectorContinent: React.FC<AfricaVectorContinentProps> = ({
   className = '',
   isStandalone = false
 }) => {
-  const { mapData, isLoaded } = useAfricaFinalMap();
+  const { mapData } = useAfricaFinalMap();
   const countries = useMemo(() => Object.values(mapData || AFRICA_FINAL_MAP), [mapData]);
 
   // Determine stroke color by theme

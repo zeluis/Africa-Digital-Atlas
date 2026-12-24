@@ -5,16 +5,10 @@ import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { 
   Keyboard, 
   X, 
-  Search, 
   Globe2, 
   Compass, 
-  Eye, 
-  BookOpen, 
   Sparkles, 
   Command, 
-  ArrowLeft, 
-  Moon, 
-  Sun, 
   Layers 
 } from 'lucide-react';
 
