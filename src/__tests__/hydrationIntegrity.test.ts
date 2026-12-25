@@ -1096,4 +1096,79 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(pinSrc).toContain('if (!res.ok)');
     expect(pinSrc).toContain('warmDeferredJson(');
   });
+
+  it('Wave 56: consolidates tiny data-* Rollup chunks, guards CountryView language/ethnic hydration & CountrySecondaryTabs null metrics, and lazy-splits XML parser', async () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const viteCfg = read('vite.config.ts');
+    for (const chunkName of [
+      'data-akp-overlays',
+      'data-regional-atlas',
+      'data-cartography-stores',
+      'data-culture-stores',
+    ]) {
+      expect(viteCfg).toContain(`return '${chunkName}';`);
+    }
+
+    const countrySrc = read('src', 'views', 'CountryView.tsx');
+    expect(countrySrc).toContain('void ensureMotherTonguesAudioLoaded();');
+    expect(countrySrc).toContain('void ensureEthnicToCountryMapLoaded();');
+
+    const tabsSrc = read('src', 'components', 'country', 'CountrySecondaryTabs.tsx');
+    expect(tabsSrc).not.toMatch(/\|\|\s*(?:4\.2|-0\.8|63|38\.5|98\.4)\b/);
+    expect(tabsSrc).toContain("Number.isFinite(val) ? '—'");
+
+    const akpMod = await import('../data/akpThematicOverlays');
+    expect(Object.keys(akpMod.METRIC_COLOR_PALETTES)).toHaveLength(21);
+    expect(akpMod.METRIC_COLOR_PALETTES['NY.GDP.MKTP.CD'].stops).toHaveLength(4);
+
+    const heritageSrc = read('src', 'views', 'HeritageView.tsx');
+    expect(heritageSrc).not.toMatch(
+      /import\s*\{[^}]*parseUnescoXmlRows[^}]*\}\s*from\s*['"]\.\.\/data\/unescoHeritageRegistry['"]/
+    );
+    expect(heritageSrc).toContain("import('../data/unescoXmlParser')");
+  });
+
+  it('Wave 57: lazy-splits OverviewView perspectives & LanguagesView lingua francas, eliminates null/pre-hydration flashes, and deduplicates REGION_KEY_MAP', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const overviewPerspSrc = read('src', 'components', 'overview', 'OverviewPerspectivesTabs.tsx');
+    expect(overviewPerspSrc).toContain('export const OverviewPerspectivesTabs');
+    expect(overviewPerspSrc).toContain('export default OverviewPerspectivesTabs;');
+
+    const overviewSrc = read('src', 'views', 'OverviewView.tsx');
+    expect(overviewSrc).toContain('lazyWithRetry(');
+    expect(overviewSrc).toContain("import('../components/overview/OverviewPerspectivesTabs')");
+    expect(overviewSrc).not.toContain('+3.8% Real');
+
+    const linguaSrc = read('src', 'components', 'languages', 'LanguagesLinguaFrancasTab.tsx');
+    expect(linguaSrc).toContain('export const LanguagesLinguaFrancasTab');
+    expect(linguaSrc).toContain('export default LanguagesLinguaFrancasTab;');
+
+    const langSrc = read('src', 'views', 'LanguagesView.tsx');
+    expect(langSrc).toContain("import('../components/languages/LanguagesLinguaFrancasTab')");
+
+    const heroSrc = read('src', 'components', 'country', 'CountryHeroMetrics.tsx');
+    expect(heroSrc).toContain("hdi !== null && Number.isFinite(hdi)");
+    expect(heroSrc).toContain("tOr('country.data_unavailable', 'Data Unavailable')");
+
+    const countryOvSrc = read('src', 'components', 'country', 'CountryOverviewTab.tsx');
+    expect(countryOvSrc).toContain('useAtlasExtendedLoaded');
+    expect(countryOvSrc).toContain("hdi !== null && Number.isFinite(hdi)");
+    expect(countryOvSrc).toContain("!extendedLoaded");
+    expect(countryOvSrc).toContain("tOr('country.loading_short', 'Loading…')");
+
+    for (const rel of [
+      ['src', 'views', 'CountryView.tsx'],
+      ['src', 'views', 'RegionalView.tsx'],
+      ['src', 'views', 'CompareView.tsx'],
+      ['src', 'views', 'ExploreView.tsx'],
+      ['src', 'components', 'regional', 'RegionalCoreSections.tsx'],
+    ]) {
+      const src = read(...rel);
+      expect(src).toContain('countryMetadataI18n');
+      expect(src).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
+    }
+  });
 });
+

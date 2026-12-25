@@ -562,6 +562,46 @@ export default defineConfig(({ command }) => {
             if (id.includes('src/data/ethnicTree') || id.includes('src/data/authenticEthnicTreeSvg') || id.includes('src/data/afriataMasterTreeData')) {
               return 'data-ethnic-tree';
             }
+            if (
+              id.includes('src/data/akpThematicOverlays') ||
+              id.includes('src/data/akpConflictSecurity') ||
+              id.includes('src/data/akpSocialInfrastructure') ||
+              id.includes('src/data/akpTelecomCables') ||
+              id.includes('src/data/akpCulturalReserves') ||
+              id.includes('src/components/thematic/thematicOverlayTypes')
+            ) {
+              return 'data-akp-overlays';
+            }
+            if (
+              id.includes('src/data/regionalSpecializedAtlas') ||
+              id.includes('src/data/sahelCorridorStations') ||
+              id.includes('src/data/wikipediaRegionalAtlas') ||
+              id.includes('src/data/wikipediaBlocAtlas') ||
+              id.includes('src/data/afcftaSimulatorData')
+            ) {
+              return 'data-regional-atlas';
+            }
+            if (
+              id.includes('src/data/archivalCartographyData') ||
+              id.includes('src/data/historicalToponymsData') ||
+              id.includes('src/data/preColonialKingdomsDetailed') ||
+              id.includes('src/data/historicalEntityPronunciations') ||
+              id.includes('src/data/countryLandmarkImages') ||
+              id.includes('src/data/countryPillarImages') ||
+              id.includes('src/components/cartography/nauticalPortsData')
+            ) {
+              return 'data-cartography-stores';
+            }
+            if (
+              id.includes('src/data/motherTonguesAudioData') ||
+              id.includes('src/components/languages/languagesCatalog') ||
+              id.includes('src/data/africanLinguisticTypology') ||
+              id.includes('src/data/staticAfricanAudioClips') ||
+              id.includes('src/data/castasArchive') ||
+              id.includes('src/data/ethnicToCountryMap')
+            ) {
+              return 'data-culture-stores';
+            }
             if (id.includes('src/i18n/locales/') && !id.endsWith('/en.ts') && !id.endsWith('\\en.ts')) {
               return 'i18n-' + path.basename(id, '.ts');
             }

@@ -139,85 +139,61 @@ export const ResearchExportWorkbench: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Card 1: 54 Countries Master CSV */}
-        <div className="rounded-2xl border border-[#E2DAD0] dark:border-report-border-dark bg-white dark:bg-[#151613] p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-[#3F6955]/10 flex items-center justify-center text-[#3F6955] dark:text-[#6EA88F]">
-              <FileSpreadsheet className="w-5 h-5" />
+        {[
+          {
+            key: 'csv',
+            badgeCls: 'bg-[#3F6955]/10 text-[#3F6955] dark:text-[#6EA88F]',
+            icon: <FileSpreadsheet className="w-5 h-5" />,
+            title: tOr('quality.export_csv_title', '54 Nations Master Matrix'),
+            desc: e('quality.export_csv_desc'),
+            btnLabel: tOr('quality.download_csv', 'Download CSV (.csv)'),
+            onClick: () => exportCountriesToCsv(),
+          },
+          {
+            key: 'json',
+            badgeCls: 'bg-[#3B5B75]/10 text-[#3B5B75] dark:text-[#8BB4D9]',
+            icon: <FileCode className="w-5 h-5" />,
+            title: tOr('quality.export_json_title', 'Complete JSON Catalog'),
+            desc: e('quality.export_json_desc'),
+            btnLabel: tOr('quality.download_json', 'Download JSON (.json)'),
+            onClick: () => exportCountriesToJson(),
+          },
+          {
+            key: 'voyages',
+            badgeCls: 'bg-[#A64E3E]/10 text-[#A64E3E] dark:text-[#E27A68]',
+            icon: <Layers className="w-5 h-5" />,
+            title: tOr('quality.export_voyages_title', 'SlaveVoyages Matrix'),
+            desc: e('quality.export_voyages_desc'),
+            btnLabel: tOr('quality.download_csv', 'Download CSV (.csv)'),
+            onClick: () => exportSlaveVoyagesToCsv(),
+          },
+          {
+            key: 'bibtex',
+            badgeCls: 'bg-[#9E6A2E]/10 text-[#9E6A2E] dark:text-[#E0A865]',
+            icon: <BookOpen className="w-5 h-5" />,
+            title: tOr('quality.export_bibtex_title', 'BibTeX Citations'),
+            desc: e('quality.export_bibtex_desc'),
+            btnLabel: tOr('quality.download_bibtex', 'Download BibTeX (.bib)'),
+            onClick: () => exportAcademicBibtex(),
+          },
+        ].map((card) => (
+          <div key={card.key} className="rounded-2xl border border-[#E2DAD0] dark:border-report-border-dark bg-white dark:bg-[#151613] p-5 flex flex-col justify-between space-y-4">
+            <div className="space-y-2">
+              <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${card.badgeCls}`}>
+                {card.icon}
+              </div>
+              <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{card.title}</h4>
+              <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">{card.desc}</p>
             </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_csv_title', '54 Nations Master Matrix')}</h4>
-            <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              {e('quality.export_csv_desc')}
-            </p>
+            <button
+              type="button"
+              onClick={card.onClick}
+              className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" /> {card.btnLabel}
+            </button>
           </div>
-          <button
-            type="button"
-            onClick={() => exportCountriesToCsv()}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_csv', 'Download CSV (.csv)')}
-          </button>
-        </div>
-
-        {/* Card 2: Structured JSON Catalog */}
-        <div className="rounded-2xl border border-[#E2DAD0] dark:border-report-border-dark bg-white dark:bg-[#151613] p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-[#3B5B75]/10 flex items-center justify-center text-[#3B5B75] dark:text-[#8BB4D9]">
-              <FileCode className="w-5 h-5" />
-            </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_json_title', 'Complete JSON Catalog')}</h4>
-            <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              {e('quality.export_json_desc')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => exportCountriesToJson()}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_json', 'Download JSON (.json)')}
-          </button>
-        </div>
-
-        {/* Card 3: SlaveVoyages Regional Flows */}
-        <div className="rounded-2xl border border-[#E2DAD0] dark:border-report-border-dark bg-white dark:bg-[#151613] p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-[#A64E3E]/10 flex items-center justify-center text-[#A64E3E] dark:text-[#E27A68]">
-              <Layers className="w-5 h-5" />
-            </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_voyages_title', 'SlaveVoyages Matrix')}</h4>
-            <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              {e('quality.export_voyages_desc')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => exportSlaveVoyagesToCsv()}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_csv', 'Download CSV (.csv)')}
-          </button>
-        </div>
-
-        {/* Card 4: Academic BibTeX Citations */}
-        <div className="rounded-2xl border border-[#E2DAD0] dark:border-report-border-dark bg-white dark:bg-[#151613] p-5 flex flex-col justify-between space-y-4">
-          <div className="space-y-2">
-            <div className="w-9 h-9 rounded-xl bg-[#9E6A2E]/10 flex items-center justify-center text-[#9E6A2E] dark:text-[#E0A865]">
-              <BookOpen className="w-5 h-5" />
-            </div>
-            <h4 className="font-semibold text-sm text-[#1E1E1C] dark:text-parchment">{tOr('quality.export_bibtex_title', 'BibTeX Citations')}</h4>
-            <p className="text-xs text-[#66665E] dark:text-report-muted-dark leading-relaxed">
-              {e('quality.export_bibtex_desc')}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => exportAcademicBibtex()}
-            className="w-full flex items-center justify-center gap-2 py-2 px-3 rounded-xl bg-[#2D2926] dark:bg-parchment text-parchment dark:text-report-ink text-xs font-semibold hover:opacity-90 transition-opacity cursor-pointer"
-          >
-            <Download className="w-3.5 h-3.5" /> {tOr('quality.download_bibtex', 'Download BibTeX (.bib)')}
-          </button>
-        </div>
+        ))}
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">

@@ -292,10 +292,7 @@ export function extractLiveObservationFromPayload(
   if (!Array.isArray(payload)) {
     const ghoEnvelope = v.safeParse(WhoGhoEnvelopeSchema, payload);
     if (ghoEnvelope.success) {
-      const ghoRows = ghoEnvelope.output.value
-        .map((r) => v.safeParse(WhoGhoRowSchema, r))
-        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof WhoGhoRowSchema>; issues: undefined } => res.success)
-        .map((res) => res.output)
+      const ghoRows = parseValidRows(WhoGhoRowSchema, ghoEnvelope.output.value)
         .sort((a, b) => Number(b.TimeDim || 0) - Number(a.TimeDim || 0));
       if (ghoRows.length > 0) {
         const top = ghoRows[0];
@@ -347,10 +344,7 @@ export function extractLiveObservationFromPayload(
   if (connectorId === 'unesco_uis' && !Array.isArray(payload)) {
     const uisRecordsEnvelope = v.safeParse(UisRecordsEnvelopeSchema, payload);
     if (uisRecordsEnvelope.success) {
-      const valid = uisRecordsEnvelope.output.records
-        .map((r) => v.safeParse(UisRecordRowSchema, r))
-        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof UisRecordRowSchema>; issues: undefined } => res.success)
-        .map((res) => res.output)
+      const valid = parseValidRows(UisRecordRowSchema, uisRecordsEnvelope.output.records)
         .sort((a, b) => Number(b.year || 0) - Number(a.year || 0));
       if (valid.length > 0) {
         const top = valid[0];
@@ -372,10 +366,7 @@ export function extractLiveObservationFromPayload(
     if (sdmxEnvelope.success) {
       const seriesValues = Object.values(sdmxEnvelope.output.dataSets[0].series);
       const rawObsDims = sdmxEnvelope.output.structure?.dimensions?.observation ?? [];
-      const obsDims = rawObsDims
-        .map((d) => v.safeParse(UisSdmxObsDimSchema, d))
-        .filter((res): res is { typed: true; success: true; output: v.InferOutput<typeof UisSdmxObsDimSchema>; issues: undefined } => res.success)
-        .map((res) => res.output);
+      const obsDims = parseValidRows(UisSdmxObsDimSchema, rawObsDims);
       const timeDim = obsDims.find((d) => d.id === 'TIME_PERIOD') || obsDims[obsDims.length - 1] || null;
       const timeValues = (timeDim?.values ?? []).map((tv) => {
         const parsedTv = v.safeParse(UisSdmxTimeValueSchema, tv);
@@ -415,6 +406,125 @@ export function extractLiveObservationFromPayload(
   }
 
   return undefined;
+}
+
+function parseValidRows<TSchema extends v.BaseSchema<unknown, unknown, v.BaseIssue<unknown>>>(
+  schema: TSchema,
+  rows: unknown[]
+): Array<v.InferOutput<TSchema>> {
+  const out: Array<v.InferOutput<TSchema>> = [];
+  for (const row of rows) {
+    const parsed = v.safeParse(schema, row);
+    if (parsed.success) out.push(parsed.output);
+  }
+  return out;
+}
+
+const utf8Encoder = new TextEncoder();
+
+async function executeDirectCorsProbe(
+  connectorId: string,
+  targetUrl: string,
+  sourceName: string,
+  countryQuery: string,
+  startTime: number,
+  options: { extractIso3?: string; readErrBody?: boolean; fallbackCatchMsg: string }
+): Promise<LiveApiTestResult> {
+  try {
+    const res = await fetchWithTransientRetry(targetUrl, {
+      timeoutMs: 5000,
+      maxRetries: 2,
+      mode: 'cors',
+      headers: { Accept: 'application/json' },
+    });
+    const latencyMs = Math.round(performance.now() - startTime);
+
+    if (!res.ok) {
+      const errText = options.readErrBody ? await res.text().catch(() => '') : '';
+      return {
+        connectorId,
+        url: targetUrl,
+        status: 'UPSTREAM_ERROR',
+        latencyMs,
+        statusCode: res.status,
+        payloadSize: errText ? utf8Encoder.encode(errText).length : 0,
+        transport: 'direct-cors',
+        corsSupported: true,
+        errorMessage: `Upstream HTTP ${res.status}`,
+        sampleRecord: {
+          error: `Upstream responded with HTTP ${res.status}`,
+          source: sourceName,
+          status: res.status,
+          ...(options.extractIso3 ? { country: options.extractIso3 } : {}),
+        },
+        retrievedAt: new Date().toISOString(),
+      };
+    }
+
+    const contentType = res.headers?.get?.('content-type') ?? null;
+    if (!isPermittedJsonContentType(contentType)) {
+      const ctMsg = `Disallowed upstream Content-Type: ${contentType || 'missing'}`;
+      return {
+        connectorId,
+        url: targetUrl,
+        status: 'UPSTREAM_ERROR',
+        latencyMs,
+        statusCode: res.status,
+        payloadSize: 0,
+        transport: 'direct-cors',
+        corsSupported: true,
+        errorMessage: ctMsg,
+        sampleRecord: {
+          error: ctMsg,
+          source: sourceName,
+          ...(options.extractIso3 ? { country: options.extractIso3 } : {}),
+        },
+        retrievedAt: new Date().toISOString(),
+      };
+    }
+
+    const rawText = await res.text();
+    const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
+      rawText,
+      sourceName,
+      countryQuery,
+      connectorId
+    );
+    return {
+      connectorId,
+      url: targetUrl,
+      status: 'SUCCESS',
+      latencyMs,
+      statusCode: res.status,
+      payloadSize: utf8Encoder.encode(rawText).length,
+      transport: 'direct-cors',
+      corsSupported: true,
+      sampleRecord,
+      extractedObservation,
+      retrievedAt: new Date().toISOString(),
+    };
+  } catch (err: any) {
+    const latency = Math.round(performance.now() - startTime);
+    const isTimeout = err?.name === 'AbortError' || err?.name === 'TimeoutError';
+    const errMsg = isTimeout ? 'Request timed out' : (err?.message || options.fallbackCatchMsg);
+    return {
+      connectorId,
+      url: targetUrl,
+      status: 'UNAVAILABLE',
+      latencyMs: Math.max(1, latency),
+      statusCode: isTimeout ? 504 : 0,
+      payloadSize: 0,
+      transport: 'direct-cors',
+      corsSupported: true,
+      errorMessage: errMsg,
+      sampleRecord: {
+        error: errMsg,
+        source: sourceName,
+        ...(options.extractIso3 ? { country: options.extractIso3 } : {}),
+      },
+      retrievedAt: new Date().toISOString(),
+    };
+  }
 }
 
 function extractValidatedSampleRecord(
@@ -544,98 +654,11 @@ export async function testLiveApiConnection(connectorId: string, countryIso3 = '
   }
 
   // 3. Direct browser CORS probe for CORS-enabled public endpoints
-  try {
-    const res = await fetchWithTransientRetry(targetUrl, {
-      timeoutMs: 5000,
-      maxRetries: 2,
-      mode: 'cors',
-      headers: { Accept: 'application/json' },
-    });
-    const latency = Math.round(performance.now() - startTime);
-
-    if (res.ok) {
-      const contentType = res.headers?.get?.('content-type') ?? null;
-      if (!isPermittedJsonContentType(contentType)) {
-        return {
-          connectorId,
-          url: targetUrl,
-          status: 'UPSTREAM_ERROR',
-          latencyMs: latency,
-          statusCode: res.status,
-          payloadSize: 0,
-          transport: 'direct-cors',
-          corsSupported: true,
-          errorMessage: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
-          sampleRecord: {
-            error: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
-            source: connector.name,
-            country: safeIso3,
-          },
-          retrievedAt: new Date().toISOString(),
-        };
-      }
-      const rawText = await res.text();
-      const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
-        rawText,
-        connector.name,
-        safeIso3,
-        connectorId
-      );
-      return {
-        connectorId,
-        url: targetUrl,
-        status: 'SUCCESS',
-        latencyMs: latency,
-        statusCode: res.status,
-        payloadSize: new TextEncoder().encode(rawText).length,
-        transport: 'direct-cors',
-        corsSupported: true,
-        sampleRecord,
-        extractedObservation,
-        retrievedAt: new Date().toISOString()
-      };
-    }
-
-    const errText = await res.text().catch(() => '');
-    return {
-      connectorId,
-      url: targetUrl,
-      status: 'UPSTREAM_ERROR',
-      latencyMs: latency,
-      statusCode: res.status,
-      payloadSize: new TextEncoder().encode(errText).length,
-      transport: 'direct-cors',
-      corsSupported: true,
-      errorMessage: `Upstream HTTP ${res.status}`,
-      sampleRecord: {
-        error: `Upstream responded with HTTP ${res.status}`,
-        source: connector.name,
-        country: safeIso3
-      },
-      retrievedAt: new Date().toISOString()
-    };
-  } catch (err: any) {
-    const latency = Math.round(performance.now() - startTime);
-    const isTimeout = err?.name === 'AbortError' || err?.name === 'TimeoutError';
-    const errMsg = isTimeout ? 'Request timed out' : (err?.message || 'Network / CORS error querying upstream');
-    return {
-      connectorId,
-      url: targetUrl,
-      status: 'UNAVAILABLE',
-      latencyMs: Math.max(1, latency),
-      statusCode: isTimeout ? 504 : 0,
-      payloadSize: 0,
-      transport: 'direct-cors',
-      corsSupported: true,
-      errorMessage: errMsg,
-      sampleRecord: {
-        error: errMsg,
-        source: connector.name,
-        country: safeIso3
-      },
-      retrievedAt: new Date().toISOString()
-    };
-  }
+  return executeDirectCorsProbe(connectorId, targetUrl, connector.name, safeIso3, startTime, {
+    extractIso3: safeIso3,
+    readErrBody: true,
+    fallbackCatchMsg: 'Network / CORS error querying upstream',
+  });
 }
 
 /**
@@ -672,82 +695,9 @@ export async function probeStaticCorsEndpoint(
   };
 
   const spec = urlMap[kind];
-  try {
-    const res = await fetchWithTransientRetry(spec.url, {
-      timeoutMs: 5000,
-      maxRetries: 2,
-      mode: 'cors',
-      headers: { Accept: 'application/json' },
-    });
-    const latencyMs = Math.round(performance.now() - startTime);
-    if (!res.ok) {
-      return {
-        connectorId: spec.id,
-        url: spec.url,
-        status: 'UPSTREAM_ERROR',
-        latencyMs,
-        statusCode: res.status,
-        payloadSize: 0,
-        transport: 'direct-cors',
-        corsSupported: true,
-        errorMessage: `Upstream HTTP ${res.status}`,
-        sampleRecord: { source: spec.label, status: res.status },
-        retrievedAt: new Date().toISOString(),
-      };
-    }
-    const contentType = res.headers?.get?.('content-type') ?? null;
-    if (!isPermittedJsonContentType(contentType)) {
-      return {
-        connectorId: spec.id,
-        url: spec.url,
-        status: 'UPSTREAM_ERROR',
-        latencyMs,
-        statusCode: res.status,
-        payloadSize: 0,
-        transport: 'direct-cors',
-        corsSupported: true,
-        errorMessage: `Disallowed upstream Content-Type: ${contentType || 'missing'}`,
-        sampleRecord: { source: spec.label, error: `Disallowed Content-Type: ${contentType || 'missing'}` },
-        retrievedAt: new Date().toISOString(),
-      };
-    }
-    const rawText = await res.text();
-    const { sampleRecord, extractedObservation } = extractValidatedSampleRecord(
-      rawText,
-      spec.label,
-      String(query || 'GHA'),
-      spec.id
-    );
-    return {
-      connectorId: spec.id,
-      url: spec.url,
-      status: 'SUCCESS',
-      latencyMs,
-      statusCode: res.status,
-      payloadSize: new TextEncoder().encode(rawText).length,
-      transport: 'direct-cors',
-      corsSupported: true,
-      sampleRecord,
-      extractedObservation,
-      retrievedAt: new Date().toISOString(),
-    };
-  } catch (err: any) {
-    const latencyMs = Math.max(1, Math.round(performance.now() - startTime));
-    const isTimeout = err?.name === 'AbortError' || err?.name === 'TimeoutError';
-    return {
-      connectorId: spec.id,
-      url: spec.url,
-      status: 'UNAVAILABLE',
-      latencyMs,
-      statusCode: isTimeout ? 504 : 0,
-      payloadSize: 0,
-      transport: 'direct-cors',
-      corsSupported: true,
-      errorMessage: isTimeout ? 'Request timed out' : (err?.message || 'CORS request failed'),
-      sampleRecord: { source: spec.label },
-      retrievedAt: new Date().toISOString(),
-    };
-  }
+  return executeDirectCorsProbe(spec.id, spec.url, spec.label, String(query || 'GHA'), startTime, {
+    fallbackCatchMsg: 'CORS request failed',
+  });
 }
 
 export async function syncAllCorsConnectorsForCountry(

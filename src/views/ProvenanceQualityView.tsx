@@ -300,30 +300,19 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
 
         {/* Benefits Grid */}
         <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono text-xs">
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_predictability', 'Predictability')}</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_deterministic', 'Deterministic')}</span>
-          </div>
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_latency', 'Runtime Delay')}</span>
-            <span className="font-bold text-emerald-700 dark:text-emerald-400 text-xs">{tOr('quality.benefit_overhead', '0ms Overhead')}</span>
-          </div>
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_connectivity', 'Connectivity')}</span>
-            <span className="font-bold text-cyan-700 dark:text-cyan-400 text-xs">{tOr('quality.benefit_offline', '100% Offline')}</span>
-          </div>
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_rendering', 'Rendering')}</span>
-            <span className="font-bold text-amber-800 dark:text-amber-300 text-xs">{tOr('quality.benefit_unified', 'Unified 1000px')}</span>
-          </div>
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_countries', 'Country Silhouettes')}</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_reusable', '54 Reusable')}</span>
-          </div>
-          <div className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
-            <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{tOr('quality.benefit_regions', 'Regional Silhouettes')}</span>
-            <span className="font-bold text-zinc-900 dark:text-zinc-100 text-xs">{tOr('quality.benefit_geoscheme', '5 UN Geoscheme')}</span>
-          </div>
+          {[
+            { k: tOr('quality.benefit_predictability', 'Predictability'), v: tOr('quality.benefit_deterministic', 'Deterministic'), cls: 'text-zinc-900 dark:text-zinc-100' },
+            { k: tOr('quality.benefit_latency', 'Runtime Delay'), v: tOr('quality.benefit_overhead', '0ms Overhead'), cls: 'text-emerald-700 dark:text-emerald-400' },
+            { k: tOr('quality.benefit_connectivity', 'Connectivity'), v: tOr('quality.benefit_offline', '100% Offline'), cls: 'text-cyan-700 dark:text-cyan-400' },
+            { k: tOr('quality.benefit_rendering', 'Rendering'), v: tOr('quality.benefit_unified', 'Unified 1000px'), cls: 'text-amber-800 dark:text-amber-300' },
+            { k: tOr('quality.benefit_countries', 'Country Silhouettes'), v: tOr('quality.benefit_reusable', '54 Reusable'), cls: 'text-zinc-900 dark:text-zinc-100' },
+            { k: tOr('quality.benefit_regions', 'Regional Silhouettes'), v: tOr('quality.benefit_geoscheme', '5 UN Geoscheme'), cls: 'text-zinc-900 dark:text-zinc-100' },
+          ].map((b) => (
+            <div key={b.k} className="density-kpi border border-zinc-200/80 dark:border-zinc-800/80 p-3 rounded-2xl shadow-xs transition-colors bg-[var(--region-pan-african-calm)]">
+              <span className="text-3xs uppercase text-zinc-600 dark:text-zinc-400 block font-bold">{b.k}</span>
+              <span className={`font-bold text-xs ${b.cls}`}>{b.v}</span>
+            </div>
+          ))}
         </div>
 
         {/* 9-Stage Pipeline Flow */}
@@ -353,57 +342,52 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
 
       {/* Quality Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div 
-          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_entities', 'Entities Monitored')}</span>
-            <Database className="w-4 h-4 text-emerald-500" />
+        {[
+          {
+            key: 'entities',
+            label: tOr('quality.kpi_entities', 'Entities Monitored'),
+            icon: <Database className="w-4 h-4 text-emerald-500" />,
+            val: auditResult.totalEntitiesChecked,
+            valCls: 'text-zinc-900 dark:text-zinc-100',
+            sub: tOr('quality.kpi_entities_sub', '54 sovereign nations + territories'),
+          },
+          {
+            key: 'obs',
+            label: tOr('quality.kpi_obs', 'Statistical Observations'),
+            icon: <Layers className="w-4 h-4 text-cyan-500" />,
+            val: fmtNum(auditResult?.totalObservationsChecked ?? 0),
+            valCls: 'text-cyan-700 dark:text-cyan-400',
+            sub: tOr('quality.kpi_obs_sub', 'Canonical data points ingested'),
+          },
+          {
+            key: 'sources',
+            label: tOr('quality.kpi_sources', 'Curated Sources'),
+            icon: <FileCode className="w-4 h-4 text-amber-500" />,
+            val: sources.length,
+            valCls: 'text-amber-700 dark:text-amber-400',
+            sub: tOr('quality.kpi_sources_sub', 'World Bank, IMF, UN DESA, UNESCO'),
+          },
+          {
+            key: 'integrity',
+            label: tOr('quality.kpi_integrity', 'Integrity Score'),
+            icon: <CheckCircle2 className="w-4 h-4 text-emerald-500" />,
+            val: `${auditResult.coveragePercentage}%`,
+            valCls: 'text-emerald-700 dark:text-emerald-400',
+            sub: tOr('quality.kpi_integrity_sub', 'Zero orphaned observations'),
+          },
+        ].map((kpi) => (
+          <div
+            key={kpi.key}
+            className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
+          >
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{kpi.label}</span>
+              {kpi.icon}
+            </div>
+            <div className={`text-2xl font-extrabold font-mono ${kpi.valCls}`}>{kpi.val}</div>
+            <p className="text-2xs text-zinc-600 dark:text-zinc-400">{kpi.sub}</p>
           </div>
-          <div className="text-2xl font-extrabold text-zinc-900 dark:text-zinc-100 font-mono">
-            {auditResult.totalEntitiesChecked}
-          </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_entities_sub', '54 sovereign nations + territories')}</p>
-        </div>
-
-        <div 
-          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_obs', 'Statistical Observations')}</span>
-            <Layers className="w-4 h-4 text-cyan-500" />
-          </div>
-          <div className="text-2xl font-extrabold text-cyan-700 dark:text-cyan-400 font-mono">
-            {fmtNum(auditResult?.totalObservationsChecked ?? 0)}
-          </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_obs_sub', 'Canonical data points ingested')}</p>
-        </div>
-
-        <div 
-          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_sources', 'Curated Sources')}</span>
-            <FileCode className="w-4 h-4 text-amber-500" />
-          </div>
-          <div className="text-2xl font-extrabold text-amber-700 dark:text-amber-400 font-mono">
-            {sources.length}
-          </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_sources_sub', 'World Bank, IMF, UN DESA, UNESCO')}</p>
-        </div>
-
-        <div 
-          className="density-card rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-sm transition-colors bg-[var(--region-pan-african-calm)]"
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-600 dark:text-zinc-400 font-medium">{tOr('quality.kpi_integrity', 'Integrity Score')}</span>
-            <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-          </div>
-          <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 font-mono">
-            {auditResult.coveragePercentage}%
-          </div>
-          <p className="text-2xs text-zinc-600 dark:text-zinc-400">{tOr('quality.kpi_integrity_sub', 'Zero orphaned observations')}</p>
-        </div>
+        ))}
       </div>
 
       {/* Pipeline Stages Execution Trace */}

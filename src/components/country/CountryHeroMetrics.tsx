@@ -185,7 +185,9 @@ export const CountryHeroKpiGrid: React.FC<CountryHeroKpiGridProps> = ({
         </div>
         <div className="flex items-center justify-between gap-1 flex-wrap">
           <span className="text-2xs font-sans font-semibold text-zinc-600 dark:text-zinc-300">
-            {hdiCatLabel.split(' ')[0]} {tOr('country.dev_suffix', 'Development')}
+            {hdi !== null && Number.isFinite(hdi)
+              ? `${hdiCatLabel.split(' ')[0]} ${tOr('country.dev_suffix', 'Development')}`
+              : tOr('country.data_unavailable', 'Data Unavailable')}
           </span>
           <button
             type="button"
@@ -284,75 +286,85 @@ export const CountryHeroActionButtons: React.FC<CountryHeroActionButtonsProps> =
   onOpenCiteDossier,
   onSyncLive,
   tOr,
-}) => (
-  <>
-    <button
-      type="button"
-      onClick={onOpenFactsheet}
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={tOr('country.export_factsheet_title', 'Export 1-Page Executive Factsheet Brief')}
-    >
-      <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-      <span>{tOr('country.factsheet', '1-Page Factsheet')}</span>
-    </button>
+}) => {
+  const neutralBtn =
+    'bg-white/95 dark:bg-zinc-900/90 border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200';
+  const buttons = [
+    {
+      key: 'factsheet',
+      onClick: onOpenFactsheet,
+      title: tOr('country.export_factsheet_title', 'Export 1-Page Executive Factsheet Brief'),
+      cls: `gap-1.5 px-3 ${neutralBtn} hover:border-emerald-300 dark:hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300`,
+      icon: <FileText className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+      label: tOr('country.factsheet', '1-Page Factsheet'),
+    },
+    {
+      key: 'pdf',
+      onClick: () =>
+        exportCountryIntelligenceBriefingPDF(entity, { headerElementId: 'country-dossier-header-card' }),
+      title: tOr('country.download_pdf_title', 'Download 2-Page Intelligence Dossier (PDF)'),
+      cls: 'gap-1.5 px-3 bg-purple-50 dark:bg-purple-950/60 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60',
+      icon: <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+      label: tOr('country.two_page_pdf', '2-Page Dossier (PDF)'),
+    },
+    {
+      key: 'bib',
+      onClick: () => exportCountryDossierBibTeX(entity),
+      title: tOr('country.download_bib_title', 'Download BibTeX citation (.bib)'),
+      cls: `gap-1 px-2.5 font-mono ${neutralBtn} hover:text-amber-700 dark:hover:text-amber-300`,
+      icon: <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />,
+      label: '.bib',
+    },
+    {
+      key: 'ris',
+      onClick: () => exportCountryDossierRIS(entity),
+      title: tOr('country.download_ris_title', 'Download RIS reference (.ris)'),
+      cls: `gap-1 px-2.5 font-mono ${neutralBtn} hover:text-purple-700 dark:hover:text-purple-300`,
+      icon: <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />,
+      label: '.ris',
+    },
+    {
+      key: 'cite',
+      onClick: onOpenCiteDossier,
+      title: tOr('country.cite_export', 'Cite / Export Dossier'),
+      cls: 'gap-1.5 px-3 bg-emerald-50 dark:bg-emerald-950/60 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60',
+      icon: <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />,
+      label: tOr('country.cite_export', 'Cite / Export Dossier'),
+    },
+    {
+      key: 'sync',
+      onClick: onSyncLive,
+      disabled: isSyncing,
+      title: `${tOr('country.sync_live_title', 'Sync live indicators (World Bank, IMF, WHO) for')} ${entity.name}`,
+      cls: `gap-1.5 px-3 ${neutralBtn} hover:border-emerald-300 dark:hover:border-emerald-600 hover:text-emerald-700 dark:hover:text-emerald-300 disabled:opacity-60`,
+      icon: (
+        <RefreshCw
+          className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${
+            isSyncing ? 'motion-safe:animate-spin' : ''
+          }`}
+        />
+      ),
+      label: isSyncing ? tOr('country.syncing', 'Syncing…') : tOr('country.sync_live', 'Sync Live APIs'),
+    },
+  ];
 
-    <button
-      type="button"
-      onClick={() =>
-        exportCountryIntelligenceBriefingPDF(entity, { headerElementId: 'country-dossier-header-card' })
-      }
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-xs font-semibold shadow-xs transition-all cursor-pointer hover:bg-purple-100 dark:hover:bg-purple-900/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={tOr('country.download_pdf_title', 'Download 2-Page Intelligence Dossier (PDF)')}
-    >
-      <FileText className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-      <span>{tOr('country.two_page_pdf', '2-Page Dossier (PDF)')}</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={() => exportCountryDossierBibTeX(entity)}
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-amber-700 dark:hover:text-amber-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={tOr('country.download_bib_title', 'Download BibTeX citation (.bib)')}
-    >
-      <FileDown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
-      <span>.bib</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={() => exportCountryDossierRIS(entity)}
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 text-zinc-700 dark:text-zinc-200 hover:text-purple-700 dark:hover:text-purple-300 text-xs font-mono font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={tOr('country.download_ris_title', 'Download RIS reference (.ris)')}
-    >
-      <FileDown className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-      <span>.ris</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={onOpenCiteDossier}
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={tOr('country.cite_export', 'Cite / Export Dossier')}
-    >
-      <BookOpen className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-      <span>{tOr('country.cite_export', 'Cite / Export Dossier')}</span>
-    </button>
-
-    <button
-      type="button"
-      onClick={onSyncLive}
-      disabled={isSyncing}
-      className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-700 hover:border-emerald-300 dark:hover:border-emerald-600 text-zinc-700 dark:text-zinc-200 hover:text-emerald-700 dark:hover:text-emerald-300 text-xs font-semibold shadow-xs transition-all cursor-pointer disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-      title={`${tOr('country.sync_live_title', 'Sync live indicators (World Bank, IMF, WHO) for')} ${entity.name}`}
-    >
-      <RefreshCw
-        className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${
-          isSyncing ? 'motion-safe:animate-spin' : ''
-        }`}
-      />
-      <span>{isSyncing ? tOr('country.syncing', 'Syncing…') : tOr('country.sync_live', 'Sync Live APIs')}</span>
-    </button>
-  </>
-);
+  return (
+    <>
+      {buttons.map((b) => (
+        <button
+          key={b.key}
+          type="button"
+          onClick={b.onClick}
+          disabled={b.disabled}
+          className={`inline-flex items-center py-1 rounded-xl border text-xs font-semibold shadow-xs transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${b.cls}`}
+          title={b.title}
+        >
+          {b.icon}
+          <span>{b.label}</span>
+        </button>
+      ))}
+    </>
+  );
+};
 
 export default CountryHeroKpiGrid;

@@ -47,65 +47,56 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
   const tOr = useTOr();
 
   if (activeTab === 'governance') {
+    const govCards = [
+      {
+        id: 'MO.IIAG.SCORE',
+        title: tOr('country.iiag_title', 'Ibrahim Index of African Governance (IIAG)'),
+        value: ibrahimScore !== null && ibrahimScore !== undefined && Number.isFinite(ibrahimScore)
+          ? `${ibrahimScore.toFixed(1)} / 100`
+          : tOr('country.data_pending', 'Data Pending'),
+        valCls: 'text-purple-600 dark:text-purple-400',
+        btnCls: 'text-purple-700 dark:text-purple-300 focus-visible:ring-purple-500',
+        desc: tOr('country.iiag_desc', 'Evaluates Security & Rule of Law, Participation, Rights & Inclusion, Economic Opportunity, and Human Development.'),
+      },
+      {
+        id: 'IEP.GPI.SCORE',
+        title: tOr('country.gpi_title', 'Global Peace Index (GPI)'),
+        value: peaceIndex !== null && peaceIndex !== undefined && Number.isFinite(peaceIndex)
+          ? `${peaceIndex.toFixed(2)} (1-5)`
+          : tOr('country.data_pending', 'Data Pending'),
+        valCls: 'text-rose-600 dark:text-rose-400',
+        btnCls: 'text-rose-700 dark:text-rose-300 focus-visible:ring-rose-500',
+        desc: tOr('country.gpi_desc', 'Measures societal safety and security, ongoing domestic and international conflict, and militarization levels.'),
+      },
+    ];
     return (
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">{tOr('country.iiag_title', 'Ibrahim Index of African Governance (IIAG)')}</span>
-            <DataSourceBadge entityId={entity.id} indicatorId="MO.IIAG.SCORE" />
+        {govCards.map((c) => (
+          <div key={c.id} className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}>
+            <div className="flex items-center justify-between">
+              <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">{c.title}</span>
+              <DataSourceBadge entityId={entity.id} indicatorId={c.id} />
+            </div>
+            <div className={`text-3xl font-extrabold font-mono tabular-nums ${c.valCls}`}>{c.value}</div>
+            <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">{c.desc}</p>
+            <div className="flex items-center gap-3 pt-1 text-2xs font-mono">
+              <button
+                type="button"
+                onClick={() => onDrillToIndicator(c.id)}
+                className={`font-semibold hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 ${c.btnCls}`}
+              >
+                {tOr('country.compare_rankings', 'Compare Continental Rankings ↗')}
+              </button>
+              <button
+                type="button"
+                onClick={() => onDrillToMapMetric(c.id)}
+                className="font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
+              >
+                {tOr('country.map_layer_link', 'Map Layer ↗')}
+              </button>
+            </div>
           </div>
-          <div className="text-3xl font-extrabold font-mono text-purple-600 dark:text-purple-400 tabular-nums">
-            {ibrahimScore ? `${ibrahimScore.toFixed(1)} / 100` : tOr('country.data_pending', 'Data Pending')}
-          </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            {tOr('country.iiag_desc', 'Evaluates Security & Rule of Law, Participation, Rights & Inclusion, Economic Opportunity, and Human Development.')}
-          </p>
-          <div className="flex items-center gap-3 pt-1 text-2xs font-mono">
-            <button
-              type="button"
-              onClick={() => onDrillToIndicator('MO.IIAG.SCORE')}
-              className="font-semibold text-purple-700 dark:text-purple-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
-            >
-              {tOr('country.compare_rankings', 'Compare Continental Rankings ↗')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onDrillToMapMetric('MO.IIAG.SCORE')}
-              className="font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              {tOr('country.map_layer_link', 'Map Layer ↗')}
-            </button>
-          </div>
-        </div>
-
-        <div className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-3 shadow-xs transition-colors ${countryCalmClass}`}>
-          <div className="flex items-center justify-between">
-            <span className="text-xs text-zinc-500 dark:text-zinc-400 uppercase font-semibold">{tOr('country.gpi_title', 'Global Peace Index (GPI)')}</span>
-            <DataSourceBadge entityId={entity.id} indicatorId="IEP.GPI.SCORE" />
-          </div>
-          <div className="text-3xl font-extrabold font-mono text-rose-600 dark:text-rose-400 tabular-nums">
-            {peaceIndex ? `${peaceIndex.toFixed(2)} (1-5)` : tOr('country.data_pending', 'Data Pending')}
-          </div>
-          <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-            {tOr('country.gpi_desc', 'Measures societal safety and security, ongoing domestic and international conflict, and militarization levels.')}
-          </p>
-          <div className="flex items-center gap-3 pt-1 text-2xs font-mono">
-            <button
-              type="button"
-              onClick={() => onDrillToIndicator('IEP.GPI.SCORE')}
-              className="font-semibold text-rose-700 dark:text-rose-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-            >
-              {tOr('country.compare_rankings', 'Compare Continental Rankings ↗')}
-            </button>
-            <button
-              type="button"
-              onClick={() => onDrillToMapMetric('IEP.GPI.SCORE')}
-              className="font-semibold text-zinc-600 dark:text-zinc-300 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-            >
-              {tOr('country.map_layer_link', 'Map Layer ↗')}
-            </button>
-          </div>
-        </div>
+        ))}
       </div>
     );
   }
@@ -262,54 +253,26 @@ export const CountryCivicAndHeritageTabs: React.FC<CountryCivicAndHeritageTabsPr
 
         {media ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-            <a
-              href={media.worldBankProfileUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_wb', 'World Bank Country Profile')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
-            <a
-              href={media.imfProfileUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_imf', 'IMF Article IV & WEO')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
-            <a
-              href={media.unProfileUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_un', 'UN Data Country Table')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
-            <a
-              href={media.africanUnionUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_au', 'African Union Member State')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
-            <a
-              href={media.wikipediaUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_wiki', 'Wikipedia Encyclopedia')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
-            <a
-              href={media.wikidataUrl}
-              {...SAFE_EXTERNAL_LINK_PROPS}
-              className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
-            >
-              <span>{tOr('country.portal_wikidata', 'Wikidata Semantic Entity')}</span>
-              <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
-            </a>
+            {(
+              [
+                [media.worldBankProfileUrl, 'country.portal_wb', 'World Bank Country Profile'],
+                [media.imfProfileUrl, 'country.portal_imf', 'IMF Article IV & WEO'],
+                [media.unProfileUrl, 'country.portal_un', 'UN Data Country Table'],
+                [media.africanUnionUrl, 'country.portal_au', 'African Union Member State'],
+                [media.wikipediaUrl, 'country.portal_wiki', 'Wikipedia Encyclopedia'],
+                [media.wikidataUrl, 'country.portal_wikidata', 'Wikidata Semantic Entity'],
+              ] as const
+            ).map(([url, key, fallback]) => (
+              <a
+                key={key}
+                href={url}
+                {...SAFE_EXTERNAL_LINK_PROPS}
+                className="flex items-center justify-between p-3 rounded-xl border border-zinc-200/80 dark:border-zinc-800 bg-white/80 dark:bg-zinc-950/40 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 transition-colors group shadow-xs"
+              >
+                <span>{tOr(key, fallback)}</span>
+                <ExternalLink className="w-3.5 h-3.5 text-zinc-400 group-hover:text-emerald-500" />
+              </a>
+            ))}
           </div>
         ) : (
           <p className="text-xs text-zinc-500 dark:text-zinc-400">

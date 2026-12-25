@@ -13,6 +13,7 @@ import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
+import { REGION_KEY_MAP } from '../data/countryMetadataI18n';
 import { useOptionalActiveFocus } from '../contexts/ActiveFocusContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { useTOr } from '../i18n/LanguageContext';
@@ -139,13 +140,6 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
-  const REGION_KEY_MAP: Record<AfricanRegion, string> = {
-    'Northern Africa': 'nav.northern_africa',
-    'Western Africa': 'nav.western_africa',
-    'Central Africa': 'nav.central_africa',
-    'Eastern Africa': 'nav.eastern_africa',
-    'Southern Africa': 'nav.southern_africa',
-  };
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
   const { loaded: wikiAtlasLoaded, error: wikiAtlasError, retry: retryWikiAtlas } = useWikipediaRegionalAtlasStatus();

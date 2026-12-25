@@ -8,6 +8,7 @@ import {
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AfricanRegion } from '../data/types';
+import { localizeRegion } from '../data/countryMetadataI18n';
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { ExploreScreenerPanel } from '../components/explore/ExploreScreenerPanel';
@@ -48,15 +49,6 @@ import {
 } from '../utils/urlRouting';
 
 const EXPLORE_REGION_FILTERS: readonly (AfricanRegion | 'All')[] = ['All', ...ALL_AFRICAN_REGIONS];
-
-const REGION_KEY_MAP: Record<AfricanRegion | 'All', string> = {
-  'All': 'heritage.all_label',
-  'Northern Africa': 'nav.northern_africa',
-  'Western Africa': 'nav.western_africa',
-  'Central Africa': 'nav.central_africa',
-  'Eastern Africa': 'nav.eastern_africa',
-  'Southern Africa': 'nav.southern_africa',
-};
 
 interface ExploreViewProps {
   onSelectCountry: (entityId: string) => void;
@@ -329,7 +321,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
                     />
                   )}
                   <span className="relative z-10 flex items-center gap-1.5">
-                    <span>{tOr(REGION_KEY_MAP[r], r)}</span>
+                    <span>{r === 'All' ? tOr('heritage.all_label', 'All') : localizeRegion(r, tOr)}</span>
                   </span>
                 </button>
               );
@@ -496,7 +488,7 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
         <div className="flex flex-wrap items-center gap-2.5">
           <span>
             {tOr('explore.showing_prefix', 'Showing')} <strong className="text-zinc-900 dark:text-zinc-100 font-bold">{filteredAndSortedEntities.length}</strong> {tOr('explore.nations_unit', 'nations')}
-            {regionFilter !== 'All' && ` ${tOr('explore.in_prefix', 'in')} ${tOr(REGION_KEY_MAP[regionFilter], regionFilter)}`}
+            {regionFilter !== 'All' && ` ${tOr('explore.in_prefix', 'in')} ${localizeRegion(regionFilter, tOr)}`}
           </span>
           {onNavigateTab && filteredAndSortedEntities.length >= 2 && (
             <button

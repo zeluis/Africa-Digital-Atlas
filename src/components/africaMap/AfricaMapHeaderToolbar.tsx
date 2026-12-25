@@ -203,110 +203,40 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
             aria-label={mht('mode_group_aria')}
             className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl relative overflow-x-auto scrollbar-none max-w-full"
           >
-            <button
-              type="button"
-              onClick={() => onSelectMode('authentic')}
-              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                mapMode === 'authentic_palette'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-              title={mht('mode_auth_tip')}
-            >
-              {mapMode === 'authentic_palette' && (
-                <m.div
-                  layoutId="activeMapModeHighlight"
-                  className="absolute inset-0 bg-emerald-700 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Sparkles className="w-3 h-3" />
-              <span>{tOr('map.mode_authentic', 'Authentic')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectMode('antique')}
-              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                mapMode === 'antique_parchment'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-              title={mht('mode_ant_tip')}
-            >
-              {mapMode === 'antique_parchment' && (
-                <m.div
-                  layoutId="activeMapModeHighlight"
-                  className="absolute inset-0 bg-amber-800 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Compass className="w-3 h-3 text-amber-500" />
-              <span>{tOr('map.mode_antique', 'Antique')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectMode('choropleth')}
-              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                mapMode === 'choropleth'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-              title={mht('mode_choro_tip')}
-            >
-              {mapMode === 'choropleth' && (
-                <m.div
-                  layoutId="activeMapModeHighlight"
-                  className="absolute inset-0 bg-cyan-700 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Layers className="w-3 h-3" />
-              <span>{tOr('map.mode_choropleth', 'Choropleth')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectMode('bivariate')}
-              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                mapMode === 'bivariate'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-              title={mht('mode_biv_tip')}
-            >
-              {mapMode === 'bivariate' && (
-                <m.div
-                  layoutId="activeMapModeHighlight"
-                  className="absolute inset-0 bg-purple-600 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Grid className="w-3 h-3" />
-              <span>{tOr('map.mode_bivariate', 'Bivariate')}</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => onSelectMode('schematic')}
-              className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
-                mapMode === 'un_geoscheme'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
-              }`}
-              title={mht('mode_schem_tip')}
-            >
-              {mapMode === 'un_geoscheme' && (
-                <m.div
-                  layoutId="activeMapModeHighlight"
-                  className="absolute inset-0 bg-amber-700 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Compass className="w-3 h-3" />
-              <span>{tOr('map.mode_schematic', 'Schematic')}</span>
-            </button>
+            {(
+              [
+                ['authentic', 'authentic_palette', 'bg-emerald-700', Sparkles, 'w-3 h-3', 'map.mode_authentic', 'Authentic', 'mode_auth_tip'],
+                ['antique', 'antique_parchment', 'bg-amber-800', Compass, 'w-3 h-3 text-amber-500', 'map.mode_antique', 'Antique', 'mode_ant_tip'],
+                ['choropleth', 'choropleth', 'bg-cyan-700', Layers, 'w-3 h-3', 'map.mode_choropleth', 'Choropleth', 'mode_choro_tip'],
+                ['bivariate', 'bivariate', 'bg-purple-600', Grid, 'w-3 h-3', 'map.mode_bivariate', 'Bivariate', 'mode_biv_tip'],
+                ['schematic', 'un_geoscheme', 'bg-amber-700', Compass, 'w-3 h-3', 'map.mode_schematic', 'Schematic', 'mode_schem_tip'],
+              ] as const
+            ).map(([action, activeKey, bgCls, IconComp, iconCls, labelKey, fallback, tipKey]) => {
+              const isActive = mapMode === activeKey;
+              return (
+                <button
+                  key={action}
+                  type="button"
+                  onClick={() => onSelectMode(action)}
+                  className={`relative px-2 py-1 rounded-lg text-2xs sm:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 z-10 shrink-0 ${
+                    isActive
+                      ? 'text-white font-bold'
+                      : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-200'
+                  }`}
+                  title={mht(tipKey)}
+                >
+                  {isActive && (
+                    <m.div
+                      layoutId="activeMapModeHighlight"
+                      className={`absolute inset-0 ${bgCls} rounded-lg shadow-xs -z-10`}
+                      transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
+                    />
+                  )}
+                  <IconComp className={iconCls} />
+                  <span>{tOr(labelKey, fallback)}</span>
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -421,167 +351,116 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
           aria-label={mht('controls_aria')}
           className="flex items-center bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 p-0.5 rounded-xl shadow-2xs gap-0.5 overflow-x-auto scrollbar-none max-w-full relative"
         >
-          <button
-            id="btn-toggle-regions-blocs-header"
-            type="button"
-            onClick={() => onToggleUnifiedDeck('regions')}
-            aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'regions'}
-            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 ${
-              isUnifiedDeckOpen && unifiedDeckTab === 'regions'
-                ? 'text-white font-bold'
-                : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-            }`}
-            title={mht('deck_reg_tip')}
-          >
-            {isUnifiedDeckOpen && unifiedDeckTab === 'regions' && (
-              <m.div
-                layoutId="activeHeaderDeckTrigger"
-                className="absolute inset-0 bg-zinc-900 dark:bg-emerald-600 rounded-lg shadow-xs -z-10"
-                transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-              />
-            )}
-            <Globe className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'regions' ? 'text-emerald-300 dark:text-white' : 'text-emerald-600 dark:text-emerald-400'}`} />
-            <span>{tOr('map.deck_regions_blocs', 'Regions & Blocs')}</span>
-            <span className={`text-3xs font-mono font-bold tabular-nums ${
-              isUnifiedDeckOpen && unifiedDeckTab === 'regions'
-                ? 'text-emerald-200 dark:text-emerald-100'
-                : 'text-zinc-700 dark:text-zinc-400'
-            }`}>
-              {selectedBlocId !== 'ALL'
-                ? selectedBlocId
-                : visibleRegions.size === 5
-                  ? '54'
-                  : visibleRegions.size === 1
-                    ? Array.from(visibleRegions)[0].replace(' Africa', '')
-                    : `${visibleRegions.size}/5`}
-            </span>
-          </button>
-
-          <button
-            id="btn-toggle-atlas-heritage-header"
-            type="button"
-            onClick={() => onToggleUnifiedDeck('atlas')}
-            aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'atlas'}
-            className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-              isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
-                ? 'text-white font-bold'
-                : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-            }`}
-            title={mht('deck_atlas_tip')}
-          >
-            {isUnifiedDeckOpen && unifiedDeckTab === 'atlas' && (
-              <m.div
-                layoutId="activeHeaderDeckTrigger"
-                className="absolute inset-0 bg-amber-700 dark:bg-amber-600 rounded-lg shadow-xs -z-10"
-                transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-              />
-            )}
-            <Landmark className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'atlas' ? 'text-amber-200' : 'text-amber-600 dark:text-amber-400'}`} />
-            <span>{tOr('map.deck_atlas_citations', 'Atlas & Citations')}</span>
-            <span className={`text-3xs font-mono font-bold tabular-nums ${
-              isUnifiedDeckOpen && unifiedDeckTab === 'atlas'
-                ? 'text-amber-100'
-                : 'text-zinc-700 dark:text-zinc-400'
-            }`}>
-              {atlasActiveCount}/7
-            </span>
-          </button>
-
-          {isFinalMode && (
-            <button
-              id="btn-toggle-power-flows-header"
-              type="button"
-              onClick={() => onToggleUnifiedDeck('flows')}
-              aria-expanded={isUnifiedDeckOpen && unifiedDeckTab === 'flows'}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'flows'
-                  ? 'text-white font-bold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-              }`}
-              title={mht('deck_flows_tip')}
-            >
-              {isUnifiedDeckOpen && unifiedDeckTab === 'flows' && (
-                <m.div
-                  layoutId="activeHeaderDeckTrigger"
-                  className="absolute inset-0 bg-teal-700 dark:bg-teal-600 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <Zap className={`w-3 h-3 ${isUnifiedDeckOpen && unifiedDeckTab === 'flows' ? 'text-teal-200' : 'text-amber-500'}`} />
-              <span>{tOr('map.deck_power_flows', 'Power & Flows')}</span>
-              <span className={`text-3xs font-mono font-bold tabular-nums ${
-                isUnifiedDeckOpen && unifiedDeckTab === 'flows'
-                  ? 'text-teal-100'
-                  : 'text-zinc-700 dark:text-zinc-400'
-              }`}>
-                {flowsPowerActiveCount}/3
-              </span>
-            </button>
-          )}
-
-          {isFinalMode && (
-            <button
-              id="btn-toggle-admin1-inspector-header"
-              type="button"
-              onClick={() => onToggleUnifiedDeck('inspector')}
-              aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
-                  ? 'text-white font-bold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-              }`}
-              title={mht('deck_insp_tip')}
-            >
-              {isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') && (
-                <m.div
-                  layoutId="activeHeaderDeckTrigger"
-                  className="absolute inset-0 bg-emerald-700 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <MapPin className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both') ? 'text-emerald-100' : 'text-emerald-600 dark:text-emerald-400'}`} />
-              <span>{tOr('map.deck_inspector', 'Inspector')}</span>
-              <span className={`text-3xs font-mono font-bold tabular-nums ${
-                isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both')
-                  ? 'text-emerald-100'
-                  : 'text-zinc-700 dark:text-zinc-400'
-              }`}>
-                {currentCountryAdmin1Length > 0 ? `${currentCountryAdmin1Length}` : '1,017'}
-              </span>
-            </button>
-          )}
-
-          {isFinalMode && (
-            <button
-              id="btn-toggle-thematic-deck-header"
-              type="button"
-              onClick={() => onToggleUnifiedDeck('deck')}
-              aria-expanded={isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')}
-              className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 border-l border-zinc-200/70 dark:border-zinc-800 ${
-                isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
-                  ? 'text-white font-bold'
-                  : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
-              }`}
-              title={mht('deck_layers_tip')}
-            >
-              {isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') && (
-                <m.div
-                  layoutId="activeHeaderDeckTrigger"
-                  className="absolute inset-0 bg-cyan-700 rounded-lg shadow-xs -z-10"
-                  transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
-                />
-              )}
-              <SlidersHorizontal className={`w-3 h-3 ${isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both') ? 'text-cyan-100' : 'text-cyan-600 dark:text-cyan-400'}`} />
-              <span>{tOr('map.deck_layers', 'Layer Deck')}</span>
-              <span className={`text-3xs font-mono font-bold tabular-nums ${
-                isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both')
-                  ? 'text-cyan-100'
-                  : 'text-zinc-700 dark:text-zinc-400'
-              }`}>
-                {thematicActiveCount}/9
-              </span>
-            </button>
-          )}
+          {[
+            {
+              id: 'btn-toggle-regions-blocs-header',
+              tab: 'regions' as const,
+              show: true,
+              expanded: isUnifiedDeckOpen && unifiedDeckTab === 'regions',
+              bgCls: 'bg-zinc-900 dark:bg-emerald-600',
+              Icon: Globe,
+              iconActive: 'text-emerald-300 dark:text-white',
+              iconIdle: 'text-emerald-600 dark:text-emerald-400',
+              label: tOr('map.deck_regions_blocs', 'Regions & Blocs'),
+              badgeCls: 'text-emerald-200 dark:text-emerald-100',
+              tip: mht('deck_reg_tip'),
+              badge:
+                selectedBlocId !== 'ALL'
+                  ? selectedBlocId
+                  : visibleRegions.size === 5
+                    ? '54'
+                    : visibleRegions.size === 1
+                      ? Array.from(visibleRegions)[0].replace(' Africa', '')
+                      : `${visibleRegions.size}/5`,
+            },
+            {
+              id: 'btn-toggle-atlas-heritage-header',
+              tab: 'atlas' as const,
+              show: true,
+              expanded: isUnifiedDeckOpen && unifiedDeckTab === 'atlas',
+              bgCls: 'bg-amber-700 dark:bg-amber-600',
+              Icon: Landmark,
+              iconActive: 'text-amber-200',
+              iconIdle: 'text-amber-600 dark:text-amber-400',
+              label: tOr('map.deck_atlas_citations', 'Atlas & Citations'),
+              badgeCls: 'text-amber-100',
+              tip: mht('deck_atlas_tip'),
+              badge: `${atlasActiveCount}/7`,
+            },
+            {
+              id: 'btn-toggle-power-flows-header',
+              tab: 'flows' as const,
+              show: isFinalMode,
+              expanded: isUnifiedDeckOpen && unifiedDeckTab === 'flows',
+              bgCls: 'bg-teal-700 dark:bg-teal-600',
+              Icon: Zap,
+              iconActive: 'text-teal-200',
+              iconIdle: 'text-amber-500',
+              label: tOr('map.deck_power_flows', 'Power & Flows'),
+              badgeCls: 'text-teal-100',
+              tip: mht('deck_flows_tip'),
+              badge: `${flowsPowerActiveCount}/3`,
+            },
+            {
+              id: 'btn-toggle-admin1-inspector-header',
+              tab: 'inspector' as const,
+              show: isFinalMode,
+              expanded: isUnifiedDeckOpen && (unifiedDeckTab === 'inspector' || unifiedDeckTab === 'both'),
+              bgCls: 'bg-emerald-700',
+              Icon: MapPin,
+              iconActive: 'text-emerald-100',
+              iconIdle: 'text-emerald-600 dark:text-emerald-400',
+              label: tOr('map.deck_inspector', 'Inspector'),
+              badgeCls: 'text-emerald-100',
+              tip: mht('deck_insp_tip'),
+              badge: currentCountryAdmin1Length > 0 ? `${currentCountryAdmin1Length}` : '1,017',
+            },
+            {
+              id: 'btn-toggle-thematic-deck-header',
+              tab: 'deck' as const,
+              show: isFinalMode,
+              expanded: isUnifiedDeckOpen && (unifiedDeckTab === 'deck' || unifiedDeckTab === 'both'),
+              bgCls: 'bg-cyan-700',
+              Icon: SlidersHorizontal,
+              iconActive: 'text-cyan-100',
+              iconIdle: 'text-cyan-600 dark:text-cyan-400',
+              label: tOr('map.deck_layers', 'Layer Deck'),
+              badgeCls: 'text-cyan-100',
+              tip: mht('deck_layers_tip'),
+              badge: `${thematicActiveCount}/9`,
+            },
+          ]
+            .filter((item) => item.show)
+            .map((item, idx) => (
+              <button
+                key={item.id}
+                id={item.id}
+                type="button"
+                onClick={() => onToggleUnifiedDeck(item.tab)}
+                aria-expanded={item.expanded}
+                className={`relative flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-2xs font-semibold transition-colors cursor-pointer shrink-0 z-10 ${
+                  idx > 0 ? 'border-l border-zinc-200/70 dark:border-zinc-800 ' : ''
+                }${
+                  item.expanded
+                    ? 'text-white font-bold'
+                    : 'text-zinc-700 dark:text-zinc-300 hover:bg-white/80 dark:hover:bg-zinc-800/80'
+                }`}
+                title={item.tip}
+              >
+                {item.expanded && (
+                  <m.div
+                    layoutId="activeHeaderDeckTrigger"
+                    className={`absolute inset-0 ${item.bgCls} rounded-lg shadow-xs -z-10`}
+                    transition={{ type: 'spring', stiffness: 520, damping: 34, mass: 0.5 }}
+                  />
+                )}
+                <item.Icon className={`w-3 h-3 ${item.expanded ? item.iconActive : item.iconIdle}`} />
+                <span>{item.label}</span>
+                <span className={`text-3xs font-mono font-bold tabular-nums ${item.expanded ? item.badgeCls : 'text-zinc-700 dark:text-zinc-400'}`}>
+                  {item.badge}
+                </span>
+              </button>
+            ))}
         </div>
 
         <div className="flex items-center gap-2 ml-auto">

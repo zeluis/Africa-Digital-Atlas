@@ -39,6 +39,7 @@ import {
   type ConnectedObservatorySummary,
 } from './ConnectedObservatoryPanel';
 import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../../i18n/LanguageContext';
+import { useAtlasExtendedLoaded } from '../../hooks/useAtlasExtendedLoaded';
 import {
   resolveOfflineCountryBriefLocale,
   useOfflineCountryBriefs,
@@ -93,6 +94,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
 }) => {
   const tOr = useTOr();
   const e = useLocaleNamespace('editorial');
+  const extendedLoaded = useAtlasExtendedLoaded();
   const translationCtx = useOptionalTranslation();
   const briefLang = resolveOfflineCountryBriefLocale(translationCtx?.language ?? 'en');
   const offlineBriefs = useOfflineCountryBriefs(briefLang);
@@ -138,7 +140,13 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-zinc-700 dark:text-zinc-300 tabular-nums">
             <span>{tOr('country.capita_short', 'Capita')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatCurrency(gdpPerCapita)}</strong></span>
             <span aria-hidden="true" className="text-zinc-400">·</span>
-            <span>{tOr('country.hdi_short', 'HDI')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatHDI(hdi)} ({hdiCatLabel.split(' ')[0]})</strong></span>
+            <span>
+              {tOr('country.hdi_short', 'HDI')}:{' '}
+              <strong className="text-zinc-900 dark:text-zinc-100">
+                {formatHDI(hdi)}
+                {hdi !== null && Number.isFinite(hdi) ? ` (${hdiCatLabel.split(' ')[0]})` : ''}
+              </strong>
+            </span>
             <span aria-hidden="true" className="text-zinc-400">·</span>
             <span>{tOr('country.grid_short', 'Grid')}: <strong className="text-zinc-900 dark:text-zinc-100">{formatPercentage(electricity)}</strong></span>
           </div>
@@ -251,7 +259,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorExports)
                   ? entity.facts.majorExports.join(' · ')
-                  : tOr('country.default_exports', 'Petroleum · Mineral ores · Agricultural produce')}
+                  : !extendedLoaded
+                    ? tOr('country.loading_short', 'Loading…')
+                    : tOr('country.default_exports', 'Petroleum · Mineral ores · Agricultural produce')}
               </div>
             </div>
             <div className="pt-2 border-t border-zinc-200/60 dark:border-zinc-800">
@@ -259,7 +269,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
               <div className="text-xs font-medium text-zinc-700 dark:text-zinc-300 mt-1 leading-relaxed">
                 {Array.isArray(entity.facts?.majorTradingPartners)
                   ? entity.facts.majorTradingPartners.join(' · ')
-                  : tOr('country.default_partners', 'African Union · EU · Global Partners')}
+                  : !extendedLoaded
+                    ? tOr('country.loading_short', 'Loading…')
+                    : tOr('country.default_partners', 'African Union · EU · Global Partners')}
               </div>
             </div>
           </div>

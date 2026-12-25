@@ -22,7 +22,6 @@ import {
   subscribeUnescoHeritageSites,
   useUnescoHeritageSitesLoaded,
   unescoSiteToIllustration,
-  parseUnescoXmlRows,
   BIOME_OPTIONS,
   BiomeFilter,
   deriveSiteBiome
@@ -253,7 +252,8 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   }, [unescoSites]);
 
   // Handle XML file upload or paste
-  const handleParseXmlSubmit = () => {
+  const handleParseXmlSubmit = async () => {
+    const { parseUnescoXmlRows } = await import('../data/unescoXmlParser');
     const extracted = parseUnescoXmlRows(xmlInputText);
     if (extracted.length === 0) {
       setXmlImportStatus({
@@ -283,7 +283,10 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     e.target.value = '';
     if (!file) return;
     try {
-      const content = await readUploadedTextFile(file);
+      const [content, { parseUnescoXmlRows }] = await Promise.all([
+        readUploadedTextFile(file),
+        import('../data/unescoXmlParser'),
+      ]);
       setXmlInputText(content);
       const extracted = parseUnescoXmlRows(content);
       if (extracted.length > 0) {

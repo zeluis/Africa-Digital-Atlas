@@ -30,14 +30,22 @@ import {
 } from '../common/AtlasChartTooltip';
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { useTOr } from '../../i18n/LanguageContext';
+import { REGION_KEY_MAP } from '../../data/countryMetadataI18n';
 
-const REGION_KEY_MAP: Record<AfricanRegion, string> = {
-  'Northern Africa': 'nav.northern_africa',
-  'Western Africa': 'nav.western_africa',
-  'Central Africa': 'nav.central_africa',
-  'Eastern Africa': 'nav.eastern_africa',
-  'Southern Africa': 'nav.southern_africa',
-};
+const BulletList: React.FC<{
+  items: string[];
+  dotCls: string;
+  alignTop?: boolean;
+}> = ({ items, dotCls, alignTop }) => (
+  <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
+    {items.map((item, idx) => (
+      <li key={idx} className={`flex ${alignTop ? 'items-start' : 'items-center'} gap-2`}>
+        <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${dotCls} ${alignTop ? 'mt-1.5' : ''}`} />
+        <span>{item}</span>
+      </li>
+    ))}
+  </ul>
+);
 
 export type RegionalCoreSectionId =
   | 'economy'
@@ -167,14 +175,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               <Building2 className="w-4 h-4" />
               {tOr('regional.primary_sectors', 'Primary Economic Sectors')}
             </div>
-            <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-              {wikiDossier.economy.keyEconomicSectors.map((sector, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                  <span>{sector}</span>
-                </li>
-              ))}
-            </ul>
+            <BulletList items={wikiDossier.economy.keyEconomicSectors} dotCls="bg-cyan-500" />
           </div>
 
           <div
@@ -246,41 +247,38 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
         {/* Demographic Metrics Cards */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div
-            className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-          >
-            <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('regional.urbanization_rate', 'Urbanization Rate')}</span>
-            <div className="text-3xl font-black text-indigo-600 dark:text-indigo-400">
-              {wikiDossier.demographics.urbanizationRate}
+          {[
+            {
+              key: 'urb',
+              label: tOr('regional.urbanization_rate', 'Urbanization Rate'),
+              valCls: 'text-indigo-600 dark:text-indigo-400',
+              value: wikiDossier.demographics.urbanizationRate,
+              desc: tOr('regional.urbanization_desc', 'Proportion of population residing in municipal agglomerations.'),
+            },
+            {
+              key: 'age',
+              label: tOr('regional.median_age', 'Median Age'),
+              valCls: 'text-amber-600 dark:text-amber-400',
+              value: `${wikiDossier.demographics.medianAgeYears} ${tOr('country.years_unit', 'Years')}`,
+              desc: tOr('regional.median_age_desc', 'Continental youth demographic dividend indicator.'),
+            },
+            {
+              key: 'life',
+              label: tOr('country.life_expectancy', 'Life Expectancy'),
+              valCls: 'text-emerald-600 dark:text-emerald-400',
+              value: `${wikiDossier.demographics.lifeExpectancyAvg} ${tOr('country.years_unit', 'Years')}`,
+              desc: tOr('regional.life_expectancy_desc', 'Average life expectancy at birth across member states.'),
+            },
+          ].map((stat) => (
+            <div
+              key={stat.key}
+              className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
+            >
+              <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{stat.label}</span>
+              <div className={`text-3xl font-black ${stat.valCls}`}>{stat.value}</div>
+              <p className="text-xs text-zinc-500 mt-1">{stat.desc}</p>
             </div>
-            <p className="text-xs text-zinc-500 mt-1">
-              {tOr('regional.urbanization_desc', 'Proportion of population residing in municipal agglomerations.')}
-            </p>
-          </div>
-
-          <div
-            className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-          >
-            <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('regional.median_age', 'Median Age')}</span>
-            <div className="text-3xl font-black text-amber-600 dark:text-amber-400">
-              {wikiDossier.demographics.medianAgeYears} {tOr('country.years_unit', 'Years')}
-            </div>
-            <p className="text-xs text-zinc-500 mt-1">
-              {tOr('regional.median_age_desc', 'Continental youth demographic dividend indicator.')}
-            </p>
-          </div>
-
-          <div
-            className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
-          >
-            <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('country.life_expectancy', 'Life Expectancy')}</span>
-            <div className="text-3xl font-black text-emerald-600 dark:text-emerald-400">
-              {wikiDossier.demographics.lifeExpectancyAvg} {tOr('country.years_unit', 'Years')}
-            </div>
-            <p className="text-xs text-zinc-500 mt-1">
-              {tOr('regional.life_expectancy_desc', 'Average life expectancy at birth across member states.')}
-            </p>
-          </div>
+          ))}
         </div>
 
         {/* Trajectory Note */}
@@ -389,19 +387,11 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Language Phyla */}
             <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
               <div className="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400">
                 {tOr('regional.primary_phyla', 'Primary Language Phyla')}
               </div>
-              <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                {wikiDossier.languages.majorPhyla.map((phylum, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0" />
-                    <span>{phylum}</span>
-                  </li>
-                ))}
-              </ul>
+              <BulletList items={wikiDossier.languages.majorPhyla} dotCls="bg-indigo-500" alignTop />
             </div>
 
             {/* Vehicular Languages */}
@@ -419,14 +409,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               <div className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
                 {tOr('regional.indigenous_scripts', 'Indigenous Scripts & Orthographies')}
               </div>
-              <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-                {wikiDossier.languages.indigenousScripts.map((script, idx) => (
-                  <li key={idx} className="flex items-start gap-2">
-                    <span className="w-1.5 h-1.5 rounded-full bg-amber-500 mt-1.5 shrink-0" />
-                    <span>{script}</span>
-                  </li>
-                ))}
-              </ul>
+              <BulletList items={wikiDossier.languages.indigenousScripts} dotCls="bg-amber-500" alignTop />
             </div>
           </div>
 
@@ -540,50 +523,39 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          {/* Major Rivers */}
-          <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
-            <div className="text-xs font-mono font-bold uppercase text-cyan-600 dark:text-cyan-400">
-              {tOr('regional.major_rivers', 'Major River Basins & Waterways')}
+          {[
+            {
+              key: 'rivers',
+              surface: 'bg-white/70 dark:bg-zinc-950 border-zinc-200/80 dark:border-zinc-800/80',
+              titleCls: 'text-cyan-600 dark:text-cyan-400',
+              title: tOr('regional.major_rivers', 'Major River Basins & Waterways'),
+              items: wikiDossier.geography.majorRivers,
+              dotCls: 'bg-cyan-500',
+            },
+            {
+              key: 'biomes',
+              surface: 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800',
+              titleCls: 'text-emerald-600 dark:text-emerald-400',
+              title: tOr('regional.eco_biomes', 'Ecological Biomes'),
+              items: wikiDossier.geography.majorBiomes,
+              dotCls: 'bg-emerald-500',
+            },
+            {
+              key: 'climate',
+              surface: 'bg-zinc-50 dark:bg-zinc-950 border-zinc-200 dark:border-zinc-800',
+              titleCls: 'text-amber-600 dark:text-amber-400',
+              title: tOr('regional.climate_class', 'Climate Classifications'),
+              items: wikiDossier.geography.climateTypes,
+              dotCls: 'bg-amber-500',
+            },
+          ].map((col) => (
+            <div key={col.key} className={`p-5 rounded-2xl border space-y-3 ${col.surface}`}>
+              <div className={`text-xs font-mono font-bold uppercase ${col.titleCls}`}>
+                {col.title}
+              </div>
+              <BulletList items={col.items} dotCls={col.dotCls} />
             </div>
-            <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-              {wikiDossier.geography.majorRivers.map((riv, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-cyan-500" />
-                  <span>{riv}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Major Biomes */}
-          <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
-            <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
-              {tOr('regional.eco_biomes', 'Ecological Biomes')}
-            </div>
-            <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-              {wikiDossier.geography.majorBiomes.map((bio, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>{bio}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {/* Climate Types */}
-          <div className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 space-y-3">
-            <div className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
-              {tOr('regional.climate_class', 'Climate Classifications')}
-            </div>
-            <ul className="space-y-1.5 text-xs text-zinc-700 dark:text-zinc-300">
-              {wikiDossier.geography.climateTypes.map((clim, idx) => (
-                <li key={idx} className="flex items-center gap-2">
-                  <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-                  <span>{clim}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
+          ))}
         </div>
 
         <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-xs text-zinc-700 dark:text-zinc-300 leading-relaxed">

@@ -102,6 +102,9 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
   const ed = useLocaleNamespace('editorial');
   const countryCalmClass = resolveRegionCalmSurfaceClass(countryCalmBg);
 
+  const fmtDec = (val: number | null | undefined, digits: number, suffix = ''): string =>
+    val === null || val === undefined || !Number.isFinite(val) ? '—' : `${val.toFixed(digits)}${suffix}`;
+
   const navigateToHeritageSite = (unescoId: number) => {
     navigateToAtlasRoute(`heritage?id=${unescoId}`, onNavigateTab);
   };
@@ -127,84 +130,62 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
       {activeTab === 'economy' && (
         <div className="space-y-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            <div
-              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
-            >
-              <span className="text-xs text-zinc-500 font-medium">{tOr('country.real_gdp_growth', 'Real GDP Growth')}</span>
-              <div
-                className={`text-xl font-bold font-mono tabular-nums ${
-                  gdpGrowth === null || gdpGrowth === undefined || Number.isNaN(gdpGrowth)
+            {[
+              {
+                id: 'NY.GDP.MKTP.KD.ZG',
+                label: tOr('country.real_gdp_growth', 'Real GDP Growth'),
+                value:
+                  gdpGrowth === null || gdpGrowth === undefined || !Number.isFinite(gdpGrowth)
+                    ? '—'
+                    : `${gdpGrowth > 0 ? '+' : ''}${gdpGrowth.toFixed(1)}%`,
+                valCls:
+                  gdpGrowth === null || gdpGrowth === undefined || !Number.isFinite(gdpGrowth)
                     ? 'text-zinc-500 dark:text-zinc-400'
                     : gdpGrowth < 0
                       ? 'text-rose-600 dark:text-rose-400'
-                      : 'text-emerald-600 dark:text-emerald-400'
-                }`}
+                      : 'text-emerald-600 dark:text-emerald-400',
+                btnCls: 'text-emerald-700 dark:text-emerald-400 focus-visible:ring-emerald-500',
+              },
+              {
+                id: 'FP.CPI.TOTL.ZG',
+                label: tOr('country.annual_inflation', 'Annual Inflation (CPI)'),
+                value: formatPercentage(inflation),
+                valCls: 'text-amber-600 dark:text-amber-400',
+                btnCls: 'text-amber-700 dark:text-amber-400 focus-visible:ring-amber-500',
+              },
+              {
+                id: 'GC.DOD.TOTL.GD.ZS',
+                label: tOr('country.govt_debt_gdp', 'General Govt Debt / GDP'),
+                value: formatPercentage(debtGdp),
+                valCls: 'text-rose-600 dark:text-rose-400',
+                btnCls: 'text-rose-700 dark:text-rose-400 focus-visible:ring-rose-500',
+              },
+              {
+                id: 'NE.TRD.GNFS.ZS',
+                label: tOr('country.trade_openness', 'Trade Openness (% GDP)'),
+                value: formatPercentage(atlas.getIndicatorValue(entity.id, 'NE.TRD.GNFS.ZS')),
+                valCls: 'text-cyan-600 dark:text-cyan-400',
+                btnCls: 'text-cyan-700 dark:text-cyan-400 focus-visible:ring-cyan-500',
+              },
+            ].map((card) => (
+              <div
+                key={card.id}
+                className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
               >
-                {gdpGrowth === null || gdpGrowth === undefined || Number.isNaN(gdpGrowth)
-                  ? '—'
-                  : `${gdpGrowth > 0 ? '+' : ''}${gdpGrowth.toFixed(1)}%`}
+                <span className="text-xs text-zinc-500 font-medium">{card.label}</span>
+                <div className={`text-xl font-bold font-mono tabular-nums ${card.valCls}`}>{card.value}</div>
+                <div className="flex items-center justify-between gap-2 pt-0.5">
+                  <DataSourceBadge entityId={entity.id} indicatorId={card.id} />
+                  <button
+                    type="button"
+                    onClick={() => drillToIndicator(card.id)}
+                    className={`text-3xs font-mono font-semibold hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 ${card.btnCls}`}
+                  >
+                    {tOr('country.rankings_link', 'Rankings ↗')}
+                  </button>
+                </div>
               </div>
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <DataSourceBadge entityId={entity.id} indicatorId="NY.GDP.MKTP.KD.ZG" />
-                <button
-                  type="button"
-                  onClick={() => drillToIndicator('NY.GDP.MKTP.KD.ZG')}
-                  className="text-3xs font-mono font-semibold text-emerald-700 dark:text-emerald-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500"
-                >
-                  {tOr('country.rankings_link', 'Rankings ↗')}
-                </button>
-              </div>
-            </div>
-            <div
-              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
-            >
-              <span className="text-xs text-zinc-500 font-medium">{tOr('country.annual_inflation', 'Annual Inflation (CPI)')}</span>
-              <div className="text-xl font-bold font-mono tabular-nums text-amber-600 dark:text-amber-400">{formatPercentage(inflation)}</div>
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <DataSourceBadge entityId={entity.id} indicatorId="FP.CPI.TOTL.ZG" />
-                <button
-                  type="button"
-                  onClick={() => drillToIndicator('FP.CPI.TOTL.ZG')}
-                  className="text-3xs font-mono font-semibold text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
-                >
-                  {tOr('country.rankings_link', 'Rankings ↗')}
-                </button>
-              </div>
-            </div>
-            <div
-              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
-            >
-              <span className="text-xs text-zinc-500 font-medium">{tOr('country.govt_debt_gdp', 'General Govt Debt / GDP')}</span>
-              <div className="text-xl font-bold font-mono tabular-nums text-rose-600 dark:text-rose-400">{formatPercentage(debtGdp)}</div>
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <DataSourceBadge entityId={entity.id} indicatorId="GC.DOD.TOTL.GD.ZS" />
-                <button
-                  type="button"
-                  onClick={() => drillToIndicator('GC.DOD.TOTL.GD.ZS')}
-                  className="text-3xs font-mono font-semibold text-rose-700 dark:text-rose-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-500"
-                >
-                  {tOr('country.rankings_link', 'Rankings ↗')}
-                </button>
-              </div>
-            </div>
-            <div
-              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-4 space-y-1 shadow-xs transition-colors ${countryCalmClass}`}
-            >
-              <span className="text-xs text-zinc-500 font-medium">{tOr('country.trade_openness', 'Trade Openness (% GDP)')}</span>
-              <div className="text-xl font-bold font-mono tabular-nums text-cyan-600 dark:text-cyan-400">
-                {formatPercentage(atlas.getIndicatorValue(entity.id, 'NE.TRD.GNFS.ZS'))}
-              </div>
-              <div className="flex items-center justify-between gap-2 pt-0.5">
-                <DataSourceBadge entityId={entity.id} indicatorId="NE.TRD.GNFS.ZS" />
-                <button
-                  type="button"
-                  onClick={() => drillToIndicator('NE.TRD.GNFS.ZS')}
-                  className="text-3xs font-mono font-semibold text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
-                >
-                  {tOr('country.rankings_link', 'Rankings ↗')}
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Macroeconomic Detail Chart */}
@@ -439,110 +420,99 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
         </div>
       )}
 
-      {/* TAB 3: DEMOGRAPHICS */}
-      {activeTab === 'demographics' && (
+      {/* TABS 3–5: DEMOGRAPHICS / HEALTH & EDUCATION / INFRASTRUCTURE & TECH */}
+      {(activeTab === 'demographics' || activeTab === 'health_edu' || activeTab === 'infrastructure') && (
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.fertility_rate', 'Fertility Rate')}</span>
-            <div className="text-2xl font-bold font-mono text-indigo-600 dark:text-indigo-400">
-              {(atlas.getIndicatorValue(entity.id, 'SP.DYN.TFRT.IN') || 4.2).toFixed(2)}
+          {(activeTab === 'demographics'
+            ? [
+                {
+                  key: 'fertility',
+                  label: tOr('country.fertility_rate', 'Fertility Rate'),
+                  value: fmtDec(atlas.getIndicatorValue(entity.id, 'SP.DYN.TFRT.IN'), 2),
+                  valCls: 'text-indigo-600 dark:text-indigo-400',
+                  sub: tOr('country.fertility_sub', 'Births per woman (UN Population Division)'),
+                  indicatorId: 'SP.DYN.TFRT.IN',
+                },
+                {
+                  key: 'urban',
+                  label: tOr('country.urban_pop_share', 'Urban Population Share'),
+                  value: formatPercentage(atlas.getIndicatorValue(entity.id, 'SP.URB.TOTL.IN.ZS')),
+                  valCls: 'text-cyan-600 dark:text-cyan-400',
+                  sub: tOr('country.urban_sub', 'Metropolitan and urban agglomerations'),
+                  indicatorId: 'SP.URB.TOTL.IN.ZS',
+                },
+                {
+                  key: 'migration',
+                  label: tOr('country.net_migration_rate', 'Net Migration Rate'),
+                  value: fmtDec(atlas.getIndicatorValue(entity.id, 'SM.POP.NETM'), 1, ' / 1k'),
+                  valCls: 'text-zinc-800 dark:text-zinc-200',
+                  sub: tOr('country.migration_sub', 'Annual net migrants per 1,000 population'),
+                },
+              ]
+            : activeTab === 'health_edu'
+              ? [
+                  {
+                    key: 'life',
+                    label: tOr('country.life_expectancy', 'Life Expectancy at Birth'),
+                    value: fmtDec(life, 1, ` ${tOr('country.years_unit', 'Years')}`),
+                    valCls: 'text-emerald-600 dark:text-emerald-400',
+                    sub: tOr('country.life_sub', 'WHO & UN DESA 2024 Estimates'),
+                    indicatorId: 'SP.DYN.LE00.IN',
+                  },
+                  {
+                    key: 'literacy',
+                    label: tOr('country.adult_literacy', 'Adult Literacy Rate'),
+                    value: formatPercentage(literacy),
+                    valCls: 'text-cyan-600 dark:text-cyan-400',
+                    sub: tOr('country.literacy_sub', 'Population aged 15 and above (UNESCO UIS)'),
+                    indicatorId: 'SE.ADT.LITR.ZS',
+                  },
+                  {
+                    key: 'infant',
+                    label: tOr('country.infant_mortality', 'Infant Mortality Rate'),
+                    value: fmtDec(atlas.getIndicatorValue(entity.id, 'SP.DYN.IMRT.IN'), 1),
+                    valCls: 'text-rose-600 dark:text-rose-400',
+                    sub: tOr('country.infant_sub', 'Deaths per 1,000 live births'),
+                    indicatorId: 'SP.DYN.IMRT.IN',
+                  },
+                ]
+              : [
+                  {
+                    key: 'electricity',
+                    label: tOr('country.electricity_access', 'Electricity Access Rate'),
+                    value: formatPercentage(electricity),
+                    valCls: 'text-yellow-600 dark:text-yellow-400',
+                    sub: tOr('country.electricity_sub', 'Electrification across grid and mini-grid'),
+                    indicatorId: 'EG.ELC.ACCS.ZS',
+                  },
+                  {
+                    key: 'renewable',
+                    label: tOr('country.renewable_energy_share', 'Renewable Energy Share'),
+                    value: formatPercentage(atlas.getIndicatorValue(entity.id, 'EG.FEC.RNEW.ZS')),
+                    valCls: 'text-emerald-600 dark:text-emerald-400',
+                    sub: tOr('country.renewable_sub', 'Hydro, solar, wind, and geothermal share'),
+                    indicatorId: 'EG.FEC.RNEW.ZS',
+                  },
+                  {
+                    key: 'mobile',
+                    label: tOr('country.mobile_subscriptions', 'Mobile Subscriptions'),
+                    value: fmtDec(atlas.getIndicatorValue(entity.id, 'IT.CEL.SETS.P2'), 1, ' / 100'),
+                    valCls: 'text-cyan-600 dark:text-cyan-400',
+                    sub: tOr('country.mobile_sub', 'Active cellular subscriptions per 100 people'),
+                    indicatorId: 'IT.CEL.SETS.P2',
+                  },
+                ]
+          ).map((card) => (
+            <div
+              key={card.key}
+              className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
+            >
+              <span className="text-xs text-zinc-500 font-medium">{card.label}</span>
+              <div className={`text-2xl font-bold font-mono tabular-nums ${card.valCls}`}>{card.value}</div>
+              <p className="text-xs text-zinc-600 dark:text-zinc-400">{card.sub}</p>
+              {card.indicatorId && <DataSourceBadge entityId={entity.id} indicatorId={card.indicatorId} />}
             </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.fertility_sub', 'Births per woman (UN Population Division)')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.TFRT.IN" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.urban_pop_share', 'Urban Population Share')}</span>
-            <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
-              {formatPercentage(atlas.getIndicatorValue(entity.id, 'SP.URB.TOTL.IN.ZS'))}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.urban_sub', 'Metropolitan and urban agglomerations')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="SP.URB.TOTL.IN.ZS" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.net_migration_rate', 'Net Migration Rate')}</span>
-            <div className="text-2xl font-bold font-mono text-zinc-800 dark:text-zinc-200">
-              {(atlas.getIndicatorValue(entity.id, 'SM.POP.NETM') || -0.8).toFixed(1)} / 1k
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.migration_sub', 'Annual net migrants per 1,000 population')}</p>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 4: HEALTH & EDUCATION */}
-      {activeTab === 'health_edu' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.life_expectancy', 'Life Expectancy at Birth')}</span>
-            <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              {(life || 63).toFixed(1)} {tOr('country.years_unit', 'Years')}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.life_sub', 'WHO & UN DESA 2024 Estimates')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.LE00.IN" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.adult_literacy', 'Adult Literacy Rate')}</span>
-            <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
-              {formatPercentage(literacy)}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.literacy_sub', 'Population aged 15 and above (UNESCO UIS)')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="SE.ADT.LITR.ZS" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.infant_mortality', 'Infant Mortality Rate')}</span>
-            <div className="text-2xl font-bold font-mono text-rose-600 dark:text-rose-400">
-              {(atlas.getIndicatorValue(entity.id, 'SP.DYN.IMRT.IN') || 38.5).toFixed(1)}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.infant_sub', 'Deaths per 1,000 live births')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="SP.DYN.IMRT.IN" />
-          </div>
-        </div>
-      )}
-
-      {/* TAB 5: INFRASTRUCTURE & TECH */}
-      {activeTab === 'infrastructure' && (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.electricity_access', 'Electricity Access Rate')}</span>
-            <div className="text-2xl font-bold font-mono text-yellow-600 dark:text-yellow-400">
-              {formatPercentage(electricity)}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.electricity_sub', 'Electrification across grid and mini-grid')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="EG.ELC.ACCS.ZS" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.renewable_energy_share', 'Renewable Energy Share')}</span>
-            <div className="text-2xl font-bold font-mono text-emerald-600 dark:text-emerald-400">
-              {formatPercentage(atlas.getIndicatorValue(entity.id, 'EG.FEC.RNEW.ZS'))}
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.renewable_sub', 'Hydro, solar, wind, and geothermal share')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="EG.FEC.RNEW.ZS" />
-          </div>
-          <div
-            className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-5 space-y-2 shadow-xs transition-colors ${countryCalmClass}`}
-          >
-            <span className="text-xs text-zinc-500 font-medium">{tOr('country.mobile_subscriptions', 'Mobile Subscriptions')}</span>
-            <div className="text-2xl font-bold font-mono text-cyan-600 dark:text-cyan-400">
-              {(atlas.getIndicatorValue(entity.id, 'IT.CEL.SETS.P2') || 98.4).toFixed(1)} / 100
-            </div>
-            <p className="text-xs text-zinc-600 dark:text-zinc-400">{tOr('country.mobile_sub', 'Active cellular subscriptions per 100 people')}</p>
-            <DataSourceBadge entityId={entity.id} indicatorId="IT.CEL.SETS.P2" />
-          </div>
+          ))}
         </div>
       )}
 

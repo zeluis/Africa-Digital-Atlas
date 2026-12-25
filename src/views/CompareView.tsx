@@ -9,6 +9,7 @@ import {
 } from '../utils/motion';
 import { atlas } from '../data/atlas-store';
 import { getRegionCalmClass, resolveAfricanRegion } from '../data/unGeoschemeColors';
+import { REGION_KEY_MAP } from '../data/countryMetadataI18n';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
@@ -89,13 +90,6 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const obsRevision = useAtlasObservationRevision();
   const tOr = useTOr();
   const indNs = useLocaleNamespace('indicators');
-  const REGION_KEY_MAP: Record<string, string> = {
-    'Northern Africa': 'nav.northern_africa',
-    'Western Africa': 'nav.western_africa',
-    'Central Africa': 'nav.central_africa',
-    'Eastern Africa': 'nav.eastern_africa',
-    'Southern Africa': 'nav.southern_africa',
-  };
 
   const initialCountriesKey = (initialCountries && initialCountries.length > 0 ? initialCountries : DEFAULT_COMPARE_IDS)
     .map((id) => String(id || '').trim().toUpperCase())

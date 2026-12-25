@@ -16,6 +16,7 @@ import {
   CountryQualityAlertBanner,
 } from '../components/country/CountryHeroMetrics';
 import { getRegionCalmClass, getCountryRegionTonalPalette, resolveAfricanRegion } from '../data/unGeoschemeColors';
+import { localizeRegion as localizeMetadataRegion } from '../data/countryMetadataI18n';
 import { useTranslation, useTOr } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { useSavedEntities } from '../contexts/SavedEntitiesContext';
@@ -46,8 +47,8 @@ import {
   subscribeSlaveVoyagesPorts
 } from '../data/slaveVoyagesPorts';
 import { REGIONAL_ROUTE_FLOWS } from '../data/slaveVoyagesData';
-import { useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
-import { useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
+import { ensureMotherTonguesAudioLoaded, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
+import { ensureEthnicToCountryMapLoaded, useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
 import {
   formatPopulation,
   formatGDP,
@@ -140,13 +141,6 @@ export const CountryView: React.FC<CountryViewProps> = ({
 }) => {
   const { t, language, isRTL } = useTranslation();
   const tOr = useTOr();
-  const REGION_KEY_MAP: Record<string, string> = {
-    'Northern Africa': 'nav.northern_africa',
-    'Western Africa': 'nav.western_africa',
-    'Central Africa': 'nav.central_africa',
-    'Eastern Africa': 'nav.eastern_africa',
-    'Southern Africa': 'nav.southern_africa',
-  };
   const offlineSummaryPack = useOfflineLanguageSummary(language);
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
@@ -193,6 +187,8 @@ export const CountryView: React.FC<CountryViewProps> = ({
     ensureDetailedKingdomsLoaded();
     ensureSlaveVoyagesPortsLoaded();
     ensureArchivalCartographyLoaded();
+    void ensureMotherTonguesAudioLoaded();
+    void ensureEthnicToCountryMapLoaded();
     return unsubObservatory;
   }, [entityId]);
   
@@ -294,8 +290,7 @@ export const CountryView: React.FC<CountryViewProps> = ({
   const activeGroupSubTabs = GROUP_SUBTABS[activeGroup];
   const regionPalette = getCountryRegionTonalPalette(entity.id);
   const countryCalmClass = getRegionCalmClass(entity.region);
-  const canonicalRegionKey = REGION_KEY_MAP[resolveAfricanRegion(entity.region)];
-  const localizedRegion = canonicalRegionKey ? tOr(canonicalRegionKey, entity.region) : entity.region;
+  const localizedRegion = localizeMetadataRegion(resolveAfricanRegion(entity.region), tOr) || entity.region;
 
   const navigateObservatoryTab = (target: string) => {
     navigateToAtlasRoute(target, onNavigateTab);
