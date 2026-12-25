@@ -1077,4 +1077,23 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(read('src', 'data', 'reportsDataLoader.ts')).toContain('export async function ensureManifestExtrasLoaded');
     expect(read('src', 'components', 'OrganizationLogo.tsx')).toContain('export const ensureOrgMetadataLoaded');
   });
+
+  it('Wave 55: lazy-loads AnalyticsView non-default tabs, guards LanguagesView empty states, and verifies res.ok in warmDeferredJson', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const analyticsSrc = read('src', 'views', 'AnalyticsView.tsx');
+    expect(analyticsSrc).toContain('lazyWithRetry(');
+    expect(analyticsSrc).toContain("import('../components/analytics/AnalyticsTimeSeriesTab')");
+    expect(analyticsSrc).toContain("import('../components/analytics/AnalyticsCorrelationTab')");
+
+    const langSrc = read('src', 'views', 'LanguagesView.tsx');
+    expect(langSrc).toContain('const languagesCatalogLoaded = useLanguagesCatalogLoaded();');
+    expect(langSrc).toContain('!languagesCatalogLoaded && LANGUAGE_FAMILIES.length === 0');
+    expect(langSrc).toContain('!languagesCatalogLoaded && INDIGENOUS_LINGUA_FRANCAS.length === 0');
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    expect(pinSrc).toContain('async function warmDeferredJson(');
+    expect(pinSrc).toContain('if (!res.ok)');
+    expect(pinSrc).toContain('warmDeferredJson(');
+  });
 });

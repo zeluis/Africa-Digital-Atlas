@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
@@ -15,8 +16,14 @@ import {
 import { IndicatorDefinition, AtlasEntity, Observation } from '../data/types';
 import { IndicatorQuickSearch } from '../components/IndicatorQuickSearch';
 import { AnalyticsRankingsTable } from '../components/analytics/AnalyticsRankingsTable';
-import { AnalyticsTimeSeriesTab } from '../components/analytics/AnalyticsTimeSeriesTab';
-import { AnalyticsCorrelationTab } from '../components/analytics/AnalyticsCorrelationTab';
+const AnalyticsTimeSeriesTab = lazyWithRetry(
+  () => import('../components/analytics/AnalyticsTimeSeriesTab').then(m => ({ default: m.AnalyticsTimeSeriesTab })),
+  'AnalyticsTimeSeriesTab'
+);
+const AnalyticsCorrelationTab = lazyWithRetry(
+  () => import('../components/analytics/AnalyticsCorrelationTab').then(m => ({ default: m.AnalyticsCorrelationTab })),
+  'AnalyticsCorrelationTab'
+);
 import { downloadFile, escapeCsvCell } from '../utils/exportUtils';
 import { exportDatasetSliceBibTeX, exportDatasetSliceRIS } from '../utils/academicExport';
 import { formatValueByUnit } from '../data/atlas-formatters';
@@ -605,35 +612,39 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 2: TIME SERIES */}
       {activeTab === 'timeseries' && (
-        <AnalyticsTimeSeriesTab
-          currentIndicator={currentIndicator}
-          selectedIndicatorId={selectedIndicatorId}
-          selectedCountries={selectedCountries}
-          onChangeSelectedCountries={setSelectedCountries}
-          validSavedCountries={validSavedCountries}
-          allEntities={allEntities}
-          timeSeriesData={timeSeriesData}
-          prefersReducedMotion={prefersReducedMotion}
-          loadSavedLabel={tOr('analytics.load_saved', 'Load Saved')}
-          onNavigateTab={onNavigateTab}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('analytics.loading_timeseries', 'Loading Time Series Explorer...')}</div>}>
+          <AnalyticsTimeSeriesTab
+            currentIndicator={currentIndicator}
+            selectedIndicatorId={selectedIndicatorId}
+            selectedCountries={selectedCountries}
+            onChangeSelectedCountries={setSelectedCountries}
+            validSavedCountries={validSavedCountries}
+            allEntities={allEntities}
+            timeSeriesData={timeSeriesData}
+            prefersReducedMotion={prefersReducedMotion}
+            loadSavedLabel={tOr('analytics.load_saved', 'Load Saved')}
+            onNavigateTab={onNavigateTab}
+          />
+        </Suspense>
       )}
 
       {/* VIEW MODE 3: BIVARIATE CORRELATION EXPLORER & REGRESSION WORKBENCH */}
       {activeTab === 'correlation' && (
-        <AnalyticsCorrelationTab
-          corrIndicatorX={corrIndicatorX}
-          corrIndicatorY={corrIndicatorY}
-          onUpdateCorrAxes={updateCorrAxes}
-          allIndicators={allIndicators}
-          correlationData={correlationData}
-          correlationStats={correlationStats}
-          prefersReducedMotion={prefersReducedMotion}
-          visualizeMapLabel={tOr('analytics.visualize_map', 'Visualize on Map ↗')}
-          onSelectCountry={onSelectCountry}
-          onVisualizeBivariateOnMap={handleVisualizeBivariateOnMap}
-          onNavigateTab={onNavigateTab}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('analytics.loading_correlation', 'Loading Bivariate Correlation Workbench...')}</div>}>
+          <AnalyticsCorrelationTab
+            corrIndicatorX={corrIndicatorX}
+            corrIndicatorY={corrIndicatorY}
+            onUpdateCorrAxes={updateCorrAxes}
+            allIndicators={allIndicators}
+            correlationData={correlationData}
+            correlationStats={correlationStats}
+            prefersReducedMotion={prefersReducedMotion}
+            visualizeMapLabel={tOr('analytics.visualize_map', 'Visualize on Map ↗')}
+            onSelectCountry={onSelectCountry}
+            onVisualizeBivariateOnMap={handleVisualizeBivariateOnMap}
+            onNavigateTab={onNavigateTab}
+          />
+        </Suspense>
       )}
       </AnimatedTabPanel>
       </div>

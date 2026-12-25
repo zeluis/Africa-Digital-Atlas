@@ -1,14 +1,14 @@
 {
   "schema": "afriata.snapshot.v1",
   "name": "v2026.12.25-V-1",
-  "createdAt": "2026-12-25T16:47:15.832Z",
+  "createdAt": "2026-12-25T20:59:43.587Z",
   "nodeVersion": "v22.24.0",
   "verifiedChecks": false,
   "includedFullBuildAudit": false,
   "archive": {
     "file": "v2026.12.25-V-1.tar.gz",
-    "bytes": 17768803,
-    "sha256": "67875825bdab7850c4b97d1efebe7a4a31ead837ad0563b2d166ac0e318a3766",
+    "bytes": 17769220,
+    "sha256": "60a617a867a37b720000431cdf0ad8c6669495a86e9f78d8352db27ecc2cf66d",
     "fileCount": 970
   },
   "git": null,

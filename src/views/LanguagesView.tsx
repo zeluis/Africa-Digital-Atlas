@@ -68,7 +68,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   onNavigateTab
 }) => {
   useCountrySilhouettesLoaded();
-  useLanguagesCatalogLoaded();
+  const languagesCatalogLoaded = useLanguagesCatalogLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
   const typologyLoaded = useAfricanTypologyLoaded();
   const prefersReducedMotion = usePrefersReducedMotion();
@@ -269,6 +269,11 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             onSelectLanguage={handleSelectWaveformLang}
           />
 
+          {!languagesCatalogLoaded && LANGUAGE_FAMILIES.length === 0 ? (
+            <div className="p-12 text-center text-xs font-mono text-zinc-500 dark:text-zinc-400">
+              {tOr('languages.loading_families', 'Loading African Language Families...')}
+            </div>
+          ) : (
           <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {LANGUAGE_FAMILIES.map(family => {
               const greeting = LANGUAGE_FAMILY_GREETINGS[family.id];
@@ -353,6 +358,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
               );
             })}
           </div>
+          )}
 
           {/* Detailed Selected Family Deep Dive */}
           {(() => {
@@ -495,6 +501,11 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB 2: INDIGENOUS LINGUA FRANCAS */}
       {activeTab === 'lingua-francas' && (
+        !languagesCatalogLoaded && INDIGENOUS_LINGUA_FRANCAS.length === 0 ? (
+          <div className="p-12 text-center text-xs font-mono text-zinc-500 dark:text-zinc-400">
+            {tOr('languages.loading_lingua_francas', 'Loading Indigenous Lingua Francas...')}
+          </div>
+        ) : (
         <div className="density-grid grid grid-cols-1 md:grid-cols-2 gap-6">
           {INDIGENOUS_LINGUA_FRANCAS.map(lf => {
             const voiceEntry = AFRICAN_MOTHER_TONGUES[lf.motherTongueId];
@@ -578,6 +589,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
             );
           })}
         </div>
+        )
       )}
 
       {/* TAB 3: 54 COUNTRIES LANGUAGE MATRIX */}

@@ -250,7 +250,7 @@ describe('Passes A-D modularization, pan/zoom unification, and cross-view synerg
       </LazyMotion>
     );
 
-    const bivMapBtn = screen.getByRole('button', { name: /Visualize on Map/i });
+    const bivMapBtn = await screen.findByRole('button', { name: /Visualize on Map/i });
     fireEvent.click(bivMapBtn);
     expect(onNavigateAnalytics).toHaveBeenCalledWith(
       'map?mode=bivariate&corrX=NY.GDP.PCAP.CD&corrY=SP.DYN.LE00.IN'

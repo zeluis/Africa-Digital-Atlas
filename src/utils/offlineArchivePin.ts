@@ -14,6 +14,13 @@ export { OFFLINE_ARCHIVE_CACHE_NAME, DEFERRED_ATLAS_DATA_CACHE_NAME };
 export const OFFLINE_PIN_CHANGED_EVENT = 'afriata-offline-pin-changed';
 const TIER_PIN_MARKER_PREFIX = '__tier_pinned__:';
 
+async function warmDeferredJson(url: string): Promise<void> {
+  const res = await fetchWithTimeout(url, { credentials: 'same-origin', timeoutMs: 8000 });
+  if (!res.ok) {
+    throw new Error(`Failed to cache deferred asset (${res.status}): ${url}`);
+  }
+}
+
 export type OfflineArchiveTierId = 'vectors' | 'cartography' | 'scholarly';
 
 export interface OfflineArchiveTierDescriptor {
@@ -368,13 +375,11 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
           Promise.all([
             import('../data/methodologyDossierData').then((m) => m.ensureMethodologyDetailsLoaded()),
             import('../components/OrganizationLogo').then((m) => m.ensureOrgMetadataLoaded()),
-            fetchWithTimeout(
-              resolveLazyAssetUrl(() => new URL('../data/storytellingGallerySlides.json', import.meta.url).href),
-              { credentials: 'same-origin', timeoutMs: 8000 }
+            warmDeferredJson(
+              resolveLazyAssetUrl(() => new URL('../data/storytellingGallerySlides.json', import.meta.url).href)
             ),
-            fetchWithTimeout(
-              resolveLazyAssetUrl(() => new URL('../data/notebookSampleTemplates.json', import.meta.url).href),
-              { credentials: 'same-origin', timeoutMs: 8000 }
+            warmDeferredJson(
+              resolveLazyAssetUrl(() => new URL('../data/notebookSampleTemplates.json', import.meta.url).href)
             ),
           ]),
       },
