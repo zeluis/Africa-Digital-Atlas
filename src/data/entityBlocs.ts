@@ -2,7 +2,11 @@
  * Africa Data Atlas v1.3 - 21 Sovereign and Regional Entity Blocs
  * Harmonized classifications covering continental groupings, income tiers,
  * resource intensity profiles, and Regional Economic Communities (RECs).
+ * Descriptive metadata (descriptions, headquarters, founding years) is
+ * hydrated lazily from entityBlocsDetails.json on demand.
  */
+
+import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
 export type EntityBlocId =
   // Continental & Income Tiers
@@ -29,7 +33,7 @@ export type EntityBlocId =
   | 'IGAD'     // Intergovernmental Authority on Development (8)
   | 'CwA';     // G20 Compact with Africa (13)
 
-export type BlocCategory = 
+export type BlocCategory =
   | 'Continental Tiers'
   | 'Income & Vulnerability'
   | 'Resource Intensity'
@@ -49,288 +53,77 @@ export interface EntityBlocDefinition {
   color: string;
 }
 
-export const ENTITY_BLOCS: Record<EntityBlocId, EntityBlocDefinition> = {
-  // 1. Continental Tiers
-  NOA: {
-    id: 'NOA',
-    name: 'Northern Africa Regional Tier',
-    shortName: 'North Africa',
-    category: 'Continental Tiers',
-    description: 'Sovereign nations bordering the Mediterranean and Sahara northern rim.',
-    memberCount: 6,
-    memberIso3s: ['DZA', 'EGY', 'LBY', 'MAR', 'SDN', 'TUN'],
-    color: '#0284c7'
-  },
-  SSA: {
-    id: 'SSA',
-    name: 'Sub-Saharan Africa Regional Tier',
-    shortName: 'Sub-Saharan Africa',
-    category: 'Continental Tiers',
-    description: '48 continental and island sovereign nations south of the Sahara desert.',
-    memberCount: 48,
-    memberIso3s: [
-      'AGO', 'BEN', 'BWA', 'BFA', 'BDI', 'CMR', 'CPV', 'CAF', 'TCD', 'COM',
-      'COG', 'COD', 'CIV', 'DJI', 'GNQ', 'ERI', 'SWZ', 'ETH', 'GAB', 'GMB',
-      'GHA', 'GIN', 'GNB', 'KEN', 'LSO', 'LBR', 'MDG', 'MWI', 'MLI', 'MRT',
-      'MUS', 'MOZ', 'NAM', 'NER', 'NGA', 'RWA', 'STP', 'SEN', 'SYC', 'SLE',
-      'SOM', 'ZAF', 'SSD', 'TZA', 'TGO', 'UGA', 'ZMB', 'ZWE'
-    ],
-    color: '#10b981'
-  },
+interface EntityBlocDetailsEntry {
+  description?: string;
+  headquarters?: string;
+  establishedYear?: number;
+}
 
-  // 2. Income & Vulnerability
-  MIC: {
-    id: 'MIC',
-    name: 'Middle-Income African Economies',
-    shortName: 'Middle-Income (MIC)',
-    category: 'Income & Vulnerability',
-    description: 'Nations categorized in lower-middle and upper-middle income brackets by the World Bank.',
-    memberCount: 21,
-    memberIso3s: [
-      'DZA', 'AGO', 'BWA', 'CPV', 'CMR', 'COG', 'CIV', 'DJI', 'EGY', 'GNQ',
-      'SWZ', 'GAB', 'GHA', 'KEN', 'LSO', 'MRT', 'MUS', 'MAR', 'NAM', 'NGA',
-      'SEN', 'ZAF', 'TUN'
-    ],
-    color: '#3b82f6'
-  },
-  LIC: {
-    id: 'LIC',
-    name: 'Low-Income African Economies',
-    shortName: 'Low-Income (LIC)',
-    category: 'Income & Vulnerability',
-    description: 'Economies with GNI per capita beneath the World Bank low-income operational threshold.',
-    memberCount: 23,
-    memberIso3s: [
-      'BDI', 'BFA', 'CAF', 'TCD', 'COM', 'COD', 'ERI', 'ETH', 'GMB', 'GIN',
-      'GNB', 'LBR', 'MDG', 'MWI', 'MLI', 'MOZ', 'NER', 'RWA', 'SLE', 'SOM',
-      'SSD', 'SDN', 'TGO', 'UGA', 'ZMB'
-    ],
-    color: '#f59e0b'
-  },
-  CFS: {
-    id: 'CFS',
-    name: 'Countries in Fragile & Conflict-Affected Situations',
-    shortName: 'Fragile Situations (CFS)',
-    category: 'Income & Vulnerability',
-    description: 'Nations facing institutional, governance, peacebuilding or climate-fragility headwinds.',
-    memberCount: 19,
-    memberIso3s: [
-      'BDI', 'BFA', 'CMR', 'CAF', 'TCD', 'COM', 'COG', 'COD', 'ERI', 'GNB',
-      'LBR', 'LBY', 'MLI', 'MOZ', 'NER', 'NGA', 'SOM', 'SSD', 'SDN', 'ZWE'
-    ],
-    color: '#ef4444'
-  },
+type CompactBlocTuple = [
+  id: EntityBlocId,
+  name: string,
+  shortName: string,
+  category: BlocCategory,
+  memberCount: number,
+  memberIso3s: string[],
+  color: string
+];
 
-  // 3. Resource Intensity Profiles
-  OEC: {
-    id: 'OEC',
-    name: 'Oil-Exporting African Economies',
-    shortName: 'Oil Exporters (OEC)',
-    category: 'Resource Intensity',
-    description: 'Major hydrocarbons and petroleum producer nations where fuel exports dominate current account revenues.',
-    memberCount: 8,
-    memberIso3s: ['DZA', 'AGO', 'TCD', 'COG', 'GNQ', 'GAB', 'LBY', 'NGA'],
-    color: '#8b5cf6'
-  },
-  ORIC: {
-    id: 'ORIC',
-    name: 'Other Resource-Intensive Economies',
-    shortName: 'Mineral / Resource Rich',
-    category: 'Resource Intensity',
-    description: 'Nations with high mineral, metal, and critical raw materials extraction shares (copper, cobalt, gold, diamonds).',
-    memberCount: 15,
-    memberIso3s: [
-      'BWA', 'BFA', 'CAF', 'COD', 'GHA', 'GIN', 'LBR', 'MLI', 'MRT', 'NAM',
-      'NER', 'SLE', 'ZAF', 'ZMB', 'ZWE'
-    ],
-    color: '#d97706'
-  },
-  NRIC: {
-    id: 'NRIC',
-    name: 'Non-Resource Intensive Economies',
-    shortName: 'Diversified / Non-Resource',
-    category: 'Resource Intensity',
-    description: 'Economies driven primarily by agriculture, services, manufacturing, technology, and regional transit.',
-    memberCount: 22,
-    memberIso3s: [
-      'BEN', 'BDI', 'CPV', 'COM', 'CIV', 'DJI', 'EGY', 'ERI', 'ETH', 'GMB',
-      'GNB', 'KEN', 'LSO', 'MDG', 'MWI', 'MUS', 'MAR', 'RWA', 'STP', 'SEN',
-      'SYC', 'SOM', 'SWZ', 'TZA', 'TGO', 'TUN', 'UGA'
-    ],
-    color: '#06b6d4'
-  },
+const ENTITY_BLOC_TUPLES: CompactBlocTuple[] = [
+  ['NOA', 'Northern Africa Regional Tier', 'North Africa', 'Continental Tiers', 6, ['DZA', 'EGY', 'LBY', 'MAR', 'SDN', 'TUN'], '#0284c7'],
+  ['SSA', 'Sub-Saharan Africa Regional Tier', 'Sub-Saharan Africa', 'Continental Tiers', 48, ['AGO', 'BEN', 'BWA', 'BFA', 'BDI', 'CMR', 'CPV', 'CAF', 'TCD', 'COM', 'COG', 'COD', 'CIV', 'DJI', 'GNQ', 'ERI', 'SWZ', 'ETH', 'GAB', 'GMB', 'GHA', 'GIN', 'GNB', 'KEN', 'LSO', 'LBR', 'MDG', 'MWI', 'MLI', 'MRT', 'MUS', 'MOZ', 'NAM', 'NER', 'NGA', 'RWA', 'STP', 'SEN', 'SYC', 'SLE', 'SOM', 'ZAF', 'SSD', 'TZA', 'TGO', 'UGA', 'ZMB', 'ZWE'], '#10b981'],
+  ['MIC', 'Middle-Income African Economies', 'Middle-Income (MIC)', 'Income & Vulnerability', 21, ['DZA', 'AGO', 'BWA', 'CPV', 'CMR', 'COG', 'CIV', 'DJI', 'EGY', 'GNQ', 'SWZ', 'GAB', 'GHA', 'KEN', 'LSO', 'MRT', 'MUS', 'MAR', 'NAM', 'NGA', 'SEN', 'ZAF', 'TUN'], '#3b82f6'],
+  ['LIC', 'Low-Income African Economies', 'Low-Income (LIC)', 'Income & Vulnerability', 23, ['BDI', 'BFA', 'CAF', 'TCD', 'COM', 'COD', 'ERI', 'ETH', 'GMB', 'GIN', 'GNB', 'LBR', 'MDG', 'MWI', 'MLI', 'MOZ', 'NER', 'RWA', 'SLE', 'SOM', 'SSD', 'SDN', 'TGO', 'UGA', 'ZMB'], '#f59e0b'],
+  ['CFS', 'Countries in Fragile & Conflict-Affected Situations', 'Fragile Situations (CFS)', 'Income & Vulnerability', 19, ['BDI', 'BFA', 'CMR', 'CAF', 'TCD', 'COM', 'COG', 'COD', 'ERI', 'GNB', 'LBR', 'LBY', 'MLI', 'MOZ', 'NER', 'NGA', 'SOM', 'SSD', 'SDN', 'ZWE'], '#ef4444'],
+  ['OEC', 'Oil-Exporting African Economies', 'Oil Exporters (OEC)', 'Resource Intensity', 8, ['DZA', 'AGO', 'TCD', 'COG', 'GNQ', 'GAB', 'LBY', 'NGA'], '#8b5cf6'],
+  ['ORIC', 'Other Resource-Intensive Economies', 'Mineral / Resource Rich', 'Resource Intensity', 15, ['BWA', 'BFA', 'CAF', 'COD', 'GHA', 'GIN', 'LBR', 'MLI', 'MRT', 'NAM', 'NER', 'SLE', 'ZAF', 'ZMB', 'ZWE'], '#d97706'],
+  ['NRIC', 'Non-Resource Intensive Economies', 'Diversified / Non-Resource', 'Resource Intensity', 22, ['BEN', 'BDI', 'CPV', 'COM', 'CIV', 'DJI', 'EGY', 'ERI', 'ETH', 'GMB', 'GNB', 'KEN', 'LSO', 'MDG', 'MWI', 'MUS', 'MAR', 'RWA', 'STP', 'SEN', 'SYC', 'SOM', 'SWZ', 'TZA', 'TGO', 'TUN', 'UGA'], '#06b6d4'],
+  ['ECOWAS', 'Economic Community of West African States', 'ECOWAS', 'Regional Economic Communities', 15, ['BEN', 'BFA', 'CPV', 'CIV', 'GMB', 'GHA', 'GIN', 'GNB', 'LBR', 'MLI', 'NER', 'NGA', 'SEN', 'SLE', 'TGO'], '#10b981'],
+  ['WAEMU', 'West African Economic and Monetary Union (UEMOA)', 'WAEMU / UEMOA', 'Trade & Customs Unions', 8, ['BEN', 'BFA', 'CIV', 'GNB', 'MLI', 'NER', 'SEN', 'TGO'], '#059669'],
+  ['CEMAC', 'Central African Economic and Monetary Community', 'CEMAC', 'Trade & Customs Unions', 6, ['CMR', 'CAF', 'TCD', 'COG', 'GNQ', 'GAB'], '#f97316'],
+  ['ECCAS', 'Economic Community of Central African States (CEEAC)', 'ECCAS / CEEAC', 'Regional Economic Communities', 11, ['AGO', 'BDI', 'CMR', 'CAF', 'TCD', 'COG', 'COD', 'GNQ', 'GAB', 'RWA', 'STP'], '#ea580c'],
+  ['EAC', 'East African Community', 'EAC', 'Regional Economic Communities', 8, ['BDI', 'COD', 'KEN', 'RWA', 'SOM', 'SSD', 'TZA', 'UGA'], '#6366f1'],
+  ['EAC5', 'East African Community Core Five Founders', 'EAC Core 5', 'Regional Economic Communities', 6, ['BDI', 'KEN', 'RWA', 'SSD', 'TZA', 'UGA'], '#4f46e5'],
+  ['SADC', 'Southern African Development Community', 'SADC', 'Regional Economic Communities', 16, ['AGO', 'BWA', 'COM', 'COD', 'SWZ', 'LSO', 'MDG', 'MWI', 'MUS', 'MOZ', 'NAM', 'SYC', 'ZAF', 'TZA', 'ZMB', 'ZWE'], '#ec4899'],
+  ['SACU', 'Southern African Customs Union', 'SACU', 'Trade & Customs Unions', 5, ['BWA', 'SWZ', 'LSO', 'NAM', 'ZAF'], '#db2777'],
+  ['COMESA', 'Common Market for Eastern and Southern Africa', 'COMESA', 'Trade & Customs Unions', 21, ['BDI', 'COM', 'COD', 'DJI', 'EGY', 'ERI', 'SWZ', 'ETH', 'KEN', 'LBY', 'MDG', 'MWI', 'MUS', 'RWA', 'SYC', 'SOM', 'SDN', 'TUN', 'UGA', 'ZMB', 'ZWE'], '#14b8a6'],
+  ['AMU', 'Arab Maghreb Union (UMA)', 'AMU / UMA', 'Regional Economic Communities', 5, ['DZA', 'LBY', 'MAR', 'MRT', 'TUN'], '#0284c7'],
+  ['CEN_SAD', 'Community of Sahel-Saharan States', 'CEN-SAD', 'Regional Economic Communities', 25, ['BEN', 'BFA', 'CAF', 'TCD', 'COM', 'CIV', 'DJI', 'EGY', 'ERI', 'GMB', 'GHA', 'GIN', 'GNB', 'LBY', 'MLI', 'MRT', 'MAR', 'NER', 'NGA', 'SEN', 'SLE', 'SOM', 'SDN', 'TGO', 'TUN'], '#84cc16'],
+  ['IGAD', 'Intergovernmental Authority on Development', 'IGAD', 'Regional Economic Communities', 8, ['DJI', 'ERI', 'ETH', 'KEN', 'SOM', 'SSD', 'SDN', 'UGA'], '#f59e0b'],
+  ['CwA', 'G20 Compact with Africa', 'G20 CwA', 'Trade & Customs Unions', 13, ['BEN', 'BFA', 'CIV', 'COD', 'EGY', 'ETH', 'GHA', 'GIN', 'MAR', 'RWA', 'SEN', 'TGO', 'TUN'], '#a855f7'],
+];
 
-  // 4. Regional Economic Communities (RECs)
-  ECOWAS: {
-    id: 'ECOWAS',
-    name: 'Economic Community of West African States',
-    shortName: 'ECOWAS',
-    category: 'Regional Economic Communities',
-    description: '15-member regional political and economic union of West Africa fostering trade integration and monetary cooperation.',
-    headquarters: 'Abuja, Nigeria',
-    establishedYear: 1975,
-    memberCount: 15,
-    memberIso3s: [
-      'BEN', 'BFA', 'CPV', 'CIV', 'GMB', 'GHA', 'GIN', 'GNB', 'LBR', 'MLI',
-      'NER', 'NGA', 'SEN', 'SLE', 'TGO'
-    ],
-    color: '#10b981'
+export const ENTITY_BLOCS: Record<EntityBlocId, EntityBlocDefinition> = Object.fromEntries(
+  ENTITY_BLOC_TUPLES.map(([id, name, shortName, category, memberCount, memberIso3s, color]) => [
+    id,
+    { id, name, shortName, category, description: '', memberCount, memberIso3s, color },
+  ])
+) as Record<EntityBlocId, EntityBlocDefinition>;
+
+const entityBlocsDetailsUrl = resolveLazyAssetUrl(() => new URL('./entityBlocsDetails.json', import.meta.url).href);
+
+const entityBlocsDetailsStore = createLazyAssetStore<Record<EntityBlocId, EntityBlocDefinition>>(
+  [entityBlocsDetailsUrl],
+  ([details]) => {
+    if (details && typeof details === 'object') {
+      for (const [blocId, meta] of Object.entries(details as Record<string, EntityBlocDetailsEntry>)) {
+        const target = ENTITY_BLOCS[blocId as EntityBlocId];
+        if (!target || !meta) continue;
+        if (typeof meta.description === 'string') target.description = meta.description;
+        if (typeof meta.headquarters === 'string') target.headquarters = meta.headquarters;
+        if (typeof meta.establishedYear === 'number') target.establishedYear = meta.establishedYear;
+      }
+    }
+    return ENTITY_BLOCS;
   },
-  WAEMU: {
-    id: 'WAEMU',
-    name: 'West African Economic and Monetary Union (UEMOA)',
-    shortName: 'WAEMU / UEMOA',
-    category: 'Trade & Customs Unions',
-    description: '8 Francophone West African states sharing the West African CFA franc currency and central bank (BCEAO).',
-    headquarters: 'Ouagadougou, Burkina Faso',
-    establishedYear: 1994,
-    memberCount: 8,
-    memberIso3s: ['BEN', 'BFA', 'CIV', 'GNB', 'MLI', 'NER', 'SEN', 'TGO'],
-    color: '#059669'
-  },
-  CEMAC: {
-    id: 'CEMAC',
-    name: 'Central African Economic and Monetary Community',
-    shortName: 'CEMAC',
-    category: 'Trade & Customs Unions',
-    description: '6 Central African states sharing the Central African CFA franc currency and BEAC central banking system.',
-    headquarters: 'Bangui, Central African Republic',
-    establishedYear: 1999,
-    memberCount: 6,
-    memberIso3s: ['CMR', 'CAF', 'TCD', 'COG', 'GNQ', 'GAB'],
-    color: '#f97316'
-  },
-  ECCAS: {
-    id: 'ECCAS',
-    name: 'Economic Community of Central African States (CEEAC)',
-    shortName: 'ECCAS / CEEAC',
-    category: 'Regional Economic Communities',
-    description: '11 sovereign states promoting economic cooperation and peace in Central Africa.',
-    headquarters: 'Libreville, Gabon',
-    establishedYear: 1983,
-    memberCount: 11,
-    memberIso3s: ['AGO', 'BDI', 'CMR', 'CAF', 'TCD', 'COG', 'COD', 'GNQ', 'GAB', 'RWA', 'STP'],
-    color: '#ea580c'
-  },
-  EAC: {
-    id: 'EAC',
-    name: 'East African Community',
-    shortName: 'EAC',
-    category: 'Regional Economic Communities',
-    description: '8-member intergovernmental organization of the Great Lakes region and Horn of Africa operating a customs union.',
-    headquarters: 'Arusha, Tanzania',
-    establishedYear: 2000,
-    memberCount: 8,
-    memberIso3s: ['BDI', 'COD', 'KEN', 'RWA', 'SOM', 'SSD', 'TZA', 'UGA'],
-    color: '#6366f1'
-  },
-  EAC5: {
-    id: 'EAC5',
-    name: 'East African Community Core Five Founders',
-    shortName: 'EAC Core 5',
-    category: 'Regional Economic Communities',
-    description: 'Historical core constituent states of the East African Community single customs territory.',
-    memberCount: 6,
-    memberIso3s: ['BDI', 'KEN', 'RWA', 'SSD', 'TZA', 'UGA'],
-    color: '#4f46e5'
-  },
-  SADC: {
-    id: 'SADC',
-    name: 'Southern African Development Community',
-    shortName: 'SADC',
-    category: 'Regional Economic Communities',
-    description: '16-country inter-governmental body advancing socio-economic and security integration in Southern Africa.',
-    headquarters: 'Gaborone, Botswana',
-    establishedYear: 1980,
-    memberCount: 16,
-    memberIso3s: [
-      'AGO', 'BWA', 'COM', 'COD', 'SWZ', 'LSO', 'MDG', 'MWI', 'MUS', 'MOZ',
-      'NAM', 'SYC', 'ZAF', 'TZA', 'ZMB', 'ZWE'
-    ],
-    color: '#ec4899'
-  },
-  SACU: {
-    id: 'SACU',
-    name: 'Southern African Customs Union',
-    shortName: 'SACU',
-    category: 'Trade & Customs Unions',
-    description: 'Oldest existing customs union in the world, maintaining a common external tariff among 5 Southern African partners.',
-    headquarters: 'Windhoek, Namibia',
-    establishedYear: 1910,
-    memberCount: 5,
-    memberIso3s: ['BWA', 'SWZ', 'LSO', 'NAM', 'ZAF'],
-    color: '#db2777'
-  },
-  COMESA: {
-    id: 'COMESA',
-    name: 'Common Market for Eastern and Southern Africa',
-    shortName: 'COMESA',
-    category: 'Trade & Customs Unions',
-    description: 'Free trade area extending from Egypt down to Eswatini spanning 21 member nations.',
-    headquarters: 'Lusaka, Zambia',
-    establishedYear: 1994,
-    memberCount: 21,
-    memberIso3s: [
-      'BDI', 'COM', 'COD', 'DJI', 'EGY', 'ERI', 'SWZ', 'ETH', 'KEN', 'LBY',
-      'MDG', 'MWI', 'MUS', 'RWA', 'SYC', 'SOM', 'SDN', 'TUN', 'UGA', 'ZMB', 'ZWE'
-    ],
-    color: '#14b8a6'
-  },
-  AMU: {
-    id: 'AMU',
-    name: 'Arab Maghreb Union (UMA)',
-    shortName: 'AMU / UMA',
-    category: 'Regional Economic Communities',
-    description: 'Trade and political agreement between 5 North African Maghreb nations.',
-    headquarters: 'Rabat, Morocco',
-    establishedYear: 1989,
-    memberCount: 5,
-    memberIso3s: ['DZA', 'LBY', 'MAR', 'MRT', 'TUN'],
-    color: '#0284c7'
-  },
-  CEN_SAD: {
-    id: 'CEN_SAD',
-    name: 'Community of Sahel-Saharan States',
-    shortName: 'CEN-SAD',
-    category: 'Regional Economic Communities',
-    description: 'Economic framework established to create a free trade zone and sustainable development across Sahelian states.',
-    headquarters: 'Tripoli, Libya',
-    establishedYear: 1998,
-    memberCount: 25,
-    memberIso3s: [
-      'BEN', 'BFA', 'CAF', 'TCD', 'COM', 'CIV', 'DJI', 'EGY', 'ERI', 'GMB',
-      'GHA', 'GIN', 'GNB', 'LBY', 'MLI', 'MRT', 'MAR', 'NER', 'NGA', 'SEN',
-      'SLE', 'SOM', 'SDN', 'TGO', 'TUN'
-    ],
-    color: '#84cc16'
-  },
-  IGAD: {
-    id: 'IGAD',
-    name: 'Intergovernmental Authority on Development',
-    shortName: 'IGAD',
-    category: 'Regional Economic Communities',
-    description: '8-country trade and peace bloc in the Horn of Africa, Nile Valley, and Great Lakes region.',
-    headquarters: 'Djibouti City, Djibouti',
-    establishedYear: 1996,
-    memberCount: 8,
-    memberIso3s: ['DJI', 'ERI', 'ETH', 'KEN', 'SOM', 'SSD', 'SDN', 'UGA'],
-    color: '#f59e0b'
-  },
-  CwA: {
-    id: 'CwA',
-    name: 'G20 Compact with Africa',
-    shortName: 'G20 CwA',
-    category: 'Trade & Customs Unions',
-    description: 'Initiative promoting private investment, infrastructure modernization, and economic reform with G20 partners.',
-    establishedYear: 2017,
-    memberCount: 13,
-    memberIso3s: [
-      'BEN', 'BFA', 'CIV', 'COD', 'EGY', 'ETH', 'GHA', 'GIN', 'MAR', 'RWA',
-      'SEN', 'TGO', 'TUN'
-    ],
-    color: '#a855f7'
-  }
-};
+  () => ENTITY_BLOCS
+);
+
+export const ensureEntityBlocsLoaded = entityBlocsDetailsStore.ensureLoaded;
+export const isEntityBlocsLoaded = entityBlocsDetailsStore.isLoaded;
+export const subscribeEntityBlocs = entityBlocsDetailsStore.subscribe;
+export const useEntityBlocsLoaded = entityBlocsDetailsStore.useLoaded;
+export const useEntityBlocsStatus = entityBlocsDetailsStore.useStatus;
 
 /**
  * Multi-dimensional entity-to-bloc membership index
@@ -338,7 +131,7 @@ export const ENTITY_BLOCS: Record<EntityBlocId, EntityBlocDefinition> = {
  */
 export const ENTITY_BLOC_MEMBERSHIP: Record<string, EntityBlocId[]> = (() => {
   const map: Record<string, EntityBlocId[]> = {};
-  
+
   Object.values(ENTITY_BLOCS).forEach(bloc => {
     bloc.memberIso3s.forEach(iso3 => {
       if (!map[iso3]) {
@@ -347,7 +140,7 @@ export const ENTITY_BLOC_MEMBERSHIP: Record<string, EntityBlocId[]> = (() => {
       map[iso3].push(bloc.id);
     });
   });
-  
+
   return map;
 })();
 

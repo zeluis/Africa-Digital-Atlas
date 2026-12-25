@@ -6,7 +6,10 @@ import {
   speakAcademicNarration, 
   stopAfriataSpeech 
 } from '../../utils/afriataVoiceEngine';
-import { HISTORICAL_ENTITY_PRONUNCIATIONS } from '../../utils/historicalVoiceNarrations';
+import {
+  HISTORICAL_ENTITY_PRONUNCIATIONS,
+  useHistoricalPronunciationsLoaded,
+} from '../../utils/historicalVoiceNarrations';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 import { 
   Crown, 
@@ -30,6 +33,7 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
 }) => {
   const _er = useLocaleNamespace('editorial');
   const e = (k: string, f?: string) => _er(`cartography.${k}`, f);
+  const pronunciationsLoaded = useHistoricalPronunciationsLoaded();
   const [selectedNode, setSelectedNode] = useState<DynasticNode>(kingdom.dynasticTree[0] || null);
   const [filterType, setFilterType] = useState<'all' | 'monarch' | 'queen_mother' | 'constitutional_milestone'>('all');
   const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
@@ -42,13 +46,15 @@ export const KingdomDynasticTreeModal: React.FC<KingdomDynasticTreeModalProps> =
   }, [selectedNode?.id]);
 
   const phoneticGuide = useMemo(() => {
-    if (!selectedNode) return null;
+    if (!selectedNode || (!pronunciationsLoaded && Object.keys(HISTORICAL_ENTITY_PRONUNCIATIONS).length === 0)) {
+      return null;
+    }
     const match = Object.values(HISTORICAL_ENTITY_PRONUNCIATIONS).find(e => 
       e.name.toLowerCase().includes(selectedNode.name.toLowerCase()) || 
       selectedNode.name.toLowerCase().includes(e.name.toLowerCase())
     );
     return match ? match.phonetic : null;
-  }, [selectedNode]);
+  }, [selectedNode, pronunciationsLoaded]);
 
   const handleSpeak = (text: string) => {
     if (isSpeaking) {

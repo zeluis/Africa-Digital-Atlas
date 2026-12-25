@@ -9,13 +9,14 @@ import {
   Search,
   Users,
 } from 'lucide-react';
-import { COUNTRY_HEADER_DATA } from '../../data/countryHeaderData';
+import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../../data/countryHeaderData';
 import { atlas } from '../../data/atlas-store';
 import { formatGDP, formatPopulation } from '../../data/atlas-formatters';
 import { CountryFlag } from '../CountryFlag';
 import type { EntityBlocId } from '../../data/entityBlocs';
 import type { AtlasEntity } from '../../data/types';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { GOVERNMENT_TYPE_KEY, translateEditorialLookup } from '../../data/countryMetadataI18n';
 
 export interface BlocMemberStatesGridProps {
   selectedBlocId: EntityBlocId;
@@ -34,6 +35,7 @@ export const BlocMemberStatesGrid: React.FC<BlocMemberStatesGridProps> = ({
   onChangeSearchFilter,
   onSelectCountry,
 }) => {
+  useCountryHeaderDataLoaded();
   const _ed = useLocaleNamespace('editorial');
   const g = (k: string) => _ed(`bmg.${k}`);
   return (
@@ -77,7 +79,10 @@ export const BlocMemberStatesGrid: React.FC<BlocMemberStatesGridProps> = ({
           const officialLangs = headerMeta?.languages?.official?.length
             ? headerMeta.languages.official.join(', ')
             : (entity.languages?.official?.join(', ') || g('official_lang_fallback'));
-          const govtType = headerMeta?.governmentType || entity.governmentType || g('govt_fallback');
+          const rawGovtType = headerMeta?.governmentType || entity.governmentType;
+          const govtType = rawGovtType
+            ? translateEditorialLookup(GOVERNMENT_TYPE_KEY, rawGovtType, _ed)
+            : g('govt_fallback');
           const capitalCity = headerMeta?.capital || entity.capital;
 
           return (

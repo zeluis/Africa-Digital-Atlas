@@ -15,6 +15,7 @@ import {
   useSpatialMineralNodesLoaded,
   type SpatialMineralNode,
 } from '../../data/spatialMineralNodes';
+import { MINERAL_REFINING_AMBITION_KEY } from '../../data/countryMetadataI18n';
 
 export { SPATIAL_MINERAL_NODES, type SpatialMineralNode };
 
@@ -85,6 +86,21 @@ const AFRICAN_RANK_KEY: Record<string, string> = {
   '#2 Cobalt Producer in Africa': 'cm_layer.rank_2_cobalt',
   'Top 5 in Africa': 'cm_layer.rank_top5',
   '#1 in Africa (#3 Global)': 'cm_layer.rank_1_global3'
+};
+
+const STRATEGIC_APP_KEY: Record<string, string> = {
+  'min-cod-co-1': 'cm_layer.app_cod_co',
+  'min-cod-cu-1': 'cm_layer.app_cod_cu',
+  'min-cod-li-1': 'cm_layer.app_cod_li',
+  'min-zaf-pt-1': 'cm_layer.app_zaf_pt',
+  'min-zaf-mn-1': 'cm_layer.app_zaf_mn',
+  'min-gin-al-1': 'cm_layer.app_gin_al',
+  'min-zwe-li-1': 'cm_layer.app_zwe_li',
+  'min-moz-c-1': 'cm_layer.app_moz_c',
+  'min-zmb-cu-1': 'cm_layer.app_zmb_cu',
+  'min-mar-co-1': 'cm_layer.app_mar_co',
+  'min-mdg-ni-1': 'cm_layer.app_mdg_ni',
+  'min-nam-u-1': 'cm_layer.app_nam_u',
 };
 
 interface CriticalMineralsMapLayerProps {
@@ -310,7 +326,7 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
             {e('cm_layer.clean_tech')}
           </div>
           <p className="text-stone-700 dark:text-stone-300 leading-relaxed">
-            {activeNode.strategicApplication}
+            {STRATEGIC_APP_KEY[activeNode.id] ? e(STRATEGIC_APP_KEY[activeNode.id]) : activeNode.strategicApplication}
           </p>
         </div>
 
@@ -318,7 +334,9 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
           <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-800/50 border border-stone-200/70 dark:border-stone-700/70">
             <div className="text-3xs font-mono text-stone-500 uppercase">{e('cm_layer.nat_policy')}</div>
             <p className="text-2xs text-stone-700 dark:text-stone-300 mt-0.5 leading-snug">
-              {fullProfile.refiningAmbition}
+              {MINERAL_REFINING_AMBITION_KEY[activeNode.countryCode]
+                ? e(MINERAL_REFINING_AMBITION_KEY[activeNode.countryCode], fullProfile.refiningAmbition)
+                : fullProfile.refiningAmbition}
             </p>
           </div>
         )}
@@ -351,3 +369,5 @@ export const CriticalMineralsInspector: React.FC<CriticalMineralsInspectorProps>
     </m.aside>
   );
 };
+
+export default CriticalMineralsMapLayer;

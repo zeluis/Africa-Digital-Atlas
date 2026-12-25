@@ -13,6 +13,23 @@ import {
 
 export { SAHEL_CORRIDOR_STATIONS, type SahelStation };
 
+const RAINY_SEASON_KEY: Record<string, string> = {
+  'August – September': 'rain_aug_sep',
+  'July – September': 'rain_jul_sep',
+  'June – October': 'rain_jun_oct',
+  'June – September': 'rain_jun_sep',
+  'June – September (Kiremt)': 'rain_jun_sep_kiremt',
+  'May – September': 'rain_may_sep',
+  'October – February (Sporadic)': 'rain_oct_feb_sporadic',
+};
+
+const VULNERABILITY_FACTOR_KEY: Record<string, string> = {
+  'Erosion & Soil Crust Degradation': 'vuln_erosion',
+  'High Transhumance Pressure': 'vuln_transhumance',
+  'Rainfall Variability & Agricultural Stress': 'vuln_rainfall',
+  'Severe Aridity & Sand Encroachment': 'vuln_aridity',
+};
+
 export const SahelCorridorSimulator: React.FC = () => {
   const [activeStationIndex, setActiveStationIndex] = useState<number>(3); // Default Burkina Faso
   const [activeSeason, setActiveSeason] = useState<'monsoon' | 'harmattan'>('monsoon');
@@ -188,7 +205,11 @@ export const SahelCorridorSimulator: React.FC = () => {
               <div className="font-mono font-bold text-base text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {currentStation.annualRainfallMm} mm/yr
               </div>
-              <div className="text-3xs text-zinc-400 mt-0.5">{currentStation.rainySeasonMonths}</div>
+              <div className="text-3xs text-zinc-400 mt-0.5">
+                {RAINY_SEASON_KEY[currentStation.rainySeasonMonths]
+                  ? e(RAINY_SEASON_KEY[currentStation.rainySeasonMonths])
+                  : currentStation.rainySeasonMonths}
+              </div>
             </div>
 
             <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-700/80">
@@ -261,7 +282,9 @@ export const SahelCorridorSimulator: React.FC = () => {
               {e('stress_label')}
             </div>
             <div className="font-semibold text-amber-900 dark:text-amber-200 mt-0.5">
-              {currentStation.vulnerabilityFactor}
+              {VULNERABILITY_FACTOR_KEY[currentStation.vulnerabilityFactor]
+                ? e(VULNERABILITY_FACTOR_KEY[currentStation.vulnerabilityFactor])
+                : currentStation.vulnerabilityFactor}
             </div>
           </div>
         </div>

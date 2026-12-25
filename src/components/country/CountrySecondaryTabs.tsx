@@ -25,7 +25,14 @@ import type { CountryMineralsProfile, CountryTradeProfile } from '../../data/cri
 import { navigateToAtlasRoute } from '../../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../../hooks/useAtlasExtendedLoaded';
 import { resolveRegionCalmSurfaceClass } from '../../data/unGeoschemeColors';
-import { useTOr } from '../../i18n/LanguageContext';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import {
+  MINERAL_CATEGORY_KEY,
+  MINERAL_REFINING_AMBITION_KEY,
+  MINERAL_REFINING_KEY,
+  MINERAL_STRATEGIC_APP_KEY,
+  translateEditorialLookup,
+} from '../../data/countryMetadataI18n';
 
 export type CountrySecondaryTabType =
   | 'economy'
@@ -92,6 +99,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
   useAtlasExtendedLoaded();
   useAtlasObservationRevision();
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
   const countryCalmClass = resolveRegionCalmSurfaceClass(countryCalmBg);
 
   const navigateToHeritageSite = (unescoId: number) => {
@@ -293,7 +301,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                           {item.mineral}
                         </div>
                         <div className="text-3xs text-zinc-500 font-medium">
-                          {item.category}
+                          {translateEditorialLookup(MINERAL_CATEGORY_KEY, item.category, ed)}
                         </div>
                       </div>
                     </div>
@@ -312,7 +320,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
 
                   <div className="text-2xs text-zinc-600 dark:text-zinc-400">
                     <span className="text-zinc-500 font-medium">{tOr('country.application_label', 'Application')}: </span>
-                    {item.strategicApplication}
+                    {translateEditorialLookup(MINERAL_STRATEGIC_APP_KEY, item.strategicApplication, ed)}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-zinc-200/50 dark:border-zinc-800/50 text-3xs">
@@ -320,7 +328,7 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                       {tOr('country.mining_basin', 'Mining Basin')}: <strong className="text-zinc-700 dark:text-zinc-300 font-semibold">{item.primaryLocations.join(', ')}</strong>
                     </span>
                     <span className="font-mono text-3xs text-cyan-700 dark:text-cyan-400 font-semibold">
-                      {item.refiningStatus}
+                      {translateEditorialLookup(MINERAL_REFINING_KEY, item.refiningStatus, ed)}
                     </span>
                   </div>
                 </div>
@@ -334,7 +342,10 @@ export const CountrySecondaryTabs: React.FC<CountrySecondaryTabsProps> = ({
                 <span>{tOr('country.beneficiation_strategy', 'Domestic Beneficiation & Value Addition Strategy')}</span>
               </div>
               <p className="leading-relaxed text-2xs opacity-90">
-                {mineralsProfile.refiningAmbition}
+                {(() => {
+                  const ambKey = MINERAL_REFINING_AMBITION_KEY[entity.id.toUpperCase()];
+                  return ambKey ? ed(ambKey, mineralsProfile.refiningAmbition) : mineralsProfile.refiningAmbition;
+                })()}
               </p>
             </div>
           </div>

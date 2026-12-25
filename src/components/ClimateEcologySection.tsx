@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { getCountryClimateData, useClimateDataLoaded } from '../data/climateData';
-import { fetchLiveWeather, LiveWeatherData, decodeWmoCode } from '../services/weatherService';
+import { fetchLiveWeather, LiveWeatherData, decodeWmoCode, resolveWmoConditionTranslationKey } from '../services/weatherService';
 import { atlas } from '../data/atlas-store';
 import { getRegionCalmClass, getCountryRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
@@ -239,7 +239,13 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
                   </span>
                 </div>
                 <div className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
-                  {weatherData?.condition || climateData.offlineBaseline.condition} • {climateData.climateZone}
+                  {e(
+                    resolveWmoConditionTranslationKey(
+                      weatherData?.weatherCode ?? climateData.offlineBaseline.weatherCode,
+                      weatherData?.condition ?? climateData.offlineBaseline.condition
+                    ),
+                    weatherData?.condition || climateData.offlineBaseline.condition
+                  )} • {climateData.climateZone}
                 </div>
               </div>
             </div>
@@ -630,3 +636,5 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
     </div>
   );
 };
+
+export default ClimateEcologySection;

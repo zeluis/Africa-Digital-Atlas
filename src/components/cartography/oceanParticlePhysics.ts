@@ -1,7 +1,7 @@
 import type React from 'react';
 import {
   HydrodynamicSeasonId,
-  SEASONAL_HYDRO_METRICS,
+  HYDRO_SEASON_PHYSICS,
   evaluateHydrodynamicVector,
   isLandLocation,
 } from '../../services/oceanHydrodynamicsService';
@@ -124,7 +124,7 @@ export function startOceanParticleSimulation(
     const prevSeason = prevSeasonRef.current;
     const t = transitionTimeRef.current;
     // Calibrated baseline velocity multiplier: decreased overall speed while preserving quarterly differentials
-    const globalSpeedFactor = SEASONAL_HYDRO_METRICS[curSeason].speedFactor * speedMultRef.current * 0.62;
+    const globalSpeedFactor = HYDRO_SEASON_PHYSICS[curSeason].speedFactor * speedMultRef.current * 0.62;
     const isLightTheme = themeRef.current === 'light';
 
     for (let i = 0; i < densityCount; i++) {

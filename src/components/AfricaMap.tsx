@@ -16,9 +16,10 @@ import {
 } from '../data/afriataGeographyData';
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
-import {
-  CriticalMineralsInspector,
-} from './cartography/CriticalMineralsMapLayer';
+const CriticalMineralsInspector = lazyWithRetry(
+  () => import('./cartography/CriticalMineralsMapLayer').then((m) => ({ default: m.CriticalMineralsInspector })),
+  'CriticalMineralsInspector'
+);
 import {
   AKP_CHOROPLETH_METRICS,
   useAkpDatasetsLoaded,
@@ -689,12 +690,14 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
         {/* Critical Energy Transition Minerals Inspector Panel */}
         <AnimatePresence>
           {showCriticalMinerals && selectedMineralNode && (
-            <CriticalMineralsInspector
-              activeNode={selectedMineralNode}
-              onClose={() => setSelectedMineralNode(null)}
-              onSelectCountry={handleSelectCountry}
-              onOpenEconomyDossier={(iso3) => onNavigateRoute?.(`countries/${iso3}?tab=economy`)}
-            />
+            <Suspense fallback={null}>
+              <CriticalMineralsInspector
+                activeNode={selectedMineralNode}
+                onClose={() => setSelectedMineralNode(null)}
+                onSelectCountry={handleSelectCountry}
+                onOpenEconomyDossier={(iso3) => onNavigateRoute?.(`countries/${iso3}?tab=economy`)}
+              />
+            </Suspense>
           )}
         </AnimatePresence>
 

@@ -1,4 +1,5 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, Suspense } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { useAtlasEntities } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
@@ -14,9 +15,18 @@ import { LANGUAGE_FAMILY_GREETINGS } from '../utils/africanLanguageGreetings';
 import { AFRICAN_MOTHER_TONGUES, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
 import { MotherTonguesWaveformScrubber } from '../components/MotherTonguesWaveformScrubber';
 import { useAfricanTypologyLoaded } from '../data/africanLinguisticTypology';
-import { LinguisticTypologyComparator } from '../components/languages/LinguisticTypologyComparator';
-import { LanguagesCountriesMatrix } from '../components/languages/LanguagesCountriesMatrix';
-import { LanguagesTypologyLab } from '../components/languages/LanguagesTypologyLab';
+const LinguisticTypologyComparator = lazyWithRetry(
+  () => import('../components/languages/LinguisticTypologyComparator').then(m => ({ default: m.LinguisticTypologyComparator })),
+  'LinguisticTypologyComparator'
+);
+const LanguagesCountriesMatrix = lazyWithRetry(
+  () => import('../components/languages/LanguagesCountriesMatrix').then(m => ({ default: m.LanguagesCountriesMatrix })),
+  'LanguagesCountriesMatrix'
+);
+const LanguagesTypologyLab = lazyWithRetry(
+  () => import('../components/languages/LanguagesTypologyLab').then(m => ({ default: m.LanguagesTypologyLab })),
+  'LanguagesTypologyLab'
+);
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
@@ -230,12 +240,14 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB: TYPOLOGICAL DISTANCE COMPARATOR */}
       {activeTab === 'comparator' && (
-        <LinguisticTypologyComparator
-          onOpenWaveform={(langId) => {
-            handleSelectWaveformLang(langId);
-            selectSubTab('waveforms');
-          }}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_comparator', 'Loading Typology Comparator...')}</div>}>
+          <LinguisticTypologyComparator
+            onOpenWaveform={(langId) => {
+              handleSelectWaveformLang(langId);
+              selectSubTab('waveforms');
+            }}
+          />
+        </Suspense>
       )}
 
       {/* TAB: WAVEFORM LABORATORY */}
@@ -570,26 +582,30 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB 3: 54 COUNTRIES LANGUAGE MATRIX */}
       {activeTab === 'countries' && (
-        <LanguagesCountriesMatrix
-          searchQuery={searchQuery}
-          onSearchQueryChange={setSearchQuery}
-          filteredCountries={filteredCountries}
-          onSelectCountry={onSelectCountry}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_countries', 'Loading Countries Language Matrix...')}</div>}>
+          <LanguagesCountriesMatrix
+            searchQuery={searchQuery}
+            onSearchQueryChange={setSearchQuery}
+            filteredCountries={filteredCountries}
+            onSelectCountry={onSelectCountry}
+          />
+        </Suspense>
       )}
 
       {/* TAB 4: PHONEMIC & TYPOLOGY LAB */}
       {activeTab === 'typology' && (
-        <LanguagesTypologyLab
-          typologyLoaded={typologyLoaded}
-          selectedTypologyId={selectedTypologyId}
-          onSelectTypologyId={setSelectedTypologyId}
-          prefersReducedMotion={prefersReducedMotion}
-          onOpenWaveformLang={(langId) => {
-            handleSelectWaveformLang(langId);
-            selectSubTab('waveforms');
-          }}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_typology', 'Loading Phonemic & Typology Lab...')}</div>}>
+          <LanguagesTypologyLab
+            typologyLoaded={typologyLoaded}
+            selectedTypologyId={selectedTypologyId}
+            onSelectTypologyId={setSelectedTypologyId}
+            prefersReducedMotion={prefersReducedMotion}
+            onOpenWaveformLang={(langId) => {
+              handleSelectWaveformLang(langId);
+              selectSubTab('waveforms');
+            }}
+          />
+        </Suspense>
       )}
         </AnimatedTabPanel>
         </div>

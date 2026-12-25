@@ -16,10 +16,9 @@ import {
 } from '../../data/archivalCartographyData';
 import type { TelemetryData } from './OceanCurrentParticleCanvas';
 import { StreamlineInfoDrawers } from './StreamlineInfoDrawers';
-import type { SEASONAL_HYDRO_METRICS } from '../../services/oceanHydrodynamicsService';
+import type { SeasonalHydrodynamicMetrics } from '../../services/oceanHydrodynamicsService';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
-
-type HydroMetrics = (typeof SEASONAL_HYDRO_METRICS)[keyof typeof SEASONAL_HYDRO_METRICS];
+import { HARMATTAN_INTENSITY_KEY, translateEditorialLookup } from '../../data/countryMetadataI18n';
 
 export interface StreamlinesControlHudProps {
   streamlinesTheme: 'dark' | 'light';
@@ -38,7 +37,7 @@ export interface StreamlinesControlHudProps {
   isStreamlinesPlaying: boolean;
   setIsStreamlinesPlaying: React.Dispatch<React.SetStateAction<boolean>>;
   activeSeason: SeasonalWindRegime;
-  activeHydroMetrics: HydroMetrics;
+  activeHydroMetrics?: SeasonalHydrodynamicMetrics;
   telemetry: TelemetryData | null;
   tOr: (key: string, fallback: string) => string;
 }
@@ -398,7 +397,7 @@ export const StreamlinesControlHud: React.FC<StreamlinesControlHudProps> = ({
         }`}>
           <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
           <span className={`font-bold ${streamlinesTheme === 'light' ? 'text-stone-950' : 'text-slate-200'}`}>{tOr('cartography.harmattan_outflow', 'Harmattan Outflow')}:</span>
-          <strong className={streamlinesTheme === 'light' ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{activeSeason.harmattanIntensity}</strong>
+          <strong className={streamlinesTheme === 'light' ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{translateEditorialLookup(HARMATTAN_INTENSITY_KEY, activeSeason.harmattanIntensity, ed)}</strong>
         </span>
       </div>
 

@@ -486,7 +486,13 @@ export default defineConfig(({ command }) => {
       target: 'es2022',
       assetsInlineLimit: (filePath) => {
         const norm = filePath.replace(/\\/g, '/');
-        return norm.includes('/i18n/papers/') || norm.endsWith('/data/molecularDivergenceNodes.json')
+        return (
+          norm.includes('/i18n/papers/') ||
+          norm.endsWith('/data/molecularDivergenceNodes.json') ||
+          norm.endsWith('/data/historicalEntityPronunciations.json') ||
+          norm.endsWith('/data/seasonalHydroMetrics.json') ||
+          norm.endsWith('/data/entityBlocsDetails.json')
+        )
           ? false
           : undefined;
       },
@@ -534,8 +540,7 @@ export default defineConfig(({ command }) => {
             if (
               id.includes('src/data/atlas-store') ||
               id.includes('src/data/atlas-raw-data') ||
-              id.includes('src/data/atlas-observations-seed') ||
-              id.includes('src/data/expandedIndicators')
+              id.includes('src/data/atlas-observations-seed')
             ) {
               return 'data-atlas-raw';
             }

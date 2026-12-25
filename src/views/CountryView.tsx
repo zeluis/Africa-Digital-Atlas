@@ -7,7 +7,6 @@ import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/us
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
-import { ClimateEcologySection } from '../components/ClimateEcologySection';
 import { AtlasTabList } from '../components/common/AtlasTabList';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import {
@@ -80,6 +79,10 @@ const CountryFactsheetModal = lazyWithRetry(
 const CountrySecondaryTabs = lazyWithRetry(
   () => import('../components/country/CountrySecondaryTabs').then(m => ({ default: m.CountrySecondaryTabs })),
   'CountrySecondaryTabs'
+);
+const ClimateEcologySection = lazyWithRetry(
+  () => import('../components/ClimateEcologySection').then(m => ({ default: m.ClimateEcologySection })),
+  'ClimateEcologySection'
 );
 import { getCountryMineralsProfile, getCountryTradeFlows, useCriticalMineralsLoaded } from '../data/criticalMineralsData';
 import {
@@ -718,9 +721,17 @@ export const CountryView: React.FC<CountryViewProps> = ({
           />
         )}
 
-        {/* TAB 2: CLIMATE & ECOLOGY */}
+        {/* TAB 2: CLIMATE & ECOLOGY (Lazy-loaded chunk) */}
         {activeTab === 'climate' && (
-          <ClimateEcologySection entityId={entity.id} countryName={entity.name} />
+          <Suspense
+            fallback={
+              <div className="py-12 text-center text-xs font-mono text-zinc-500 motion-safe:animate-pulse">
+                {tOr('country.loading_prefix', 'Loading')} {entity.name} {tOr('country.loading_suffix', 'dossier section…')}
+              </div>
+            }
+          >
+            <ClimateEcologySection entityId={entity.id} countryName={entity.name} />
+          </Suspense>
         )}
 
         {/* SECONDARY COUNTRY DOSSIER TABS (Lazy-loaded chunk) */}

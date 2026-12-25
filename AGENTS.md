@@ -81,3 +81,7 @@ After any refinement, cleanup, refactor, architectural change, or verified metri
 - **Other Affected `.md` Files**: Any repository `.md` file whose metrics, module paths, feature descriptions, roadmap items, or verification baselines changed as a result of the implemented refinements.
 - **Compliance & Accuracy**: Never leave stale wave numbers, outdated test counts, obsolete bundle figures, or completed items listed as pending. Always record only verified values and ensure every updated `.md` file complies with `research/rules.json` lexicon rules (verified by `npm run research:check && npm run research:integrity`).
 - **GitBook Metadata Preservation**: Preserve frontmatter, `SUMMARY.md`, `gitbook-docs.yaml`, `.gitbook/`, and asset links inside GitBook-synced directories when updating documentation.
+
+## 9. Snapshots
+Directive: Snapshot V-0 is immutable unless otherwise desired.
+Keep only 3 verified snapshots at any time: the immutable snapshot, the previous snapshot, and the current snapshot only, at any time. Previous snapshots get V-1; the current snapshot gets V-2. Snapshot V-2 is always updated after refinements are made and final verification tests have passed and are green and fully verified. —End Directive.

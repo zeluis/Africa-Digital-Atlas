@@ -1,12 +1,29 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { HeritageSite } from '../../data/types';
 import { EntityBlocId } from '../../data/entityBlocs';
-import { EntityBlocsBrowser } from '../EntityBlocsBrowser';
-import { RegionalAfcftaTradeSection } from '../RegionalAfcftaTradeSection';
-import { RegionalEcologySection } from '../RegionalEcologySection';
-import { RegionalPowerPoolsSection } from '../RegionalPowerPoolsSection';
-import { ClimateEcologySection } from '../ClimateEcologySection';
 import type { PillarSectionCommonProps } from './PhysicalHumanPillars';
+
+const EntityBlocsBrowser = lazyWithRetry(
+  () => import('../EntityBlocsBrowser').then(m => ({ default: m.EntityBlocsBrowser })),
+  'EntityBlocsBrowser'
+);
+const RegionalAfcftaTradeSection = lazyWithRetry(
+  () => import('../RegionalAfcftaTradeSection').then(m => ({ default: m.RegionalAfcftaTradeSection })),
+  'RegionalAfcftaTradeSection'
+);
+const RegionalEcologySection = lazyWithRetry(
+  () => import('../RegionalEcologySection').then(m => ({ default: m.RegionalEcologySection })),
+  'RegionalEcologySection'
+);
+const RegionalPowerPoolsSection = lazyWithRetry(
+  () => import('../RegionalPowerPoolsSection').then(m => ({ default: m.RegionalPowerPoolsSection })),
+  'RegionalPowerPoolsSection'
+);
+const ClimateEcologySection = lazyWithRetry(
+  () => import('../ClimateEcologySection').then(m => ({ default: m.ClimateEcologySection })),
+  'ClimateEcologySection'
+);
 import {
   TrendingUp,
   BookOpen,
@@ -429,13 +446,17 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
         </div>
       </div>
 
-      <ClimateEcologySection
-        entityId={currentEntity.id}
-        countryName={currentEntity.name}
-      />
+      <Suspense fallback={null}>
+        <ClimateEcologySection
+          entityId={currentEntity.id}
+          countryName={currentEntity.name}
+        />
+      </Suspense>
 
       <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
-        <RegionalEcologySection region={currentEntity.region} />
+        <Suspense fallback={null}>
+          <RegionalEcologySection region={currentEntity.region} />
+        </Suspense>
       </div>
     </div>
   );
@@ -520,16 +541,20 @@ export const EconomyPillarSection: React.FC<
       </div>
     </div>
 
-    <RegionalAfcftaTradeSection
-      region={currentEntity.region}
-      onSelectCountry={onSelectCountry}
-    />
+    <Suspense fallback={null}>
+      <RegionalAfcftaTradeSection
+        region={currentEntity.region}
+        onSelectCountry={onSelectCountry}
+      />
+    </Suspense>
 
     <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
-      <EntityBlocsBrowser
-        onSelectCountry={onSelectCountry}
-        initialBlocId={initialBlocId}
-      />
+      <Suspense fallback={null}>
+        <EntityBlocsBrowser
+          onSelectCountry={onSelectCountry}
+          initialBlocId={initialBlocId}
+        />
+      </Suspense>
     </div>
   </div>
   );
@@ -667,8 +692,50 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
     </div>
 
     <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
-      <RegionalPowerPoolsSection region={currentEntity.region} />
+      <Suspense fallback={null}>
+        <RegionalPowerPoolsSection region={currentEntity.region} />
+      </Suspense>
     </div>
   </div>
   );
 };
+
+export interface CulturalEconomicPillarSwitchProps extends PillarSectionCommonProps {
+  activePillar: 'languages' | 'culture' | 'climate' | 'economy' | 'future';
+  ethnicTreeRoute: string;
+  languagesRoute: string;
+  heritageSites: HeritageSite[];
+  initialBlocId: EntityBlocId;
+}
+
+export const CulturalEconomicPillarSwitch: React.FC<CulturalEconomicPillarSwitchProps> = ({
+  activePillar,
+  ethnicTreeRoute,
+  languagesRoute,
+  heritageSites,
+  initialBlocId,
+  ...commonProps
+}) => {
+  switch (activePillar) {
+    case 'languages':
+      return (
+        <LanguagesPillarSection
+          {...commonProps}
+          ethnicTreeRoute={ethnicTreeRoute}
+          languagesRoute={languagesRoute}
+        />
+      );
+    case 'culture':
+      return <CulturePillarSection {...commonProps} heritageSites={heritageSites} />;
+    case 'climate':
+      return <ClimatePillarSection {...commonProps} />;
+    case 'economy':
+      return <EconomyPillarSection {...commonProps} initialBlocId={initialBlocId} />;
+    case 'future':
+      return <FuturePillarSection {...commonProps} />;
+    default:
+      return null;
+  }
+};
+
+export default CulturalEconomicPillarSwitch;

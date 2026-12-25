@@ -10,6 +10,8 @@
 import React, { useMemo } from 'react';
 import { useAfricaFinalMap } from '../../utils/svgMapLoader';
 import { AFRICA_FINAL_MAP, AFRICA_FINAL_TRANSFORM, AFRICA_FINAL_VIEWBOX } from '../../data/africaFinalGeometry';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { localizeFlowRegion } from '../slaveVoyages/atlanticFlowMapConfig';
 
 export type ContinentDisplayMode = 'silhouette' | 'countries' | 'embarkation_zones';
 export type ContinentTheme = 'parchment' | 'dark' | 'embarkation' | 'monochrome' | 'custom';
@@ -134,6 +136,8 @@ export const AfricaVectorContinent: React.FC<AfricaVectorContinentProps> = ({
   className = '',
   isStandalone = false
 }) => {
+  const ed = useLocaleNamespace('editorial');
+  const fl = (k: string) => ed(`flw.${k}`);
   const { mapData } = useAfricaFinalMap();
   const countries = useMemo(() => Object.values(mapData || AFRICA_FINAL_MAP), [mapData]);
 
@@ -291,7 +295,7 @@ export const AfricaVectorContinent: React.FC<AfricaVectorContinentProps> = ({
                 strokeWidth="12px"
                 vectorEffect="non-scaling-stroke"
               >
-                {zoneName.toUpperCase()}
+                {localizeFlowRegion(zoneName, fl).toUpperCase()}
               </text>
             );
           })}

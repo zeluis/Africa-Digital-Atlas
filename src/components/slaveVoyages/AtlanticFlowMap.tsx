@@ -30,6 +30,7 @@ import {
   COASTAL_ANCHORS,
   DESTINATION_CORRIDOR_PRESETS,
   getFlowMortalityStroke,
+  localizeFlowRegion,
   type AtlanticFlowMapProps,
   type CoastalAnchorNode,
   type DestinationCorridorFilter,
@@ -555,8 +556,8 @@ export const AtlanticFlowMap: React.FC<AtlanticFlowMapProps> = ({
             tOr('slave_trade.col_mortality_short', 'Avg. Mortality'),
           ]}
           rows={filteredRoutes.map((route) => [
-            route.sourceRegion,
-            route.targetRegion,
+            localizeFlowRegion(route.sourceRegion, fl),
+            localizeFlowRegion(route.targetRegion, fl),
             fmtNum(route.embarkedCount),
             fmtNum(route.disembarkedCount),
             `${route.avgMortalityRate.toFixed(1)}%`,

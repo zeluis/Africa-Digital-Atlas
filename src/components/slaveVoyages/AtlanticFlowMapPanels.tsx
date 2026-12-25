@@ -16,11 +16,16 @@ import type { RegionalRouteFlow } from '../../data/slaveVoyagesTypes';
 import {
   mapCalendarSeasonToHydro,
   SEASONAL_HYDRO_METRICS,
+  useSeasonalHydroMetricsLoaded,
 } from '../../services/oceanHydrodynamicsService';
-import type {
-  CoastalAnchorNode,
-  FlowSeasonId,
-  TradeWindVector,
+import {
+  localizeCoastalVolume,
+  localizeFlowRegion,
+  localizeTradeWindDesc,
+  localizeTradeWindName,
+  type CoastalAnchorNode,
+  type FlowSeasonId,
+  type TradeWindVector,
 } from './atlanticFlowMapConfig';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
@@ -77,8 +82,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
       {`${fl('live_zoom').replace('{pct}', String(zoomPercent))}${
         selectedRoute
           ? ` ${fl('live_route')
-              .replace('{from}', selectedRoute.sourceRegion)
-              .replace('{to}', selectedRoute.targetRegion)
+              .replace('{from}', localizeFlowRegion(selectedRoute.sourceRegion, fl))
+              .replace('{to}', localizeFlowRegion(selectedRoute.targetRegion, fl))
               .replace('{mort}', selectedRoute.avgMortalityRate.toFixed(1))}`
           : ''
       }`}
@@ -88,8 +93,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
     {hoveredRoute && (
       <div className="absolute top-4 left-4 max-w-xs p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-parchment-sand dark:border-zinc-700 shadow-2xl space-y-1.5 pointer-events-none text-left z-20">
         <div className="flex items-center justify-between text-xs font-mono font-bold text-orange-700 dark:text-emerald-400">
-          <span>{hoveredRoute.sourceRegion}</span>
-          <span>➔ {hoveredRoute.targetRegion}</span>
+          <span>{localizeFlowRegion(hoveredRoute.sourceRegion, fl)}</span>
+          <span>➔ {localizeFlowRegion(hoveredRoute.targetRegion, fl)}</span>
         </div>
         <div className="text-xs space-y-1 text-stone-600 dark:text-zinc-300 font-mono">
           <div className="flex justify-between">
@@ -117,8 +122,8 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
           <MapPin className="w-3.5 h-3.5" />
           <span>{hoveredNode.name}</span>
         </div>
-        <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">{tOr('common.region_label', 'Region')}: {hoveredNode.region}</p>
-        <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">{tOr('cartography.historical_volume', 'Historical Volume')}: {hoveredNode.volume}</p>
+        <p className="text-2xs text-stone-600 dark:text-zinc-300 font-mono">{tOr('common.region_label', 'Region')}: {localizeFlowRegion(hoveredNode.region, fl)}</p>
+        <p className="text-2xs text-orange-700 dark:text-amber-400 font-mono font-bold">{tOr('cartography.historical_volume', 'Historical Volume')}: {localizeCoastalVolume(hoveredNode.volume, fl)}</p>
       </div>
     )}
 
@@ -127,9 +132,9 @@ export const AtlanticFlowMapHud: React.FC<AtlanticFlowMapHudProps> = ({
       <div className="absolute top-4 right-4 max-w-xs p-3 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-[#38BDF8] dark:border-sky-600/40 shadow-2xl space-y-1 pointer-events-none text-left z-20">
         <div className="flex items-center gap-1.5 text-[#0369A1] dark:text-sky-400 text-xs font-bold font-mono">
           <Wind className="w-4 h-4" />
-          <span>{hoveredWind.name}</span>
+          <span>{localizeTradeWindName(hoveredWind, fl)}</span>
         </div>
-        <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">{hoveredWind.description}</p>
+        <p className="text-xs text-stone-600 dark:text-zinc-300 leading-relaxed">{localizeTradeWindDesc(hoveredWind, fl)}</p>
       </div>
     )}
   </>
@@ -172,7 +177,9 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
   const tOr = useTOr();
   const _er = useLocaleNamespace('editorial');
   const ed = (k: string, f?: string) => _er(`slave_trade.${k}`, f);
-  const hydroMetrics = SEASONAL_HYDRO_METRICS[mapCalendarSeasonToHydro(selectedSeason)];
+  const hydroMetricsLoaded = useSeasonalHydroMetricsLoaded();
+  const hydroKey = mapCalendarSeasonToHydro(selectedSeason);
+  const hydroMetrics = hydroMetricsLoaded ? SEASONAL_HYDRO_METRICS[hydroKey] : SEASONAL_HYDRO_METRICS[hydroKey];
 
   return (
     <AnimatePresence>
@@ -314,7 +321,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                 {selectedRoute ? (
                   <div className="space-y-3">
                     <div className="text-xs font-bold text-stone-900 dark:text-zinc-200">
-                      {selectedRoute.sourceRegion} ➔ {selectedRoute.targetRegion}
+                      {localizeFlowRegion(selectedRoute.sourceRegion, (k) => _er(`flw.${k}`))} ➔ {localizeFlowRegion(selectedRoute.targetRegion, (k) => _er(`flw.${k}`))}
                     </div>
 
                     <div className="space-y-1">
@@ -374,7 +381,7 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                     <span>{ed('seas_hydro_heading')}</span>
                   </span>
                   <span className="text-3xs font-mono text-cyan-800 dark:text-cyan-300 font-bold">
-                    {hydroMetrics.quarterLabel.split(' ')[0]}
+                    {hydroMetrics?.quarterLabel.split(' ')[0] ?? hydroKey.toUpperCase()}
                   </span>
                 </div>
 
@@ -382,13 +389,13 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                   <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
                     <span className="text-stone-500 dark:text-stone-400 block text-4xs">{ed('seas_wind_speed')}</span>
                     <strong className="text-cyan-800 dark:text-cyan-300 text-3xs leading-tight block">
-                      {hydroMetrics.tastCorrelations.windSpeedDisplay}
+                      {hydroMetrics?.tastCorrelations.windSpeedDisplay ?? '—'}
                     </strong>
                   </div>
                   <div className="p-1.5 rounded-lg bg-parchment-warm dark:bg-zinc-900 border border-parchment-sand dark:border-zinc-800">
                     <span className="text-stone-500 dark:text-stone-400 block text-4xs">{ed('seas_hold_sickness')}</span>
                     <strong className="text-rose-700 dark:text-rose-300 text-3xs leading-tight block">
-                      {hydroMetrics.tastCorrelations.holdTemperature}
+                      {hydroMetrics?.tastCorrelations.holdTemperature ?? '—'}
                     </strong>
                   </div>
                 </div>
@@ -397,19 +404,19 @@ export const AtlanticFlowSeasonalityDrawer: React.FC<AtlanticFlowSeasonalityDraw
                   <div className="flex justify-between">
                     <span className="text-stone-500 dark:text-stone-400">{ed('seas_mortality_rate')}:</span>
                     <strong className="text-rose-600 dark:text-rose-400 font-bold">
-                      {hydroMetrics.tastCorrelations.mortalityRate}
+                      {hydroMetrics?.tastCorrelations.mortalityRate ?? '—'}
                     </strong>
                   </div>
                   <div className="flex justify-between">
                     <span className="text-stone-500 dark:text-stone-400">{ed('seas_trade_volume')}:</span>
                     <strong className="text-amber-700 dark:text-amber-300 font-bold">
-                      {hydroMetrics.tastCorrelations.departureShare}
+                      {hydroMetrics?.tastCorrelations.departureShare ?? '—'}
                     </strong>
                   </div>
                 </div>
 
                 <p className="text-3xs text-stone-600 dark:text-stone-400 leading-tight">
-                  {hydroMetrics.tastCorrelations.climateImpactNote}
+                  {hydroMetrics?.tastCorrelations.climateImpactNote ?? ''}
                 </p>
 
                 {onNavigateToCartography && (

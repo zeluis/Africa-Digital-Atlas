@@ -17,12 +17,20 @@ import { CountryFlag } from '../CountryFlag';
 import { MicroSparkline } from '../common/MicroSparkline';
 import { formatPopulation, formatGDP, formatHDI } from '../../data/atlas-formatters';
 import { formatBivariateValue } from '../../data/bivariateConstants';
-import { AnyThematicItem } from '../ThematicOverlaysLayer';
+import type { AnyThematicItem } from '../ThematicOverlaysLayer';
 import { AkpInfrastructurePoint, AkpMetricDef, AkpProtectedArea } from '../../data/akpDatasets';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { getThematicItemDisplay } from './africaMapPresets';
 import { useOptionalSavedEntities } from '../../contexts/SavedEntitiesContext';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
+import {
+  AKP_INFRA_TYPE_KEY,
+  AKP_PROT_CATEGORY_KEY,
+  AKP_PROT_DESIGNATION_KEY,
+  UNESCO_CATEGORY_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../../data/countryMetadataI18n';
 
 const UnifiedInspectorDrawer = lazyWithRetry(
   () => import('../UnifiedInspectorDrawer').then(m => ({ default: m.UnifiedInspectorDrawer })),
@@ -118,7 +126,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
     <>
       {/* Rich Interactive Floating Hover Card for All Thematic Overlays & Beacons */}
       {hoveredThematicItem && !selectedThematicItem && (() => {
-        const info = getThematicItemDisplay(hoveredThematicItem, fmtNum);
+        const info = getThematicItemDisplay(hoveredThematicItem, fmtNum, _ed);
         const boundsW = containerRef.current?.clientWidth || window.innerWidth;
         const boundsH = containerRef.current?.clientHeight || window.innerHeight;
         return (
@@ -175,7 +183,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
       {/* Unified Top-Docked Inspector Drawer (Slide-Over Card with Full Tactical Telemetry) */}
       <AnimatePresence>
         {selectedThematicItem && (() => {
-          const info = getThematicItemDisplay(selectedThematicItem, fmtNum);
+          const info = getThematicItemDisplay(selectedThematicItem, fmtNum, _ed);
           return (
             <m.div
               initial={{ opacity: 0, y: -24, scale: 0.97 }}
@@ -306,7 +314,9 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               <>
                 <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400 text-2xs">{fc('type_tech')}</span>
-                  <span className="font-semibold capitalize text-amber-700 dark:text-amber-300">{(hoveredAkpNode as AkpInfrastructurePoint).type}</span>
+                  <span className="font-semibold capitalize text-amber-700 dark:text-amber-300">
+                    {translateEditorialLookup(AKP_INFRA_TYPE_KEY, (hoveredAkpNode as AkpInfrastructurePoint).type, _ed)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400 text-2xs">{fc('total_cap')}</span>
@@ -321,7 +331,9 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
               <>
                 <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400 text-2xs">{fc('designation')}</span>
-                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">{(hoveredAkpNode as AkpProtectedArea).designation}</span>
+                  <span className="font-semibold text-emerald-700 dark:text-emerald-300">
+                    {translateEditorialLookup(AKP_PROT_DESIGNATION_KEY, (hoveredAkpNode as AkpProtectedArea).designation, _ed)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400 text-2xs">{fc('protected_area')}</span>
@@ -329,7 +341,9 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                 </div>
                 <div className="flex justify-between">
                   <span className="text-zinc-500 dark:text-zinc-400 text-2xs">{fc('classification')}</span>
-                  <span className="font-medium text-zinc-700 dark:text-zinc-300">{(hoveredAkpNode as AkpProtectedArea).category}</span>
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                    {translateEditorialLookup(AKP_PROT_CATEGORY_KEY, (hoveredAkpNode as AkpProtectedArea).category, _ed)}
+                  </span>
                 </div>
               </>
             )}
@@ -355,7 +369,9 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
           >
             <div className="flex items-center justify-between gap-1.5 mb-1.5">
               <span className="text-3xs font-mono font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-800 dark:text-amber-300 border border-amber-500/30">
-                {fc('whc_heritage').replace('{id}', String(hoveredUnescoSite.idNumber)).replace('{cat}', hoveredUnescoSite.category)}
+                {fc('whc_heritage')
+                  .replace('{id}', String(hoveredUnescoSite.idNumber))
+                  .replace('{cat}', translateEditorialLookup(UNESCO_CATEGORY_KEY, hoveredUnescoSite.category, _ed))}
               </span>
               {hoveredUnescoSite.danger && (
                 <span className="text-4xs font-mono font-bold px-1.5 py-0.5 rounded-md bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 flex items-center gap-1">
@@ -445,7 +461,7 @@ export const AfricaMapFloatingCards: React.FC<AfricaMapFloatingCardsProps> = ({
                   </span>
                   <span className="text-3xs text-zinc-400">•</span>
                   <span className="text-3xs font-medium text-emerald-600 dark:text-emerald-400">
-                    {hoveredEntity.region}
+                    {localizeRegion(hoveredEntity.region, tOr)}
                   </span>
                 </div>
               </div>

@@ -962,6 +962,7 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
         />
       </LanguageProvider>
     );
+    await screen.findByText(/Geography, Borders & Spatial Profile of Testlandia/i);
     expect(screen.queryByText('28.5%')).toBeNull();
     expect(screen.queryByText('38.2%')).toBeNull();
 
@@ -974,8 +975,8 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
         />
       </LanguageProvider>
     );
+    expect(await screen.findByText(/Mean Temp —/i)).toBeTruthy();
     expect(screen.queryByText(/27°C/i)).toBeNull();
-    expect(screen.getByText(/Mean Temp —/i)).toBeTruthy();
 
     rerender(
       <LanguageProvider>
@@ -986,6 +987,7 @@ describe('LazyAssetStore & Hydration Edge Cases', () => {
         />
       </LanguageProvider>
     );
+    await screen.findByText(/Demographics, Youth & Human Capital in Testlandia/i);
     expect(screen.queryByText('52.0%')).toBeNull();
     expect(screen.queryByText('65.8 Years')).toBeNull();
     expect(screen.queryByText('74.2%')).toBeNull();

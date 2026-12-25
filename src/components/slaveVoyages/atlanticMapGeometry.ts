@@ -142,6 +142,15 @@ export interface HistoricRiver {
   path: string;
 }
 
+export interface CoastalAnchorNode {
+  name: string;
+  lat: number;
+  lng: number;
+  type: 'african-port' | 'american-port' | 'european-port';
+  region: string;
+  volume: string;
+}
+
 export interface HistoricBoundary {
   id: string;
   name: string;
@@ -156,6 +165,7 @@ interface AtlanticGeometryPayload {
   TRADE_WINDS: TradeWindVector[];
   HISTORIC_RIVERS: HistoricRiver[];
   HISTORIC_INTERNAL_BOUNDARIES: HistoricBoundary[];
+  COASTAL_ANCHORS: CoastalAnchorNode[];
 }
 
 const geoDataUrl = resolveLazyAssetUrl(() => new URL('./atlanticMapGeometryData.json', import.meta.url).href);
@@ -166,6 +176,7 @@ export const EMBARKATION_ZONES: CoastalEmbarkationZone[] = [];
 export const TRADE_WINDS: TradeWindVector[] = [];
 export const HISTORIC_RIVERS: HistoricRiver[] = [];
 export const HISTORIC_INTERNAL_BOUNDARIES: HistoricBoundary[] = [];
+export const COASTAL_ANCHORS: CoastalAnchorNode[] = [];
 
 const atlanticGeometryDataStore = createLazyAssetStore<AtlanticGeometryPayload>(
   [geoDataUrl],
@@ -186,6 +197,9 @@ const atlanticGeometryDataStore = createLazyAssetStore<AtlanticGeometryPayload>(
       if (Array.isArray(data.HISTORIC_INTERNAL_BOUNDARIES)) {
         HISTORIC_INTERNAL_BOUNDARIES.splice(0, HISTORIC_INTERNAL_BOUNDARIES.length, ...data.HISTORIC_INTERNAL_BOUNDARIES);
       }
+      if (Array.isArray(data.COASTAL_ANCHORS)) {
+        COASTAL_ANCHORS.splice(0, COASTAL_ANCHORS.length, ...data.COASTAL_ANCHORS);
+      }
     }
     return {
       AFRICA_PATH,
@@ -194,6 +208,7 @@ const atlanticGeometryDataStore = createLazyAssetStore<AtlanticGeometryPayload>(
       TRADE_WINDS,
       HISTORIC_RIVERS,
       HISTORIC_INTERNAL_BOUNDARIES,
+      COASTAL_ANCHORS,
     };
   },
   () => ({
@@ -203,6 +218,7 @@ const atlanticGeometryDataStore = createLazyAssetStore<AtlanticGeometryPayload>(
     TRADE_WINDS,
     HISTORIC_RIVERS,
     HISTORIC_INTERNAL_BOUNDARIES,
+    COASTAL_ANCHORS,
   })
 );
 

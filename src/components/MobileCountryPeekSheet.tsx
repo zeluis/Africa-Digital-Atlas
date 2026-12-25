@@ -30,6 +30,11 @@ import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
+import {
+  GEO_TYPE_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../data/countryMetadataI18n';
 
 export type SheetSnapTier = 'peek' | 'half' | 'full';
 
@@ -266,7 +271,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                 <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 truncate">
                   <span className="font-mono font-semibold text-zinc-700 dark:text-zinc-300">{countryId}</span>
                   <span aria-hidden="true">·</span>
-                  <span>{country.unRegion}</span>
+                  <span>{localizeRegion(country.unRegion, tOr)}</span>
                   {capital && (
                     <>
                       <span aria-hidden="true">·</span>
@@ -383,7 +388,7 @@ export const MobileCountryPeekSheet: React.FC<MobileCountryPeekSheetProps> = ({
                     {geoType && (
                       <div className="flex items-center justify-between">
                         <span className="text-zinc-500 dark:text-zinc-400 font-medium">{e('peek.topography')}</span>
-                        <span className="text-zinc-800 dark:text-zinc-200">{geoType}</span>
+                        <span className="text-zinc-800 dark:text-zinc-200">{translateEditorialLookup(GEO_TYPE_KEY, geoType, e)}</span>
                       </div>
                     )}
                   </div>

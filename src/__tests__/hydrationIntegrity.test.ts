@@ -488,4 +488,593 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(overviewSrc).toContain('INCOME_LEVEL_KEY');
     expect(overviewSrc).toContain('GEO_TYPE_KEY');
   });
+
+  it('hydrates historicalEntityPronunciations & seasonalHydroMetrics lazily and verifies 15-locale government, Sahel & mineral app parity', async () => {
+    const pronMod = await import('../data/historicalEntityPronunciations');
+    const hydroMod = await import('../services/oceanHydrodynamicsService');
+    const pronJson = fs.readFileSync(path.join(DATA_DIR, 'historicalEntityPronunciations.json'), 'utf8');
+    const hydroJson = fs.readFileSync(path.join(DATA_DIR, 'seasonalHydroMetrics.json'), 'utf8');
+
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const fileName = path.basename(urlStr.split('?')[0].split('#')[0]);
+      if (fileName === 'historicalEntityPronunciations.json') {
+        return new Response(pronJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (fileName === 'seasonalHydroMetrics.json') {
+        return new Response(hydroJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response('Not found', { status: 404 });
+    }));
+
+    expect(Object.keys(hydroMod.HYDRO_SEASON_PHYSICS)).toEqual(['q1', 'q2', 'q3', 'q4']);
+
+    await Promise.all([
+      pronMod.ensureHistoricalPronunciationsLoaded(),
+      hydroMod.ensureSeasonalHydroMetricsLoaded(),
+    ]);
+
+    expect(pronMod.isHistoricalPronunciationsLoaded()).toBe(true);
+    expect(Object.keys(pronMod.HISTORICAL_ENTITY_PRONUNCIATIONS)).toHaveLength(12);
+    expect(pronMod.HISTORICAL_ENTITY_PRONUNCIATIONS['mansa-musa']?.name).toBe('Mansa Musa');
+
+    expect(hydroMod.isSeasonalHydroMetricsLoaded()).toBe(true);
+    expect(Object.keys(hydroMod.SEASONAL_HYDRO_METRICS)).toEqual(['q1', 'q2', 'q3', 'q4']);
+    for (const q of ['q1', 'q2', 'q3', 'q4'] as const) {
+      expect(hydroMod.SEASONAL_HYDRO_METRICS[q]?.speedFactor).toBe(hydroMod.HYDRO_SEASON_PHYSICS[q].speedFactor);
+      expect(hydroMod.SEASONAL_HYDRO_METRICS[q]?.tastCorrelations.windSpeedDisplay).toBeTruthy();
+    }
+
+    const editorialDir = path.resolve(process.cwd(), 'src', 'i18n', 'content', 'editorial');
+    const editorialFiles = fs.readdirSync(editorialDir).filter((f) => f.endsWith('.json')).sort();
+    expect(editorialFiles).toHaveLength(15);
+
+    const wave47Keys = [
+      'cm_layer.app_cod_co',
+      'cm_layer.app_cod_cu',
+      'cm_layer.app_cod_li',
+      'cm_layer.app_gin_al',
+      'cm_layer.app_mar_co',
+      'cm_layer.app_mdg_ni',
+      'cm_layer.app_moz_c',
+      'cm_layer.app_nam_u',
+      'cm_layer.app_zaf_mn',
+      'cm_layer.app_zaf_pt',
+      'cm_layer.app_zmb_cu',
+      'cm_layer.app_zwe_li',
+      'country_meta.gov_abs_monarchy',
+      'country_meta.gov_const_monarchy',
+      'country_meta.gov_disputed_sadr',
+      'country_meta.gov_fed_parl_rep',
+      'country_meta.gov_fed_pres_rep',
+      'country_meta.gov_islamic_rep',
+      'country_meta.gov_parl_rep',
+      'country_meta.gov_parl_rep_trans',
+      'country_meta.gov_pres_rep',
+      'country_meta.gov_semi_pres_rep',
+      'country_meta.gov_trans_pres_rep',
+      'country_meta.gov_trans_rep',
+      'country_meta.gov_trans_sov_council',
+      'country_meta.gov_unitary_pres_rep',
+      'sahel.rain_aug_sep',
+      'sahel.rain_jul_sep',
+      'sahel.rain_jun_oct',
+      'sahel.rain_jun_sep',
+      'sahel.rain_jun_sep_kiremt',
+      'sahel.rain_may_sep',
+      'sahel.rain_oct_feb_sporadic',
+      'sahel.vuln_aridity',
+      'sahel.vuln_erosion',
+      'sahel.vuln_rainfall',
+      'sahel.vuln_transhumance',
+    ];
+
+    for (const file of editorialFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(editorialDir, file), 'utf8')) as Record<string, string>;
+      for (const key of wave47Keys) {
+        expect(dict[key]?.trim().length, `${file} missing ${key}`).toBeGreaterThan(0);
+      }
+    }
+
+    const overviewSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'components', 'country', 'CountryOverviewTab.tsx'), 'utf8');
+    expect(overviewSrc).toContain('GOVERNMENT_TYPE_KEY');
+
+    const sahelSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'components', 'heritage', 'SahelCorridorSimulator.tsx'), 'utf8');
+    expect(sahelSrc).toContain('RAINY_SEASON_KEY');
+    expect(sahelSrc).toContain('VULNERABILITY_FACTOR_KEY');
+
+    const cmSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'components', 'cartography', 'CriticalMineralsMapLayer.tsx'), 'utf8');
+    expect(cmSrc).toContain('STRATEGIC_APP_KEY');
+  });
+
+  it('hydrates COASTAL_ANCHORS lazily, subscribes BlocMemberStatesGrid, and verifies 15-locale Wave 48 editorial keys and lookup helpers', async () => {
+    const geomDir = path.resolve(process.cwd(), 'src', 'components', 'slaveVoyages');
+    const geoJson = fs.readFileSync(path.join(geomDir, 'atlanticMapGeometryData.json'), 'utf8');
+    const neJson = fs.readFileSync(path.join(geomDir, 'atlanticNaturalEarthPaths.json'), 'utf8');
+
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const fileName = path.basename(urlStr.split('?')[0].split('#')[0]);
+      if (fileName === 'atlanticMapGeometryData.json') {
+        return new Response(geoJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      if (fileName === 'atlanticNaturalEarthPaths.json') {
+        return new Response(neJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response('Not found', { status: 404 });
+    }));
+
+    const geomMod = await import('../components/slaveVoyages/atlanticMapGeometry');
+    const flowCfg = await import('../components/slaveVoyages/atlanticFlowMapConfig');
+    const metaI18n = await import('../data/countryMetadataI18n');
+    const weatherMod = await import('../services/weatherService');
+    const presetsMod = await import('../components/africaMap/africaMapPresets');
+
+    await geomMod.ensureAtlanticPathsLoaded();
+    expect(geomMod.COASTAL_ANCHORS).toHaveLength(20);
+    expect(flowCfg.COASTAL_ANCHORS).toBe(geomMod.COASTAL_ANCHORS);
+
+    const blocGridSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'blocs', 'BlocMemberStatesGrid.tsx'),
+      'utf8'
+    );
+    expect(blocGridSrc).toContain('useCountryHeaderDataLoaded()');
+    expect(blocGridSrc).toContain('GOVERNMENT_TYPE_KEY');
+
+    // Verify all 131 Wave 48 editorial keys are non-empty across all 15 locales
+    const wave48Keys = [
+      'cm_layer.cat_battery_ev',
+      'cm_layer.cat_precious',
+      ...Object.values(metaI18n.MINERAL_STRATEGIC_APP_KEY).filter((k) => k.startsWith('cm_layer.min_app_')),
+      ...Object.values(metaI18n.GOVERNMENT_TYPE_KEY),
+      ...Object.values(metaI18n.UN_STATUS_KEY),
+      ...Object.values(metaI18n.HARMATTAN_INTENSITY_KEY),
+      ...Object.values(weatherMod.WMO_CODE_KEY),
+      'weather_wmo.unknown',
+      ...Array.from(
+        new Set(
+          Object.values(flowCfg.FLOW_REGION_KEY).map((k) => `flw.${k}`)
+        )
+      ),
+      'flw.vol_arrivals',
+      'flw.vol_captives',
+      'flw.vol_casa_dos_escravos',
+      'flw.vol_primary_british_port',
+      'flw.vol_primary_french_port',
+      'thematic_card.badge_campus',
+      'thematic_card.badge_hospital',
+      'thematic_card.badge_infra_artery',
+      'thematic_card.badge_landing_hub',
+      'thematic_card.badge_security',
+      'thematic_card.badge_subsea_cable',
+      'thematic_card.cat_biosphere',
+      'thematic_card.cat_campus',
+      'thematic_card.cat_hospital',
+      'thematic_card.cat_peace_security',
+      'thematic_card.cat_telecom_gateway',
+      'thematic_card.cat_telecom_optics',
+      'thematic_card.cat_unesco_cultural',
+      'thematic_card.name_landing_station',
+      'thematic_card.stat_bandwidth',
+      'thematic_card.stat_conflict_intensity',
+      'thematic_card.stat_event_count_12m',
+      'thematic_card.stat_fatalities_12m',
+      'thematic_card.stat_humanitarian_impact',
+      'thematic_card.stat_key_actors',
+      'thematic_card.stat_key_operator',
+      'thematic_card.stat_peacekeeping_mission',
+      'thematic_card.stat_protected_area',
+      'thematic_card.stat_status',
+      'thematic_card.stat_subsea_systems',
+      'thematic_card.stat_unesco_criteria',
+      'thematic_card.sub_bandwidth_cap',
+      'thematic_card.sub_cable_route',
+      'thematic_card.sub_inscribed',
+      'thematic_card.val_armed_events',
+      'thematic_card.val_reported',
+    ];
+
+    const editorialDir = path.resolve(process.cwd(), 'src', 'i18n', 'content', 'editorial');
+    const editorialFiles = fs.readdirSync(editorialDir).filter((f) => f.endsWith('.json')).sort();
+    expect(editorialFiles).toHaveLength(15);
+    for (const file of editorialFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(editorialDir, file), 'utf8')) as Record<string, string>;
+      for (const key of wave48Keys) {
+        expect(dict[key]?.trim().length, `${file} missing ${key}`).toBeGreaterThan(0);
+      }
+    }
+
+    // Verify WMO lookup, coastal localization, and thematic card translator behavior
+    expect(weatherMod.resolveWmoConditionTranslationKey(2, 'Partly Cloudy')).toBe('weather_wmo.2');
+    expect(weatherMod.resolveWmoConditionTranslationKey(999, undefined)).toBe('weather_wmo.unknown');
+
+    const mockFl = (k: string) => {
+      if (k === 'reg_gold_coast') return 'Côte de l’Or';
+      if (k === 'vol_captives') return '{count} captifs';
+      if (k === 'vol_primary_french_port') return 'Principal port négrier français';
+      return `flw.${k}`;
+    };
+    expect(flowCfg.localizeFlowRegion('Gold Coast', mockFl)).toBe('Côte de l’Or');
+    expect(flowCfg.localizeCoastalVolume('1.21M captives', mockFl)).toBe('1.21M captifs');
+    expect(flowCfg.localizeCoastalVolume('Primary French Slave Port', mockFl)).toBe('Principal port négrier français');
+
+    const mockThematicEd = (k: string) => {
+      if (k === 'thematic_card.badge_landing_hub') return 'FR Hub';
+      if (k === 'thematic_card.cat_telecom_gateway') return 'Passerelle';
+      if (k === 'thematic_card.name_landing_station') return 'Station {city}';
+      if (k === 'thematic_card.sub_bandwidth_cap') return '{iso} • {tbps} Tbps';
+      return k;
+    };
+    const landingCard = presetsMod.getThematicItemDisplay(
+      {
+        city: 'Lagos',
+        countryIso3: 'NGA',
+        totalBandwidthTbps: 340,
+        cablesConnected: ['Equiano'],
+        status: 'Operational',
+        operator: 'MainOne',
+        description: 'Gateway',
+        lat: 6.45,
+        lng: 3.39,
+      } as never,
+      (v) => String(v),
+      mockThematicEd
+    );
+    expect(landingCard.badge).toBe('FR Hub');
+    expect(landingCard.category).toBe('Passerelle');
+    expect(landingCard.name).toBe('Station Lagos');
+  });
+
+  it('hydrates entityBlocsDetails lazily, enforces inline exclusion and offline pinning, and verifies 15-locale Wave 49 keys and helpers', async () => {
+    const detailsJson = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'data', 'entityBlocsDetails.json'),
+      'utf8'
+    );
+
+    vi.stubGlobal('fetch', vi.fn(async (input: RequestInfo | URL) => {
+      const urlStr = typeof input === 'string' ? input : input instanceof URL ? input.href : input.url;
+      const fileName = path.basename(urlStr.split('?')[0].split('#')[0]);
+      if (fileName === 'entityBlocsDetails.json') {
+        return new Response(detailsJson, { status: 200, headers: { 'content-type': 'application/json' } });
+      }
+      return new Response('Not found', { status: 404 });
+    }));
+
+    const blocsMod = await import('../data/entityBlocs');
+    const flowCfg = await import('../components/slaveVoyages/atlanticFlowMapConfig');
+    const metaI18n = await import('../data/countryMetadataI18n');
+    const presetsMod = await import('../components/africaMap/africaMapPresets');
+
+    // Structural metadata is synchronously present before hydration
+    expect(Object.keys(blocsMod.ENTITY_BLOCS)).toHaveLength(21);
+    expect(blocsMod.ENTITY_BLOCS.ECOWAS.memberIso3s).toHaveLength(15);
+
+    await blocsMod.ensureEntityBlocsLoaded();
+    expect(blocsMod.isEntityBlocsLoaded()).toBe(true);
+    expect(blocsMod.ENTITY_BLOCS.ECOWAS.description.length).toBeGreaterThan(20);
+    expect(blocsMod.ENTITY_BLOCS.ECOWAS.headquarters).toBeTruthy();
+    expect(blocsMod.ENTITY_BLOCS.ECOWAS.establishedYear).toBeTypeOf('number');
+
+    const viteCfg = fs.readFileSync(path.resolve(process.cwd(), 'vite.config.ts'), 'utf8');
+    expect(viteCfg).toContain("endsWith('/data/entityBlocsDetails.json')");
+
+    const offlinePinSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'utils', 'offlineArchivePin.ts'), 'utf8');
+    expect(offlinePinSrc).toContain("'entityBlocsDetails'");
+    expect(offlinePinSrc).toContain('ensureEntityBlocsLoaded()');
+
+    // Trade wind localization + empty string fallback guard
+    const mockWindFl = (k: string) => {
+      if (k === 'wind_northeast_trades_name') return 'Alizés du Nord-Est';
+      if (k === 'wind_northeast_trades_desc') return 'Soufflant vers les Caraïbes';
+      if (k === 'wind_canaries_current_name') return '';
+      return `flw.${k}`;
+    };
+    expect(
+      flowCfg.localizeTradeWindName({ id: 'northeast_trades', name: 'Northeast Trade Winds' }, mockWindFl)
+    ).toBe('Alizés du Nord-Est');
+    expect(
+      flowCfg.localizeTradeWindDesc({ id: 'northeast_trades', description: 'Fallback desc' }, mockWindFl)
+    ).toBe('Soufflant vers les Caraïbes');
+    expect(
+      flowCfg.localizeTradeWindName({ id: 'canaries_current', name: 'Canaries Current' }, mockWindFl)
+    ).toBe('Canaries Current');
+
+    // All 9 thematic deck items carry labelKey & badgeKey
+    expect(presetsMod.THEMATIC_DECK_ITEMS).toHaveLength(9);
+    for (const item of presetsMod.THEMATIC_DECK_ITEMS) {
+      expect(item.labelKey).toMatch(/^thematic_deck\.[^.]+_label$/);
+      expect(item.badgeKey).toMatch(/^thematic_deck\.[^.]+_badge$/);
+    }
+
+    // getThematicItemDisplay localizes conflict intensity, landing station status, and node category
+    const mockCardEd = (k: string, fallback?: string) => {
+      if (k === 'thematic_card.intensity_critical') return 'CRITIQUE';
+      if (k === 'thematic_card.status_operational') return 'Opérationnel';
+      if (k === 'thematic_card.cat_energy_infra') return 'Énergie & Infrastructures';
+      return fallback ?? k;
+    };
+    const conflictCard = presetsMod.getThematicItemDisplay(
+      {
+        name: 'Test Front',
+        countryName: 'Sudan',
+        category: 'battle',
+        categoryLabel: 'Armed Battles',
+        intensity: 'critical',
+        fatalities12M: 100,
+        eventCount12M: 10,
+        actorsInvolved: ['Actor A'],
+        humanitarianImpact: 'High',
+        description: 'Desc',
+        source: 'ACLED',
+        color: '#ef4444',
+      } as never,
+      (v) => String(v),
+      mockCardEd
+    );
+    expect(conflictCard.badge).toContain('[CRITIQUE]');
+    expect(conflictCard.stats[0].value).toBe('CRITIQUE');
+
+    const landingCard = presetsMod.getThematicItemDisplay(
+      {
+        city: 'Lagos',
+        countryIso3: 'NGA',
+        totalBandwidthTbps: 340,
+        cablesConnected: ['Equiano'],
+        status: 'Operational',
+        operator: 'MainOne',
+        description: 'Gateway',
+        lat: 6.45,
+        lng: 3.39,
+      } as never,
+      (v) => String(v),
+      mockCardEd
+    );
+    expect(landingCard.stats[2].value).toBe('Opérationnel');
+
+    const pulseCard = presetsMod.getThematicItemDisplay(
+      {
+        badge: 'Energy',
+        subtitle: 'Ethiopia',
+        category: 'energy_infra',
+        name: 'GERD',
+        description: 'Hydro',
+        stats: [],
+        source: 'AKP',
+        color: '#0284c7',
+      } as never,
+      (v) => String(v),
+      mockCardEd
+    );
+    expect(pulseCard.category).toBe('ÉNERGIE & INFRASTRUCTURES');
+
+    // Verify all 10 mineral refining ambition keys and all 71 Wave 49 editorial keys across 15 locales
+    expect(Object.keys(metaI18n.MINERAL_REFINING_AMBITION_KEY)).toHaveLength(10);
+    const wave49Keys = [
+      ...Object.values(metaI18n.MINERAL_REFINING_AMBITION_KEY),
+      ...Object.values(metaI18n.THEMATIC_INTENSITY_KEY),
+      ...Object.values(metaI18n.THEMATIC_CATEGORY_KEY),
+      ...Object.values(metaI18n.AKP_INFRA_TYPE_KEY),
+      ...Object.values(metaI18n.AKP_PROT_DESIGNATION_KEY),
+      ...Object.values(metaI18n.AKP_PROT_CATEGORY_KEY),
+      ...Object.values(metaI18n.UNESCO_CATEGORY_KEY),
+      'thematic_card.status_operational',
+      ...presetsMod.THEMATIC_DECK_ITEMS.flatMap((i) => [i.labelKey, i.badgeKey]),
+      'flw.reg_windward_coast',
+      ...Object.values(flowCfg.TRADE_WIND_KEY).flatMap((base) => [`flw.${base}_name`, `flw.${base}_desc`]),
+      'ports_map.graticule_equator',
+      'ports_map.graticule_prime_meridian',
+      'ports_map.vec_agulhas',
+      'ports_map.vec_benguela',
+      'ports_map.vec_canary',
+      'ports_map.vec_guinea',
+      'ports_map.vec_ne_trades',
+    ];
+    expect(new Set(wave49Keys).size).toBe(71);
+
+    const editorialDir = path.resolve(process.cwd(), 'src', 'i18n', 'content', 'editorial');
+    const editorialFiles = fs.readdirSync(editorialDir).filter((f) => f.endsWith('.json')).sort();
+    expect(editorialFiles).toHaveLength(15);
+    for (const file of editorialFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(editorialDir, file), 'utf8')) as Record<string, string>;
+      for (const key of wave49Keys) {
+        expect(dict[key]?.trim().length, `${file} missing ${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('Wave 50: splits observation generators, dynamically imports expandedIndicators, and lazy-loads heavy map overlays', async () => {
+    const extObsMod = await import('../data/externalApisObservations');
+    const wbObsMod = await import('../data/worldBankObservations');
+    const extMod = await import('../data/externalApisIngestion');
+    const wbMod = await import('../data/worldBankComprehensiveData');
+    const typesMod = await import('../components/thematic/thematicOverlayTypes');
+
+    expect(typeof extObsMod.generateExternalApisObservations).toBe('function');
+    expect(typeof wbObsMod.generateAllWorldBankObservations).toBe('function');
+    expect('generateExternalApisObservations' in extMod).toBe(false);
+    expect('generateAllWorldBankObservations' in wbMod).toBe(false);
+    expect(typesMod.DEFAULT_LAYER_VISIBILITY.subseaCables).toBe(true);
+
+    // Deterministic generator sanity check (no observed default leakage)
+    const extSample = extObsMod.generateExternalApisObservations([{ id: 'GHA', name: 'Ghana' }], new Set());
+    expect(extSample.length).toBeGreaterThan(50);
+    expect(extSample.every((o) => o.status !== 'observed')).toBe(true);
+
+    const wbSample = wbObsMod.generateAllWorldBankObservations([{ id: 'ZZZ' }], new Set());
+    expect(wbSample.length).toBeGreaterThan(40);
+    expect(wbSample.every((o) => o.status === 'derived')).toBe(true);
+
+    const storeSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'data', 'atlas-store.ts'), 'utf8');
+    expect(storeSrc).toContain("import('./worldBankObservations')");
+    expect(storeSrc).toContain("import('./externalApisObservations')");
+    expect(storeSrc).toContain("import('./expandedIndicators')");
+    expect(storeSrc).not.toMatch(/from\s+['"]\.\/expandedIndicators['"]/);
+
+    const canvasSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'africaMap', 'AfricaMapSvgCanvas.tsx'),
+      'utf8'
+    );
+    const mapSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'components', 'AfricaMap.tsx'), 'utf8');
+    const overlaysSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'map', 'AfricaMapFinalOverlays.tsx'),
+      'utf8'
+    );
+    const cmSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'cartography', 'CriticalMineralsMapLayer.tsx'),
+      'utf8'
+    );
+
+    expect(canvasSrc).toContain('lazyWithRetry(');
+    expect(canvasSrc).toContain('CriticalMineralsMapLayer');
+    expect(mapSrc).toContain("lazyWithRetry(\n  () => import('./cartography/CriticalMineralsMapLayer')");
+    expect(overlaysSrc).toContain('lazyWithRetry(');
+    expect(overlaysSrc).toContain('ThematicOverlaysLayer');
+    expect(cmSrc).toContain('export default CriticalMineralsMapLayer;');
+  });
+
+  it('Wave 51: defers atlas source/indicator prose into atlasRawSupplementary.json and lazy-loads ClimateEcologySection', async () => {
+    const sup = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'src', 'data', 'atlasRawSupplementary.json'), 'utf8')
+    ) as {
+      sourceCoverageSummaries?: Record<string, string>;
+      indicatorDefinitions?: Record<string, string>;
+    };
+    const rawMod = await import('../data/atlas-raw-data');
+
+    expect(Object.keys(sup.sourceCoverageSummaries || {})).toHaveLength(10);
+    expect(Object.keys(sup.indicatorDefinitions || {})).toHaveLength(61);
+    expect(rawMod.DATA_SOURCES).toHaveLength(10);
+    expect(rawMod.INDICATOR_CATALOG).toHaveLength(61);
+
+    for (const src of rawMod.DATA_SOURCES) {
+      expect(sup.sourceCoverageSummaries?.[src.id]?.trim().length, `missing coverageSummary for ${src.id}`).toBeGreaterThan(0);
+    }
+    for (const ind of rawMod.INDICATOR_CATALOG) {
+      expect(sup.indicatorDefinitions?.[ind.id]?.trim().length, `missing definition for ${ind.id}`).toBeGreaterThan(0);
+    }
+
+    const rawSrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'data', 'atlas-raw-data.ts'), 'utf8');
+    expect(rawSrc).toContain('sourceCoverageSummaries');
+    expect(rawSrc).toContain('indicatorDefinitions');
+    expect(rawSrc).toContain("definition: ''");
+
+    const climateSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'ClimateEcologySection.tsx'),
+      'utf8'
+    );
+    const countrySrc = fs.readFileSync(path.resolve(process.cwd(), 'src', 'views', 'CountryView.tsx'), 'utf8');
+    expect(climateSrc).toContain('export default ClimateEcologySection;');
+    expect(countrySrc).not.toMatch(/^import\s+\{\s*ClimateEcologySection\s*\}\s+from/m);
+    expect(countrySrc).toContain("import('../components/ClimateEcologySection')");
+    expect(countrySrc).toContain('lazyWithRetry(');
+  });
+
+  it('Wave 52: defers AKP metric prose, lazy-loads CulturalEconomicPillars heavy sections, guards empty hydration prose, and tightens JS ceiling', () => {
+    const akpJson = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'src', 'data', 'akpDatasetsData.json'), 'utf8')
+    ) as { metricProse?: Record<string, { source?: string; description?: string }> };
+    const entries = Object.entries(akpJson.metricProse || {});
+    expect(entries).toHaveLength(21);
+    for (const [id, prose] of entries) {
+      expect(prose.source?.trim().length, `missing AKP source for ${id}`).toBeGreaterThan(0);
+      expect(prose.description?.trim().length, `missing AKP description for ${id}`).toBeGreaterThan(0);
+    }
+
+    const culturalSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'thematicPillars', 'CulturalEconomicPillars.tsx'),
+      'utf8'
+    );
+    expect(culturalSrc).toContain('lazyWithRetry(');
+    expect(culturalSrc).toContain("import('../EntityBlocsBrowser')");
+    expect(culturalSrc).toContain("import('../RegionalAfcftaTradeSection')");
+    expect(culturalSrc).toContain("import('../RegionalEcologySection')");
+    expect(culturalSrc).toContain("import('../RegionalPowerPoolsSection')");
+    expect(culturalSrc).toContain("import('../ClimateEcologySection')");
+
+    const badgeSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'DataSourceBadge.tsx'),
+      'utf8'
+    );
+    const analyticsSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'views', 'AnalyticsView.tsx'),
+      'utf8'
+    );
+    expect(badgeSrc).toContain('return coverageText ? (');
+    expect(analyticsSrc).toContain('return defText ? (');
+
+    const budget = JSON.parse(
+      fs.readFileSync(path.resolve(process.cwd(), 'perf', 'budget.json'), 'utf8')
+    ) as { ceilings: { totalJsRawMB: number } };
+    expect(budget.ceilings.totalJsRawMB).toBeLessThanOrEqual(4.6);
+  });
+
+  it('Wave 53: splits PhysicalHumanPillars and CulturalEconomicPillars lazily and guards AKP tooltip hydration', () => {
+    const bottomSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'ThematicPillarBottomSection.tsx'),
+      'utf8'
+    );
+    const physSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'thematicPillars', 'PhysicalHumanPillars.tsx'),
+      'utf8'
+    );
+    const cultSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'thematicPillars', 'CulturalEconomicPillars.tsx'),
+      'utf8'
+    );
+    const toolbarSrc = fs.readFileSync(
+      path.resolve(process.cwd(), 'src', 'components', 'africaMap', 'AfricaMapHeaderToolbar.tsx'),
+      'utf8'
+    );
+
+    expect(bottomSrc).toContain('lazyWithRetry(');
+    expect(bottomSrc).toContain("import('./thematicPillars/PhysicalHumanPillars')");
+    expect(bottomSrc).toContain("import('./thematicPillars/CulturalEconomicPillars')");
+    expect(physSrc).toContain('export default PhysicalHumanPillarSwitch;');
+    expect(cultSrc).toContain('export default CulturalEconomicPillarSwitch;');
+    expect(toolbarSrc).toContain("title={m.source ? `${m.label} — ${mht('src_label')} ${m.source}` : m.label}");
+  });
+
+  it('Wave 54: lazy-splits non-default view panels, guards HeritageView empty state, and pins remaining deferred JSONs', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const slaveSrc = read('src', 'views', 'SlaveTradeView.tsx');
+    expect(slaveSrc).toContain('lazyWithRetry(');
+    expect(slaveSrc).toContain("import('../components/slaveVoyages/SlaveTradeScholarshipSection')");
+
+    const heritageSrc = read('src', 'views', 'HeritageView.tsx');
+    expect(heritageSrc).toContain("import('../components/heritage/EcologicalBiomeSlidePanel')");
+    expect(heritageSrc).toContain("import('../components/heritage/HeritageDirectoryGrid')");
+    expect(heritageSrc).toContain("import('../components/heritage/HeritageXmlModal')");
+    expect(heritageSrc).toContain('useUnescoHeritageSitesLoaded()');
+    expect(heritageSrc).toContain('!hasCustomXml && !unescoLoaded && unescoSites.length === 0');
+    expect(read('src', 'components', 'heritage', 'EcologicalBiomeSlidePanel.tsx')).toContain(
+      'export default EcologicalBiomeSlidePanel;'
+    );
+
+    const langSrc = read('src', 'views', 'LanguagesView.tsx');
+    expect(langSrc).toContain("import('../components/languages/LinguisticTypologyComparator')");
+    expect(langSrc).toContain("import('../components/languages/LanguagesCountriesMatrix')");
+    expect(langSrc).toContain("import('../components/languages/LanguagesTypologyLab')");
+    expect(read('src', 'components', 'languages', 'LinguisticTypologyComparator.tsx')).toContain(
+      'export default LinguisticTypologyComparator;'
+    );
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    for (const pat of [
+      'nauticalPortsData',
+      'afriataExplorerMaps',
+      'languagesCatalogData',
+      'staticAfricanAudioClips',
+      'reportsDataSummaries',
+      'markdownReportsManifestExtras',
+      'methodologyDossierDetails',
+      'organizationMetadata',
+      'storytellingGallerySlides',
+      'notebookSampleTemplates',
+    ]) {
+      expect(pinSrc).toContain(pat);
+    }
+    expect(read('src', 'data', 'reportsDataLoader.ts')).toContain('export async function ensureManifestExtrasLoaded');
+    expect(read('src', 'components', 'OrganizationLogo.tsx')).toContain('export const ensureOrgMetadataLoaded');
+  });
 });

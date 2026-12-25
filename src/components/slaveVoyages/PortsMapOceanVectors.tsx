@@ -1,4 +1,5 @@
 import React from 'react';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
 export interface PortsMapOceanVectorsProps {
   showOceanVectors: boolean;
@@ -6,7 +7,9 @@ export interface PortsMapOceanVectorsProps {
 
 export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
   showOceanVectors,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  return (
   <>
     {/* Nautical Compass Rose */}
     <g transform="translate(650, 3950) scale(2.8)" className="pointer-events-none select-none">
@@ -50,7 +53,7 @@ export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
         </path>
         <polygon points="340,2430 326,2395 348,2400" fill="#0284c7" opacity="0.85" />
         <text x="240" y="1750" fill="#0369a1" fontSize="24" fontFamily="monospace" fontWeight="bold" opacity="0.8" transform="rotate(-78 240,1750)">
-          Canary Current ➔ (Southwest Drift)
+          {ed('ports_map.vec_canary', 'Canary Current ➔ (Southwest Drift)')}
         </text>
 
         {/* 2. Guinea Current */}
@@ -75,7 +78,7 @@ export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
         </path>
         <polygon points="2080,3370 2045,3350 2055,3375" fill="#0d9488" opacity="0.85" />
         <text x="1250" y="3290" fill="#0f766e" fontSize="24" fontFamily="monospace" fontWeight="bold" opacity="0.8">
-          Guinea Current ➔ (Eastward Gulf Flow)
+          {ed('ports_map.vec_guinea', 'Guinea Current ➔ (Eastward Gulf Flow)')}
         </text>
 
         {/* 3. Benguela Current */}
@@ -100,7 +103,7 @@ export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
         </path>
         <polygon points="1900,3390 1888,3425 1912,3422" fill="#4338ca" opacity="0.85" />
         <text x="1750" y="4400" fill="#3730a3" fontSize="24" fontFamily="monospace" fontWeight="bold" opacity="0.8" transform="rotate(-84 1750,4400)">
-          Benguela Current ➔ (Northward Drift)
+          {ed('ports_map.vec_benguela', 'Benguela Current ➔ (Northward Drift)')}
         </text>
 
         {/* 4. Agulhas Current */}
@@ -125,7 +128,7 @@ export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
         </path>
         <polygon points="3270,5825 3310,5805 3305,5835" fill="#dc2626" opacity="0.85" />
         <text x="4730" y="4200" fill="#b91c1c" fontSize="24" fontFamily="monospace" fontWeight="bold" opacity="0.8" transform="rotate(78 4730,4200)">
-          Agulhas Current ➔ (Mozambique Channel Flow)
+          {ed('ports_map.vec_agulhas', 'Agulhas Current ➔ (Mozambique Channel Flow)')}
         </text>
 
         {/* 5. Transatlantic Trade Wind Corridor */}
@@ -141,11 +144,12 @@ export const PortsMapOceanVectors: React.FC<PortsMapOceanVectorsProps> = ({
           </line>
         </g>
         <text x="50" y="2550" fill="#b45309" fontSize="22" fontFamily="monospace" fontWeight="bold" opacity="0.75" transform="rotate(22 50,2550)">
-          ⇦ Northeast Trade Winds (Middle Passage Vector)
+          {ed('ports_map.vec_ne_trades', '⇦ Northeast Trade Winds (Middle Passage Vector)')}
         </text>
       </g>
     )}
   </>
-);
+  );
+};
 
 export default PortsMapOceanVectors;

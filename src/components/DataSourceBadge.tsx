@@ -156,9 +156,16 @@ export const DataProvenanceModal: React.FC<DataProvenanceModalProps> = ({
                     : source?.reliabilityTier}
                 </span>
               </div>
-              <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                {source?.id ? indNs(`src.${source.id}.coverage`, source.coverageSummary) : source?.coverageSummary}
-              </p>
+              {(() => {
+                const coverageText = source?.id
+                  ? indNs(`src.${source.id}.coverage`, source.coverageSummary)
+                  : source?.coverageSummary;
+                return coverageText ? (
+                  <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                    {coverageText}
+                  </p>
+                ) : null;
+              })()}
               <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800 flex items-center justify-between text-xs">
                 <span className="text-zinc-500 font-mono">{e('dataset_id')} {latestObs?.datasetId || 'WDI_2024'}</span>
                 {source?.url && (

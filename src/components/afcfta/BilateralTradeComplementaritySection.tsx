@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { atlas } from '../../data/atlas-store';
 import { getCountryTradeFlows } from '../../data/criticalMineralsData';
 import { AFCFTA_CORRIDOR_PRESETS, useAfcftaSimulatorDataLoaded } from '../../data/afcftaSimulatorData';
-import { ENTITY_BLOCS } from '../../data/entityBlocs';
+import { ENTITY_BLOCS, useEntityBlocsLoaded } from '../../data/entityBlocs';
 import { CountryFlag } from '../CountryFlag';
 import { AtlasSelect } from '../common/AtlasSelect';
 import { formatGDP } from '../../data/atlas-formatters';
@@ -20,6 +20,7 @@ export const BilateralTradeComplementaritySection: React.FC<BilateralTradeComple
 }) => {
   const _ir = useLocaleNamespace('indicators');
   const fmtNum = useFormatNumber();
+  useEntityBlocsLoaded();
   const corridorsLoaded = useAfcftaSimulatorDataLoaded();
   // If user selected multiple, let them choose a focus bilateral pair (Country A and Country B)
   const [pairA, setPairA] = useState<string>(countryIds[0] || 'NGA');

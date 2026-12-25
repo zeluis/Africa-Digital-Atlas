@@ -20,6 +20,13 @@ import {
   Building
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
+import {
+  GEO_TYPE_KEY,
+  GOVERNMENT_TYPE_KEY,
+  UN_STATUS_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../../data/countryMetadataI18n';
 
 export interface PillarSectionCommonProps {
   currentEntity: AtlasEntity;
@@ -98,7 +105,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </span>
             <span className="text-zinc-400" aria-hidden="true">·</span>
             <span className="text-emerald-700 dark:text-emerald-400 capitalize">
-              {ph('geo_state_type').replace('{type}', currentEntity.geographicType)}
+              {ph('geo_state_type').replace(
+                '{type}',
+                translateEditorialLookup(GEO_TYPE_KEY, currentEntity.geographicType, _ed)
+              )}
             </span>
           </div>
         </div>
@@ -125,7 +135,9 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              {ph('geo_mat_desc').replace('{forest}', forestCoverDisplay).replace('{region}', currentEntity.region)}
+              {ph('geo_mat_desc')
+                .replace('{forest}', forestCoverDisplay)
+                .replace('{region}', localizeRegion(currentEntity.region, tOr))}
             </p>
           </div>
 
@@ -211,7 +223,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
                   <span className="text-3xs font-mono uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-bold">{ph('geo_transboundary')}</span>
                 </div>
                 <p className="text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
-                  {ph('geo_watershed_desc').replace('{region}', currentEntity.region)}
+                  {ph('geo_watershed_desc').replace('{region}', localizeRegion(currentEntity.region, tOr))}
                 </p>
               </div>
 
@@ -243,7 +255,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             <div className="pt-3 border-t border-zinc-100 dark:border-zinc-800 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold font-display text-zinc-800 dark:text-zinc-200">
-                  {ph('geo_partners').replace('{region}', currentEntity.region)}
+                  {ph('geo_partners').replace('{region}', localizeRegion(currentEntity.region, tOr))}
                 </span>
                 <span className="text-3xs font-mono text-zinc-600 dark:text-zinc-400">{ph('click_inspect')}</span>
               </div>
@@ -433,14 +445,22 @@ export const HistoryPillarSection: React.FC<
                   {unMemberDisplay}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
-                  {headerData?.unStatus || ph('hist_un_fallback')}
+                  {headerData?.unStatus
+                    ? translateEditorialLookup(UN_STATUS_KEY, headerData.unStatus, _ed)
+                    : ph('hist_un_fallback')}
                 </div>
               </div>
 
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_gov_lbl')}</div>
                 <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
-                  {headerData?.governmentType || currentEntity.governmentType || '—'}
+                  {headerData?.governmentType || currentEntity.governmentType
+                    ? translateEditorialLookup(
+                        GOVERNMENT_TYPE_KEY,
+                        headerData?.governmentType || currentEntity.governmentType,
+                        _ed
+                      )
+                    : '—'}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
                   {ph('hist_gov_desc')}
@@ -715,3 +735,29 @@ export const PeoplePillarSection: React.FC<
     </div>
   );
 };
+
+export interface PhysicalHumanPillarSwitchProps extends PillarSectionCommonProps {
+  activePillar: 'geography' | 'history' | 'people';
+  kingdomsRoute: string;
+  ethnicTreeRoute: string;
+}
+
+export const PhysicalHumanPillarSwitch: React.FC<PhysicalHumanPillarSwitchProps> = ({
+  activePillar,
+  kingdomsRoute,
+  ethnicTreeRoute,
+  ...commonProps
+}) => {
+  switch (activePillar) {
+    case 'geography':
+      return <GeographyPillarSection {...commonProps} />;
+    case 'history':
+      return <HistoryPillarSection {...commonProps} kingdomsRoute={kingdomsRoute} />;
+    case 'people':
+      return <PeoplePillarSection {...commonProps} ethnicTreeRoute={ethnicTreeRoute} />;
+    default:
+      return null;
+  }
+};
+
+export default PhysicalHumanPillarSwitch;

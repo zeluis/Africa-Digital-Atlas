@@ -374,3 +374,5 @@ export const EcologicalBiomeSlidePanel: React.FC<EcologicalBiomeSlidePanelProps>
     </AnimatePresence>
   );
 };
+
+export default EcologicalBiomeSlidePanel;

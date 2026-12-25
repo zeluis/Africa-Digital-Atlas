@@ -19,6 +19,11 @@ import { downloadFile } from '../utils/exportUtils';
 import { buildFactsheetSvg, buildFactsheetHtml, type FactsheetExportPayload } from '../utils/factsheetExportTemplates';
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import {
+  UNESCO_CATEGORY_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../data/countryMetadataI18n';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { 
   exportCountryIntelligenceBriefingPDF,
@@ -71,6 +76,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
   useAtlasObservationRevision();
   const tOr = useTOr();
   const _ir = useLocaleNamespace('indicators');
+  const _ed = useLocaleNamespace('editorial');
   const cf = (k: string) => _ir(`cf_mod.${k}`);
   const { copied, copyToClipboard } = useCopyToClipboard({ resetMs: 2200 });
   const [isExportingPdf, setIsExportingPdf] = useState(false);
@@ -347,7 +353,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                   ISO-3: {country.id}
                 </span>
                 <span className="text-zinc-400">·</span>
-                <span>{tOr('common.region_label', 'Region')}: {country.region}</span>
+                <span>{tOr('common.region_label', 'Region')}: {localizeRegion(country.region, tOr)}</span>
                 <span className="text-zinc-400">·</span>
                 <span>{cf('capital')}: {country.capital || 'N/A'}</span>
                 <span className="text-zinc-400">·</span>
@@ -537,7 +543,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 </span>
                 {heritageSites.length > 0 ? (
                   <p className="text-2xs text-zinc-700 dark:text-zinc-300 leading-relaxed">
-                    {heritageSites.map(s => `${s.name} (${s.category})`).join(' · ')}
+                    {heritageSites.map(s => `${s.name} (${translateEditorialLookup(UNESCO_CATEGORY_KEY, s.category, _ed)})`).join(' · ')}
                   </p>
                 ) : (
                   <span className="text-2xs text-zinc-500 italic">{cf('unesco_empty')}</span>

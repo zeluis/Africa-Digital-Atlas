@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import {
   AKP_INFRASTRUCTURE_POINTS,
   AKP_PROTECTED_AREAS,
@@ -6,12 +7,16 @@ import {
   AkpProtectedArea,
   AkpCategory,
 } from '../../data/akpDatasets';
-import {
-  ThematicOverlaysLayer,
+import type {
   AnyThematicItem,
   LayerVisibilityState,
 } from '../ThematicOverlaysLayer';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
+
+const ThematicOverlaysLayer = lazyWithRetry(
+  () => import('../ThematicOverlaysLayer').then((m) => ({ default: m.ThematicOverlaysLayer })),
+  'ThematicOverlaysLayer'
+);
 
 export interface AfricaMapFinalOverlaysProps {
   showProtectedAreas: boolean;
@@ -280,13 +285,15 @@ export const AfricaMapFinalOverlays: React.FC<AfricaMapFinalOverlaysProps> = ({
 
       {/* Dynamic Animated Overlays for AKP Thematic Groupings */}
       {showThematicOverlays && (
-        <ThematicOverlaysLayer
-          activeThematicTheme={activeThematicTheme}
-          layerVisibility={layerVisibility}
-          hoveredThematicItem={hoveredThematicItem}
-          onHoverThematicItem={onHoverThematicItem}
-          onClickThematicItem={onClickThematicItem}
-        />
+        <Suspense fallback={null}>
+          <ThematicOverlaysLayer
+            activeThematicTheme={activeThematicTheme}
+            layerVisibility={layerVisibility}
+            hoveredThematicItem={hoveredThematicItem}
+            onHoverThematicItem={onHoverThematicItem}
+            onClickThematicItem={onClickThematicItem}
+          />
+        </Suspense>
       )}
 
       {middleSlot}

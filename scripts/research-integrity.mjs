@@ -169,23 +169,23 @@ if (statusMatches.length === 0) {
   pass(`${statusMatches.length.toLocaleString()} explicit observation status declarations and ${derivedCount} historical 'derived' back-fill rules audited (all carry explicit derivation notes).`);
 }
 
-// Audit secondary observation generators
-const extApisContent = fs.readFileSync(path.join(rootDir, 'src/data/externalApisIngestion.ts'), 'utf8');
+// Audit secondary observation generators (split to dedicated modules in Wave 50)
+const extApisContent = fs.readFileSync(path.join(rootDir, 'src/data/externalApisObservations.ts'), 'utf8');
 if (/addObs\([^\)]*=\s*['"]observed['"]/.test(extApisContent)) {
-  fail(`src/data/externalApisIngestion.ts must not default synthesized observations to status 'observed'.`);
+  fail(`src/data/externalApisObservations.ts must not default synthesized observations to status 'observed'.`);
 } else if (!extApisContent.includes("status: ObservationStatus = 'estimated'") || !extApisContent.includes("'derived'")) {
-  fail(`src/data/externalApisIngestion.ts must explicitly separate 'estimated', 'forecast', and 'derived' observations with notes.`);
+  fail(`src/data/externalApisObservations.ts must explicitly separate 'estimated', 'forecast', and 'derived' observations with notes.`);
 } else {
-  pass(`src/data/externalApisIngestion.ts tags modeled baseline as 'estimated'/'forecast' and trajectories as 'derived' with notes.`);
+  pass(`src/data/externalApisObservations.ts tags modeled baseline as 'estimated'/'forecast' and trajectories as 'derived' with notes.`);
 }
 
-const wbCompContent = fs.readFileSync(path.join(rootDir, 'src/data/worldBankComprehensiveData.ts'), 'utf8');
+const wbCompContent = fs.readFileSync(path.join(rootDir, 'src/data/worldBankObservations.ts'), 'utf8');
 if (/status:\s*(?:any|ObservationStatus)\s*=\s*['"]observed['"]/.test(wbCompContent) && !wbCompContent.includes('isCuratedProfile')) {
-  fail(`src/data/worldBankComprehensiveData.ts must distinguish curated country profiles from HDI-derived fallbacks.`);
+  fail(`src/data/worldBankObservations.ts must distinguish curated country profiles from HDI-derived fallbacks.`);
 } else if (!wbCompContent.includes("'derived'") || !wbCompContent.includes('notes')) {
-  fail(`src/data/worldBankComprehensiveData.ts must tag derived GDPpc/back-fill observations with 'derived' and explanatory notes.`);
+  fail(`src/data/worldBankObservations.ts must tag derived GDPpc/back-fill observations with 'derived' and explanatory notes.`);
 } else {
-  pass(`src/data/worldBankComprehensiveData.ts distinguishes curated profiles from HDI-derived fallbacks and historical trajectories.`);
+  pass(`src/data/worldBankObservations.ts distinguishes curated profiles from HDI-derived fallbacks and historical trajectories.`);
 }
 
 const expandedContent = fs.readFileSync(path.join(rootDir, 'src/data/expandedIndicators.ts'), 'utf8');

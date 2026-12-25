@@ -28,6 +28,10 @@ import {
   COASTAL_ANCHORS,
   SEASON_DURATION_MULTIPLIERS,
   getFlowEpochMultiplier,
+  localizeCoastalVolume,
+  localizeFlowRegion,
+  localizeTradeWindDesc,
+  localizeTradeWindName,
   type CoastalAnchorNode,
   type FlowSeasonId,
 } from './atlanticFlowMapConfig';
@@ -221,7 +225,9 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               key={wind.id}
               tabIndex={0}
               role="button"
-              aria-label={fl('svg_wind_aria').replace('{name}', wind.name).replace('{desc}', wind.description)}
+              aria-label={fl('svg_wind_aria')
+                .replace('{name}', localizeTradeWindName(wind, fl))
+                .replace('{desc}', localizeTradeWindDesc(wind, fl))}
               className="cursor-pointer group focus:outline-none"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverWind(wind)}
@@ -286,8 +292,8 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
             role="button"
             aria-pressed={isSelected}
             aria-label={fl('svg_route_aria')
-              .replace('{from}', route.sourceRegion)
-              .replace('{to}', route.targetRegion)
+              .replace('{from}', localizeFlowRegion(route.sourceRegion, fl))
+              .replace('{to}', localizeFlowRegion(route.targetRegion, fl))
               .replace('{emb}', (route.embarkedCount / 1000).toFixed(0))
               .replace('{mort}', route.avgMortalityRate.toFixed(1))}
             className="cursor-pointer transition-all duration-300 group focus:outline-none"
@@ -387,7 +393,10 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               key={`port-${idx}`}
               tabIndex={0}
               role="button"
-              aria-label={fl('svg_port_aria').replace('{name}', port.name).replace('{region}', port.region).replace('{vol}', port.volume)}
+              aria-label={fl('svg_port_aria')
+                .replace('{name}', port.name)
+                .replace('{region}', localizeFlowRegion(port.region, fl))
+                .replace('{vol}', localizeCoastalVolume(port.volume, fl))}
               className="cursor-pointer transition-transform hover:scale-110 focus:outline-none"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverNode(port)}

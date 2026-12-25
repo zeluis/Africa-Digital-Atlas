@@ -8,6 +8,8 @@ import {
   ZERO_COLLISION_LABEL_OFFSETS,
   getRegionColor,
 } from './africanPortsConfig';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { localizeFlowRegion } from './atlanticFlowMapConfig';
 
 export interface PortsMapBeaconLayerProps {
   filteredPorts: AfricanEmbarkationPort[];
@@ -23,7 +25,10 @@ export const PortsMapBeaconLayer: React.FC<PortsMapBeaconLayerProps> = ({
   hoveredPortId,
   onSelectPort,
   onHoverPort,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  const fl = (k: string) => ed(`flw.${k}`);
+  return (
   <g id="african-coastal-ports-layer">
     {filteredPorts.map((port) => {
       const raw = projectPortToSvg(port.coordinates.lat, port.coordinates.lng, port.id);
@@ -53,7 +58,7 @@ export const PortsMapBeaconLayer: React.FC<PortsMapBeaconLayerProps> = ({
           transform={`translate(${x}, ${y})`}
           tabIndex={0}
           role="button"
-          aria-label={`${port.name}, ${port.region}`}
+          aria-label={`${port.name}, ${localizeFlowRegion(port.region, fl)}`}
           className="cursor-pointer group pointer-events-auto focus:outline-none"
           onClick={(e) => {
             e.stopPropagation();
@@ -230,6 +235,7 @@ export const PortsMapBeaconLayer: React.FC<PortsMapBeaconLayerProps> = ({
       );
     })}
   </g>
-);
+  );
+};
 
 export default PortsMapBeaconLayer;

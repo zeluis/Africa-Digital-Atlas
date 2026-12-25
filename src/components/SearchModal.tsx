@@ -55,6 +55,10 @@ import {
   subscribeWikipediaBlocAtlas,
 } from '../data/wikipediaBlocAtlas';
 import {
+  ensureEntityBlocsLoaded,
+  subscribeEntityBlocs,
+} from '../data/entityBlocs';
+import {
   ensureWikipediaRegionalAtlasLoaded,
   subscribeWikipediaRegionalAtlas,
 } from '../data/wikipediaRegionalAtlas';
@@ -209,6 +213,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         subscribeSlaveVoyagesPorts,
         (cb) => atlas.subscribeExtendedCatalog(cb),
         subscribeWikipediaBlocAtlas,
+        subscribeEntityBlocs,
         subscribeWikipediaRegionalAtlas,
         subscribeAfriataGeography,
         subscribeCriticalMinerals,
@@ -237,6 +242,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
     }
     if (selectedCategory === 'blocs' || hasQuery) {
       ensureWikipediaBlocAtlasLoaded();
+      void ensureEntityBlocsLoaded();
     }
     if (selectedCategory === 'regions' || selectedCategory === 'corridors' || hasQuery) {
       ensureWikipediaRegionalAtlasLoaded();

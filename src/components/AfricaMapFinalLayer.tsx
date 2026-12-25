@@ -3,7 +3,7 @@ import { AFRICA_FINAL_MAP, AFRICA_FINAL_TRANSFORM, AfricaFinalCountryPath, Afric
 import { useAfricaFinalMap } from '../utils/svgMapLoader';
 import { AfricanRegion } from '../data/types';
 import { AkpInfrastructurePoint, AkpProtectedArea, AkpCategory, useAkpDatasetsLoaded } from '../data/akpDatasets';
-import { AnyThematicItem, LayerVisibilityState } from './ThematicOverlaysLayer';
+import type { AnyThematicItem, LayerVisibilityState } from './thematic/thematicOverlayTypes';
 import { AfricaMapFinalOverlays } from './map/AfricaMapFinalOverlays';
 import { CartographicCartouche } from './CartographicCartouche';
 import { UnescoHeritageMapLayer } from './cartography/UnescoHeritageMapLayer';

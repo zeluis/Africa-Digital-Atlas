@@ -43,7 +43,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'World Bank Group',
     url: 'https://databank.worldbank.org/source/world-development-indicators',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Comprehensive coverage of 54 African economies across macroeconomic, demographic, and infrastructure indicators.',
+    coverageSummary: '',
     lastSyncDate: '2025-01-10',
     datasets: ['WDI_2024', 'GLOBAL_ECONOMIC_PROSPECTS']
   },
@@ -53,7 +53,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'International Monetary Fund',
     url: 'https://www.imf.org/en/Publications/WEO',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Fiscal, monetary, inflation, debt-to-GDP, and balance of payments indicators.',
+    coverageSummary: '',
     lastSyncDate: '2025-01-12',
     datasets: ['WEO_OCT_2024', 'IFS_MONTHLY']
   },
@@ -63,7 +63,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'United Nations Development Programme (UNDP)',
     url: 'https://hdr.undp.org/data-center',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Human Development Index (HDI), Inequality-adjusted HDI, Gender Development Index.',
+    coverageSummary: '',
     lastSyncDate: '2024-12-20',
     datasets: ['HDR_COMPOSITE_2024']
   },
@@ -73,7 +73,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'UNESCO',
     url: 'https://whc.unesco.org/en/list/',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Official registry of African cultural, natural, and mixed World Heritage properties and education metrics.',
+    coverageSummary: '',
     lastSyncDate: '2024-11-30',
     datasets: ['WHC_OFFICIAL_REGISTRY', 'UIS_EDUCATION_2024']
   },
@@ -83,7 +83,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'World Health Organization',
     url: 'https://www.who.int/data/gho',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Maternal mortality, under-5 child mortality, physician density, vaccination coverage.',
+    coverageSummary: '',
     lastSyncDate: '2024-12-15',
     datasets: ['GHO_HEALTH_STATS']
   },
@@ -93,7 +93,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'UN Department of Economic and Social Affairs',
     url: 'https://population.un.org/wpp/',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Demographic forecasts, fertility rates, median age, population momentum.',
+    coverageSummary: '',
     lastSyncDate: '2024-10-18',
     datasets: ['WPP_REVISION_2024']
   },
@@ -103,7 +103,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'Institute for Economics and Peace',
     url: 'https://www.economicsandpeace.org/',
     reliabilityTier: 'Tier 2 (Specialized Index)',
-    coverageSummary: 'Militarization, safety and security, ongoing domestic and international conflict ratings.',
+    coverageSummary: '',
     lastSyncDate: '2024-09-10',
     datasets: ['GPI_REPORT_2024']
   },
@@ -113,7 +113,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'Mo Ibrahim Foundation',
     url: 'https://mo.ibrahim.foundation/iiag',
     reliabilityTier: 'Tier 2 (Specialized Index)',
-    coverageSummary: 'Overall governance, security & rule of law, participation & human rights, economic opportunity.',
+    coverageSummary: '',
     lastSyncDate: '2024-11-05',
     datasets: ['IIAG_SCORECARD_2024']
   },
@@ -123,7 +123,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'Transparency International',
     url: 'https://www.transparency.org/en/cpi',
     reliabilityTier: 'Tier 2 (Specialized Index)',
-    coverageSummary: 'Perceived levels of public sector corruption on scale 0 (highly corrupt) to 100 (very clean).',
+    coverageSummary: '',
     lastSyncDate: '2025-01-05',
     datasets: ['CPI_INDEX_2024']
   },
@@ -133,7 +133,7 @@ export const DATA_SOURCES: DataSource[] = [
     organization: 'African Development Bank Group',
     url: 'https://www.afdb.org/en/knowledge/publications/african-economic-outlook',
     reliabilityTier: 'Tier 1 (Institutional/Multilateral)',
-    coverageSummary: 'Continental and regional economic convergence, infrastructure integration and AfCFTA dynamics.',
+    coverageSummary: '',
     lastSyncDate: '2024-12-01',
     datasets: ['AEO_CONTINENTAL_2024']
   }
@@ -159,83 +159,82 @@ type CompactIndicatorTuple = [
   label: string,
   domain: IndicatorDefinition['domain'],
   subdomain: string,
-  definition: string,
   opts?: CompactIndicatorOpts
 ];
 
 const INDICATOR_TUPLES: CompactIndicatorTuple[] = [
-  ["NY.GDP.MKTP.CD","Gross Domestic Product (Nominal)","Nominal GDP","Macroeconomic","National Accounts","Gross Domestic Product at purchaser prices in current US dollars.",{"u":"USD Billion","t":"currency_usd","a":"sum"}],
-  ["NY.GDP.PCAP.CD","GDP per Capita (Nominal)","GDP per Capita","Macroeconomic","National Accounts","Gross Domestic Product divided by midyear population in current US dollars.",{"u":"USD","t":"currency_usd","r":true,"df":"NY.GDP.MKTP.CD / SP.POP.TOTL","dp":["NY.GDP.MKTP.CD","SP.POP.TOTL"]}],
-  ["NY.GDP.MKTP.KD.ZG","GDP Growth Rate (Annual %)","GDP Growth","Macroeconomic","Economic Growth","Annual percentage growth rate of GDP at market prices based on constant local currency.",{"p":"imf","d":"WEO_OCT_2024","c":"NGDP_RPCH"}],
-  ["FP.CPI.TOTL.ZG","Inflation Rate (Consumer Prices, Annual %)","Inflation Rate","Macroeconomic","Prices & Monetary","Annual percentage change in the cost to the average consumer of acquiring a basket of goods and services.",{"p":"imf","d":"WEO_OCT_2024","c":"PCPIPCH","h":false}],
-  ["SL.UEM.TOTL.ZS","Unemployment Rate (% of total labor force)","Unemployment Rate","Macroeconomic","Labor & Jobs","Share of the labor force that is without work but available for and seeking employment.",{"h":false}],
-  ["GC.DOD.TOTL.GD.ZS","Central Government Debt (% of GDP)","Debt-to-GDP","Macroeconomic","Fiscal & Debt","Gross general government debt expressed as a percentage of nominal Gross Domestic Product.",{"u":"% of GDP","p":"imf","d":"WEO_OCT_2024","c":"GGXWDG_NGDP","h":false}],
-  ["BX.KLT.DINV.CD.WD","Foreign Direct Investment, Net Inflows (USD)","FDI Net Inflows","Macroeconomic","Trade & Investment","Net inflows of investment to acquire a lasting management interest in an enterprise operating in an economy.",{"u":"USD Billion","t":"currency_usd","a":"sum"}],
-  ["NE.TRD.GNFS.ZS","Trade Openness (% of GDP)","Trade (% of GDP)","Macroeconomic","Trade & Investment","Sum of exports and imports of goods and services measured as a share of Gross Domestic Product.",{"u":"% of GDP"}],
-  ["SP.POP.TOTL","Total Population","Total Population","Demographic","Population Dynamics","Total midyear count of all residents regardless of legal status or citizenship.",{"u":"People (Million)","t":"count","p":"undesa","d":"WPP_REVISION_2024","c":"POP_TOTL","a":"sum"}],
-  ["SP.URB.TOTL.IN.ZS","Urban Population (% of total population)","Urban Population Share","Demographic","Urbanization","Percentage of total population living in urban areas as defined by national statistical offices.",{"p":"undesa","d":"WPP_REVISION_2024","c":"URB_POP_PCT"}],
-  ["SP.DYN.TFRT.IN","Total Fertility Rate (births per woman)","Fertility Rate","Demographic","Fertility","The average number of children that would be born to a woman over her lifetime.",{"u":"Births/Woman","t":"rate","p":"undesa","d":"WPP_REVISION_2024","c":"TFR","h":null}],
-  ["SP.POP.GROW","Population Growth (Annual %)","Population Growth Rate","Demographic","Population Dynamics","Annual exponential growth rate of midyear population from year t-1 to t.",{"h":null}],
-  ["SP.POP.MEDN.AGE","Median Age of Population (Years)","Median Age","Demographic","Age Structure","Age that divides a population into two numerically equally sized groups.",{"u":"Years","t":"years","p":"undesa","d":"WPP_REVISION_2024","c":"MEDIAN_AGE","h":null}],
-  ["SI.POV.DDAY","Poverty Headcount Ratio at $2.15 a day (2017 PPP) (% of population)","Extreme Poverty Rate ($2.15/day)","Social","Poverty & Equity","Percentage of the population living on less than $2.15 a day at 2017 international prices.",{"u":"% of population","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
-  ["SI.POV.LMIC","Poverty Headcount Ratio at $3.65 a day (2017 PPP) (% of population)","Lower-Middle Poverty Rate ($3.65/day)","Social","Poverty & Equity","Percentage of the population living on less than $3.65 a day at 2017 international prices.",{"u":"% of population","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
-  ["SI.POV.GINI","Gini Index (Income Inequality Score)","Gini Inequality Index","Social","Income Distribution","Measure of the distribution of income across a population. A Gini index of 0 represents perfect equality, while an index of 100 implies perfect inequality.",{"u":"Score (0-100)","t":"index","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
-  ["SG.GEN.PARL.ZS","Proportion of Seats Held by Women in National Parliaments (%)","Women in Parliament","Social","Gender Equality","Percentage of parliamentary seats in single or lower chambers occupied by women.",{"u":"% of seats","d":"WDI_GENDER_2024"}],
-  ["SL.TLF.CACT.FE.ZS","Labor Force Participation Rate, Female (% of female population ages 15+)","Female Labor Participation","Social","Gender & Employment","Proportion of the female population ages 15 and older that is economically active.",{"d":"WDI_GENDER_2024"}],
-  ["SL.EMP.VULN.ZS","Vulnerable Employment (% of total employment)","Vulnerable Employment Share","Social","Social Protection","Contributing family workers and own-account workers as a percentage of total employment.",{"d":"WDI_LABOR_2024","h":false}],
-  ["SL.UEM.1524.ZS","Youth Unemployment Rate (% of total labor force ages 15-24)","Youth Unemployment","Social","Youth & Jobs","Share of the labor force ages 15-24 without work but available for and seeking employment.",{"d":"WDI_LABOR_2024","h":false}],
-  ["SI.DST.FRST.20","Income Share Held by Lowest 20%","Lowest 20% Income Share","Social","Income Distribution","Percentage share of income or consumption that accrues to the bottom quintile of the population.",{"f":"Survey Cycle","d":"WDI_POVERTY_2024"}],
-  ["EN.ATM.CO2E.PC","CO2 Emissions (metric tons per capita)","CO2 per Capita","Environmental","Emissions","Carbon dioxide emissions stemming from the burning of fossil fuels and cement manufacturing.",{"u":"MT/capita","t":"metric_tons","d":"WDI_ENVIRONMENT_2024","h":false}],
-  ["AG.LND.FRST.ZS","Forest Area (% of land area)","Forest Area Share","Environmental","Forests & Land","Land spanning more than 0.5 hectares with trees higher than 5 meters and canopy cover >10%.",{"u":"% of land area","d":"WDI_ENVIRONMENT_2024"}],
-  ["EG.FEC.RNEW.ZS","Renewable Energy Consumption (% of total final energy consumption)","Renewable Energy Share","Environmental","Clean Energy","Share of renewable energy (hydro, solar, wind, geothermal, biofuels) in total final energy use.",{"d":"WDI_ENERGY_2024"}],
-  ["EN.ATM.PM25.MC.M3","PM2.5 Air Pollution, Mean Annual Exposure (micrograms per cubic meter)","PM2.5 Air Pollution","Environmental","Air Quality","Population-weighted annual average exposure to fine suspended particulate matter (<2.5 microns).",{"u":"μg/m³","t":"numeric","d":"WDI_ENVIRONMENT_2024","h":false}],
-  ["AG.LND.AGRI.ZS","Agricultural Land (% of land area)","Agricultural Land Share","Environmental","Land & Agriculture","Share of land area that is arable, under permanent crops, and under permanent pastures.",{"u":"% of land area","d":"WDI_ENVIRONMENT_2024"}],
-  ["ER.H2O.FWTL.ZS","Annual Freshwater Withdrawals (% of internal resources)","Freshwater Stress Ratio","Environmental","Water Resources","Total freshwater withdrawal in a given year as percentage of total internal renewable water resources.",{"d":"WDI_ENVIRONMENT_2024","h":false}],
-  ["ER.PTD.TOTL.ZS","Terrestrial and Marine Protected Areas (% of total territorial area)","Protected Nature Areas","Environmental","Biodiversity Conservation","Totally or partially protected areas of at least 1,000 hectares designated by national authorities.",{"d":"WDI_ENVIRONMENT_2024"}],
-  ["EN.ATM.GHGT.KT.CE","Total Greenhouse Gas Emissions (kt of CO2 equivalent)","Total GHG Emissions","Environmental","Emissions","Total greenhouse gas emissions including carbon dioxide, methane, nitrous oxide, and F-gases.",{"u":"kt CO2e","t":"count","d":"WDI_ENVIRONMENT_2024","a":"sum","h":false}],
-  ["SH.DYN.MORT","Under-5 Child Mortality Rate (per 1,000 live births)","Under-5 Mortality","Health","Child Health","Probability per 1,000 that a newborn baby will die before reaching age five.",{"u":"per 1,000 births","t":"rate","p":"who","d":"GHO_HEALTH_STATS","c":"U5MORT","h":false}],
-  ["SH.STA.MMRT","Maternal Mortality Ratio (per 100,000 live births)","Maternal Mortality Ratio","Health","Maternal Health","Number of women who die from pregnancy-related causes while pregnant or within 42 days of termination.",{"u":"per 100,000 births","t":"rate","p":"who","d":"GHO_HEALTH_STATS","c":"MAT_MORT","h":false}],
-  ["SP.DYN.LE00.IN","Life Expectancy at Birth (Total Years)","Life Expectancy","Health","Longevity","Number of years a newborn infant would live if prevailing patterns of mortality at birth remain constant.",{"u":"Years","t":"years","p":"undesa","d":"WPP_REVISION_2024","c":"LEX_BIRTH"}],
-  ["SH.XPD.GHED.GD.ZS","Domestic General Government Health Expenditure (% of GDP)","Public Health Spending (% GDP)","Health","Health Finance","Public spending on healthcare services and programs as a percentage of nominal GDP.",{"u":"% of GDP","p":"who","d":"GHO_HEALTH_STATS","c":"GHED_GDP_PCT"}],
-  ["SH.MED.PHYS.ZS","Physicians per 1,000 People","Physician Density","Health","Health Workforce","Number of generalist and specialist medical practitioners per 1,000 population.",{"u":"per 1,000 people","t":"ratio","p":"who","d":"GHO_HEALTH_STATS","c":"PHYS_DENSITY"}],
-  ["SH.IMM.MEAS","Immunization, Measles (% of children ages 12-23 months)","Measles Immunization Coverage","Health","Immunization","Percentage of children ages 12-23 months who received measles vaccination before 12-23 months.",{"d":"WDI_HEALTH_2024"}],
-  ["SH.IMM.IDPT","Immunization, DPT (% of children ages 12-23 months)","DPT Immunization Coverage","Health","Immunization","Percentage of children ages 12-23 months who received three doses of DTP vaccine.",{"d":"WDI_HEALTH_2024"}],
-  ["SH.TBS.INCD","Incidence of Tuberculosis (per 100,000 people)","Tuberculosis Incidence","Health","Infectious Disease","Estimated number of new and relapse tuberculosis cases arising in a given year per 100,000 population.",{"u":"per 100,000 people","t":"rate","p":"who","d":"GHO_HEALTH_STATS","h":false}],
-  ["SH.STA.STNT.ZS","Prevalence of Stunting, Height for Age (% of children under 5)","Child Stunting Prevalence","Health","Nutrition","Percentage of children under age 5 whose height for age is more than two standard deviations below the median.",{"f":"Survey Cycle","p":"unicef","d":"WDI_HEALTH_2024","h":false}],
-  ["SH.H2O.BASW.ZS","People Using at Least Basic Drinking Water Services (% of population)","Basic Drinking Water Access","Health","Water & Sanitation","Percentage of population using drinking water from an improved source with collection time ≤30 minutes.",{"d":"WDI_HEALTH_2024"}],
-  ["SH.STA.BASS.ZS","People Using at Least Basic Sanitation Services (% of population)","Basic Sanitation Access","Health","Water & Sanitation","Percentage of population using improved sanitation facilities not shared with other households.",{"d":"WDI_HEALTH_2024"}],
-  ["SE.ADT.LITR.ZS","Adult Literacy Rate (% of people ages 15 and above)","Adult Literacy Rate","Education","Literacy & Basic Skills","Percentage of population aged 15 years and older who can both read and write with understanding.",{"p":"unesco","d":"UIS_EDUCATION_2024","c":"LIT_RATE_15P"}],
-  ["SE.PRM.ENRR","School Enrollment, Primary (% Gross)","Primary School Enrollment","Education","Primary Education","Total enrollment in primary education, regardless of age, expressed as a percentage of official primary age group.",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.PRM.CMPT.ZS","Primary Completion Rate, Total (% of relevant age group)","Primary School Completion","Education","Primary Education","Total number of new entrants in the last grade of primary education expressed as percentage of graduation age.",{"p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.SEC.ENRR","School Enrollment, Secondary (% Gross)","Secondary School Enrollment","Education","Secondary Education","Total enrollment in secondary education expressed as percentage of official secondary school-age population.",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.TER.ENRR","School Enrollment, Tertiary (% Gross)","Tertiary School Enrollment","Education","Higher Education","Total enrollment in tertiary education expressed as percentage of the 5-year age group following secondary graduation.",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.XPD.TOTL.GD.ZS","Government Expenditure on Education (% of GDP)","Public Education Spending (% GDP)","Education","Education Finance","Total general government expenditure on education (current and capital) expressed as percentage of GDP.",{"u":"% of GDP","p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.ENR.PRSC.FM.ZS","School Enrollment, Primary and Secondary (Gross), Gender Parity Index (GPI)","Gender Parity in Education","Education","Gender Equity","Ratio of female gross enrollment ratio to male gross enrollment ratio for primary and secondary education.",{"u":"Ratio (GPI)","t":"ratio","p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["SE.ADT.1524.LT.ZS","Youth Literacy Rate (% of people ages 15-24)","Youth Literacy Rate","Education","Literacy & Basic Skills","Percentage of people ages 15-24 who can both read and write with understanding.",{"p":"unesco","d":"UIS_EDUCATION_2024"}],
-  ["EG.ELC.ACCS.ZS","Access to Electricity (% of population)","Electricity Access (Total)","Infrastructure","Energy","Percentage of population with access to electricity from national grid and decentralized mini-grids."],
-  ["EG.ELC.ACCS.RU.ZS","Access to Electricity, Rural (% of rural population)","Rural Electricity Access","Infrastructure","Energy","Percentage of rural population with access to electricity."],
-  ["EG.ELC.ACCS.UR.ZS","Access to Electricity, Urban (% of urban population)","Urban Electricity Access","Infrastructure","Energy","Percentage of urban population with access to electricity."],
-  ["IT.NET.USER.ZS","Individuals Using the Internet (% of population)","Internet Penetration Rate","Infrastructure","Digital & Telecom","Percentage of individuals who have used the Internet from any device and location in the last 3 months."],
-  ["IT.CEL.SETS.P2","Mobile Cellular Subscriptions (per 100 people)","Mobile Subscriptions per 100","Infrastructure","Digital & Telecom","Number of active subscriptions to a public mobile-telephone service providing access to the PSTN.",{"u":"per 100 people","t":"ratio"}],
-  ["IT.NET.SECR.P6","Secure Internet Servers (per 1 million people)","Secure Internet Servers","Infrastructure","Digital Infrastructure","Number of publicly trusted TLS/SSL encryption certificates per million population.",{"u":"per 1M people","t":"count"}],
-  ["EG.CFT.ACCS.ZS","Access to Clean Fuels and Technologies for Cooking (% of population)","Clean Cooking Fuel Access","Infrastructure","Clean Energy & Household","Percentage of population primarily using clean fuels and technologies for cooking (LPG, electricity, biogas)."],
-  ["IS.ROD.PAVE.ZS","Paved Roads (% of total road network)","Paved Roads Ratio","Infrastructure","Transport","Paved roads surfaced with crushed stone (macadam) and hydrocarbon binder or concrete as share of total roads.",{"f":"Survey Cycle","d":"WDI_TRANSPORT_2024"}],
-  ["IS.AIR.PSGR","Air Transport, Passengers Carried (Annual Count in Millions)","Air Passenger Traffic","Infrastructure","Aviation Transport","Total domestic and international aircraft passengers carried on scheduled services registered in country.",{"u":"Million Passengers","t":"count","d":"WDI_TRANSPORT_2024","a":"sum"}],
-  ["UNDP.HDI.INDEX","Human Development Index (HDI)","Human Development Index","Governance","Human Development","Composite index measuring average achievement in health, knowledge and decent standard of living (0 to 1 scale).",{"u":"Index (0-1)","t":"index","p":"undp","d":"HDR_COMPOSITE_2024","c":"HDI","r":true}],
-  ["MO.IIAG.SCORE","Ibrahim Index of African Governance (IIAG Overall Score)","IIAG Governance Score","Governance","Public Governance","Comprehensive assessment of governance performance in 54 African countries scored out of 100.",{"u":"Score (0-100)","t":"index","p":"mo_ibrahim","d":"IIAG_SCORECARD_2024","c":"OVERALL_GOV","a":"unweighted_average"}],
-  ["TI.CPI.SCORE","Corruption Perceptions Index (CPI Score)","Corruption Perceptions (CPI)","Governance","Transparency & Rule of Law","Score measuring perceived level of public sector corruption on a scale from 0 (highly corrupt) to 100 (very clean).",{"u":"Score (0-100)","t":"index","p":"ti","d":"CPI_INDEX_2024","c":"CPI_SCORE","a":"unweighted_average"}],
-  ["IEP.GPI.SCORE","Global Peace Index (GPI Score)","Global Peace Index","Governance","Peace & Security","Measure of relative peacefulness of nations (lower score indicates higher peacefulness, range 1 to 5).",{"u":"Score (1-5)","t":"index","p":"iep","d":"GPI_REPORT_2024","c":"GPI_SCORE","a":"unweighted_average","h":false}]
+  ["NY.GDP.MKTP.CD","Gross Domestic Product (Nominal)","Nominal GDP","Macroeconomic","National Accounts",{"u":"USD Billion","t":"currency_usd","a":"sum"}],
+  ["NY.GDP.PCAP.CD","GDP per Capita (Nominal)","GDP per Capita","Macroeconomic","National Accounts",{"u":"USD","t":"currency_usd","r":true,"df":"NY.GDP.MKTP.CD / SP.POP.TOTL","dp":["NY.GDP.MKTP.CD","SP.POP.TOTL"]}],
+  ["NY.GDP.MKTP.KD.ZG","GDP Growth Rate (Annual %)","GDP Growth","Macroeconomic","Economic Growth",{"p":"imf","d":"WEO_OCT_2024","c":"NGDP_RPCH"}],
+  ["FP.CPI.TOTL.ZG","Inflation Rate (Consumer Prices, Annual %)","Inflation Rate","Macroeconomic","Prices & Monetary",{"p":"imf","d":"WEO_OCT_2024","c":"PCPIPCH","h":false}],
+  ["SL.UEM.TOTL.ZS","Unemployment Rate (% of total labor force)","Unemployment Rate","Macroeconomic","Labor & Jobs",{"h":false}],
+  ["GC.DOD.TOTL.GD.ZS","Central Government Debt (% of GDP)","Debt-to-GDP","Macroeconomic","Fiscal & Debt",{"u":"% of GDP","p":"imf","d":"WEO_OCT_2024","c":"GGXWDG_NGDP","h":false}],
+  ["BX.KLT.DINV.CD.WD","Foreign Direct Investment, Net Inflows (USD)","FDI Net Inflows","Macroeconomic","Trade & Investment",{"u":"USD Billion","t":"currency_usd","a":"sum"}],
+  ["NE.TRD.GNFS.ZS","Trade Openness (% of GDP)","Trade (% of GDP)","Macroeconomic","Trade & Investment",{"u":"% of GDP"}],
+  ["SP.POP.TOTL","Total Population","Total Population","Demographic","Population Dynamics",{"u":"People (Million)","t":"count","p":"undesa","d":"WPP_REVISION_2024","c":"POP_TOTL","a":"sum"}],
+  ["SP.URB.TOTL.IN.ZS","Urban Population (% of total population)","Urban Population Share","Demographic","Urbanization",{"p":"undesa","d":"WPP_REVISION_2024","c":"URB_POP_PCT"}],
+  ["SP.DYN.TFRT.IN","Total Fertility Rate (births per woman)","Fertility Rate","Demographic","Fertility",{"u":"Births/Woman","t":"rate","p":"undesa","d":"WPP_REVISION_2024","c":"TFR","h":null}],
+  ["SP.POP.GROW","Population Growth (Annual %)","Population Growth Rate","Demographic","Population Dynamics",{"h":null}],
+  ["SP.POP.MEDN.AGE","Median Age of Population (Years)","Median Age","Demographic","Age Structure",{"u":"Years","t":"years","p":"undesa","d":"WPP_REVISION_2024","c":"MEDIAN_AGE","h":null}],
+  ["SI.POV.DDAY","Poverty Headcount Ratio at $2.15 a day (2017 PPP) (% of population)","Extreme Poverty Rate ($2.15/day)","Social","Poverty & Equity",{"u":"% of population","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
+  ["SI.POV.LMIC","Poverty Headcount Ratio at $3.65 a day (2017 PPP) (% of population)","Lower-Middle Poverty Rate ($3.65/day)","Social","Poverty & Equity",{"u":"% of population","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
+  ["SI.POV.GINI","Gini Index (Income Inequality Score)","Gini Inequality Index","Social","Income Distribution",{"u":"Score (0-100)","t":"index","f":"Annual / Survey Cycle","d":"WDI_POVERTY_2024","h":false}],
+  ["SG.GEN.PARL.ZS","Proportion of Seats Held by Women in National Parliaments (%)","Women in Parliament","Social","Gender Equality",{"u":"% of seats","d":"WDI_GENDER_2024"}],
+  ["SL.TLF.CACT.FE.ZS","Labor Force Participation Rate, Female (% of female population ages 15+)","Female Labor Participation","Social","Gender & Employment",{"d":"WDI_GENDER_2024"}],
+  ["SL.EMP.VULN.ZS","Vulnerable Employment (% of total employment)","Vulnerable Employment Share","Social","Social Protection",{"d":"WDI_LABOR_2024","h":false}],
+  ["SL.UEM.1524.ZS","Youth Unemployment Rate (% of total labor force ages 15-24)","Youth Unemployment","Social","Youth & Jobs",{"d":"WDI_LABOR_2024","h":false}],
+  ["SI.DST.FRST.20","Income Share Held by Lowest 20%","Lowest 20% Income Share","Social","Income Distribution",{"f":"Survey Cycle","d":"WDI_POVERTY_2024"}],
+  ["EN.ATM.CO2E.PC","CO2 Emissions (metric tons per capita)","CO2 per Capita","Environmental","Emissions",{"u":"MT/capita","t":"metric_tons","d":"WDI_ENVIRONMENT_2024","h":false}],
+  ["AG.LND.FRST.ZS","Forest Area (% of land area)","Forest Area Share","Environmental","Forests & Land",{"u":"% of land area","d":"WDI_ENVIRONMENT_2024"}],
+  ["EG.FEC.RNEW.ZS","Renewable Energy Consumption (% of total final energy consumption)","Renewable Energy Share","Environmental","Clean Energy",{"d":"WDI_ENERGY_2024"}],
+  ["EN.ATM.PM25.MC.M3","PM2.5 Air Pollution, Mean Annual Exposure (micrograms per cubic meter)","PM2.5 Air Pollution","Environmental","Air Quality",{"u":"μg/m³","t":"numeric","d":"WDI_ENVIRONMENT_2024","h":false}],
+  ["AG.LND.AGRI.ZS","Agricultural Land (% of land area)","Agricultural Land Share","Environmental","Land & Agriculture",{"u":"% of land area","d":"WDI_ENVIRONMENT_2024"}],
+  ["ER.H2O.FWTL.ZS","Annual Freshwater Withdrawals (% of internal resources)","Freshwater Stress Ratio","Environmental","Water Resources",{"d":"WDI_ENVIRONMENT_2024","h":false}],
+  ["ER.PTD.TOTL.ZS","Terrestrial and Marine Protected Areas (% of total territorial area)","Protected Nature Areas","Environmental","Biodiversity Conservation",{"d":"WDI_ENVIRONMENT_2024"}],
+  ["EN.ATM.GHGT.KT.CE","Total Greenhouse Gas Emissions (kt of CO2 equivalent)","Total GHG Emissions","Environmental","Emissions",{"u":"kt CO2e","t":"count","d":"WDI_ENVIRONMENT_2024","a":"sum","h":false}],
+  ["SH.DYN.MORT","Under-5 Child Mortality Rate (per 1,000 live births)","Under-5 Mortality","Health","Child Health",{"u":"per 1,000 births","t":"rate","p":"who","d":"GHO_HEALTH_STATS","c":"U5MORT","h":false}],
+  ["SH.STA.MMRT","Maternal Mortality Ratio (per 100,000 live births)","Maternal Mortality Ratio","Health","Maternal Health",{"u":"per 100,000 births","t":"rate","p":"who","d":"GHO_HEALTH_STATS","c":"MAT_MORT","h":false}],
+  ["SP.DYN.LE00.IN","Life Expectancy at Birth (Total Years)","Life Expectancy","Health","Longevity",{"u":"Years","t":"years","p":"undesa","d":"WPP_REVISION_2024","c":"LEX_BIRTH"}],
+  ["SH.XPD.GHED.GD.ZS","Domestic General Government Health Expenditure (% of GDP)","Public Health Spending (% GDP)","Health","Health Finance",{"u":"% of GDP","p":"who","d":"GHO_HEALTH_STATS","c":"GHED_GDP_PCT"}],
+  ["SH.MED.PHYS.ZS","Physicians per 1,000 People","Physician Density","Health","Health Workforce",{"u":"per 1,000 people","t":"ratio","p":"who","d":"GHO_HEALTH_STATS","c":"PHYS_DENSITY"}],
+  ["SH.IMM.MEAS","Immunization, Measles (% of children ages 12-23 months)","Measles Immunization Coverage","Health","Immunization",{"d":"WDI_HEALTH_2024"}],
+  ["SH.IMM.IDPT","Immunization, DPT (% of children ages 12-23 months)","DPT Immunization Coverage","Health","Immunization",{"d":"WDI_HEALTH_2024"}],
+  ["SH.TBS.INCD","Incidence of Tuberculosis (per 100,000 people)","Tuberculosis Incidence","Health","Infectious Disease",{"u":"per 100,000 people","t":"rate","p":"who","d":"GHO_HEALTH_STATS","h":false}],
+  ["SH.STA.STNT.ZS","Prevalence of Stunting, Height for Age (% of children under 5)","Child Stunting Prevalence","Health","Nutrition",{"f":"Survey Cycle","p":"unicef","d":"WDI_HEALTH_2024","h":false}],
+  ["SH.H2O.BASW.ZS","People Using at Least Basic Drinking Water Services (% of population)","Basic Drinking Water Access","Health","Water & Sanitation",{"d":"WDI_HEALTH_2024"}],
+  ["SH.STA.BASS.ZS","People Using at Least Basic Sanitation Services (% of population)","Basic Sanitation Access","Health","Water & Sanitation",{"d":"WDI_HEALTH_2024"}],
+  ["SE.ADT.LITR.ZS","Adult Literacy Rate (% of people ages 15 and above)","Adult Literacy Rate","Education","Literacy & Basic Skills",{"p":"unesco","d":"UIS_EDUCATION_2024","c":"LIT_RATE_15P"}],
+  ["SE.PRM.ENRR","School Enrollment, Primary (% Gross)","Primary School Enrollment","Education","Primary Education",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.PRM.CMPT.ZS","Primary Completion Rate, Total (% of relevant age group)","Primary School Completion","Education","Primary Education",{"p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.SEC.ENRR","School Enrollment, Secondary (% Gross)","Secondary School Enrollment","Education","Secondary Education",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.TER.ENRR","School Enrollment, Tertiary (% Gross)","Tertiary School Enrollment","Education","Higher Education",{"u":"% Gross","p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.XPD.TOTL.GD.ZS","Government Expenditure on Education (% of GDP)","Public Education Spending (% GDP)","Education","Education Finance",{"u":"% of GDP","p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.ENR.PRSC.FM.ZS","School Enrollment, Primary and Secondary (Gross), Gender Parity Index (GPI)","Gender Parity in Education","Education","Gender Equity",{"u":"Ratio (GPI)","t":"ratio","p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["SE.ADT.1524.LT.ZS","Youth Literacy Rate (% of people ages 15-24)","Youth Literacy Rate","Education","Literacy & Basic Skills",{"p":"unesco","d":"UIS_EDUCATION_2024"}],
+  ["EG.ELC.ACCS.ZS","Access to Electricity (% of population)","Electricity Access (Total)","Infrastructure","Energy"],
+  ["EG.ELC.ACCS.RU.ZS","Access to Electricity, Rural (% of rural population)","Rural Electricity Access","Infrastructure","Energy"],
+  ["EG.ELC.ACCS.UR.ZS","Access to Electricity, Urban (% of urban population)","Urban Electricity Access","Infrastructure","Energy"],
+  ["IT.NET.USER.ZS","Individuals Using the Internet (% of population)","Internet Penetration Rate","Infrastructure","Digital & Telecom"],
+  ["IT.CEL.SETS.P2","Mobile Cellular Subscriptions (per 100 people)","Mobile Subscriptions per 100","Infrastructure","Digital & Telecom",{"u":"per 100 people","t":"ratio"}],
+  ["IT.NET.SECR.P6","Secure Internet Servers (per 1 million people)","Secure Internet Servers","Infrastructure","Digital Infrastructure",{"u":"per 1M people","t":"count"}],
+  ["EG.CFT.ACCS.ZS","Access to Clean Fuels and Technologies for Cooking (% of population)","Clean Cooking Fuel Access","Infrastructure","Clean Energy & Household"],
+  ["IS.ROD.PAVE.ZS","Paved Roads (% of total road network)","Paved Roads Ratio","Infrastructure","Transport",{"f":"Survey Cycle","d":"WDI_TRANSPORT_2024"}],
+  ["IS.AIR.PSGR","Air Transport, Passengers Carried (Annual Count in Millions)","Air Passenger Traffic","Infrastructure","Aviation Transport",{"u":"Million Passengers","t":"count","d":"WDI_TRANSPORT_2024","a":"sum"}],
+  ["UNDP.HDI.INDEX","Human Development Index (HDI)","Human Development Index","Governance","Human Development",{"u":"Index (0-1)","t":"index","p":"undp","d":"HDR_COMPOSITE_2024","c":"HDI","r":true}],
+  ["MO.IIAG.SCORE","Ibrahim Index of African Governance (IIAG Overall Score)","IIAG Governance Score","Governance","Public Governance",{"u":"Score (0-100)","t":"index","p":"mo_ibrahim","d":"IIAG_SCORECARD_2024","c":"OVERALL_GOV","a":"unweighted_average"}],
+  ["TI.CPI.SCORE","Corruption Perceptions Index (CPI Score)","Corruption Perceptions (CPI)","Governance","Transparency & Rule of Law",{"u":"Score (0-100)","t":"index","p":"ti","d":"CPI_INDEX_2024","c":"CPI_SCORE","a":"unweighted_average"}],
+  ["IEP.GPI.SCORE","Global Peace Index (GPI Score)","Global Peace Index","Governance","Peace & Security",{"u":"Score (1-5)","t":"index","p":"iep","d":"GPI_REPORT_2024","c":"GPI_SCORE","a":"unweighted_average","h":false}]
 ];
 
 export const INDICATOR_CATALOG: IndicatorDefinition[] = INDICATOR_TUPLES.map(
-  ([id, name, label, domain, subdomain, definition, o = {}]) => {
+  ([id, name, label, domain, subdomain, o = {}]) => {
     const def: IndicatorDefinition = {
       id,
       name,
       label,
       domain,
       subdomain,
-      definition,
+      definition: '',
       unit: o.u ?? '%',
       unitType: o.t ?? 'percentage',
       frequency: o.f ?? 'Annual',
@@ -257,13 +256,17 @@ export interface AtlasRawSupplementaryData {
   subnationalUnits: SubnationalUnit[];
   qualityFlags: QualityFlag[];
   entityDetails: Record<string, { facts?: AtlasEntity['facts']; summary?: string }>;
+  sourceCoverageSummaries: Record<string, string>;
+  indicatorDefinitions: Record<string, string>;
 }
 
 const emptySupplementaryData: AtlasRawSupplementaryData = {
   heritageSites: [],
   subnationalUnits: [],
   qualityFlags: [],
-  entityDetails: {}
+  entityDetails: {},
+  sourceCoverageSummaries: {},
+  indicatorDefinitions: {}
 };
 
 let supplementaryData: AtlasRawSupplementaryData = emptySupplementaryData;
@@ -276,11 +279,31 @@ const atlasRawSupplementaryStore = createLazyAssetStore<AtlasRawSupplementaryDat
   [atlasRawSupplementaryUrl],
   (payloads) => {
     const raw = (payloads[0] || {}) as Partial<AtlasRawSupplementaryData>;
+    const sourceCoverageSummaries =
+      raw.sourceCoverageSummaries && typeof raw.sourceCoverageSummaries === 'object'
+        ? raw.sourceCoverageSummaries
+        : {};
+    const indicatorDefinitions =
+      raw.indicatorDefinitions && typeof raw.indicatorDefinitions === 'object'
+        ? raw.indicatorDefinitions
+        : {};
+
+    for (const src of DATA_SOURCES) {
+      const cov = sourceCoverageSummaries[src.id];
+      if (typeof cov === 'string' && cov) src.coverageSummary = cov;
+    }
+    for (const ind of INDICATOR_CATALOG) {
+      const def = indicatorDefinitions[ind.id];
+      if (typeof def === 'string' && def) ind.definition = def;
+    }
+
     supplementaryData = {
       heritageSites: Array.isArray(raw.heritageSites) ? raw.heritageSites : [],
       subnationalUnits: Array.isArray(raw.subnationalUnits) ? raw.subnationalUnits : [],
       qualityFlags: Array.isArray(raw.qualityFlags) ? raw.qualityFlags : [],
-      entityDetails: raw.entityDetails && typeof raw.entityDetails === 'object' ? raw.entityDetails : {}
+      entityDetails: raw.entityDetails && typeof raw.entityDetails === 'object' ? raw.entityDetails : {},
+      sourceCoverageSummaries,
+      indicatorDefinitions
     };
     return supplementaryData;
   },

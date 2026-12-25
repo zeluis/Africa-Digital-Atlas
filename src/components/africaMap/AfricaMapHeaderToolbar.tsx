@@ -690,7 +690,7 @@ export const AfricaMapHeaderToolbar: React.FC<AfricaMapHeaderToolbarProps> = ({
                           key={m.id}
                           type="button"
                           onClick={() => setActiveMetric(m.id)}
-                          title={`${m.label} — ${mht('src_label')} ${m.source}`}
+                          title={m.source ? `${m.label} — ${mht('src_label')} ${m.source}` : m.label}
                           className={`px-2.5 py-1 rounded-lg text-xs font-medium transition-all cursor-pointer whitespace-nowrap flex items-center gap-1.5 ${
                             isSelected
                               ? 'bg-cyan-600 text-white shadow-xs font-bold ring-2 ring-cyan-500/30'

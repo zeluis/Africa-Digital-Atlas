@@ -55,7 +55,10 @@ const QueryBuilderPanel = lazyWithRetry(
   () => import('../components/slaveVoyages/QueryBuilderPanel').then(m => ({ default: m.QueryBuilderPanel })),
   'QueryBuilderPanel'
 );
-import { SlaveTradeScholarshipSection } from '../components/slaveVoyages/SlaveTradeScholarshipSection';
+const SlaveTradeScholarshipSection = lazyWithRetry(
+  () => import('../components/slaveVoyages/SlaveTradeScholarshipSection').then(m => ({ default: m.SlaveTradeScholarshipSection })),
+  'SlaveTradeScholarshipSection'
+);
 const SlaveTradeRegistriesSection = lazyWithRetry(
   () => import('../components/slaveVoyages/SlaveTradeRegistriesSection').then(m => ({ default: m.SlaveTradeRegistriesSection })),
   'SlaveTradeRegistriesSection'
@@ -667,15 +670,17 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 05: SCHOLARSHIP, METHODOLOGY & COMPANION ARCHIVES */}
       {activeSection === 'scholarship' && (
-        <SlaveTradeScholarshipSection
-          activeSubTab={activeSubTab}
-          selectSubTab={(tab) => selectSubTab(tab as SlaveTradeSubTab)}
-          scholarshipTabs={scholarshipTabs}
-          companionLinks={companionLinks}
-          activeEssayId={activeEssayId}
-          setActiveEssayId={setActiveEssayId}
-          onSelectVoyage={(voyage: CanonicalVoyage) => setSelectedVoyage(voyage)}
-        />
+        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_scholarship', 'Loading Scholarship & Methodology...')}</div>}>
+          <SlaveTradeScholarshipSection
+            activeSubTab={activeSubTab}
+            selectSubTab={(tab) => selectSubTab(tab as SlaveTradeSubTab)}
+            scholarshipTabs={scholarshipTabs}
+            companionLinks={companionLinks}
+            activeEssayId={activeEssayId}
+            setActiveEssayId={setActiveEssayId}
+            onSelectVoyage={(voyage: CanonicalVoyage) => setSelectedVoyage(voyage)}
+          />
+        </Suspense>
       )}
 
       {/* Voyage Dossier Modal */}

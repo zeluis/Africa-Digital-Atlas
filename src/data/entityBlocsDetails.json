@@ -1,0 +1,88 @@
+{
+  "NOA": {
+    "description": "Sovereign nations bordering the Mediterranean and Sahara northern rim."
+  },
+  "SSA": {
+    "description": "48 continental and island sovereign nations south of the Sahara desert."
+  },
+  "MIC": {
+    "description": "Nations categorized in lower-middle and upper-middle income brackets by the World Bank."
+  },
+  "LIC": {
+    "description": "Economies with GNI per capita beneath the World Bank low-income operational threshold."
+  },
+  "CFS": {
+    "description": "Nations facing institutional, governance, peacebuilding or climate-fragility headwinds."
+  },
+  "OEC": {
+    "description": "Major hydrocarbons and petroleum producer nations where fuel exports dominate current account revenues."
+  },
+  "ORIC": {
+    "description": "Nations with high mineral, metal, and critical raw materials extraction shares (copper, cobalt, gold, diamonds)."
+  },
+  "NRIC": {
+    "description": "Economies driven primarily by agriculture, services, manufacturing, technology, and regional transit."
+  },
+  "ECOWAS": {
+    "description": "15-member regional political and economic union of West Africa fostering trade integration and monetary cooperation.",
+    "headquarters": "Abuja, Nigeria",
+    "establishedYear": 1975
+  },
+  "WAEMU": {
+    "description": "8 Francophone West African states sharing the West African CFA franc currency and central bank (BCEAO).",
+    "headquarters": "Ouagadougou, Burkina Faso",
+    "establishedYear": 1994
+  },
+  "CEMAC": {
+    "description": "6 Central African states sharing the Central African CFA franc currency and BEAC central banking system.",
+    "headquarters": "Bangui, Central African Republic",
+    "establishedYear": 1999
+  },
+  "ECCAS": {
+    "description": "11 sovereign states promoting economic cooperation and peace in Central Africa.",
+    "headquarters": "Libreville, Gabon",
+    "establishedYear": 1983
+  },
+  "EAC": {
+    "description": "8-member intergovernmental organization of the Great Lakes region and Horn of Africa operating a customs union.",
+    "headquarters": "Arusha, Tanzania",
+    "establishedYear": 2000
+  },
+  "EAC5": {
+    "description": "Historical core constituent states of the East African Community single customs territory."
+  },
+  "SADC": {
+    "description": "16-country inter-governmental body advancing socio-economic and security integration in Southern Africa.",
+    "headquarters": "Gaborone, Botswana",
+    "establishedYear": 1980
+  },
+  "SACU": {
+    "description": "Oldest existing customs union in the world, maintaining a common external tariff among 5 Southern African partners.",
+    "headquarters": "Windhoek, Namibia",
+    "establishedYear": 1910
+  },
+  "COMESA": {
+    "description": "Free trade area extending from Egypt down to Eswatini spanning 21 member nations.",
+    "headquarters": "Lusaka, Zambia",
+    "establishedYear": 1994
+  },
+  "AMU": {
+    "description": "Trade and political agreement between 5 North African Maghreb nations.",
+    "headquarters": "Rabat, Morocco",
+    "establishedYear": 1989
+  },
+  "CEN_SAD": {
+    "description": "Economic framework established to create a free trade zone and sustainable development across Sahelian states.",
+    "headquarters": "Tripoli, Libya",
+    "establishedYear": 1998
+  },
+  "IGAD": {
+    "description": "8-country trade and peace bloc in the Horn of Africa, Nile Valley, and Great Lakes region.",
+    "headquarters": "Djibouti City, Djibouti",
+    "establishedYear": 1996
+  },
+  "CwA": {
+    "description": "Initiative promoting private investment, infrastructure modernization, and economic reform with G20 partners.",
+    "establishedYear": 2017
+  }
+}

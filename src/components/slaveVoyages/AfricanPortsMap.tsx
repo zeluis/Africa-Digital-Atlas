@@ -715,7 +715,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
               <g transform="translate(4800, 3254)">
                 <rect x="0" y="-20" width="280" height="40" rx="6" fill="#ecfdf5" stroke="#059669" strokeWidth="1.2" opacity="0.95" />
                 <text x="140" y="6" textAnchor="middle" fill="#047857" fontSize="18" fontFamily="monospace" fontWeight="900">
-                  ☀️ EQUATOR 0°
+                  {ed('ports_map.graticule_equator', '☀️ EQUATOR 0°')}
                 </text>
               </g>
 
@@ -723,7 +723,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
               <g transform="translate(1500, 520)">
                 <rect x="-130" y="-20" width="260" height="40" rx="6" fill="#ffffff" stroke="#0284c7" strokeWidth="1.2" opacity="0.95" />
                 <text x="0" y="6" textAnchor="middle" fill="#0369a1" fontSize="18" fontFamily="monospace" fontWeight="900">
-                  0° PRIME MERIDIAN
+                  {ed('ports_map.graticule_prime_meridian', '0° PRIME MERIDIAN')}
                 </text>
               </g>
 

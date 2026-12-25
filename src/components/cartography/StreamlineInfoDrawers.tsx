@@ -2,16 +2,15 @@ import React from 'react';
 import { m, AnimatePresence } from 'motion/react';
 import { Activity, Info, Skull, Thermometer, Wind } from 'lucide-react';
 import type { SeasonalWindRegime } from '../../data/archivalCartographyData';
-import type { SEASONAL_HYDRO_METRICS } from '../../services/oceanHydrodynamicsService';
+import type { SeasonalHydrodynamicMetrics } from '../../services/oceanHydrodynamicsService';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
-
-type SeasonalHydroMetric = (typeof SEASONAL_HYDRO_METRICS)[keyof typeof SEASONAL_HYDRO_METRICS];
+import { HARMATTAN_INTENSITY_KEY, translateEditorialLookup } from '../../data/countryMetadataI18n';
 
 export interface StreamlineInfoDrawersProps {
   streamlineDrawer: 'none' | 'diagnostics' | 'corridors' | 'commentary' | 'legend';
   streamlinesTheme: 'dark' | 'light';
   activeSeason: SeasonalWindRegime;
-  activeHydroMetrics: SeasonalHydroMetric;
+  activeHydroMetrics?: SeasonalHydrodynamicMetrics;
 }
 
 export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
@@ -51,11 +50,11 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
                 </div>
                 <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
                   isLight ? 'text-stone-950' : 'text-white'
-                }`}>{activeHydroMetrics.tastCorrelations.windSpeedDisplay}</div>
+                }`}>{activeHydroMetrics?.tastCorrelations.windSpeedDisplay ?? '—'}</div>
               </div>
               <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
                 isLight ? 'text-stone-900' : 'text-slate-200'
-              }`}>{activeHydroMetrics.tastCorrelations.windName}</div>
+              }`}>{activeHydroMetrics?.tastCorrelations.windName ?? '—'}</div>
             </div>
 
             {/* 2. Hold Microclimate */}
@@ -71,7 +70,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
                 </div>
                 <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
                   isLight ? 'text-stone-950' : 'text-white'
-                }`}>{activeHydroMetrics.tastCorrelations.holdTemperature}</div>
+                }`}>{activeHydroMetrics?.tastCorrelations.holdTemperature ?? '—'}</div>
               </div>
               <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
                 isLight ? 'text-stone-900' : 'text-slate-200'
@@ -91,11 +90,11 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
                 </div>
                 <div className={`font-serif font-black text-xl sm:text-2xl mt-1 tracking-tight ${
                   isLight ? 'text-stone-950' : 'text-white'
-                }`}>{activeHydroMetrics.tastCorrelations.mortalityRate}</div>
+                }`}>{activeHydroMetrics?.tastCorrelations.mortalityRate ?? '—'}</div>
               </div>
               <div className={`text-xs font-bold mt-1.5 font-sans leading-relaxed ${
                 isLight ? 'text-stone-900' : 'text-slate-200'
-              }`}>{tOr('cartography.share_departures', 'Share of departures')}: {activeHydroMetrics.tastCorrelations.departureShare}</div>
+              }`}>{tOr('cartography.share_departures', 'Share of departures')}: {activeHydroMetrics?.tastCorrelations.departureShare ?? '—'}</div>
             </div>
 
             {/* 4. Epidemiological Determinism */}
@@ -113,7 +112,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <p className={`text-xs leading-relaxed mt-1.5 font-sans font-semibold ${
                 isLight ? 'text-stone-950' : 'text-slate-100'
               }`}>
-                {activeHydroMetrics.tastCorrelations.climateImpactNote}
+                {activeHydroMetrics?.tastCorrelations.climateImpactNote ?? ''}
               </p>
             </div>
           </div>
@@ -251,14 +250,14 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
               <p className={`text-xs sm:text-sm leading-relaxed max-w-4xl font-semibold font-sans ${
                 isLight ? 'text-stone-950' : 'text-slate-100'
               }`}>
-                {activeHydroMetrics.dominantVectorNote}
+                {activeHydroMetrics?.dominantVectorNote ?? ''}
               </p>
             </div>
             <div className="shrink-0 text-right">
               <span className={`text-xs font-mono font-black uppercase tracking-wide ${
                 isLight ? 'text-stone-900' : 'text-cyan-300'
               }`}>
-                Harmattan: {activeSeason.harmattanIntensity}
+                {ed('streamline.harmattan_label')} {translateEditorialLookup(HARMATTAN_INTENSITY_KEY, activeSeason.harmattanIntensity, ed)}
               </span>
             </div>
           </div>
@@ -298,7 +297,7 @@ export const StreamlineInfoDrawers: React.FC<StreamlineInfoDrawersProps> = ({
             <div className="flex flex-wrap items-center gap-3 text-xs font-bold font-sans">
               <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>{ed('streamline.itcz_label')} <strong className={isLight ? 'text-cyan-950 font-black' : 'text-cyan-300 font-black'}>{activeSeason.itczPosition}</strong></span>
               <span>•</span>
-              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>{ed('streamline.harmattan_label')} <strong className={isLight ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{activeSeason.harmattanIntensity}</strong></span>
+              <span className={isLight ? 'text-stone-900' : 'text-slate-200'}>{ed('streamline.harmattan_label')} <strong className={isLight ? 'text-amber-950 font-black' : 'text-amber-300 font-black'}>{translateEditorialLookup(HARMATTAN_INTENSITY_KEY, activeSeason.harmattanIntensity, ed)}</strong></span>
             </div>
           </div>
         </m.div>

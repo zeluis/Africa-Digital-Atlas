@@ -315,3 +315,5 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
     </div>
   );
 };
+
+export default LinguisticTypologyComparator;

@@ -11,8 +11,8 @@ import {
 import { AfriataAdmin1 } from '../../data/types';
 import { AFRICA_FINAL_MAP } from '../../data/africaFinalGeometry';
 import { CountryFlag } from '../CountryFlag';
-import { LayerVisibilityState } from '../ThematicOverlaysLayer';
-import { useTOr } from '../../i18n/LanguageContext';
+import type { LayerVisibilityState } from '../thematic/thematicOverlayTypes';
+import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 import type { ThematicDeckItemOption } from '../CartographicIntelligenceDeckPanel';
 
 export interface DeckInspectorTabProps {
@@ -162,6 +162,7 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
   onCloseDeck,
 }) => {
   const tOr = useTOr();
+  const ed = useLocaleNamespace('editorial');
   return (
   <div
     role="tabpanel"
@@ -227,12 +228,14 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
               </div>
               <div className="min-w-0">
                 <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate flex items-center gap-1.5">
-                  {item.label}
+                  {item.labelKey ? ed(item.labelKey, item.label) : item.label}
                   <span className="text-3xs font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300">
                     {item.count}
                   </span>
                 </div>
-                <div className="text-3xs text-zinc-500 dark:text-zinc-400 truncate">{item.badge}</div>
+                <div className="text-3xs text-zinc-500 dark:text-zinc-400 truncate">
+                  {item.badgeKey ? ed(item.badgeKey, item.badge) : item.badge}
+                </div>
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0 ml-2">

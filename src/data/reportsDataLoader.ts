@@ -27,7 +27,7 @@ const manifestExtrasUrl = resolveLazyAssetUrl(
   () => new URL('./markdownReportsManifestExtras.json', import.meta.url).href
 );
 let manifestExtrasCache: Record<string, Record<string, unknown>> | null = null;
-async function ensureManifestExtrasLoaded(): Promise<Record<string, Record<string, unknown>>> {
+export async function ensureManifestExtrasLoaded(): Promise<Record<string, Record<string, unknown>>> {
   if (manifestExtrasCache) return manifestExtrasCache;
   try {
     const res = await fetchWithTimeout(manifestExtrasUrl, { timeoutMs: 8000 });

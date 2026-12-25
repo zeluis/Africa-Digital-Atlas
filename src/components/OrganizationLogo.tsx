@@ -59,6 +59,8 @@ const orgMetadataStore = createLazyAssetStore<Record<string, OrgMetadataEntry>>(
   () => ORG_METADATA
 );
 
+export const ensureOrgMetadataLoaded = orgMetadataStore.ensureLoaded;
+
 /**
  * Pure SVG Scalable Vector Components for Global & African Multilateral Organizations
  */

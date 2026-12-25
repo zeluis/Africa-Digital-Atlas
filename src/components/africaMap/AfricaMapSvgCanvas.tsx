@@ -1,11 +1,17 @@
-import React from 'react';
+import React, { Suspense } from 'react';
+import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AfricanRegion, AfriataAdmin1 } from '../../data/types';
 import { AFRICA_FINAL_VIEWBOX, AfricaFinalCountryPath } from '../../data/africaFinalGeometry';
 import { AfricaMapFinalLayer } from '../AfricaMapFinalLayer';
-import { AnyThematicItem, LayerVisibilityState } from '../ThematicOverlaysLayer';
+import type { AnyThematicItem, LayerVisibilityState } from '../ThematicOverlaysLayer';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { AkpCategory, AkpInfrastructurePoint, AkpProtectedArea } from '../../data/akpDatasets';
-import { CriticalMineralsMapLayer, SpatialMineralNode } from '../cartography/CriticalMineralsMapLayer';
+import type { SpatialMineralNode } from '../../data/spatialMineralNodes';
+
+const CriticalMineralsMapLayer = lazyWithRetry(
+  () => import('../cartography/CriticalMineralsMapLayer').then((m) => ({ default: m.CriticalMineralsMapLayer })),
+  'CriticalMineralsMapLayer'
+);
 import type { MapDisplayMode } from './useAfricaMapLayerState';
 import { useTOr } from '../../i18n/LanguageContext';
 import { ATLAS_DOI } from '../../data/platformMetadata';
@@ -228,11 +234,13 @@ export const AfricaMapSvgCanvas: React.FC<AfricaMapSvgCanvasProps> = ({
       />
 
       {showCriticalMinerals && (
-        <CriticalMineralsMapLayer
-          activeMineralId={selectedMineralNode?.id}
-          onSelectMineral={(node) => onSelectMineral(node)}
-          onSelectCountry={onSelectCountry}
-        />
+        <Suspense fallback={null}>
+          <CriticalMineralsMapLayer
+            activeMineralId={selectedMineralNode?.id}
+            onSelectMineral={(node) => onSelectMineral(node)}
+            onSelectCountry={onSelectCountry}
+          />
+        </Suspense>
       )}
     </g>
   </svg>

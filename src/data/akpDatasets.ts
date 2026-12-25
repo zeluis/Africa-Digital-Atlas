@@ -60,8 +60,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'economic',
     color: 'cyan',
     icon: DollarSign,
-    source: 'World Bank / AU Atlas',
-    description: 'Gross Domestic Product in current US Dollars'
+    source: '',
+    description: ''
   },
   {
     id: 'NY.GDP.PCAP.CD',
@@ -71,8 +71,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'economic',
     color: 'indigo',
     icon: Sparkles,
-    source: 'World Bank / AKP',
-    description: 'Economic output divided by total midyear population'
+    source: '',
+    description: ''
   },
   {
     id: 'COMTRADE.EXP.TOTL',
@@ -82,8 +82,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'economic',
     color: 'sky',
     icon: TrendingUp,
-    source: 'UN Comtrade / AfCFTA',
-    description: 'Total merchandise and services exported'
+    source: '',
+    description: ''
   },
   {
     id: 'MO.IIAG.SCORE',
@@ -93,8 +93,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'economic',
     color: 'purple',
     icon: ShieldCheck,
-    source: 'Mo Ibrahim Foundation / AKP',
-    description: 'Comprehensive index of African governance delivery'
+    source: '',
+    description: ''
   },
   {
     id: 'IEP.GPI.SCORE',
@@ -105,8 +105,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     color: 'rose',
     icon: Globe,
     reverseScale: true,
-    source: 'Institute for Economics & Peace',
-    description: 'Societal safety, militarization, and ongoing conflict (lower is more peaceful)'
+    source: '',
+    description: ''
   },
 
   // 2. Energy & Infrastructure (AKP / JRC)
@@ -118,8 +118,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'energy_infra',
     color: 'yellow',
     icon: Zap,
-    source: 'AKP Clean Energy Access Tool / JRC',
-    description: 'Percentage of population with verified access to electricity'
+    source: '',
+    description: ''
   },
   {
     id: 'EG.ELC.RNWX.ZS',
@@ -129,8 +129,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'energy_infra',
     color: 'emerald',
     icon: SunMedium,
-    source: 'JRC Energy Matrix / IRENA',
-    description: 'Share of clean renewables (solar, hydro, wind, geothermal) in electricity generation'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.INFRA.BROADBAND',
@@ -140,8 +140,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'energy_infra',
     color: 'blue',
     icon: Radio,
-    source: 'Africa-BB-Maps / ITU / EU',
-    description: 'National fiber-optic backbone penetration and transmission connectivity score'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.INFRA.HYDRO_CAP',
@@ -151,8 +151,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'energy_infra',
     color: 'teal',
     icon: Droplet,
-    source: 'AKP Global Dam Watch / JRC',
-    description: 'Major basin reservoir volume and operating hydropower capacity ratio'
+    source: '',
+    description: ''
   },
 
   // 3. Environment & Biodiversity (AKP / JRC / BIOPAMA)
@@ -164,8 +164,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'environment',
     color: 'emerald',
     icon: Trees,
-    source: 'WDPA / BIOPAMA Africa / IUCN',
-    description: 'Percentage of terrestrial and marine territory under formal conservation status'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.ENV.FOREST_COV',
@@ -175,8 +175,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'environment',
     color: 'green',
     icon: Trees,
-    source: 'Copernicus Global Land Monitoring',
-    description: 'Tree canopy cover density derived from high-resolution satellite imagery'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.ENV.WATER_OCCUR',
@@ -186,8 +186,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'environment',
     color: 'cyan',
     icon: Droplet,
-    source: 'Global Surface Water Explorer / JRC',
-    description: 'Permanent and seasonal surface water extent and dynamics'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.ENV.SOIL_HEALTH',
@@ -197,8 +197,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'environment',
     color: 'amber',
     icon: Compass,
-    source: 'ESDAC / European Soil Data Centre',
-    description: 'Topsoil organic carbon concentration and land degradation resistance'
+    source: '',
+    description: ''
   },
 
   // 4. Agriculture & Food Security
@@ -210,8 +210,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'agriculture',
     color: 'lime',
     icon: Wheat,
-    source: 'AKP Crop Mapping / JRC',
-    description: 'Diversity of staple crop cultivation (cereals, legumes, roots) and agro-climatic resilience'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.AGRI.DROUGHT_RISK',
@@ -222,8 +222,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     color: 'orange',
     icon: Activity,
     reverseScale: true,
-    source: 'Agricultural Stress Index System (ASIS) / JRC',
-    description: 'Remote sensing anomaly tracking cropland water deficiency (lower score is lower drought risk)'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.AGRI.FOOD_SECURITY',
@@ -233,8 +233,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'agriculture',
     color: 'emerald',
     icon: Award,
-    source: 'IPC Mapping / FAO / EC',
-    description: 'Integrated Food Security Phase Classification resilience assessment'
+    source: '',
+    description: ''
   },
 
   // 5. Demographics & Urbanization
@@ -246,8 +246,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'demographics',
     color: 'emerald',
     icon: Users,
-    source: 'GHSL / UN World Population Prospects',
-    description: 'Total population estimate in millions'
+    source: '',
+    description: ''
   },
   {
     id: 'UNDP.HDI.INDEX',
@@ -257,8 +257,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'demographics',
     color: 'teal',
     icon: Award,
-    source: 'UNDP / AKP JRC',
-    description: 'Composite metric of life expectancy, education, and standard of living'
+    source: '',
+    description: ''
   },
   {
     id: 'SP.DYN.LE00.IN',
@@ -268,8 +268,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'demographics',
     color: 'amber',
     icon: HeartHandshake,
-    source: 'WHO / World Bank',
-    description: 'Average expected lifespan in years'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.DEMO.BUILTUP',
@@ -279,8 +279,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'demographics',
     color: 'violet',
     icon: Building2,
-    source: 'Global Human Settlement Layer (GHSL) / JRC',
-    description: 'High-resolution built-up surface area footprint per resident'
+    source: '',
+    description: ''
   },
   {
     id: 'AKP.DEMO.URBAN_ACCESS',
@@ -290,8 +290,8 @@ export const AKP_CHOROPLETH_METRICS: AkpMetricDef[] = [
     category: 'demographics',
     color: 'blue',
     icon: Clock,
-    source: 'JRC Accessibility Atlas / EU',
-    description: 'Population accessibility and travel time to urban markets and secondary centers'
+    source: '',
+    description: ''
   }
 ];
 
@@ -330,6 +330,7 @@ const akpDatasetsStore = createLazyAssetStore<{
   countryIndicatorValues: Record<string, Record<string, number>>;
   infrastructurePoints: AkpInfrastructurePoint[];
   protectedAreas: AkpProtectedArea[];
+  metricProse?: Record<string, { source: string; description: string }>;
 }>(
   [akpDatasetsDataUrl],
   ([payload]) => {
@@ -342,6 +343,15 @@ const akpDatasetsStore = createLazyAssetStore<{
       }
       if (Array.isArray(payload.protectedAreas) && AKP_PROTECTED_AREAS.length === 0) {
         AKP_PROTECTED_AREAS.push(...payload.protectedAreas);
+      }
+      if (payload.metricProse && typeof payload.metricProse === 'object') {
+        for (const metric of AKP_CHOROPLETH_METRICS) {
+          const prose = payload.metricProse[metric.id];
+          if (prose) {
+            if (typeof prose.source === 'string' && prose.source) metric.source = prose.source;
+            if (typeof prose.description === 'string' && prose.description) metric.description = prose.description;
+          }
+        }
       }
     }
     return {

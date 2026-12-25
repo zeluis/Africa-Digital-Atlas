@@ -31,7 +31,10 @@ const OceanCurrentParticleCanvas = lazyWithRetry(
 const KingdomDynasticTreeModal = lazyWithRetry(() => import('../components/cartography/KingdomDynasticTreeModal').then(m => ({ default: m.KingdomDynasticTreeModal })), 'KingdomDynasticTreeModal');
 const KingdomArtifact3DViewerModal = lazyWithRetry(() => import('../components/cartography/KingdomArtifact3DViewerModal').then(m => ({ default: m.KingdomArtifact3DViewerModal })), 'KingdomArtifact3DViewerModal');
 const ToponymConcordanceModal = lazyWithRetry(() => import('../components/cartography/ToponymConcordanceModal').then(m => ({ default: m.ToponymConcordanceModal })), 'ToponymConcordanceModal');
-import { SEASONAL_HYDRO_METRICS } from '../services/oceanHydrodynamicsService';
+import {
+  SEASONAL_HYDRO_METRICS,
+  useSeasonalHydroMetricsLoaded,
+} from '../services/oceanHydrodynamicsService';
 import { CanonicalNavTab } from '../components/NavigationDrawer';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 
@@ -159,8 +162,9 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
     setTelemetry(data);
   }, []);
 
+  const hydroMetricsLoaded = useSeasonalHydroMetricsLoaded();
   const activeSeason = SEASONAL_WIND_REGIMES.find(s => s.id === activeSeasonId) || SEASONAL_WIND_REGIMES[0];
-  const activeHydroMetrics = SEASONAL_HYDRO_METRICS[activeSeasonId];
+  const activeHydroMetrics = hydroMetricsLoaded ? SEASONAL_HYDRO_METRICS[activeSeasonId] : SEASONAL_HYDRO_METRICS[activeSeasonId];
 
   const handleFooterNavigate = (tab: CanonicalNavTab) => {
     navigateToAtlasRoute(tab, onNavigateTab);

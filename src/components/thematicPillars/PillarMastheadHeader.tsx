@@ -13,6 +13,8 @@ import type { getCountrySilhouette } from '../../data/countrySilhouettes';
 import type { getCountryRegionTonalPalette } from '../../data/unGeoschemeColors';
 import type { THEMATIC_PILLARS } from '../../services/wikipediaService';
 import type { COUNTRY_HEADER_DATA } from '../../data/countryHeaderData';
+import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { GOVERNMENT_TYPE_KEY, translateEditorialLookup } from '../../data/countryMetadataI18n';
 
 type CountrySilhouetteData = NonNullable<ReturnType<typeof getCountrySilhouette>>;
 type RegionTonalPalette = ReturnType<typeof getCountryRegionTonalPalette>;
@@ -57,7 +59,11 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
   onDownloadSVG,
   onOpenSilhouetteModal,
   tOr = (_k, fb) => fb,
-}) => (
+}) => {
+  const ed = useLocaleNamespace('editorial');
+  const rawGovernmentType = headerData?.governmentType || entityGovernmentType;
+  const localizedGovernmentType = translateEditorialLookup(GOVERNMENT_TYPE_KEY, rawGovernmentType, ed);
+  return (
   <div className="relative z-10 space-y-3.5 border-b border-zinc-200/80 dark:border-zinc-800/80 pb-5 shrink-0">
     <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
       {/* Left Side: Editorial Kicker, Flag, Sovereign Title & Classification Pills */}
@@ -86,7 +92,7 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
             <p
               className="font-serif-book text-xs text-zinc-600 dark:text-zinc-400 italic mt-0.5"
             >
-              {headerData?.governmentType || entityGovernmentType}
+              {localizedGovernmentType}
             </p>
           </div>
         </div>
@@ -222,6 +228,7 @@ export const PillarMastheadHeader: React.FC<PillarMastheadHeaderProps> = ({
       </span>
     </div>
   </div>
-);
+  );
+};
 
 export default PillarMastheadHeader;

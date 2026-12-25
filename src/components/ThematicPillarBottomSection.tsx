@@ -1,4 +1,5 @@
-import React, { useEffect, useMemo } from 'react';
+import React, { Suspense, useEffect, useMemo } from 'react';
+import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { ThematicPillarId } from '../services/wikipediaService';
 import { AtlasEntity } from '../data/types';
 import { atlas } from '../data/atlas-store';
@@ -16,18 +17,15 @@ import { ensureArchivalCartographyLoaded, useArchivalCartographyLoaded } from '.
 import { ensureDetailedKingdomsLoaded, useDetailedKingdomsLoaded } from '../data/preColonialKingdomsDetailed';
 import { ensureEthnicToCountryMapLoaded, useEthnicToCountryMapLoaded } from '../data/ethnicToCountryMap';
 import { ensureMotherTonguesAudioLoaded, useMotherTonguesAudioLoaded } from '../data/motherTonguesAudioData';
-import {
-  GeographyPillarSection,
-  HistoryPillarSection,
-  PeoplePillarSection,
-} from './thematicPillars/PhysicalHumanPillars';
-import {
-  LanguagesPillarSection,
-  CulturePillarSection,
-  ClimatePillarSection,
-  EconomyPillarSection,
-  FuturePillarSection,
-} from './thematicPillars/CulturalEconomicPillars';
+
+const PhysicalHumanPillarSwitch = lazyWithRetry(
+  () => import('./thematicPillars/PhysicalHumanPillars').then(m => ({ default: m.PhysicalHumanPillarSwitch })),
+  'PhysicalHumanPillarSwitch'
+);
+const CulturalEconomicPillarSwitch = lazyWithRetry(
+  () => import('./thematicPillars/CulturalEconomicPillars').then(m => ({ default: m.CulturalEconomicPillarSwitch })),
+  'CulturalEconomicPillarSwitch'
+);
 
 interface ThematicPillarBottomSectionProps {
   activePillar: ThematicPillarId;
@@ -118,32 +116,31 @@ export const ThematicPillarBottomSection: React.FC<ThematicPillarBottomSectionPr
     onNavigateTab,
   };
 
-  switch (activePillar) {
-    case 'geography':
-      return <GeographyPillarSection {...commonProps} />;
-    case 'history':
-      return <HistoryPillarSection {...commonProps} kingdomsRoute={kingdomsRoute} />;
-    case 'people':
-      return <PeoplePillarSection {...commonProps} ethnicTreeRoute={ethnicTreeRoute} />;
-    case 'languages':
-      return (
-        <LanguagesPillarSection
+  if (activePillar === 'geography' || activePillar === 'history' || activePillar === 'people') {
+    return (
+      <Suspense fallback={null}>
+        <PhysicalHumanPillarSwitch
           {...commonProps}
+          activePillar={activePillar}
+          kingdomsRoute={kingdomsRoute}
           ethnicTreeRoute={ethnicTreeRoute}
-          languagesRoute={languagesRoute}
         />
-      );
-    case 'culture':
-      return <CulturePillarSection {...commonProps} heritageSites={heritageSites} />;
-    case 'climate':
-      return <ClimatePillarSection {...commonProps} />;
-    case 'economy':
-      return <EconomyPillarSection {...commonProps} initialBlocId={initialBlocId} />;
-    case 'future':
-      return <FuturePillarSection {...commonProps} />;
-    default:
-      return null;
+      </Suspense>
+    );
   }
+
+  return (
+    <Suspense fallback={null}>
+      <CulturalEconomicPillarSwitch
+        {...commonProps}
+        activePillar={activePillar}
+        ethnicTreeRoute={ethnicTreeRoute}
+        languagesRoute={languagesRoute}
+        heritageSites={heritageSites}
+        initialBlocId={initialBlocId}
+      />
+    </Suspense>
+  );
 };
 
 export default ThematicPillarBottomSection;

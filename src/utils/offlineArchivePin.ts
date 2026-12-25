@@ -8,6 +8,7 @@ import {
 import { ensureAfricaSvgMapLoaded } from '../data/svgMaps';
 import { atlas } from '../data/atlas-store';
 import { ensureCountryHeaderDataLoaded } from '../data/countryHeaderData';
+import { resolveLazyAssetUrl } from './lazyDataLoader';
 
 export { OFFLINE_ARCHIVE_CACHE_NAME, DEFERRED_ATLAS_DATA_CACHE_NAME };
 export const OFFLINE_PIN_CHANGED_EVENT = 'afriata-offline-pin-changed';
@@ -116,7 +117,12 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
       {
         label: 'Archival cartography plates & currents',
         cachePattern: 'archivalCartographyData',
-        load: () => import('../data/archivalCartographyData').then((m) => m.ensureArchivalCartographyLoaded()),
+        cachePatterns: ['archivalCartographyData', 'seasonalHydroMetrics'],
+        load: () =>
+          Promise.all([
+            import('../data/archivalCartographyData').then((m) => m.ensureArchivalCartographyLoaded()),
+            import('../data/seasonalHydroMetrics').then((m) => m.ensureSeasonalHydroMetricsLoaded()),
+          ]),
       },
       {
         label: 'Historical toponyms & kingdom chronologies',
@@ -136,6 +142,11 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         label: 'Admin-1 vector geometry index',
         cachePattern: 'africaFinal',
         load: () => import('./svgMapLoader').then((m) => m.loadAfricaFinalCountryMap()),
+      },
+      {
+        label: 'Nautical ocean-current port dossier',
+        cachePattern: 'nauticalPortsData',
+        load: () => import('../components/cartography/nauticalPortsData').then((m) => m.ensureNauticalPortsLoaded()),
       },
     ],
   },
@@ -198,21 +209,24 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
       {
         label: 'Economic bloc & AfCFTA trade dossiers',
         cachePattern: 'wikipediaBlocAtlas',
-        cachePatterns: ['wikipediaBlocAtlas', 'afcftaSimulatorData'],
+        cachePatterns: ['wikipediaBlocAtlas', 'afcftaSimulatorData', 'entityBlocsDetails'],
         load: () =>
           Promise.all([
             import('../data/wikipediaBlocAtlas').then((m) => m.ensureWikipediaBlocAtlasLoaded()),
             import('../data/afcftaSimulatorData').then((m) => m.ensureAfcftaSimulatorDataLoaded()),
+            import('../data/entityBlocs').then((m) => m.ensureEntityBlocsLoaded()),
           ]),
       },
       {
-        label: 'African linguistic typology & audio packs',
+        label: 'African linguistic typology, catalog & audio packs',
         cachePattern: 'africanLinguisticTypology',
-        cachePatterns: ['africanLinguisticTypology', 'motherTonguesAudioData'],
+        cachePatterns: ['africanLinguisticTypology', 'motherTonguesAudioData', 'languagesCatalogData', 'staticAfricanAudioClips'],
         load: () =>
           Promise.all([
             import('../data/africanLinguisticTypology').then((m) => m.ensureAfricanTypologyLoaded()),
             import('../data/motherTonguesAudioData').then((m) => m.ensureMotherTonguesAudioLoaded()),
+            import('../components/languages/languagesCatalog').then((m) => m.ensureLanguagesCatalogLoaded()),
+            import('../data/staticAfricanAudioClips').then((m) => m.ensureStaticAudioClipsLoaded()),
           ]),
       },
       {
@@ -247,28 +261,52 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
       {
         label: 'Climate & ecological profiles',
         cachePattern: 'climateData',
-        load: () => import('../data/climateData').then((m) => m.ensureClimateDataLoaded()),
+        cachePatterns: ['climateData', 'sahelCorridorStations'],
+        load: () =>
+          Promise.all([
+            import('../data/climateData').then((m) => m.ensureClimateDataLoaded()),
+            import('../data/sahelCorridorStations').then((m) => m.ensureSahelCorridorStationsLoaded()),
+          ]),
       },
       {
         label: 'Critical minerals & resource flows',
         cachePattern: 'criticalMineralsData',
-        load: () => import('../data/criticalMineralsData').then((m) => m.ensureCriticalMineralsLoaded()),
+        cachePatterns: ['criticalMineralsData', 'spatialMineralNodes'],
+        load: () =>
+          Promise.all([
+            import('../data/criticalMineralsData').then((m) => m.ensureCriticalMineralsLoaded()),
+            import('../data/spatialMineralNodes').then((m) => m.ensureSpatialMineralNodesLoaded()),
+          ]),
       },
       {
         label: 'African Development & Molecular monographs',
         cachePattern: 'africanDevelopmentMasterData',
-        cachePatterns: ['africanDevelopmentMasterData', 'molecularLegaciesData', 'reportsDataBodies'],
+        cachePatterns: [
+          'africanDevelopmentMasterData',
+          'molecularLegaciesData',
+          'molecularDivergenceNodes',
+          'reportsDataBodies',
+          'reportsDataSummaries',
+          'markdownReportsManifestExtras',
+        ],
         load: () =>
           Promise.all([
             import('../data/africanDevelopmentMasterData').then((m) => m.ensureAfricanDevelopmentMasterLoaded()),
             import('../data/molecularLegaciesData').then((m) => m.ensureMolecularLegaciesLoaded()),
+            import('../data/molecularDivergenceNodes').then((m) => m.ensureMolecularDivergenceNodesLoaded()),
             import('../data/reportsData').then((m) => m.ensureReportsBodiesLoaded()),
+            import('../data/reportsDataLoader').then((m) => m.ensureManifestExtrasLoaded()),
           ]),
       },
       {
         label: 'Pre-colonial kingdoms dossiers',
         cachePattern: 'preColonialKingdomsDetailed',
-        load: () => import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
+        cachePatterns: ['preColonialKingdomsDetailed', 'historicalEntityPronunciations'],
+        load: () =>
+          Promise.all([
+            import('../data/preColonialKingdomsDetailed').then((m) => m.ensureDetailedKingdomsLoaded()),
+            import('../data/historicalEntityPronunciations').then((m) => m.ensureHistoricalPronunciationsLoaded()),
+          ]),
       },
       {
         label: 'UNESCO World Heritage registry & photos',
@@ -283,9 +321,14 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         load: () => import('../data/wikipediaEthnicAtlas').then((m) => m.ensureWikipediaAtlasLoaded()),
       },
       {
-        label: 'Phylogenetic ethnic nodes dataset',
+        label: 'Phylogenetic ethnic nodes & explorer maps',
         cachePattern: 'ethnicTreeData',
-        load: () => import('../data/ethnicTreeData').then((m) => m.ensureEthnicTreeDataLoaded()),
+        cachePatterns: ['ethnicTreeData', 'afriataExplorerMaps'],
+        load: () =>
+          Promise.all([
+            import('../data/ethnicTreeData').then((m) => m.ensureEthnicTreeDataLoaded()),
+            import('../components/ethnicTree/afriataExplorerMaps').then((m) => m.ensureAfriataExplorerMapsLoaded()),
+          ]),
       },
       {
         label: 'AKP thematic registry & infrastructure layers',
@@ -316,6 +359,24 @@ export const OFFLINE_ARCHIVE_TIERS: OfflineArchiveTierDescriptor[] = [
         label: 'Ethnic-to-country taxonomy index',
         cachePattern: 'ethnicToCountryMap',
         load: () => import('../data/ethnicToCountryMap').then((m) => m.ensureEthnicToCountryMapLoaded()),
+      },
+      {
+        label: 'Methodology dossiers, institutional metadata & gallery slides',
+        cachePattern: 'methodologyDossierDetails',
+        cachePatterns: ['methodologyDossierDetails', 'organizationMetadata', 'storytellingGallerySlides', 'notebookSampleTemplates'],
+        load: () =>
+          Promise.all([
+            import('../data/methodologyDossierData').then((m) => m.ensureMethodologyDetailsLoaded()),
+            import('../components/OrganizationLogo').then((m) => m.ensureOrgMetadataLoaded()),
+            fetchWithTimeout(
+              resolveLazyAssetUrl(() => new URL('../data/storytellingGallerySlides.json', import.meta.url).href),
+              { credentials: 'same-origin', timeoutMs: 8000 }
+            ),
+            fetchWithTimeout(
+              resolveLazyAssetUrl(() => new URL('../data/notebookSampleTemplates.json', import.meta.url).href),
+              { credentials: 'same-origin', timeoutMs: 8000 }
+            ),
+          ]),
       },
     ],
   },

@@ -43,19 +43,12 @@ import {
   resolveOfflineCountryBriefLocale,
   useOfflineCountryBriefs,
 } from '../../i18n/offlineSummariesLoader';
-
-const INCOME_LEVEL_KEY: Record<string, string> = {
-  'High income': 'country_meta.income_high',
-  'Upper middle income': 'country_meta.income_upper_mid',
-  'Lower middle income': 'country_meta.income_lower_mid',
-  'Low income': 'country_meta.income_low',
-};
-
-const GEO_TYPE_KEY: Record<string, string> = {
-  Coastal: 'country_meta.geo_coastal',
-  Landlocked: 'country_meta.geo_landlocked',
-  Island: 'country_meta.geo_island',
-};
+import {
+  INCOME_LEVEL_KEY,
+  GEO_TYPE_KEY,
+  GOVERNMENT_TYPE_KEY,
+  localizeRegion,
+} from '../../data/countryMetadataI18n';
 
 export interface CountryOverviewTabProps {
   entity: AtlasEntity;
@@ -124,7 +117,7 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
           </h2>
           <p className="density-prose text-xs text-zinc-600 dark:text-zinc-400 leading-relaxed">
             {e('country.why_matters_body')
-              .replace('{region}', entity.region)
+              .replace('{region}', localizeRegion(entity.region, tOr))
               .replace(/\{name\}/g, entity.name)
               .replace('{pop}', formatPopulation(pop))
               .replace('{gdp}', formatGDP(gdp))
@@ -213,7 +206,9 @@ export const CountryOverviewTab: React.FC<CountryOverviewTabProps> = ({
             </div>
             <div>
               <span className="text-zinc-600 dark:text-zinc-400 font-medium">{tOr('country.gov_form', 'Government Form')}</span>
-              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">{entity.governmentType}</div>
+              <div className="font-semibold text-zinc-800 dark:text-zinc-200 text-sm mt-0.5">
+                {GOVERNMENT_TYPE_KEY[entity.governmentType] ? e(GOVERNMENT_TYPE_KEY[entity.governmentType]) : entity.governmentType}
+              </div>
             </div>
           </div>
 

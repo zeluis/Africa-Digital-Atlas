@@ -39,6 +39,15 @@ import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils
 import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
+import {
+  GEO_TYPE_KEY,
+  GOVERNMENT_TYPE_KEY,
+  INCOME_LEVEL_KEY,
+  REGION_KEY_MAP,
+  UN_STATUS_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../data/countryMetadataI18n';
 import { ExternalLink } from 'lucide-react';
 
 interface ThematicPillarsViewProps {
@@ -48,14 +57,6 @@ interface ThematicPillarsViewProps {
   onSelectCountry: (entityId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
-
-const REGION_KEY_MAP: Record<string, string> = {
-  'Northern Africa': 'nav.northern_africa',
-  'Western Africa': 'nav.western_africa',
-  'Central Africa': 'nav.central_africa',
-  'Eastern Africa': 'nav.eastern_africa',
-  'Southern Africa': 'nav.southern_africa',
-};
 
 export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
   initialEntityId = 'NGA',
@@ -259,7 +260,9 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
 
         case 'UN_MEMBER_DATE': {
           const dateStr = headerData?.unMemberDate || currentEntity.unMemberDate || undoc;
-          const statusStr = headerData?.unStatus || e('pillars.ind_un_default');
+          const statusStr = headerData?.unStatus
+            ? translateEditorialLookup(UN_STATUS_KEY, headerData.unStatus, e)
+            : e('pillars.ind_un_default');
           return {
             id: indId,
             name: e('pillars.ind_un_name'),
@@ -292,7 +295,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             domain: tOr('pillars.dom_institutions', 'Institutions'),
             unit: e('pillars.unit_score_100'),
             formattedValue: rawVal !== null ? rawVal.toFixed(1) : 'N/A',
-            subtext: e('pillars.ind_iiag_sub').replace('{regime}', currentEntity.governmentType),
+            subtext: e('pillars.ind_iiag_sub').replace(
+              '{regime}',
+              translateEditorialLookup(GOVERNMENT_TYPE_KEY, currentEntity.governmentType, e)
+            ),
             source: 'Mo Ibrahim Foundation',
             status: rawVal !== null ? stProxy : stUnavail
           };
@@ -306,7 +312,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             unit: 'km²',
             formattedValue: currentEntity.landAreaKm2 ? `${fmtNum(currentEntity.landAreaKm2)} km²` : 'N/A',
             subtext: e('pillars.ind_land_sub')
-              .replace('{morph}', currentEntity.geographicType)
+              .replace('{morph}', translateEditorialLookup(GEO_TYPE_KEY, currentEntity.geographicType, e))
               .replace('{sub}', currentEntity.subregion || ''),
             source: 'UN Statistics Division / FAO',
             status: currentEntity.landAreaKm2 ? stDoc : stUnavail
@@ -390,7 +396,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
             domain: tOr('pillars.dom_development', 'Development'),
             unit: e('pillars.unit_index_0_1'),
             formattedValue: rawVal !== null ? rawVal.toFixed(3) : 'N/A',
-            subtext: e('pillars.ind_hdi_sub').replace('{level}', currentEntity.incomeLevel),
+            subtext: e('pillars.ind_hdi_sub').replace(
+              '{level}',
+              translateEditorialLookup(INCOME_LEVEL_KEY, currentEntity.incomeLevel, e)
+            ),
             source: 'UNDP Human Development Report',
             status: rawVal !== null ? stDoc : stUnavail
           };
@@ -656,7 +665,7 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
               >
                 {countries.map(c => (
                   <option key={c.id} value={c.id}>
-                    {c.name} ({c.id}) — {c.region}
+                    {c.name} ({c.id}) — {localizeRegion(c.region, tOr)}
                   </option>
                 ))}
               </AtlasSelect>

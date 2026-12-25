@@ -19,12 +19,6 @@ import {
   ensureAtlasRawSupplementaryLoaded
 } from './atlas-raw-data';
 import { generateFullObservations, MEDIA_REGISTRY } from './atlas-observations-seed';
-import {
-  EXPANDED_INDICATORS,
-  EXPANDED_PRESET_COUNTRIES,
-  generateExpandedObservations,
-  ensureExpandedIndicatorsLoaded
-} from './expandedIndicators';
 import { ENTITY_BLOCS, EntityBlocId } from './entityBlocs';
 import {
   COUNTRY_HEADER_DATA,
@@ -419,16 +413,19 @@ class AtlasDataStore {
 
     this.extendedCatalogPromise = Promise.all([
       import('./worldBankComprehensiveData'),
+      import('./worldBankObservations'),
       import('./externalApisIngestion'),
+      import('./externalApisObservations'),
       import('./unescoHeritageRegistry'),
+      import('./expandedIndicators'),
       ensureAtlasRawSupplementaryLoaded(),
-      ensureExpandedIndicatorsLoaded()
     ])
-      .then(async ([wbMod, extMod, unescoMod, supplementary]) => {
+      .then(async ([wbMod, wbObsMod, extMod, extObsMod, unescoMod, expMod, supplementary]) => {
         await Promise.all([
           wbMod.ensureWorldBankComprehensiveLoaded(),
           extMod.ensureExternalApisLoaded(),
-          unescoMod.ensureUnescoHeritageSitesLoaded()
+          unescoMod.ensureUnescoHeritageSitesLoaded(),
+          expMod.ensureExpandedIndicatorsLoaded()
         ]);
 
         // Build supplementary lookup by unescoId so curated local descriptions/media enhance canonical records
@@ -525,7 +522,7 @@ class AtlasDataStore {
           }
         }
 
-        for (const ind of EXPANDED_INDICATORS) {
+        for (const ind of expMod.EXPANDED_INDICATORS) {
           this.indicators.set(ind.id, ind);
         }
         for (const src of extMod.EXTERNAL_DATA_SOURCES) {
@@ -539,8 +536,8 @@ class AtlasDataStore {
 
         const expandedObservations: Observation[] = [];
         for (const ent of this.rawEntitiesCache) {
-          const expandedVals = generateExpandedObservations(ent.id);
-          const isCuratedPreset = EXPANDED_PRESET_COUNTRIES.has(ent.id.toUpperCase());
+          const expandedVals = expMod.generateExpandedObservations(ent.id);
+          const isCuratedPreset = expMod.EXPANDED_PRESET_COUNTRIES.has(ent.id.toUpperCase());
           for (const [indId, val] of Object.entries(expandedVals)) {
             const indDef = this.indicators.get(indId);
             const key = `${ent.id}_${indId}_2024`;
@@ -568,8 +565,8 @@ class AtlasDataStore {
           }
         }
 
-        const wbObs = wbMod.generateAllWorldBankObservations(this.rawEntitiesCache, this.existingObsKeys);
-        const extObs = extMod.generateExternalApisObservations(this.rawEntitiesCache, this.existingObsKeys);
+        const wbObs = wbObsMod.generateAllWorldBankObservations(this.rawEntitiesCache, this.existingObsKeys);
+        const extObs = extObsMod.generateExternalApisObservations(this.rawEntitiesCache, this.existingObsKeys);
         const combined = [...expandedObservations, ...wbObs, ...extObs];
         for (const obs of combined) {
           this.baselineObsKeys.add(`${obs.entityId}_${obs.indicatorId}_${obs.period}`);

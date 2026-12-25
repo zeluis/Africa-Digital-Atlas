@@ -1,0 +1,98 @@
+{
+  "q1": {
+    "id": "q1",
+    "name": "Winter NE Monsoon & Harmattan Season",
+    "quarterLabel": "Q1 (January – March)",
+    "months": "January – March",
+    "speedFactor": 0.85,
+    "trailScale": 2.5,
+    "activeRatio": 0.9,
+    "dominantVectorNote": "Powerful southward Canary Current & intense Saharan Harmattan dust vectors accelerate departures from Senegambia & Cape Verde.",
+    "avgPassageDaysLuandaBahia": 39,
+    "avgPassageDaysSenegambiaCaribbean": 28,
+    "harmattanIntensity": "Severe",
+    "tastCorrelations": {
+      "windName": "Northeast Trades & Saharan Harmattan",
+      "windSpeedDisplay": "18–25 knots (33–46 km/h)",
+      "currentName": "Canary & North Equatorial Current",
+      "currentSpeedDisplay": "1.5–3.2 knots (2.8–5.9 km/h)",
+      "holdTemperature": "24°C – 26°C (Dry Sahelian air)",
+      "mortalityRate": "10.8% (Faster Canary transit)",
+      "primaryCorridor": "Senegambia & Cape Verde ➔ Caribbean",
+      "departureShare": "26% of documented voyages",
+      "climateImpactNote": "Dry Harmattan conditions reduce coastal fever spikes but increase respiratory distress during maritime confinement."
+    }
+  },
+  "q2": {
+    "id": "q2",
+    "name": "Spring Equinox & ITCZ Doldrums Transition",
+    "quarterLabel": "Q2 (April – June)",
+    "months": "April – June",
+    "speedFactor": 0.45,
+    "trailScale": 1.5,
+    "activeRatio": 0.62,
+    "dominantVectorNote": "Equatorial doldrums stall trade winds; Atlantic flows become calm, gentle, and meandering with prominent counter-current in Gulf of Guinea.",
+    "avgPassageDaysLuandaBahia": 42,
+    "avgPassageDaysSenegambiaCaribbean": 31,
+    "harmattanIntensity": "Moderate",
+    "tastCorrelations": {
+      "windName": "Equatorial Doldrums (Horse Latitudes)",
+      "windSpeedDisplay": "4–9 knots (7–17 km/h - Calm)",
+      "currentName": "Guinea & Equatorial Counter-Current",
+      "currentSpeedDisplay": "0.8–1.8 knots (1.5–3.3 km/h)",
+      "holdTemperature": "27°C – 30°C (Stagnant & sweltering)",
+      "mortalityRate": "13.9% (Prolonged calms & scurvy)",
+      "primaryCorridor": "Windward Coast & Benin ➔ Bahia & Guianas",
+      "departureShare": "21% of documented voyages",
+      "climateImpactNote": "Frequent windless calms stall ships in horse latitudes for weeks, inducing severe freshwater rationing and scurvy."
+    }
+  },
+  "q3": {
+    "id": "q3",
+    "name": "Summer Southwest Monsoon & Roaring SE Trades",
+    "quarterLabel": "Q3 (July – September)",
+    "months": "July – September",
+    "speedFactor": 1.15,
+    "trailScale": 3.4,
+    "activeRatio": 1.0,
+    "dominantVectorNote": "Fierce Southeast Trade Winds drive the roaring Benguela Current and rapid South Equatorial Conveyor toward Brazil (record 32–37 days). Strong monsoon surge in Guinea.",
+    "avgPassageDaysLuandaBahia": 37,
+    "avgPassageDaysSenegambiaCaribbean": 26,
+    "harmattanIntensity": "Low",
+    "tastCorrelations": {
+      "windName": "Southeast Trades & SW Monsoon Surge",
+      "windSpeedDisplay": "22–28 knots (41–52 km/h - Peak)",
+      "currentName": "Benguela Current & South Equatorial Conveyor",
+      "currentSpeedDisplay": "2.2–3.8 knots (4.1–7.0 km/h)",
+      "holdTemperature": "29°C – 33°C (Extreme Heat & Humidity)",
+      "mortalityRate": "15.8% (Peak Annual Mortality)",
+      "primaryCorridor": "West Central Africa ➔ Bahia & Rio (Valongo)",
+      "departureShare": "31% (Peak Annual Trade Season)",
+      "climateImpactNote": "Peak West African rainy season; extreme hold humidity accelerates dysentery, malaria, and yellow fever despite fast trans-Atlantic transit."
+    }
+  },
+  "q4": {
+    "id": "q4",
+    "name": "Autumn Southerly Retreat & Gyre Stabilization",
+    "quarterLabel": "Q4 (October – December)",
+    "months": "October – December",
+    "speedFactor": 0.72,
+    "trailScale": 2.2,
+    "activeRatio": 0.82,
+    "dominantVectorNote": "Subtropical gyres stabilize into balanced circulation across both North and South Atlantic basins with predictable maritime winds.",
+    "avgPassageDaysLuandaBahia": 38,
+    "avgPassageDaysSenegambiaCaribbean": 29,
+    "harmattanIntensity": "Moderate",
+    "tastCorrelations": {
+      "windName": "Stabilized Subtropical Trades",
+      "windSpeedDisplay": "14–20 knots (26–37 km/h)",
+      "currentName": "Subtropical Gyre Equilibrium",
+      "currentSpeedDisplay": "1.2–2.4 knots (2.2–4.4 km/h)",
+      "holdTemperature": "25°C – 27°C (Equable Subtropical)",
+      "mortalityRate": "11.4% (Predictable sailing windows)",
+      "primaryCorridor": "Bight of Biafra & Mozambique ➔ Brazil",
+      "departureShare": "22% of documented voyages",
+      "climateImpactNote": "Stable high-pressure cells establish reliable maritime winds across the South Atlantic from Angola and Mozambique."
+    }
+  }
+}

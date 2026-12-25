@@ -62,8 +62,55 @@ export const WMO_CODE_MAP: Record<number, WmoCodeInfo> = {
   99: { description: 'Thunderstorm with heavy hail', iconType: 'thunder' },
 };
 
+export const WMO_CODE_KEY: Record<number, string> = {
+  0: 'weather_wmo.0',
+  1: 'weather_wmo.1',
+  2: 'weather_wmo.2',
+  3: 'weather_wmo.3',
+  45: 'weather_wmo.45',
+  48: 'weather_wmo.48',
+  51: 'weather_wmo.51',
+  53: 'weather_wmo.53',
+  55: 'weather_wmo.55',
+  56: 'weather_wmo.56',
+  57: 'weather_wmo.57',
+  61: 'weather_wmo.61',
+  63: 'weather_wmo.63',
+  65: 'weather_wmo.65',
+  66: 'weather_wmo.66',
+  67: 'weather_wmo.67',
+  71: 'weather_wmo.71',
+  73: 'weather_wmo.73',
+  75: 'weather_wmo.75',
+  77: 'weather_wmo.77',
+  80: 'weather_wmo.80',
+  81: 'weather_wmo.81',
+  82: 'weather_wmo.82',
+  85: 'weather_wmo.85',
+  86: 'weather_wmo.86',
+  95: 'weather_wmo.95',
+  96: 'weather_wmo.96',
+  99: 'weather_wmo.99',
+};
+
+const WMO_DESC_TO_KEY: Record<string, string> = Object.fromEntries(
+  Object.entries(WMO_CODE_MAP).map(([code, info]) => [info.description.toLowerCase(), WMO_CODE_KEY[Number(code)]])
+);
+
 export function decodeWmoCode(code: number): WmoCodeInfo {
   return WMO_CODE_MAP[code] || { description: 'Variable weather', iconType: 'sun-cloud' };
+}
+
+export function resolveWmoConditionTranslationKey(code?: number, condition?: string): string {
+  const normalized = condition?.trim().toLowerCase();
+  if (normalized) {
+    if (normalized in WMO_DESC_TO_KEY) return WMO_DESC_TO_KEY[normalized];
+    if (normalized === 'variable weather') return 'weather_wmo.unknown';
+  }
+  if (typeof code === 'number' && code in WMO_CODE_KEY) {
+    return WMO_CODE_KEY[code];
+  }
+  return 'weather_wmo.unknown';
 }
 
 export function degreesToCardinal(deg: number): string {

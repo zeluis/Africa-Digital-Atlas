@@ -1,7 +1,7 @@
 import type React from 'react';
 import { getIsDarkTheme, subscribeDarkTheme } from '../../utils/a11y';
 import {
-  SEASONAL_HYDRO_METRICS,
+  HYDRO_SEASON_PHYSICS,
   evaluateHydrodynamicVector,
   easeInOutCubic,
   HydrodynamicSeasonId,
@@ -133,8 +133,8 @@ export function mountAtlanticHydrodynamicsEngine(refs: AtlanticHydrodynamicsRefs
     }
     const t = easeInOutCubic(transitionProgressRef.current);
 
-    const prevM = SEASONAL_HYDRO_METRICS[prevHydroSeasonRef.current];
-    const targetM = SEASONAL_HYDRO_METRICS[hydroSeasonRef.current];
+    const prevM = HYDRO_SEASON_PHYSICS[prevHydroSeasonRef.current];
+    const targetM = HYDRO_SEASON_PHYSICS[hydroSeasonRef.current];
 
     const curSpeed = (prevM.speedFactor * (1 - t) + targetM.speedFactor * t) * 0.95;
     const curWidth = prevM.trailScale * (1 - t) + targetM.trailScale * t;

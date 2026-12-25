@@ -12,6 +12,12 @@ import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { useDialogIsolation } from './common/AtlasDialog';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
+import {
+  GEO_TYPE_KEY,
+  INCOME_LEVEL_KEY,
+  localizeRegion,
+  translateEditorialLookup,
+} from '../data/countryMetadataI18n';
 
 const CountryFactsheetModal = lazyWithRetry(
   () => import('./CountryFactsheetModal').then(m => ({ default: m.CountryFactsheetModal })),
@@ -120,12 +126,12 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
                 </span>
                 <span aria-hidden="true">·</span>
                 <span className="uppercase tracking-wider font-semibold text-emerald-800 dark:text-emerald-400">
-                  {entity.region}
+                  {localizeRegion(entity.region, tOr)}
                 </span>
                 {entity.geographicType && (
                   <>
                     <span aria-hidden="true">·</span>
-                    <span>{entity.geographicType}</span>
+                    <span>{translateEditorialLookup(GEO_TYPE_KEY, entity.geographicType, _er)}</span>
                   </>
                 )}
               </div>
@@ -222,7 +228,9 @@ export const UnifiedInspectorDrawer: React.FC<UnifiedInspectorDrawerProps> = ({
                 <ShieldCheck className="w-3 h-3 text-stone-400" /> {tOr('inspector.income_level', 'Income Level')}
               </span>
               <span className="font-bold text-stone-900 dark:text-stone-100 truncate block">
-                {entity.incomeLevel || tOr('inspector.undocumented', 'Undocumented')}
+                {entity.incomeLevel
+                  ? translateEditorialLookup(INCOME_LEVEL_KEY, entity.incomeLevel, _er)
+                  : tOr('inspector.undocumented', 'Undocumented')}
               </span>
             </div>
           </div>

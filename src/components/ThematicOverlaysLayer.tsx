@@ -3,54 +3,26 @@ import {
   THEMATIC_CORRIDORS,
   THEMATIC_PULSE_NODES,
   THEMATIC_AURAS,
-  ThematicPath,
-  ThematicPulseNode,
-  ThematicAreaAura,
   useAkpThematicOverlaysLoaded
 } from '../data/akpThematicOverlays';
-import { SUBSEA_CABLES_DATA, SUBSEA_LANDING_STATIONS, SubseaCablePath, CableLandingStation, useAkpTelecomCablesLoaded } from '../data/akpTelecomCables';
-import { CONFLICT_BEACONS_DATA, ConflictBeacon, CONFLICT_CATEGORY_CONFIG, useAkpConflictSecurityLoaded } from '../data/akpConflictSecurity';
-import { SOCIAL_INFRASTRUCTURE_DATA, SocialInfrastructureFacility, useAkpSocialInfrastructureLoaded } from '../data/akpSocialInfrastructure';
-import { HERITAGE_SITES_DATA, HeritageSanctuarySite, useAkpCulturalReservesLoaded } from '../data/akpCulturalReserves';
+import { SUBSEA_CABLES_DATA, SUBSEA_LANDING_STATIONS, useAkpTelecomCablesLoaded } from '../data/akpTelecomCables';
+import { CONFLICT_BEACONS_DATA, CONFLICT_CATEGORY_CONFIG, useAkpConflictSecurityLoaded } from '../data/akpConflictSecurity';
+import { SOCIAL_INFRASTRUCTURE_DATA, useAkpSocialInfrastructureLoaded } from '../data/akpSocialInfrastructure';
+import { HERITAGE_SITES_DATA, useAkpCulturalReservesLoaded } from '../data/akpCulturalReserves';
 import { AkpCategory } from '../data/akpDatasets';
 import { ThematicPointOverlaysGroup } from './thematic/ThematicPointOverlaysGroup';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
 
-export type AnyThematicItem =
-  | ThematicPulseNode
-  | ThematicPath
-  | ThematicAreaAura
-  | SubseaCablePath
-  | CableLandingStation
-  | ConflictBeacon
-  | SocialInfrastructureFacility
-  | HeritageSanctuarySite;
-
-export interface LayerVisibilityState {
-  subseaCables: boolean;
-  landingStations: boolean;
-  conflictBeacons: boolean;
-  hospitals: boolean;
-  schools: boolean;
-  culturalHeritage: boolean;
-  naturalSanctuaries: boolean;
-  powerCorridors: boolean;
-  growthNodes: boolean;
-  areaAuras: boolean;
-}
-
-export const DEFAULT_LAYER_VISIBILITY: LayerVisibilityState = {
-  subseaCables: true,
-  landingStations: true,
-  conflictBeacons: true,
-  hospitals: true,
-  schools: true,
-  culturalHeritage: true,
-  naturalSanctuaries: true,
-  powerCorridors: true,
-  growthNodes: true,
-  areaAuras: true
-};
+export {
+  type AnyThematicItem,
+  type LayerVisibilityState,
+  DEFAULT_LAYER_VISIBILITY,
+} from './thematic/thematicOverlayTypes';
+import {
+  DEFAULT_LAYER_VISIBILITY,
+  type AnyThematicItem,
+  type LayerVisibilityState,
+} from './thematic/thematicOverlayTypes';
 
 export interface ThematicOverlaysLayerProps {
   activeThematicTheme: AkpCategory;

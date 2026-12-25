@@ -14,7 +14,7 @@ import {
   Activity,
 } from 'lucide-react';
 import { AfricanRegion, AfriataAdmin1 } from '../data/types';
-import { LayerVisibilityState } from './ThematicOverlaysLayer';
+import type { LayerVisibilityState } from './thematic/thematicOverlayTypes';
 import { triggerHaptic } from '../utils/mobileHaptics';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { DeckRegionsTab, DeckAtlasTab } from './cartography/DeckRegionsAndAtlasTabs';
@@ -33,7 +33,9 @@ export interface RegionalBlocOption {
 export interface ThematicDeckItemOption {
   key: keyof LayerVisibilityState;
   label: string;
+  labelKey?: string;
   badge: string;
+  badgeKey?: string;
   count: number;
   color: string;
   icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;

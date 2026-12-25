@@ -20,6 +20,7 @@ import {
   INITIAL_UNESCO_HERITAGE_SITES,
   ensureUnescoHeritageSitesLoaded,
   subscribeUnescoHeritageSites,
+  useUnescoHeritageSitesLoaded,
   unescoSiteToIllustration,
   parseUnescoXmlRows,
   BIOME_OPTIONS,
@@ -27,9 +28,18 @@ import {
   deriveSiteBiome
 } from '../data/unescoHeritageRegistry';
 import { SlaveTradeIllustration, UnescoSiteMetadata } from '../data/slaveTradeIllustrations';
-import { EcologicalBiomeSlidePanel } from '../components/heritage/EcologicalBiomeSlidePanel';
-import { HeritageDirectoryGrid } from '../components/heritage/HeritageDirectoryGrid';
-import { HeritageXmlModal } from '../components/heritage/HeritageXmlModal';
+const EcologicalBiomeSlidePanel = lazyWithRetry(
+  () => import('../components/heritage/EcologicalBiomeSlidePanel').then(m => ({ default: m.EcologicalBiomeSlidePanel })),
+  'EcologicalBiomeSlidePanel'
+);
+const HeritageDirectoryGrid = lazyWithRetry(
+  () => import('../components/heritage/HeritageDirectoryGrid').then(m => ({ default: m.HeritageDirectoryGrid })),
+  'HeritageDirectoryGrid'
+);
+const HeritageXmlModal = lazyWithRetry(
+  () => import('../components/heritage/HeritageXmlModal').then(m => ({ default: m.HeritageXmlModal })),
+  'HeritageXmlModal'
+);
 import { readUploadedTextFile } from '../utils/fileUpload';
 import { readStorageJson, writeStorageJson } from '../utils/storageCache';
 import {
@@ -132,6 +142,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
   }, [hasCustomXml]);
 
   const reducedMotion = usePrefersReducedMotion();
+  const unescoLoaded = useUnescoHeritageSitesLoaded();
   const extendedLoaded = useAtlasExtendedLoaded();
   const kingdomsLoaded = useDetailedKingdomsLoaded();
   const motherTonguesLoaded = useMotherTonguesAudioLoaded();
@@ -616,6 +627,10 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               showThumbnails={true}
               academiaVariant="unesco"
             />
+          ) : !hasCustomXml && !unescoLoaded && unescoSites.length === 0 ? (
+            <div className="w-full h-full flex items-center justify-center p-8 text-xs font-mono text-stone-500 dark:text-stone-400">
+              {tOr('heritage.loading_registry', 'Loading UNESCO World Heritage Registry...')}
+            </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
               <Globe2 className="w-10 h-10 text-stone-400" />
@@ -638,30 +653,36 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           )}
         </div>
       ) : (
-        <HeritageDirectoryGrid
-          illustrationsList={illustrationsList}
-          density={density}
-          reducedMotion={Boolean(reducedMotion)}
-          onInspectIllustration={(item) => {
-            setActiveIllustration(item);
-            setViewMode('viewer');
-            const numId = item.unescoMeta?.idNumber;
-            if (numId) onSelectSite?.(numId);
-          }}
-          onSelectCountry={onSelectCountry}
-          tOr={tOr}
-        />
+        <Suspense fallback={<div className="flex-1 flex items-center justify-center p-12 text-xs font-mono text-stone-500 dark:text-stone-400">{tOr('heritage.loading_directory', 'Loading Heritage Directory...')}</div>}>
+          <HeritageDirectoryGrid
+            illustrationsList={illustrationsList}
+            density={density}
+            reducedMotion={Boolean(reducedMotion)}
+            onInspectIllustration={(item) => {
+              setActiveIllustration(item);
+              setViewMode('viewer');
+              const numId = item.unescoMeta?.idNumber;
+              if (numId) onSelectSite?.(numId);
+            }}
+            onSelectCountry={onSelectCountry}
+            tOr={tOr}
+          />
+        </Suspense>
       )}
 
       {/* Sleek Rich Slide Panel for Ecological Biomes */}
-      <EcologicalBiomeSlidePanel
-        isOpen={isBiomePanelOpen}
-        onClose={() => setIsBiomePanelOpen(false)}
-        selectedBiome={biomeFilter}
-        onSelectBiome={biome => setBiomeFilter(biome)}
-        biomeCounts={biomeCounts}
-        totalSitesCount={unescoSites.length}
-      />
+      {isBiomePanelOpen && (
+        <Suspense fallback={null}>
+          <EcologicalBiomeSlidePanel
+            isOpen={isBiomePanelOpen}
+            onClose={() => setIsBiomePanelOpen(false)}
+            selectedBiome={biomeFilter}
+            onSelectBiome={biome => setBiomeFilter(biome)}
+            biomeCounts={biomeCounts}
+            totalSitesCount={unescoSites.length}
+          />
+        </Suspense>
+      )}
 
       {/* Fullscreen Loupe Modal when popped out */}
       {inspectedModalIllustration && (
@@ -682,22 +703,26 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
       )}
 
       {/* UNESCO XML Ingestion Modal */}
-      <HeritageXmlModal
-        isOpen={isXmlModalOpen}
-        onClose={() => setIsXmlModalOpen(false)}
-        xmlInputText={xmlInputText}
-        onXmlInputChange={setXmlInputText}
-        xmlImportStatus={xmlImportStatus}
-        onXmlImportStatusChange={setXmlImportStatus}
-        onFileUpload={handleXmlFileUpload}
-        onParseSubmit={handleParseXmlSubmit}
-        storageKey={UNESCO_CUSTOM_XML_STORAGE_KEY}
-        onResetComplete={(defaultSites) => {
-          setHasCustomXml(false);
-          setUnescoSites(defaultSites);
-        }}
-        sitesCount={unescoSites.length}
-      />
+      {isXmlModalOpen && (
+        <Suspense fallback={null}>
+          <HeritageXmlModal
+            isOpen={isXmlModalOpen}
+            onClose={() => setIsXmlModalOpen(false)}
+            xmlInputText={xmlInputText}
+            onXmlInputChange={setXmlInputText}
+            xmlImportStatus={xmlImportStatus}
+            onXmlImportStatusChange={setXmlImportStatus}
+            onFileUpload={handleXmlFileUpload}
+            onParseSubmit={handleParseXmlSubmit}
+            storageKey={UNESCO_CUSTOM_XML_STORAGE_KEY}
+            onResetComplete={(defaultSites) => {
+              setHasCustomXml(false);
+              setUnescoSites(defaultSites);
+            }}
+            sitesCount={unescoSites.length}
+          />
+        </Suspense>
+      )}
     </section>
   );
 };

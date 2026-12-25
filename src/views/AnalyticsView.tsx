@@ -557,7 +557,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <span className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{indNs(`ind.${currentIndicator.id}.name`, currentIndicator.name)}</span>
                 <span className="font-mono text-zinc-500 dark:text-zinc-400">{currentIndicator.id}</span>
               </div>
-              <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{indNs(`ind.${currentIndicator.id}.definition`, currentIndicator.definition)}</p>
+              {(() => {
+                const defText = indNs(`ind.${currentIndicator.id}.definition`, currentIndicator.definition);
+                return defText ? (
+                  <p className="density-prose density-line-clamp text-zinc-600 dark:text-zinc-400 max-w-3xl leading-relaxed">{defText}</p>
+                ) : null;
+              })()}
             </div>
 
             <div className="flex flex-wrap items-center gap-3 font-mono text-zinc-600 dark:text-zinc-400 shrink-0">

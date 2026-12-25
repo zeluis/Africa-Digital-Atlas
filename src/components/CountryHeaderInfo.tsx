@@ -15,6 +15,11 @@ import {
   Wind
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace, useOptionalTranslation } from '../i18n/LanguageContext';
+import {
+  GOVERNMENT_TYPE_KEY,
+  UN_STATUS_KEY,
+  translateEditorialLookup,
+} from '../data/countryMetadataI18n';
 
 interface CountryHeaderInfoProps {
   entityId: string;
@@ -158,8 +163,11 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
               <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
                 {e('chi.govt_type')}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.governmentType}>
-                {metadata.governmentType}
+              <span
+                className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate"
+                title={translateEditorialLookup(GOVERNMENT_TYPE_KEY, metadata.governmentType, e)}
+              >
+                {translateEditorialLookup(GOVERNMENT_TYPE_KEY, metadata.governmentType, e)}
               </span>
               <span className="text-3xs text-emerald-700 dark:text-emerald-300 block truncate font-medium">
                 {e('chi.const_system')}
@@ -204,7 +212,7 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
                 {metadata.unMemberDate}
               </span>
               <span className="text-3xs text-cyan-700 dark:text-cyan-300 block truncate font-mono font-medium">
-                {metadata.unStatus}
+                {translateEditorialLookup(UN_STATUS_KEY, metadata.unStatus, e)}
               </span>
             </div>
           </div>

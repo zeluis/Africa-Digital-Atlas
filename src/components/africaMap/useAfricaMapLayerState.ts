@@ -4,14 +4,14 @@ import { ALL_AFRICAN_REGIONS } from '../../utils/countryClassification';
 import { readStorageJson } from '../../utils/storageCache';
 import { BivariateThresholds } from '../../data/bivariateConstants';
 import {
-  AnyThematicItem,
-  LayerVisibilityState,
+  type AnyThematicItem,
+  type LayerVisibilityState,
   DEFAULT_LAYER_VISIBILITY,
-} from '../ThematicOverlaysLayer';
+} from '../thematic/thematicOverlayTypes';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
 import { INITIAL_UNESCO_HERITAGE_SITES, ensureUnescoHeritageSitesLoaded } from '../../data/unescoHeritageRegistry';
 import { triggerHaptic } from '../../utils/mobileHaptics';
-import { SpatialMineralNode } from '../cartography/CriticalMineralsMapLayer';
+import type { SpatialMineralNode } from '../../data/spatialMineralNodes';
 import {
   AkpCategory,
   AkpInfrastructurePoint,

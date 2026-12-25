@@ -1,6 +1,6 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { m, AnimatePresence } from 'motion/react';
-import { ENTITY_BLOCS, EntityBlocId, BlocCategory, getAllBlocs } from '../data/entityBlocs';
+import { ENTITY_BLOCS, EntityBlocId, BlocCategory, getAllBlocs, useEntityBlocsLoaded } from '../data/entityBlocs';
 import { WIKIPEDIA_BLOC_DOSSIERS, useWikipediaBlocAtlasLoaded } from '../data/wikipediaBlocAtlas';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { atlas } from '../data/atlas-store';
@@ -57,6 +57,7 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
   const [showCompareMode, setShowCompareMode] = useState(false);
   const [activeWikiTab, setActiveWikiTab] = useState<BlocWikiTabId>('overview');
 
+  useEntityBlocsLoaded();
   useWikipediaBlocAtlasLoaded();
   const headerLoaded = useCountryHeaderDataLoaded();
   const extendedLoaded = useAtlasExtendedLoaded();
