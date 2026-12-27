@@ -5,7 +5,7 @@
 import type { SlaveTradeIllustration } from '../data/slaveTradeIllustrations';
 import type { HistoricalMapPlate } from '../data/archivalCartographyData';
 import { ATLAS_DOI } from '../data/platformMetadata';
-import { drawPdfTextLines, loadImageAsDataUrl } from './pdfSharedHelpers';
+import { drawPdfTextLines, loadImageAsDataUrl, loadJsPDF } from './pdfSharedHelpers';
 
 /**
  * Generates a high-resolution academic PDF dossier containing the plate image,
@@ -16,7 +16,7 @@ export const exportHighDpiPlatePDF = async (
   citationText: string,
   options?: { candidateUrls?: string[] }
 ): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -172,7 +172,7 @@ export const exportHistoricalPlatePDF = async (
   plate: HistoricalMapPlate,
   citationText?: string
 ): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',

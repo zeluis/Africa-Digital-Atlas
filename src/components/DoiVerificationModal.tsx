@@ -588,7 +588,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
               {/* Upload Input & File Drop Area */}
               <div className="space-y-3">
                 <div className="flex items-center justify-between text-xs">
-                  <label className="font-bold text-zinc-900 dark:text-white">
+                  <label htmlFor="doi-upload-json-textarea" className="font-bold text-zinc-900 dark:text-white">
                     {dv('up_label')}
                   </label>
                   <label className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-zinc-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-zinc-700 dark:text-zinc-200 border border-zinc-200 dark:border-zinc-700 font-medium transition-all cursor-pointer">
@@ -604,6 +604,8 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                 </div>
 
                 <textarea
+                  id="doi-upload-json-textarea"
+                  aria-label={dv('up_label')}
                   value={uploadText}
                   onChange={(e) => setUploadText(e.target.value)}
                   placeholder={`[\n  {\n    "id": "report-genetic-linguistic-blueprints",\n    "title": "Genetic and Linguistic Blueprints...",\n    "doi": "10.1371/journal.pone.0051103",\n    "url": "https://doi.org/10.1371/journal.pone.0051103",\n    "journal": "PLOS ONE"\n  }\n]`}

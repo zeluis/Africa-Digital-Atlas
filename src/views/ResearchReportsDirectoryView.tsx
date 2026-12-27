@@ -12,7 +12,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { RESEARCH_REPORTS, ResearchReport, useReportsBodiesLoaded } from '../data/reportsData';
-import { getAllReports } from '../data/reportsDataLoader';
+import { getAllReports, ensureReportLoaded, subscribeReportContent } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('../components/NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
   'NotebookIngestionModal'
@@ -41,7 +41,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   onNavigateToMolecular,
   onNavigateToFoundations
 }) => {
-  useReportsBodiesLoaded();
+  const reportsBodiesLoaded = useReportsBodiesLoaded();
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
   const [isIngestionModalOpen, setIsIngestionModalOpen] = useState<boolean>(false);
@@ -55,7 +55,11 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
     window.addEventListener('afriata-publications-updated', handleUpdate);
-    return () => window.removeEventListener('afriata-publications-updated', handleUpdate);
+    const unsubReport = subscribeReportContent(handleUpdate);
+    return () => {
+      window.removeEventListener('afriata-publications-updated', handleUpdate);
+      unsubReport();
+    };
   }, []);
 
   const handleReportIngested = (newReport: ResearchReport) => {
@@ -96,7 +100,7 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
 
   const allReportsList = useMemo(() => {
     return Object.values(getAllReports());
-  }, [refreshTick]);
+  }, [refreshTick, reportsBodiesLoaded]);
 
   const filteredReports = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -292,6 +296,8 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
               type="button"
               key={rep.id}
               onClick={() => onSelectReport(rep.id)}
+              onMouseEnter={() => { void ensureReportLoaded(rep.id); }}
+              onFocus={() => { void ensureReportLoaded(rep.id); }}
               className="density-card w-full text-left p-6 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 hover:shadow-lg transition-all cursor-pointer group flex flex-col justify-between focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
             >
               <div className="space-y-3 w-full">

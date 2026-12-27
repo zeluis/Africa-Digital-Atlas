@@ -206,3 +206,8 @@ function hexToRgb(hex: string): { r: number; g: number; b: number } {
     b: num & 255
   };
 }
+
+export { ensureAkpTelecomCablesLoaded } from './akpTelecomCables';
+export { ensureAkpConflictSecurityLoaded } from './akpConflictSecurity';
+export { ensureAkpSocialInfrastructureLoaded } from './akpSocialInfrastructure';
+export { ensureAkpCulturalReservesLoaded } from './akpCulturalReserves';

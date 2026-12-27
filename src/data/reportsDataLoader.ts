@@ -12,11 +12,9 @@ import {
   ReportCategory,
   RESEARCH_REPORTS as BASELINE_REPORTS,
   ensureReportsBodiesLoaded,
-  isReportsBodiesLoaded,
   subscribeReportsBodies
 } from './reportsData';
 import { MARKDOWN_REPORTS_MANIFEST } from './markdownReportsManifest';
-import { AfriataReport } from '../types/afriataReport';
 import { WorkingPaperEntry, WORKING_PAPERS_SERIES as BASELINE_WORKING_PAPERS } from './methodologyDossierData';
 import { readStorageJson } from '../utils/storageCache';
 import { fetchWithTimeout } from '../utils/apiClient';
@@ -27,35 +25,51 @@ const manifestExtrasUrl = resolveLazyAssetUrl(
   () => new URL('./markdownReportsManifestExtras.json', import.meta.url).href
 );
 let manifestExtrasCache: Record<string, Record<string, unknown>> | null = null;
+let manifestExtrasPromise: Promise<Record<string, Record<string, unknown>>> | null = null;
+
 export async function ensureManifestExtrasLoaded(): Promise<Record<string, Record<string, unknown>>> {
   if (manifestExtrasCache) return manifestExtrasCache;
-  try {
-    const res = await fetchWithTimeout(manifestExtrasUrl, { timeoutMs: 8000 });
-    if (res.ok) {
-      manifestExtrasCache = (await res.json()) as Record<string, Record<string, unknown>>;
-      return manifestExtrasCache;
+  if (manifestExtrasPromise) return manifestExtrasPromise;
+  if (!manifestExtrasUrl || typeof fetch === 'undefined') return {};
+
+  manifestExtrasPromise = (async () => {
+    try {
+      const res = await fetchWithTimeout(manifestExtrasUrl, { timeoutMs: 8000 });
+      if (res.ok) {
+        manifestExtrasCache = (await res.json()) as Record<string, Record<string, unknown>>;
+        notifyReportListeners();
+        return manifestExtrasCache;
+      }
+    } catch {
+      // Non-fatal: compact manifest fields remain available
+    } finally {
+      manifestExtrasPromise = null;
     }
-  } catch {
-    // Non-fatal: compact manifest fields remain available
-  }
-  return {};
+    return {};
+  })();
+
+  return manifestExtrasPromise;
 }
 
 /**
- * Lazy Vite globs for markdown monographs & working papers (not eager-bundled at startup)
+ * Eagerly expose only the tiny hashed asset URL strings (~200 B total) for markdown
+ * monographs & working papers so fetching begins immediately without an extra chunk hop.
  */
-const dynamicReportFiles = import.meta.glob('../content/reports/*.md', {
+const markdownReportUrls = import.meta.glob('../content/reports/*.md', {
+  eager: true,
   query: '?url',
   import: 'default'
-}) as Record<string, () => Promise<string>>;
+}) as Record<string, string>;
 
-const dynamicWorkingPaperFiles = import.meta.glob('../content/working-papers/*.md', {
+const markdownWorkingPaperUrls = import.meta.glob('../content/working-papers/*.md', {
+  eager: true,
   query: '?url',
   import: 'default'
-}) as Record<string, () => Promise<string>>;
+}) as Record<string, string>;
 
 const hydratedMarkdownReports: Record<string, ResearchReport> = {};
 const markdownLoadPromises = new Map<string, Promise<ResearchReport | undefined>>();
+const reportLoadErrors = new Map<string, Error>();
 const reportListeners = new Set<() => void>();
 
 function notifyReportListeners() {
@@ -107,6 +121,7 @@ function resolveCandidateIds(id: string): string[] {
   return [
     id,
     id.replace(/^report-/, 'rep-'),
+    id.replace(/^report-/, 'wkp-'),
     id.replace(/^rep-/, 'report-'),
     id.replace(/^rep-/, 'wkp-'),
     id.replace(/^wp-/, 'wkp-'),
@@ -114,8 +129,30 @@ function resolveCandidateIds(id: string): string[] {
   ];
 }
 
+function getCanonicalManifestEntry(id: string) {
+  const candidates = resolveCandidateIds(id);
+  return MARKDOWN_REPORTS_MANIFEST.find((e) => candidates.includes(e.report.id));
+}
+
+export function getReportLoadError(id: string): Error | null {
+  if (!id) return null;
+  for (const cid of resolveCandidateIds(id)) {
+    const err = reportLoadErrors.get(cid);
+    if (err) return err;
+  }
+  const manifestEntry = getCanonicalManifestEntry(id);
+  return manifestEntry ? reportLoadErrors.get(manifestEntry.report.id) ?? null : null;
+}
+
+export function isReportContentReady(reportId: string): boolean {
+  if (!reportId) return false;
+  const current = getReportById(reportId);
+  return Boolean(current && Array.isArray(current.sections) && current.sections.length > 0);
+}
+
 /**
  * Lazily loads full sections & citations for a baseline report or markdown publication.
+ * Fetches the markdown source URL in parallel with extras & parser code to eliminate waterfalls.
  */
 export async function ensureReportLoaded(id: string): Promise<ResearchReport | undefined> {
   if (!id) return undefined;
@@ -124,6 +161,7 @@ export async function ensureReportLoaded(id: string): Promise<ResearchReport | u
   // 1. Check baseline static reports (sections/citations live in reportsDataBodies.json)
   for (const cid of candidateIds) {
     if (BASELINE_REPORTS[cid]) {
+      reportLoadErrors.delete(cid);
       await ensureReportsBodiesLoaded();
       notifyReportListeners();
       return BASELINE_REPORTS[cid];
@@ -138,29 +176,31 @@ export async function ensureReportLoaded(id: string): Promise<ResearchReport | u
   }
 
   // 3. Match against markdown manifest entry
-  const manifestEntry = MARKDOWN_REPORTS_MANIFEST.find((e) => candidateIds.includes(e.report.id));
+  const manifestEntry = getCanonicalManifestEntry(id);
   const loaderKey = manifestEntry?.sourceKey;
-  const loaderFn =
-    (loaderKey && (dynamicReportFiles[loaderKey] || dynamicWorkingPaperFiles[loaderKey])) ||
-    null;
+  const assetUrl =
+    (loaderKey && (markdownReportUrls[loaderKey] || markdownWorkingPaperUrls[loaderKey])) ||
+    '';
 
-  if (loaderFn && manifestEntry) {
+  if (assetUrl && manifestEntry) {
     const cacheKey = manifestEntry.report.id;
     const existingPromise = markdownLoadPromises.get(cacheKey);
     if (existingPromise) return existingPromise;
 
+    reportLoadErrors.delete(cacheKey);
+
     const promise = (async () => {
       try {
-        const [assetUrl, extrasMap, { ingestNotebookMarkdown }] = await Promise.all([
-          loaderFn(),
+        const [rawContent, extrasMap, { ingestNotebookMarkdown }] = await Promise.all([
+          fetchWithTimeout(assetUrl, { timeoutMs: 12000 }).then(async (response) => {
+            if (!response.ok) {
+              throw new Error(`HTTP ${response.status}${response.statusText ? ` ${response.statusText}` : ''}`);
+            }
+            return response.text();
+          }),
           ensureManifestExtrasLoaded(),
           import('./notebookIngestionPipeline')
         ]);
-        const response = await fetchWithTimeout(assetUrl, { timeoutMs: 12000 });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const rawContent = await response.text();
         const folderPath = manifestEntry.sourceKey.replace('../content/', '');
         const { report } = ingestNotebookMarkdown(rawContent, folderPath);
         if (manifestEntry.report.isWorkingPaper) {
@@ -170,10 +210,14 @@ export async function ensureReportLoaded(id: string): Promise<ResearchReport | u
         hydratedMarkdownReports[report.id] = ext
           ? ({ ...ext, ...report } as ResearchReport)
           : report;
+        reportLoadErrors.delete(cacheKey);
         notifyReportListeners();
         return hydratedMarkdownReports[report.id];
       } catch (err) {
-        console.warn(`[DropInReportsLoader] Failed to lazily load "${manifestEntry.sourceKey}":`, err);
+        const normalizedErr = err instanceof Error ? err : new Error(String(err));
+        reportLoadErrors.set(cacheKey, normalizedErr);
+        console.warn(`[DropInReportsLoader] Failed to lazily load "${manifestEntry.sourceKey}":`, normalizedErr);
+        notifyReportListeners();
         return manifestEntry.report as unknown as ResearchReport;
       } finally {
         markdownLoadPromises.delete(cacheKey);
@@ -188,19 +232,60 @@ export async function ensureReportLoaded(id: string): Promise<ResearchReport | u
 }
 
 /**
- * React hook that ensures a report's full sections/citations are loaded and triggers re-render on arrival.
+ * Warms all manifest-listed markdown monographs & working papers (for offline archive pinning).
  */
-export function useReportContentLoaded(reportId: string): boolean {
-  const [tick, setTick] = useState(0);
+export async function ensureAllMarkdownReportsLoaded(): Promise<void> {
+  await Promise.all(MARKDOWN_REPORTS_MANIFEST.map((entry) => ensureReportLoaded(entry.report.id)));
+}
+
+export function retryReportLoad(id: string): Promise<ResearchReport | undefined> {
+  const manifestEntry = getCanonicalManifestEntry(id);
+  if (manifestEntry) {
+    reportLoadErrors.delete(manifestEntry.report.id);
+    markdownLoadPromises.delete(manifestEntry.report.id);
+  }
+  for (const cid of resolveCandidateIds(id)) {
+    reportLoadErrors.delete(cid);
+  }
+  notifyReportListeners();
+  return ensureReportLoaded(id);
+}
+
+export interface ReportContentStatus {
+  loaded: boolean;
+  error: Error | null;
+  retry: () => Promise<ResearchReport | undefined>;
+}
+
+/**
+ * React hook returning per-report hydration readiness, error state, and retry callback.
+ * Does NOT falsely report ready when unrelated baseline reports finish loading.
+ */
+export function useReportContentStatus(reportId: string): ReportContentStatus {
+  const [snapshot, setSnapshot] = useState<{ id: string; loaded: boolean; error: Error | null }>(() => ({
+    id: reportId,
+    loaded: isReportContentReady(reportId),
+    error: getReportLoadError(reportId),
+  }));
 
   useEffect(() => {
     let active = true;
-    const bump = () => {
-      if (active) setTick((t) => t + 1);
+    const sync = () => {
+      if (!active) return;
+      const nextLoaded = isReportContentReady(reportId);
+      const nextError = getReportLoadError(reportId);
+      setSnapshot((prev) =>
+        prev.id === reportId && prev.loaded === nextLoaded && prev.error === nextError
+          ? prev
+          : { id: reportId, loaded: nextLoaded, error: nextError }
+      );
     };
-    const unsub1 = subscribeReportContent(bump);
-    const unsub2 = subscribeReportsBodies(bump);
-    void ensureReportLoaded(reportId);
+    sync();
+    const unsub1 = subscribeReportContent(sync);
+    const unsub2 = subscribeReportsBodies(sync);
+    if (!isReportContentReady(reportId)) {
+      void ensureReportLoaded(reportId);
+    }
     return () => {
       active = false;
       unsub1();
@@ -208,8 +293,14 @@ export function useReportContentLoaded(reportId: string): boolean {
     };
   }, [reportId]);
 
-  const current = getReportById(reportId);
-  return Boolean(current && current.sections && current.sections.length > 0) || isReportsBodiesLoaded() || tick > 0;
+  const loaded = snapshot.id === reportId ? snapshot.loaded : isReportContentReady(reportId);
+  const error = snapshot.id === reportId ? snapshot.error : getReportLoadError(reportId);
+
+  return {
+    loaded,
+    error,
+    retry: () => retryReportLoad(reportId),
+  };
 }
 
 /**
@@ -308,13 +399,6 @@ export function getUnifiedWorkingPaperEntries(): Array<WorkingPaperEntry & { rep
   const baselineFiltered = BASELINE_WORKING_PAPERS.filter(b => !seenIds.has(b.id));
 
   return [...convertedEntries, ...baselineFiltered];
-}
-
-/**
- * Returns unified dictionary of all reports (typed as AfriataReport | ResearchReport)
- */
-export function getAllAfriataReports(): Record<string, AfriataReport> {
-  return getAllReports() as unknown as Record<string, AfriataReport>;
 }
 
 /**
@@ -509,3 +593,6 @@ export function getCategorizedReports(): NavReportGroup[] {
 
   return groups;
 }
+
+export { ensureReportsBodiesLoaded } from './reportsData';
+export { ensureMethodologyDetailsLoaded } from './methodologyDossierData';

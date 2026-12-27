@@ -8,6 +8,7 @@ import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { CountryHeaderInfo } from '../components/CountryHeaderInfo';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import {
   CountryHeroActionButtons,
@@ -720,9 +721,10 @@ export const CountryView: React.FC<CountryViewProps> = ({
         {activeTab === 'climate' && (
           <Suspense
             fallback={
-              <div className="py-12 text-center text-xs font-mono text-zinc-500 motion-safe:animate-pulse">
-                {tOr('country.loading_prefix', 'Loading')} {entity.name} {tOr('country.loading_suffix', 'dossier section…')}
-              </div>
+              <DeferredDataIndicator
+                variant="section"
+                label={`${tOr('country.loading_prefix', 'Loading')} ${entity.name} ${tOr('country.loading_suffix', 'dossier section…')}`}
+              />
             }
           >
             <ClimateEcologySection entityId={entity.id} countryName={entity.name} />
@@ -733,9 +735,10 @@ export const CountryView: React.FC<CountryViewProps> = ({
         {activeTab !== 'overview' && activeTab !== 'climate' && (
           <Suspense
             fallback={
-              <div className="py-12 text-center text-xs font-mono text-zinc-500 motion-safe:animate-pulse">
-                {tOr('country.loading_prefix', 'Loading')} {entity.name} {tOr('country.loading_suffix', 'dossier section…')}
-              </div>
+              <DeferredDataIndicator
+                variant="section"
+                label={`${tOr('country.loading_prefix', 'Loading')} ${entity.name} ${tOr('country.loading_suffix', 'dossier section…')}`}
+              />
             }
           >
             <CountrySecondaryTabs

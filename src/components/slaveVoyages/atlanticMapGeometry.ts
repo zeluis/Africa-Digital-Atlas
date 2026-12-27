@@ -52,67 +52,6 @@ export function projectCoord(lat: number, lng: number): [number, number] {
   return [x, y];
 }
 
-// Convert a list of [lat, lng] coordinates into a smooth Catmull-Rom cubic Bézier SVG Path
-export function coordsToSmoothPath(coords: [number, number][], closePath = true, tension = 0.22): string {
-  if (coords.length === 0) return '';
-  const pts = coords.map(([lat, lng]) => projectCoord(lat, lng));
-  const n = pts.length;
-  if (n < 3) {
-    let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-    for (let i = 1; i < n; i++) d += ` L ${pts[i][0].toFixed(1)} ${pts[i][1].toFixed(1)}`;
-    if (closePath) d += ' Z';
-    return d;
-  }
-
-  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-
-  const numSegments = closePath ? n : n - 1;
-  for (let i = 0; i < numSegments; i++) {
-    const pPrev = closePath ? pts[(i - 1 + n) % n] : pts[Math.max(i - 1, 0)];
-    const pCurr = pts[i];
-    const pNext = closePath ? pts[(i + 1) % n] : pts[i + 1];
-    const pNext2 = closePath ? pts[(i + 2) % n] : pts[Math.min(i + 2, n - 1)];
-
-    // Tangents with tension control
-    const factor = (1 - tension) / 6;
-    const cp1x = pCurr[0] + (pNext[0] - pPrev[0]) * factor;
-    const cp1y = pCurr[1] + (pNext[1] - pPrev[1]) * factor;
-    const cp2x = pNext[0] - (pNext2[0] - pCurr[0]) * factor;
-    const cp2y = pNext[1] - (pNext2[1] - pCurr[1]) * factor;
-
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pNext[0].toFixed(1)} ${pNext[1].toFixed(1)}`;
-  }
-
-  if (closePath) d += ' Z';
-  return d;
-}
-
-// Convert a list of [lat, lng] coordinates into an SVG Path string
-export function coordsToPath(coords: [number, number][], closePath = true): string {
-  return coordsToSmoothPath(coords, closePath, 0.22);
-}
-
-// Convert direct [x, y] coordinates into a smooth Catmull-Rom cubic Bézier SVG Path
-export function directPointsToSmoothPath(pts: [number, number][], tension = 0.22): string {
-  const n = pts.length;
-  if (n < 2) return '';
-  if (n === 2) return `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)} L ${pts[1][0].toFixed(1)} ${pts[1][1].toFixed(1)}`;
-  let d = `M ${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}`;
-  const factor = (1 - tension) / 6;
-  for (let i = 0; i < n - 1; i++) {
-    const pPrev = pts[Math.max(i - 1, 0)];
-    const pCurr = pts[i];
-    const pNext = pts[i + 1];
-    const pNext2 = pts[Math.min(i + 2, n - 1)];
-    const cp1x = pCurr[0] + (pNext[0] - pPrev[0]) * factor;
-    const cp1y = pCurr[1] + (pNext[1] - pPrev[1]) * factor;
-    const cp2x = pNext[0] - (pNext2[0] - pCurr[0]) * factor;
-    const cp2y = pNext[1] - (pNext2[1] - pCurr[1]) * factor;
-    d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${pNext[0].toFixed(1)} ${pNext[1].toFixed(1)}`;
-  }
-  return d;
-}
-
 export interface CoastalEmbarkationZone {
   id: string;
   name: string;

@@ -391,13 +391,14 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
         {/* Center: Search & Hotspot Jumper */}
         <div className="flex items-center gap-2 pointer-events-auto">
           <div className="relative">
-            <div className="flex items-center gap-2 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded-2xl shadow-xl">
+            <div className="flex items-center gap-2 bg-zinc-900 dark:bg-zinc-950 border border-zinc-800 px-3 py-1.5 rounded-2xl shadow-xl focus-within:ring-2 focus-within:ring-amber-400 focus-within:border-amber-400">
               <Search className="w-3.5 h-3.5 text-zinc-400" />
               <input
                 type="text"
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={tOr('svg_overlay.search_placeholder', 'Search lineage on SVG...')}
+                aria-label={tOr('svg_overlay.search_placeholder', 'Search lineage on SVG...')}
                 className="bg-transparent border-none outline-none text-xs text-zinc-200 placeholder-zinc-500 w-36 sm:w-48"
               />
               {searchQuery && (

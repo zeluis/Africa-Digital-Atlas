@@ -18,27 +18,6 @@ export interface BoundingBox {
   maxY: number;
 }
 
-export function computeFitToElementTransform(
-  bbox: { x: number; y: number; width: number; height: number },
-  options: { padding?: number; maxZoom?: number; minZoom?: number } = {}
-): MapTransform | null {
-  if (bbox.width === 0 || bbox.height === 0) return null;
-  const { padding = 200, maxZoom = 3.5, minZoom = 0.9 } = options;
-
-  const elemCenterX = bbox.x + bbox.width / 2;
-  const elemCenterY = bbox.y + bbox.height / 2;
-
-  const scaleX = (AFRICA_MAP_VIEWBOX_METRICS.width - padding * 2) / bbox.width;
-  const scaleY = (AFRICA_MAP_VIEWBOX_METRICS.height - padding * 2) / bbox.height;
-  const targetZoom = Math.max(minZoom, Math.min(maxZoom, Math.min(scaleX, scaleY) * 0.85));
-
-  return {
-    zoom: targetZoom,
-    x: (AFRICA_MAP_VIEWBOX_METRICS.cx - elemCenterX) * (targetZoom / 2.5),
-    y: (AFRICA_MAP_VIEWBOX_METRICS.cy - elemCenterY) * (targetZoom / 2.5),
-  };
-}
-
 export function computeCountryZoomTransform(bbox: BoundingBox): MapTransform {
   const boxWidth = Math.max(120, bbox.maxX - bbox.minX);
   const boxHeight = Math.max(120, bbox.maxY - bbox.minY);

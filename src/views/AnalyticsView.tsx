@@ -3,6 +3,7 @@ import { lazyWithRetry } from '../utils/lazyWithRetry';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, AnimatedTabPanel, usePrefersReducedMotion } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
@@ -612,7 +613,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 2: TIME SERIES */}
       {activeTab === 'timeseries' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('analytics.loading_timeseries', 'Loading Time Series Explorer...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('analytics.loading_timeseries', 'Loading Time Series Explorer...')} />}>
           <AnalyticsTimeSeriesTab
             currentIndicator={currentIndicator}
             selectedIndicatorId={selectedIndicatorId}
@@ -630,7 +631,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
 
       {/* VIEW MODE 3: BIVARIATE CORRELATION EXPLORER & REGRESSION WORKBENCH */}
       {activeTab === 'correlation' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('analytics.loading_correlation', 'Loading Bivariate Correlation Workbench...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('analytics.loading_correlation', 'Loading Bivariate Correlation Workbench...')} />}>
           <AnalyticsCorrelationTab
             corrIndicatorX={corrIndicatorX}
             corrIndicatorY={corrIndicatorY}

@@ -5,6 +5,7 @@ import {
   usePrefersReducedMotion 
 } from '../utils/motion';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
@@ -251,9 +252,11 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     return counts;
   }, [unescoSites]);
 
+  const loadUnescoXmlParser = () => import('../data/unescoXmlParser');
+
   // Handle XML file upload or paste
   const handleParseXmlSubmit = async () => {
-    const { parseUnescoXmlRows } = await import('../data/unescoXmlParser');
+    const { parseUnescoXmlRows } = await loadUnescoXmlParser();
     const extracted = parseUnescoXmlRows(xmlInputText);
     if (extracted.length === 0) {
       setXmlImportStatus({
@@ -285,7 +288,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     try {
       const [content, { parseUnescoXmlRows }] = await Promise.all([
         readUploadedTextFile(file),
-        import('../data/unescoXmlParser'),
+        loadUnescoXmlParser(),
       ]);
       setXmlInputText(content);
       const extracted = parseUnescoXmlRows(content);
@@ -631,8 +634,12 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               academiaVariant="unesco"
             />
           ) : !hasCustomXml && !unescoLoaded && unescoSites.length === 0 ? (
-            <div className="w-full h-full flex items-center justify-center p-8 text-xs font-mono text-stone-500 dark:text-stone-400">
-              {tOr('heritage.loading_registry', 'Loading UNESCO World Heritage Registry...')}
+            <div className="w-full h-full flex items-center justify-center p-8">
+              <DeferredDataIndicator
+                variant="section"
+                className="w-full max-w-xl"
+                label={tOr('heritage.loading_registry', 'Loading UNESCO World Heritage Registry...')}
+              />
             </div>
           ) : (
             <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center space-y-3">
@@ -656,7 +663,17 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
           )}
         </div>
       ) : (
-        <Suspense fallback={<div className="flex-1 flex items-center justify-center p-12 text-xs font-mono text-stone-500 dark:text-stone-400">{tOr('heritage.loading_directory', 'Loading Heritage Directory...')}</div>}>
+        <Suspense
+          fallback={
+            <div className="flex-1 flex items-center justify-center p-8">
+              <DeferredDataIndicator
+                variant="section"
+                className="w-full max-w-xl"
+                label={tOr('heritage.loading_directory', 'Loading Heritage Directory...')}
+              />
+            </div>
+          }
+        >
           <HeritageDirectoryGrid
             illustrationsList={illustrationsList}
             density={density}

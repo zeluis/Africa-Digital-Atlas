@@ -80,3 +80,8 @@ export const isWikipediaRegionalAtlasLoaded = wikipediaRegionalAtlasStore.isLoad
 export const subscribeWikipediaRegionalAtlas = wikipediaRegionalAtlasStore.subscribe;
 export const useWikipediaRegionalAtlasLoaded = wikipediaRegionalAtlasStore.useLoaded;
 export const useWikipediaRegionalAtlasStatus = wikipediaRegionalAtlasStore.useStatus;
+export { ensureWikipediaBlocAtlasLoaded } from './wikipediaBlocAtlas';
+export { ensureRegionalSpecializedAtlasLoaded } from './regionalSpecializedAtlas';
+export { ensureAfcftaSimulatorDataLoaded } from './afcftaSimulatorData';
+export { ensureEntityBlocsLoaded } from './entityBlocs';
+export { ensureSahelCorridorStationsLoaded } from './sahelCorridorStations';

@@ -629,7 +629,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
       </div>
 
       {/* Search Input Bar */}
-      <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-5 py-3 sm:py-4 bg-zinc-50/70 dark:bg-zinc-900/50 shrink-0">
+      <div className="flex items-center gap-2 sm:gap-3 border-b border-zinc-200 dark:border-zinc-800 px-4 sm:px-5 py-3 sm:py-4 bg-zinc-50/70 dark:bg-zinc-900/50 shrink-0 focus-within:ring-2 focus-within:ring-inset focus-within:ring-emerald-500/60">
         <Search className="w-5 h-5 text-emerald-500 flex-shrink-0" />
         <input
           ref={inputRef}
@@ -639,6 +639,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
           aria-autocomplete="list"
           aria-controls="search-results-listbox"
           aria-activedescendant={flattenedItems.length > 0 ? `search-result-option-${selectedIndex}` : undefined}
+          aria-label={tOr('search.placeholder', 'Search nations, kingdoms, toponyms, ethnic groups, ports, UNESCO sites...')}
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={tOr('search.placeholder', 'Search nations, kingdoms, toponyms, ethnic groups, ports, UNESCO sites...')}

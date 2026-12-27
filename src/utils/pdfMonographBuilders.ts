@@ -3,7 +3,7 @@
  */
 
 import { ATLAS_DOI } from '../data/platformMetadata';
-import { drawPdfTextLines } from './pdfSharedHelpers';
+import { drawPdfTextLines, loadJsPDF } from './pdfSharedHelpers';
 
 export interface PublicationPdfInput {
   id: string;
@@ -42,7 +42,7 @@ export const exportMonographPDF = async (
   bodyContent: string[],
   citations: string[]
 ): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',
@@ -178,7 +178,7 @@ export const exportMonographPDF = async (
  * for any Afriata Research Monograph or Working Paper.
  */
 export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const doc = new jsPDF({
     orientation: 'portrait',
     unit: 'mm',

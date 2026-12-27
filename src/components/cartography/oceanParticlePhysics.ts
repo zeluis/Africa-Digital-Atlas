@@ -11,7 +11,7 @@ export const VIRTUAL_WIDTH = 1000;
 export const VIRTUAL_HEIGHT = 700;
 export const VIRTUAL_MIN_Y = -120;
 
-export function getRandomOceanCoord(): [number, number] {
+function getRandomOceanCoord(): [number, number] {
   for (let attempt = 0; attempt < 24; attempt++) {
     const rx = 10 + Math.random() * 980;
     const ry = -80 + Math.random() * 650;
@@ -24,7 +24,7 @@ export function getRandomOceanCoord(): [number, number] {
   return [440, 290]; // Mid-Atlantic safe coordinate fallback
 }
 
-export function getRandomWindCoord(): [number, number] {
+function getRandomWindCoord(): [number, number] {
   const r = Math.random();
   if (r < 0.28) {
     // Upstream Westerlies entry (North Atlantic western corridor)

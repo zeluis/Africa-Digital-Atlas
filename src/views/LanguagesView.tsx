@@ -4,6 +4,7 @@ import { useAtlasEntities } from '../hooks/useAtlasExtendedLoaded';
 import { COUNTRY_HEADER_DATA, useCountryHeaderDataLoaded } from '../data/countryHeaderData';
 import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { useCountrySilhouettesLoaded } from '../data/countrySilhouettes';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import {
   Sparkles,
   Layers,
@@ -244,7 +245,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB: TYPOLOGICAL DISTANCE COMPARATOR */}
       {activeTab === 'comparator' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_comparator', 'Loading Typology Comparator...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('languages.loading_comparator', 'Loading Typology Comparator...')} />}>
           <LinguisticTypologyComparator
             onOpenWaveform={(langId) => {
               handleSelectWaveformLang(langId);
@@ -274,9 +275,10 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
           />
 
           {!languagesCatalogLoaded && LANGUAGE_FAMILIES.length === 0 ? (
-            <div className="p-12 text-center text-xs font-mono text-zinc-500 dark:text-zinc-400">
-              {tOr('languages.loading_families', 'Loading African Language Families...')}
-            </div>
+            <DeferredDataIndicator
+              variant="section"
+              label={tOr('languages.loading_families', 'Loading African Language Families...')}
+            />
           ) : (
           <div className="density-grid grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {LANGUAGE_FAMILIES.map(family => {
@@ -506,11 +508,12 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
       {/* TAB 2: INDIGENOUS LINGUA FRANCAS */}
       {activeTab === 'lingua-francas' && (
         !languagesCatalogLoaded && INDIGENOUS_LINGUA_FRANCAS.length === 0 ? (
-          <div className="p-12 text-center text-xs font-mono text-zinc-500 dark:text-zinc-400">
-            {tOr('languages.loading_lingua_francas', 'Loading Indigenous Lingua Francas...')}
-          </div>
+          <DeferredDataIndicator
+            variant="section"
+            label={tOr('languages.loading_lingua_francas', 'Loading Indigenous Lingua Francas...')}
+          />
         ) : (
-          <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_lingua_francas', 'Loading Indigenous Lingua Francas...')}</div>}>
+          <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('languages.loading_lingua_francas', 'Loading Indigenous Lingua Francas...')} />}>
             <LanguagesLinguaFrancasTab
               onSelectWaveformLang={(langId) => {
                 handleSelectWaveformLang(langId);
@@ -524,7 +527,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB 3: 54 COUNTRIES LANGUAGE MATRIX */}
       {activeTab === 'countries' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_countries', 'Loading Countries Language Matrix...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('languages.loading_countries', 'Loading Countries Language Matrix...')} />}>
           <LanguagesCountriesMatrix
             searchQuery={searchQuery}
             onSearchQueryChange={setSearchQuery}
@@ -536,7 +539,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
       {/* TAB 4: PHONEMIC & TYPOLOGY LAB */}
       {activeTab === 'typology' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('languages.loading_typology', 'Loading Phonemic & Typology Lab...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('languages.loading_typology', 'Loading Phonemic & Typology Lab...')} />}>
           <LanguagesTypologyLab
             typologyLoaded={typologyLoaded}
             selectedTypologyId={selectedTypologyId}

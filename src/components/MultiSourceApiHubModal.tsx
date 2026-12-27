@@ -424,6 +424,7 @@ export const MultiSourceApiHubModal: React.FC<MultiSourceApiHubModalProps> = ({
                 value={searchQuery}
                 onChange={e => setSearchQuery(e.target.value)}
                 placeholder={tOr('api_hub.search_placeholder', 'Search APIs, tags, sources...')}
+                aria-label={tOr('api_hub.search_placeholder', 'Search APIs, tags, sources...')}
                 className="w-full ps-8 pe-3 py-1.5 text-xs bg-white dark:bg-stone-900 border border-parchment-tan dark:border-stone-700 rounded-lg text-stone-900 dark:text-stone-100 placeholder:text-stone-500 focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-600"
               />
             </div>

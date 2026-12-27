@@ -12,6 +12,8 @@ export interface LiveObservationDiff {
   baseline: Observation | null;
 }
 
+const loadExternalApis = () => import('../data/externalApisIngestion');
+
 export function useLiveObservationSync(resetKey?: string) {
   const [status, setStatus] = useState<LiveSyncStatus>({ state: 'idle', message: null });
   const isSyncingRef = useRef(false);
@@ -39,7 +41,7 @@ export function useLiveObservationSync(resetKey?: string) {
       const label = entityName || entityId;
       setStatus({ state: 'syncing', message: null });
       try {
-        const { syncAllCorsConnectorsForCountry } = await import('../data/externalApisIngestion');
+        const { syncAllCorsConnectorsForCountry } = await loadExternalApis();
         const results = await syncAllCorsConnectorsForCountry(entityId, connectorLimit);
         let applied = 0;
         for (const res of results) {
@@ -86,7 +88,7 @@ export function useLiveObservationSync(resetKey?: string) {
       const label = scopeLabel || `${targetList.length} selected nation${targetList.length === 1 ? '' : 's'}`;
       setStatus({ state: 'syncing', message: null });
       try {
-        const { syncAllCorsConnectorsForCountry } = await import('../data/externalApisIngestion');
+        const { syncAllCorsConnectorsForCountry } = await loadExternalApis();
         const batchResults = await Promise.all(
           targetList.map((c) => syncAllCorsConnectorsForCountry(c.id, connectorLimitPerCountry))
         );

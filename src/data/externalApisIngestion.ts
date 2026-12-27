@@ -29,7 +29,6 @@ export interface ExternalApiConnector {
 
 const externalApisJsonUrl = resolveLazyAssetUrl(() => new URL('./externalApisIngestion.json', import.meta.url).href);
 
-export const EXTERNAL_API_CONNECTOR_COUNT = 17;
 export const EXTERNAL_API_CONNECTORS: ExternalApiConnector[] = [];
 export const EXTERNAL_DATA_SOURCES: DataSource[] = [];
 export const EXTERNAL_INDICATORS_CATALOG: IndicatorDefinition[] = [];

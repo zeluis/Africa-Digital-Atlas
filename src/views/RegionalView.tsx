@@ -10,6 +10,7 @@ import { RegionalSilhouette } from '../components/RegionalSilhouette';
 import { RegionalQuickMetrics } from '../components/regional/RegionalQuickMetrics';
 import { RegionalOverviewSection } from '../components/regional/RegionalOverviewSection';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { getRegionTonalPalette, getRegionCalmColor, getRegionCalmClass } from '../data/unGeoschemeColors';
@@ -311,20 +312,14 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
         </div>
 
         <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 sm:p-8 shadow-sm space-y-6">
-          {wikiAtlasError ? (
-            <div className="py-16 text-center space-y-3">
-              <p className="text-sm font-mono text-zinc-600 dark:text-zinc-300">
-                {tOr('regional.load_error', 'Unable to load UN M49 regional encyclopedia dossiers')} ({wikiAtlasError.message}).
-              </p>
-              <button
-                type="button"
-                onClick={() => void retryWikiAtlas()}
-                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-mono font-bold cursor-pointer"
-              >
-                {tOr('regional.retry_loading', 'Retry Loading Regional Dossiers')}
-              </button>
-            </div>
-          ) : (
+          <DeferredDataIndicator
+            variant="banner"
+            label={tOr('regional.loading_dossiers', 'Loading UN M49 regional dossiers...')}
+            error={wikiAtlasError}
+            onRetry={() => void retryWikiAtlas()}
+            retryLabel={tOr('regional.retry_loading', 'Retry Loading Regional Dossiers')}
+          />
+          {!wikiAtlasError && (
             <>
               <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
                 <div className="space-y-3 max-w-2xl w-full">
@@ -811,7 +806,7 @@ export const RegionalView: React.FC<RegionalViewProps> = ({
 
       {/* 3. CONTINENTAL COMPARATIVE MATRIX MODE (Across All 5 Regions & 8 RECs) */}
       {viewMode === 'matrix' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('regional.loading_matrix', 'Loading Continental Comparative Matrix...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('regional.loading_matrix', 'Loading Continental Comparative Matrix...')} />}>
           <RegionalMatrixSection
             regionalSummaries={regionalSummaries}
             blocSummaries={blocSummaries}

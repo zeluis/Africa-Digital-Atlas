@@ -13,6 +13,8 @@ import type { LoadedImageData, PublicationPdfInput } from './academicPdfExport';
 
 export type { LoadedImageData, PublicationPdfInput };
 
+const loadPdfExport = () => import('./academicPdfExport');
+
 const AFRIATA_CANONICAL_URL = 'https://zeluis.github.io/Africa-Digital-Atlas/';
 
 function getCanonicalHashUrl(hashFragment: string): string {
@@ -319,7 +321,7 @@ export async function loadImageAsDataUrl(
   urlOrCandidates: string | string[],
   preferredFormat: 'JPEG' | 'PNG' = 'JPEG'
 ): Promise<LoadedImageData | null> {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.loadImageAsDataUrl(urlOrCandidates, preferredFormat);
 }
 
@@ -328,7 +330,7 @@ export async function renderCountrySilhouetteToCanvas(
   width: number = 320,
   height: number = 320
 ): Promise<LoadedImageData | null> {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.renderCountrySilhouetteToCanvas(countryId, width, height);
 }
 
@@ -344,7 +346,7 @@ export async function composeCountryHeaderCanvas(country: {
   population?: number;
   hdi?: number;
 }): Promise<LoadedImageData | null> {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.composeCountryHeaderCanvas(country);
 }
 
@@ -352,7 +354,7 @@ export async function captureCountryHeaderImage(
   headerElementId: string = 'country-dossier-header-card',
   country: any
 ): Promise<LoadedImageData | null> {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.captureCountryHeaderImage(headerElementId, country);
 }
 
@@ -361,7 +363,7 @@ export const exportHighDpiPlatePDF = async (
   citationText: string,
   options?: { candidateUrls?: string[] }
 ): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportHighDpiPlatePDF(illustration, citationText, options);
 };
 
@@ -369,7 +371,7 @@ export const exportHistoricalPlatePDF = async (
   plate: HistoricalMapPlate,
   citationText?: string
 ): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportHistoricalPlatePDF(plate, citationText);
 };
 
@@ -379,12 +381,12 @@ export const exportMonographPDF = async (
   bodyContent: string[],
   citations: string[]
 ): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportMonographPDF(title, subtitle, bodyContent, citations);
 };
 
 export const exportPublicationPDF = async (pub: PublicationPdfInput): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportPublicationPDF(pub);
 };
 
@@ -405,7 +407,7 @@ export const exportCountryIntelligenceBriefingPDF = async (
     headerElementId?: string;
   }
 ): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportCountryIntelligenceBriefingPDF(country, options);
 };
 
@@ -413,7 +415,7 @@ export const exportCustomBriefingDossierPDF = async (
   savedCountryIds: string[],
   savedPlateIds: string[]
 ): Promise<void> => {
-  const mod = await import('./academicPdfExport');
+  const mod = await loadPdfExport();
   return mod.exportCustomBriefingDossierPDF(savedCountryIds, savedPlateIds);
 };
 

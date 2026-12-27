@@ -26,10 +26,7 @@
     --text-primary: #191816;
     --border-strong: #C8C2B3;
 
-    /* Universal Tooltip System */
-    --tooltip-bg: #FFFFFF;
-    --tooltip-text-title: #191816;
-    --tooltip-border: #E3DFD5;
+    /* Universal Tooltip Shadow Token */
     --tooltip-shadow: 0 10px 25px -5px rgba(25, 24, 22, 0.08), 0 8px 10px -6px rgba(25, 24, 22, 0.04);
 
     --ease-japandi: cubic-bezier(0.2, 0, 0, 1);
@@ -82,9 +79,6 @@
 
     /* Universal Tooltip & Border Dark Tokens */
     --border-strong: #3D475C;
-    --tooltip-bg: #202634;
-    --tooltip-text-title: #F8FAFC;
-    --tooltip-border: #3D475C;
     --tooltip-shadow: 0 16px 36px -4px rgba(0, 0, 0, 0.7), 0 8px 16px -6px rgba(0, 0, 0, 0.5);
 
     /* Regional Dark Calm Surfaces */
@@ -578,9 +572,6 @@ body.hide-app-footer #app-footer-container {
     --surface-card: #FFFFFF;
     --text-primary: #000000;
     --border-strong: #52525B;
-    --tooltip-bg: #FFFFFF;
-    --tooltip-text-title: #000000;
-    --tooltip-border: #3F3F46;
   }
 
   html.dark {
@@ -591,9 +582,6 @@ body.hide-app-footer #app-footer-container {
     --color-zinc-500: #CBD5E1;
     --color-zinc-400: #E2E8F0;
     --color-zinc-300: #F8FAFC;
-    --tooltip-bg: #0F172A;
-    --tooltip-text-title: #FFFFFF;
-    --tooltip-border: #CBD5E1;
   }
 
   :focus-visible {

@@ -40,11 +40,6 @@ export function formatPercentage(val: number | null | undefined, decimals: numbe
   return `${Number(val).toFixed(decimals)}%`;
 }
 
-export function formatNumber(val: number | null | undefined, decimals: number = 2): string {
-  if (val === null || val === undefined || isNaN(val)) return '—';
-  return Number(Number(val).toFixed(decimals)).toLocaleString();
-}
-
 export function formatHDI(val: number | null | undefined): string {
   if (val === null || val === undefined || isNaN(val)) return '—';
   return Number(val).toFixed(3);

@@ -75,9 +75,6 @@ type CitationStyle = AfricanPortCitationStyle;
  * Canonical coordinate space: 5,796 × 5,867.
  */
 export const CONTINENTAL_111_VIEWBOX = { x: 287, y: 290, w: 5222, h: 5286 };
-export const CONTINENTAL_100_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-compatibility alias
-export const ATLANTIC_CORRIDOR_250_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-compatibility alias
-export const ATLANTIC_CORRIDOR_200_VIEWBOX = CONTINENTAL_111_VIEWBOX; // backward-compatibility alias
 export const BASE_CONTINENTAL_WIDTH = 5796;
 
 export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
@@ -656,7 +653,7 @@ export const AfricanPortsMap: React.FC<AfricanPortsMapProps> = ({
                             onChange={(e) => setSearchQuery(e.target.value)}
                             placeholder={ed('ports_map.search_ph')}
                             aria-label={ed('ports_map.search_ph')}
-                            className="pl-6 pr-2 py-1 text-2xs bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg outline-none w-28 focus:w-36 transition-all"
+                            className="pl-6 pr-2 py-1 text-2xs bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-amber-500 w-28 focus:w-36 transition-all"
                           />
                         </div>
                       </div>

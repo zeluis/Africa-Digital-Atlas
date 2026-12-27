@@ -145,28 +145,6 @@ export const ENTITY_BLOC_MEMBERSHIP: Record<string, EntityBlocId[]> = (() => {
 })();
 
 /**
- * Lookup helper: Get all bloc IDs for a given country ISO3
- */
-export function getCountryBlocs(iso3: string): EntityBlocDefinition[] {
-  const blocIds = ENTITY_BLOC_MEMBERSHIP[iso3.toUpperCase()] || [];
-  return blocIds.map(id => ENTITY_BLOCS[id]);
-}
-
-/**
- * Lookup helper: Get all countries in a given bloc
- */
-export function getBlocMembers(blocId: EntityBlocId): string[] {
-  return ENTITY_BLOCS[blocId]?.memberIso3s || [];
-}
-
-/**
- * Filter all 21 blocs by analytical category
- */
-export function getBlocsByCategory(category: BlocCategory): EntityBlocDefinition[] {
-  return Object.values(ENTITY_BLOCS).filter(b => b.category === category);
-}
-
-/**
  * List all available 21 analytical blocs
  */
 export function getAllBlocs(): EntityBlocDefinition[] {

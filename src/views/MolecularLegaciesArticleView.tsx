@@ -24,10 +24,11 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import '../components/reports/editorialReport.css';
 import {
   MOLECULAR_RESEARCH_CITATIONS,
-  useMolecularLegaciesLoaded
+  useMolecularLegaciesStatus
 } from '../data/molecularLegaciesData';
 
 export type ArticleSectionId = 
@@ -142,7 +143,12 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
     }
   };
 
-  useMolecularLegaciesLoaded();
+  const {
+    loaded: molecularLoaded,
+    error: molecularError,
+    retry: retryMolecular
+  } = useMolecularLegaciesStatus();
+  const isMolecularReady = molecularLoaded && MOLECULAR_RESEARCH_CITATIONS.length > 0;
 
   const handleCopyCitation = () => {
     const citationText = `Micheletti, S. J., et al. (2020). Genetic Consequences of the Transatlantic Slave Trade in the Americas. The American Journal of Human Genetics, 107(2), 265-277. https://doi.org/10.1016/j.ajhg.2020.06.012`;
@@ -154,7 +160,7 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
     : MOLECULAR_RESEARCH_CITATIONS.filter(c => c.category.toLowerCase() === citationFilter.toLowerCase());
 
   return (
-    <article aria-label={tOr('molecular.aria_label', 'Molecular Legacies and Genomic Archaeology of the Middle Passage Monograph')} className={`report-frame max-w-[1440px] mx-auto border-x px-4 sm:px-6 lg:px-10 py-8 transition-colors duration-300 relative ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="molecular-legacies-article-view">
+    <article aria-label={tOr('molecular.aria_label', 'Molecular Legacies and Genomic Archaeology of the Middle Passage Monograph')} aria-busy={!isMolecularReady && !molecularError} className={`report-frame max-w-[1440px] mx-auto border-x px-4 sm:px-6 lg:px-10 py-8 transition-colors duration-300 relative ${fontSizeClass === 'large' ? 'text-[1.125rem]' : 'text-[1.063rem]'}`} id="molecular-legacies-article-view">
       <span className="sr-only" role="status" aria-live="polite">{liveAnnouncement}</span>
       {/* Top Reading Progress Bar */}
       <div
@@ -365,17 +371,29 @@ export const MolecularLegaciesArticleView: React.FC<MolecularLegaciesArticleView
 
       {/* 4. FULL CONTINUOUS EDITORIAL READING ENGINE (ALL 8 SECTIONS DISPLAYED IN FULL) */}
       <div role="region" aria-label={tOr('molecular.essay_aria', 'Molecular Legacies Continuous Essay')} className="max-w-4xl mx-auto space-y-28 sm:space-y-36 text-left">
-        <MolecularLegaciesEarlyChapters
-          prefersReducedMotion={prefersReducedMotion}
-          onNavigateTab={onNavigateTab}
-          tOr={tOr}
-        />
-        <MolecularLegaciesLateChapters
-          citationFilter={citationFilter}
-          setCitationFilter={setCitationFilter}
-          filteredCitations={filteredCitations}
-          tOr={tOr}
-        />
+        {!isMolecularReady ? (
+          <DeferredDataIndicator
+            variant="report-skeleton"
+            label={r('ra.loading_sections')}
+            error={molecularError}
+            onRetry={() => void retryMolecular()}
+            retryLabel={r('mr.retry_btn')}
+          />
+        ) : (
+          <>
+            <MolecularLegaciesEarlyChapters
+              prefersReducedMotion={prefersReducedMotion}
+              onNavigateTab={onNavigateTab}
+              tOr={tOr}
+            />
+            <MolecularLegaciesLateChapters
+              citationFilter={citationFilter}
+              setCitationFilter={setCitationFilter}
+              filteredCitations={filteredCitations}
+              tOr={tOr}
+            />
+          </>
+        )}
       </div>
     </article>
   );

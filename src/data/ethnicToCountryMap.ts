@@ -52,3 +52,9 @@ export function getCanonicalCountryForEthnic(identifier: string): string | null 
 
   return null;
 }
+
+export { ensureMotherTonguesAudioLoaded } from './motherTonguesAudioData';
+export { ensureLanguagesCatalogLoaded } from '../components/languages/languagesCatalog';
+export { ensureAfricanTypologyLoaded } from './africanLinguisticTypology';
+export { ensureCastasArchiveLoaded } from './castasArchive';
+export { ensureStaticAudioClipsLoaded } from './staticAfricanAudioClips';

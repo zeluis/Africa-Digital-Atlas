@@ -52,6 +52,7 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
         <input
           type="text"
           placeholder={tOr('map.search_admin1', 'Search state, province, or region...')}
+          aria-label={tOr('map.search_admin1', 'Search state, province, or region...')}
           value={admin1SearchQuery}
           onChange={(e) => setAdmin1SearchQuery(e.target.value)}
           className="w-full pl-8 pr-7 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/90 dark:bg-zinc-900/90 text-xs font-medium text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/40"
@@ -60,7 +61,8 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
           <button
             type="button"
             onClick={() => setAdmin1SearchQuery('')}
-            className="absolute right-2 p-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+            aria-label={tOr('search.clear_aria', 'Clear search query')}
+            className="absolute right-2 p-0.5 rounded text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500/40 cursor-pointer"
           >
             <X className="w-3 h-3" />
           </button>

@@ -21,7 +21,6 @@ const CriticalMineralsInspector = lazyWithRetry(
   'CriticalMineralsInspector'
 );
 import {
-  AKP_CHOROPLETH_METRICS,
   useAkpDatasetsLoaded,
 } from '../data/akpDatasets';
 import {
@@ -91,7 +90,6 @@ export interface AfricaMapProps {
 
 export type { MapDisplayMode };
 
-export const CHOROPLETH_METRICS = AKP_CHOROPLETH_METRICS;
 export { REGIONAL_BLOCS_LIST };
 
 const NOOP = () => {};

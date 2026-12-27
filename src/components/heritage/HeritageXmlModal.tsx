@@ -100,6 +100,7 @@ export const HeritageXmlModal: React.FC<HeritageXmlModalProps> = ({
         </div>
 
         <textarea
+          aria-label={tOr('heritage.xml_upload_prompt', 'Upload your UNESCO .xml file or paste the XML rows below:')}
           value={xmlInputText}
           onChange={(e) => onXmlInputChange(e.target.value)}
           rows={8}

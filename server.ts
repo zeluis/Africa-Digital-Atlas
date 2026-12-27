@@ -237,6 +237,7 @@ const apiRouter = express.Router();
  * Health check endpoint
  */
 apiRouter.get("/health", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   res.json({
     status: "ok",
     ingestionEngine: "operational",
@@ -248,6 +249,7 @@ apiRouter.get("/health", (_req, res) => {
  * Ingestion Engine Status & Telemetry
  */
 apiRouter.get("/ingest/status", (_req, res) => {
+  res.setHeader("Cache-Control", "no-store");
   const uniqueOrganizations = new Set(
     EXTERNAL_API_CONNECTORS.map((connector: { organization?: string }) => connector.organization).filter(Boolean)
   ).size;
@@ -279,7 +281,7 @@ const ALLOWED_TRACKED_DATASETS = new Set([
 ]);
 
 apiRouter.get(["/research/dataset-raw", "/datasets/raw"], datasetRawLimiter, async (req, res) => {
-  const fileScope = String(req.query.file || "");
+  const fileScope = typeof req.query.file === "string" ? req.query.file : "";
   if (!ALLOWED_TRACKED_DATASETS.has(fileScope)) {
     return res.status(400).json({ error: "Invalid dataset scope" });
   }
@@ -507,6 +509,33 @@ async function startServer() {
       app.use(`${mountPrefix}/api`, apiRouter);
     }
   }
+
+  // Return structured JSON errors for malformed/oversized API bodies and unexpected route exceptions
+  app.use((err: { type?: string; status?: number; statusCode?: number } | null, req: express.Request, res: express.Response, next: express.NextFunction) => {
+    if (!err) return next();
+    const reqPath = req.path || "";
+    const isApiRequest =
+      reqPath === "/api" ||
+      reqPath.startsWith("/api/") ||
+      (mountPrefix ? reqPath === `${mountPrefix}/api` || reqPath.startsWith(`${mountPrefix}/api/`) : false);
+    const isBodyParserError = err.type === "entity.parse.failed" || err.type === "entity.too.large";
+    if (!isApiRequest && !isBodyParserError) {
+      return next(err);
+    }
+    if (res.headersSent) {
+      return next(err);
+    }
+    res.setHeader("Cache-Control", "no-store");
+    if (err.type === "entity.too.large") {
+      return res.status(413).json({ error: "Payload too large" });
+    }
+    if (err.type === "entity.parse.failed") {
+      return res.status(400).json({ error: "Invalid JSON payload" });
+    }
+    const status = typeof err.statusCode === "number" ? err.statusCode : typeof err.status === "number" ? err.status : 500;
+    const safeStatus = status >= 400 && status < 600 ? status : 500;
+    return res.status(safeStatus).json({ error: safeStatus < 500 ? "Request error" : "Internal server error" });
+  });
 
   const createStaticCacheHeaders = (rootDir: string) => {
     const resolvedRoot = path.resolve(rootDir);

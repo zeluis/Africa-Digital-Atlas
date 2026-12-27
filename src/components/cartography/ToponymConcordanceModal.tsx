@@ -139,6 +139,7 @@ export const ToponymConcordanceModal: React.FC<ToponymConcordanceModalProps> = (
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder={e('topo_search_ph')}
+              aria-label={e('topo_search_ph')}
               className="w-full pl-9 pr-8 py-2 rounded-xl bg-white dark:bg-stone-900 border border-stone-300 dark:border-stone-700 text-xs font-sans text-stone-900 dark:text-stone-100 placeholder:text-stone-400 focus:outline-hidden focus:ring-2 focus:ring-amber-500/50"
             />
             {searchQuery && (

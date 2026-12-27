@@ -290,7 +290,7 @@ export function generateAcademicFallbacks(title: string, author?: string, _doi?:
  * Calculates token-based text similarity (Jaccard + substring containment)
  * between the publication's expected title and Crossref's recorded title.
  */
-export function calculateTitleSimilarity(str1?: string, str2?: string): number {
+function calculateTitleSimilarity(str1?: string, str2?: string): number {
   if (!str1 || !str2) return 0;
 
   const normalize = (s: string) =>

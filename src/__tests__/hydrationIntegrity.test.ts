@@ -1170,5 +1170,559 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       expect(src).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
     }
   });
-});
 
+  it('Wave 58: eliminates report load waterfalls/false-positive readiness, wires DeferredDataIndicator, and pins markdown reports offline', async () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const indicatorSrc = read('src', 'components', 'common', 'DeferredDataIndicator.tsx');
+    expect(indicatorSrc).toContain('export const DEFERRED_LOAD_DELAY_MS = 150;');
+    expect(indicatorSrc).toContain('export const DEFERRED_LOAD_SLOW_MS = 2500;');
+    expect(indicatorSrc).toContain('export function useDelayedLoading(');
+    expect(indicatorSrc).toContain('export const DeferredDataIndicator');
+    expect(indicatorSrc).toContain('export default DeferredDataIndicator;');
+
+    const loaderSrc = read('src', 'data', 'reportsDataLoader.ts');
+    expect(loaderSrc).toContain("query: '?url'");
+    expect(loaderSrc).toContain('eager: true');
+    expect(loaderSrc).toContain('export function useReportContentStatus(');
+    expect(loaderSrc).toContain('export async function ensureAllMarkdownReportsLoaded(');
+    expect(loaderSrc).toContain('export function retryReportLoad(');
+    expect(loaderSrc).toContain("import('./notebookIngestionPipeline')");
+    expect(loaderSrc).not.toMatch(/isReportsBodiesLoaded\(\)\s*\|\|\s*tick\s*>\s*0/);
+    expect(loaderSrc).not.toContain('isReportsBodiesLoaded');
+
+    const appSrc = read('src', 'App.tsx');
+    expect(appSrc).toContain('ensureReportLoaded(baseTab)');
+
+    const articleSrc = read('src', 'views', 'ResearchReportArticleView.tsx');
+    expect(articleSrc).toContain('useReportContentStatus(');
+    expect(articleSrc).toContain('DeferredDataIndicator');
+    expect(articleSrc).toContain('variant="report-skeleton"');
+
+    const dirSrc = read('src', 'views', 'ResearchReportsDirectoryView.tsx');
+    expect(dirSrc).toContain('const reportsBodiesLoaded = useReportsBodiesLoaded();');
+    expect(dirSrc).toContain('[refreshTick, reportsBodiesLoaded]');
+    expect(dirSrc).toContain('ensureReportLoaded(rep.id)');
+    expect(dirSrc).toContain('subscribeReportContent');
+
+    const wpModalSrc = read('src', 'components', 'WorkingPapersModal.tsx');
+    expect(wpModalSrc).toContain('subscribeReportContent');
+    expect(wpModalSrc).toContain('ensureReportLoaded(baseSelectedPaper.reportId)');
+
+    const mlArticleSrc = read('src', 'views', 'MolecularLegaciesArticleView.tsx');
+    expect(mlArticleSrc).toContain('useMolecularLegaciesStatus()');
+    expect(mlArticleSrc).toContain('DeferredDataIndicator');
+
+    const mlViewSrc = read('src', 'components', 'slaveVoyages', 'MolecularLegaciesView.tsx');
+    expect(mlViewSrc).toContain('useMolecularLegaciesStatus()');
+    expect(mlViewSrc).toContain('DeferredDataIndicator');
+
+    const masterSrc = read('src', 'views', 'AfricanDevelopmentMasterReportView.tsx');
+    expect(masterSrc).toContain('DeferredDataIndicator');
+
+    const regionalSrc = read('src', 'views', 'RegionalView.tsx');
+    expect(regionalSrc).toContain('DeferredDataIndicator');
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    expect(pinSrc).toContain('ensureAllMarkdownReportsLoaded()');
+    expect(pinSrc).toContain('economics-europe-atlantic');
+    expect(pinSrc).toContain('bantu-expansion-genomics');
+    expect(pinSrc).toContain('trans-saharan-jurisprudence');
+
+    // Verify Working Paper No. 8 ID alias resolution without throwing
+    const loaderMod = await import('../data/reportsDataLoader');
+    for (const alias of [
+      'wkp-economics-europe-atlantic-2026',
+      'wp-economics-europe-atlantic-2026',
+      'rep-economics-europe-atlantic-2026',
+      'report-economics-europe-atlantic-2026',
+    ]) {
+      const entry = loaderMod.getReportById(alias);
+      expect(entry, `alias ${alias} should resolve WP8`).toBeDefined();
+      expect(entry?.id).toBe('wkp-economics-europe-atlantic-2026');
+    }
+  });
+
+  it('Wave 59: localizes deferred.* and regional.loading_dossiers across 15 locales, eliminates App mount waterfalls, and adopts DeferredDataIndicator in 5 views', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const localesDir = path.resolve(process.cwd(), 'src', 'i18n', 'locales');
+    const localeFiles = fs.readdirSync(localesDir).filter((f) => f.endsWith('.json')).sort();
+    expect(localeFiles).toHaveLength(15);
+
+    const wave59Keys = [
+      'deferred.loading_label',
+      'deferred.loading_slow',
+      'deferred.retry_btn',
+      'deferred.load_error_title',
+      'regional.loading_dossiers',
+    ];
+    for (const file of localeFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')) as Record<string, string>;
+      expect(Object.keys(dict), `${file} UI key count`).toHaveLength(2361);
+      for (const key of wave59Keys) {
+        expect(dict[key]?.trim().length, `${file} missing ${key}`).toBeGreaterThan(0);
+      }
+    }
+
+    const appSrc = read('src', 'App.tsx');
+    for (const token of [
+      'loadKingdoms',
+      'loadMotherTongues',
+      'loadEthnicMap',
+      'languagesCatalog',
+      'africanLinguisticTypology',
+      'seasonalHydroMetrics',
+      'afriataExplorerMaps',
+      'wikipediaEthnicAtlas',
+      'afriataGeographyData',
+    ]) {
+      expect(appSrc, `App.tsx missing preload helper/import ${token}`).toContain(token);
+    }
+
+    for (const viewFile of [
+      'ArchivalCartographyView.tsx',
+      'CountryView.tsx',
+      'HeritageView.tsx',
+      'LanguagesView.tsx',
+      'SlaveTradeView.tsx',
+    ]) {
+      const viewSrc = read('src', 'views', viewFile);
+      expect(viewSrc, `${viewFile} should import DeferredDataIndicator`).toContain('DeferredDataIndicator');
+      expect(viewSrc, `${viewFile} should render <DeferredDataIndicator`).toContain('<DeferredDataIndicator');
+    }
+  });
+
+  it('Wave 60: preserves SHA-256-locked atlas-observations-seed, groups App TAB_DATA_PRELOAD, finishes DeferredDataIndicator adoption, and localizes 12 missing fallback keys', async () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    // Verify atlas-observations-seed remains untouched (SHA-256 locked in research/hashes.json)
+    const seedMod = await import('../data/atlas-observations-seed');
+    expect(seedMod.SEED_OBSERVATIONS.length).toBeGreaterThanOrEqual(150);
+    expect(Object.keys(seedMod.NATION_PROFILES_ESTIMATES)).toHaveLength(55);
+    expect(Object.keys(seedMod.MEDIA_REGISTRY)).toHaveLength(15);
+    expect(seedMod.generateFullObservations().length).toBeGreaterThan(seedMod.SEED_OBSERVATIONS.length);
+
+    // Verify grouped TAB_DATA_PRELOAD table in App.tsx
+    const appSrc = read('src', 'App.tsx');
+    expect(appSrc).toContain('const TAB_DATA_PRELOAD:');
+    expect(appSrc).toContain('for (const run of loaders) run();');
+
+    // Verify remaining views & scholarship sub-tabs use DeferredDataIndicator
+    for (const rel of [
+      ['src', 'views', 'CompareView.tsx'],
+      ['src', 'views', 'ThematicPillarsView.tsx'],
+      ['src', 'views', 'RegionalView.tsx'],
+      ['src', 'views', 'AnalyticsView.tsx'],
+      ['src', 'views', 'SlaveTradeView.tsx'],
+      ['src', 'views', 'OverviewView.tsx'],
+      ['src', 'components', 'slaveVoyages', 'SlaveTradeScholarshipSection.tsx'],
+    ]) {
+      const src = read(...rel);
+      expect(src, `${rel.join('/')} should import DeferredDataIndicator`).toContain('DeferredDataIndicator');
+      expect(src, `${rel.join('/')} should render <DeferredDataIndicator`).toContain('<DeferredDataIndicator');
+      expect(src, `${rel.join('/')} should not retain ad-hoc text-xs font-mono text-zinc-400 Suspense fallback`).not.toContain('fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">');
+    }
+
+    // Verify all 12 newly localized fallback keys across all 15 UI locales
+    const localesDir = path.resolve(process.cwd(), 'src', 'i18n', 'locales');
+    const localeFiles = fs.readdirSync(localesDir).filter((f) => f.endsWith('.json')).sort();
+    expect(localeFiles).toHaveLength(15);
+    const wave60Keys = [
+      'analytics.loading_timeseries',
+      'analytics.loading_correlation',
+      'heritage.loading_registry',
+      'heritage.loading_directory',
+      'languages.loading_comparator',
+      'languages.loading_families',
+      'languages.loading_lingua_francas',
+      'languages.loading_countries',
+      'languages.loading_typology',
+      'slave_trade.loading_scholarship',
+      'country.data_unavailable',
+      'country.loading_short',
+    ];
+    for (const file of localeFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')) as Record<string, string>;
+      for (const key of wave60Keys) {
+        expect(dict[key]?.trim().length, `${file} missing ${key}`).toBeGreaterThan(0);
+      }
+    }
+  });
+
+  it('Wave 61: consolidates shared Rollup chunk dynamic imports in App.tsx, removes dead cartography aliases/helpers, and localizes report.title.research-directory', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const appSrc = read('src', 'App.tsx');
+    for (const helper of [
+      'const importAtlasChunk =',
+      'const importCartographyChunk =',
+      'const importCultureChunk =',
+      'const importAfricanDevChunk =',
+      'const importSlaveVoyagesChunk =',
+      'const importRegionalAtlasChunk =',
+      'const importReportsChunk =',
+    ]) {
+      expect(appSrc, `App.tsx missing ${helper}`).toContain(helper);
+    }
+    for (const dedupedPath of [
+      "import('./data/countryHeaderData')",
+      "import('./data/countryLandmarkImages')",
+      "import('./data/preColonialKingdomsDetailed')",
+      "import('./data/motherTonguesAudioData')",
+      "import('./components/languages/languagesCatalog')",
+      "import('./data/africanLinguisticTypology')",
+      "import('./data/castasArchive')",
+      "import('./data/countryHistoricalDevelopmentData')",
+      "import('./data/slaveVoyagesEssays')",
+      "import('./data/wikipediaBlocAtlas')",
+      "import('./data/reportsData')",
+    ]) {
+      expect(appSrc, `App.tsx should reuse chunk hub instead of ${dedupedPath}`).not.toContain(dedupedPath);
+    }
+
+    const hubExports: Array<[string[], string[]]> = [
+      [['src', 'data', 'atlas-store.ts'], ['ensureCountryHeaderDataLoaded']],
+      [['src', 'data', 'reportsDataLoader.ts'], ['ensureReportsBodiesLoaded']],
+      [['src', 'data', 'ethnicToCountryMap.ts'], ['ensureMotherTonguesAudioLoaded', 'ensureLanguagesCatalogLoaded', 'ensureAfricanTypologyLoaded', 'ensureCastasArchiveLoaded']],
+      [['src', 'data', 'archivalCartographyData.ts'], ['ensureCountryLandmarkImagesLoaded', 'ensureDetailedKingdomsLoaded']],
+      [['src', 'data', 'africanDevelopmentMasterData.ts'], ['ensureCountryHistoricalLoaded']],
+      [['src', 'data', 'slaveVoyagesPorts.ts'], ['ensureSlaveVoyagesEssaysLoaded']],
+      [['src', 'data', 'wikipediaRegionalAtlas.ts'], ['ensureWikipediaBlocAtlasLoaded']],
+    ];
+    for (const [rel, syms] of hubExports) {
+      const src = read(...rel);
+      for (const sym of syms) {
+        expect(src, `${rel.join('/')} missing re-export ${sym}`).toContain(`export { ${sym} }`);
+      }
+    }
+
+    const portsSrc = read('src', 'components', 'slaveVoyages', 'AfricanPortsMap.tsx');
+    expect(portsSrc).not.toContain('CONTINENTAL_100_VIEWBOX');
+    expect(portsSrc).not.toContain('ATLANTIC_CORRIDOR_250_VIEWBOX');
+    expect(portsSrc).not.toContain('ATLANTIC_CORRIDOR_200_VIEWBOX');
+
+    const geomSrc = read('src', 'components', 'slaveVoyages', 'atlanticMapGeometry.ts');
+    expect(geomSrc).not.toContain('coordsToSmoothPath');
+    expect(geomSrc).not.toContain('coordsToPath');
+    expect(geomSrc).not.toContain('directPointsToSmoothPath');
+
+    const localesDir = path.resolve(process.cwd(), 'src', 'i18n', 'locales');
+    const localeFiles = fs.readdirSync(localesDir).filter((f) => f.endsWith('.json')).sort();
+    expect(localeFiles).toHaveLength(15);
+    for (const file of localeFiles) {
+      const dict = JSON.parse(fs.readFileSync(path.join(localesDir, file), 'utf8')) as Record<string, string>;
+      expect(dict['report.title.research-directory']?.trim().length, `${file} missing report.title.research-directory`).toBeGreaterThan(0);
+    }
+  });
+
+  it('Wave 62: consolidates non-entry duplicate dynamic imports via chunk hubs and removes verified dead exports while preserving public API', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const hubExports: Array<[string[], string[]]> = [
+      [['src', 'data', 'atlas-store.ts'], ['ensureAtlasRawSupplementaryLoaded']],
+      [['src', 'data', 'ethnicToCountryMap.ts'], ['ensureStaticAudioClipsLoaded']],
+      [
+        ['src', 'data', 'archivalCartographyData.ts'],
+        [
+          'ensureHistoricalToponymsLoaded',
+          'ensureNauticalPortsLoaded',
+          'ensureCountryPillarImagesLoaded',
+          'ensureHistoricalPronunciationsLoaded',
+        ],
+      ],
+      [
+        ['src', 'data', 'wikipediaRegionalAtlas.ts'],
+        ['ensureRegionalSpecializedAtlasLoaded', 'ensureAfcftaSimulatorDataLoaded'],
+      ],
+      [
+        ['src', 'data', 'akpThematicOverlays.ts'],
+        [
+          'ensureAkpTelecomCablesLoaded',
+          'ensureAkpConflictSecurityLoaded',
+          'ensureAkpSocialInfrastructureLoaded',
+          'ensureAkpCulturalReservesLoaded',
+        ],
+      ],
+    ];
+    for (const [rel, syms] of hubExports) {
+      const src = read(...rel);
+      for (const sym of syms) {
+        expect(src, `${rel.join('/')} missing re-export ${sym}`).toContain(sym);
+      }
+    }
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    for (const helper of [
+      'const importCartographyChunk =',
+      'const importCultureChunk =',
+      'const importRegionalAtlasChunk =',
+      'const importAkpOverlaysChunk =',
+      'const importReportsChunk =',
+      'const importSlaveVoyagesChunk =',
+      'const importAfricanDevChunk =',
+    ]) {
+      expect(pinSrc, `offlineArchivePin.ts missing ${helper}`).toContain(helper);
+    }
+    for (const dedupedPath of [
+      "import('../data/atlas-raw-data')",
+      "import('../data/historicalToponymsData')",
+      "import('../components/cartography/nauticalPortsData')",
+      "import('../data/countryLandmarkImages')",
+      "import('../data/countryPillarImages')",
+      "import('../data/preColonialKingdomsDetailed')",
+      "import('../data/historicalEntityPronunciations')",
+      "import('../data/regionalSpecializedAtlas')",
+      "import('../data/wikipediaBlocAtlas')",
+      "import('../data/afcftaSimulatorData')",
+      "import('../data/africanLinguisticTypology')",
+      "import('../data/motherTonguesAudioData')",
+      "import('../components/languages/languagesCatalog')",
+      "import('../data/staticAfricanAudioClips')",
+      "import('../data/castasArchive')",
+      "import('../data/countryHistoricalDevelopmentData')",
+      "import('../data/slaveVoyagesEssays')",
+      "import('../data/reportsData')",
+      "import('../data/akpTelecomCables')",
+      "import('../data/akpConflictSecurity')",
+      "import('../data/akpSocialInfrastructure')",
+      "import('../data/akpCulturalReserves')",
+    ]) {
+      expect(pinSrc, `offlineArchivePin.ts should reuse chunk hub instead of ${dedupedPath}`).not.toContain(dedupedPath);
+    }
+
+    const academicSrc = read('src', 'utils', 'academicExport.ts');
+    expect(academicSrc).toContain('const loadPdfExport = () => import(\'./academicPdfExport\');');
+    expect(academicSrc.match(/import\('\.\/academicPdfExport'\)/g) || []).toHaveLength(1);
+    expect(academicSrc).toContain('export const exportDatasetSliceCSLJSON =');
+
+    expect(read('src', 'utils', 'historicalVoiceNarrations.ts')).toContain('export function speakHistoricalEntity');
+
+    const syncSrc = read('src', 'hooks', 'useLiveObservationSync.ts');
+    expect(syncSrc.match(/import\('\.\.\/data\/externalApisIngestion'\)/g) || []).toHaveLength(1);
+
+    const storeSrc = read('src', 'data', 'atlas-store.ts');
+    expect(storeSrc.match(/import\('\.\/externalApisIngestion'\)/g) || []).toHaveLength(1);
+
+    const heritageSrc = read('src', 'views', 'HeritageView.tsx');
+    expect(heritageSrc.match(/import\('\.\.\/data\/unescoXmlParser'\)/g) || []).toHaveLength(1);
+
+    const slaveSrc = read('src', 'views', 'SlaveTradeView.tsx');
+    expect(slaveSrc).toContain('const openSlaveTradeExportModal =');
+    expect(slaveSrc.match(/import\('\.\.\/stores\/useAtlasModalStore'\)/g) || []).toHaveLength(1);
+
+    const removedExports: Array<[string[], string[]]> = [
+      [['src', 'utils', 'a11y.ts'], ['useIsDarkTheme']],
+      [['src', 'utils', 'apiSchemas.ts'], ['parseCrossrefSearchResponse']],
+      [['src', 'utils', 'citationFormatter.ts'], ['copyTextToClipboard']],
+      [['src', 'utils', 'countryClassification.ts'], ['getCountryTopologyType', 'CountryTopologyType']],
+      [
+        ['src', 'utils', 'motion.tsx'],
+        [
+          'SPRING_GENTLE',
+          'SPRING_BOUNCE',
+          'TRANSITION_SMOOTH',
+          'TRANSITION_FAST',
+          'VARIANTS_SECTION_ENTRANCE',
+          'VARIANTS_FADE_SCALE',
+          'TACTILE_CARD_INTERACTIONS',
+          'TACTILE_BUTTON_INTERACTIONS',
+        ],
+      ],
+      [['src', 'utils', 'svgMapLoader.ts'], ['parseAfricaFinalSvg', 'ParsedSvgFeature', 'ParsedAfricaMapData']],
+      [['src', 'components', 'AfricaMap.tsx'], ['CHOROPLETH_METRICS']],
+      [['src', 'components', 'CardTaxonomy.tsx'], ['DataCard']],
+      [['src', 'components', 'ProgressiveDisclosure.tsx'], ['ProgressiveAccordion', 'ReadMore']],
+      [['src', 'components', 'africaMap', 'africaMapPresets.ts'], ['deriveChoroplethTone']],
+      [['src', 'components', 'africaMap', 'africaMapViewport.ts'], ['computeFitToElementTransform']],
+      [['src', 'components', 'common', 'SplitViewerShell.tsx'], ['getSplitViewerMinimapBottomClass']],
+      [['src', 'components', 'navigation', 'navigationDrawerConfig.ts'], ['getSelectedLinkColor']],
+      [['src', 'hooks', 'useAtlasExtendedLoaded.ts'], ['useAtlasIndicators']],
+      [['src', 'hooks', 'useCopyToClipboard.ts'], ['writeTextToClipboard']],
+      [['src', 'services', 'oceanHydrodynamicsService.ts'], ['mapHydroToCalendarSeason']],
+    ];
+    for (const [rel, syms] of removedExports) {
+      const src = read(...rel);
+      for (const sym of syms) {
+        expect(src, `${rel.join('/')} should not contain dead symbol ${sym}`).not.toMatch(new RegExp(`\\b${sym}\\b`));
+      }
+    }
+  });
+
+  it('Wave 63: deduplicates PDF/overlay dynamic imports and removes verified unused data/i18n exports', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const academicSrc = read('src', 'utils', 'academicExport.ts');
+    expect(academicSrc.match(/import\('\.\/academicPdfExport'\)/g) || []).toHaveLength(1);
+
+    const syncSrc = read('src', 'hooks', 'useLiveObservationSync.ts');
+    expect(syncSrc.match(/import\('\.\.\/data\/externalApisIngestion'\)/g) || []).toHaveLength(1);
+
+    const pdfHelpersSrc = read('src', 'utils', 'pdfSharedHelpers.ts');
+    expect(pdfHelpersSrc).toContain("export const loadJsPDF = () => import('jspdf');");
+    expect(pdfHelpersSrc).toContain("export const loadAtlasFormatters = () => import('../data/atlas-formatters');");
+    expect(pdfHelpersSrc.match(/import\('\.\.\/data\/atlas-formatters'\)/g) || []).toHaveLength(1);
+
+    for (const builder of ['pdfBriefingBuilders.ts', 'pdfMonographBuilders.ts', 'pdfPlateBuilders.ts']) {
+      const builderSrc = read('src', 'utils', builder);
+      expect(builderSrc, `${builder} should reuse loadJsPDF`).not.toContain("import('jspdf')");
+      expect(builderSrc, `${builder} should reuse loadAtlasFormatters`).not.toContain("import('../data/atlas-formatters')");
+    }
+
+    for (const overlayFile of ['AfriataCanvasOverlays.tsx', 'EthnicTreeCanvas.tsx']) {
+      const overlaySrc = read('src', 'components', 'ethnicTree', overlayFile);
+      expect(overlaySrc).toContain("const loadMolecularMigrationOverlay = () => import('./MolecularMigrationOverlay');");
+      expect(overlaySrc.match(/import\('\.\/MolecularMigrationOverlay'\)/g) || []).toHaveLength(1);
+    }
+
+    const removedWave63: Array<[string[], string[]]> = [
+      [['src', 'data', 'atlas-cache.ts'], ['clearAtlasCache', 'removeStorageKey']],
+      [['src', 'data', 'atlas-formatters.ts'], ['formatNumber']],
+      [['src', 'data', 'entityBlocs.ts'], ['getCountryBlocs', 'getBlocMembers', 'getBlocsByCategory']],
+      [['src', 'data', 'externalLinksRegistry.ts'], ['ExternalLinkEntry', 'getWaybackArchiveUrl', 'INSTITUTIONAL_EXTERNAL_REGISTRY']],
+      [['src', 'data', 'platformMetadata.ts'], ['ATLAS_PHYLA_COUNT', 'ATLAS_LANGUAGE_COUNT']],
+      [['src', 'data', 'preColonialKingdomsDetailed.ts'], ['getTradeCorridorById']],
+      [['src', 'data', 'reportsDataLoader.ts'], ['AfriataReport', 'useReportContentLoaded', 'getAllAfriataReports']],
+      [['src', 'data', 'svgGeographySystem.ts'], ['getRegionalSilhouette']],
+      [['src', 'data', 'unGeoschemeColors.ts'], ['getRegionContrastColor', 'getCountryRegionCalmColor', 'getCountrySilhouettePalette']],
+      [['src', 'data', 'externalApisIngestion.ts'], ['EXTERNAL_API_CONNECTOR_COUNT']],
+      [['src', 'i18n', 'contentLoader.ts'], ['registerContentNamespaceUrl']],
+      [['src', 'i18n', 'paperTranslationLoader.ts'], ['hasPaperTranslationBundle']],
+    ];
+    for (const [rel, syms] of removedWave63) {
+      const src = read(...rel);
+      for (const sym of syms) {
+        expect(src, `${rel.join('/')} should not contain dead symbol ${sym}`).not.toMatch(new RegExp(`\\b${sym}\\b`));
+      }
+    }
+
+    expect(read('src', 'data', 'atlas-cache.ts')).toContain('export function getCacheStatus');
+    expect(read('src', 'data', 'unGeoschemeColors.ts')).toContain('export function getRegionCalmColor');
+    expect(read('src', 'data', 'reportsDataLoader.ts')).toContain('export function getAllWorkingPapers');
+  });
+
+  it('Wave 64: eliminates final offlineArchivePin duplicate chunk-hub imports and privatizes internal hook/service helpers', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    expect(read('src', 'data', 'wikipediaRegionalAtlas.ts')).toContain(
+      "export { ensureEntityBlocsLoaded } from './entityBlocs';"
+    );
+    expect(read('src', 'data', 'reportsDataLoader.ts')).toContain(
+      "export { ensureMethodologyDetailsLoaded } from './methodologyDossierData';"
+    );
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    expect(pinSrc).not.toContain("import('../data/entityBlocs')");
+    expect(pinSrc).not.toContain("import('../data/methodologyDossierData')");
+    expect(pinSrc).toContain('m.ensureEntityBlocsLoaded()');
+    expect(pinSrc).toContain('m.ensureMethodologyDetailsLoaded()');
+
+    expect(read('src', 'hooks', 'useCopyToClipboard.ts')).not.toContain('export async function writeTextWithFallback');
+    expect(read('src', 'services', 'crossrefService.ts')).not.toContain('export function calculateTitleSimilarity');
+    expect(read('src', 'services', 'weatherService.ts')).not.toContain('export function degreesToCardinal');
+  });
+
+  it('Wave 65: eliminates the last duplicate data-regional-atlas import in offlineArchivePin and privatizes particle helpers', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    expect(read('src', 'data', 'wikipediaRegionalAtlas.ts')).toContain(
+      "export { ensureSahelCorridorStationsLoaded } from './sahelCorridorStations';"
+    );
+
+    const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
+    expect(pinSrc).not.toContain("import('../data/sahelCorridorStations')");
+    expect(pinSrc).toContain('importRegionalAtlasChunk().then((m) => m.ensureSahelCorridorStationsLoaded())');
+
+    const physicsSrc = read('src', 'components', 'cartography', 'oceanParticlePhysics.ts');
+    expect(physicsSrc).not.toContain('export function getRandomOceanCoord');
+    expect(physicsSrc).not.toContain('export function getRandomWindCoord');
+  });
+
+  it('Wave 66: removes unused tooltip CSS custom properties, aligns geo generator template, and verifies 15x54 offline briefs', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const indexCss = read('src', 'index.css');
+    expect(indexCss).not.toContain('--tooltip-bg:');
+    expect(indexCss).not.toContain('--tooltip-text-title:');
+    expect(indexCss).not.toContain('--tooltip-border:');
+    expect(indexCss).toContain('--tooltip-shadow:');
+
+    const geoGen = read('scripts', 'generate_geo_data.cjs');
+    expect(geoGen).not.toContain('getRegionalSilhouette');
+    expect(geoGen).not.toMatch(new RegExp(`\\b${['Author', 'itative'].join('')}\\b`, 'i'));
+
+    const briefFiles = fs
+      .readdirSync(path.resolve(process.cwd(), 'src', 'i18n'))
+      .filter((f) => f.startsWith('offlineCountryBriefs') && f.endsWith('.json'));
+    expect(briefFiles).toHaveLength(15);
+    for (const file of briefFiles) {
+      const parsed = JSON.parse(read('src', 'i18n', file));
+      expect(Object.keys(parsed.briefs || {}), `${file} should hold 54 states`).toHaveLength(54);
+    }
+  });
+
+  it('Wave 67: hardens Express API error handling, excludes /assets/ from SW navigateFallback, adds ethnicTree focus-within parity, and records Section 10 in AGENTS.md', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const serverSrc = read('server.ts');
+    expect(serverSrc).toContain('err.type === "entity.parse.failed"');
+    expect(serverSrc).toContain('err.type === "entity.too.large"');
+    expect(serverSrc).toContain('typeof req.query.file === "string"');
+    expect((serverSrc.match(/res\.setHeader\("Cache-Control", "no-store"\);/g) || []).length).toBeGreaterThanOrEqual(4);
+
+    const viteSrc = read('vite.config.ts');
+    expect(viteSrc).toContain('/^\\/(?:[^/]+\\/)*assets\\//');
+
+    const svgOverlay = read('src', 'components', 'ethnicTree', 'ActualSvgOverlayViewer.tsx');
+    expect(svgOverlay).toContain('focus-within:ring-2 focus-within:ring-amber-400');
+    expect(svgOverlay).toContain("aria-label={tOr('svg_overlay.search_placeholder'");
+
+    const leftDock = read('src', 'components', 'ethnicTree', 'AfriataExplorerLeftDock.tsx');
+    expect(leftDock).toContain('focus-within:ring-2 focus-within:ring-amber-500');
+
+    const treeCanvas = read('src', 'components', 'ethnicTree', 'EthnicTreeCanvas.tsx');
+    expect(treeCanvas).toContain('focus-within:ring-2 focus-within:ring-amber-400');
+
+    const agentsMd = read('AGENTS.md');
+    expect(agentsMd).toContain('## 10. Insights & Sustainable Implementation Techniques');
+  });
+
+  it('Wave 68: preserves canonical atlas-observations-seed.ts, enforces tracked-edit restore rule, and labels all audited modal/drawer inputs', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+    expect(seedSrc).not.toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt-arab-rep'");
+
+    const agentsMd = read('AGENTS.md');
+    expect(agentsMd).toContain('Never restore drifted tracked files using out-of-band shell overwrites');
+
+    expect(read('src', 'components', 'AkpCatalogueModal.tsx')).toContain("aria-label={akp('search_ph')}");
+    expect(read('src', 'components', 'DoiVerificationModal.tsx')).toContain('htmlFor="doi-upload-json-textarea"');
+    expect(read('src', 'components', 'MultiSourceApiHubModal.tsx')).toContain("aria-label={tOr('api_hub.search_placeholder'");
+    expect(read('src', 'components', 'NotebookIngestionModal.tsx')).toContain("aria-label={nb('ed_ph')}");
+    expect(read('src', 'components', 'SearchModal.tsx')).toContain('focus-within:ring-2 focus-within:ring-inset');
+    expect(read('src', 'components', 'cartography', 'DeckInspectorAndLayersTabs.tsx')).toContain("aria-label={tOr('map.search_admin1'");
+    expect(read('src', 'components', 'cartography', 'ToponymConcordanceModal.tsx')).toContain("aria-label={e('topo_search_ph')}");
+    expect(read('src', 'components', 'compare', 'CompareCountrySelectorModal.tsx')).toContain("aria-label={d('search_ph')}");
+    expect(read('src', 'components', 'heritage', 'HeritageXmlModal.tsx')).toContain("aria-label={tOr('heritage.xml_upload_prompt'");
+    expect(read('src', 'components', 'slaveVoyages', 'AfricanPortsMap.tsx')).toContain('focus-visible:ring-2 focus-visible:ring-amber-500');
+  });
+
+  it('Wave 69: keeps README TOC anchor slugs aligned, labels DeckInspectorTab clear-search button, and preserves canonical seed data', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const readme = read('README.md');
+    expect(readme).toContain('](#1-interactive-vector-cartography-stage--54-nation-mosaic)');
+    expect(readme).toContain('](#12-visual-identity-modern-css-baseline--information-density-system)');
+    expect(readme).toContain('](#-official-scalable-svg-vectors--institutional-logos-catalog)');
+
+    const deckTabs = read('src', 'components', 'cartography', 'DeckInspectorAndLayersTabs.tsx');
+    expect(deckTabs).toContain("aria-label={tOr('search.clear_aria', 'Clear search query')}");
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+});

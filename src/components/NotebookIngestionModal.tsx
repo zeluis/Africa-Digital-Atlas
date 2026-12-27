@@ -342,6 +342,7 @@ export const NotebookIngestionModal: React.FC<NotebookIngestionModalProps> = ({
                 rows={16}
                 className="w-full p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-300 dark:border-zinc-800 font-mono text-xs text-zinc-800 dark:text-zinc-200 focus:outline-none focus:ring-2 focus:ring-amber-500 leading-relaxed"
                 placeholder={nb('ed_ph')}
+                aria-label={nb('ed_ph')}
               />
             </div>
           )}

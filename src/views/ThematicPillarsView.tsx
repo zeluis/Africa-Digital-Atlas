@@ -33,6 +33,7 @@ const ThematicPillarBottomSection = lazyWithRetry(
 );
 import { CountryFlag } from '../components/CountryFlag';
 import { AtlasSelect } from '../components/common/AtlasSelect';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { getCountryRegionTonalPalette, getRegionCalmClass } from '../data/unGeoschemeColors';
 import { SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { downloadFile, serializeSvgWithExportStyles } from '../utils/exportUtils';
@@ -777,10 +778,10 @@ export const ThematicPillarsView: React.FC<ThematicPillarsViewProps> = ({
       <div className="pt-6 border-t border-zinc-200 dark:border-zinc-800">
         <Suspense
           fallback={
-            <div
-              className="min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse"
-              role="status"
-              aria-label={tOr('pillars.loading_briefing', 'Loading thematic pillar briefing')}
+            <DeferredDataIndicator
+              variant="section"
+              className="min-h-[360px]"
+              label={tOr('pillars.loading_briefing', 'Loading thematic pillar briefing')}
             />
           }
         >

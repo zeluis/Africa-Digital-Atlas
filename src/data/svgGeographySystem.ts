@@ -88,10 +88,6 @@ export const subscribeRegionalSilhouettes = regionalSilhouettesStore.subscribe;
 export const useRegionalSilhouettesLoaded = regionalSilhouettesStore.useLoaded;
 export const useRegionalSilhouettesStatus = regionalSilhouettesStore.useStatus;
 
-export function getRegionalSilhouette(region: AfricanRegion): RegionalSilhouetteData | undefined {
-  return UN_REGIONAL_SILHOUETTES[region];
-}
-
 const m49EntitiesUrl = resolveLazyAssetUrl(() => new URL('./m49Entities.json', import.meta.url).href);
 
 export const M49_ENTITIES: M49EntityMetadata[] = [];

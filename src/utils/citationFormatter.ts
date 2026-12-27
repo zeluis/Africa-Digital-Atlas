@@ -1,6 +1,5 @@
 import type { ResearchReport } from '../data/reportsData';
 import type { AfriataReport } from '../types/afriataReport';
-import { writeTextWithFallback } from '../hooks/useCopyToClipboard';
 import { ATLAS_DOI } from '../data/platformMetadata';
 
 export const AFRIATA_DOI = ATLAS_DOI;
@@ -225,9 +224,4 @@ ER  - `;
     default:
       return '';
   }
-}
-
-export async function copyTextToClipboard(text: string): Promise<boolean> {
-  if (!text) return false;
-  return writeTextWithFallback(text);
 }

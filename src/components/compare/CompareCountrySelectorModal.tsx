@@ -111,6 +111,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
             value={selectorSearch}
             onChange={e => setSelectorSearch(e.target.value)}
             placeholder={d('search_ph')}
+            aria-label={d('search_ph')}
             className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans"
             autoFocus
           />

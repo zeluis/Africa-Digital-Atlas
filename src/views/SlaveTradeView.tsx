@@ -12,6 +12,7 @@ import {
 } from '../data/slaveVoyagesTypes';
 import { EpistemicStatusBadge } from '../components/slaveVoyages/EpistemicStatusBadge';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import {
   Anchor,
   Compass,
@@ -33,6 +34,23 @@ import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../utils/motion';
 import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
+
+const openSlaveTradeExportModal = async () => {
+  const { atlasModalStore } = await import('../stores/useAtlasModalStore');
+  atlasModalStore.openAcademicExport({
+    title: 'Atlantic Slave Trade Data Atlas & Maritime Flow Corridors',
+    sourceContext: 'SlaveVoyages Consortium (api.slavevoyages.org), TAST Database v2026.1',
+    citationMetadata: {
+      authors: ['SlaveVoyages Consortium', 'Afriata Historical Analytics Group', 'Eltis et al.'],
+      year: 2026,
+      datasetName: 'Trans-Atlantic and Intra-American Slave Trade Databases',
+      url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#slave-trade',
+      doi: ATLAS_DOI,
+      version: SLAVEVOYAGES_METADATA.version,
+    },
+    svgContainerId: 'atlantic-flow-map-svg',
+  });
+};
 
 // Lazy-load overview, heavier GIS mapping engines, archival iconography, and scholarly monographs on demand
 const SlaveTradeOverviewSection = lazyWithRetry(
@@ -447,22 +465,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               {renderPrimaryTablist()}
               <button
                 type="button"
-                onClick={async () => {
-                  const { atlasModalStore } = await import('../stores/useAtlasModalStore');
-                  atlasModalStore.openAcademicExport({
-                    title: 'Atlantic Slave Trade Data Atlas & Maritime Flow Corridors',
-                    sourceContext: 'SlaveVoyages Consortium (api.slavevoyages.org), TAST Database v2026.1',
-                    citationMetadata: {
-                      authors: ['SlaveVoyages Consortium', 'Afriata Historical Analytics Group', 'Eltis et al.'],
-                      year: 2026,
-                      datasetName: 'Trans-Atlantic and Intra-American Slave Trade Databases',
-                      url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#slave-trade',
-                      doi: ATLAS_DOI,
-                      version: SLAVEVOYAGES_METADATA.version,
-                    },
-                    svgContainerId: 'atlantic-flow-map-svg',
-                  });
-                }}
+                onClick={openSlaveTradeExportModal}
                 className="inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-white dark:bg-zinc-900 hover:bg-parchment-warm dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 border border-parchment-sand dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors shadow-xs shrink-0 self-start xl:self-auto"
               >
                 <Download className="w-3.5 h-3.5 text-orange-700 dark:text-emerald-400" />
@@ -492,22 +495,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
                 />
                 <button
                   type="button"
-                  onClick={async () => {
-                    const { atlasModalStore } = await import('../stores/useAtlasModalStore');
-                    atlasModalStore.openAcademicExport({
-                      title: 'Atlantic Slave Trade Data Atlas & Maritime Flow Corridors',
-                      sourceContext: 'SlaveVoyages Consortium (api.slavevoyages.org), TAST Database v2026.1',
-                      citationMetadata: {
-                        authors: ['SlaveVoyages Consortium', 'Afriata Historical Analytics Group', 'Eltis et al.'],
-                        year: 2026,
-                        datasetName: 'Trans-Atlantic and Intra-American Slave Trade Databases',
-                        url: typeof window !== 'undefined' ? window.location.href : 'https://zeluis.github.io/Africa-Digital-Atlas/#slave-trade',
-                        doi: ATLAS_DOI,
-                        version: SLAVEVOYAGES_METADATA.version,
-                      },
-                      svgContainerId: 'atlantic-flow-map-svg',
-                    });
-                  }}
+                  onClick={openSlaveTradeExportModal}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-stone-900 dark:text-zinc-200 border border-parchment-sand dark:border-zinc-700 text-xs font-semibold cursor-pointer transition-colors shadow-xs"
                 >
                   <Download className="w-3.5 h-3.5 text-orange-700 dark:text-emerald-400" />
@@ -523,7 +511,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 01: OVERVIEW */}
       {activeSection === 'overview' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_overview', 'Loading SlaveVoyages Overview & Chronology...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_overview', 'Loading SlaveVoyages Overview & Chronology...')} />}>
           <SlaveTradeOverviewSection
             epistemicMode={filters.epistemicMode}
             companionLinks={companionLinks}
@@ -544,11 +532,12 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
             <div className="w-full flex-1">
               <Suspense
                 fallback={
-                  <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
-                      <p className="text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_flow_map', 'Loading Atlantic Geodesic Flow Map...')}</p>
-                    </div>
+                  <div className="w-full h-[640px] flex items-center justify-center p-6">
+                    <DeferredDataIndicator
+                      variant="section"
+                      className="w-full max-w-xl"
+                      label={tOr('slave_trade.loading_flow_map', 'Loading Atlantic Geodesic Flow Map...')}
+                    />
                   </div>
                 }
               >
@@ -569,11 +558,12 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           {isPortsActive && (
             <Suspense
               fallback={
-                <div className="w-full h-[640px] flex items-center justify-center bg-zinc-900/40 rounded-2xl border border-zinc-800">
-                  <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-2 border-amber-500 border-t-transparent rounded-full motion-safe:animate-spin" />
-                    <p className="text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_ports_gis', 'Loading African Ports & Forts GIS...')}</p>
-                  </div>
+                <div className="w-full h-[640px] flex items-center justify-center p-6">
+                  <DeferredDataIndicator
+                    variant="section"
+                    className="w-full max-w-xl"
+                    label={tOr('slave_trade.loading_ports_gis', 'Loading African Ports & Forts GIS...')}
+                  />
                 </div>
               }
             >
@@ -591,7 +581,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 03: REGISTRIES (VOYAGES, CORRIDORS, AFRICAN ORIGINS, ENSLAVERS) */}
       {activeSection === 'registries' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_registries', 'Loading SlaveVoyages Archive Registries...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_registries', 'Loading SlaveVoyages Archive Registries...')} />}>
           <SlaveTradeRegistriesSection
             activeSubTab={
               activeSubTab === 'routes' || activeSubTab === 'people' || activeSubTab === 'enslavers'
@@ -643,7 +633,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
           </div>
 
           {activeSubTab === 'analytics' && (
-            <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_analytics', 'Loading Comparative Analytics...')}</div>}>
+            <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_analytics', 'Loading Comparative Analytics...')} />}>
               <SlaveTradeAnalyticsPanel
                 epistemicMode={filters.epistemicMode}
                 onNavigateTab={onNavigateTab}
@@ -657,7 +647,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
               id="slavetrade-aq-panel-query"
               aria-labelledby="slavetrade-aq-tab-query"
             >
-              <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_query', 'Loading Academic Query Builder...')}</div>}>
+              <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_query', 'Loading Academic Query Builder...')} />}>
                 <QueryBuilderPanel
                   filters={filters}
                   onUpdateFilters={updateFilters}
@@ -670,7 +660,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
 
       {/* SECTION 05: SCHOLARSHIP, METHODOLOGY & COMPANION ARCHIVES */}
       {activeSection === 'scholarship' && (
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_scholarship', 'Loading Scholarship & Methodology...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_scholarship', 'Loading Scholarship & Methodology...')} />}>
           <SlaveTradeScholarshipSection
             activeSubTab={activeSubTab}
             selectSubTab={(tab) => selectSubTab(tab as SlaveTradeSubTab)}

@@ -154,67 +154,6 @@ export const getActiveSubmenuFromTab = (tab: CanonicalNavTab): SubmenuKey | null
   return null;
 };
 
-export const getSelectedLinkColor = (
-  tab: CanonicalNavTab,
-  activeRegion?: AfricanRegion
-): { thumb: string; hover: string } => {
-  if (tab === 'region-northern' || (tab === 'regions' && activeRegion === 'Northern Africa')) {
-    return { thumb: '#2563EB', hover: '#1D4ED8' };
-  }
-  if (tab === 'region-western' || (tab === 'regions' && activeRegion === 'Western Africa')) {
-    return { thumb: '#16A34A', hover: '#15803D' };
-  }
-  if (tab === 'region-central' || (tab === 'regions' && activeRegion === 'Central Africa')) {
-    return { thumb: '#C026D3', hover: '#A21CAF' };
-  }
-  if (tab === 'region-eastern' || (tab === 'regions' && activeRegion === 'Eastern Africa')) {
-    return { thumb: '#EAB308', hover: '#CA8A04' };
-  }
-  if (tab === 'region-southern' || (tab === 'regions' && activeRegion === 'Southern Africa')) {
-    return { thumb: '#DC2626', hover: '#B91C1C' };
-  }
-
-  if (tab === 'overview') {
-    return { thumb: '#10B981', hover: '#059669' };
-  }
-
-  if (tab === 'explore' || tab === 'pillars' || tab === 'blocs') {
-    return { thumb: '#3B82F6', hover: '#2563EB' };
-  }
-
-  if (
-    tab === 'slave-trade' ||
-    tab === 'molecular-legacies' ||
-    tab === 'african-development-foundations' ||
-    tab === 'ethnic-tree' ||
-    tab === 'iconography' ||
-    tab === 'archival-cartography'
-  ) {
-    return { thumb: '#F59E0B', hover: '#D97706' };
-  }
-
-  if (tab === 'research-directory') {
-    return { thumb: '#6366F1', hover: '#4F46E5' };
-  }
-  if (typeof tab === 'string' && isReportOrPaperTab(tab)) {
-    return { thumb: '#F59E0B', hover: '#D97706' };
-  }
-
-  if (tab === 'heritage' || tab === 'languages') {
-    return { thumb: '#A855F7', hover: '#9333EA' };
-  }
-
-  if (tab === 'analytics' || tab === 'regions' || tab === 'compare' || tab === 'map') {
-    return { thumb: '#10B981', hover: '#059669' };
-  }
-
-  if (tab === 'provenance') {
-    return { thumb: '#10B981', hover: '#059669' };
-  }
-
-  return { thumb: '#F59E0B', hover: '#D97706' };
-};
-
 export interface AnalyticsSubItemDef {
   id: string;
   label: string;

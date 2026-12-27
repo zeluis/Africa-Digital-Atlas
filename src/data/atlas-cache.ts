@@ -1,5 +1,5 @@
 import { ATLAS_VERSION } from './platformMetadata';
-import { readStorageString, writeStorageString, removeStorageKey } from '../utils/storageCache';
+import { readStorageString, writeStorageString } from '../utils/storageCache';
 
 /**
  * Cache and Offline Storage manager for Africa Data Atlas.
@@ -35,9 +35,4 @@ export function refreshLocalCache(): boolean {
   const wroteVer = writeStorageString(CACHE_VERSION_KEY, CURRENT_VERSION);
   const wroteTs = writeStorageString(CACHE_TIMESTAMP_KEY, new Date().toISOString());
   return wroteVer && wroteTs;
-}
-
-export function clearAtlasCache(): void {
-  removeStorageKey(CACHE_VERSION_KEY);
-  removeStorageKey(CACHE_TIMESTAMP_KEY);
 }

@@ -7,7 +7,9 @@ import { ATLAS_DOI } from '../data/platformMetadata';
 import {
   captureCountryHeaderImage,
   drawPdfTextLines,
+  loadAtlasFormatters,
   loadImageAsDataUrl,
+  loadJsPDF,
   renderCountrySilhouetteToCanvas,
 } from './pdfSharedHelpers';
 
@@ -32,10 +34,10 @@ export const exportCountryIntelligenceBriefingPDF = async (
     headerElementId?: string;
   }
 ): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const { getCountryTradeFlows, getCountryMineralsProfile, ensureCriticalMineralsLoaded } = await import('../data/criticalMineralsData');
   const { ensureUnescoHeritageSitesLoaded } = await import('../data/unescoHeritageRegistry');
-  const { formatGDP, formatPopulation, formatCurrency } = await import('../data/atlas-formatters');
+  const { formatGDP, formatPopulation, formatCurrency } = await loadAtlasFormatters();
   await ensureCriticalMineralsLoaded();
 
   const doc = new jsPDF({
@@ -427,7 +429,7 @@ export const exportCustomBriefingDossierPDF = async (
   savedCountryIds: string[],
   savedPlateIds: string[]
 ): Promise<void> => {
-  const { jsPDF } = await import('jspdf');
+  const { jsPDF } = await loadJsPDF();
   const { HISTORICAL_MAP_PLATES, ensureArchivalCartographyLoaded } = await import('../data/archivalCartographyData');
   await ensureArchivalCartographyLoaded();
 

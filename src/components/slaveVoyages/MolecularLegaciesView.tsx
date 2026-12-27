@@ -41,8 +41,9 @@ import {
   NY_AFRICAN_BURIAL_GROUND, 
   MOLECULAR_RESEARCH_CITATIONS,
   ResearchCitation,
-  useMolecularLegaciesLoaded
+  useMolecularLegaciesStatus
 } from '../../data/molecularLegaciesData';
+import { DeferredDataIndicator } from '../common/DeferredDataIndicator';
 import { usePrefersReducedMotion } from '../../utils/motion';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
@@ -57,7 +58,12 @@ export type MolecularSubSection =
   | 'synthesis';
 
 export const MolecularLegaciesView: React.FC = () => {
-  useMolecularLegaciesLoaded();
+  const {
+    loaded: molecularLoaded,
+    error: molecularError,
+    retry: retryMolecular
+  } = useMolecularLegaciesStatus();
+  const isMolecularReady = molecularLoaded && MOLECULAR_RESEARCH_CITATIONS.length > 0;
   const r = useLocaleNamespace('reports');
   const prefersReducedMotion = usePrefersReducedMotion();
   const [activeSection, setActiveSection] = useState<MolecularSubSection>('overview');
@@ -146,6 +152,16 @@ export const MolecularLegaciesView: React.FC = () => {
       </div>
 
       {/* 3. SECTION CONTENT */}
+      {!isMolecularReady ? (
+        <DeferredDataIndicator
+          variant="section"
+          label={r('ra.loading_sections')}
+          error={molecularError}
+          onRetry={() => void retryMolecular()}
+          retryLabel={r('mr.retry_btn')}
+        />
+      ) : (
+        <>
 
       {/* SECTION I: OVERVIEW & INTERSECTION OF BIOLOGY & HISTORY */}
       {activeSection === 'overview' && (
@@ -721,6 +737,8 @@ export const MolecularLegaciesView: React.FC = () => {
           filteredCitations={filteredCitations}
           onSelectCitation={setSelectedCitation}
         />
+      )}
+        </>
       )}
 
       {/* Selected Citation Dossier Modal */}

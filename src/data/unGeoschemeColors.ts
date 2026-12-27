@@ -360,25 +360,6 @@ export function getCountryRegionTonalPalette(countryIdOrIso: string): UnGeoschem
 }
 
 /**
- * Determines optimal foreground text color (WCAG 2.1 AA/AAA compliant)
- * for labels placed directly on top of regional color surfaces.
- */
-export function getRegionContrastColor(regionHex: string): '#111827' | '#FFFFFF' {
-  const hex = regionHex.replace('#', '');
-  if (hex.length < 6) return '#FFFFFF';
-  
-  const r = parseInt(hex.substring(0, 2), 16) / 255;
-  const g = parseInt(hex.substring(2, 4), 16) / 255;
-  const b = parseInt(hex.substring(4, 6), 16) / 255;
-
-  const toLinear = (c: number) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
-  const luminance = 0.2126 * toLinear(r) + 0.7152 * toLinear(g) + 0.0722 * toLinear(b);
-
-  // Luminance > 0.35 requires dark charcoal text for high contrast
-  return luminance > 0.35 ? '#111827' : '#FFFFFF';
-}
-
-/**
  * Returns the CSS variable for the region's calm tonal surface
  * e.g., 'var(--region-eastern-calm)'
  */
@@ -387,13 +368,6 @@ export function getRegionCalmColor(region?: string): string {
   const resolved = resolveAfricanRegion(region);
   const palette = UN_GEOSCHEME_TONAL_PALETTES[resolved];
   return `var(--region-${palette.cssVarKey}-calm)`;
-}
-
-/**
- * Returns the CSS variable for the country's region calm tonal surface
- */
-export function getCountryRegionCalmColor(countryId: string): string {
-  return getRegionCalmColor(resolveEntityRegionById(countryId));
 }
 
 const REGION_CALM_CLASS_MAP: Record<string, string> = {
@@ -430,24 +404,4 @@ export function resolveRegionCalmSurfaceClass(calmBgOrRegion?: string): string {
     return calmBgOrRegion;
   }
   return getRegionCalmClass(calmBgOrRegion);
-}
-
-/**
- * Get silhouette styling parameters for a country based on its UN Geoscheme region
- */
-export function getCountrySilhouettePalette(countryId: string) {
-  const palette = getCountryRegionTonalPalette(countryId);
-  return {
-    stroke: palette.svgStroke,
-    unBaseColor: palette.unBaseColor,
-    warmAccent: palette.warmAccent,
-    fillRgba: palette.svgFillRgba,
-    fillActiveRgba: palette.svgFillActiveRgba,
-    fillOpacity: palette.svgFillOpacity,
-    onSolidText: palette.onSolidText,
-    badge: palette.badge,
-    card: palette.card,
-    button: palette.button,
-    regionName: palette.displayName
-  };
 }

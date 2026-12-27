@@ -13,6 +13,7 @@ import {
   useUnescoHeritageSitesLoaded
 } from '../data/unescoHeritageRegistry';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { useOptionalTranslation, useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { useOfflineLanguageSummary } from '../i18n/offlineSummariesLoader';
 import { FiftyFourNationMosaic } from '../components/FiftyFourNationMosaic';
@@ -440,7 +441,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         )}
 
         {activePerspective !== 'mosaic' && (
-          <Suspense fallback={<div className="min-h-[360px] rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 p-6 motion-safe:animate-pulse" />}>
+          <Suspense fallback={<DeferredDataIndicator variant="section" className="min-h-[360px]" label={tOr('overview.loading_dots', 'Loading…')} />}>
             <OverviewPerspectivesTabs
               activePerspective={activePerspective}
               extendedLoaded={extendedLoaded}

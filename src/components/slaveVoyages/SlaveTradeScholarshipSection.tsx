@@ -2,6 +2,7 @@ import React, { Suspense } from 'react';
 import { ExternalLink } from 'lucide-react';
 import { lazyWithRetry } from '../../utils/lazyWithRetry';
 import { AtlasTabList } from '../common/AtlasTabList';
+import { DeferredDataIndicator } from '../common/DeferredDataIndicator';
 import type { CanonicalVoyage } from '../../data/slaveVoyagesTypes';
 import { useTOr } from '../../i18n/LanguageContext';
 
@@ -117,9 +118,10 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
       >
         <Suspense
           fallback={
-            <div className="p-12 text-center text-xs font-mono text-zinc-400">
-              {tOr('slave_trade.loading_essays', 'Loading Scholarly Essays & Visual Storytelling...')}
-            </div>
+            <DeferredDataIndicator
+              variant="section"
+              label={tOr('slave_trade.loading_essays', 'Loading Scholarly Essays & Visual Storytelling...')}
+            />
           }
         >
           <div className="space-y-12">
@@ -145,14 +147,14 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
     )}
 
     {activeSubTab === 'methodology' && (
-      <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_methodology', 'Loading Methodology & API Specification...')}</div>}>
+      <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_methodology', 'Loading Methodology & API Specification...')} />}>
         <SlaveTradeMethodologyPanel />
       </Suspense>
     )}
 
     {activeSubTab === 'molecular' && (
       <div role="tabpanel" id="slavetrade-sch-panel-molecular">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_molecular', 'Loading Paleogenomics Synthesis...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_molecular', 'Loading Paleogenomics Synthesis...')} />}>
           <MolecularLegaciesView />
         </Suspense>
       </div>
@@ -160,7 +162,7 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
 
     {activeSubTab === 'foundations' && (
       <div role="tabpanel" id="slavetrade-sch-panel-foundations">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_foundations', 'Loading Foundations of African Development Monograph...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_foundations', 'Loading Foundations of African Development Monograph...')} />}>
           <AfricanDevelopmentMasterReportView />
         </Suspense>
       </div>
@@ -168,7 +170,7 @@ export const SlaveTradeScholarshipSection: React.FC<SlaveTradeScholarshipSection
 
     {activeSubTab === 'iconography' && (
       <div role="tabpanel" id="slavetrade-sch-panel-iconography">
-        <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('slave_trade.loading_iconography', 'Loading Historical Iconography Archive...')}</div>}>
+        <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('slave_trade.loading_iconography', 'Loading Historical Iconography Archive...')} />}>
           <SlaveTradeIconography />
         </Suspense>
       </div>

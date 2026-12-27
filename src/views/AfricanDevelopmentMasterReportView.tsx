@@ -32,6 +32,7 @@ import { useCopyToClipboard } from '../hooks/useCopyToClipboard';
 import { useSectionSpy } from '../hooks/useSectionSpy';
 import { useReadingProgress } from '../hooks/useReadingProgress';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import '../components/reports/editorialReport.css';
 
 interface AfricanDevelopmentMasterReportViewProps {
@@ -89,7 +90,6 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
   };
 
   if (!masterLoaded || MASTER_REPORT_SECTIONS.length === 0 || TADEI_MONOPSONY_CASE_STUDIES.length === 0) {
-    const pulse = 'motion-safe:animate-pulse';
     return (
       <article
         aria-label={tOr('master_report.aria_label', 'The Structural and Evolutionary Foundations of African Development Master Treatise')}
@@ -97,49 +97,13 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
         className="report-frame w-full min-w-0 max-w-[1440px] mx-auto border-x px-4 sm:px-8 lg:px-12 py-10 sm:py-14 min-h-[820px] space-y-10"
         id="african-development-master-report-view"
       >
-        <header className="report-frame border-b-2 pb-10 space-y-6">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div className={`h-3.5 w-64 rounded bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-            <div className="flex gap-2">
-              <div className={`h-8 w-24 rounded-lg bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-              <div className={`h-8 w-24 rounded-lg bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-            </div>
-          </div>
-          <div className="space-y-3 max-w-4xl">
-            <div className={`h-10 w-5/6 rounded-xl bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-            <div className={`h-10 w-2/3 rounded-xl bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-            <div className={`h-4 w-full max-w-2xl rounded bg-report-ink-dark/70 dark:bg-report-border-dark/70 ${pulse}`} />
-          </div>
-        </header>
-
-        {masterError ? (
-          <div className="py-16 text-center space-y-3">
-            <p className="text-sm font-mono report-subtle">
-              {r('mr.load_error_pre')} ({masterError.message}).
-            </p>
-            <button
-              type="button"
-              onClick={() => void retryMaster()}
-              className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer"
-            >
-              {r('mr.retry_btn')}
-            </button>
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-8 space-y-5">
-              <div className={`h-6 w-48 rounded bg-report-ink-dark dark:bg-report-border-dark ${pulse}`} />
-              <div className={`h-4 w-full rounded bg-report-ink-dark/70 dark:bg-report-border-dark/70 ${pulse}`} />
-              <div className={`h-4 w-11/12 rounded bg-report-ink-dark/70 dark:bg-report-border-dark/70 ${pulse}`} />
-              <div className={`h-4 w-4/5 rounded bg-report-ink-dark/70 dark:bg-report-border-dark/70 ${pulse}`} />
-              <div className={`h-64 w-full rounded-2xl report-paper-card ${pulse}`} />
-            </div>
-            <div className="lg:col-span-4 space-y-4">
-              <div className={`h-48 w-full rounded-2xl report-paper-card ${pulse}`} />
-              <div className={`h-36 w-full rounded-2xl report-paper-card ${pulse}`} />
-            </div>
-          </div>
-        )}
+        <DeferredDataIndicator
+          variant="report-skeleton"
+          label={r('ra.loading_sections')}
+          error={masterError}
+          onRetry={() => void retryMaster()}
+          retryLabel={r('mr.retry_btn')}
+        />
       </article>
     );
   }

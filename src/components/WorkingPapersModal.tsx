@@ -15,7 +15,7 @@ import {
   Download
 } from 'lucide-react';
 import { useMethodologyDetailsLoaded } from '../data/methodologyDossierData';
-import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded } from '../data/reportsDataLoader';
+import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded, subscribeReportContent } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('./NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
   'NotebookIngestionModal'
@@ -58,7 +58,11 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
   useEffect(() => {
     const handleUpdate = () => setRefreshTick(t => t + 1);
     window.addEventListener('afriata-publications-updated', handleUpdate);
-    return () => window.removeEventListener('afriata-publications-updated', handleUpdate);
+    const unsubReport = subscribeReportContent(handleUpdate);
+    return () => {
+      window.removeEventListener('afriata-publications-updated', handleUpdate);
+      unsubReport();
+    };
   }, []);
 
   const allPapers = useMemo(() => getUnifiedWorkingPaperEntries(), [refreshTick, detailsLoaded]);
@@ -68,6 +72,12 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
     () => allPapers.find(p => p.id === selectedPaperId) || allPapers[0],
     [allPapers, selectedPaperId]
   );
+
+  useEffect(() => {
+    if (isOpen && baseSelectedPaper?.reportId) {
+      void ensureReportLoaded(baseSelectedPaper.reportId);
+    }
+  }, [isOpen, baseSelectedPaper?.reportId]);
 
   const selectedPaper = useMemo(() => {
     if (!baseSelectedPaper) return baseSelectedPaper;

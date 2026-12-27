@@ -1,4 +1,4 @@
-import React, { useSyncExternalStore } from 'react';
+import React from 'react';
 
 /**
  * Shared WAI-ARIA TabList horizontal/vertical keyboard handler.
@@ -72,12 +72,4 @@ export function subscribeDarkTheme(listener: () => void): () => void {
       sharedDarkThemeObserver = null;
     }
   };
-}
-
-/**
- * Lightweight hook observing `document.documentElement.classList.contains('dark')`
- * so inline tonal card styles respond seamlessly to light/dark theme switches.
- */
-export function useIsDarkTheme(): boolean {
-  return useSyncExternalStore(subscribeDarkTheme, getIsDarkTheme, () => false);
 }

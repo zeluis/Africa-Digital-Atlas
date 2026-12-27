@@ -33,37 +33,11 @@ export const SPRING_SNAPPY: Transition = {
   mass: 0.7
 };
 
-/** Gentle spring physics for large layout morphs and view transitions */
-export const SPRING_GENTLE: Transition = {
-  type: 'spring',
-  stiffness: 320,
-  damping: 28,
-  mass: 1.0
-};
-
-/** Tactile bounce spring for notification dots and attention badges */
-export const SPRING_BOUNCE: Transition = {
-  type: 'spring',
-  stiffness: 550,
-  damping: 24,
-  mass: 0.6
-};
-
 // ============================================================================
 // 2. Editorial Easing Curves
 // ============================================================================
 
 export const EASE_EDITORIAL = [0.16, 1, 0.3, 1] as const;
-
-export const TRANSITION_SMOOTH: Transition = {
-  duration: 0.24,
-  ease: EASE_EDITORIAL
-};
-
-export const TRANSITION_FAST: Transition = {
-  duration: 0.15,
-  ease: EASE_EDITORIAL
-};
 
 // ============================================================================
 // 3. Accessibility & Reduced Motion
@@ -74,21 +48,6 @@ export const TRANSITION_FAST: Transition = {
 // ============================================================================
 // 4. Standard Reusable Framer Motion Variants
 // ============================================================================
-
-export const VARIANTS_SECTION_ENTRANCE: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 12
-  },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.28,
-      ease: EASE_EDITORIAL
-    }
-  }
-};
 
 export const VARIANTS_TAB_PANEL: Variants = {
   initial: {
@@ -138,48 +97,8 @@ export const VARIANTS_STAGGER_ITEM: Variants = {
   }
 };
 
-export const VARIANTS_FADE_SCALE: Variants = {
-  hidden: { opacity: 0, scale: 0.96 },
-  visible: {
-    opacity: 1,
-    scale: 1,
-    transition: SPRING_SNAPPY
-  },
-  exit: {
-    opacity: 0,
-    scale: 0.96,
-    transition: { duration: 0.12 }
-  }
-};
-
 // ============================================================================
-// 5. Tactile Micro-Interaction Presets
-// ============================================================================
-
-export const TACTILE_CARD_INTERACTIONS = {
-  whileHover: { 
-    y: -2.5, 
-    transition: { type: 'spring', stiffness: 500, damping: 32 } 
-  },
-  whileTap: { 
-    scale: 0.985, 
-    transition: { type: 'spring', stiffness: 600, damping: 35 } 
-  }
-};
-
-export const TACTILE_BUTTON_INTERACTIONS = {
-  whileHover: { 
-    scale: 1.02, 
-    transition: { type: 'spring', stiffness: 500, damping: 28 } 
-  },
-  whileTap: { 
-    scale: 0.97, 
-    transition: { type: 'spring', stiffness: 600, damping: 35 } 
-  }
-};
-
-// ============================================================================
-// 6. Regional Tonal Dynamic Styling Presets
+// 5. Regional Tonal Dynamic Styling Presets
 // ============================================================================
 
 export interface RegionTonalMotionStyles {

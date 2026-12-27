@@ -12,6 +12,7 @@ import { getRegionCalmClass, resolveAfricanRegion } from '../data/unGeoschemeCol
 import { REGION_KEY_MAP } from '../data/countryMetadataI18n';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
 import { AtlasTabList } from '../components/common/AtlasTabList';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { LiveOverridesBanner } from '../components/common/LiveOverridesBanner';
 import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { CountryFlag } from '../components/CountryFlag';
@@ -558,7 +559,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
           role="tabpanel"
           aria-labelledby="compare-perspective-tab-afcfta"
         >
-          <Suspense fallback={<div className="p-12 text-center text-xs font-mono text-zinc-400">{tOr('compare.loading_afcfta', 'Loading AfCFTA Bilateral Trade Matrix...')}</div>}>
+          <Suspense fallback={<DeferredDataIndicator variant="section" label={tOr('compare.loading_afcfta', 'Loading AfCFTA Bilateral Trade Matrix...')} />}>
             <BilateralTradeComplementaritySection
               countryIds={selectedIds}
               onSelectCountry={onSelectCountry}

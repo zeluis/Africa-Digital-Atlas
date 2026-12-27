@@ -51,19 +51,6 @@ export const REGIONAL_ZOOM_PRESETS: Record<AfricanRegion, { zoom: number; x: num
   'Southern Africa': { zoom: 2.4, x: -1440, y: -5450 }
 };
 
-export function deriveChoroplethTone(baseHex: string, norm: number, _colorTheme: string): string {
-  let hex = (baseHex || '#0a9bc3').replace('#', '');
-  if (hex.length === 3) {
-    hex = hex.split('').map(c => c + c).join('');
-  }
-  const r = parseInt(hex.substring(0, 2), 16) || 10;
-  const g = parseInt(hex.substring(2, 4), 16) || 155;
-  const b = parseInt(hex.substring(4, 6), 16) || 195;
-
-  const alpha = Math.max(0.35, Math.min(0.98, 0.35 + norm * 0.63));
-  return `rgba(${r}, ${g}, ${b}, ${alpha.toFixed(2)})`;
-}
-
 export const THEMATIC_DECK_ITEMS = [
   {
     key: 'subseaCables' as keyof LayerVisibilityState,

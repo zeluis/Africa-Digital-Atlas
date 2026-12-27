@@ -12,6 +12,9 @@ import { rasterizeSvgToCanvas } from './exportUtils';
 import { fetchWithTimeout } from './apiClient';
 import { atlas } from '../data/atlas-store';
 
+export const loadJsPDF = () => import('jspdf');
+export const loadAtlasFormatters = () => import('../data/atlas-formatters');
+
 export interface LoadedImageData {
   dataUrl: string;
   width: number;
@@ -259,7 +262,7 @@ export async function composeCountryHeaderCanvas(country: {
 }): Promise<LoadedImageData | null> {
   if (typeof window === 'undefined') return null;
 
-  const { formatGDP, formatPopulation, formatCurrency } = await import('../data/atlas-formatters');
+  const { formatGDP, formatPopulation, formatCurrency } = await loadAtlasFormatters();
 
   const width = 1400;
   const height = 440;

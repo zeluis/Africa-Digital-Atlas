@@ -388,6 +388,7 @@ export default defineConfig(({ command }) => {
           navigateFallbackDenylist: [
             /^\/(?:[^/]+\/)*docs(?:\/|$)/,
             /^\/(?:[^/]+\/)*api(?:\/|$)/,
+            /^\/(?:[^/]+\/)*assets\//,
           ],
           runtimeCaching: [
             {

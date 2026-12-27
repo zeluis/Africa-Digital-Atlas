@@ -257,7 +257,7 @@ export const AfriataExplorerLeftDock: React.FC<AfriataExplorerLeftDockProps> = (
               <div className="relative flex-1 min-h-0 overflow-hidden flex flex-col no-drag">
                 <div className="p-3.5 space-y-3 overflow-y-auto stable-gutter sleek-scrollbar-amber flex-1 pb-10">
                   <div className="relative">
-                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs">
+                    <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-stone-100 dark:bg-stone-800/80 border border-stone-200 dark:border-stone-700 text-xs focus-within:ring-2 focus-within:ring-amber-500 focus-within:border-amber-500">
                       <Search className="w-3.5 h-3.5 text-stone-500 shrink-0" aria-hidden="true" />
                       <input
                         type="text"

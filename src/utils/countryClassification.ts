@@ -5,8 +5,6 @@
 
 import type { AfricanRegion } from '../data/types';
 
-export type CountryTopologyType = 'coastal' | 'landlocked' | 'sids';
-
 export const ALL_AFRICAN_REGIONS: readonly AfricanRegion[] = [
   'Northern Africa',
   'Western Africa',
@@ -38,13 +36,6 @@ export const AFRICAN_LANDLOCKED_ISO3 = new Set<string>([
   'ZMB',
   'ZWE',
 ]);
-
-export function getCountryTopologyType(iso3: string): CountryTopologyType {
-  const norm = iso3.toUpperCase();
-  if (AFRICAN_SIDS_ISO3.has(norm)) return 'sids';
-  if (AFRICAN_LANDLOCKED_ISO3.has(norm)) return 'landlocked';
-  return 'coastal';
-}
 
 export const COUNTRY_NAME_FALLBACK_ISO3: Record<string, string> = {
   drc: 'COD',

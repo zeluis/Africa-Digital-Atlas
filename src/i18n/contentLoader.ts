@@ -71,14 +71,6 @@ const NAMESPACE_URLS: Record<ContentNamespace, Partial<Record<SupportedLanguage,
 
 const namespaceInFlight = new Map<string, Promise<TranslationDictionary>>();
 
-export function registerContentNamespaceUrl(
-  ns: ContentNamespace,
-  lang: SupportedLanguage,
-  url: string
-): void {
-  NAMESPACE_URLS[ns][lang] = url;
-}
-
 export async function loadContentNamespace(
   ns: ContentNamespace,
   lang: SupportedLanguage

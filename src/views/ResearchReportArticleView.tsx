@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import { ATLAS_DOI } from '../data/platformMetadata';
 import { RESEARCH_REPORTS, ResearchReport } from '../data/reportsData';
-import { getReportById, useReportContentLoaded } from '../data/reportsDataLoader';
+import { getReportById, useReportContentStatus } from '../data/reportsDataLoader';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { ReportVoiceReader } from '../components/ReportVoiceReader';
 import { resolveDoi, SAFE_EXTERNAL_LINK_PROPS } from '../data/externalLinksRegistry';
 import { SemanticReportRenderer } from '../components/SemanticReportRenderer';
@@ -66,7 +67,11 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
   onNavigateToEthnicTree,
   onNavigateToSlaveTrade
 }) => {
-  const isReportBodyLoaded = useReportContentLoaded(reportId);
+  const {
+    loaded: isReportBodyLoaded,
+    error: reportLoadError,
+    retry: retryReport,
+  } = useReportContentStatus(reportId);
   const baseReport: ResearchReport = React.useMemo(
     () => getReportById(reportId) || RESEARCH_REPORTS[reportId] || RESEARCH_REPORTS['report-genetic-linguistic-blueprints'],
     [reportId, isReportBodyLoaded]
@@ -677,9 +682,13 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
 
           {/* Structured Report Sections */}
           {report.sections.length === 0 && (
-            <div className="density-card p-8 rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-sm text-zinc-500 dark:text-zinc-400">
-              {r('ra.loading_sections')}
-            </div>
+            <DeferredDataIndicator
+              variant="report-skeleton"
+              label={r('ra.loading_sections')}
+              error={reportLoadError}
+              onRetry={() => void retryReport()}
+              retryLabel={r('mr.retry_btn')}
+            />
           )}
           {report.sections.map(section => (
             <article 
@@ -768,6 +777,17 @@ export const ResearchReportArticleView: React.FC<ResearchReportArticleViewProps>
             </div>
 
             <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80 text-xs">
+              {report.citations.length === 0 && (!isReportBodyLoaded || Boolean(reportLoadError)) && (
+                <div className="py-4">
+                  <DeferredDataIndicator
+                    variant="inline"
+                    label={r('ra.loading_sections')}
+                    error={reportLoadError}
+                    onRetry={() => void retryReport()}
+                    retryLabel={r('mr.retry_btn')}
+                  />
+                </div>
+              )}
               {report.citations.map(cit => (
                 <div key={cit.id} id={cit.id} translate="no" className="notranslate cv-auto py-3.5 space-y-1 p-2 rounded-xl transition-all duration-300 tabular-nums">
                   <div className="font-semibold text-zinc-800 dark:text-zinc-200">

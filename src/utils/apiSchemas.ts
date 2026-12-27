@@ -95,7 +95,3 @@ export function parseWikipediaSummaryResponse(payload: unknown) {
 export function parseCrossrefWorkResponse(payload: unknown) {
   return v.safeParse(CrossrefWorkResponseSchema, payload);
 }
-
-export function parseCrossrefSearchResponse(payload: unknown) {
-  return v.safeParse(CrossrefSearchResponseSchema, payload);
-}

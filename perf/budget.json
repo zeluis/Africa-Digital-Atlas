@@ -34,5 +34,5 @@
     "precacheTransferMB": 4.6,
     "precacheStorageMB": 13.9
   },
-  "_note": "precacheTransferMB is what a first-time visitor downloads (gzip where the server compresses). precacheStorageMB is what it occupies on disk. Do not lower either by dropping code or data from the precache; see SKILL.md section A. Ceiling for precacheTransferMB raised 4 -> 4.3 (+5% over 4.1 MB) to precache the 326 KB offline African language audio pack (public/audio/tongues/*.mp3)."
+  "_note": "precacheTransferMB is what a first-time visitor downloads (gzip where the server compresses). precacheStorageMB is what it occupies on disk. Do not lower either by dropping code or data from the precache; current ceilings remain conservative (~5% headroom) above the verified Wave 69 baseline (totalJsRawMB 4.4 / 4.6, startupJsGzipKB 153 / 161.7, entryRawKB 141 / 150.2, cssRawKB 233 / 244.7, precacheTransferMB 2.3 / 2.4, precacheStorageMB 6.2-6.3 / 6.6)."
 }

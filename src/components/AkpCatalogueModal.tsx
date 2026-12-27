@@ -178,9 +178,10 @@ export const AkpCatalogueModal: React.FC<AkpCatalogueModalProps> = ({
               <input
                 type="text"
                 placeholder={akp('search_ph')}
+                aria-label={akp('search_ph')}
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-10 pr-16 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:border-amber-600 dark:focus:border-amber-400 transition-colors shadow-xs"
+                className="w-full pl-10 pr-16 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-700 text-xs sm:text-sm text-zinc-900 dark:text-white placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40 focus:border-amber-600 dark:focus:border-amber-400 transition-colors shadow-xs"
               />
               {searchQuery && (
                 <button

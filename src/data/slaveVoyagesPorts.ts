@@ -118,6 +118,7 @@ export const isSlaveVoyagesPortsLoaded = slaveVoyagesPortsStore.isLoaded;
 export const subscribeSlaveVoyagesPorts = slaveVoyagesPortsStore.subscribe;
 export const useSlaveVoyagesPortsLoaded = slaveVoyagesPortsStore.useLoaded;
 export const useSlaveVoyagesPortsStatus = slaveVoyagesPortsStore.useStatus;
+export { ensureSlaveVoyagesEssaysLoaded } from './slaveVoyagesEssays';
 
 /**
  * Calibrated Continental Projection:

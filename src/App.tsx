@@ -93,103 +93,110 @@ const preloadComponentForTab = (baseTab: string): void => {
   TAB_PRELOAD_MAP[baseTab]?.preload?.();
 };
 
-const loadAtlas = () => preloadSafely(() => import('./data/atlas-store').then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
-const loadHeaders = () => preloadSafely(() => import('./data/countryHeaderData').then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
-const loadSvgMaps = () => preloadSafely(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
-const loadSilhouettes = () => preloadSafely(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
-const loadLandmarks = () => preloadSafely(() => import('./data/countryLandmarkImages').then(m => m.ensureCountryLandmarkImagesLoaded()), 'countryLandmarkImages');
-const loadUnesco = () => preloadSafely(() => import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded()), 'unescoHeritageRegistry');
-const loadMinerals = () => preloadSafely(() => import('./data/criticalMineralsData').then(m => m.ensureCriticalMineralsLoaded()), 'criticalMineralsData');
-const loadIllustrations = () => preloadSafely(() => import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated()), 'slaveTradeIllustrations');
+const p = (fn: () => Promise<unknown>, tag: string) => () => void preloadSafely(fn, tag);
+const importAtlasChunk = () => import('./data/atlas-store');
+const importCartographyChunk = () => import('./data/archivalCartographyData');
+const importCultureChunk = () => import('./data/ethnicToCountryMap');
+const importAfricanDevChunk = () => import('./data/africanDevelopmentMasterData');
+const importSlaveVoyagesChunk = () => import('./data/slaveVoyagesPorts');
+const importRegionalAtlasChunk = () => import('./data/wikipediaRegionalAtlas');
+const importReportsChunk = () => import('./data/reportsDataLoader');
+
+const loadAtlas = p(() => importAtlasChunk().then(m => m.atlas.ensureExtendedCatalogLoaded()), 'atlas-store');
+const loadHeaders = p(() => importAtlasChunk().then(m => m.ensureCountryHeaderDataLoaded()), 'countryHeaderData');
+const loadSvgMaps = p(() => import('./data/svgMaps').then(m => m.ensureAfricaSvgMapLoaded()), 'svgMaps');
+const loadSilhouettes = p(() => import('./data/countrySilhouettes').then(m => m.ensureCountrySilhouettesLoaded()), 'countrySilhouettes');
+const loadLandmarks = p(() => importCartographyChunk().then(m => m.ensureCountryLandmarkImagesLoaded()), 'countryLandmarkImages');
+const loadUnesco = p(() => import('./data/unescoHeritageRegistry').then(m => m.ensureUnescoHeritageSitesLoaded()), 'unescoHeritageRegistry');
+const loadMinerals = p(() => import('./data/criticalMineralsData').then(m => m.ensureCriticalMineralsLoaded()), 'criticalMineralsData');
+const loadIllustrations = p(() => import('./data/slaveTradeIllustrations').then(m => m.ensureSlaveTradeIllustrationsHydrated()), 'slaveTradeIllustrations');
+const loadKingdoms = p(() => importCartographyChunk().then(m => m.ensureDetailedKingdomsLoaded()), 'preColonialKingdomsDetailed');
+const loadMotherTongues = p(() => importCultureChunk().then(m => m.ensureMotherTonguesAudioLoaded()), 'motherTonguesAudioData');
+const loadEthnicMap = p(() => importCultureChunk().then(m => m.ensureEthnicToCountryMapLoaded()), 'ethnicToCountryMap');
+
+const TAB_DATA_PRELOAD: Record<string, ReadonlyArray<() => void>> = {
+  overview: [loadSvgMaps, loadAtlas, loadUnesco],
+  explore: [loadLandmarks, loadAtlas, loadMinerals],
+  countries: [
+    loadAtlas,
+    loadHeaders,
+    p(() => importAfricanDevChunk().then(m => m.ensureCountryHistoricalLoaded()), 'countryHistoricalDevelopmentData'),
+    loadLandmarks,
+    loadSilhouettes,
+    p(() => import('./data/climateData').then(m => m.ensureClimateDataLoaded()), 'climateData'),
+    loadMinerals,
+    loadUnesco,
+    loadKingdoms,
+    loadMotherTongues,
+    loadEthnicMap,
+  ],
+  analytics: [loadAtlas, loadHeaders],
+  heritage: [loadUnesco, loadAtlas, loadKingdoms, loadMotherTongues, loadEthnicMap],
+  compare: [loadAtlas, loadHeaders, loadSilhouettes],
+  languages: [
+    loadAtlas,
+    loadHeaders,
+    loadSilhouettes,
+    p(() => importCultureChunk().then(m => m.ensureLanguagesCatalogLoaded()), 'languagesCatalog'),
+    loadMotherTongues,
+    p(() => importCultureChunk().then(m => m.ensureAfricanTypologyLoaded()), 'africanLinguisticTypology'),
+  ],
+  provenance: [loadAtlas],
+  map: [loadAtlas, loadHeaders, loadSvgMaps],
+  'slave-trade': [
+    p(() => import('./components/slaveVoyages/SlaveTradeOverviewSection'), 'SlaveTradeOverviewSection'),
+    p(() => importSlaveVoyagesChunk().then(m => m.ensureSlaveVoyagesPortsLoaded()), 'slaveVoyagesPorts'),
+    p(() => importSlaveVoyagesChunk().then(m => m.ensureSlaveVoyagesEssaysLoaded()), 'slaveVoyagesEssays'),
+    p(() => import('./components/slaveVoyages/atlanticNaturalEarthPaths').then(m => m.ensureAtlanticPathsLoaded()), 'atlanticNaturalEarthPaths'),
+    loadIllustrations,
+  ],
+  iconography: [
+    p(() => importCultureChunk().then(m => m.ensureCastasArchiveLoaded()), 'castasArchive'),
+    loadIllustrations,
+  ],
+  'archival-cartography': [
+    p(() => import('./components/cartography/HistoricalMapCurtainViewer'), 'HistoricalMapCurtainViewer'),
+    p(() => importCartographyChunk().then(m => m.ensureArchivalCartographyLoaded()), 'archivalCartographyData'),
+    loadKingdoms,
+    p(() => import('./data/seasonalHydroMetrics').then(m => m.ensureSeasonalHydroMetricsLoaded()), 'seasonalHydroMetrics'),
+  ],
+  'african-development-foundations': [
+    p(() => importAfricanDevChunk().then(m => m.ensureAfricanDevelopmentMasterLoaded()), 'africanDevelopmentMasterData'),
+  ],
+  pillars: [loadHeaders, loadSilhouettes, loadAtlas],
+  blocs: [
+    p(() => importRegionalAtlasChunk().then(m => m.ensureWikipediaBlocAtlasLoaded()), 'wikipediaBlocAtlas'),
+  ],
+  'ethnic-tree': [
+    p(() => import('./data/ethnicTreeData').then(m => m.ensureEthnicTreeDataLoaded()), 'ethnicTreeData'),
+    p(() => import('./components/ethnicTree/afriataExplorerMaps').then(m => m.ensureAfriataExplorerMapsLoaded()), 'afriataExplorerMaps'),
+    p(() => import('./data/wikipediaEthnicAtlas').then(m => m.ensureWikipediaAtlasLoaded()), 'wikipediaEthnicAtlas'),
+    p(() => import('./data/afriataGeographyData').then(m => m.ensureAfriataGeographyLoaded()), 'afriataGeographyData'),
+    loadEthnicMap,
+  ],
+  'molecular-legacies': [
+    p(() => import('./data/molecularLegaciesData').then(m => m.ensureMolecularLegaciesLoaded()), 'molecularLegaciesData'),
+  ],
+  'research-directory': [
+    p(() => importReportsChunk().then(m => m.ensureReportsBodiesLoaded()), 'reportsData'),
+  ],
+};
 
 const preloadTabView = (rawTab: CanonicalNavTab | string): void => {
   const baseTab = String(rawTab).split('?')[0];
   if (!baseTab) return;
   preloadComponentForTab(baseTab);
 
-  switch (baseTab) {
-    case 'overview':
-      void loadSvgMaps();
-      void loadAtlas();
-      void loadUnesco();
-      break;
-    case 'explore':
-      void loadLandmarks();
-      void loadAtlas();
-      void loadMinerals();
-      break;
-    case 'countries':
-      void loadAtlas();
-      void loadHeaders();
-      void preloadSafely(() => import('./data/countryHistoricalDevelopmentData').then(m => m.ensureCountryHistoricalLoaded()), 'countryHistoricalDevelopmentData');
-      void loadLandmarks();
-      void loadSilhouettes();
-      void preloadSafely(() => import('./data/climateData').then(m => m.ensureClimateDataLoaded()), 'climateData');
-      void loadMinerals();
-      break;
-    case 'analytics':
-      void loadAtlas();
-      void loadHeaders();
-      break;
-    case 'heritage':
-      void loadUnesco();
-      void loadAtlas();
-      break;
-    case 'compare':
-    case 'languages':
-      void loadAtlas();
-      void loadHeaders();
-      void loadSilhouettes();
-      break;
-    case 'provenance':
-      void loadAtlas();
-      break;
-    case 'map':
-      void loadAtlas();
-      void loadHeaders();
-      void loadSvgMaps();
-      break;
-    case 'slave-trade':
-      void preloadSafely(() => import('./components/slaveVoyages/SlaveTradeOverviewSection'), 'SlaveTradeOverviewSection');
-      void preloadSafely(() => import('./data/slaveVoyagesPorts').then(m => m.ensureSlaveVoyagesPortsLoaded()), 'slaveVoyagesPorts');
-      void preloadSafely(() => import('./data/slaveVoyagesEssays').then(m => m.ensureSlaveVoyagesEssaysLoaded()), 'slaveVoyagesEssays');
-      void preloadSafely(() => import('./components/slaveVoyages/atlanticNaturalEarthPaths').then(m => m.ensureAtlanticPathsLoaded()), 'atlanticNaturalEarthPaths');
-      void loadIllustrations();
-      break;
-    case 'iconography':
-      void preloadSafely(() => import('./data/castasArchive').then(m => m.ensureCastasArchiveLoaded()), 'castasArchive');
-      void loadIllustrations();
-      break;
-    case 'archival-cartography':
-      void preloadSafely(() => import('./components/cartography/HistoricalMapCurtainViewer'), 'HistoricalMapCurtainViewer');
-      void preloadSafely(() => import('./data/archivalCartographyData').then(m => m.ensureArchivalCartographyLoaded()), 'archivalCartographyData');
-      void preloadSafely(() => import('./data/preColonialKingdomsDetailed').then(m => m.ensureDetailedKingdomsLoaded()), 'preColonialKingdomsDetailed');
-      break;
-    case 'african-development-foundations':
-      void preloadSafely(() => import('./data/africanDevelopmentMasterData').then(m => m.ensureAfricanDevelopmentMasterLoaded()), 'africanDevelopmentMasterData');
-      break;
-    case 'pillars':
-      void loadHeaders();
-      void loadSilhouettes();
-      void loadAtlas();
-      break;
-    case 'blocs':
-      void preloadSafely(() => import('./data/wikipediaBlocAtlas').then(m => m.ensureWikipediaBlocAtlasLoaded()), 'wikipediaBlocAtlas');
-      break;
-    case 'ethnic-tree':
-      void preloadSafely(() => import('./data/ethnicTreeData').then(m => m.ensureEthnicTreeDataLoaded()), 'ethnicTreeData');
-      break;
-    case 'molecular-legacies':
-      void preloadSafely(() => import('./data/molecularLegaciesData').then(m => m.ensureMolecularLegaciesLoaded()), 'molecularLegaciesData');
-      break;
-    default:
-      if (baseTab === 'regions' || baseTab.startsWith('region-')) {
-        void preloadSafely(() => import('./data/wikipediaRegionalAtlas').then(m => m.ensureWikipediaRegionalAtlasLoaded()), 'wikipediaRegionalAtlas');
-        void loadAtlas();
-      } else if (isReportOrPaperTab(baseTab)) {
-        void preloadSafely(() => import('./data/reportsData').then(m => m.ensureReportsBodiesLoaded()), 'reportsData');
-      }
-      break;
+  const loaders = TAB_DATA_PRELOAD[baseTab];
+  if (loaders) {
+    for (const run of loaders) run();
+    return;
+  }
+  if (baseTab === 'regions' || baseTab.startsWith('region-')) {
+    void preloadSafely(() => importRegionalAtlasChunk().then(m => m.ensureWikipediaRegionalAtlasLoaded()), 'wikipediaRegionalAtlas');
+    loadAtlas();
+  } else if (isReportOrPaperTab(baseTab)) {
+    void preloadSafely(() => importReportsChunk().then(m => m.ensureReportLoaded(baseTab)), 'reportsDataLoader');
   }
 };
 

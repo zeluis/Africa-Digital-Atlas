@@ -164,7 +164,3 @@ export const isDetailedKingdomsLoaded = detailedKingdomsStore.isLoaded;
 export const subscribeDetailedKingdoms = detailedKingdomsStore.subscribe;
 export const useDetailedKingdomsLoaded = detailedKingdomsStore.useLoaded;
 export const useDetailedKingdomsStatus = detailedKingdomsStore.useStatus;
-
-export function getTradeCorridorById(id: string): TradeCorridorPath | undefined {
-  return ALL_TRADE_CORRIDORS.find(c => c.id === id);
-}

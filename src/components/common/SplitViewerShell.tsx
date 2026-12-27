@@ -1,9 +1,5 @@
 import React from 'react';
 
-export function getSplitViewerMinimapBottomClass(isStripOpen: boolean): string {
-  return isStripOpen ? 'bottom-[102px]' : 'bottom-4';
-}
-
 export interface SplitViewerShellProps {
   isInspectorOpen: boolean;
   hasOpenLeftRail?: boolean;

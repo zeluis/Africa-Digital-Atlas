@@ -61,24 +61,6 @@ export function mapCalendarSeasonToHydro(season: 'summer' | 'autumn' | 'winter' 
 }
 
 /**
- * Maps quarterly hydrodynamic season to standard calendar season name
- */
-export function mapHydroToCalendarSeason(hydro: HydrodynamicSeasonId): 'summer' | 'autumn' | 'winter' | 'spring' {
-  switch (hydro) {
-    case 'q3':
-      return 'summer';
-    case 'q4':
-      return 'autumn';
-    case 'q1':
-      return 'winter';
-    case 'q2':
-      return 'spring';
-    default:
-      return 'summer';
-  }
-}
-
-/**
  * Checks with high geographic precision if coordinates are over continental interior land
  * (so oceanic currents never cross continental interiors like Central Africa, Brazil, or US/Europe).
  */

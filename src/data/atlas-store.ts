@@ -414,7 +414,7 @@ class AtlasDataStore {
     this.extendedCatalogPromise = Promise.all([
       import('./worldBankComprehensiveData'),
       import('./worldBankObservations'),
-      import('./externalApisIngestion'),
+      loadExternalApis(),
       import('./externalApisObservations'),
       import('./unescoHeritageRegistry'),
       import('./expandedIndicators'),
@@ -784,10 +784,14 @@ class AtlasDataStore {
   }
 
   public async testLiveApi(connectorId: string, countryIso3 = 'GHA'): Promise<LiveApiTestResult> {
-    const { testLiveApiConnection } = await import('./externalApisIngestion');
+    const { testLiveApiConnection } = await loadExternalApis();
     return testLiveApiConnection(connectorId, countryIso3);
   }
 }
 
+const loadExternalApis = () => import('./externalApisIngestion');
+
 // Singleton global instance
 export const atlas = new AtlasDataStore();
+export { ensureCountryHeaderDataLoaded } from './countryHeaderData';
+export { ensureAtlasRawSupplementaryLoaded };

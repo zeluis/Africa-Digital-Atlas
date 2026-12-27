@@ -19,6 +19,7 @@ import { DETAILED_KINGDOMS_DATA, KingdomDetailedRecord, ToponymConcordanceItem, 
 import { ArchivalWorkbenchTabs } from '../components/cartography/ArchivalWorkbenchTabs';
 import { PreColonialKingdomsGrid } from '../components/cartography/PreColonialKingdomsGrid';
 import { StreamlinesControlHud } from '../components/cartography/StreamlinesControlHud';
+import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 
 const HistoricalMapCurtainViewer = lazyWithRetry(
   () => import('../components/cartography/HistoricalMapCurtainViewer').then(m => ({ default: m.HistoricalMapCurtainViewer })),
@@ -187,22 +188,16 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
           </div>
         </div>
         <div className="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-0">
-          <div className="lg:col-span-8 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 flex flex-col items-center justify-center gap-3">
-            {archivalError ? (
-              <div className="text-center space-y-3 max-w-md">
-                <p className="text-sm font-serif text-stone-700 dark:text-stone-300">
-                  {tOr('cartography.load_error_prefix', 'Unable to load archival cartographic plates')} ({archivalError.message}).
-                </p>
-                <button
-                  type="button"
-                  onClick={() => void retryArchival()}
-                  className="px-4 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-mono font-bold cursor-pointer"
-                >
-                  {tOr('cartography.retry_loading', 'Retry Loading Plates')}
-                </button>
-              </div>
-            ) : (
-              <div className="w-full h-full rounded-2xl bg-stone-200/40 dark:bg-stone-800/40 motion-safe:animate-pulse" />
+          <div className="lg:col-span-8 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 flex flex-col justify-center gap-4">
+            <DeferredDataIndicator
+              variant="banner"
+              label={tOr('cartography.loading_curtain', 'Loading archival map curtain workbench')}
+              error={archivalError}
+              onRetry={() => void retryArchival()}
+              retryLabel={tOr('cartography.retry_loading', 'Retry Loading Plates')}
+            />
+            {!archivalError && (
+              <div className="flex-1 w-full rounded-2xl bg-stone-200/40 dark:bg-stone-800/40 motion-safe:animate-pulse" />
             )}
           </div>
           <div className="lg:col-span-4 rounded-3xl border border-stone-200 dark:border-stone-800 bg-white/70 dark:bg-stone-900/60 p-6 space-y-4">
@@ -233,15 +228,12 @@ export const ArchivalCartographyView: React.FC<ArchivalCartographyViewProps> = (
         >
         <Suspense
           fallback={
-            <div
-              className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 motion-safe:animate-pulse"
-              role="status"
-              aria-label={tOr('cartography.loading_curtain', 'Loading archival map curtain workbench')}
-            >
-              <div className="w-72 h-24 rounded-2xl border border-stone-200 dark:border-stone-800 bg-white/80 dark:bg-stone-900/80 flex flex-col items-center justify-center gap-2 p-4">
-                <div className="h-3 w-40 rounded bg-stone-200 dark:bg-stone-800" />
-                <div className="h-2.5 w-28 rounded bg-stone-200/70 dark:bg-stone-800/70" />
-              </div>
+            <div className="w-full h-[calc(100dvh-64px)] min-h-[600px] flex items-center justify-center bg-parchment dark:bg-stone-950 p-6">
+              <DeferredDataIndicator
+                variant="section"
+                className="w-full max-w-xl"
+                label={tOr('cartography.loading_curtain', 'Loading archival map curtain workbench')}
+              />
             </div>
           }
         >

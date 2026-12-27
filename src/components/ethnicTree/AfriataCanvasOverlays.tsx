@@ -8,12 +8,13 @@ import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
 import { RadialTreeSkeleton } from './RadialTreeSkeleton';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 
+const loadMolecularMigrationOverlay = () => import('./MolecularMigrationOverlay');
 const MolecularMigrationDrawer = lazyWithRetry(
-  () => import('./MolecularMigrationOverlay').then((mod) => ({ default: mod.MolecularMigrationDrawer })),
+  () => loadMolecularMigrationOverlay().then((mod) => ({ default: mod.MolecularMigrationDrawer })),
   'MolecularMigrationDrawer'
 );
 const MolecularMigrationCanvasLayer = lazyWithRetry(
-  () => import('./MolecularMigrationOverlay').then((mod) => ({ default: mod.MolecularMigrationCanvasLayer })),
+  () => loadMolecularMigrationOverlay().then((mod) => ({ default: mod.MolecularMigrationCanvasLayer })),
   'MolecularMigrationCanvasLayer'
 );
 

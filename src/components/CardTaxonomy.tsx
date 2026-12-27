@@ -2,8 +2,6 @@ import React, { useState } from 'react';
 import { 
   ArrowRight, 
   Database, 
-  TrendingUp, 
-  TrendingDown, 
   BookOpen, 
   CheckCircle2, 
   ExternalLink,
@@ -28,17 +26,6 @@ interface EditorialCardProps {
   className?: string;
   id?: string;
 }
-
-const ACCENT_TEXT_CLASS_MAP: Record<string, string> = {
-  '#10b981': 'text-emerald-600 dark:text-emerald-400',
-  '#f59e0b': 'text-amber-600 dark:text-amber-400',
-  '#d97706': 'text-amber-700 dark:text-amber-400',
-  '#6366f1': 'text-indigo-600 dark:text-indigo-400',
-  '#06b6d4': 'text-cyan-600 dark:text-cyan-400',
-  '#ec4899': 'text-rose-600 dark:text-rose-400',
-  '#2563eb': 'text-blue-600 dark:text-blue-400',
-  '#f43f5e': 'text-rose-600 dark:text-rose-400',
-};
 
 export const EditorialCard: React.FC<EditorialCardProps> = ({
   category,
@@ -131,107 +118,7 @@ export const EditorialCard: React.FC<EditorialCardProps> = ({
 };
 
 /* =========================================================================
-   2. DATA CARD (Metric-first, high numerical contrast, benchmark context)
-   ========================================================================= */
-interface DataCardProps {
-  label: string;
-  value: string | number;
-  unit?: string;
-  delta?: {
-    value: string;
-    isPositive: boolean;
-    period?: string;
-  };
-  benchmark?: {
-    label: string;
-    value: string;
-  };
-  source?: string;
-  icon?: React.ReactNode;
-  regionalAccent?: string;
-  className?: string;
-  id?: string;
-}
-
-export const DataCard: React.FC<DataCardProps> = ({
-  label,
-  value,
-  unit,
-  delta,
-  benchmark,
-  source,
-  icon,
-  regionalAccent = '#10b981',
-  className = '',
-  id
-}) => {
-  const accentTextClass = ACCENT_TEXT_CLASS_MAP[regionalAccent.toLowerCase()] || 'text-emerald-600 dark:text-emerald-400';
-
-  return (
-    <div
-      id={id}
-      className={`density-card rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-5 shadow-xs flex flex-col justify-between transition-all hover:shadow-md hover:border-zinc-300 dark:hover:border-zinc-700 ${className}`}
-    >
-      <div>
-        <div className="flex items-center justify-between gap-2 mb-2">
-          <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 truncate uppercase tracking-wider font-mono">
-            {label}
-          </span>
-          {icon && (
-            <div 
-              className={`p-1.5 rounded-lg bg-zinc-100 dark:bg-zinc-900 border border-zinc-200/50 dark:border-zinc-800/80 ${accentTextClass}`}
-            >
-              {icon}
-            </div>
-          )}
-        </div>
-
-        <div className="flex items-baseline gap-1.5 my-1">
-          <span className="text-2xl md:text-3xl font-extrabold font-mono tabular-nums text-zinc-900 dark:text-zinc-100 tracking-tight">
-            {value}
-          </span>
-          {unit && (
-            <span className="text-xs font-mono font-medium text-zinc-500 dark:text-zinc-400">
-              {unit}
-            </span>
-          )}
-        </div>
-      </div>
-
-      <div className="pt-3 mt-2 border-t border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-2 text-2xs">
-        {delta && (
-          <div className="flex items-center gap-1 font-mono font-semibold">
-            {delta.isPositive ? (
-              <TrendingUp className="w-3.5 h-3.5 text-emerald-500" />
-            ) : (
-              <TrendingDown className="w-3.5 h-3.5 text-rose-500" />
-            )}
-            <span className={delta.isPositive ? 'text-emerald-600 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300'}>
-              {delta.value}
-            </span>
-            {delta.period && <span className="text-zinc-400 dark:text-zinc-500">({delta.period})</span>}
-          </div>
-        )}
-
-        {benchmark && (
-          <div className="text-zinc-500 dark:text-zinc-400 font-mono">
-            <span>{benchmark.label}: </span>
-            <span className="font-semibold text-zinc-700 dark:text-zinc-200">{benchmark.value}</span>
-          </div>
-        )}
-
-        {source && !benchmark && !delta && (
-          <span className="text-zinc-400 dark:text-zinc-500 font-mono text-3xs">
-            {source}
-          </span>
-        )}
-      </div>
-    </div>
-  );
-};
-
-/* =========================================================================
-   3. EXPLORATION CARD (Interactive destination, action prompt, visual vector)
+   2. EXPLORATION CARD (Interactive destination, action prompt, visual vector)
    ========================================================================= */
 interface ExplorationCardProps {
   title: string;

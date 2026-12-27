@@ -33,11 +33,6 @@ function getBundleKey(paperId: string, lang: SupportedLanguage): string {
   return `./papers/${paperId}/${lang}.json`;
 }
 
-export function hasPaperTranslationBundle(paperId: string, lang: SupportedLanguage): boolean {
-  if (!paperId || !lang || lang === 'en') return false;
-  return Boolean(PAPER_BUNDLE_URLS[getBundleKey(paperId, lang)]);
-}
-
 export function getCachedPaperTranslation(
   paperId: string,
   lang: SupportedLanguage
