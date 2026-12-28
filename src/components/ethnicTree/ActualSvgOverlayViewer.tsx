@@ -19,6 +19,7 @@ import {
   isScrollablePanelTarget,
 } from '../../hooks/usePanZoomViewport';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { svgButtonProps } from '../../utils/a11y';
 
 interface ActualSvgOverlayViewerProps {
   onSelectReport?: (reportId: string) => void;
@@ -204,7 +205,8 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
   const safeSvgMarkup = svgAsset.svgMarkup;
   const svgCssText = svgAsset.cssText;
 
-  useAdoptedCssStyleSheet(showBaseSvg ? svgCssText : '');
+  const isCssReady = useAdoptedCssStyleSheet(showBaseSvg ? svgCssText : '');
+  const isSvgReady = Boolean(safeSvgMarkup) && isCssReady;
 
   useEffect(() => {
     return () => {
@@ -517,7 +519,9 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
             {/* LAYER 1: The Authentic Untouched SVG (Zero Geometry Alteration) */}
             {showBaseSvg && (
               <div 
-                className="absolute inset-0 w-full h-full"
+                className={`absolute inset-0 w-full h-full transition-opacity duration-500 ease-out ${
+                  isSvgReady ? 'opacity-100' : 'opacity-0'
+                }`}
                 dangerouslySetInnerHTML={{ __html: safeSvgMarkup }}
               />
             )}
@@ -539,25 +543,22 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                         <g
                           key={id}
                           transform={`translate(${x}, ${y})`}
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setSelectedHotspot(node);
-                          }}
-                          className="cursor-pointer pointer-events-auto group"
+                          {...svgButtonProps(`${node.name} (${node.country})`, () => setSelectedHotspot(node), true)}
+                          className="cursor-pointer pointer-events-auto group focus-visible:outline-none"
                         >
                           {/* Pulsing Target Radar */}
                           <circle
                             r="28"
                             fill={node.color}
                             opacity={isSelected ? 0.35 : 0.15}
-                            className="motion-safe:animate-ping [animation-duration:3s]"
+                            className="motion-safe:animate-ping [animation-duration:3s] [transform-box:fill-box] origin-center"
                           />
                           <circle
                             r="14"
                             fill={node.color}
                             stroke="#FFFFFF"
                             strokeWidth="2.5"
-                            className="drop-shadow-lg transition-transform duration-200 group-hover:scale-125"
+                            className="drop-shadow-lg transition-transform duration-200 group-hover:scale-125 [transform-box:fill-box] origin-center"
                           />
                           {/* Pin Label Flag */}
                           <g transform="translate(18, -4)">

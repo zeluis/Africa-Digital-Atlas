@@ -13,7 +13,7 @@ export const MainContentSkeleton: React.FC<MainContentSkeletonProps> = ({ viewTy
   // If navigating to the Sovereign Radial Ethnic Tree of Life, render the specialized radial geometry skeleton
   if (viewType === 'ethnic-tree') {
     return (
-      <div className="w-full h-[calc(100vh-64px)] min-h-[640px] flex-1 overflow-hidden">
+      <div className="w-full h-[calc(100vh-64px)] min-h-[640px] flex-1 overflow-hidden animate-in fade-in duration-300">
         <Suspense fallback={<div className="w-full h-full motion-safe:animate-pulse bg-zinc-100 dark:bg-zinc-900" />}>
           <RadialTreeSkeleton />
         </Suspense>

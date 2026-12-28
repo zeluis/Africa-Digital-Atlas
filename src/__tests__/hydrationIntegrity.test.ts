@@ -1774,4 +1774,88 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
     expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
   });
+
+  it('Wave 72: fixes migration beacon fill-box drift, sync-adopts SVG CSS before reveal, and completes remaining SVG hotspot keyboard parity', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const canvasCss = read('src', 'components', 'ethnicTree', 'ethnicTreeCanvas.css');
+    expect(canvasCss).toContain('@keyframes migrationBeaconPulse');
+    expect(canvasCss).toContain('transform-box: fill-box;');
+    expect(canvasCss).toContain('transform-origin: center;');
+    expect(canvasCss).toContain('@media (prefers-reduced-motion: reduce)');
+    expect(canvasCss).not.toContain('animation: ping 2.5s');
+
+    const adoptedSrc = read('src', 'hooks', 'useAdoptedCssStyleSheet.ts');
+    expect(adoptedSrc).toContain('useLayoutEffect');
+    expect(adoptedSrc).toContain('): boolean');
+
+    const svgAssetsSrc = read('src', 'components', 'ethnicTree', 'useAfriataSvgAssets.ts');
+    expect(svgAssetsSrc).toContain('isSvgReady');
+    expect(svgAssetsSrc).not.toContain('}, 450);');
+
+    const explorerSrc = read('src', 'components', 'ethnicTree', 'AfriataExplorer.tsx');
+    expect(explorerSrc).toContain("isSvgReady ? 'opacity-100' : 'opacity-0'");
+
+    const thematicSrc = read('src', 'components', 'ThematicOverlaysLayer.tsx');
+    expect((thematicSrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(5);
+
+    const tradeSrc = read('src', 'components', 'cartography', 'TradeCorridorParticleCanvas.tsx');
+    expect((tradeSrc.match(/svgButtonProps\(/g) || []).length).toBe(1);
+
+    const unescoSrc = read('src', 'components', 'cartography', 'UnescoHeritageMapLayer.tsx');
+    expect((unescoSrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(1);
+
+    const ethnicCanvasSrc = read('src', 'components', 'ethnicTree', 'EthnicTreeCanvas.tsx');
+    expect((ethnicCanvasSrc.match(/svgButtonProps\(/g) || []).length).toBe(2);
+
+    const branchesSrc = read('src', 'components', 'ethnicTree', 'EthnicTreeCountryBranches.tsx');
+    expect((branchesSrc.match(/svgButtonProps\(/g) || []).length).toBe(1);
+
+    const molSrc = read('src', 'components', 'ethnicTree', 'MolecularMigrationOverlay.tsx');
+    expect((molSrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(1);
+    expect(molSrc).toContain('migration-node-core');
+
+    const oceanSrc = read('src', 'components', 'cartography', 'OceanCurrentParticleCanvas.tsx');
+    expect((oceanSrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(1);
+
+    const finalMapSrc = read('src', 'components', 'AfricaMapFinalLayer.tsx');
+    expect(finalMapSrc).not.toContain('svgButtonProps');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+
+  it('Wave 73: aligns ActualSvgOverlayViewer fade-in/hotspots, pins non-origin SVG CSS transforms to fill-box center, and wires conditional cartouche keyboard parity', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const overlaySrc = read('src', 'components', 'ethnicTree', 'ActualSvgOverlayViewer.tsx');
+    expect(overlaySrc).toContain('const isCssReady = useAdoptedCssStyleSheet(showBaseSvg ? svgCssText : \'\');');
+    expect(overlaySrc).toContain("isSvgReady ? 'opacity-100' : 'opacity-0'");
+    expect((overlaySrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(1);
+    expect((overlaySrc.match(/\[transform-box:fill-box\] origin-center/g) || []).length).toBe(2);
+
+    const ethnicCanvasSrc = read('src', 'components', 'ethnicTree', 'EthnicTreeCanvas.tsx');
+    expect((ethnicCanvasSrc.match(/\[transform-box:fill-box\] origin-center/g) || []).length).toBe(2);
+
+    const branchesSrc = read('src', 'components', 'ethnicTree', 'EthnicTreeCountryBranches.tsx');
+    expect(branchesSrc).toContain('[transform-box:fill-box] origin-center');
+
+    const oceanSrc = read('src', 'components', 'cartography', 'OceanCurrentParticleCanvas.tsx');
+    expect(oceanSrc).toContain('[transform-box:fill-box] origin-center');
+
+    const flowSrc = read('src', 'components', 'slaveVoyages', 'AtlanticFlowMapSvgLayers.tsx');
+    expect(flowSrc).toContain('[transform-box:fill-box] origin-center');
+
+    const cartoucheSrc = read('src', 'components', 'CartographicCartouche.tsx');
+    expect(cartoucheSrc).toContain('onOpenModal ? svgButtonProps(');
+    expect(cartoucheSrc).not.toContain('onOpenModal?.()');
+
+    const finalMapSrc = read('src', 'components', 'AfricaMapFinalLayer.tsx');
+    expect(finalMapSrc).not.toContain('svgButtonProps');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
 });

@@ -37,6 +37,7 @@ import {
   isScrollablePanelTarget,
 } from '../../hooks/usePanZoomViewport';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
+import { svgButtonProps } from '../../utils/a11y';
 
 interface EthnicTreeCanvasProps {
   onSelectReport?: (reportId: string) => void;
@@ -504,12 +505,16 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
               return (
                 <g 
                   key={cluster.id}
-                  onClick={(e) => {
-                    if (isMolecularOverlayOpen) return;
-                    e.stopPropagation();
-                    setSelectedCluster(cluster);
-                    setSelectedNode(null);
-                  }}
+                  {...(!isMolecularOverlayOpen
+                    ? svgButtonProps(
+                        cluster.label,
+                        () => {
+                          setSelectedCluster(cluster);
+                          setSelectedNode(null);
+                        },
+                        true
+                      )
+                    : {})}
                   className={`${isMolecularOverlayOpen ? 'pointer-events-none' : 'cursor-pointer group'}`}
                 >
                   {/* Outer halo */}
@@ -611,11 +616,9 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
               return (
                 <g 
                   key={node.id}
-                  onClick={(e) => {
-                    if (isMolecularOverlayOpen) return;
-                    e.stopPropagation();
-                    focusOnNode(node);
-                  }}
+                  {...(!isMolecularOverlayOpen
+                    ? svgButtonProps(`${node.name} (${node.country})`, () => focusOnNode(node), true)
+                    : {})}
                   onMouseEnter={() => !isMolecularOverlayOpen && setHoveredNodeId(node.id)}
                   onMouseLeave={() => !isMolecularOverlayOpen && setHoveredNodeId(null)}
                   className={`${isMolecularOverlayOpen ? 'pointer-events-none' : 'cursor-pointer group'}`}
@@ -644,7 +647,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       stroke="#FBBF24"
                       strokeWidth="2.5"
                       strokeDasharray="4 4"
-                      className="motion-safe:animate-spin [animation-duration:14s]"
+                      className="motion-safe:animate-spin [animation-duration:14s] [transform-box:fill-box] origin-center"
                     />
                   )}
 
@@ -657,7 +660,7 @@ export const EthnicTreeCanvas: React.FC<EthnicTreeCanvasProps> = ({
                       fill={isSelected ? '#F59E0B' : node.color}
                       stroke="#18181b"
                       strokeWidth={isSelected ? 3 : 1.5}
-                      className="transition-all duration-200 drop-shadow-md group-hover:scale-125"
+                      className="transition-all duration-200 drop-shadow-md group-hover:scale-125 [transform-box:fill-box] origin-center"
                     />
                   )}
 

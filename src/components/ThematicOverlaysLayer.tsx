@@ -12,6 +12,7 @@ import { HERITAGE_SITES_DATA, useAkpCulturalReservesLoaded } from '../data/akpCu
 import { AkpCategory } from '../data/akpDatasets';
 import { ThematicPointOverlaysGroup } from './thematic/ThematicPointOverlaysGroup';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
+import { svgButtonProps } from '../utils/a11y';
 
 export {
   type AnyThematicItem,
@@ -107,10 +108,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
                 e.stopPropagation();
                 onHoverThematicItem?.(null);
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClickThematicItem?.(aura, e);
-              }}
+              {...svgButtonProps(aura.name, (e) => onClickThematicItem?.(aura, e), true)}
             >
               <path
                 d={aura.d}
@@ -148,10 +146,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
                   e.stopPropagation();
                   onHoverThematicItem?.(null);
                 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClickThematicItem?.(cable, e);
-                }}
+                {...svgButtonProps(cable.name, (e) => onClickThematicItem?.(cable, e), true)}
               >
                 {/* Generous Hitbox */}
                 <path
@@ -228,10 +223,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
                   e.stopPropagation();
                   onHoverThematicItem?.(null);
                 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClickThematicItem?.(station, e);
-                }}
+                {...svgButtonProps(station.name, (e) => onClickThematicItem?.(station, e), true)}
               >
                 {/* Hitbox */}
                 <circle cx="0" cy="0" r="140" fill="transparent" />
@@ -314,10 +306,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
                 e.stopPropagation();
                 onHoverThematicItem?.(null);
               }}
-              onClick={(e) => {
-                e.stopPropagation();
-                onClickThematicItem?.(corridor, e);
-              }}
+              {...svgButtonProps(corridor.name, (e) => onClickThematicItem?.(corridor, e), true)}
             >
               {/* Broad Invisible Hitbox */}
               <path
@@ -394,10 +383,7 @@ export const ThematicOverlaysLayer: React.FC<ThematicOverlaysLayerProps> = React
                   e.stopPropagation();
                   onHoverThematicItem?.(null);
                 }}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onClickThematicItem?.(beacon, e);
-                }}
+                {...svgButtonProps(beacon.name, (e) => onClickThematicItem?.(beacon, e), true)}
               >
                 {/* Hitbox */}
                 <circle cx="0" cy="0" r="140" fill="transparent" />

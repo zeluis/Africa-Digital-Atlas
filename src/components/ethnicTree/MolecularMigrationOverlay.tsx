@@ -4,6 +4,7 @@ import { m, AnimatePresence } from 'motion/react';
 import { Dna, X } from 'lucide-react';
 import { VBW, VBH } from '../../data/afriataMasterTreeData';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
+import { svgButtonProps } from '../../utils/a11y';
 import {
   MOLECULAR_DIVERGENCE_NODES,
   useMolecularDivergenceNodesLoaded,
@@ -309,11 +310,14 @@ export const MolecularMigrationCanvasLayer: React.FC<{
             key={node.id} 
             transform={`translate(${node.coords.x}, ${node.coords.y})`}
             className="cursor-pointer pointer-events-auto group" 
-            onClick={(e) => {
-              e.stopPropagation();
-              onSelectNode(node);
-              zoomToCoords(node.coords.x, node.coords.y);
-            }}
+            {...svgButtonProps(
+              `${node.name} (${node.haplogroup})`,
+              () => {
+                onSelectNode(node);
+                zoomToCoords(node.coords.x, node.coords.y);
+              },
+              true
+            )}
             onMouseEnter={() => setHoveredNode(node)}
             onMouseLeave={() => setHoveredNode(null)}
           >
@@ -335,7 +339,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
               fill="none"
               stroke={isSelected ? '#E67E48' : '#3B82F6'}
               strokeWidth={isSelected || isHovered ? "14" : "9"}
-              className="migration-pulse-aura origin-center opacity-70 transition-all pointer-events-none"
+              className="migration-pulse-aura opacity-70 pointer-events-none"
             />
 
             {/* Secondary Radiance Halo */}
@@ -357,7 +361,7 @@ export const MolecularMigrationCanvasLayer: React.FC<{
               fill={isSelected || isHovered ? '#E67E48' : '#1C1815'}
               stroke="#FAF7F2"
               strokeWidth="9"
-              className="transition-all transform hover:scale-110 drop-shadow-xl pointer-events-none"
+              className="migration-node-core transition-transform duration-200 group-hover:scale-110 drop-shadow-xl pointer-events-none"
             />
             
             {/* High-Contrast Haplogroup Label Badge */}

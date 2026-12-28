@@ -55,6 +55,7 @@ interface AfriataRawSvgHostProps {
   hostRef: React.RefObject<HTMLDivElement | null>;
   canvasBg: 'parchment' | 'white' | 'sepia';
   svgHtml: { __html: string };
+  isSvgReady: boolean;
   onSvgClick: (e: React.MouseEvent<HTMLDivElement>) => void;
 }
 
@@ -62,6 +63,7 @@ const AfriataRawSvgHost: React.FC<AfriataRawSvgHostProps> = React.memo(({
   hostRef,
   canvasBg,
   svgHtml,
+  isSvgReady,
   onSvgClick,
 }) => (
   <div
@@ -71,7 +73,9 @@ const AfriataRawSvgHost: React.FC<AfriataRawSvgHostProps> = React.memo(({
       width: `${VBW}px`,
       height: `${VBH}px`,
     }}
-    className="afriata-explorer-canvas-bg relative select-none pointer-events-auto [&>svg]:w-full [&>svg]:h-full [&>svg]:block cursor-pointer transition-colors duration-200"
+    className={`afriata-explorer-canvas-bg relative select-none pointer-events-auto [&>svg]:w-full [&>svg]:h-full [&>svg]:block cursor-pointer transition-[opacity,background-color] duration-500 ease-out ${
+      isSvgReady ? 'opacity-100' : 'opacity-0'
+    }`}
     dangerouslySetInnerHTML={svgHtml}
     onClick={onSvgClick}
   />
@@ -180,6 +184,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     rawSvgToDisplay,
     svgHtml,
     isSvgLoading,
+    isSvgReady,
     handleFileUpload,
   } = useAfriataSvgAssets({
     silhouetteGlowEnabled,
@@ -601,6 +606,7 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
             hostRef={svgCanvasHostRef}
             canvasBg={canvasBg}
             svgHtml={svgHtml}
+            isSvgReady={isSvgReady}
             onSvgClick={stableOnSvgClick}
           />
 

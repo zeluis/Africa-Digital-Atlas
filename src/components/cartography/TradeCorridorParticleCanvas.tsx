@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
 import { ALL_TRADE_CORRIDORS, TradeCorridorPath, useDetailedKingdomsLoaded } from '../../data/preColonialKingdomsDetailed';
+import { svgButtonProps } from '../../utils/a11y';
 
 export interface TradeCorridorVectorLayerProps {
   selectedCorridorId?: string | null;
@@ -126,10 +127,9 @@ export const TradeCorridorVectorLayer: React.FC<TradeCorridorVectorLayerProps> =
             onPointerDown={(e) => {
               e.stopPropagation();
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              if (onSelectCorridor) onSelectCorridor(corridor);
-            }}
+            {...(corridorOpacity >= 0.1 && onSelectCorridor
+              ? svgButtonProps(`${corridor.startName} → ${corridor.endName}`, () => onSelectCorridor(corridor), true)
+              : {})}
             onMouseEnter={() => {
               if (onHoverCorridor) onHoverCorridor(corridor);
             }}

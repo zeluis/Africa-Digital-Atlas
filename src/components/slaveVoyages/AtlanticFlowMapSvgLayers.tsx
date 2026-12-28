@@ -397,7 +397,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
                 .replace('{name}', port.name)
                 .replace('{region}', localizeFlowRegion(port.region, fl))
                 .replace('{vol}', localizeCoastalVolume(port.volume, fl))}
-              className="cursor-pointer transition-transform hover:scale-110 focus:outline-none"
+              className="cursor-pointer transition-transform hover:scale-110 [transform-box:fill-box] origin-center focus:outline-none"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverNode(port)}
               onMouseLeave={() => onHoverNode(null)}

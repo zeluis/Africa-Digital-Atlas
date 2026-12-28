@@ -35,7 +35,7 @@ export function useAfriataSvgAssets({
     let isMounted = true;
     const loadingTimer = setTimeout(() => {
       if (isMounted) setIsSvgLoading(false);
-    }, 450);
+    }, 6000);
 
     loadSharedEthnicTreeSvg()
       .then(svgResult => {
@@ -76,7 +76,8 @@ export function useAfriataSvgAssets({
   }, [customSvgAsset]);
 
   const svgHtml = useMemo(() => ({ __html: rawSvgToDisplay }), [rawSvgToDisplay]);
-  useAdoptedCssStyleSheet(svgCssText);
+  const isCssReady = useAdoptedCssStyleSheet(svgCssText);
+  const isSvgReady = Boolean(rawSvgToDisplay) && isCssReady;
 
   useEffect(() => {
     const host = svgCanvasHostRef.current;
@@ -153,6 +154,7 @@ export function useAfriataSvgAssets({
     rawSvgToDisplay,
     svgHtml,
     isSvgLoading,
+    isSvgReady,
     handleFileUpload,
   };
 }

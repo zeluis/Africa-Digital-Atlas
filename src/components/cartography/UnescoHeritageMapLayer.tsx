@@ -1,5 +1,6 @@
 import React from 'react';
 import { UnescoSiteMetadata } from '../../data/slaveTradeIllustrations';
+import { svgButtonProps } from '../../utils/a11y';
 
 export interface UnescoHeritageMapLayerProps {
   sites: UnescoSiteMetadata[];
@@ -76,10 +77,7 @@ export const UnescoHeritageMapLayer: React.FC<UnescoHeritageMapLayerProps> = Rea
             onMouseLeave={() => {
               onHoverSite(null);
             }}
-            onClick={e => {
-              e.stopPropagation();
-              onSelectSite(site, e);
-            }}
+            {...svgButtonProps(site.site, (e) => onSelectSite(site, e), true)}
           >
             {/* Extended Hit Area */}
             <circle cx="0" cy="0" r="110" fill="transparent" />

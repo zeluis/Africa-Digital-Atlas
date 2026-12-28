@@ -1,5 +1,6 @@
 import React from 'react';
 import type { CountryBranch, EthnicNode } from '../../data/ethnicTreeData';
+import { svgButtonProps } from '../../utils/a11y';
 
 export interface EthnicTreeCountryBranchesProps {
   branches: CountryBranch[];
@@ -56,11 +57,9 @@ export const EthnicTreeCountryBranches: React.FC<EthnicTreeCountryBranchesProps>
       return (
         <g
           key={branch.name}
-          onClick={(e) => {
-            if (isMolecularOverlayOpen) return;
-            e.stopPropagation();
-            onToggleCountryFilter(branch.name);
-          }}
+          {...(!isMolecularOverlayOpen
+            ? svgButtonProps(branch.name, () => onToggleCountryFilter(branch.name), true)
+            : {})}
           className={isMolecularOverlayOpen ? 'pointer-events-none' : 'cursor-pointer group'}
           opacity={selectedNode && !isBranchActive ? 0.35 : 1}
         >
@@ -83,7 +82,7 @@ export const EthnicTreeCountryBranches: React.FC<EthnicTreeCountryBranchesProps>
               fill={branch.color}
               stroke="#18181b"
               strokeWidth="2"
-              className="transition-all duration-300 group-hover:scale-125"
+              className="transition-all duration-300 group-hover:scale-125 [transform-box:fill-box] origin-center"
             />
           )}
 

@@ -57,6 +57,7 @@ export interface OceanCurrentParticleCanvasProps {
 
 import { NAUTICAL_PORTS, useNauticalPortsLoaded, type NauticalPortItem } from './nauticalPortsData';
 import { OceanCurrentPortDossier } from './OceanCurrentPortDossier';
+import { svgButtonProps } from '../../utils/a11y';
 export { NAUTICAL_PORTS, type NauticalPortItem };
 
 const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasProps> = ({
@@ -480,7 +481,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                 className="cursor-pointer group"
                 onMouseEnter={() => setHoveredPort(port)}
                 onMouseLeave={() => setHoveredPort(null)}
-                onClick={() => setPinnedPort(p => p?.name === port.name ? null : port)}
+                {...svgButtonProps(port.name, () => setPinnedPort(p => p?.name === port.name ? null : port))}
               >
                 {/* Active or Pinned Radar Beacon Rings */}
                 {(isHovered || isPinned) && (
@@ -493,7 +494,7 @@ const OceanCurrentParticleCanvasComponent: React.FC<OceanCurrentParticleCanvasPr
                       stroke={pulseColor}
                       strokeWidth="1.5"
                       strokeDasharray="3 3"
-                      className="motion-safe:animate-spin-slow opacity-80"
+                      className="motion-safe:animate-spin-slow opacity-80 [transform-box:fill-box] origin-center"
                     />
                     <circle
                       cx={cx}

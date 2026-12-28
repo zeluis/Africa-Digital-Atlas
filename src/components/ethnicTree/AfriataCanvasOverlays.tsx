@@ -133,7 +133,7 @@ export const AfriataStageScreenOverlays: React.FC<AfriataStageScreenOverlaysProp
           initial={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: 0.85, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: 0.65, ease: [0.22, 1, 0.36, 1] },
           }}
           className="absolute inset-0 z-40 w-full h-full pointer-events-none"
         >

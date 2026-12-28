@@ -1,6 +1,7 @@
 import React from 'react';
 import { ATLAS_DOI } from '../data/platformMetadata';
 import { useLocaleNamespace } from '../i18n/LanguageContext';
+import { svgButtonProps } from '../utils/a11y';
 
 interface CartographicCartoucheProps {
   x?: number;
@@ -39,11 +40,8 @@ export const CartographicCartouche: React.FC<CartographicCartoucheProps> = React
     <g 
       id="afriata-cartographic-cartouche"
       transform={`translate(${x}, ${y}) scale(${scale})`}
-      className="cursor-pointer select-none group"
-      onClick={(e) => {
-        e.stopPropagation();
-        onOpenModal?.();
-      }}
+      className={`${onOpenModal ? 'cursor-pointer' : ''} select-none group`}
+      {...(onOpenModal ? svgButtonProps(ed('ccart.title'), () => onOpenModal(), true) : {})}
     >
       {/* Invisible Expanded Hitbox */}
       <rect
