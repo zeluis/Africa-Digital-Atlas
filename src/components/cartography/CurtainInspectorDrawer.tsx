@@ -87,8 +87,17 @@ export const CurtainInspectorDrawer: React.FC<CurtainInspectorDrawerProps> = ({
           >
             {/* Mobile Tactile Grab Handle */}
             <div
+              role="button"
+              tabIndex={0}
+              aria-label={e('tap_to_close')}
               onClick={onCloseDossier}
-              className="lg:hidden pt-2.5 pb-1 flex justify-center cursor-grab shrink-0"
+              onKeyDown={(ev) => {
+                if (ev.key === 'Enter' || ev.key === ' ') {
+                  ev.preventDefault();
+                  onCloseDossier();
+                }
+              }}
+              className="lg:hidden pt-2.5 pb-1 flex justify-center cursor-grab focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 shrink-0"
               title={e('tap_to_close')}
             >
               <div className="w-12 h-1.5 bg-stone-300 dark:bg-stone-700 rounded-full" />

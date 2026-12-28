@@ -365,10 +365,18 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
             {/* Country Color Legend Badges */}
             <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800/80 flex flex-wrap items-center justify-center gap-3">
               {countryDossiers.map(cd => (
-                <div 
+                <div
                   key={cd.country.id}
+                  role={onSelectCountry ? 'button' : undefined}
+                  tabIndex={onSelectCountry ? 0 : undefined}
                   onClick={() => onSelectCountry?.(cd.country.id)}
-                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all cursor-pointer"
+                  onKeyDown={(e) => {
+                    if (onSelectCountry && (e.key === 'Enter' || e.key === ' ')) {
+                      e.preventDefault();
+                      onSelectCountry(cd.country.id);
+                    }
+                  }}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-all cursor-pointer"
                 >
                   <span className={`w-3 h-3 rounded-full shrink-0 shadow-xs ${cd.color.dotClass}`} />
                   <CountryFlag entityId={cd.country.id} size="sm" />

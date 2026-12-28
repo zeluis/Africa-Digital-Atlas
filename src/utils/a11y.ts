@@ -73,3 +73,30 @@ export function subscribeDarkTheme(listener: () => void): () => void {
     }
   };
 }
+
+/**
+ * Shared accessible button props for interactive SVG `<g>` hotspots.
+ * Adds role="button", tabIndex={0}, aria-label, and Enter/Space activation.
+ */
+export function svgButtonProps(
+  label: string,
+  onActivate: (e?: React.MouseEvent<SVGGElement>) => void,
+  stopPropagation = false
+): React.SVGProps<SVGGElement> {
+  return {
+    role: 'button',
+    tabIndex: 0,
+    'aria-label': label,
+    onClick: (e) => {
+      if (stopPropagation) e.stopPropagation();
+      onActivate(e);
+    },
+    onKeyDown: (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (stopPropagation) e.stopPropagation();
+        onActivate();
+      }
+    },
+  };
+}

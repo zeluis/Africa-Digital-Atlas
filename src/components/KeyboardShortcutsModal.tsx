@@ -151,14 +151,23 @@ export const KeyboardShortcutsModal: React.FC<KeyboardShortcutsModalProps> = ({
                     {category.items.map((item, itemIdx) => (
                       <div
                         key={itemIdx}
+                        role={item.action ? 'button' : undefined}
+                        tabIndex={item.action ? 0 : undefined}
                         onClick={() => {
                           if (item.action) {
                             item.action();
                             onClose();
                           }
                         }}
+                        onKeyDown={(e) => {
+                          if (item.action && (e.key === 'Enter' || e.key === ' ')) {
+                            e.preventDefault();
+                            item.action();
+                            onClose();
+                          }
+                        }}
                         className={`flex items-center justify-between p-2.5 rounded-xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 text-xs transition-colors ${
-                          item.action ? 'hover:border-amber-400/60 dark:hover:border-amber-600/60 hover:bg-amber-50/30 dark:hover:bg-amber-950/20 cursor-pointer' : ''
+                          item.action ? 'hover:border-amber-400/60 dark:hover:border-amber-600/60 hover:bg-amber-50/30 dark:hover:bg-amber-950/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 cursor-pointer' : ''
                         }`}
                       >
                         <span className="text-zinc-700 dark:text-zinc-300 font-medium truncate pr-2">

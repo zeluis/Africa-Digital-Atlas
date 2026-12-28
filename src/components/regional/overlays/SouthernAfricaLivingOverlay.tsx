@@ -1,5 +1,5 @@
 import React from 'react';
-import { RegionalOverlayProps } from './WesternAfricaLivingOverlay';
+import { RegionalOverlayProps, regionalHubGroupProps } from './WesternAfricaLivingOverlay';
 import { useLocaleNamespace } from '../../../i18n/LanguageContext';
 
 export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
@@ -8,13 +8,7 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
 }) => {
   const ed = useLocaleNamespace('editorial');
   const r = (k: string) => ed(`rlc.${k}`);
-  const hub = (id: string, countryCode: string) => ({
-    title: r(`${id}.t`),
-    category: r(`${id}.c`),
-    description: r(`${id}.d`),
-    metric: r(`${id}.m`),
-    countryCode,
-  });
+  const hubProps = (id: string, countryCode: string) => regionalHubGroupProps(r, onSelectHub, id, countryCode);
   const showTech = themeFilter === 'all' || themeFilter === 'tech';
   const showEnergy = themeFilter === 'all' || themeFilter === 'energy';
   const showHistory = themeFilter === 'all' || themeFilter === 'history';
@@ -58,7 +52,7 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* SKA Karoo Deep Space Observatory Node */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('s_ska', 'ZAF'))}
+            {...hubProps('s_ska', 'ZAF')}
           >
             <circle cx="565" cy="880" r="18" fill="none" stroke="#7c3aed" strokeWidth="2" opacity="0.85" className="animate-radar-pulse" />
             <circle cx="565" cy="880" r="6.5" fill="#6d28d9" stroke="#ffffff" strokeWidth="2" />
@@ -70,7 +64,7 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Silicon Cape Innovation & University Cluster */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('s_cape', 'ZAF'))}
+            {...hubProps('s_cape', 'ZAF')}
           >
             <circle cx="525" cy="955" r="16" fill="none" stroke="#2563eb" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="525" cy="955" r="5.5" fill="#1d4ed8" stroke="#ffffff" strokeWidth="1.8" />
@@ -81,7 +75,7 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Johannesburg Financial & Supercomputing Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('s_jhb', 'ZAF'))}
+            {...hubProps('s_jhb', 'ZAF')}
           >
             <circle cx="622" cy="768" r="16" fill="none" stroke="#f59e0b" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="622" cy="768" r="5.5" fill="#d97706" stroke="#ffffff" strokeWidth="1.8" />
@@ -111,7 +105,7 @@ export const SouthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Namibia Green Hydrogen Valley (Lüderitz) */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('s_namibia', 'NAM'))}
+            {...hubProps('s_namibia', 'NAM')}
           >
             <circle cx="478" cy="755" r="18" fill="none" stroke="#10b981" strokeWidth="2" opacity="0.85" className="animate-radar-pulse" />
             <circle cx="478" cy="755" r="6" fill="#059669" stroke="#ffffff" strokeWidth="2" />

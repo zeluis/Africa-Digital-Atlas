@@ -1,4 +1,5 @@
 import React from 'react';
+import { svgButtonProps } from '../../utils/a11y';
 import type { SocialInfrastructureFacility } from '../../data/akpSocialInfrastructure';
 import type { HeritageSanctuarySite } from '../../data/akpCulturalReserves';
 import type { ThematicPulseNode } from '../../data/akpThematicOverlays';
@@ -52,10 +53,7 @@ export const ThematicPointOverlaysGroup: React.FC<ThematicPointOverlaysGroupProp
               e.stopPropagation();
               onHoverThematicItem?.(null);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClickThematicItem?.(hosp, e);
-            }}
+            {...svgButtonProps(hosp.name, (e) => onClickThematicItem?.(hosp, e), true)}
           >
             <circle cx="0" cy="0" r="140" fill="transparent" />
 
@@ -145,10 +143,7 @@ export const ThematicPointOverlaysGroup: React.FC<ThematicPointOverlaysGroupProp
               e.stopPropagation();
               onHoverThematicItem?.(null);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClickThematicItem?.(univ, e);
-            }}
+            {...svgButtonProps(univ.name, (e) => onClickThematicItem?.(univ, e), true)}
           >
             <circle cx="0" cy="0" r="140" fill="transparent" />
 
@@ -236,10 +231,7 @@ export const ThematicPointOverlaysGroup: React.FC<ThematicPointOverlaysGroupProp
               e.stopPropagation();
               onHoverThematicItem?.(null);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClickThematicItem?.(monument, e);
-            }}
+            {...svgButtonProps(monument.name, (e) => onClickThematicItem?.(monument, e), true)}
           >
             <circle cx="0" cy="0" r="140" fill="transparent" />
 
@@ -321,10 +313,7 @@ export const ThematicPointOverlaysGroup: React.FC<ThematicPointOverlaysGroupProp
               e.stopPropagation();
               onHoverThematicItem?.(null);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClickThematicItem?.(reserve, e);
-            }}
+            {...svgButtonProps(reserve.name, (e) => onClickThematicItem?.(reserve, e), true)}
           >
             <circle cx="0" cy="0" r="140" fill="transparent" />
 
@@ -415,10 +404,7 @@ export const ThematicPointOverlaysGroup: React.FC<ThematicPointOverlaysGroupProp
               e.stopPropagation();
               onHoverThematicItem?.(null);
             }}
-            onClick={(e) => {
-              e.stopPropagation();
-              onClickThematicItem?.(node, e);
-            }}
+            {...svgButtonProps(node.label, (e) => onClickThematicItem?.(node, e), true)}
           >
             {/* Large Invisible Hitbox (Radius 160) */}
             <circle cx="0" cy="0" r="160" fill="transparent" />

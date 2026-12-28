@@ -1,5 +1,5 @@
 import React from 'react';
-import { RegionalOverlayProps } from './WesternAfricaLivingOverlay';
+import { RegionalOverlayProps, regionalHubGroupProps } from './WesternAfricaLivingOverlay';
 import { useLocaleNamespace } from '../../../i18n/LanguageContext';
 
 export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
@@ -8,13 +8,7 @@ export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
 }) => {
   const ed = useLocaleNamespace('editorial');
   const r = (k: string) => ed(`rlc.${k}`);
-  const hub = (id: string, countryCode: string) => ({
-    title: r(`${id}.t`),
-    category: r(`${id}.c`),
-    description: r(`${id}.d`),
-    metric: r(`${id}.m`),
-    countryCode,
-  });
+  const hubProps = (id: string, countryCode: string) => regionalHubGroupProps(r, onSelectHub, id, countryCode);
   const showTech = themeFilter === 'all' || themeFilter === 'tech';
   const showEnergy = themeFilter === 'all' || themeFilter === 'energy';
   const showHistory = themeFilter === 'all' || themeFilter === 'history';
@@ -29,7 +23,7 @@ export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Benban Solar Park (Aswan, Egypt - 1.8 GW) Concentric Radiance */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('n_benban', 'EGY'))}
+            {...hubProps('n_benban', 'EGY')}
           >
             <circle cx="672" cy="228" r="20" fill="none" stroke="#f59e0b" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="672" cy="228" r="6" fill="#f59e0b" stroke="#ffffff" strokeWidth="2" />
@@ -41,7 +35,7 @@ export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Noor Ouarzazate Solar Complex (Morocco - World's Largest Concentrated Solar Power) */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('n_noor', 'MAR'))}
+            {...hubProps('n_noor', 'MAR')}
           >
             <circle cx="248" cy="142" r="18" fill="none" stroke="#ea580c" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="248" cy="142" r="6" fill="#ea580c" stroke="#ffffff" strokeWidth="2" />
@@ -83,7 +77,7 @@ export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Cairo Space Agency & New Capital AI Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('n_cairo', 'EGY'))}
+            {...hubProps('n_cairo', 'EGY')}
           >
             {/* Orbital Radiating Arcs */}
             <path
@@ -118,7 +112,7 @@ export const NorthernAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Algiers Innovation Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('n_algiers', 'DZA'))}
+            {...hubProps('n_algiers', 'DZA')}
           >
             <circle cx="362" cy="68" r="15" fill="none" stroke="#7c3aed" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="362" cy="68" r="5.5" fill="#7c3aed" stroke="#ffffff" strokeWidth="1.8" />

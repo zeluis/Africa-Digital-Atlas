@@ -90,6 +90,9 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
           return (
             <div
               key={adm.id}
+              role="button"
+              tabIndex={0}
+              aria-pressed={isAdmSelected}
               onMouseEnter={() => {
                 setHoveredAdmin1({ id: adm.id, name: adm.name, countryId: adm.iso3 || '' });
                 setHoveredEntityId(adm.iso3 || null);
@@ -98,7 +101,13 @@ export const DeckInspectorTab: React.FC<DeckInspectorTabProps> = ({
                 setHoveredAdmin1(null);
               }}
               onClick={() => handleAdmin1Focus(adm)}
-              className={`flex items-center justify-between p-2 rounded-xl border transition-all cursor-pointer ${
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  handleAdmin1Focus(adm);
+                }
+              }}
+              className={`flex items-center justify-between p-2 rounded-xl border transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
                 isAdmSelected
                   ? 'bg-emerald-500/15 border-emerald-500 text-emerald-950 dark:text-emerald-100 shadow-xs'
                   : isAdmHovered
@@ -213,8 +222,17 @@ export const DeckLayersTab: React.FC<DeckLayersTabProps> = ({
         return (
           <div
             key={item.key}
+            role="button"
+            tabIndex={0}
+            aria-pressed={active}
             onClick={() => handleToggleLayer(item.key)}
-            className={`flex items-center justify-between p-2 sm:p-2.5 rounded-xl border transition-all cursor-pointer select-none ${
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                handleToggleLayer(item.key);
+              }
+            }}
+            className={`flex items-center justify-between p-2 sm:p-2.5 rounded-xl border transition-all cursor-pointer select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500 ${
               active
                 ? 'bg-cyan-50/70 dark:bg-cyan-950/30 border-cyan-500/40 text-zinc-900 dark:text-zinc-100 shadow-xs'
                 : 'bg-white/60 dark:bg-zinc-900/50 border-zinc-200/80 dark:border-zinc-800/80 opacity-70 hover:opacity-100 text-zinc-700 dark:text-zinc-300'

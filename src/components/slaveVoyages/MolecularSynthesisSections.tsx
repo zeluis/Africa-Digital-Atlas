@@ -160,8 +160,16 @@ export const MolecularSynthesisSection: React.FC<MolecularSynthesisSectionProps>
           {filteredCitations.map((cit) => (
             <div
               key={cit.id}
+              role="button"
+              tabIndex={0}
               onClick={() => onSelectCitation(cit)}
-              className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500 transition-all cursor-pointer space-y-2.5 group"
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  onSelectCitation(cit);
+                }
+              }}
+              className="p-5 rounded-2xl bg-zinc-50 dark:bg-zinc-950/70 border border-zinc-200 dark:border-zinc-800 hover:border-indigo-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 transition-all cursor-pointer space-y-2.5 group"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="px-2 py-0.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-3xs font-mono font-bold border border-indigo-500/20">

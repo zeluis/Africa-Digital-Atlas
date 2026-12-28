@@ -1,4 +1,5 @@
 import React from 'react';
+import { svgButtonProps } from '../../utils/a11y';
 import type { PreColonialEntity } from '../../data/archivalCartographyData';
 import { AFRICA_FINAL_TRANSFORM } from '../../data/africaFinalGeometry';
 
@@ -86,10 +87,7 @@ export const PreColonialKingdomBeaconsLayer: React.FC<PreColonialKingdomBeaconsL
           opacity={beaconOpacity}
           onMouseDown={(e) => e.stopPropagation()}
           onPointerDown={(e) => e.stopPropagation()}
-          onClick={(e) => {
-            e.stopPropagation();
-            onSelectEntity(entity);
-          }}
+          {...svgButtonProps(entity.name, () => onSelectEntity(entity), true)}
           onMouseEnter={() => onHoverEntity(entity)}
           onMouseLeave={() => onHoverEntity(null)}
         >

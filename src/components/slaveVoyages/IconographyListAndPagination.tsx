@@ -25,8 +25,16 @@ export const IconographyListView: React.FC<IconographyListViewProps> = ({
       {illustrations.map((item, idx) => (
         <div
           key={item.objectId}
+          role="button"
+          tabIndex={0}
           onClick={() => onSelectIllustration(item)}
-          className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-stone-50/50 dark:hover:bg-stone-900/30 transition-colors cursor-pointer group"
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              onSelectIllustration(item);
+            }
+          }}
+          className="p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 hover:bg-stone-50/50 dark:hover:bg-stone-900/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-amber-500 transition-colors cursor-pointer group"
         >
           <div className="flex items-center gap-4 flex-1">
             {/* Tiny Image Thumbnail with Progressive LQIP */}

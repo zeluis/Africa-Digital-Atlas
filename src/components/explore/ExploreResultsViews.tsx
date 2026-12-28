@@ -247,8 +247,15 @@ export const ExploreResultsViews: React.FC<ExploreResultsViewsProps> = ({
                 return (
                   <tr
                     key={entity.id}
+                    tabIndex={0}
                     onClick={() => onSelectCountry(entity.id)}
-                    className="hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 cursor-pointer transition-colors"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        onSelectCountry(entity.id);
+                      }
+                    }}
+                    className="hover:bg-emerald-50/50 dark:hover:bg-emerald-950/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-emerald-500 cursor-pointer transition-colors"
                   >
                     <td className="py-3.5 px-4">
                       <div className="flex items-center gap-3">

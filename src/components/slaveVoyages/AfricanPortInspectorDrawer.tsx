@@ -416,10 +416,18 @@ export const AfricanPortInspectorDrawer: React.FC<AfricanPortInspectorDrawerProp
                       return (
                         <div
                           key={`net-${np.id}`}
+                          role="button"
+                          tabIndex={0}
                           onClick={() => onSelectPort(np)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              onSelectPort(np);
+                            }
+                          }}
                           onMouseEnter={() => onHoverRegion(np.region)}
                           onMouseLeave={() => onHoverRegion(null)}
-                          className="p-3 rounded-2xl bg-stone-50 hover:bg-amber-50 dark:bg-stone-950 dark:hover:bg-amber-950/30 border border-stone-200 dark:border-stone-800 hover:border-amber-400 transition-all cursor-pointer flex items-center justify-between gap-3 group"
+                          className="p-3 rounded-2xl bg-stone-50 hover:bg-amber-50 dark:bg-stone-950 dark:hover:bg-amber-950/30 border border-stone-200 dark:border-stone-800 hover:border-amber-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 transition-all cursor-pointer flex items-center justify-between gap-3 group"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
                             <svg width="10" height="10" viewBox="0 0 10 10" className="shrink-0" aria-hidden="true">

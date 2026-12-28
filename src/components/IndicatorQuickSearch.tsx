@@ -265,7 +265,7 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
           </div>
 
           {/* Scrollable list */}
-          <div ref={listRef} className="overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800/50 flex-1">
+          <div ref={listRef} role="listbox" className="overflow-y-auto divide-y divide-zinc-100 dark:divide-zinc-800/50 flex-1">
             {filteredIndicators.length > 0 ? (
               filteredIndicators.map((ind, idx) => {
                 const isSelected = ind.id === selectedIndicatorId;
@@ -275,6 +275,8 @@ export const IndicatorQuickSearch: React.FC<IndicatorQuickSearchProps> = ({
                 return (
                   <div
                     key={ind.id}
+                    role="option"
+                    aria-selected={isSelected}
                     onClick={() => handleSelect(ind)}
                     onMouseEnter={() => setHighlightedIndex(idx)}
                     className={`px-4 py-3 cursor-pointer flex items-start justify-between gap-3 transition-colors ${

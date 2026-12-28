@@ -1,5 +1,5 @@
 import React from 'react';
-import { RegionalOverlayProps } from './WesternAfricaLivingOverlay';
+import { RegionalOverlayProps, regionalHubGroupProps } from './WesternAfricaLivingOverlay';
 import { useLocaleNamespace } from '../../../i18n/LanguageContext';
 
 export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
@@ -8,13 +8,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
 }) => {
   const ed = useLocaleNamespace('editorial');
   const r = (k: string) => ed(`rlc.${k}`);
-  const hub = (id: string, countryCode: string) => ({
-    title: r(`${id}.t`),
-    category: r(`${id}.c`),
-    description: r(`${id}.d`),
-    metric: r(`${id}.m`),
-    countryCode,
-  });
+  const hubProps = (id: string, countryCode: string) => regionalHubGroupProps(r, onSelectHub, id, countryCode);
   const showTech = themeFilter === 'all' || themeFilter === 'tech';
   const showEnergy = themeFilter === 'all' || themeFilter === 'energy';
   const showClimate = themeFilter === 'all' || themeFilter === 'climate';
@@ -50,7 +44,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Nairobi (Silicon Savannah) Megahub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_nairobi', 'KEN'))}
+            {...hubProps('e_nairobi', 'KEN')}
           >
             <circle cx="716" cy="495" r="18" fill="none" stroke="#f97316" strokeWidth="2" opacity="0.85" className="animate-radar-pulse" />
             <circle cx="716" cy="495" r="6" fill="#ea580c" stroke="#ffffff" strokeWidth="2" />
@@ -62,7 +56,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Kigali Green City & Norrsken Tech Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_kigali', 'RWA'))}
+            {...hubProps('e_kigali', 'RWA')}
           >
             <circle cx="644" cy="502" r="15" fill="none" stroke="#10b981" strokeWidth="1.8" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="644" cy="502" r="5.5" fill="#059669" stroke="#ffffff" strokeWidth="1.8" />
@@ -73,7 +67,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Addis Ababa Aerospace & Aviation Hub */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_addis', 'ETH'))}
+            {...hubProps('e_addis', 'ETH')}
           >
             <circle cx="736" cy="387" r="16" fill="none" stroke="#3b82f6" strokeWidth="2" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="736" cy="387" r="5.5" fill="#2563eb" stroke="#ffffff" strokeWidth="1.8" />
@@ -103,7 +97,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Olkaria Geothermal Megaplex */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_olkaria', 'KEN'))}
+            {...hubProps('e_olkaria', 'KEN')}
           >
             <circle cx="710" cy="495" r="15" fill="none" stroke="#f59e0b" strokeWidth="2" opacity="0.85" className="animate-radar-pulse" />
             <circle cx="710" cy="495" r="5.5" fill="#d97706" stroke="#ffffff" strokeWidth="1.8" />
@@ -114,7 +108,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Lake Turkana Wind Park */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_turkana', 'KEN'))}
+            {...hubProps('e_turkana', 'KEN')}
           >
             <circle cx="720" cy="440" r="5.5" fill="#06b6d4" stroke="#ffffff" strokeWidth="1.8" />
             <rect x="730" y="432" width="112" height="17" rx="3.5" fill="#ffffff" fillOpacity="0.92" stroke="#06b6d4" strokeWidth="1" />
@@ -142,7 +136,7 @@ export const EasternAfricaLivingOverlay: React.FC<RegionalOverlayProps> = ({
           {/* Victoria (Seychelles) Blue Economy Anchor */}
           <g 
             className="cursor-pointer hover:opacity-80 transition-opacity"
-            onClick={() => onSelectHub?.(hub('e_seychelles', 'SYC'))}
+            {...hubProps('e_seychelles', 'SYC')}
           >
             <circle cx="911" cy="531" r="14" fill="none" stroke="#0ea5e9" strokeWidth="1.8" opacity="0.8" className="animate-radar-pulse" />
             <circle cx="911" cy="531" r="5" fill="#0284c7" stroke="#ffffff" strokeWidth="1.8" />

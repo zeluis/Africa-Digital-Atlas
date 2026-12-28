@@ -1725,4 +1725,53 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
     expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
   });
+
+  it('Wave 70: enforces keyboard/ARIA parity on clickable non-button controls and preserves canonical seed data', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    expect(read('src', 'components', 'IndicatorQuickSearch.tsx')).toContain('role="listbox"');
+    expect(read('src', 'components', 'IndicatorQuickSearch.tsx')).toContain('role="option"');
+    expect(read('src', 'components', 'KeyboardShortcutsModal.tsx')).toContain("role={item.action ? 'button' : undefined}");
+    expect(read('src', 'components', 'MultiCountryRadarMatrix.tsx')).toContain("role={onSelectCountry ? 'button' : undefined}");
+    expect(read('src', 'components', 'cartography', 'CurtainInspectorDrawer.tsx')).toContain("aria-label={e('tap_to_close')}");
+    const deckTabs = read('src', 'components', 'cartography', 'DeckInspectorAndLayersTabs.tsx');
+    expect(deckTabs).toContain('aria-pressed={isAdmSelected}');
+    expect(deckTabs).toContain('aria-pressed={active}');
+    expect(read('src', 'components', 'explore', 'ExploreResultsViews.tsx')).toContain('focus-visible:ring-inset focus-visible:ring-emerald-500');
+    expect(read('src', 'components', 'slaveVoyages', 'AfricanPortInspectorDrawer.tsx')).toContain('focus-visible:ring-2 focus-visible:ring-amber-500');
+    expect(read('src', 'components', 'slaveVoyages', 'IconographyListAndPagination.tsx')).toContain('focus-visible:ring-inset focus-visible:ring-amber-500');
+    expect(read('src', 'components', 'slaveVoyages', 'MolecularSynthesisSections.tsx')).toContain('focus-visible:ring-2 focus-visible:ring-indigo-500');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+
+  it('Wave 71: shares svgButtonProps & regionalHubGroupProps across 24 regional hub nodes and thematic/kingdom SVG beacons', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    expect(read('src', 'utils', 'a11y.ts')).toContain('export function svgButtonProps(');
+
+    for (const file of [
+      'WesternAfricaLivingOverlay.tsx',
+      'CentralAfricaLivingOverlay.tsx',
+      'EasternAfricaLivingOverlay.tsx',
+      'NorthernAfricaLivingOverlay.tsx',
+      'SouthernAfricaLivingOverlay.tsx',
+    ]) {
+      const src = read('src', 'components', 'regional', 'overlays', file);
+      expect(src).toContain('regionalHubGroupProps');
+      expect(src).not.toContain('onClick={() => onSelectHub?.(');
+    }
+
+    const thematicSrc = read('src', 'components', 'thematic', 'ThematicPointOverlaysGroup.tsx');
+    expect((thematicSrc.match(/\.\.\.svgButtonProps\(/g) || []).length).toBe(5);
+
+    const beaconsSrc = read('src', 'components', 'cartography', 'PreColonialKingdomBeaconsLayer.tsx');
+    expect(beaconsSrc).toContain('...svgButtonProps(entity.name,');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
 });
