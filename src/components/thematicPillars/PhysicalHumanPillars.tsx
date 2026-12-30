@@ -39,6 +39,29 @@ export interface PillarSectionCommonProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const C_AMBER_BTN = 'p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer';
+const C_LBL_500 = 'text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase';
+const C_LBL_600 = 'text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase';
+const C_ROW_B = 'flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3';
+const C_TILE_2XL = 'p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800';
+const C_TILE_XL = 'p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800';
+const C_FOOT_ROW = 'flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold';
+const C_TITLE_2XS = 'text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate';
+const C_HDR_WRAP = 'flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3';
+const C_CARD = 'rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-4 shadow-sm';
+const C_H3_XL = 'text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2';
+const C_EM_BOX = 'p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40';
+const C_IN_BOX = 'p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40';
+const C_NOTE = 'text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800';
+const C_H4_ICO = 'font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2';
+const C_H4_MD = 'font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display';
+const C_VAL_SM = 'text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1';
+const C_VAL_BASE = 'text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1';
+const C_BAR_BG = 'w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden';
+const C_BODY = 'text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed';
+const C_VAL_MONO = 'text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5';
+const C_H4_SM = 'font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display';
+
 function formatPctMetric(rawFact: string | undefined, indicatorValue: number | null): string {
   if (rawFact && rawFact.trim().length > 0) return rawFact;
   if (indicatorValue !== null && Number.isFinite(indicatorValue)) {
@@ -82,24 +105,24 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+            <div className={C_HDR_WRAP}>
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                   {ph('geo_eyebrow')}
                 </span>
-                <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+                <h3 className={C_H3_XL}>
                   <Compass className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{ph('geo_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className={C_BODY}>
               {ph('geo_desc').replace('{name}', currentEntity.name)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+          <div className={C_FOOT_ROW}>
             <span className="text-zinc-700 dark:text-zinc-300">
               {currentEntity.landAreaKm2 ? ph('geo_surface_val').replace('{area}', fmtNum(currentEntity.landAreaKm2)) : ph('geo_surface_na')}
             </span>
@@ -124,7 +147,7 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                     {ph('geo_mat_eyebrow')}
                   </span>
-                  <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                  <h4 className={C_H4_MD}>
                     {ph('geo_mat_title')}
                   </h4>
                 </div>
@@ -142,16 +165,16 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-center">
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_capital')}</div>
+            <div className={C_EM_BOX}>
+              <div className={C_LBL_600}>{ph('lbl_capital')}</div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">{headerData?.capital || currentEntity.capital || '—'}</div>
             </div>
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_forest')}</div>
+            <div className={C_EM_BOX}>
+              <div className={C_LBL_600}>{ph('lbl_forest')}</div>
               <div className="text-xs font-bold font-mono text-emerald-700 dark:text-emerald-400 mt-0.5">{forestCoverDisplay}</div>
             </div>
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40">
-              <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_coastline')}</div>
+            <div className={C_EM_BOX}>
+              <div className={C_LBL_600}>{ph('lbl_coastline')}</div>
               <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate mt-0.5">{coastlineDisplay}</div>
             </div>
           </div>
@@ -161,10 +184,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 space-y-6">
           <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-5 shadow-sm">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+            <div className={C_ROW_B}>
               <div className="flex items-center gap-2">
                 <Globe2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={C_H4_SM}>
                   {ph('geo_sil_h4')}
                 </h4>
               </div>
@@ -176,26 +199,26 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
             </div>
 
             <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('geo_center')}</div>
+              <div className={C_TILE_XL}>
+                <div className={C_LBL_600}>{ph('geo_center')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {silhouette?.geoCenter ? `${silhouette.geoCenter.lat.toFixed(2)}°N, ${silhouette.geoCenter.lng.toFixed(2)}°E` : tOr('pillars.status_documented', 'Documented')}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{tOr('country.capital_city', 'Capital City')}</div>
+              <div className={C_TILE_XL}>
+                <div className={C_LBL_600}>{tOr('country.capital_city', 'Capital City')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {headerData?.capital || currentEntity.capital || '—'}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_subregion')}</div>
+              <div className={C_TILE_XL}>
+                <div className={C_LBL_600}>{ph('lbl_subregion')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {currentEntity.subregion}
                 </div>
               </div>
-              <div className="p-3 rounded-xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-600 dark:text-zinc-400 uppercase">{ph('lbl_timezone')}</div>
+              <div className={C_TILE_XL}>
+                <div className={C_LBL_600}>{ph('lbl_timezone')}</div>
                 <div className="font-mono font-bold text-zinc-800 dark:text-zinc-200 mt-0.5">
                   {timezoneDisplay}
                 </div>
@@ -206,10 +229,10 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
 
         <div className="lg:col-span-7 space-y-6">
           <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-7 space-y-5 shadow-sm">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+            <div className={C_ROW_B}>
               <div className="flex items-center gap-2">
                 <Layers className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={C_H4_SM}>
                   {ph('geo_basins_h4')}
                 </h4>
               </div>
@@ -230,21 +253,21 @@ export const GeographyPillarSection: React.FC<PillarSectionCommonProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_canopy')}</span>
-                  <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
+                  <span className={C_VAL_BASE}>
                     {forestCoverDisplay}
                   </span>
                   <span className="text-3xs text-zinc-500 mt-1">WDI AG.LND.FRST.ZS</span>
                 </div>
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_agri')}</span>
-                  <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
+                  <span className={C_VAL_BASE}>
                     {arableLandDisplay}
                   </span>
                   <span className="text-3xs text-zinc-500 mt-1">WDI AG.LND.AGRI.ZS</span>
                 </div>
                 <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 flex flex-col justify-between ${calmClass}`}>
                   <span className="text-3xs uppercase font-mono text-zinc-500">{ph('geo_coast_status')}</span>
-                  <span className="text-base font-extrabold font-mono text-zinc-900 dark:text-zinc-100 mt-1">
+                  <span className={C_VAL_BASE}>
                     {silhouette?.shapeType === 'landlocked' ? ph('landlocked') : (currentEntity.facts?.coastline || ph('littoral_reach'))}
                   </span>
                   <span className="text-3xs text-zinc-500 mt-1">{ph('geo_waters_sub')}</span>
@@ -306,24 +329,24 @@ export const HistoryPillarSection: React.FC<
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+            <div className={C_HDR_WRAP}>
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                   {ph('hist_eyebrow')}
                 </span>
-                <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+                <h3 className={C_H3_XL}>
                   <Landmark className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>{ph('hist_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className={C_BODY}>
               {ph('hist_desc')}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+          <div className={C_FOOT_ROW}>
             <span className="text-amber-800 dark:text-amber-300">
               {ph('hist_proclaimed').replace('{date}', String(independenceDisplay))}
             </span>
@@ -345,7 +368,7 @@ export const HistoryPillarSection: React.FC<
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
                     {ph('hist_arc_eyebrow')}
                   </span>
-                  <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                  <h4 className={C_H4_MD}>
                     {ph('hist_arc_title')}
                   </h4>
                 </div>
@@ -371,9 +394,9 @@ export const HistoryPillarSection: React.FC<
             <button
               type="button"
               onClick={() => onNavigateTab?.('slave-trade')}
-              className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
+              className={C_AMBER_BTN}
             >
-              <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
+              <div className={C_TITLE_2XS}>
                 {ph('tile_voyages_t')}
               </div>
               <div className="text-3xs text-zinc-500 truncate">{ph('tile_voyages_s')}</div>
@@ -382,9 +405,9 @@ export const HistoryPillarSection: React.FC<
             <button
               type="button"
               onClick={() => onNavigateTab?.(kingdomsRoute)}
-              className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
+              className={C_AMBER_BTN}
             >
-              <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
+              <div className={C_TITLE_2XS}>
                 {ph('tile_kingdoms_t')}
               </div>
               <div className="text-3xs text-zinc-500 truncate">{ph('tile_kingdoms_s')}</div>
@@ -393,9 +416,9 @@ export const HistoryPillarSection: React.FC<
             <button
               type="button"
               onClick={() => onNavigateTab?.('african-development-foundations')}
-              className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
+              className={C_AMBER_BTN}
             >
-              <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
+              <div className={C_TITLE_2XS}>
                 {ph('tile_foundations_t')}
               </div>
               <div className="text-3xs text-zinc-500 truncate">{ph('tile_foundations_s')}</div>
@@ -404,9 +427,9 @@ export const HistoryPillarSection: React.FC<
             <button
               type="button"
               onClick={() => onNavigateTab?.('research-directory')}
-              className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 hover:bg-amber-100/50 dark:hover:bg-zinc-800 border border-amber-200/70 dark:border-amber-900/40 text-left transition-all group cursor-pointer"
+              className={C_AMBER_BTN}
             >
-              <div className="text-2xs font-bold text-zinc-900 dark:text-zinc-100 font-display truncate">
+              <div className={C_TITLE_2XS}>
                 {ph('tile_dir_t')}
               </div>
               <div className="text-3xs text-zinc-500 truncate">{ph('tile_dir_s')}</div>
@@ -418,10 +441,10 @@ export const HistoryPillarSection: React.FC<
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-5 space-y-6">
           <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-5 shadow-sm">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+            <div className={C_ROW_B}>
               <div className="flex items-center gap-2">
                 <Award className="w-4 h-4 text-amber-500" />
-                <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={C_H4_SM}>
                   {ph('hist_const_h4')}
                 </h4>
               </div>
@@ -431,7 +454,7 @@ export const HistoryPillarSection: React.FC<
             <div className="space-y-3 text-xs">
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_indep_lbl')}</div>
-                <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
+                <div className={C_VAL_SM}>
                   {independenceDisplay}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -441,7 +464,7 @@ export const HistoryPillarSection: React.FC<
 
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_un_lbl')}</div>
-                <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
+                <div className={C_VAL_SM}>
                   {unMemberDisplay}
                 </div>
                 <div className="text-2xs text-zinc-600 dark:text-zinc-400 mt-1">
@@ -453,7 +476,7 @@ export const HistoryPillarSection: React.FC<
 
               <div className={`p-3.5 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 ${calmClass}`}>
                 <div className="text-3xs font-mono text-zinc-500 uppercase">{ph('hist_gov_lbl')}</div>
-                <div className="text-sm font-extrabold font-display text-zinc-900 dark:text-zinc-100 mt-1">
+                <div className={C_VAL_SM}>
                   {headerData?.governmentType || currentEntity.governmentType
                     ? translateEditorialLookup(
                         GOVERNMENT_TYPE_KEY,
@@ -535,24 +558,24 @@ export const PeoplePillarSection: React.FC<
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+            <div className={C_HDR_WRAP}>
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                   {ph('peop_eyebrow')}
                 </span>
-                <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+                <h3 className={C_H3_XL}>
                   <Users className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0" />
                   <span>{ph('peop_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className={C_BODY}>
               {ph('peop_desc').replace('{name}', currentEntity.name)}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+          <div className={C_FOOT_ROW}>
             <span className="text-zinc-800 dark:text-zinc-200">
               {populationDisplay !== '—' ? ph('peop_pop_val').replace('{pop}', populationDisplay) : ph('peop_pop_na')}
             </span>
@@ -585,7 +608,7 @@ export const PeoplePillarSection: React.FC<
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-indigo-700 dark:text-indigo-400 block">
                     {ph('peop_yth_eyebrow')}
                   </span>
-                  <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                  <h4 className={C_H4_MD}>
                     {ph('peop_yth_title')}
                   </h4>
                 </div>
@@ -601,16 +624,16 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <div className="grid grid-cols-3 gap-2 pt-2 border-t border-indigo-200/60 dark:border-indigo-800/40 text-center">
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_med_age')}</div>
+            <div className={C_IN_BOX}>
+              <div className={C_LBL_500}>{ph('lbl_med_age')}</div>
               <div className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400 mt-0.5">{medianAgeDisplay}</div>
             </div>
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_urban')}</div>
+            <div className={C_IN_BOX}>
+              <div className={C_LBL_500}>{ph('lbl_urban')}</div>
               <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">{urbanDisplay}</div>
             </div>
-            <div className="p-2 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-indigo-200/70 dark:border-indigo-900/40">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('lbl_life_exp')}</div>
+            <div className={C_IN_BOX}>
+              <div className={C_LBL_500}>{ph('lbl_life_exp')}</div>
               <div className="text-xs font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">{lifeExpShort}</div>
             </div>
           </div>
@@ -618,9 +641,9 @@ export const PeoplePillarSection: React.FC<
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-            <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+        <div className={C_CARD}>
+          <div className={C_ROW_B}>
+            <h4 className={C_H4_ICO}>
               <Sparkles className="w-4 h-4 text-indigo-500" />
               {ph('peop_cohorts_h4')}
             </h4>
@@ -633,7 +656,7 @@ export const PeoplePillarSection: React.FC<
                 <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_youth')}</span>
                 <span className="font-mono text-indigo-600 dark:text-indigo-400">~60%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+              <div className={C_BAR_BG}>
                 <div className="h-full bg-indigo-500 rounded-full w-[60%]" />
               </div>
             </div>
@@ -643,7 +666,7 @@ export const PeoplePillarSection: React.FC<
                 <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_work')}</span>
                 <span className="font-mono text-emerald-600 dark:text-emerald-400">~36%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+              <div className={C_BAR_BG}>
                 <div className="h-full bg-emerald-500 rounded-full w-[36%]" />
               </div>
             </div>
@@ -653,20 +676,20 @@ export const PeoplePillarSection: React.FC<
                 <span className="text-zinc-600 dark:text-zinc-400">{ph('peop_cohort_elders')}</span>
                 <span className="font-mono text-amber-600 dark:text-amber-400">~4%</span>
               </div>
-              <div className="w-full h-2 rounded-full bg-zinc-100 dark:bg-zinc-800 overflow-hidden">
+              <div className={C_BAR_BG}>
                 <div className="h-full bg-amber-500 rounded-full w-[4%]" />
               </div>
             </div>
           </div>
 
-          <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <p className={C_NOTE}>
             {ph('peop_cohorts_foot').replace('{name}', currentEntity.name).replace('{age}', medianAgeDisplay)}
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-            <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+        <div className={C_CARD}>
+          <div className={C_ROW_B}>
+            <h4 className={C_H4_ICO}>
               <Building className="w-4 h-4 text-emerald-500" />
               {ph('peop_urb_h4')}
             </h4>
@@ -674,22 +697,22 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <div className="space-y-3">
-            <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_cap_conurb')}</div>
+            <div className={C_TILE_2XL}>
+              <div className={C_LBL_500}>{ph('peop_cap_conurb')}</div>
               <div className="text-sm font-bold text-zinc-900 dark:text-zinc-100 mt-0.5">
                 {headerData?.capital || currentEntity.capital || '—'}
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_urb_share')}</div>
-                <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+              <div className={C_TILE_2XL}>
+                <div className={C_LBL_500}>{ph('peop_urb_share')}</div>
+                <div className={C_VAL_MONO}>
                   {urbanDisplay}
                 </div>
               </div>
-              <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-                <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{tOr('country.population_label', 'Population')}</div>
+              <div className={C_TILE_2XL}>
+                <div className={C_LBL_500}>{tOr('country.population_label', 'Population')}</div>
                 <div className="text-sm font-bold font-mono text-emerald-600 dark:text-emerald-400 mt-0.5">
                   {populationDisplay}
                 </div>
@@ -697,14 +720,14 @@ export const PeoplePillarSection: React.FC<
             </div>
           </div>
 
-          <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <p className={C_NOTE}>
             {ph('peop_urb_foot')}
           </p>
         </div>
 
-        <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-4 shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-            <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+        <div className={C_CARD}>
+          <div className={C_ROW_B}>
+            <h4 className={C_H4_ICO}>
               <Activity className="w-4 h-4 text-rose-500" />
               {ph('peop_hc_h4')}
             </h4>
@@ -712,22 +735,22 @@ export const PeoplePillarSection: React.FC<
           </div>
 
           <div className="space-y-3">
-            <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_le_birth')}</div>
-              <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <div className={C_TILE_2XL}>
+              <div className={C_LBL_500}>{ph('peop_le_birth')}</div>
+              <div className={C_VAL_MONO}>
                 {lifeExpFull}
               </div>
             </div>
 
-            <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900 border border-zinc-100 dark:border-zinc-800">
-              <div className="text-3xs font-mono text-zinc-500 dark:text-zinc-400 uppercase">{ph('peop_lit_rate')}</div>
-              <div className="text-sm font-bold font-mono text-zinc-900 dark:text-zinc-100 mt-0.5">
+            <div className={C_TILE_2XL}>
+              <div className={C_LBL_500}>{ph('peop_lit_rate')}</div>
+              <div className={C_VAL_MONO}>
                 {literacyDisplay}
               </div>
             </div>
           </div>
 
-          <p className="text-2xs text-zinc-500 leading-relaxed pt-2 border-t border-zinc-100 dark:border-zinc-800">
+          <p className={C_NOTE}>
             {ph('peop_hc_foot')}
           </p>
         </div>

@@ -50,7 +50,11 @@ import {
 interface LanguagesViewProps {
   onSelectCountry: (entityId: string) => void;
   initialLanguageId?: string;
+  initialTab?: LangSubTab;
+  initialFamilyId?: string;
   onSelectLanguage?: (langId: string) => void;
+  onTabChange?: (tab: LangSubTab) => void;
+  onFamilyChange?: (familyId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
@@ -69,7 +73,11 @@ const LANG_TAB_TO_GROUP: Record<LangSubTab, LangPrimaryGroup> = {
 export const LanguagesView: React.FC<LanguagesViewProps> = ({
   onSelectCountry,
   initialLanguageId,
+  initialTab,
+  initialFamilyId,
   onSelectLanguage,
+  onTabChange,
+  onFamilyChange,
   onNavigateTab
 }) => {
   useCountrySilhouettesLoaded();
@@ -82,21 +90,36 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
   const e = useLocaleNamespace('editorial');
   const resolvedInitialLang = initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? initialLanguageId : 'yoruba';
   const [activeTab, setActiveTab] = useState<LangSubTab>(() =>
-    initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? 'waveforms' : 'families'
+    initialTab ?? (initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId] ? 'waveforms' : 'families')
   );
   const [lastLabTab, setLastLabTab] = useState<'waveforms' | 'comparator' | 'typology'>('waveforms');
   const headerLoaded = useCountryHeaderDataLoaded();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedFamilyId, setSelectedFamilyId] = useState<string>('niger-congo');
+  const [selectedFamilyId, setSelectedFamilyId] = useState<string>(() => initialFamilyId || 'niger-congo');
   const [activeWaveformLangId, setActiveWaveformLangId] = useState<string>(resolvedInitialLang);
   const [selectedTypologyId, setSelectedTypologyId] = useState<string>('clicks');
 
   React.useEffect(() => {
+    if (initialTab) {
+      setActiveTab((prev) => (prev === initialTab ? prev : initialTab));
+      if (initialTab === 'waveforms' || initialTab === 'comparator' || initialTab === 'typology') {
+        setLastLabTab(initialTab);
+      }
+    }
+  }, [initialTab]);
+
+  React.useEffect(() => {
+    if (initialFamilyId) {
+      setSelectedFamilyId((prev) => (prev === initialFamilyId ? prev : initialFamilyId));
+    }
+  }, [initialFamilyId]);
+
+  React.useEffect(() => {
     if (initialLanguageId && AFRICAN_MOTHER_TONGUES[initialLanguageId]) {
       setActiveWaveformLangId(initialLanguageId);
-      setActiveTab('waveforms');
+      if (!initialTab) setActiveTab('waveforms');
     }
-  }, [initialLanguageId, motherTonguesLoaded]);
+  }, [initialLanguageId, initialTab, motherTonguesLoaded]);
 
   const allEntities = useAtlasEntities();
 
@@ -120,19 +143,23 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
     onSelectLanguage?.(langId);
   };
 
+  const handleSelectFamily = (familyId: string) => {
+    setSelectedFamilyId(familyId);
+    onFamilyChange?.(familyId);
+  };
+
   const selectSubTab = (tab: LangSubTab) => {
     setActiveTab(tab);
+    onTabChange?.(tab);
     if (tab === 'waveforms' || tab === 'comparator' || tab === 'typology') {
       setLastLabTab(tab);
     }
   };
 
   const selectPrimaryGroup = (group: LangPrimaryGroup) => {
-    if (group === 'phonetics-labs') {
-      setActiveTab(lastLabTab);
-    } else {
-      setActiveTab(group);
-    }
+    const nextTab: LangSubTab = group === 'phonetics-labs' ? lastLabTab : group;
+    setActiveTab(nextTab);
+    onTabChange?.(nextTab);
   };
 
   const primaryGroups: { id: LangPrimaryGroup; label: string; icon: React.ReactNode }[] = [
@@ -313,7 +340,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
 
                     <button
                       type="button"
-                      onClick={() => setSelectedFamilyId(family.id)}
+                      onClick={() => handleSelectFamily(family.id)}
                       aria-pressed={isFamilySelected}
                       className="text-left w-full group cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded-lg"
                     >
@@ -353,7 +380,7 @@ export const LanguagesView: React.FC<LanguagesViewProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => setSelectedFamilyId(family.id)}
+                        onClick={() => handleSelectFamily(family.id)}
                         className="text-2xs font-mono font-semibold text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded"
                       >
                         {isFamilySelected ? tOr('languages.inspecting', 'Inspecting ↓') : tOr('languages.deep_dive', 'Deep Dive')}

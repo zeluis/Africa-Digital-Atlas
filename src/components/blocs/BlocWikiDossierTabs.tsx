@@ -22,6 +22,11 @@ export interface BlocWikiDossierTabsProps {
   wikiDossier?: BlocWikiDossier;
 }
 
+const BW_CARD_SP = 'p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5';
+const BW_LIST = 'list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300';
+const BW_CARD = 'p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800';
+const BW_CELL = 'space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800';
+
 export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
   activeWikiTab,
   onChangeTab,
@@ -94,19 +99,19 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
 
       {wikiDossier && activeWikiTab === 'indicators' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
-          <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CELL}>
             <div className="font-mono text-3xs uppercase font-bold text-zinc-500">{w('customs_union')}</div>
             <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.customsUnionStatus}</div>
           </div>
-          <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CELL}>
             <div className="font-mono text-3xs uppercase font-bold text-zinc-500">{w('trade_score')}</div>
             <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.tradeIntegrationScore}</div>
           </div>
-          <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CELL}>
             <div className="font-mono text-3xs uppercase font-bold text-zinc-500">{w('intra_share')}</div>
             <div className="font-bold text-emerald-700 dark:text-emerald-400 font-mono">{wikiDossier.indicators.intraBlocTradeShare}</div>
           </div>
-          <div className="space-y-1.5 p-3 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CELL}>
             <div className="font-mono text-3xs uppercase font-bold text-zinc-500">{w('monetary')}</div>
             <div className="font-bold text-zinc-900 dark:text-zinc-100">{wikiDossier.indicators.monetaryFramework}</div>
           </div>
@@ -125,17 +130,17 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
 
       {wikiDossier && activeWikiTab === 'demographics' && (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CARD}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{tOr('country.population_label', 'Population')}</div>
             <div className="text-lg font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.demographics.estimatedPopulation}</div>
             <div className="text-3xs text-zinc-500 mt-1">{w('regional_est')}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CARD}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('urbanization')}</div>
             <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-1 font-mono">{wikiDossier.demographics.urbanizationRate}</div>
             <div className="text-3xs text-zinc-500 mt-1">{w('urban_hubs')}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CARD}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('median_age')}</div>
             <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-1 font-mono">{wikiDossier.demographics.medianAge}</div>
             <div className="text-3xs text-zinc-500 mt-1">{w('demo_profile')}</div>
@@ -155,15 +160,15 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
 
       {wikiDossier && activeWikiTab === 'geography' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CARD}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('land_territory')}</div>
             <div className="text-base font-black text-zinc-950 dark:text-white mt-1 font-mono">{wikiDossier.geography.landAreaKm2Formatted}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800">
+          <div className={BW_CARD}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('climate_zones')}</div>
             <div className="font-semibold text-zinc-800 dark:text-zinc-200 mt-1">{wikiDossier.geography.climateZones.join(', ')}</div>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('waterways')}</div>
             <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
               {wikiDossier.geography.majorWaterways.map((w, i) => (
@@ -171,7 +176,7 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('biomes')}</div>
             <ul className="list-disc list-inside space-y-0.5 text-zinc-700 dark:text-zinc-300">
               {wikiDossier.geography.dominantBiomes.map((b, i) => (
@@ -184,45 +189,45 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
 
       {wikiDossier && activeWikiTab === 'landmarks' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
               <Trees className="w-3.5 h-3.5" />
               <span>{w('reserves')}</span>
             </div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.landmarksEcology.transboundaryReserves.map((r, i) => (
                 <li key={i}>{r}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-blue-700 dark:text-blue-400 flex items-center gap-1.5">
               <Globe className="w-3.5 h-3.5" />
               <span>{w('unesco_bio')}</span>
             </div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.landmarksEcology.unescoBiospheres.map((u, i) => (
                 <li key={i}>{u}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
               <Landmark className="w-3.5 h-3.5" />
               <span>{w('notable_landmarks')}</span>
             </div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.landmarksEcology.notableLandmarks.map((l, i) => (
                 <li key={i}>{l}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-rose-700 dark:text-rose-400 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               <span>{w('eco_pressures')}</span>
             </div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.landmarksEcology.ecologicalThreats.map((t, i) => (
                 <li key={i}>{t}</li>
               ))}
@@ -233,33 +238,33 @@ export const BlocWikiDossierTabs: React.FC<BlocWikiDossierTabsProps> = ({
 
       {wikiDossier && activeWikiTab === 'institutions' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 text-xs">
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('exec_organs')}</div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.institutionsTreaties.executiveOrgans.map((o, i) => (
                 <li key={i}>{o}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('parl_bodies')}</div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.institutionsTreaties.parliamentaryOrJudicialBodies.map((p, i) => (
                 <li key={i}>{p}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('dev_banks')}</div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.institutionsTreaties.financialInstitutions.map((f, i) => (
                 <li key={i}>{f}</li>
               ))}
             </ul>
           </div>
-          <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200/80 dark:border-zinc-800 space-y-1.5">
+          <div className={BW_CARD_SP}>
             <div className="text-3xs uppercase font-mono font-bold text-zinc-500">{w('protocols')}</div>
-            <ul className="list-disc list-inside space-y-1 text-zinc-700 dark:text-zinc-300">
+            <ul className={BW_LIST}>
               {wikiDossier.institutionsTreaties.landmarkAgreements.map((a, i) => (
                 <li key={i}>{a}</li>
               ))}

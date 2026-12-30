@@ -144,7 +144,7 @@ export const CriticalMineralsMapLayer: React.FC<CriticalMineralsMapLayerProps> =
           <g
             key={node.id}
             transform={`translate(${node.svgX}, ${node.svgY})`}
-            className="cursor-pointer transition-transform duration-150 hover:scale-125 focus:outline-none"
+            className="cursor-pointer transition-transform duration-150 hover:scale-125"
             onClick={(e) => handleNodeClick(node, e)}
             role="button"
             tabIndex={0}

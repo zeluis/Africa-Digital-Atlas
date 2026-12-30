@@ -544,7 +544,7 @@ export const ActualSvgOverlayViewer: React.FC<ActualSvgOverlayViewerProps> = ({
                           key={id}
                           transform={`translate(${x}, ${y})`}
                           {...svgButtonProps(`${node.name} (${node.country})`, () => setSelectedHotspot(node), true)}
-                          className="cursor-pointer pointer-events-auto group focus-visible:outline-none"
+                          className="cursor-pointer pointer-events-auto group"
                         >
                           {/* Pulsing Target Radar */}
                           <circle

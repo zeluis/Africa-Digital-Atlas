@@ -24,6 +24,15 @@ export interface MasterReportInstitutionalChaptersProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const MR_I_PROSE_PL = 'editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5';
+const MR_I_CARD = 'density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden';
+const MR_I_H3_PL = 'font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5';
+const MR_I_LINK = 'report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer';
+const MR_I_PROSE_PT = 'editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1';
+const MR_I_H2 = 'font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug';
+const MR_I_HDR = 'space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8';
+const MR_I_ROW = 'p-3 rounded-lg report-inner-card flex justify-between shadow-2xs';
+
 export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitutionalChaptersProps> = ({
   prefersReducedMotion,
   onNavigateTab,
@@ -42,26 +51,26 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       {/* CHAPTER 3: HISTORICAL TRAUMAS & THE MISTRUST SCAR */}
       {/* ========================================================= */}
       <section id="sec-slave_trades_mistrust" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-        <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+        <div className={MR_I_HDR}>
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-terra block">
             {r('master.ch3.eyebrow')}
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+          <h2 className={MR_I_H2}>
             {r('master.ch3.title')}
           </h2>
-          <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
+          <p className={MR_I_PROSE_PT}>
             {r('master.ch3.lead')}
           </p>
         </div>
 
         <div className="space-y-4">
           {/* Insight Surface */}
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch3.c1_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch3.c1_pre')} <strong>{r('master.ch3.c1_bold')}</strong>{r('master.ch3.c1_post')}
             </p>
             <span className="text-2xs font-mono report-tone-terra block font-medium pl-1.5">
@@ -69,26 +78,26 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
             </span>
           </div>
 
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch3.c2_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch3.c2_pre')} <em>AER</em> {r('master.ch3.c2_post')}
             </p>
 
             {/* Important Statistics Cards */}
             <div className="space-y-2.5 text-xs pl-1.5">
-              <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
+              <div className={MR_I_ROW}>
                 <span className="report-body">{r('master.ch3.stat1_label')}</span>
                 <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat1_val')}</span>
               </div>
-              <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
+              <div className={MR_I_ROW}>
                 <span className="report-body">{r('master.ch3.stat2_label')}</span>
                 <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat2_val')}</span>
               </div>
-              <div className="p-3 rounded-lg report-inner-card flex justify-between shadow-2xs">
+              <div className={MR_I_ROW}>
                 <span className="report-body">{r('master.ch3.stat3_label')}</span>
                 <span className="font-mono font-semibold report-tone-terra">{r('master.ch3.stat3_val')}</span>
               </div>
@@ -109,7 +118,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('slave-trade?subtab=analytics', onNavigateTab)}
-              className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
+              className={MR_I_LINK}
             >
               <BarChart3 className="w-3.5 h-3.5" />
               <span>{r('master.ch3.analytics_cta')}</span>
@@ -193,37 +202,37 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       {/* CHAPTER 4: COLONIAL EXTRACTIVE INSTITUTIONS & MONOPSONY */}
       {/* ========================================================= */}
       <section id="sec-colonial_institutions" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-        <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+        <div className={MR_I_HDR}>
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-slate block">
             {r('master.ch4.eyebrow')}
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+          <h2 className={MR_I_H2}>
             {r('master.ch4.title')}
           </h2>
-          <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
+          <p className={MR_I_PROSE_PT}>
             {r('master.ch4.lead')}
           </p>
         </div>
 
         <div className="space-y-4">
           {/* Insight Surface */}
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-slate" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch4.c1_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch4.c1_pre')}<em>AER</em> {r('master.ch4.c1_post')}
             </p>
           </div>
 
           {/* Insight Surface */}
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-plum" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch4.c2_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch4.c2_pre')} <strong>98.2%</strong> {r('master.ch4.c2_post')}
             </p>
           </div>
@@ -330,7 +339,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
             <button
               type="button"
               onClick={() => navigateToAtlasRoute('country/CIV', onNavigateTab)}
-              className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
+              className={MR_I_LINK}
             >
               <MapPin className="w-3.5 h-3.5" />
               <span>{r('master.ch4.civ_cta')}</span>
@@ -351,26 +360,26 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
       {/* CHAPTER 5: PATH DEPENDENCY & POST-COLONIAL BORDERS */}
       {/* ========================================================= */}
       <section id="sec-path_dependency" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-        <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+        <div className={MR_I_HDR}>
           <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-plum block">
             {r('master.ch5.eyebrow')}
           </span>
-          <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+          <h2 className={MR_I_H2}>
             {r('master.ch5.title')}
           </h2>
-          <p className="editorial-reading-lane !mx-0 density-prose font-sans font-light text-sm sm:text-base report-prose leading-relaxed pt-1">
+          <p className={MR_I_PROSE_PT}>
             {r('master.ch5.lead')}
           </p>
         </div>
 
         <div className="space-y-4">
           {/* Insight Surface */}
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-plum" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch5.c1_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch5.c1_body')}
             </p>
             <span className="text-2xs font-mono report-tone-plum block font-medium pl-1.5">
@@ -379,12 +388,12 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
           </div>
 
           {/* Insight Surface */}
-          <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
+          <div className={MR_I_CARD}>
             <div className="absolute top-0 left-0 w-1.5 h-full report-bar-slate" />
-            <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">
+            <span className={MR_I_H3_PL}>
               {r('master.ch5.c2_title')}
             </span>
-            <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+            <p className={MR_I_PROSE_PL}>
               {r('master.ch5.c2_pre')}<em>AER</em> {r('master.ch5.c2_post')}
             </p>
             <div className="flex flex-wrap items-center justify-between gap-2 pl-1.5 pt-1">
@@ -394,7 +403,7 @@ export const MasterReportInstitutionalChapters: React.FC<MasterReportInstitution
               <button
                 type="button"
                 onClick={() => navigateToAtlasRoute('ethnic-tree', onNavigateTab)}
-                className="report-inner-card inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-mono font-semibold report-tone-slate hover:underline cursor-pointer"
+                className={MR_I_LINK}
               >
                 <Layers className="w-3.5 h-3.5" />
                 <span>{r('master.ch5.ethnic_cta')}</span>

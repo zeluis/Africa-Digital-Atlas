@@ -33,7 +33,7 @@ export const CurtainToponymCrosshairsSvg: React.FC<CurtainToponymCrosshairsSvgPr
             role="button"
             aria-pressed={isSelected}
             aria-label={e('top_pin.pin_aria', { antique: item.antiqueName, modern: item.modernName, country: item.modernCountry })}
-            className="cursor-pointer group pointer-events-auto focus:outline-none focus-visible:outline-none"
+            className="cursor-pointer group pointer-events-auto"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={(e) => {
               e.stopPropagation();

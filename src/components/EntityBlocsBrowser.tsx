@@ -32,6 +32,10 @@ interface EntityBlocsBrowserProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const EB_TILE = 'p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800';
+const EB_LBL = 'text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400';
+const EB_TAG = 'flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80';
+
 const resolveCanonicalBlocId = (raw?: string): EntityBlocId | undefined => {
   if (!raw) return undefined;
   const trimmed = raw.trim();
@@ -279,20 +283,20 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 </AtlasSelect>
 
                 <div className="grid grid-cols-2 gap-3.5 pt-2">
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.total_pop')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.total_pop')}</div>
                     <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">{formatPopulation(currentAgg.pop)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.combined_gdp')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.combined_gdp')}</div>
                     <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5 font-mono">{formatGDP(currentAgg.gdp)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.gdp_pc')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.gdp_pc')}</div>
                     <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-0.5 font-mono">{formatCurrency(currentAgg.gdpPerCapita)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.avg_hdi')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.avg_hdi')}</div>
                     <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-0.5 font-mono">{currentAgg.avgHdi > 0 ? currentAgg.avgHdi.toFixed(3) : '—'}</div>
                   </div>
                 </div>
@@ -317,20 +321,20 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                 </AtlasSelect>
 
                 <div className="grid grid-cols-2 gap-3.5 pt-2">
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.total_pop')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.total_pop')}</div>
                     <div className="text-lg font-black text-emerald-700 dark:text-emerald-400 mt-0.5 font-mono">{formatPopulation(compareAgg.pop)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.combined_gdp')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.combined_gdp')}</div>
                     <div className="text-lg font-black text-amber-700 dark:text-amber-400 mt-0.5 font-mono">{formatGDP(compareAgg.gdp)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.gdp_pc')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.gdp_pc')}</div>
                     <div className="text-lg font-black text-indigo-700 dark:text-indigo-400 mt-0.5 font-mono">{formatCurrency(compareAgg.gdpPerCapita)}</div>
                   </div>
-                  <div className="p-4 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800">
-                    <div className="text-3xs uppercase font-mono font-bold text-zinc-500 dark:text-zinc-400">{e('bloc.avg_hdi')}</div>
+                  <div className={EB_TILE}>
+                    <div className={EB_LBL}>{e('bloc.avg_hdi')}</div>
                     <div className="text-lg font-black text-teal-700 dark:text-teal-400 mt-0.5 font-mono">{compareAgg.avgHdi > 0 ? compareAgg.avgHdi.toFixed(3) : '—'}</div>
                   </div>
                 </div>
@@ -548,15 +552,15 @@ export const EntityBlocsBrowser: React.FC<EntityBlocsBrowserProps> = ({
                   {/* Metadata Chips */}
                   {wikiDossier && (
                     <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-zinc-600 dark:text-zinc-400">
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80">
+                      <div className={EB_TAG}>
                         <Building2 className="w-3.5 h-3.5 text-zinc-500" />
                         <span><strong>{e('bloc.hq_label')}</strong> {wikiDossier.headquartersCity}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80">
+                      <div className={EB_TAG}>
                         <FileText className="w-3.5 h-3.5 text-zinc-500" />
                         <span><strong>{e('bloc.treaty_label')}</strong> {wikiDossier.foundingTreaty}</span>
                       </div>
-                      <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-100/80 dark:bg-zinc-800/80">
+                      <div className={EB_TAG}>
                         <Languages className="w-3.5 h-3.5 text-zinc-500" />
                         <span><strong>{e('bloc.languages_label')}</strong> {wikiDossier.officialWorkingLanguages.join(', ')}</span>
                       </div>

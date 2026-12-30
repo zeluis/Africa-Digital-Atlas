@@ -33,6 +33,14 @@ export interface MolecularLegaciesEarlyChaptersProps {
   tOr: (key: string, fallback: string) => string;
 }
 
+const MLE_HEAD = 'space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8';
+const MLE_H2 = 'font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug';
+const MLE_LANE = 'editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light';
+const MLE_CARD = 'density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs';
+const MLE_CARD_T = 'font-serif font-semibold text-sm sm:text-base report-heading block';
+const MLE_CARD_P = 'text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light';
+const MLE_STAT_L = 'text-3xs font-mono uppercase report-subtle';
+
 export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChaptersProps> = ({
   prefersReducedMotion,
   onNavigateTab,
@@ -43,16 +51,16 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
   <>
     {/* SECTION 1: EPISTEMOLOGY */}
     <section id="sec-epistemology" className="scroll-reveal-item space-y-8 pt-8 pb-8">
-      <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+      <div className={MLE_HEAD}>
         <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-sage block">
           {tOr('molecular.sec1.eyebrow', '01 // Epistemology & Historical Method')}
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+        <h2 className={MLE_H2}>
           {tOr('molecular.sec1.title', 'The Tripartite Epistemological Model & Archival Silences')}
         </h2>
       </div>
 
-      <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
+      <div className={MLE_LANE}>
         <p className="text-base sm:text-[1.063rem]">
           {r('molecular.sec1.p1_pre')} <em>{r('molecular.sec1.p1_book')}</em> {r('molecular.sec1.p1_post1')} <strong>{r('molecular.sec1.p1_m1')}</strong> {r('molecular.sec1.p1_m1_desc')} <strong>{r('molecular.sec1.p1_m2')}</strong> {r('molecular.sec1.p1_m2_desc')} <strong>{r('molecular.sec1.p1_m3')}</strong> {r('molecular.sec1.p1_m3_desc')} <strong>{r('molecular.sec1.p1_m4')}</strong> {r('molecular.sec1.p1_m4_desc')}
         </p>
@@ -69,21 +77,21 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
           <span>{r('molecular.sec1.model_title')}</span>
         </h3>
         <div className="density-grid grid grid-cols-1 md:grid-cols-3 gap-3.5 pl-1.5">
-          <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card1_title')}</span>
-            <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
+          <div className={MLE_CARD}>
+            <span className={MLE_CARD_T}>{r('molecular.sec1.card1_title')}</span>
+            <p className={MLE_CARD_P}>
               {r('molecular.sec1.card1_body')}
             </p>
           </div>
-          <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card2_title')}</span>
-            <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
+          <div className={MLE_CARD}>
+            <span className={MLE_CARD_T}>{r('molecular.sec1.card2_title')}</span>
+            <p className={MLE_CARD_P}>
               {r('molecular.sec1.card2_body')}
             </p>
           </div>
-          <div className="density-card-sm report-metric-card p-5 rounded-xl space-y-2 shadow-2xs">
-            <span className="font-serif font-semibold text-sm sm:text-base report-heading block">{r('molecular.sec1.card3_title')}</span>
-            <p className="text-xs text-report-muted dark:text-report-muted-dark leading-relaxed font-light">
+          <div className={MLE_CARD}>
+            <span className={MLE_CARD_T}>{r('molecular.sec1.card3_title')}</span>
+            <p className={MLE_CARD_P}>
               {r('molecular.sec1.card3_body')}
             </p>
           </div>
@@ -93,11 +101,11 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
 
     {/* SECTION 2: GENOMICS & IBD */}
     <section id="sec-genomics" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-      <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+      <div className={MLE_HEAD}>
         <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-plum block">
           {tOr('molecular.sec2.eyebrow', '02 // The Molecular Witness')}
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+        <h2 className={MLE_H2}>
           {tOr('molecular.sec2.title', 'Haplotype Deconvolution, Identity-by-Descent & Ancient DNA')}
         </h2>
       </div>
@@ -105,28 +113,28 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
       {/* In-line Highlight Stats Bar */}
       <div className="density-card density-grid report-paper-card grid grid-cols-2 sm:grid-cols-4 gap-3.5 p-5 sm:p-6 rounded-2xl shadow-2xs tabular-nums">
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.cohort')}</span>
+          <span className={MLE_STAT_L}>{r('ml.stats.cohort')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold text-report-ink dark:text-report-ink-dark">50,281</div>
           <span className="text-3xs report-subtle block">{r('ml.stats.sequenced')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.voyage_db')}</span>
+          <span className={MLE_STAT_L}>{r('ml.stats.voyage_db')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-sage">36,000+</div>
           <span className="text-3xs report-subtle block">{r('ml.stats.routes')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.nigerian_bias')}</span>
+          <span className={MLE_STAT_L}>{r('ml.stats.nigerian_bias')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-amber">41% vs 24%</div>
           <span className="text-3xs report-subtle block">{r('ml.stats.over_rep')}</span>
         </div>
         <div className="space-y-1">
-          <span className="text-3xs font-mono uppercase report-subtle">{r('ml.stats.maroon_ret')}</span>
+          <span className={MLE_STAT_L}>{r('ml.stats.maroon_ret')}</span>
           <div className="font-serif text-xl sm:text-2xl font-semibold report-tone-sage">98%</div>
           <span className="text-3xs report-subtle block">{r('ml.stats.pure_dna')}</span>
         </div>
       </div>
 
-      <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
+      <div className={MLE_LANE}>
         <p>
           {r('molecular.sec2.p1_pre')} <em>The American Journal of Human Genetics</em> {r('molecular.sec2.p1_mid')} <strong>{r('molecular.sec2.p1_bold')}</strong> {r('molecular.sec2.p1_post')}
         </p>
@@ -260,16 +268,16 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
 
     {/* SECTION 3: SEXUAL VIOLENCE & MAROON GENOMICS */}
     <section id="sec-sexual-violence" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-      <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+      <div className={MLE_HEAD}>
         <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-terra block">
           {tOr('molecular.sec3.eyebrow', '03 // The Ledger of Sexual Violence')}
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+        <h2 className={MLE_H2}>
           {tOr('molecular.sec3.title', 'Sex-Biased Gene Flow & Maroon Genetic Sovereignty')}
         </h2>
       </div>
 
-      <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
+      <div className={MLE_LANE}>
         <p>{r('molecular.sec3.p1')}</p>
         <p>
           {r('molecular.sec3.p2_pre')} <strong>{r('molecular.sec3.p2_bold')}</strong>{r('molecular.sec3.p2_post')}
@@ -341,16 +349,16 @@ export const MolecularLegaciesEarlyChapters: React.FC<MolecularLegaciesEarlyChap
 
     {/* SECTION 4: SCIENTIFIC RACISM & LEGAL SUBJUGATION */}
     <section id="sec-scientific-racism" className="cv-auto scroll-reveal-item space-y-8 pt-8 pb-8">
-      <div className="space-y-3 border-b border-report-border dark:border-report-border-dark pb-6 mb-8">
+      <div className={MLE_HEAD}>
         <span className="text-xs font-mono font-medium uppercase tracking-[0.12em] report-tone-slate block">
           {tOr('molecular.sec4.eyebrow', '04 // Ideological Architecture')}
         </span>
-        <h2 className="font-serif text-2xl sm:text-3xl lg:text-4xl font-normal report-heading tracking-tight leading-snug">
+        <h2 className={MLE_H2}>
           {tOr('molecular.sec4.title', 'The Curse of Ham, Polygenism & Legal Subjugation')}
         </h2>
       </div>
 
-      <div className="editorial-reading-lane !mx-0 density-prose space-y-5 report-prose leading-[1.85] font-sans font-light">
+      <div className={MLE_LANE}>
         <p>{r('molecular.sec4.p1')}</p>
       </div>
 

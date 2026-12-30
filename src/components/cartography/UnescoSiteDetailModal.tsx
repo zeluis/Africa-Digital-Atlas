@@ -42,6 +42,13 @@ export interface UnescoSiteDetailModalProps {
   onNavigateToHeritage?: (siteId: number) => void;
 }
 
+const UN_KPI = 'p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left';
+const UN_KPI_L = 'text-3xs font-mono uppercase text-stone-400';
+const UN_KPI_V = 'text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5';
+const UN_PROV = 'p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800';
+const UN_PROV_L = 'text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block';
+const UN_PROV_V = 'text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5';
+
 export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
   site,
   onClose,
@@ -284,30 +291,30 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
 
             {/* Quantitative Cartographic Telemetry Grid */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-2">
-              <div className="p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left">
-                <div className="text-3xs font-mono uppercase text-stone-400">{e('unesco_latitude', 'Latitude')}</div>
-                <div className="text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5">
+              <div className={UN_KPI}>
+                <div className={UN_KPI_L}>{e('unesco_latitude', 'Latitude')}</div>
+                <div className={UN_KPI_V}>
                   {site.latitude !== undefined ? `${site.latitude.toFixed(4)}°` : 'N/A'}
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left">
-                <div className="text-3xs font-mono uppercase text-stone-400">{e('unesco_longitude', 'Longitude')}</div>
-                <div className="text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5">
+              <div className={UN_KPI}>
+                <div className={UN_KPI_L}>{e('unesco_longitude', 'Longitude')}</div>
+                <div className={UN_KPI_V}>
                   {site.longitude !== undefined ? `${site.longitude.toFixed(4)}°` : 'N/A'}
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left">
-                <div className="text-3xs font-mono uppercase text-stone-400">{e('unesco_protected_area', 'Protected Area')}</div>
-                <div className="text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5">
+              <div className={UN_KPI}>
+                <div className={UN_KPI_L}>{e('unesco_protected_area', 'Protected Area')}</div>
+                <div className={UN_KPI_V}>
                   {site.areaHectares ? `${fmtNum(Number(site.areaHectares))} ha` : e('unesco_boundary_defined')}
                 </div>
               </div>
 
-              <div className="p-3 rounded-xl bg-white dark:bg-stone-950/70 border border-stone-200/80 dark:border-stone-800 text-left">
-                <div className="text-3xs font-mono uppercase text-stone-400">{e('unesco_transboundary', 'Transboundary')}</div>
-                <div className="text-xs font-mono font-bold text-stone-800 dark:text-stone-200 mt-0.5">
+              <div className={UN_KPI}>
+                <div className={UN_KPI_L}>{e('unesco_transboundary', 'Transboundary')}</div>
+                <div className={UN_KPI_V}>
                   {site.transboundary ? e('unesco_multistate', 'Multi-State') : e('unesco_national', 'National')}
                 </div>
               </div>
@@ -388,38 +395,38 @@ export const UnescoSiteDetailModal: React.FC<UnescoSiteDetailModalProps> = ({
 
               {/* Provenance & Rights Registry Grid */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
-                <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                  <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                <div className={UN_PROV}>
+                  <span className={UN_PROV_L}>
                     {e('unesco_creator_party')}
                   </span>
-                  <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
+                  <span className={UN_PROV_V}>
                     {site.creator || e('unesco_default_creator').replace('{states}', site.states)}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                  <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                <div className={UN_PROV}>
+                  <span className={UN_PROV_L}>
                     {e('unesco_institution', 'Institution')}
                   </span>
-                  <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
+                  <span className={UN_PROV_V}>
                     {site.institution || 'UNESCO World Heritage Centre'}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                  <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                <div className={UN_PROV}>
+                  <span className={UN_PROV_L}>
                     {e('unesco_registry_id')}
                   </span>
-                  <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
+                  <span className={UN_PROV_V}>
                     {site.collectionOrRegistryId || `WHC-${site.idNumber}`}
                   </span>
                 </div>
 
-                <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                  <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                <div className={UN_PROV}>
+                  <span className={UN_PROV_L}>
                     {e('unesco_author_role', 'Author Role')}
                   </span>
-                  <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
+                  <span className={UN_PROV_V}>
                     {site.authorRole || e('unesco_default_role')}
                   </span>
                 </div>

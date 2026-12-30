@@ -90,6 +90,15 @@ const BLOC_DEEP_LINK_MAP: Record<string, string> = {
   IGAD: 'IGAD',
 };
 
+const RC_WRAP = 'space-y-6 animate-in fade-in duration-150';
+const RC_SUB = 'text-xs text-zinc-500 dark:text-zinc-400 mt-0.5';
+const RC_DIV = 'border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4';
+const RC_DIV_FLEX = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4';
+const RC_GRID3 = 'grid grid-cols-1 md:grid-cols-3 gap-6';
+const RC_BOX3 = 'p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3';
+const RC_BOX2 = 'p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2';
+const RC_STAT_L = 'text-zinc-500 block text-2xs font-mono uppercase font-bold';
+
 export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
   activeSection,
   selectedRegion,
@@ -105,18 +114,18 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
   if (activeSection === 'economy') {
     return (
-      <div className="space-y-6 animate-in fade-in duration-150">
+      <div className={RC_WRAP}>
         {/* GDP Bar Chart */}
         <div
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+          <div className={RC_DIV_FLEX}>
             <div>
               <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <DollarSign className="w-4 h-4 text-emerald-500" />
                 {tOr('regional.top_economies_title', 'Top Regional Economies by Nominal GDP ($ Billions)')}
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              <p className={RC_SUB}>
                 {tOr('regional.top_economies_sub', 'Comparative economic scale across leading member states in {region}').replace('{region}', localizedRegion)}
               </p>
             </div>
@@ -155,7 +164,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
         </div>
 
         {/* Economic Highlights & Commodities */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={RC_GRID3}>
           <div
             className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-3 transition-colors ${selectedRegionCalmClass}`}
           >
@@ -196,18 +205,18 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
   if (activeSection === 'demographics') {
     return (
-      <div className="space-y-6 animate-in fade-in duration-150">
+      <div className={RC_WRAP}>
         {/* Population Bar Chart */}
         <div
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-4 shadow-sm transition-colors ${selectedRegionCalmClass}`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+          <div className={RC_DIV_FLEX}>
             <div>
               <h2 className="font-extrabold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Users className="w-4 h-4 text-emerald-500" />
                 {tOr('regional.pop_dist_title', 'Population Distribution Across Leading Member States (Millions)')}
               </h2>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+              <p className={RC_SUB}>
                 {tOr('regional.pop_dist_sub', 'Demographic weighting across {region}').replace('{region}', localizedRegion)}
               </p>
             </div>
@@ -246,7 +255,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
         </div>
 
         {/* Demographic Metrics Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={RC_GRID3}>
           {[
             {
               key: 'urb',
@@ -274,7 +283,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               key={stat.key}
               className={`p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm space-y-2 transition-colors ${selectedRegionCalmClass}`}
             >
-              <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{stat.label}</span>
+              <span className={RC_STAT_L}>{stat.label}</span>
               <div className={`text-3xl font-black ${stat.valCls}`}>{stat.value}</div>
               <p className="text-xs text-zinc-500 mt-1">{stat.desc}</p>
             </div>
@@ -292,15 +301,15 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
   if (activeSection === 'politics') {
     return (
-      <div className="space-y-6 animate-in fade-in duration-150">
+      <div className={RC_WRAP}>
         <div
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-5 shadow-sm transition-colors ${selectedRegionCalmClass}`}
         >
-          <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+          <div className={RC_DIV}>
             <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display">
               {tOr('regional.recs_title', 'Regional Economic Communities (RECs) & Treaty Frameworks')}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className={RC_SUB}>
               {tOr('regional.recs_sub', 'Official integration bodies and regional security architectures recognized by the African Union')}
             </p>
           </div>
@@ -372,22 +381,22 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
   if (activeSection === 'languages') {
     return (
-      <div className="space-y-6 animate-in fade-in duration-150">
+      <div className={RC_WRAP}>
         <div
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
         >
-          <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+          <div className={RC_DIV}>
             <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
               <Languages className="w-5 h-5 text-emerald-500" />
               {tOr('regional.lang_title', 'Linguistic Geography, Major Phyla & Indigenous Scripts')}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className={RC_SUB}>
               {tOr('regional.lang_sub', 'Polyglot traditions, continental language families, and ancestral orthographies')}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
+          <div className={RC_GRID3}>
+            <div className={RC_BOX3}>
               <div className="text-xs font-mono font-bold uppercase text-indigo-600 dark:text-indigo-400">
                 {tOr('regional.primary_phyla', 'Primary Language Phyla')}
               </div>
@@ -395,7 +404,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
             </div>
 
             {/* Vehicular Languages */}
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
+            <div className={RC_BOX3}>
               <div className="text-xs font-mono font-bold uppercase text-emerald-600 dark:text-emerald-400">
                 {tOr('regional.vehicular_langs', 'Major Vehicular & Trade Languages')}
               </div>
@@ -405,7 +414,7 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
             </div>
 
             {/* Indigenous Scripts */}
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-3">
+            <div className={RC_BOX3}>
               <div className="text-xs font-mono font-bold uppercase text-amber-600 dark:text-amber-400">
                 {tOr('regional.indigenous_scripts', 'Indigenous Scripts & Orthographies')}
               </div>
@@ -443,11 +452,11 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
 
   if (activeSection === 'tast') {
     return (
-      <div className="space-y-6 animate-in fade-in duration-150">
+      <div className={RC_WRAP}>
         <div
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
         >
-          <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+          <div className={RC_DIV}>
             <span className="text-2xs font-mono font-bold uppercase tracking-wider text-rose-600 dark:text-rose-400">
               {tOr('regional.tast_eyebrow', 'Historical Legacies & Voyages Archive')}
             </span>
@@ -455,14 +464,14 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               <Anchor className="w-5 h-5 text-rose-500" />
               {tOr('regional.tast_title', 'Transatlantic Slave Trade (TAST) Regional Association')}
             </h2>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+            <p className={RC_SUB}>
               {tOr('regional.tast_sub', 'Historical embarkation zones, documented voyages records, departure ports, and diasporic connections')}
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-              <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('regional.embark_zones', 'Historical Embarkation Zones')}</span>
+          <div className={RC_GRID3}>
+            <div className={RC_BOX2}>
+              <span className={RC_STAT_L}>{tOr('regional.embark_zones', 'Historical Embarkation Zones')}</span>
               <div className="space-y-1">
                 {wikiDossier.tastAssociation.embarkationZones.map((zone, idx) => (
                   <div key={idx} className="text-xs font-bold text-zinc-800 dark:text-zinc-200 flex items-center gap-2">
@@ -473,8 +482,8 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               </div>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-              <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('regional.captives_embarked', 'Documented Captives Embarked')}</span>
+            <div className={RC_BOX2}>
+              <span className={RC_STAT_L}>{tOr('regional.captives_embarked', 'Documented Captives Embarked')}</span>
               <div className="text-2xl font-black text-rose-600 dark:text-rose-400">
                 {wikiDossier.tastAssociation.estimatedCaptivesEmbarked}
               </div>
@@ -483,8 +492,8 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
               </p>
             </div>
 
-            <div className="p-5 rounded-2xl bg-white/70 dark:bg-zinc-950 border border-zinc-200/80 dark:border-zinc-800/80 space-y-2">
-              <span className="text-zinc-500 block text-2xs font-mono uppercase font-bold">{tOr('regional.historic_ports', 'Primary Historic Ports')}</span>
+            <div className={RC_BOX2}>
+              <span className={RC_STAT_L}>{tOr('regional.historic_ports', 'Primary Historic Ports')}</span>
               <p className="text-xs font-mono text-zinc-800 dark:text-zinc-200 leading-relaxed">
                 {wikiDossier.tastAssociation.primaryHistoricPorts.join(' · ')}
               </p>
@@ -508,21 +517,21 @@ export const RegionalCoreSections: React.FC<RegionalCoreSectionsProps> = ({
   }
 
   return (
-    <div className="space-y-6 animate-in fade-in duration-150">
+    <div className={RC_WRAP}>
       <div
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-8 space-y-6 shadow-sm transition-colors ${selectedRegionCalmClass}`}
       >
-        <div className="border-b border-zinc-200/60 dark:border-zinc-800/60 pb-4">
+        <div className={RC_DIV}>
           <h2 className="font-extrabold text-lg text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
             <Trees className="w-5 h-5 text-emerald-500" />
             {tOr('regional.eco_title', 'Ecological Biomes, River Basins & Climate Systems')}
           </h2>
-          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5">
+          <p className={RC_SUB}>
             {tOr('regional.eco_sub', 'Physical geography, major water courses, and biodiversity corridors')}
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className={RC_GRID3}>
           {[
             {
               key: 'rivers',

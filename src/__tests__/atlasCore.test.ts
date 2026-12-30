@@ -1068,6 +1068,275 @@ describe('Afriata Core Test Suite', () => {
         localStorage.removeItem('afriata_crossref_lru_v1');
       }
     });
+
+    it('round-trips allowlisted modal query parameters across hash routes', async () => {
+      const { parseAtlasHash, serializeAtlasRoute } = await import('../utils/urlRouting');
+
+      expect(parseAtlasHash({ hash: '#overview?modal=search', search: '', pathname: '/' })).toEqual({
+        tab: 'overview',
+        modal: 'search',
+      });
+      expect(parseAtlasHash({ hash: '#countries/GHA?tab=economy&modal=academicExport', search: '', pathname: '/' })).toEqual({
+        tab: 'countries',
+        entityId: 'GHA',
+        countryTab: 'economy',
+        modal: 'academicExport',
+      });
+      expect(parseAtlasHash({ hash: '#overview?modal=unknownModal', search: '', pathname: '/' })).toEqual({
+        tab: 'overview',
+      });
+
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'countries',
+          selectedEntityId: 'GHA',
+          countryActiveTab: 'economy',
+          activeModal: 'academicExport',
+        })
+      ).toBe('countries/GHA?tab=economy&modal=academicExport');
+
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'explore',
+          activeModal: 'colophon',
+          currentWindowHash: 'explore?q=ghana',
+        })
+      ).toBe('explore?q=ghana&modal=colophon');
+
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'explore',
+          activeModal: null,
+          currentWindowHash: 'explore?q=ghana&modal=colophon',
+        })
+      ).toBe('explore?q=ghana');
+    });
+
+    it('round-trips Wave 76 sub-panel query params and ID-based citePublication modal deep-links', async () => {
+      const { parseAtlasHash, serializeAtlasRoute } = await import('../utils/urlRouting');
+
+      expect(parseAtlasHash({ hash: '#compare?countries=GHA,KEN&tab=afcfta', search: '', pathname: '/' })).toEqual({
+        tab: 'compare',
+        compareCountries: ['GHA', 'KEN'],
+        compareTab: 'afcfta',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'compare',
+          compareInitialCountries: ['GHA', 'KEN'],
+          compareTab: 'afcfta',
+        })
+      ).toBe('compare?countries=GHA%2CKEN&tab=afcfta');
+
+      expect(parseAtlasHash({ hash: '#provenance?section=flags', search: '', pathname: '/' })).toEqual({
+        tab: 'provenance',
+        provenanceSection: 'flags',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'provenance',
+          provenanceSection: 'flags',
+        })
+      ).toBe('provenance?section=flags');
+
+      expect(
+        parseAtlasHash({ hash: '#ethnic-tree?group=Yoruba&panel=open&molecular=1&tast=first', search: '', pathname: '/' })
+      ).toEqual({
+        tab: 'ethnic-tree',
+        ethnicGroupId: 'Yoruba',
+        ethnicPanelOpen: true,
+        ethnicMolecular: true,
+        ethnicTastLayer: 'first',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'ethnic-tree',
+          activeEthnicGroupId: 'Yoruba',
+          ethnicPanelOpen: true,
+          ethnicMolecular: true,
+          ethnicTastLayer: 'first',
+        })
+      ).toBe('ethnic-tree?group=Yoruba&panel=open&molecular=1&tast=first');
+
+      expect(parseAtlasHash({ hash: '#languages?tab=comparator&family=afroasiatic', search: '', pathname: '/' })).toEqual({
+        tab: 'languages',
+        langId: undefined,
+        langTab: 'comparator',
+        langFamilyId: 'afroasiatic',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'languages',
+          langTab: 'comparator',
+          langFamilyId: 'afroasiatic',
+        })
+      ).toBe('languages?tab=comparator&family=afroasiatic');
+
+      expect(
+        parseAtlasHash({ hash: '#heritage?view=directory&region=Africa&cat=Danger', search: '', pathname: '/' })
+      ).toEqual({
+        tab: 'heritage',
+        siteId: undefined,
+        heritageViewMode: 'directory',
+        heritageRegion: 'Africa',
+        heritageCategory: 'Danger',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'heritage',
+          heritageViewMode: 'directory',
+          heritageRegion: 'Africa',
+          heritageCategory: 'Danger',
+        })
+      ).toBe('heritage?view=directory&region=Africa&cat=Danger');
+
+      expect(
+        parseAtlasHash({
+          hash: '#overview?modal=citePublication&report=rep-bantu-expansion-genomics',
+          search: '',
+          pathname: '/',
+        })
+      ).toEqual({
+        tab: 'overview',
+        modal: 'citePublication',
+        modalReportId: 'rep-bantu-expansion-genomics',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'overview',
+          activeModal: 'citePublication',
+          activeModalReportId: 'rep-bantu-expansion-genomics',
+        })
+      ).toBe('overview?modal=citePublication&report=rep-bantu-expansion-genomics');
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'overview',
+          activeModal: null,
+          activeModalReportId: 'rep-bantu-expansion-genomics',
+        })
+      ).toBe('overview');
+    });
+
+    it('round-trips Wave 77 Explore screener and Iconography filter hash parameters', async () => {
+      const { parseExploreHashQuery, buildExploreHash, parseAtlasHash, serializeAtlasRoute } =
+        await import('../utils/urlRouting');
+
+      const exploreHash = buildExploreHash({
+        q: 'west',
+        region: 'Western Africa',
+        topology: 'coastal',
+        savedOnly: true,
+        queue: ['GHA', 'SEN'],
+        sort: 'gdp',
+        order: 'asc',
+        view: 'table',
+        screener: true,
+        minPop: 10,
+        minGdp: 50,
+        minHdi: 0.55,
+        minTrade: 15,
+        rec: 'ECOWAS',
+      });
+      expect(exploreHash).toBe(
+        'explore?q=west&region=Western+Africa&topology=coastal&saved=1&queue=GHA%2CSEN&sort=gdp&order=asc&view=table&screener=1&minPop=10&minGdp=50&minHdi=0.55&minTrade=15&rec=ECOWAS'
+      );
+      expect(parseExploreHashQuery(`#${exploreHash}`)).toEqual({
+        q: 'west',
+        region: 'Western Africa',
+        topology: 'coastal',
+        savedOnly: true,
+        queue: ['GHA', 'SEN'],
+        sort: 'gdp',
+        order: 'asc',
+        view: 'table',
+        screener: true,
+        minPop: 10,
+        minGdp: 50,
+        minHdi: 0.55,
+        minTrade: 15,
+        rec: 'ECOWAS',
+      });
+
+      expect(
+        parseAtlasHash({
+          hash: '#iconography?tab=ingestion&plate=C-1&q=castas&col=Engravings&lang=en&view=list',
+          search: '',
+          pathname: '/',
+        })
+      ).toEqual({
+        tab: 'iconography',
+        plateId: 'C-1',
+        searchQuery: 'castas',
+        iconographyTab: 'ingestion',
+        iconographyCollection: 'Engravings',
+        iconographyLanguage: 'en',
+        iconographyView: 'list',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'iconography',
+          iconographyTab: 'ingestion',
+          activeIconographyPlateId: 'C-1',
+          activeIconographySearchQuery: 'castas',
+          iconographyCollection: 'Engravings',
+          iconographyLanguage: 'en',
+          iconographyView: 'list',
+        })
+      ).toBe('iconography?tab=ingestion&plate=C-1&q=castas&col=Engravings&lang=en&view=list');
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'iconography',
+          iconographyTab: 'registry',
+          iconographyCollection: 'all',
+          iconographyLanguage: 'all',
+          iconographyView: 'grid',
+        })
+      ).toBe('iconography');
+    });
+
+    it('round-trips Wave 80 doiVerification report-scoped modal deep-links and strips report on other modals', async () => {
+      const { parseAtlasHash, serializeAtlasRoute, isReportScopedModal } = await import('../utils/urlRouting');
+
+      expect(isReportScopedModal('citePublication')).toBe(true);
+      expect(isReportScopedModal('doiVerification')).toBe(true);
+      expect(isReportScopedModal('apiHub')).toBe(false);
+
+      expect(
+        parseAtlasHash({
+          hash: '#overview?modal=doiVerification&report=rep-trans-saharan-gold',
+          search: '',
+          pathname: '/',
+        })
+      ).toEqual({
+        tab: 'overview',
+        modal: 'doiVerification',
+        modalReportId: 'rep-trans-saharan-gold',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'overview',
+          activeModal: 'doiVerification',
+          activeModalReportId: 'rep-trans-saharan-gold',
+        })
+      ).toBe('overview?modal=doiVerification&report=rep-trans-saharan-gold');
+      expect(
+        parseAtlasHash({
+          hash: '#overview?modal=apiHub&report=should-be-ignored',
+          search: '',
+          pathname: '/',
+        })
+      ).toEqual({
+        tab: 'overview',
+        modal: 'apiHub',
+      });
+      expect(
+        serializeAtlasRoute({
+          currentTab: 'overview',
+          activeModal: 'apiHub',
+          activeModalReportId: 'should-be-ignored',
+        })
+      ).toBe('overview?modal=apiHub');
+    });
   });
 });
 

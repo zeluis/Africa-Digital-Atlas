@@ -25,10 +25,20 @@ import {
   ShieldAlert,
   ChevronDown,
   ChevronUp,
+  Dna,
+  Volume2,
+  Crown,
 } from 'lucide-react';
 import { m } from 'motion/react';
 import { SPRING_TACTILE, usePrefersReducedMotion } from '../../utils/motion';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
+import { atlas } from '../../data/atlas-store';
+import {
+  resolveModernCountryIso3,
+  resolveMotherTongueAudioMatch,
+  buildEntityKingdomsRoute,
+} from '../../data/atlasCrossLinks';
+import { navigateToAtlasRoute } from '../../utils/urlRouting';
 
 export type RegistrySubTab = 'voyages' | 'routes' | 'people' | 'enslavers';
 
@@ -40,6 +50,7 @@ export interface SlaveTradeRegistriesSectionProps {
   onResetFilters: () => void;
   onSelectDatabase: (db: DatabaseType) => void;
   onSelectVoyage: (voyage: CanonicalVoyage) => void;
+  onNavigateTab?: (tab: string) => void;
 }
 
 const REGISTRY_TABS: Array<{ id: RegistrySubTab; key: string; label: string; icon: React.ComponentType<{ className?: string }> }> = [
@@ -57,6 +68,7 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
   onResetFilters,
   onSelectDatabase,
   onSelectVoyage,
+  onNavigateTab,
 }) => {
   const prefersReducedMotion = usePrefersReducedMotion();
   const tOr = useTOr();
@@ -668,8 +680,61 @@ export const SlaveTradeRegistriesSection: React.FC<SlaveTradeRegistriesSectionPr
                     ))}
                   </div>
 
-                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 text-2xs text-zinc-500 font-serif italic">
-                    <strong>{tOr('slave_trade.court_record', 'Court Record:')}</strong> {person.registerName} ({person.courtLocation})
+                  <div className="pt-2 border-t border-zinc-200 dark:border-zinc-800/80 space-y-2">
+                    <p className="text-2xs text-zinc-500 font-serif italic">
+                      <strong>{tOr('slave_trade.court_record', 'Court Record:')}</strong> {person.registerName} ({person.courtLocation})
+                    </p>
+                    <div className="flex flex-wrap items-center gap-1.5 text-3xs font-mono">
+                      {person.linguisticGroup && (() => {
+                        const group = person.linguisticGroup;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigateToAtlasRoute(
+                                `ethnic-tree?group=${encodeURIComponent(group)}`,
+                                onNavigateTab
+                              )
+                            }
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border border-amber-200/80 dark:border-amber-800/50 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          >
+                            <Dna className="w-3 h-3" />
+                            <span>{tOr('slave_trade.link_ethnic_tree', 'Ethnic Tree')}</span>
+                          </button>
+                        );
+                      })()}
+                      {(() => {
+                        const langMatch = resolveMotherTongueAudioMatch(person.linguisticGroup);
+                        const route = langMatch
+                          ? `languages?lang=${encodeURIComponent(langMatch.id)}`
+                          : 'languages';
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => navigateToAtlasRoute(route, onNavigateTab)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-teal-50/80 dark:bg-teal-950/40 text-teal-900 dark:text-teal-300 border border-teal-200/80 dark:border-teal-800/50 hover:bg-teal-100 dark:hover:bg-teal-900/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                          >
+                            <Volume2 className="w-3 h-3" />
+                            <span>{langMatch ? langMatch.language : tOr('slave_trade.link_languages', 'Languages')}</span>
+                          </button>
+                        );
+                      })()}
+                      {(() => {
+                        const iso3 = resolveModernCountryIso3(person.countryOfOrigin || '');
+                        const entity = iso3 ? atlas.getEntity(iso3) : undefined;
+                        if (!entity) return null;
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => navigateToAtlasRoute(buildEntityKingdomsRoute(entity), onNavigateTab)}
+                            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-stone-100 dark:bg-stone-800 text-stone-800 dark:text-stone-200 border border-stone-200 dark:border-stone-700 hover:bg-stone-200 dark:hover:bg-stone-700 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                          >
+                            <Crown className="w-3 h-3 text-amber-700 dark:text-amber-400" />
+                            <span>{tOr('slave_trade.link_kingdoms', 'Kingdoms')}</span>
+                          </button>
+                        );
+                      })()}
+                    </div>
                   </div>
                 </div>
               ))}

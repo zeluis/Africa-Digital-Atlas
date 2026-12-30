@@ -52,6 +52,13 @@ interface CountryFactsheetModalProps {
   onClose: () => void;
 }
 
+const FS_KPI = 'density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300';
+const FS_ACT_BTN = 'inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap';
+const FS_ROW = 'p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between';
+const FS_VAL = 'text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black';
+const FS_MONO_VAL = 'font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100';
+const FS_SEC_H = 'text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2';
+
 const PPP_PRICE_LEVEL_FACTORS: Record<string, number> = {
   EGY: 4.55, NGA: 5.40, ZAF: 2.38, DZA: 2.63, ETH: 2.48, MAR: 2.58,
   KEN: 2.95, AGO: 2.72, GHA: 3.08, TZA: 2.70, CIV: 2.45, COD: 2.20,
@@ -272,7 +279,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <button
               type="button"
               onClick={handleExportSvg}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className={FS_ACT_BTN}
               title={cf('svg_title')}
             >
               <Download className="w-3.5 h-3.5" />
@@ -282,7 +289,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <button
               type="button"
               onClick={handleExportHtml}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className={FS_ACT_BTN}
               title={cf('html_title')}
             >
               <FileText className="w-3.5 h-3.5" />
@@ -292,7 +299,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
             <button
               type="button"
               onClick={handleCopyMarkdown}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-100 dark:bg-zinc-800 hover:bg-zinc-200 text-zinc-800 dark:text-zinc-200 text-xs font-semibold border border-zinc-300 dark:border-zinc-700 transition-all cursor-pointer shrink-0 whitespace-nowrap"
+              className={FS_ACT_BTN}
               title={cf('md_title')}
             >
               {copied ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
@@ -374,22 +381,22 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
           {/* Section 1: Executive Macroeconomic Dashboard */}
           <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
+            <h2 className={FS_SEC_H}>
               <span>{cf('sec1_title')}</span>
             </h2>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_pop')}</span>
-                <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
+                <span className={FS_VAL}>
                   {formatPopulation(pop)}
                 </span>
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_pop_sub')}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_gdp')}</span>
-                <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
+                <span className={FS_VAL}>
                   {formatGDP(gdpNominal)}
                 </span>
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_gdp_sub')}</span>
@@ -403,15 +410,15 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-4xs text-purple-600 dark:text-purple-400 block mt-0.5">{cf('k_ppp_sub').replace('{val}', String(pppFactor))}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_gdppc')}</span>
-                <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
+                <span className={FS_VAL}>
                   {formatCurrency(gdpPerCapitaNominal)}
                 </span>
                 <span className="text-4xs text-zinc-400 block mt-0.5">PPP: {formatCurrency(gdpPerCapitaPpp)}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_growth')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatPercentage(growth)}
@@ -419,15 +426,15 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_growth_sub')}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_infl')}</span>
-                <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
+                <span className={FS_VAL}>
                   {formatPercentage(inflation)}
                 </span>
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_infl_sub')}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_hdi')}</span>
                 <span className="text-base font-black font-mono font-tabular tabular-nums text-emerald-600 dark:text-emerald-400">
                   {formatHDI(hdi)}
@@ -435,9 +442,9 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_hdi_sub')}</span>
               </div>
 
-              <div className="density-kpi p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-900/60 border border-zinc-200 dark:border-zinc-800/80 print:border-zinc-300">
+              <div className={FS_KPI}>
                 <span className="text-3xs text-zinc-500 font-medium block">{cf('k_life')}</span>
-                <span className="text-base font-black font-mono font-tabular tabular-nums text-zinc-900 dark:text-white print:text-black">
+                <span className={FS_VAL}>
                   {lifeExp ? cf('yrs').replace('{val}', lifeExp.toFixed(1)) : 'N/A'}
                 </span>
                 <span className="text-4xs text-zinc-400 block mt-0.5">{cf('k_life_sub')}</span>
@@ -447,65 +454,65 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
           {/* Section 2: Sectoral Indicators & Quality of Life */}
           <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
+            <h2 className={FS_SEC_H}>
               <span>{cf('sec2_title')}</span>
             </h2>
 
             <div className="density-grid grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_elec')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {formatPercentage(elec)}
                   </span>
                 </div>
                 <Zap className="w-4 h-4 text-amber-500" />
               </div>
 
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_renew')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {formatPercentage(renew)}
                   </span>
                 </div>
                 <Trees className="w-4 h-4 text-emerald-500" />
               </div>
 
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_lit')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {formatPercentage(literacy)}
                   </span>
                 </div>
                 <Building2 className="w-4 h-4 text-blue-500" />
               </div>
 
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_net')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {formatPercentage(internet)}
                   </span>
                 </div>
                 <Globe2 className="w-4 h-4 text-purple-500" />
               </div>
 
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_forest')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {formatPercentage(forest)}
                   </span>
                 </div>
                 <Trees className="w-4 h-4 text-emerald-600" />
               </div>
 
-              <div className="p-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-between">
+              <div className={FS_ROW}>
                 <div>
                   <span className="text-3xs text-zinc-500 font-medium block">{cf('s_heritage')}</span>
-                  <span className="font-bold font-mono font-tabular text-zinc-900 dark:text-zinc-100">
+                  <span className={FS_MONO_VAL}>
                     {cf('sites_count').replace('{n}', String(heritageSites.length))}
                   </span>
                 </div>
@@ -516,7 +523,7 @@ export const CountryFactsheetModal: React.FC<CountryFactsheetModalProps> = ({
 
           {/* Section 3: Sovereignty, Blocs & Cultural Reserves */}
           <div className="space-y-3">
-            <h2 className="text-xs font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 font-mono flex items-center gap-2">
+            <h2 className={FS_SEC_H}>
               <span>{cf('sec3_title')}</span>
             </h2>
 

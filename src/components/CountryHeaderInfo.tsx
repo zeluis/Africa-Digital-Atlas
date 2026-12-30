@@ -27,6 +27,12 @@ interface CountryHeaderInfoProps {
   theme?: 'dark' | 'light';
 }
 
+const CH_CARD = 'group relative rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 shadow-xs';
+const CH_LBL = 'text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono';
+const CH_VAL = 'text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate';
+const CH_PANEL = 'rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs';
+const CH_SEC_H = 'text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100 font-mono';
+
 export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
   entityId,
   className = ''
@@ -132,16 +138,16 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
       {/* Primary Key Metadata Grid (Capital, Government, Independence, UN Admission) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
         {/* 1. Capital City */}
-        <div className="group relative rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 shadow-xs">
+        <div className={CH_CARD}>
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800/60 text-amber-600 dark:text-amber-300">
               <Landmark className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className={CH_LBL}>
                 {tOr('country.capital_city', 'Capital City')}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.capital}>
+              <span className={CH_VAL} title={metadata.capital}>
                 {metadata.capital}
               </span>
               {metadata.capitalType && (
@@ -154,17 +160,17 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
         </div>
 
         {/* 2. Type of Government */}
-        <div className="group relative rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 shadow-xs">
+        <div className={CH_CARD}>
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 text-emerald-600 dark:text-emerald-300">
               <Scale className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className={CH_LBL}>
                 {e('chi.govt_type')}
               </span>
               <span
-                className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate"
+                className={CH_VAL}
                 title={translateEditorialLookup(GOVERNMENT_TYPE_KEY, metadata.governmentType, e)}
               >
                 {translateEditorialLookup(GOVERNMENT_TYPE_KEY, metadata.governmentType, e)}
@@ -177,16 +183,16 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
         </div>
 
         {/* 3. Independence Date */}
-        <div className="group relative rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 shadow-xs">
+        <div className={CH_CARD}>
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800/60 text-blue-600 dark:text-blue-300">
               <Calendar className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className={CH_LBL}>
                 {e('chi.indep_date')}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.independenceDate}>
+              <span className={CH_VAL} title={metadata.independenceDate}>
                 {metadata.independenceDate}
               </span>
               {metadata.independenceFrom && (
@@ -199,16 +205,16 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
         </div>
 
         {/* 4. UN Member Date */}
-        <div className="group relative rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 shadow-xs">
+        <div className={CH_CARD}>
           <div className="flex items-start gap-3">
             <div className="p-2 rounded-xl bg-cyan-50 dark:bg-cyan-950/60 border border-cyan-200 dark:border-cyan-800/60 text-cyan-600 dark:text-cyan-300">
               <Globe2 className="w-4 h-4" />
             </div>
             <div className="flex-1 min-w-0">
-              <span className="text-3xs font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400 block font-mono">
+              <span className={CH_LBL}>
                 {e('chi.un_member_date')}
               </span>
-              <span className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-50 block truncate" title={metadata.unMemberDate}>
+              <span className={CH_VAL} title={metadata.unMemberDate}>
                 {metadata.unMemberDate}
               </span>
               <span className="text-3xs text-cyan-700 dark:text-cyan-300 block truncate font-mono font-medium">
@@ -222,10 +228,10 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
       {/* Secondary Bar: Languages & Religion */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
         {/* Languages (Official & Most Spoken) */}
-        <div className="rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
+        <div className={CH_PANEL}>
           <div className="flex items-center gap-2">
             <Languages className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100 font-mono">
+            <span className={CH_SEC_H}>
               {e('chi.languages')}
             </span>
           </div>
@@ -264,11 +270,11 @@ export const CountryHeaderInfo: React.FC<CountryHeaderInfoProps> = ({
         </div>
 
         {/* Religion Demographics */}
-        <div className="rounded-2xl bg-white/95 dark:bg-zinc-900/90 border border-zinc-200/90 dark:border-zinc-800 p-3.5 space-y-2 shadow-xs">
+        <div className={CH_PANEL}>
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Church className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-              <span className="text-xs font-bold uppercase tracking-wider text-zinc-800 dark:text-zinc-100 font-mono">
+              <span className={CH_SEC_H}>
                 {e('chi.religion')}
               </span>
             </div>

@@ -15,7 +15,7 @@ import {
   Download
 } from 'lucide-react';
 import { useMethodologyDetailsLoaded } from '../data/methodologyDossierData';
-import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded, subscribeReportContent } from '../data/reportsDataLoader';
+import { getUnifiedWorkingPaperEntries, getAllReports, ensureReportLoaded, ensureManifestExtrasLoaded, subscribeReportContent } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('./NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
   'NotebookIngestionModal'
@@ -72,6 +72,17 @@ export const WorkingPapersModal: React.FC<WorkingPapersModalProps> = ({
     () => allPapers.find(p => p.id === selectedPaperId) || allPapers[0],
     [allPapers, selectedPaperId]
   );
+
+  useEffect(() => {
+    if (!isOpen) return;
+    let cancelled = false;
+    void ensureManifestExtrasLoaded().then(() => {
+      if (!cancelled) setRefreshTick(t => t + 1);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [isOpen]);
 
   useEffect(() => {
     if (isOpen && baseSelectedPaper?.reportId) {

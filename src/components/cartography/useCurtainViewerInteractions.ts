@@ -125,6 +125,8 @@ export function useCurtainViewerInteractions({
   // Sync state to URL hash query parameters
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!currentHash.startsWith('archival-cartography') && !currentHash.startsWith('cartography')) return;
     const params = new URLSearchParams();
     if (HISTORICAL_MAP_PLATES[0] && selectedPlate.id !== HISTORICAL_MAP_PLATES[0].id) {
       params.set('plate', selectedPlate.id);
@@ -141,11 +143,24 @@ export function useCurtainViewerInteractions({
     if (activeToponymFocus?.name) {
       params.set('toponym', activeToponymFocus.name);
     }
+    const qIdx = currentHash.indexOf('?');
+    if (qIdx >= 0) {
+      const existing = new URLSearchParams(currentHash.slice(qIdx + 1));
+      const modal = existing.get('modal');
+      if (modal) {
+        params.set('modal', modal);
+        const report = existing.get('report');
+        if (report) params.set('report', report);
+      }
+    }
     const query = params.toString();
     const targetHash = query ? `archival-cartography?${query}` : 'archival-cartography';
-    const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
     if (currentHash !== targetHash) {
-      window.history.replaceState(null, '', `#${targetHash}`);
+      try {
+        window.history.replaceState(null, '', `#${targetHash}`);
+      } catch {
+        // Ignore opaque-origin iframe history errors
+      }
     }
   }, [selectedPlate.id, comparisonMode, selectedEntity, selectedChronologyYear, activeToponymFocus?.name]);
 

@@ -228,7 +228,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               aria-label={fl('svg_wind_aria')
                 .replace('{name}', localizeTradeWindName(wind, fl))
                 .replace('{desc}', localizeTradeWindDesc(wind, fl))}
-              className="cursor-pointer group focus:outline-none"
+              className="cursor-pointer group"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverWind(wind)}
               onMouseLeave={() => onHoverWind(null)}
@@ -296,7 +296,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
               .replace('{to}', localizeFlowRegion(route.targetRegion, fl))
               .replace('{emb}', (route.embarkedCount / 1000).toFixed(0))
               .replace('{mort}', route.avgMortalityRate.toFixed(1))}
-            className="cursor-pointer transition-all duration-300 group focus:outline-none"
+            className="cursor-pointer transition-all duration-300 group"
             onMouseDown={(e) => e.stopPropagation()}
             onClick={() => onSelectRoute && onSelectRoute(route)}
             onMouseEnter={() => onHoverRoute(route)}
@@ -397,7 +397,7 @@ export const AtlanticFlowMapSvgLayers: React.FC<AtlanticFlowMapSvgLayersProps> =
                 .replace('{name}', port.name)
                 .replace('{region}', localizeFlowRegion(port.region, fl))
                 .replace('{vol}', localizeCoastalVolume(port.volume, fl))}
-              className="cursor-pointer transition-transform hover:scale-110 [transform-box:fill-box] origin-center focus:outline-none"
+              className="cursor-pointer transition-transform hover:scale-110 [transform-box:fill-box] origin-center"
               onMouseDown={(e) => e.stopPropagation()}
               onMouseEnter={() => onHoverNode(port)}
               onMouseLeave={() => onHoverNode(null)}

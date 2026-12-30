@@ -27,6 +27,12 @@ export type ArchivalAcademiaVariant = 'slavery-images' | 'castas' | 'unesco';
 export type ArchivalCitationStyle = 'chicago' | 'apa' | 'harvard' | 'bibtex';
 export type ArchivalInspectorTab = 'metadata' | 'citation' | 'academia';
 
+const PI_EXPORT_BTN = 'px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer';
+const PI_EYEBROW = 'text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400';
+const PI_CELL = 'p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800';
+const PI_META_LBL = 'text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block';
+const PI_META_VAL = 'text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5';
+
 export interface ArchivalPlateInspectorProps {
   illustration: SlaveTradeIllustration;
   resolvedAcademiaVariant: ArchivalAcademiaVariant;
@@ -169,7 +175,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
         {activeTab === 'metadata' && (
           <div className="space-y-5">
             <div className="space-y-2">
-              <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
+              <span className={PI_EYEBROW}>
                 {illustration.unescoMeta
                   ? e('unesco_prop_id').replace('{id}', String(illustration.unescoMeta.idNumber))
                   : e('catalog_entry').replace('{id}', illustration.regId)}
@@ -259,7 +265,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 
             {illustration.description && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 shadow-2xs">
-                <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
+                <span className={PI_EYEBROW}>
                   {illustration.unescoMeta ? e('unesco_synthesis') : e('historical_note')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
@@ -270,7 +276,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 
             {illustration.unescoMeta?.historicalDescription && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-white dark:bg-stone-900/90 border border-stone-200 dark:border-stone-800 shadow-2xs">
-                <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
+                <span className={PI_EYEBROW}>
                   {e('historical_context')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
@@ -281,7 +287,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
 
             {illustration.unescoMeta?.justification && (
               <div className="space-y-2 p-4 sm:p-5 rounded-2xl bg-amber-900/5 dark:bg-amber-950/25 border border-amber-900/15 dark:border-amber-500/25 shadow-2xs">
-                <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
+                <span className={PI_EYEBROW}>
                   {e('justification_ouv')}
                 </span>
                 <p className="text-[clamp(0.85rem,1.15vw,0.95rem)] font-serif text-stone-800 dark:text-stone-200 leading-[1.7] whitespace-pre-line">
@@ -401,44 +407,44 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                 {/* Expanded Rights & Provenance Data Grid */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
                   {resolvedCreator && (
-                    <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                    <div className={PI_CELL}>
+                      <span className={PI_META_LBL}>
                         {e('creator_party')}
                       </span>
-                      <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedCreator}>
+                      <span className={PI_META_VAL} title={resolvedCreator}>
                         {resolvedCreator}
                       </span>
                     </div>
                   )}
 
                   {resolvedInstitution && (
-                    <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                    <div className={PI_CELL}>
+                      <span className={PI_META_LBL}>
                         {e('institution_label')}
                       </span>
-                      <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedInstitution}>
+                      <span className={PI_META_VAL} title={resolvedInstitution}>
                         {resolvedInstitution}
                       </span>
                     </div>
                   )}
 
                   {resolvedAuthorRole && (
-                    <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                    <div className={PI_CELL}>
+                      <span className={PI_META_LBL}>
                         {e('author_role_agency')}
                       </span>
-                      <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5" title={resolvedAuthorRole}>
+                      <span className={PI_META_VAL} title={resolvedAuthorRole}>
                         {resolvedAuthorRole}
                       </span>
                     </div>
                   )}
 
                   {resolvedRegistryId && (
-                    <div className="p-2.5 rounded-xl bg-white/70 dark:bg-stone-900/60 border border-stone-200/70 dark:border-stone-800">
-                      <span className="text-4xs uppercase font-sans font-semibold text-stone-500 dark:text-stone-400 block">
+                    <div className={PI_CELL}>
+                      <span className={PI_META_LBL}>
                         {e('collection_reg_id')}
                       </span>
-                      <span className="text-stone-900 dark:text-stone-100 font-semibold block truncate mt-0.5">
+                      <span className={PI_META_VAL}>
                         {resolvedRegistryId}
                       </span>
                     </div>
@@ -555,7 +561,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
         {activeTab === 'citation' && (
           <div className="space-y-5">
             <div className="space-y-1.5">
-              <span className="text-2xs font-mono uppercase font-bold tracking-wider text-amber-900 dark:text-amber-400">
+              <span className={PI_EYEBROW}>
                 {e('cite_gen_heading')}
               </span>
               <p className="text-[clamp(0.85rem,1.15vw,0.975rem)] font-serif text-stone-600 dark:text-stone-400 leading-[1.65]">
@@ -616,7 +622,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                     <button
                       type="button"
                       onClick={onExportBibTeX}
-                      className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
+                      className={PI_EXPORT_BTN}
                       title={e('download_bib_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />
@@ -625,7 +631,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                     <button
                       type="button"
                       onClick={onExportRIS}
-                      className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
+                      className={PI_EXPORT_BTN}
                       title={e('download_ris_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />
@@ -634,7 +640,7 @@ export const ArchivalPlateInspector: React.FC<ArchivalPlateInspectorProps> = ({
                     <button
                       type="button"
                       onClick={onExportCSL}
-                      className="px-2 py-2 rounded-lg bg-white dark:bg-stone-800 hover:bg-stone-200/80 dark:hover:bg-stone-700 text-stone-800 dark:text-stone-200 text-2xs font-mono font-bold transition-colors border border-stone-200 dark:border-stone-700 flex items-center justify-center gap-1 cursor-pointer"
+                      className={PI_EXPORT_BTN}
                       title={e('download_csl_tip')}
                     >
                       <Download className="w-3 h-3 text-amber-700 dark:text-amber-400" />

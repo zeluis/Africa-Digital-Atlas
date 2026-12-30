@@ -594,6 +594,7 @@ export const SlaveTradeView: React.FC<SlaveTradeViewProps> = ({
             onResetFilters={() => setFilters(DEFAULT_FILTERS)}
             onSelectDatabase={handleSelectDatabase}
             onSelectVoyage={(v) => setSelectedVoyage(v)}
+            onNavigateTab={onNavigateTab}
           />
         </Suspense>
       )}

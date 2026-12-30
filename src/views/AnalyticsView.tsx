@@ -6,6 +6,7 @@ import { AtlasTabList } from '../components/common/AtlasTabList';
 import { DeferredDataIndicator } from '../components/common/DeferredDataIndicator';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { useOptionalActiveFocus } from '../contexts/ActiveFocusContext';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 import { atlas } from '../data/atlas-store';
 import { atlasModalStore } from '../stores/useAtlasModalStore';
@@ -160,6 +161,12 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
       : new Set([selectedIndicatorId]);
     return atlas.getLiveObservationOverrides().filter((o) => relevantIds.has(o.indicatorId));
   }, [obsRevision, activeTab, selectedIndicatorId, corrIndicatorX, corrIndicatorY]);
+  const activeFocusCtx = useOptionalActiveFocus();
+  const focusedCountryId = activeFocusCtx?.focus?.countryId?.toUpperCase() || undefined;
+  const focusedCountryEntity = useMemo(
+    () => (focusedCountryId ? atlas.getEntity(focusedCountryId) : undefined),
+    [focusedCountryId, extendedLoaded]
+  );
   const allEntities = useMemo(() => atlas.getAllEntities(), [extendedLoaded]);
 
   // Helper to check if an indicator matches a domain
@@ -585,6 +592,16 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
                 <Globe2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>{tOr('analytics.visualize_map', 'Visualize on Map ↗')}</span>
               </button>
+              {focusedCountryEntity && (
+                <button
+                  type="button"
+                  onClick={() => onSelectCountry(focusedCountryEntity.id)}
+                  className="flex items-center gap-1.5 bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/50 text-amber-900 dark:text-amber-300 px-3 py-1.5 rounded-xl border border-amber-300/70 dark:border-amber-800/60 transition-colors cursor-pointer font-semibold shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                  title={tOr('analytics.open_focused_title', 'Open focused country dossier ({name})').replace('{name}', focusedCountryEntity.name)}
+                >
+                  <span>{tOr('analytics.focused_label', 'Focused')}: {focusedCountryEntity.name}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => setSortAscending(!sortAscending)}
@@ -607,6 +624,7 @@ export const AnalyticsView: React.FC<AnalyticsViewProps> = ({
             playSpeed={playSpeed}
             setPlaySpeed={setPlaySpeed}
             onSelectCountry={onSelectCountry}
+            focusedCountryId={focusedCountryId}
           />
         </div>
       )}

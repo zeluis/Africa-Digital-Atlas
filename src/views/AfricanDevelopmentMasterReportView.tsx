@@ -41,6 +41,12 @@ interface AfricanDevelopmentMasterReportViewProps {
   onNavigateTab?: (tab: string) => void;
 }
 
+const AD_HDR = 'flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark';
+const AD_PROSE = 'editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5';
+const AD_H3 = 'font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5';
+const AD_CAP = 'text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight';
+const AD_CARD = 'density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden';
+
 export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMasterReportViewProps> = ({
   onNavigateToAtlas,
   onNavigateToMolecular,
@@ -223,55 +229,55 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
           <div className="density-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 items-stretch gap-3.5 w-full min-w-0 tabular-nums">
             {/* Pill 1: RAO Baseline */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-amber flex flex-col justify-between shadow-2xs transition-all">
-              <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
+              <div className={AD_HDR}>
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-amber">{tOr('master_report.kpi_rao', 'RAO Baseline')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">~150 kya</span>
               </div>
-              <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
+              <p className={AD_CAP}>
                 {r('mr.kpi1_desc')}
               </p>
             </div>
 
             {/* Pill 2: Victims */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-terra flex flex-col justify-between shadow-2xs transition-all">
-              <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
+              <div className={AD_HDR}>
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-terra">{tOr('master_report.kpi_victims', 'Victims')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-terra">18M+</span>
               </div>
-              <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
+              <p className={AD_CAP}>
                 {r('mr.kpi2_desc')}
               </p>
             </div>
 
             {/* Pill 3: Pre-Colonial Autonomy */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-plum flex flex-col justify-between shadow-2xs transition-all">
-              <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
+              <div className={AD_HDR}>
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-plum">{tOr('master_report.kpi_autonomy', 'Autonomy')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm text-report-ink dark:text-report-ink-dark">98.2%</span>
               </div>
-              <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
+              <p className={AD_CAP}>
                 {r('mr.kpi3_desc')}
               </p>
             </div>
 
             {/* Pill 4: Monopsony */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-slate flex flex-col justify-between shadow-2xs transition-all">
-              <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
+              <div className={AD_HDR}>
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-slate">{tOr('master_report.kpi_monopsony', 'Monopsony')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-slate">&gt;85% GFT</span>
               </div>
-              <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
+              <p className={AD_CAP}>
                 {r('mr.kpi4_desc')}
               </p>
             </div>
 
             {/* Pill 5: UN GA */}
             <div className="density-kpi min-w-0 p-4 rounded-xl report-kpi-sage flex flex-col justify-between shadow-2xs transition-all">
-              <div className="flex items-center justify-between gap-1.5 pb-2 border-b border-report-border/70 dark:border-report-border-dark">
+              <div className={AD_HDR}>
                 <span className="text-3xs font-mono font-bold uppercase tracking-wider report-tone-sage">{tOr('master_report.kpi_unga', 'UN GA 2026')}</span>
                 <span className="font-serif font-semibold text-xs sm:text-sm report-tone-sage">123–3</span>
               </div>
-              <p className="text-xs report-caption leading-relaxed mt-2.5 font-light tracking-tight">
+              <p className={AD_CAP}>
                 {r('mr.kpi5_desc')}
               </p>
             </div>
@@ -345,28 +351,28 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
 
             {/* 3 Core Theses - Japandi Paper Surface */}
             <div className="space-y-4">
-              <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className={AD_CARD}>
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t1_title')}</span>
-                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+                <span className={AD_H3}>{r('mr.ch1.t1_title')}</span>
+                <p className={AD_PROSE}>
                   {r('mr.ch1.t1_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-amber block font-medium pl-1.5">Ref: Ashraf & Galor (AER 2013)</span>
               </div>
 
-              <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className={AD_CARD}>
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-terra" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t2_title')}</span>
-                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+                <span className={AD_H3}>{r('mr.ch1.t2_title')}</span>
+                <p className={AD_PROSE}>
                   {r('mr.ch1.t2_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-terra block font-medium pl-1.5">Ref: Nunn (2008), Tadei (2020), Henn & Robinson (2024)</span>
               </div>
 
-              <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-2.5 shadow-2xs relative overflow-hidden">
+              <div className={AD_CARD}>
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-sage" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch1.t3_title')}</span>
-                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+                <span className={AD_H3}>{r('mr.ch1.t3_title')}</span>
+                <p className={AD_PROSE}>
                   {r('mr.ch1.t3_body')}
                 </p>
                 <span className="text-2xs font-mono report-tone-sage block font-medium pl-1.5">Ref: UN GA Res. (Mar 2026), Mottley (2026)</span>
@@ -397,8 +403,8 @@ export const AfricanDevelopmentMasterReportView: React.FC<AfricanDevelopmentMast
               {/* Insight Surface */}
               <div className="density-card report-paper-card p-6 sm:p-7 rounded-2xl space-y-3.5 shadow-2xs relative overflow-hidden">
                 <div className="absolute top-0 left-0 w-1.5 h-full report-bar-amber" />
-                <span className="font-serif font-semibold text-base sm:text-lg text-report-ink dark:text-report-ink-dark block pl-1.5">{r('mr.ch2.c1_title')}</span>
-                <p className="editorial-reading-lane !mx-0 density-prose text-xs sm:text-sm report-prose leading-relaxed font-light pl-1.5">
+                <span className={AD_H3}>{r('mr.ch2.c1_title')}</span>
+                <p className={AD_PROSE}>
                   {r('mr.ch2.c1_intro')}
                 </p>
 

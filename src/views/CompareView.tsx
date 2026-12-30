@@ -18,6 +18,7 @@ import { useLiveObservationSync } from '../hooks/useLiveObservationSync';
 import { CountryFlag } from '../components/CountryFlag';
 import { CountrySilhouette } from '../components/CountrySilhouette';
 import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
+import { useOptionalActiveFocus } from '../contexts/ActiveFocusContext';
 import { useTOr, useLocaleNamespace } from '../i18n/LanguageContext';
 import { formatPopulation, formatGDP } from '../data/atlas-formatters';
 import {
@@ -52,7 +53,9 @@ import { getMultiCountryTimeSeries } from '../data/atlas-selectors';
 interface CompareViewProps {
   onSelectCountry: (entityId: string) => void;
   initialCountries?: string[];
+  initialTab?: 'matrix' | 'afcfta';
   onCountriesChange?: (countries: string[]) => void;
+  onTabChange?: (tab: 'matrix' | 'afcfta') => void;
   onNavigateTab?: (tab: string) => void;
 }
 
@@ -84,11 +87,14 @@ function resolveCountrySelection(rawIds?: string[]): { valid: string[]; invalid:
 export const CompareView: React.FC<CompareViewProps> = ({
   onSelectCountry,
   initialCountries,
+  initialTab,
   onCountriesChange,
+  onTabChange,
   onNavigateTab,
 }) => {
   const extendedLoaded = useAtlasExtendedLoaded();
   const obsRevision = useAtlasObservationRevision();
+  const activeFocusCtx = useOptionalActiveFocus();
   const tOr = useTOr();
   const indNs = useLocaleNamespace('indicators');
 
@@ -104,10 +110,12 @@ export const CompareView: React.FC<CompareViewProps> = ({
   const onCountriesChangeRef = React.useRef(onCountriesChange);
   onCountriesChangeRef.current = onCountriesChange;
 
+  const hadInitialCountriesRef = React.useRef<boolean>(Boolean(initialCountries && initialCountries.length > 0));
   // Sync external initialCountries (e.g., from deep link or browser navigation)
   useEffect(() => {
-    if (initialCountries && initialCountries.length > 0) {
-      const resolved = resolveCountrySelection(initialCountries);
+    const hasInitial = Boolean(initialCountries && initialCountries.length > 0);
+    if (hasInitial || hadInitialCountriesRef.current) {
+      const resolved = resolveCountrySelection(hasInitial ? initialCountries : DEFAULT_COMPARE_IDS);
       setInvalidRequestedIds((prev) =>
         prev.length === resolved.invalid.length && prev.every((id, idx) => id === resolved.invalid[idx])
           ? prev
@@ -120,13 +128,24 @@ export const CompareView: React.FC<CompareViewProps> = ({
     } else {
       setInvalidRequestedIds((prev) => (prev.length === 0 ? prev : []));
     }
+    hadInitialCountriesRef.current = hasInitial;
   }, [initialCountriesKey]);
 
   const updateSelectedCountries = (nextIds: string[]) => {
     setSelectedIds(nextIds);
     onCountriesChangeRef.current?.(nextIds);
   };
-  const [activeCompareTab, setActiveCompareTab] = useState<'matrix' | 'afcfta'>('matrix');
+  const [activeCompareTab, setActiveCompareTab] = useState<'matrix' | 'afcfta'>(
+    () => initialTab ?? 'matrix'
+  );
+  useEffect(() => {
+    const nextTab = initialTab ?? 'matrix';
+    setActiveCompareTab((prev) => (prev === nextTab ? prev : nextTab));
+  }, [initialTab]);
+  const handleCompareTabChange = (nextTab: 'matrix' | 'afcfta') => {
+    setActiveCompareTab(nextTab);
+    onTabChange?.(nextTab);
+  };
   const [showSilhouettes, setShowSilhouettes] = useState(true);
   const [valuationMode, setValuationMode] = useState<'nominal' | 'ppp'>('nominal');
   const [normalizationScale, setNormalizationScale] = useState<'aggregate' | 'perCapita'>('aggregate');
@@ -299,6 +318,26 @@ export const CompareView: React.FC<CompareViewProps> = ({
                 <span>{tOr('analytics.load_saved', 'Load Saved')} ({validSavedCountries.length})</span>
               </button>
             )}
+
+            {activeFocusCtx?.focus?.countryId &&
+              selectedIds.length < 4 &&
+              !selectedIds.includes(activeFocusCtx.focus.countryId.toUpperCase()) &&
+              (() => {
+                const focusedId = activeFocusCtx.focus.countryId.toUpperCase();
+                const focusedEntity = atlas.getEntity(focusedId);
+                if (!focusedEntity) return null;
+                return (
+                  <button
+                    type="button"
+                    onClick={() => updateSelectedCountries([...selectedIds, focusedId])}
+                    className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] rounded-xl text-xs font-semibold border border-amber-400/50 bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors cursor-pointer"
+                    title={tOr('compare.add_focused_title', 'Add focused country ({id}) to comparison').replace('{id}', focusedId)}
+                  >
+                    <Crosshair className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+                    <span>{tOr('compare.add_focused', 'Add {name}').replace('{name}', focusedEntity.name)}</span>
+                  </button>
+                );
+              })()}
 
             {/* Sleek Add Country Button */}
             {selectedIds.length < 4 && (
@@ -515,7 +554,7 @@ export const CompareView: React.FC<CompareViewProps> = ({
         ariaLabel={tOr('compare.perspective_aria', 'Comparative analysis perspective')}
         className="flex items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-fit max-w-full overflow-x-auto scroll-shadow-x no-scrollbar"
         value={activeCompareTab}
-        onChange={setActiveCompareTab}
+        onChange={handleCompareTabChange}
         items={[
           {
             id: 'matrix',

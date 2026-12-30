@@ -21,6 +21,10 @@ export interface LinguisticTypologyComparatorProps {
   onOpenWaveform?: (langId: string) => void;
 }
 
+const LT_ROW = 'grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20';
+const LT_LBL = 'font-semibold text-zinc-700 dark:text-zinc-300';
+const LT_VAL = 'text-zinc-800 dark:text-zinc-200';
+
 export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparatorProps> = ({
   onOpenWaveform,
 }) => {
@@ -218,36 +222,36 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
 
         <div className="divide-y divide-zinc-100 dark:divide-zinc-800/60 text-xs">
           {/* Family & Branch */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_phylum')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_phylum')}</div>
             <div className="font-mono text-zinc-900 dark:text-zinc-100">{langA.family} ({langA.branch})</div>
             <div className="font-mono text-zinc-900 dark:text-zinc-100">{langB.family} ({langB.branch})</div>
           </div>
 
           {/* Canonical Word Order */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_word_order')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_word_order')}</div>
             <div className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">{langA.wordOrder}</div>
             <div className="font-bold text-emerald-600 dark:text-emerald-400 font-mono">{langB.wordOrder}</div>
           </div>
 
           {/* Noun Classes & Gender */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_nominal')}</div>
-            <div className="text-zinc-800 dark:text-zinc-200">{langA.nounClasses}</div>
-            <div className="text-zinc-800 dark:text-zinc-200">{langB.nounClasses}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_nominal')}</div>
+            <div className={LT_VAL}>{langA.nounClasses}</div>
+            <div className={LT_VAL}>{langB.nounClasses}</div>
           </div>
 
           {/* Tone & Pitch Registers */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_tone')}</div>
-            <div className="text-zinc-800 dark:text-zinc-200">{langA.toneSystem}</div>
-            <div className="text-zinc-800 dark:text-zinc-200">{langB.toneSystem}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_tone')}</div>
+            <div className={LT_VAL}>{langA.toneSystem}</div>
+            <div className={LT_VAL}>{langB.toneSystem}</div>
           </div>
 
           {/* Click Consonants */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_clicks')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_clicks')}</div>
             <div className="flex items-center gap-1.5">
               {langA.hasClicks ? (
                 <span className="text-emerald-600 dark:text-emerald-400 font-bold flex items-center gap-1">
@@ -269,36 +273,36 @@ export const LinguisticTypologyComparator: React.FC<LinguisticTypologyComparator
           </div>
 
           {/* Glottalic Implosives */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_implosives')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_implosives')}</div>
             <div>{langA.hasImplosives ? e('present_implosives') : e('absent')}</div>
             <div>{langB.hasImplosives ? e('present_implosives') : e('absent')}</div>
           </div>
 
           {/* Labial-Velars */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_labial_velars')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_labial_velars')}</div>
             <div>{langA.hasLabialVelars ? e('present_lv') : e('absent')}</div>
             <div>{langB.hasLabialVelars ? e('present_lv') : e('absent')}</div>
           </div>
 
           {/* Morphology Type */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_morphology')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_morphology')}</div>
             <div>{langA.morphologyType}</div>
             <div>{langB.morphologyType}</div>
           </div>
 
           {/* Writing Tradition */}
-          <div className="grid grid-cols-3 p-4 hover:bg-zinc-50/50 dark:hover:bg-zinc-800/20">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_scripts')}</div>
+          <div className={LT_ROW}>
+            <div className={LT_LBL}>{e('row_scripts')}</div>
             <div>{langA.writingTraditions.join(', ')}</div>
             <div>{langB.writingTraditions.join(', ')}</div>
           </div>
 
           {/* Greeting Word & IPA */}
           <div className="grid grid-cols-3 p-4 bg-zinc-50/60 dark:bg-zinc-800/40">
-            <div className="font-semibold text-zinc-700 dark:text-zinc-300">{e('row_greeting')}</div>
+            <div className={LT_LBL}>{e('row_greeting')}</div>
             <div>
               <div className="font-bold text-zinc-900 dark:text-zinc-100">{langA.greetingWord}</div>
               <div className="font-mono text-2xs text-zinc-500">{langA.greetingIpa}</div>

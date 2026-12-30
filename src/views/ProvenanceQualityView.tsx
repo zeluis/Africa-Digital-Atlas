@@ -19,6 +19,7 @@ import { useDensity } from '../contexts/DensityContext';
 import { useTOr, useLocaleNamespace, useFormatNumber } from '../i18n/LanguageContext';
 import { ApiConnectorsSection } from '../components/provenance/ApiConnectorsSection';
 import { ResearchExportWorkbench } from '../components/provenance/ResearchExportWorkbench';
+import { AtlasTabList } from '../components/common/AtlasTabList';
 
 const AkpCatalogueModal = lazyWithRetry(() => import('../components/AkpCatalogueModal').then(m => ({ default: m.AkpCatalogueModal })), 'AkpCatalogueModal');
 import { 
@@ -39,15 +40,32 @@ import {
 } from 'lucide-react';
 import { navigateToAtlasRoute } from '../utils/urlRouting';
 
+export type ProvenanceSectionId = 'all' | 'pipeline' | 'connectors' | 'export' | 'flags';
+
 export interface ProvenanceQualityViewProps {
+  initialSection?: ProvenanceSectionId;
+  onSectionChange?: (section: ProvenanceSectionId) => void;
   onSelectCountry?: (entityId: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
 export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
+  initialSection,
+  onSectionChange,
   onSelectCountry,
   onNavigateTab,
 }) => {
+  const [activeSection, setActiveSection] = useState<ProvenanceSectionId>(initialSection ?? 'all');
+  React.useEffect(() => {
+    const next = initialSection ?? 'all';
+    setActiveSection((prev) => (prev === next ? prev : next));
+  }, [initialSection]);
+  const handleSectionChange = (section: ProvenanceSectionId) => {
+    setActiveSection(section);
+    onSectionChange?.(section);
+  };
+  const showSection = (id: Exclude<ProvenanceSectionId, 'all'>) =>
+    activeSection === 'all' || activeSection === id;
   const [pipelineSteps, setPipelineSteps] = useState<PipelineStep[]>(INITIAL_PIPELINE_STEPS);
   const [isRunningPipeline, setIsRunningPipeline] = useState(false);
   const pipelineIntervalRef = React.useRef<ReturnType<typeof setInterval> | null>(null);
@@ -278,7 +296,31 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
         </div>
       </div>
 
+      {/* Section Filter Tabs (URL-synced) */}
+      <AtlasTabList<ProvenanceSectionId>
+        ariaLabel={tOr('quality.section_tabs_aria', 'Filter provenance console sections')}
+        value={activeSection}
+        onChange={handleSectionChange}
+        className="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 w-fit max-w-full overflow-x-auto scroll-shadow-x no-scrollbar"
+        items={[
+          { id: 'all', label: tOr('quality.sec_all', 'All Sections') },
+          { id: 'pipeline', label: tOr('quality.sec_pipeline', 'SVG Pipeline') },
+          { id: 'connectors', label: tOr('quality.sec_connectors', 'API Connectors') },
+          { id: 'export', label: tOr('quality.sec_export', 'Export Workbench') },
+          { id: 'flags', label: `${tOr('quality.sec_flags', 'Quality Flags')} (${qualityFlags.length})` },
+        ]}
+        getTabClassName={(_item, isActive) =>
+          `px-3.5 py-2 rounded-xl text-xs font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${
+            isActive
+              ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-zinc-100 shadow-xs'
+              : 'text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-zinc-100'
+          }`
+        }
+        renderItem={({ item }) => <span>{item.label}</span>}
+      />
+
       {/* SVG Geography System Architecture Section */}
+      {showSection('pipeline') && (
       <div className="density-card rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-8 shadow-xl space-y-6">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 border-b border-zinc-200 dark:border-zinc-800 pb-5">
           <div className="space-y-1">
@@ -339,8 +381,10 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
           </div>
         </div>
       </div>
+      )}
 
       {/* Quality Overview Cards */}
+      {showSection('pipeline') && (
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
         {[
           {
@@ -389,8 +433,10 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
           </div>
         ))}
       </div>
+      )}
 
       {/* Pipeline Stages Execution Trace */}
+      {showSection('pipeline') && (
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
@@ -421,26 +467,30 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
           ))}
         </div>
       </div>
+      )}
 
-      <ApiConnectorsSection
-        apiConnectors={apiConnectors}
-        apiTestResults={apiTestResults}
-        testingApiId={testingApiId}
-        isSyncingBatchCors={isSyncingBatchCors}
-        batchSyncSummary={batchSyncSummary}
-        syncedObsKeys={syncedObsKeys}
-        setSyncedObsKeys={setSyncedObsKeys}
-        onTestApiConnector={handleTestApiConnector}
-        onSyncAllCorsFeeds={handleSyncAllCorsFeeds}
-        onOpenAkpModal={() => setIsAkpModalOpen(true)}
-        onSelectCountry={onSelectCountry}
-        onNavigateTab={onNavigateTab}
-        tOr={tOr}
-      />
+      {showSection('connectors') && (
+        <ApiConnectorsSection
+          apiConnectors={apiConnectors}
+          apiTestResults={apiTestResults}
+          testingApiId={testingApiId}
+          isSyncingBatchCors={isSyncingBatchCors}
+          batchSyncSummary={batchSyncSummary}
+          syncedObsKeys={syncedObsKeys}
+          setSyncedObsKeys={setSyncedObsKeys}
+          onTestApiConnector={handleTestApiConnector}
+          onSyncAllCorsFeeds={handleSyncAllCorsFeeds}
+          onOpenAkpModal={() => setIsAkpModalOpen(true)}
+          onSelectCountry={onSelectCountry}
+          onNavigateTab={onNavigateTab}
+          tOr={tOr}
+        />
+      )}
 
-      <ResearchExportWorkbench />
+      {showSection('export') && <ResearchExportWorkbench />}
 
       {/* Quality Flags & Reconciliation Table */}
+      {showSection('flags') && (
       <div className="space-y-4">
         <h3 className="font-bold text-lg text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
           <AlertCircle className="w-5 h-5 text-amber-500" /> {tOr('quality.flags_heading', 'Quality Flags & Cross-Source Conflict Reconciliation')}
@@ -485,13 +535,34 @@ export const ProvenanceQualityView: React.FC<ProvenanceQualityViewProps> = ({
                     </span>
                   </td>
                   <td className="py-3 px-4 text-zinc-600 dark:text-zinc-400 max-w-xs">{flag.description}</td>
-                  <td className="py-3 px-4 text-emerald-800 dark:text-emerald-400 font-medium">{flag.resolution || tOr('quality.resolved', 'Resolved')}</td>
+                  <td className="py-3 px-4 text-emerald-800 dark:text-emerald-400 font-medium">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span>{flag.resolution || tOr('quality.resolved', 'Resolved')}</span>
+                      <span className="inline-flex items-center gap-2 shrink-0 text-3xs font-mono">
+                        <button
+                          type="button"
+                          onClick={() => navigateToAtlasRoute(`map?country=${encodeURIComponent(flag.entityId)}`, onNavigateTab)}
+                          className="text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                        >
+                          {tOr('quality.view_on_map', 'Map ↗')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => atlasModalStore.openApiHub()}
+                          className="text-amber-700 dark:text-amber-400 hover:underline cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500"
+                        >
+                          {tOr('quality.api_hub_short', 'Live Hub')}
+                        </button>
+                      </span>
+                    </div>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </div>
+      )}
 
       <Suspense fallback={null}>
         {isAkpModalOpen && (

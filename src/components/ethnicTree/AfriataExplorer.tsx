@@ -47,6 +47,12 @@ interface AfriataExplorerProps {
   onNavigateToFoundations?: () => void;
   onNavigateToLanguages?: (langId?: string) => void;
   initialEthnicGroupId?: string;
+  initialPanelOpen?: boolean;
+  initialMolecularOpen?: boolean;
+  initialTastLayer?: 'all' | 'first' | 'second' | 'third';
+  onPanelOpenChange?: (open: boolean) => void;
+  onMolecularOpenChange?: (open: boolean) => void;
+  onTastLayerChange?: (layer: 'all' | 'first' | 'second' | 'third') => void;
 }
 
 
@@ -97,7 +103,13 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   onNavigateToMolecular,
   onNavigateToFoundations,
   onNavigateToLanguages,
-  initialEthnicGroupId
+  initialEthnicGroupId,
+  initialPanelOpen,
+  initialMolecularOpen,
+  initialTastLayer,
+  onPanelOpenChange,
+  onMolecularOpenChange,
+  onTastLayerChange,
 }) => {
   const e = useLocaleNamespace('editorial');
   const wikiAtlasLoaded = useWikipediaAtlasLoaded();
@@ -148,7 +160,9 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   const [selectedRegion, setSelectedRegion] = useState<string>('All');
   const [selectedCountry, setSelectedCountry] = useState<string>('All');
   const [selectedLinguisticFamily, setSelectedLinguisticFamily] = useState<string>('All');
-  const [activeTastLayer, setActiveTastLayer] = useState<'all' | 'first' | 'second' | 'third'>('all');
+  const [activeTastLayer, setActiveTastLayer] = useState<'all' | 'first' | 'second' | 'third'>(
+    () => initialTastLayer ?? 'all'
+  );
   
   // Top control bar dropdown states (Filters/Layers & TAST cohort basins)
   const [isLayersDropdownOpen, setIsLayersDropdownOpen] = useState<boolean>(false);
@@ -216,12 +230,44 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
   }, [containerRef, isTerritoryAlignmentEnabled]);
 
   // Unified Floating Pill & Draggable Panel States (User requested: Unified Collapsed Pill default)
-  const [isUnifiedPanelOpen, setIsUnifiedPanelOpen] = useState<boolean>(false);
+  const [isUnifiedPanelOpen, setIsUnifiedPanelOpen] = useState<boolean>(() => Boolean(initialPanelOpen));
   const [isUnifiedPanelMinimized, setIsUnifiedPanelMinimized] = useState<boolean>(false);
   
   // Molecular Anthropology & Migration Overlay State
-  const [isMolecularOverlayOpen, setIsMolecularOverlayOpen] = useState<boolean>(false);
+  const [isMolecularOverlayOpen, setIsMolecularOverlayOpen] = useState<boolean>(() => Boolean(initialMolecularOpen));
   const [selectedMolecularNode, setSelectedMolecularNode] = useState<MolecularDivergenceNode | null>(null);
+
+  // Sync external URL changes (back/forward) into local explorer state
+  const mountedSyncRef = useRef(false);
+  useEffect(() => {
+    const nextOpen = Boolean(initialPanelOpen);
+    setIsUnifiedPanelOpen((prev) => (prev === nextOpen ? prev : nextOpen));
+  }, [initialPanelOpen]);
+  useEffect(() => {
+    const nextMol = Boolean(initialMolecularOpen);
+    setIsMolecularOverlayOpen((prev) => (prev === nextMol ? prev : nextMol));
+  }, [initialMolecularOpen]);
+  useEffect(() => {
+    const nextTast = initialTastLayer ?? 'all';
+    setActiveTastLayer((prev) => (prev === nextTast ? prev : nextTast));
+  }, [initialTastLayer]);
+
+  useEffect(() => {
+    if (!mountedSyncRef.current) {
+      mountedSyncRef.current = true;
+      return;
+    }
+    onPanelOpenChange?.(isUnifiedPanelOpen);
+    onMolecularOpenChange?.(isMolecularOverlayOpen);
+    onTastLayerChange?.(activeTastLayer);
+  }, [
+    isUnifiedPanelOpen,
+    isMolecularOverlayOpen,
+    activeTastLayer,
+    onPanelOpenChange,
+    onMolecularOpenChange,
+    onTastLayerChange,
+  ]);
 
   // Reactive Scoped CSS Layer Visibility Toggles
   const [layerVisibility, setLayerVisibility] = useState<{

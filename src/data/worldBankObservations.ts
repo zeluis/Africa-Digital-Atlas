@@ -1,12 +1,33 @@
 import { Observation, ObservationStatus } from './types';
 import { WB_COUNTRY_PROFILES, getOrCreateCountryWBProfile } from './worldBankComprehensiveData';
+import { createTupleObservationEmitter, type ObservationTupleGroup } from './observationEmitter';
 
 export function generateAllWorldBankObservations(entities: { id: string }[], existingKeys: Set<string>): Observation[] {
   const observations: Observation[] = [];
+  const r1 = (v: number) => Math.round(v * 10) / 10;
+  const r2 = (v: number) => Math.round(v * 100) / 100;
+  const U_PCT = '%';
+  const U_POP = '% of population';
+  const U_SCORE = 'Score (0-100)';
+  const U_LAND = '% of land area';
+  const U_GDP = '% of GDP';
+  const U_GROSS = '% Gross';
+  const U_YRS = 'Years';
+  const WB = 'world_bank';
+  const DERIVED_NOTE = 'Derived from HDI-scaled fallback demographic and macro profile in getOrCreateCountryWBProfile.';
+  const HIST_NOTE = 'Derived historical trajectory back-filled relative to the 2024 country profile.';
 
   for (const ent of entities) {
     const isCuratedProfile = Boolean(WB_COUNTRY_PROFILES[ent.id]);
     const p = getOrCreateCountryWBProfile(ent.id);
+
+    const { emit, emitGroups } = createTupleObservationEmitter({
+      entityId: ent.id,
+      existingKeys,
+      observations,
+      defaultStatus: isCuratedProfile ? 'observed' : 'derived',
+      derivedNote: DERIVED_NOTE,
+    });
 
     const add = (
       indicatorId: string,
@@ -17,142 +38,119 @@ export function generateAllWorldBankObservations(entities: { id: string }[], exi
       year = 2024,
       status: ObservationStatus = isCuratedProfile ? 'observed' : 'derived',
       notes?: string
-    ) => {
-      const key = `${ent.id}_${indicatorId}_${year}`;
-      if (!existingKeys.has(key)) {
-        observations.push({
-          entityId: ent.id,
-          indicatorId,
-          period: year,
-          value,
-          unit,
-          sourceId,
-          datasetId,
-          status,
-          ...(notes
-            ? { notes }
-            : status === 'derived'
-              ? { notes: 'Derived from HDI-scaled fallback demographic and macro profile in getOrCreateCountryWBProfile.' }
-              : {})
-        });
-        existingKeys.add(key);
-      }
-    };
+    ) => emit(indicatorId, value, unit, sourceId, datasetId, year, status, notes);
 
-    // Social Indicators
-    add('SI.POV.DDAY', p.pov215, '% of population', 'world_bank', 'WDI_POVERTY_2024');
-    add('SI.POV.LMIC', p.pov365, '% of population', 'world_bank', 'WDI_POVERTY_2024');
-    add('SI.POV.GINI', p.gini, 'Score (0-100)', 'world_bank', 'WDI_POVERTY_2024');
-    add('SG.GEN.PARL.ZS', p.womenParl, '% of seats', 'world_bank', 'WDI_GENDER_2024');
-    add('SL.TLF.CACT.FE.ZS', p.femaleLabor, '%', 'world_bank', 'WDI_GENDER_2024');
-    add('SL.EMP.VULN.ZS', p.vulnEmp, '%', 'world_bank', 'WDI_LABOR_2024');
-    add('SL.UEM.1524.ZS', p.youthUnemp, '%', 'world_bank', 'WDI_LABOR_2024');
-    add('SI.DST.FRST.20', p.low20Share, '%', 'world_bank', 'WDI_POVERTY_2024');
+    const groups: ObservationTupleGroup[] = [
+      [WB, 'WDI_POVERTY_2024', [
+        ['SI.POV.DDAY', p.pov215, U_POP],
+        ['SI.POV.LMIC', p.pov365, U_POP],
+        ['SI.POV.GINI', p.gini, U_SCORE],
+        ['SI.DST.FRST.20', p.low20Share, U_PCT],
+      ]],
+      [WB, 'WDI_GENDER_2024', [
+        ['SG.GEN.PARL.ZS', p.womenParl, '% of seats'],
+        ['SL.TLF.CACT.FE.ZS', p.femaleLabor, U_PCT],
+      ]],
+      [WB, 'WDI_LABOR_2024', [
+        ['SL.EMP.VULN.ZS', p.vulnEmp, U_PCT],
+        ['SL.UEM.1524.ZS', p.youthUnemp, U_PCT],
+      ]],
+      [WB, 'WDI_ENVIRONMENT_2024', [
+        ['EN.ATM.CO2E.PC', p.co2, 'MT/capita'],
+        ['AG.LND.FRST.ZS', p.forest, U_LAND],
+        ['EN.ATM.PM25.MC.M3', p.pm25, 'μg/m³'],
+        ['AG.LND.AGRI.ZS', p.agri, U_LAND],
+        ['ER.H2O.FWTL.ZS', p.waterStress, U_PCT],
+        ['ER.PTD.TOTL.ZS', p.protected, U_PCT],
+        ['EN.ATM.GHGT.KT.CE', p.ghg, 'kt CO2e'],
+      ]],
+      [WB, 'WDI_ENERGY_2024', [['EG.FEC.RNEW.ZS', p.renew, U_PCT]]],
+      ['who', 'GHO_HEALTH_STATS', [
+        ['SH.DYN.MORT', p.u5Mort, 'per 1,000 births'],
+        ['SH.STA.MMRT', p.matMort, 'per 100,000 births'],
+        ['SH.XPD.GHED.GD.ZS', p.healthExp, U_GDP],
+        ['SH.MED.PHYS.ZS', p.physician, 'per 1,000 people'],
+        ['SH.TBS.INCD', p.tb, 'per 100,000 people'],
+      ]],
+      ['undesa', 'WPP_REVISION_2024', [
+        ['SP.DYN.LE00.IN', p.le, U_YRS],
+        ['SP.POP.TOTL', p.pop, 'People (Million)'],
+        ['SP.URB.TOTL.IN.ZS', p.urban, U_PCT],
+        ['SP.DYN.TFRT.IN', p.tfr, 'Births/Woman'],
+        ['SP.POP.MEDN.AGE', p.medAge, U_YRS],
+      ]],
+      [WB, 'WDI_HEALTH_2024', [
+        ['SH.IMM.MEAS', p.measles, U_PCT],
+        ['SH.IMM.IDPT', p.dpt, U_PCT],
+        ['SH.H2O.BASW.ZS', p.water, U_PCT],
+        ['SH.STA.BASS.ZS', p.sanitation, U_PCT],
+      ]],
+      ['unicef', 'WDI_HEALTH_2024', [['SH.STA.STNT.ZS', p.stunting, U_PCT]]],
+      ['unesco', 'UIS_EDUCATION_2024', [
+        ['SE.ADT.LITR.ZS', p.literacy, U_PCT],
+        ['SE.PRM.ENRR', p.prmEnroll, U_GROSS],
+        ['SE.PRM.CMPT.ZS', p.prmCmpt, U_PCT],
+        ['SE.SEC.ENRR', p.secEnroll, U_GROSS],
+        ['SE.TER.ENRR', p.terEnroll, U_GROSS],
+        ['SE.XPD.TOTL.GD.ZS', p.eduExp, U_GDP],
+        ['SE.ENR.PRSC.FM.ZS', p.gpi, 'Ratio (GPI)'],
+        ['SE.ADT.1524.LT.ZS', p.youthLit, U_PCT],
+      ]],
+      [WB, 'WDI_2024', [
+        ['EG.ELC.ACCS.ZS', p.elec, U_PCT],
+        ['EG.ELC.ACCS.RU.ZS', p.elecRural, U_PCT],
+        ['EG.ELC.ACCS.UR.ZS', p.elecUrban, U_PCT],
+        ['IT.NET.USER.ZS', p.net, U_PCT],
+        ['IT.CEL.SETS.P2', p.cell, 'per 100 people'],
+        ['IT.NET.SECR.P6', p.secServers, 'per 1M people'],
+        ['EG.CFT.ACCS.ZS', p.cleanCook, U_PCT],
+        ['BX.KLT.DINV.CD.WD', p.fdi, 'USD Billion'],
+        ['NE.TRD.GNFS.ZS', p.trade, U_GDP],
+        ['SL.UEM.TOTL.ZS', p.unemp, U_PCT],
+        ['SP.POP.GROW', p.popGrow, U_PCT],
+      ]],
+      [WB, 'WDI_TRANSPORT_2024', [
+        ['IS.ROD.PAVE.ZS', p.pavedRoads, U_PCT],
+        ['IS.AIR.PSGR', p.airPassengers, 'Million Passengers'],
+      ]],
+      ['imf', 'WEO_OCT_2024', [
+        ['NY.GDP.MKTP.CD', p.gdp, 'USD Billion'],
+        ['NY.GDP.MKTP.KD.ZG', p.growth, U_PCT],
+        ['FP.CPI.TOTL.ZG', p.inflation, U_PCT],
+        ['GC.DOD.TOTL.GD.ZS', p.debt, U_GDP],
+      ]],
+      ['undp', 'HDR_COMPOSITE_2024', [['UNDP.HDI.INDEX', p.hdi, 'Index (0-1)']]],
+      ['mo_ibrahim', 'IIAG_SCORECARD_2024', [['MO.IIAG.SCORE', p.gov, U_SCORE]]],
+      ['ti', 'CPI_INDEX_2024', [['TI.CPI.SCORE', p.cpi, U_SCORE]]],
+      ['iep', 'GPI_REPORT_2024', [['IEP.GPI.SCORE', p.peace, 'Score (1-5)']]],
+    ];
+    emitGroups(groups);
 
-    // Environmental Indicators
-    add('EN.ATM.CO2E.PC', p.co2, 'MT/capita', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('AG.LND.FRST.ZS', p.forest, '% of land area', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('EG.FEC.RNEW.ZS', p.renew, '%', 'world_bank', 'WDI_ENERGY_2024');
-    add('EN.ATM.PM25.MC.M3', p.pm25, 'μg/m³', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('AG.LND.AGRI.ZS', p.agri, '% of land area', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('ER.H2O.FWTL.ZS', p.waterStress, '%', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('ER.PTD.TOTL.ZS', p.protected, '%', 'world_bank', 'WDI_ENVIRONMENT_2024');
-    add('EN.ATM.GHGT.KT.CE', p.ghg, 'kt CO2e', 'world_bank', 'WDI_ENVIRONMENT_2024');
-
-    // Health Indicators
-    add('SH.DYN.MORT', p.u5Mort, 'per 1,000 births', 'who', 'GHO_HEALTH_STATS');
-    add('SH.STA.MMRT', p.matMort, 'per 100,000 births', 'who', 'GHO_HEALTH_STATS');
-    add('SP.DYN.LE00.IN', p.le, 'Years', 'undesa', 'WPP_REVISION_2024');
-    add('SH.XPD.GHED.GD.ZS', p.healthExp, '% of GDP', 'who', 'GHO_HEALTH_STATS');
-    add('SH.MED.PHYS.ZS', p.physician, 'per 1,000 people', 'who', 'GHO_HEALTH_STATS');
-    add('SH.IMM.MEAS', p.measles, '%', 'world_bank', 'WDI_HEALTH_2024');
-    add('SH.IMM.IDPT', p.dpt, '%', 'world_bank', 'WDI_HEALTH_2024');
-    add('SH.TBS.INCD', p.tb, 'per 100,000 people', 'who', 'GHO_HEALTH_STATS');
-    add('SH.STA.STNT.ZS', p.stunting, '%', 'unicef', 'WDI_HEALTH_2024');
-    add('SH.H2O.BASW.ZS', p.water, '%', 'world_bank', 'WDI_HEALTH_2024');
-    add('SH.STA.BASS.ZS', p.sanitation, '%', 'world_bank', 'WDI_HEALTH_2024');
-
-    // Education Indicators
-    add('SE.ADT.LITR.ZS', p.literacy, '%', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.PRM.ENRR', p.prmEnroll, '% Gross', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.PRM.CMPT.ZS', p.prmCmpt, '%', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.SEC.ENRR', p.secEnroll, '% Gross', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.TER.ENRR', p.terEnroll, '% Gross', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.XPD.TOTL.GD.ZS', p.eduExp, '% of GDP', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.ENR.PRSC.FM.ZS', p.gpi, 'Ratio (GPI)', 'unesco', 'UIS_EDUCATION_2024');
-    add('SE.ADT.1524.LT.ZS', p.youthLit, '%', 'unesco', 'UIS_EDUCATION_2024');
-
-    // Infrastructure Indicators
-    add('EG.ELC.ACCS.ZS', p.elec, '%', 'world_bank', 'WDI_2024');
-    add('EG.ELC.ACCS.RU.ZS', p.elecRural, '%', 'world_bank', 'WDI_2024');
-    add('EG.ELC.ACCS.UR.ZS', p.elecUrban, '%', 'world_bank', 'WDI_2024');
-    add('IT.NET.USER.ZS', p.net, '%', 'world_bank', 'WDI_2024');
-    add('IT.CEL.SETS.P2', p.cell, 'per 100 people', 'world_bank', 'WDI_2024');
-    add('IT.NET.SECR.P6', p.secServers, 'per 1M people', 'world_bank', 'WDI_2024');
-    add('EG.CFT.ACCS.ZS', p.cleanCook, '%', 'world_bank', 'WDI_2024');
-    add('IS.ROD.PAVE.ZS', p.pavedRoads, '%', 'world_bank', 'WDI_TRANSPORT_2024');
-    add('IS.AIR.PSGR', p.airPassengers, 'Million Passengers', 'world_bank', 'WDI_TRANSPORT_2024');
-
-    // Macroeconomic & Demographic & Governance Indicators
-    add('NY.GDP.MKTP.CD', p.gdp, 'USD Billion', 'imf', 'WEO_OCT_2024');
     add(
       'NY.GDP.PCAP.CD',
       Math.round((p.gdp * 1e9) / (p.pop * 1e6)),
       'USD',
-      'world_bank',
+      WB,
       'WDI_2024',
       2024,
       'derived',
       'Derived as nominal GDP (NY.GDP.MKTP.CD * 1e9) divided by total population (SP.POP.TOTL * 1e6).'
     );
-    add('NY.GDP.MKTP.KD.ZG', p.growth, '%', 'imf', 'WEO_OCT_2024');
-    add('FP.CPI.TOTL.ZG', p.inflation, '%', 'imf', 'WEO_OCT_2024');
-    add('GC.DOD.TOTL.GD.ZS', p.debt, '% of GDP', 'imf', 'WEO_OCT_2024');
-    add('BX.KLT.DINV.CD.WD', p.fdi, 'USD Billion', 'world_bank', 'WDI_2024');
-    add('NE.TRD.GNFS.ZS', p.trade, '% of GDP', 'world_bank', 'WDI_2024');
-    add('SL.UEM.TOTL.ZS', p.unemp, '%', 'world_bank', 'WDI_2024');
-    add('SP.POP.TOTL', p.pop, 'People (Million)', 'undesa', 'WPP_REVISION_2024');
-    add('SP.URB.TOTL.IN.ZS', p.urban, '%', 'undesa', 'WPP_REVISION_2024');
-    add('SP.DYN.TFRT.IN', p.tfr, 'Births/Woman', 'undesa', 'WPP_REVISION_2024');
-    add('SP.POP.GROW', p.popGrow, '%', 'world_bank', 'WDI_2024');
-    add('SP.POP.MEDN.AGE', p.medAge, 'Years', 'undesa', 'WPP_REVISION_2024');
-    add('UNDP.HDI.INDEX', p.hdi, 'Index (0-1)', 'undp', 'HDR_COMPOSITE_2024');
-    add('MO.IIAG.SCORE', p.gov, 'Score (0-100)', 'mo_ibrahim', 'IIAG_SCORECARD_2024');
-    add('TI.CPI.SCORE', p.cpi, 'Score (0-100)', 'ti', 'CPI_INDEX_2024');
-    add('IEP.GPI.SCORE', p.peace, 'Score (1-5)', 'iep', 'GPI_REPORT_2024');
 
-    // Historical Trend Data Points (2018, 2020, 2022) — derived trajectory offsets from 2024 baseline
-    const wbHistNote = 'Derived historical trajectory back-filled relative to the 2024 country profile.';
-    // Social Historical
-    add('SI.POV.DDAY', Math.round((p.pov215 + 3.2) * 10) / 10, '% of population', 'world_bank', 'WDI_POVERTY_2024', 2018, 'derived', wbHistNote);
-    add('SI.POV.DDAY', Math.round((p.pov215 + 2.1) * 10) / 10, '% of population', 'world_bank', 'WDI_POVERTY_2024', 2020, 'derived', wbHistNote);
-    add('SI.POV.DDAY', Math.round((p.pov215 + 0.8) * 10) / 10, '% of population', 'world_bank', 'WDI_POVERTY_2024', 2022, 'derived', wbHistNote);
-
-    // Environmental Historical
-    add('EN.ATM.CO2E.PC', Math.round((p.co2 * 0.92) * 100) / 100, 'MT/capita', 'world_bank', 'WDI_ENVIRONMENT_2024', 2018, 'derived', wbHistNote);
-    add('EN.ATM.CO2E.PC', Math.round((p.co2 * 0.95) * 100) / 100, 'MT/capita', 'world_bank', 'WDI_ENVIRONMENT_2024', 2020, 'derived', wbHistNote);
-    add('EN.ATM.CO2E.PC', Math.round((p.co2 * 0.98) * 100) / 100, 'MT/capita', 'world_bank', 'WDI_ENVIRONMENT_2024', 2022, 'derived', wbHistNote);
-
-    // Health Historical
-    add('SH.DYN.MORT', Math.round((p.u5Mort * 1.18) * 10) / 10, 'per 1,000 births', 'who', 'GHO_HEALTH_STATS', 2018, 'derived', wbHistNote);
-    add('SH.DYN.MORT', Math.round((p.u5Mort * 1.10) * 10) / 10, 'per 1,000 births', 'who', 'GHO_HEALTH_STATS', 2020, 'derived', wbHistNote);
-    add('SH.DYN.MORT', Math.round((p.u5Mort * 1.04) * 10) / 10, 'per 1,000 births', 'who', 'GHO_HEALTH_STATS', 2022, 'derived', wbHistNote);
-    add('SP.DYN.LE00.IN', Math.round((p.le - 2.1) * 10) / 10, 'Years', 'undesa', 'WPP_REVISION_2024', 2018, 'derived', wbHistNote);
-    add('SP.DYN.LE00.IN', Math.round((p.le - 1.2) * 10) / 10, 'Years', 'undesa', 'WPP_REVISION_2024', 2020, 'derived', wbHistNote);
-    add('SP.DYN.LE00.IN', Math.round((p.le - 0.4) * 10) / 10, 'Years', 'undesa', 'WPP_REVISION_2024', 2022, 'derived', wbHistNote);
-
-    // Education Historical
-    add('SE.ADT.LITR.ZS', Math.round(Math.max(20, p.literacy - 3.5) * 10) / 10, '%', 'unesco', 'UIS_EDUCATION_2024', 2018, 'derived', wbHistNote);
-    add('SE.ADT.LITR.ZS', Math.round(Math.max(20, p.literacy - 2.1) * 10) / 10, '%', 'unesco', 'UIS_EDUCATION_2024', 2020, 'derived', wbHistNote);
-    add('SE.ADT.LITR.ZS', Math.round(Math.max(20, p.literacy - 0.9) * 10) / 10, '%', 'unesco', 'UIS_EDUCATION_2024', 2022, 'derived', wbHistNote);
-
-    // Infrastructure Historical
-    add('EG.ELC.ACCS.ZS', Math.round(Math.max(5, p.elec - 8.2) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2018, 'derived', wbHistNote);
-    add('EG.ELC.ACCS.ZS', Math.round(Math.max(5, p.elec - 5.1) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2020, 'derived', wbHistNote);
-    add('EG.ELC.ACCS.ZS', Math.round(Math.max(5, p.elec - 2.0) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2022, 'derived', wbHistNote);
-    add('IT.NET.USER.ZS', Math.round(Math.max(3, p.net - 14.5) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2018, 'derived', wbHistNote);
-    add('IT.NET.USER.ZS', Math.round(Math.max(3, p.net - 8.2) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2020, 'derived', wbHistNote);
-    add('IT.NET.USER.ZS', Math.round(Math.max(3, p.net - 3.5) * 10) / 10, '%', 'world_bank', 'WDI_2024', 2022, 'derived', wbHistNote);
+    const hist: Array<[string, string, string, string, [number, number, number]]> = [
+      ['SI.POV.DDAY', U_POP, WB, 'WDI_POVERTY_2024', [r1(p.pov215 + 3.2), r1(p.pov215 + 2.1), r1(p.pov215 + 0.8)]],
+      ['EN.ATM.CO2E.PC', 'MT/capita', WB, 'WDI_ENVIRONMENT_2024', [r2(p.co2 * 0.92), r2(p.co2 * 0.95), r2(p.co2 * 0.98)]],
+      ['SH.DYN.MORT', 'per 1,000 births', 'who', 'GHO_HEALTH_STATS', [r1(p.u5Mort * 1.18), r1(p.u5Mort * 1.1), r1(p.u5Mort * 1.04)]],
+      ['SP.DYN.LE00.IN', U_YRS, 'undesa', 'WPP_REVISION_2024', [r1(p.le - 2.1), r1(p.le - 1.2), r1(p.le - 0.4)]],
+      ['SE.ADT.LITR.ZS', U_PCT, 'unesco', 'UIS_EDUCATION_2024', [r1(Math.max(20, p.literacy - 3.5)), r1(Math.max(20, p.literacy - 2.1)), r1(Math.max(20, p.literacy - 0.9))]],
+      ['EG.ELC.ACCS.ZS', U_PCT, WB, 'WDI_2024', [r1(Math.max(5, p.elec - 8.2)), r1(Math.max(5, p.elec - 5.1)), r1(Math.max(5, p.elec - 2))]],
+      ['IT.NET.USER.ZS', U_PCT, WB, 'WDI_2024', [r1(Math.max(3, p.net - 14.5)), r1(Math.max(3, p.net - 8.2)), r1(Math.max(3, p.net - 3.5))]],
+    ];
+    for (const [indId, unit, src, ds, vals] of hist) {
+      add(indId, vals[0], unit, src, ds, 2018, 'derived', HIST_NOTE);
+      add(indId, vals[1], unit, src, ds, 2020, 'derived', HIST_NOTE);
+      add(indId, vals[2], unit, src, ds, 2022, 'derived', HIST_NOTE);
+    }
   }
 
   return observations;

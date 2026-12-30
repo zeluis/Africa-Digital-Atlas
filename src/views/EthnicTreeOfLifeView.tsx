@@ -9,6 +9,12 @@ interface EthnicTreeOfLifeViewProps {
   onNavigateToFoundations?: () => void;
   onNavigateToLanguages?: (langId?: string) => void;
   initialEthnicGroupId?: string;
+  initialPanelOpen?: boolean;
+  initialMolecularOpen?: boolean;
+  initialTastLayer?: 'all' | 'first' | 'second' | 'third';
+  onPanelOpenChange?: (open: boolean) => void;
+  onMolecularOpenChange?: (open: boolean) => void;
+  onTastLayerChange?: (layer: 'all' | 'first' | 'second' | 'third') => void;
 }
 
 export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
@@ -17,7 +23,13 @@ export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
   onNavigateToMolecular,
   onNavigateToFoundations,
   onNavigateToLanguages,
-  initialEthnicGroupId
+  initialEthnicGroupId,
+  initialPanelOpen,
+  initialMolecularOpen,
+  initialTastLayer,
+  onPanelOpenChange,
+  onMolecularOpenChange,
+  onTastLayerChange,
 }) => {
   const tOr = useTOr();
 
@@ -36,6 +48,12 @@ export const EthnicTreeOfLifeView: React.FC<EthnicTreeOfLifeViewProps> = ({
         onNavigateToFoundations={onNavigateToFoundations}
         onNavigateToLanguages={onNavigateToLanguages}
         initialEthnicGroupId={initialEthnicGroupId}
+        initialPanelOpen={initialPanelOpen}
+        initialMolecularOpen={initialMolecularOpen}
+        initialTastLayer={initialTastLayer}
+        onPanelOpenChange={onPanelOpenChange}
+        onMolecularOpenChange={onMolecularOpenChange}
+        onTastLayerChange={onTastLayerChange}
       />
     </section>
   );

@@ -42,6 +42,12 @@ interface HashVerificationState {
   errorMessage?: string;
 }
 
+const MA_CARD2 = 'density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2';
+const MA_CARD3 = 'density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3';
+const MA_CARD4 = 'density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4';
+const MA_H3 = 'text-sm font-bold text-stone-900 dark:text-stone-100 font-serif';
+const MA_PROSE = 'density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed';
+
 export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
   isOpen,
   onClose,
@@ -185,11 +191,11 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
             {/* TAB 1: Data Provenance & Harmonization */}
             {activeTab === 'provenance' && (
               <div id="methodology-panel-provenance" role="tabpanel" aria-labelledby="methodology-tab-provenance" className="density-section space-y-6">
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                  <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                <div className={MA_CARD2}>
+                  <h3 className={MA_H3}>
                     {tOr('methodology.tab_provenance', '1. Data Provenance')}
                   </h3>
-                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className={MA_PROSE}>
                     {e('methodology.s1_body')
                       .replace('{states}', String(facts.states))
                       .replace('{pillars}', String(facts.pillars))
@@ -248,11 +254,11 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
             {/* TAB 2: Status Flags */}
             {activeTab === 'flags' && (
               <div id="methodology-panel-flags" role="tabpanel" aria-labelledby="methodology-tab-flags" className="density-section space-y-6">
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-2">
-                  <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                <div className={MA_CARD2}>
+                  <h3 className={MA_H3}>
                     {tOr('methodology.tab_flags', '2. Status Flags')}
                   </h3>
-                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className={MA_PROSE}>
                     {e('methodology.s2_body').replace('{period}', facts.indicators.period)}
                   </p>
                 </div>
@@ -277,14 +283,14 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
             {activeTab === 'voyages_ethnic' && (
               <div id="methodology-panel-voyages_ethnic" role="tabpanel" aria-labelledby="methodology-tab-voyages_ethnic" className="density-section space-y-6">
                 {/* Section 3: Slave-trade figures */}
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+                <div className={MA_CARD4}>
                   <div className="flex items-center gap-2">
                     <Anchor className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                    <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                    <h3 className={MA_H3}>
                       {tOr('methodology.s3_title', '3. Slave-Trade Figures')}
                     </h3>
                   </div>
-                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className={MA_PROSE}>
                     {e('methodology.s3_body')
                       .replace('{database}', facts.voyages.database)
                       .replace('{documented}', fmtNum(facts.voyages.documented))
@@ -312,14 +318,14 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 {/* Section 4: Ethnic groups and the clustering framework */}
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-4">
+                <div className={MA_CARD4}>
                   <div className="flex items-center gap-2">
                     <GitBranch className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                    <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                    <h3 className={MA_H3}>
                       {tOr('methodology.s4_title', '4. Ethnic Groups and the Clustering Framework')}
                     </h3>
                   </div>
-                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className={MA_PROSE}>
                     {e('methodology.s4_body').replace('{entries}', String(facts.ethnicGroupList.entries))}
                   </p>
                   <p className="density-prose text-xs sm:text-sm text-stone-700 dark:text-stone-300 font-medium bg-stone-50 dark:bg-stone-950 p-3.5 rounded-xl border border-stone-200/80 dark:border-stone-800">
@@ -338,7 +344,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
               <div id="methodology-panel-hashes" role="tabpanel" aria-labelledby="methodology-tab-hashes" className="density-section space-y-6">
                 <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="space-y-1">
-                    <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                    <h3 className={MA_H3}>
                       {tOr('methodology.s5_title', '5. Dataset Integrity')}
                     </h3>
                     <p className="density-prose text-xs text-stone-600 dark:text-stone-400 leading-relaxed max-w-2xl">
@@ -452,8 +458,8 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
             {/* TAB 5: Limitations & FAIR Open Science */}
             {activeTab === 'limitations' && (
               <div id="methodology-panel-limitations" role="tabpanel" aria-labelledby="methodology-tab-limitations" className="density-section space-y-6">
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
-                  <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                <div className={MA_CARD3}>
+                  <h3 className={MA_H3}>
                     {tOr('methodology.s6_title', '6. Limitations')}
                   </h3>
                   <ul className="density-prose list-disc pl-5 space-y-2 text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
@@ -465,11 +471,11 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                   </ul>
                 </div>
 
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
-                  <h3 className="text-sm font-bold text-stone-900 dark:text-stone-100 font-serif">
+                <div className={MA_CARD3}>
+                  <h3 className={MA_H3}>
                     {tOr('methodology.is_not_title', 'What the Atlas Is, and Is Not')}
                   </h3>
-                  <p className="density-prose text-xs sm:text-sm text-stone-600 dark:text-stone-400 leading-relaxed">
+                  <p className={MA_PROSE}>
                     {e('methodology.is_not_body')}
                   </p>
                 </div>
@@ -489,7 +495,7 @@ export const MethodologyAuditModal: React.FC<MethodologyAuditModalProps> = ({
                 </div>
 
                 {/* Public Errata & Corrections Log (CORRECTIONS.md) */}
-                <div className="density-card p-5 rounded-2xl bg-white dark:bg-stone-900 border border-stone-200 dark:border-stone-800 space-y-3">
+                <div className={MA_CARD3}>
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                     <div>
                       <h4 className="text-xs font-mono uppercase tracking-wider font-bold text-stone-800 dark:text-stone-200">

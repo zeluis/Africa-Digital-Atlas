@@ -59,7 +59,7 @@ export const PortsMapBeaconLayer: React.FC<PortsMapBeaconLayerProps> = ({
           tabIndex={0}
           role="button"
           aria-label={`${port.name}, ${localizeFlowRegion(port.region, fl)}`}
-          className="cursor-pointer group pointer-events-auto focus:outline-none"
+          className="cursor-pointer group pointer-events-auto"
           onClick={(e) => {
             e.stopPropagation();
             onSelectPort(port);
@@ -163,20 +163,10 @@ export const PortsMapBeaconLayer: React.FC<PortsMapBeaconLayerProps> = ({
 
           <g
             transform={`translate(${labelConfig.offsetX}, ${labelConfig.offsetY})`}
-            tabIndex={0}
-            role="button"
-            aria-label={`${port.name} (${volumeText})`}
-            className="cursor-pointer pointer-events-auto transition-transform focus:outline-none"
+            className="cursor-pointer pointer-events-auto transition-transform"
             onClick={(e) => {
               e.stopPropagation();
               onSelectPort(port);
-            }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                e.stopPropagation();
-                onSelectPort(port);
-              }
             }}
             onMouseEnter={() => onHoverPort(port.id, port.region)}
             onMouseLeave={() => onHoverPort(null, null)}

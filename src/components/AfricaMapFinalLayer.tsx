@@ -109,7 +109,7 @@ const CountryVectorGroupFinal = React.memo<CountryVectorGroupFinalProps>(({
       aria-label={isDimmed ? undefined : `${country.name} (${country.id}) · ${country.unRegion}`}
       aria-pressed={isDimmed ? undefined : isSelected}
       className={`transition-opacity duration-[250ms] ease-in-out ${
-        isDimmed ? 'opacity-[0.08] pointer-events-none' : 'opacity-100 cursor-pointer focus:outline-none'
+        isDimmed ? 'opacity-[0.08] pointer-events-none' : 'opacity-100 cursor-pointer'
       }`}
       onFocus={(e) => {
         if (isDimmed) return;

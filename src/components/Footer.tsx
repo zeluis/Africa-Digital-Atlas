@@ -28,6 +28,13 @@ interface FooterProps {
   onOpenMethodologyAudit?: () => void;
 }
 
+const FOOTER_HEADING_CLS =
+  'flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100';
+const FOOTER_LINK_CLS =
+  'flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400';
+const FOOTER_SUB_LINK_CLS = 'hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer';
+
+
 export const Footer: React.FC<FooterProps> = ({ 
   onNavigateTab,
   onOpenColophon,
@@ -94,7 +101,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Group 1: AFRICA */}
           <div className="space-y-3">
-            <h2 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            <h2 className={FOOTER_HEADING_CLS}>
               <Globe2 className="w-4 h-4 text-emerald-500 shrink-0" />
               <span>{tOr('nav.africa', 'AFRICA')}</span>
             </h2>
@@ -103,7 +110,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('overview')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <Compass className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('nav.overview', 'Overview')}</span>
@@ -113,7 +120,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('explore')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <Globe2 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.explore_countries', 'Explore Countries')}</span>
@@ -123,7 +130,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('regions')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <Layers className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.regions_geoschemes', 'Regions & Geoschemes')}</span>
@@ -133,7 +140,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('map')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <MapIcon className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.continental_cartography', 'Continental Cartography')}</span>
@@ -144,7 +151,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Group 2: RESEARCH */}
           <div className="space-y-3">
-            <h2 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            <h2 className={FOOTER_HEADING_CLS}>
               <BookOpen className="w-3.5 h-3.5 text-indigo-500" />
               <span>{tOr('footer.research_heading', 'RESEARCH')}</span>
             </h2>
@@ -153,7 +160,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('languages')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <Languages className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.african_languages', 'African Languages')}</span>
@@ -163,7 +170,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('heritage')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <Landmark className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.unesco_heritage', 'World Heritage (UNESCO)')}</span>
@@ -173,7 +180,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('analytics')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <BarChart3 className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.indicator_engine', 'Indicator Engine')}</span>
@@ -183,7 +190,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('provenance')}
-                  className="flex items-center gap-2 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 rounded text-zinc-600 dark:text-zinc-400"
+                  className={FOOTER_LINK_CLS}
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
                   <span>{tOr('footer.methodology_audit', 'Methodology & Audit')}</span>
@@ -205,7 +212,7 @@ export const Footer: React.FC<FooterProps> = ({
 
           {/* Group 3: DATA CITATIONS */}
           <div className="space-y-3">
-            <h2 className="flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-wider text-zinc-900 dark:text-zinc-100">
+            <h2 className={FOOTER_HEADING_CLS}>
               <Database className="w-3.5 h-3.5 text-amber-500" />
               <span>{tOr('footer.data_sources', 'DATA SOURCES')}</span>
             </h2>
@@ -314,7 +321,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('style-guide')}
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  className={FOOTER_SUB_LINK_CLS}
                 >
                   {tOr('footer.style_guide', 'Style Guide')}
                 </button>
@@ -322,7 +329,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('provenance')}
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  className={FOOTER_SUB_LINK_CLS}
                 >
                   {tOr('footer.methodology_pipeline', 'Methodology & Pipeline')}
                 </button>
@@ -330,7 +337,7 @@ export const Footer: React.FC<FooterProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigateTab('privacy')}
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+                  className={FOOTER_SUB_LINK_CLS}
                 >
                   {tOr('footer.privacy_license', 'Privacy & License')}
                 </button>

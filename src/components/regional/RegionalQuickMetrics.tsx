@@ -19,6 +19,9 @@ export interface RegionalQuickMetricsProps {
   tOr: (key: string, enExact: string) => string;
 }
 
+const RQ_KPI = 'density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs';
+const RQ_LBL = 'text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold';
+
 export const RegionalQuickMetrics: React.FC<RegionalQuickMetricsProps> = ({
   selectedRegion,
   wikiDossier,
@@ -36,48 +39,48 @@ export const RegionalQuickMetrics: React.FC<RegionalQuickMetricsProps> = ({
     <>
       {/* Quick Indicators Capsule */}
       <div className="density-grid grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 pt-1 font-mono text-xs tabular-nums">
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.total_gdp', 'Total GDP')}
           </span>
           <span className="font-bold text-cyan-700 dark:text-cyan-400 text-sm">
             {formatGDP(totalGdp)}
           </span>
         </div>
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.population', 'Population')}
           </span>
           <span className="font-bold text-emerald-700 dark:text-emerald-400 text-sm">
             {formatPopulation(totalPopulation)}
           </span>
         </div>
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.gdp_per_capita', 'GDP Per Capita')}
           </span>
           <span className="font-bold text-zinc-800 dark:text-zinc-200 text-sm">
             ${fmtNum(wikiDossier.economy.gdpPerCapitaAvg)}
           </span>
         </div>
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.avg_hdi', 'Avg HDI')}
           </span>
           <span className="font-bold text-amber-700 dark:text-amber-400 text-sm">
             {formatHDI(averageHdi)}
           </span>
         </div>
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.land_area', 'Land Area')}
           </span>
           <span className="font-bold text-zinc-800 dark:text-zinc-200 text-xs">
             {wikiDossier.geography.landAreaFormatted}
           </span>
         </div>
-        <div className="density-kpi bg-white/90 dark:bg-zinc-950/80 border border-zinc-200 dark:border-zinc-800 p-2.5 rounded-xl shadow-xs">
-          <span className="text-zinc-600 dark:text-zinc-400 block text-4xs uppercase font-bold">
+        <div className={RQ_KPI}>
+          <span className={RQ_LBL}>
             {tOr('regional.urbanization', 'Urbanization')}
           </span>
           <span className="font-bold text-indigo-600 dark:text-indigo-400 text-xs">

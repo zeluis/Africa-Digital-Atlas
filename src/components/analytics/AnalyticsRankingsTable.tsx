@@ -32,6 +32,7 @@ export interface AnalyticsRankingsTableProps {
   playSpeed: number;
   setPlaySpeed: React.Dispatch<React.SetStateAction<number>>;
   onSelectCountry: (entityId: string) => void;
+  focusedCountryId?: string;
 }
 
 export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
@@ -45,6 +46,7 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
   playSpeed,
   setPlaySpeed,
   onSelectCountry,
+  focusedCountryId,
 }) => {
   const tOr = useTOr();
   const _ir = useLocaleNamespace('indicators');
@@ -164,10 +166,16 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
-          {rankings.map(item => (
+          {rankings.map(item => {
+            const isFocused = Boolean(focusedCountryId && item.entity.id === focusedCountryId.toUpperCase());
+            return (
             <tr
               key={item.entity.id}
-              className="hover:bg-zinc-50 dark:hover:bg-zinc-900/50 transition-colors group"
+              className={`transition-colors group ${
+                isFocused
+                  ? 'bg-amber-50/70 dark:bg-amber-950/30 ring-1 ring-inset ring-amber-400/50'
+                  : 'hover:bg-zinc-50 dark:hover:bg-zinc-900/50'
+              }`}
             >
               <td className="py-3.5 px-4 font-mono tabular-nums font-bold text-center text-zinc-500 group-hover:text-emerald-600">
                 #{item.rank}
@@ -183,6 +191,11 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
                     {item.entity.name}
                   </span>
                   <span className="text-3xs font-mono text-zinc-500 dark:text-zinc-400">{item.entity.id}</span>
+                  {isFocused && (
+                    <span className="text-4xs font-mono font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+                      · {tOr('analytics.focused_label', 'Focused')}
+                    </span>
+                  )}
                 </button>
               </td>
               <td className="py-3.5 px-4 text-zinc-600 dark:text-zinc-400">{item.entity.region}</td>
@@ -195,7 +208,8 @@ export const AnalyticsRankingsTable: React.FC<AnalyticsRankingsTableProps> = ({
                 <DataSourceBadge entityId={item.entity.id} indicatorId={selectedIndicatorId} />
               </td>
             </tr>
-          ))}
+            );
+          })}
         </tbody>
       </table>
     </div>

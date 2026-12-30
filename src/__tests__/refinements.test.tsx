@@ -123,6 +123,65 @@ describe('Refinements — Declarative useAtlasRouter TAB_QUERY_CODECS', () => {
     });
     expect(reset.slaveTradeSubTab).toBe('overview');
   });
+
+  it('clears archival, language, and heritage entity IDs on bare URL back/forward navigation', () => {
+    const base = makeBaseRouteState();
+
+    const archEntered = applyParsedRouteToState(
+      base,
+      parseAtlasHash({ hash: '#archival-cartography?tab=kingdoms&kingdom=mali' }),
+      { mode: 'url', queryString: 'tab=kingdoms&kingdom=mali' }
+    );
+    expect(archEntered.activeArchivalKingdomId).toBe('mali');
+    const archBack = applyParsedRouteToState(
+      archEntered,
+      parseAtlasHash({ hash: '#archival-cartography' }),
+      { mode: 'url', queryString: '' }
+    );
+    expect(archBack.activeArchivalKingdomId).toBeUndefined();
+    expect(archBack.activeArchivalPlateId).toBeUndefined();
+
+    const langEntered = applyParsedRouteToState(
+      base,
+      parseAtlasHash({ hash: '#languages?lang=yoruba' }),
+      { mode: 'url', queryString: 'lang=yoruba' }
+    );
+    expect(langEntered.activeLanguageId).toBe('yoruba');
+    const langBack = applyParsedRouteToState(
+      langEntered,
+      parseAtlasHash({ hash: '#languages' }),
+      { mode: 'url', queryString: '' }
+    );
+    expect(langBack.activeLanguageId).toBeUndefined();
+
+    const heritageEntered = applyParsedRouteToState(
+      base,
+      parseAtlasHash({ hash: '#heritage?id=42' }),
+      { mode: 'url', queryString: 'id=42' }
+    );
+    expect(heritageEntered.selectedHeritageSiteId).toBe(42);
+    const heritageBack = applyParsedRouteToState(
+      heritageEntered,
+      parseAtlasHash({ hash: '#heritage' }),
+      { mode: 'url', queryString: '' }
+    );
+    expect(heritageBack.selectedHeritageSiteId).toBeUndefined();
+
+    const compareEntered = applyParsedRouteToState(
+      base,
+      parseAtlasHash({ hash: '#compare?countries=SEN,GHA&tab=afcfta' }),
+      { mode: 'url', queryString: 'countries=SEN,GHA&tab=afcfta' }
+    );
+    expect(compareEntered.compareInitialCountries).toEqual(['SEN', 'GHA']);
+    expect(compareEntered.compareTab).toBe('afcfta');
+    const compareBack = applyParsedRouteToState(
+      compareEntered,
+      parseAtlasHash({ hash: '#compare' }),
+      { mode: 'url', queryString: '' }
+    );
+    expect(compareBack.compareInitialCountries).toBeUndefined();
+    expect(compareBack.compareTab).toBeUndefined();
+  });
 });
 
 describe('Refinements — ActiveFocusContext & ActiveFocusBanner', () => {

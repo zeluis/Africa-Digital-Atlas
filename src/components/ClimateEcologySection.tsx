@@ -45,6 +45,14 @@ interface ClimateEcologySectionProps {
   className?: string;
 }
 
+const CL_TILE = 'p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs';
+const CL_LBL = 'text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider';
+const CL_HDR = 'flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/70 pb-3';
+const CL_H3 = 'font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2';
+const CL_SLBL = 'text-zinc-500 dark:text-zinc-400 block text-3xs uppercase font-bold font-mono';
+const CL_VAL = 'font-mono font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100';
+const CL_META = 'flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs';
+
 export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
   entityId,
   countryName,
@@ -254,11 +262,11 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
             <div className="grid grid-cols-3 gap-4 sm:gap-6 border-t md:border-t-0 md:border-l border-zinc-200/80 dark:border-zinc-800 pt-4 md:pt-0 md:pl-6 w-full md:w-auto">
               {/* Humidity */}
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs">
+                <div className={CL_META}>
                   <Droplets className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
                   <span>{tOr('weather.humidity', 'Humidity')}</span>
                 </div>
-                <div className="font-mono font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+                <div className={CL_VAL}>
                   {weatherData?.humidity ?? climateData.offlineBaseline.humidity}%
                 </div>
                 <span className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">{e('clim.relative')}</span>
@@ -266,11 +274,11 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
               {/* Wind Speed & Direction */}
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs">
+                <div className={CL_META}>
                   <Wind className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                   <span>{tOr('weather.wind', 'Wind')}</span>
                 </div>
-                <div className="font-mono font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+                <div className={CL_VAL}>
                   {weatherData?.windSpeedKmh ?? climateData.offlineBaseline.windSpeedKmh} <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal">km/h</span>
                 </div>
                 <span className="text-3xs text-teal-700 dark:text-teal-400 font-mono font-medium">
@@ -280,11 +288,11 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
 
               {/* WMO Status / Rain */}
               <div className="space-y-1">
-                <div className="flex items-center gap-1.5 text-zinc-600 dark:text-zinc-400 text-xs">
+                <div className={CL_META}>
                   <CloudRain className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                   <span>{e('clim.rainfall')}</span>
                 </div>
-                <div className="font-mono font-bold text-base sm:text-lg text-zinc-900 dark:text-zinc-100">
+                <div className={CL_VAL}>
                   {weatherData?.precipitationMm ?? 0} <span className="text-xs text-zinc-500 dark:text-zinc-400 font-normal">mm</span>
                 </div>
                 <span className="text-3xs text-zinc-500 dark:text-zinc-400 font-mono">{e('clim.hourly_rate')}</span>
@@ -300,9 +308,9 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
         <div 
           className={`lg:col-span-7 rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-4 shadow-xs transition-colors ${regionCalmClass}`}
         >
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/70 pb-3">
+          <div className={CL_HDR}>
             <div>
-              <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <h3 className={CL_H3}>
                 <Thermometer className="w-4 h-4 text-amber-500" />
                 {tOr('climate.temp_cycle_title', 'Temp Cycle')}
               </h3>
@@ -357,7 +365,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           {/* Climatology Callout Badges - Elevated Tiles */}
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-2 border-t border-zinc-200/60 dark:border-zinc-800/70 text-xs">
             <div className="p-2.5 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
-              <span className="text-zinc-500 dark:text-zinc-400 block text-3xs uppercase font-bold font-mono">{e('clim.annual_mean_temp')}</span>
+              <span className={CL_SLBL}>{e('clim.annual_mean_temp')}</span>
               <span className="font-mono font-bold text-amber-700 dark:text-amber-400 text-sm">
                 {tempUnit === 'C'
                   ? `${climateData.annualMeanTempC}°C`
@@ -365,13 +373,13 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 shadow-xs">
-              <span className="text-zinc-500 dark:text-zinc-400 block text-3xs uppercase font-bold font-mono">{e('clim.annual_rainfall')}</span>
+              <span className={CL_SLBL}>{e('clim.annual_rainfall')}</span>
               <span className="font-mono font-bold text-cyan-700 dark:text-cyan-400 text-sm">
                 {e('clim.mm_yr', { val: climateData.annualPrecipitationMm })}
               </span>
             </div>
             <div className="p-2.5 rounded-xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 col-span-2 sm:col-span-1 shadow-xs">
-              <span className="text-zinc-500 dark:text-zinc-400 block text-3xs uppercase font-bold font-mono">{e('clim.warming_traj')}</span>
+              <span className={CL_SLBL}>{e('clim.warming_traj')}</span>
               <span className="font-mono font-bold text-rose-700 dark:text-rose-400 text-sm">
                 {e('clim.deg_per_dec', { rate: climateData.warmingRatePerDecadeC })}
               </span>
@@ -385,7 +393,7 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
         >
           <div className="flex items-center justify-between border-b border-zinc-200/60 dark:border-zinc-800/70 pb-3">
             <div>
-              <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+              <h3 className={CL_H3}>
                 <TrendingUp className="w-4 h-4 text-rose-500" />
                 {tOr('climate.historical_trend_title', 'Warming Trends')}
               </h3>
@@ -453,9 +461,9 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
       <div 
         className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors ${regionCalmClass}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/70 pb-3">
+        <div className={CL_HDR}>
           <div>
-            <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <h3 className={CL_H3}>
               <AlertTriangle className="w-4 h-4 text-amber-500" />
               {tOr('climate.vulnerability_title', 'Vulnerability Matrix')}
             </h3>
@@ -471,8 +479,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
         {/* 6 Core Vulnerability Indicators Grid - Elevated Tiles */}
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
           {/* 1. ND-GAIN Index */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.ndgain_index', 'ND-GAIN')}
             </span>
             <div className="font-mono font-extrabold text-xl text-amber-700 dark:text-amber-400">
@@ -484,8 +492,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           </div>
 
           {/* 2. ND-GAIN Readiness */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.readiness', 'Readiness')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700 dark:text-emerald-400">
@@ -497,8 +505,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           </div>
 
           {/* 3. Drought & Extreme Heat Risk */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.drought_risk', 'Drought & Heat')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -512,8 +520,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           </div>
 
           {/* 4. Flood & Coastal Surge Risk */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.flood_risk', 'Flood & Surge')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -527,8 +535,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           </div>
 
           {/* 5. Freshwater Stress */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.water_stress', 'Water Stress')}
             </span>
             <div className={`font-mono font-extrabold text-base ${
@@ -542,8 +550,8 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
           </div>
 
           {/* 6. Renewable Share & NDC Target */}
-          <div className="p-3.5 rounded-2xl bg-white/95 dark:bg-zinc-900/95 border border-zinc-200/90 dark:border-zinc-800 space-y-1 shadow-xs">
-            <span className="text-3xs uppercase font-bold text-zinc-500 dark:text-zinc-400 block font-mono tracking-wider">
+          <div className={CL_TILE}>
+            <span className={CL_LBL}>
               {tOr('vuln.renewable_share', 'Renewable')}
             </span>
             <div className="font-mono font-extrabold text-xl text-emerald-700 dark:text-emerald-400">
@@ -560,9 +568,9 @@ export const ClimateEcologySection: React.FC<ClimateEcologySectionProps> = ({
       <div 
         className={`rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 space-y-5 shadow-xs transition-colors ${regionCalmClass}`}
       >
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-zinc-200/60 dark:border-zinc-800/70 pb-3">
+        <div className={CL_HDR}>
           <div>
-            <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
+            <h3 className={CL_H3}>
               <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
               {tOr('climate.resilience_title', 'Resilience Strategy')}
             </h3>

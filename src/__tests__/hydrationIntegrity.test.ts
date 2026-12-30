@@ -1858,4 +1858,149 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
     expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
   });
+
+  it('Wave 74: removes nested double tab stop on PortsMapBeaconLayer and redundant outline-none on SVG hotspots', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const portsSrc = read('src', 'components', 'slaveVoyages', 'PortsMapBeaconLayer.tsx');
+    expect((portsSrc.match(/tabIndex=\{0\}/g) || []).length).toBe(1);
+    expect((portsSrc.match(/role="button"/g) || []).length).toBe(1);
+    expect(portsSrc).not.toContain('focus:outline-none');
+
+    const overlaySrc = read('src', 'components', 'ethnicTree', 'ActualSvgOverlayViewer.tsx');
+    expect((overlaySrc.match(/focus-visible:outline-none/g) || []).length).toBe(1);
+    expect(overlaySrc).toContain('focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400');
+
+    const toponymSrc = read('src', 'components', 'cartography', 'CurtainToponymLayer.tsx');
+    const toponymSvgSection = toponymSrc.slice(0, toponymSrc.indexOf('export const CurtainToponymPlacard'));
+    expect(toponymSvgSection).not.toContain('focus-visible:outline-none');
+    expect(toponymSvgSection).not.toContain('focus:outline-none');
+
+    const mineralsSrc = read('src', 'components', 'cartography', 'CriticalMineralsMapLayer.tsx');
+    expect(mineralsSrc).not.toContain('focus:outline-none');
+
+    const flowSrc = read('src', 'components', 'slaveVoyages', 'AtlanticFlowMapSvgLayers.tsx');
+    expect(flowSrc).not.toContain('focus:outline-none');
+
+    const indexCss = read('src', 'index.css');
+    expect(indexCss).toContain(':focus-visible {');
+    expect(indexCss).toContain(':focus:not(:focus-visible)');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+
+  it('Wave 75: enforces OnboardingEntryScreen native buttons, map focus cleanup, modal hash routing, and JS trims', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const onboardingSrc = read('src', 'components', 'onboarding', 'OnboardingEntryScreen.tsx');
+    expect(onboardingSrc).not.toMatch(/<div\s+onClick=\{\(\) => onChooseDestination/);
+    expect((onboardingSrc.match(/<button\s+type="button"\s+onClick=\{\(\) => onChooseDestination/g) || []).length).toBe(2);
+
+    const mapFinalSrc = read('src', 'components', 'AfricaMapFinalLayer.tsx');
+    expect(mapFinalSrc).not.toContain('focus:outline-none');
+    expect(mapFinalSrc).toContain('isFocused');
+
+    const routingSrc = read('src', 'utils', 'urlRouting.ts');
+    expect(routingSrc).toContain('VALID_APP_MODALS');
+    expect(routingSrc).toContain('applyModalQueryParam');
+
+    const routerSrc = read('src', 'hooks', 'useAtlasRouter.ts');
+    expect(routerSrc).toContain('pushHistory?: boolean');
+    expect(routerSrc).toContain('fromUrlNavigationRef');
+
+    const modalStoreSrc = read('src', 'stores', 'useAtlasModalStore.ts');
+    expect(modalStoreSrc).toContain("source: 'auto'");
+
+    const manifestSrc = read('src', 'data', 'markdownReportsManifest.ts');
+    expect(manifestSrc).toContain('"keyFindings": []');
+    expect(manifestSrc).toContain('"executiveSummary": ""');
+
+    const manifestExtras = JSON.parse(read('src', 'data', 'markdownReportsManifestExtras.json'));
+    expect(manifestExtras['rep-bantu-expansion-genomics']?.executiveSummary?.length).toBeGreaterThan(80);
+    expect(manifestExtras['rep-trans-saharan-jurisprudence']?.executiveSummary?.length).toBeGreaterThan(80);
+    expect(manifestExtras['wkp-economics-europe-atlantic-2026']?.executiveSummary?.length).toBeGreaterThan(80);
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+
+  it('Wave 76: hydrates manifest extras on open, shares tuple observation emitter, wires ActiveFocus synergies and SlaveTrade cross-links', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const workingPapersSrc = read('src', 'components', 'WorkingPapersModal.tsx');
+    expect(workingPapersSrc).toContain('ensureManifestExtrasLoaded');
+    expect(workingPapersSrc).toContain('if (!isOpen) return;');
+
+    const reportsDirSrc = read('src', 'views', 'ResearchReportsDirectoryView.tsx');
+    expect(reportsDirSrc).toContain('ensureManifestExtrasLoaded');
+
+    const emitterSrc = read('src', 'data', 'observationEmitter.ts');
+    expect(emitterSrc).toContain('export function createTupleObservationEmitter');
+    expect(read('src', 'data', 'externalApisObservations.ts')).toContain('createTupleObservationEmitter');
+    expect(read('src', 'data', 'worldBankObservations.ts')).toContain('createTupleObservationEmitter');
+
+    const modalContainerSrc = read('src', 'components', 'AtlasModalContainer.tsx');
+    expect(modalContainerSrc).toContain('CitePublicationModalHost');
+    expect(modalContainerSrc).toContain('ensureReportLoaded(targetId)');
+
+    const modalStoreSrc = read('src', 'stores', 'useAtlasModalStore.ts');
+    expect(modalStoreSrc).toContain('reportId: report.id');
+
+    expect(read('src', 'views', 'AnalyticsView.tsx')).toContain('useOptionalActiveFocus');
+    expect(read('src', 'components', 'analytics', 'AnalyticsRankingsTable.tsx')).toContain('focusedCountryId');
+    expect(read('src', 'views', 'CompareView.tsx')).toContain('useOptionalActiveFocus');
+    expect(read('src', 'views', 'HeritageView.tsx')).toContain('useOptionalActiveFocus');
+
+    const provSrc = read('src', 'views', 'ProvenanceQualityView.tsx');
+    expect(provSrc).toContain('ProvenanceSectionId');
+    expect(provSrc).toContain('atlasModalStore.openApiHub()');
+    expect(provSrc).toContain('map?country=');
+    expect(read('src', 'components', 'provenance', 'ApiConnectorsSection.tsx')).toContain('map?mode=choropleth&metric=');
+
+    const regSrc = read('src', 'components', 'slaveVoyages', 'SlaveTradeRegistriesSection.tsx');
+    expect(regSrc).toContain('ethnic-tree?group=');
+    expect(regSrc).toContain('resolveMotherTongueAudioMatch');
+    expect(regSrc).toContain('buildEntityKingdomsRoute');
+    expect(read('src', 'components', 'slaveVoyages', 'AfricanPortInspectorDrawer.tsx')).toContain('buildEntityLanguagesRoute');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
+
+  it('Wave 77: deduplicates onboardingConfig copy with static Tailwind tokens and wires Explore/Iconography hash back/forward parity', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const onbCfg = read('src', 'components', 'onboarding', 'onboardingConfig.ts');
+    expect(onbCfg).toContain('const makeScreen');
+    expect(onbCfg).toContain('const CTA_BASE_BG');
+    expect(onbCfg).not.toContain('bg-${tone}-50');
+    expect(onbCfg).toContain('bg-amber-50 dark:bg-amber-950/70');
+    expect(onbCfg).toContain('bg-emerald-50 dark:bg-emerald-950/70');
+    expect(onbCfg).toContain('bg-indigo-50 dark:bg-indigo-950/70');
+    expect(onbCfg).toContain('bg-stone-100 dark:bg-zinc-800');
+    expect(onbCfg).not.toContain('Welcome to Afriata, a curated gateway');
+
+    const exploreSrc = read('src', 'views', 'ExploreView.tsx');
+    expect(exploreSrc).toContain("initialHashState.screener");
+    expect(exploreSrc).toContain("addEventListener('popstate', syncFromHash)");
+    expect(exploreSrc).toContain('fromUrlNavRef');
+
+    const iconSrc = read('src', 'views', 'IconographyView.tsx');
+    expect(iconSrc).toContain('initialTab');
+    expect(iconSrc).toContain('initialCollection');
+    expect(iconSrc).toContain('initialLanguage');
+    expect(iconSrc).toContain('initialViewMode');
+    expect(read('src', 'components', 'slaveVoyages', 'SlaveTradeIconography.tsx')).toContain('handleSelectViewMode');
+
+    const regSrc = read('src', 'views', 'RegionalView.tsx');
+    expect(regSrc).toContain('onSectionChange');
+    expect(regSrc).toContain('onViewModeChange');
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
+    expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
+  });
 });

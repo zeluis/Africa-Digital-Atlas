@@ -11,6 +11,7 @@ import { useAtlasExtendedLoaded } from '../hooks/useAtlasExtendedLoaded';
 import { CountryFlag } from '../components/CountryFlag';
 import { ArchivalImageViewer } from '../components/common/ArchivalImageViewer';
 import { useDensity } from '../contexts/DensityContext';
+import { useOptionalActiveFocus } from '../contexts/ActiveFocusContext';
 import { useTOr } from '../i18n/LanguageContext';
 const ArchivalLoupeModal = lazyWithRetry(
   () => import('../components/slaveVoyages/ArchivalLoupeModal').then(m => ({ default: m.ArchivalLoupeModal })),
@@ -73,7 +74,15 @@ export type { BiomeFilter };
 interface HeritageViewProps {
   onSelectCountry: (entityId: string) => void;
   initialSiteId?: number;
+  initialViewMode?: ViewMode;
+  initialRegion?: RegionFilter;
+  initialCategory?: CategoryFilter;
+  initialBiome?: string;
   onSelectSite?: (siteId: number) => void;
+  onViewModeChange?: (view: ViewMode) => void;
+  onRegionChange?: (region: RegionFilter) => void;
+  onCategoryChange?: (cat: CategoryFilter) => void;
+  onBiomeChange?: (biome: string) => void;
   onNavigateTab?: (tab: string) => void;
 }
 
@@ -86,10 +95,19 @@ const UNESCO_CUSTOM_XML_STORAGE_KEY = 'afriata_unesco_xml_sites_v1';
 export const HeritageView: React.FC<HeritageViewProps> = ({
   onSelectCountry,
   initialSiteId,
+  initialViewMode,
+  initialRegion,
+  initialCategory,
+  initialBiome,
   onSelectSite,
+  onViewModeChange,
+  onRegionChange,
+  onCategoryChange,
+  onBiomeChange,
   onNavigateTab
 }) => {
   const tOr = useTOr();
+  const activeFocusCtx = useOptionalActiveFocus();
   // Load custom ingested XML rows from localStorage or hydrate the curated Africa + Arab States registry lazily
   const [hasCustomXml, setHasCustomXml] = useState<boolean>(() => {
     const parsed = readStorageJson<UnescoSiteMetadata[] | null>(
@@ -154,12 +172,64 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
     void ensureMotherTonguesAudioLoaded();
     void ensureEthnicToCountryMapLoaded();
   }, []);
-  const [viewMode, setViewMode] = useState<ViewMode>('viewer');
-  const [regionFilter, setRegionFilter] = useState<RegionFilter>('All');
-  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>('All');
-  const [biomeFilter, setBiomeFilter] = useState<BiomeFilter>('All Biomes');
+  const [viewMode, setViewMode] = useState<ViewMode>(() => initialViewMode ?? 'viewer');
+  const [regionFilter, setRegionFilter] = useState<RegionFilter>(() => initialRegion ?? 'All');
+  const [categoryFilter, setCategoryFilter] = useState<CategoryFilter>(() => initialCategory ?? 'All');
+  const [biomeFilter, setBiomeFilter] = useState<BiomeFilter>(() =>
+    initialBiome && (BIOME_OPTIONS as readonly string[]).includes(initialBiome)
+      ? (initialBiome as BiomeFilter)
+      : 'All Biomes'
+  );
   const [isBiomePanelOpen, setIsBiomePanelOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+
+  useEffect(() => {
+    const nextView = initialViewMode ?? 'viewer';
+    setViewMode((prev) => (prev === nextView ? prev : nextView));
+  }, [initialViewMode]);
+  useEffect(() => {
+    const nextReg = initialRegion ?? 'All';
+    setRegionFilter((prev) => (prev === nextReg ? prev : nextReg));
+  }, [initialRegion]);
+  useEffect(() => {
+    const nextCat = initialCategory ?? 'All';
+    setCategoryFilter((prev) => (prev === nextCat ? prev : nextCat));
+  }, [initialCategory]);
+  useEffect(() => {
+    const nextBiome =
+      initialBiome && (BIOME_OPTIONS as readonly string[]).includes(initialBiome)
+        ? (initialBiome as BiomeFilter)
+        : 'All Biomes';
+    setBiomeFilter((prev) => (prev === nextBiome ? prev : nextBiome));
+  }, [initialBiome]);
+
+  const handleRegionChange = (reg: RegionFilter) => {
+    setRegionFilter(reg);
+    onRegionChange?.(reg);
+  };
+  const handleCategoryChange = (cat: CategoryFilter) => {
+    setCategoryFilter(cat);
+    onCategoryChange?.(cat);
+  };
+  const handleBiomeChange = (b: BiomeFilter) => {
+    setBiomeFilter(b);
+    onBiomeChange?.(b === 'All Biomes' ? 'All' : b);
+  };
+  const handleViewModeChange = (mode: ViewMode) => {
+    setViewMode(mode);
+    onViewModeChange?.(mode);
+  };
+
+  const focusedHeritageEntity = useMemo(() => {
+    const focusId = activeFocusCtx?.focus?.countryId?.toUpperCase();
+    if (!focusId) return null;
+    const entity = atlas.getEntity(focusId);
+    if (!entity) return null;
+    const count = unescoSites.filter(
+      (s) => s.entityId === focusId || s.states.toLowerCase().includes(entity.name.toLowerCase())
+    ).length;
+    return count > 0 ? { id: focusId, name: entity.name, count } : null;
+  }, [activeFocusCtx?.focus?.countryId, unescoSites, extendedLoaded]);
 
   // Modal state for importing / pasting UNESCO XML
   const [isXmlModalOpen, setIsXmlModalOpen] = useState<boolean>(false);
@@ -431,7 +501,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             ariaLabel={tOr('heritage.filter_region_aria', 'Filter heritage sites by region')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono"
             value={regionFilter}
-            onChange={setRegionFilter}
+            onChange={handleRegionChange}
             items={(['All', 'Africa', 'Arab States'] as RegionFilter[]).map((reg) => ({
               id: reg,
               label:
@@ -467,7 +537,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             ariaLabel={tOr('heritage.filter_category_aria', 'Filter heritage sites by category')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-200/70 dark:bg-stone-900 border border-stone-300/60 dark:border-stone-800 text-2xs font-mono overflow-x-auto max-w-full"
             value={categoryFilter}
-            onChange={setCategoryFilter}
+            onChange={handleCategoryChange}
             items={(['All', 'Cultural', 'Natural', 'Mixed', 'Danger'] as CategoryFilter[]).map((cat) => ({
               id: cat,
               label:
@@ -554,6 +624,28 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             )}
           </div>
 
+          {focusedHeritageEntity && (
+            <button
+              type="button"
+              onClick={() =>
+                setSearchQuery((prev) =>
+                  prev.toLowerCase() === focusedHeritageEntity.name.toLowerCase()
+                    ? ''
+                    : focusedHeritageEntity.name
+                )
+              }
+              className={`px-2.5 py-1 rounded-xl text-2xs font-mono font-bold flex items-center gap-1 border transition-colors cursor-pointer whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                searchQuery.toLowerCase() === focusedHeritageEntity.name.toLowerCase()
+                  ? 'bg-amber-700 text-white border-amber-700'
+                  : 'bg-amber-50/80 dark:bg-amber-950/40 text-amber-900 dark:text-amber-300 border-amber-300/70 dark:border-amber-800/60 hover:bg-amber-100 dark:hover:bg-amber-900/50'
+              }`}
+              title={tOr('heritage.filter_focused_title', 'Filter UNESCO sites for focused country ({name})').replace('{name}', focusedHeritageEntity.name)}
+            >
+              <CountryFlag entityId={focusedHeritageEntity.id} size="xs" />
+              <span>{focusedHeritageEntity.name} ({focusedHeritageEntity.count})</span>
+            </button>
+          )}
+
           {/* Import UNESCO XML Button */}
           <button
             type="button"
@@ -573,7 +665,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             ariaLabel={tOr('heritage.view_format_aria', 'Switch heritage view format')}
             className="relative inline-flex p-0.5 rounded-xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shrink-0 shadow-inner"
             value={viewMode}
-            onChange={setViewMode}
+            onChange={handleViewModeChange}
             items={[
               { id: 'viewer', tabId: 'heritage-view-tab-viewer', controlsId: 'heritage-view-panel-viewer', label: tOr('heritage.tab_viewer', 'Heritage Viewer') },
               { id: 'directory', tabId: 'heritage-view-tab-directory', controlsId: 'heritage-view-panel-directory', label: `${tOr('heritage.tab_grid', 'Grid')} (${illustrationsList.length})` },
@@ -650,9 +742,9 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
               <button
                 type="button"
                 onClick={() => {
-                  setRegionFilter('All');
-                  setCategoryFilter('All');
-                  setBiomeFilter('All Biomes');
+                  handleRegionChange('All');
+                  handleCategoryChange('All');
+                  handleBiomeChange('All Biomes');
                   setSearchQuery('');
                 }}
                 className="px-4 py-2 rounded-xl bg-amber-900 text-white text-xs font-mono font-bold cursor-pointer"
@@ -680,7 +772,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             reducedMotion={Boolean(reducedMotion)}
             onInspectIllustration={(item) => {
               setActiveIllustration(item);
-              setViewMode('viewer');
+              handleViewModeChange('viewer');
               const numId = item.unescoMeta?.idNumber;
               if (numId) onSelectSite?.(numId);
             }}
@@ -697,7 +789,7 @@ export const HeritageView: React.FC<HeritageViewProps> = ({
             isOpen={isBiomePanelOpen}
             onClose={() => setIsBiomePanelOpen(false)}
             selectedBiome={biomeFilter}
-            onSelectBiome={biome => setBiomeFilter(biome)}
+            onSelectBiome={biome => handleBiomeChange(biome)}
             biomeCounts={biomeCounts}
             totalSitesCount={unescoSites.length}
           />

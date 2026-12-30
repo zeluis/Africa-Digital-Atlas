@@ -5,8 +5,10 @@
  * ensuring zero impact on initial First Contentful Paint.
  */
 
-import React, { Suspense } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
+import type { ResearchReport } from '../data/reportsData';
+import type { AfriataReport } from '../types/afriataReport';
 import {
   useAtlasModalStore,
   AcademicExportPayload,
@@ -70,6 +72,50 @@ export interface AtlasModalContainerProps {
   onSelectTab: (tab: string) => void;
   onToggleTheme?: () => void;
 }
+
+const CitePublicationModalHost: React.FC<{
+  payload: CitePublicationPayload | null;
+  onClose: () => void;
+}> = ({ payload, onClose }) => {
+  const [resolvedReport, setResolvedReport] = useState<ResearchReport | AfriataReport | null>(
+    payload?.report ?? null
+  );
+
+  useEffect(() => {
+    if (payload?.report) {
+      setResolvedReport(payload.report);
+      return;
+    }
+    const targetId = payload?.reportId;
+    if (!targetId) {
+      setResolvedReport(null);
+      return;
+    }
+    let cancelled = false;
+    void import('../data/reportsDataLoader').then(async (m) => {
+      const immediate = m.getAllReports()[targetId];
+      if (immediate) {
+        if (!cancelled) setResolvedReport(immediate);
+        return;
+      }
+      await m.ensureReportLoaded(targetId);
+      const loaded = m.getAllReports()[targetId] ?? null;
+      if (!cancelled) setResolvedReport(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [payload?.report, payload?.reportId]);
+
+  if (!resolvedReport) return null;
+  return (
+    <CitePublicationModal
+      report={resolvedReport}
+      isOpen={true}
+      onClose={onClose}
+    />
+  );
+};
 
 export const AtlasModalContainer: React.FC<AtlasModalContainerProps> = ({
   onSelectCountry,
@@ -196,17 +242,12 @@ export const AtlasModalContainer: React.FC<AtlasModalContainerProps> = ({
         );
       })()}
 
-      {activeModal === 'citePublication' && (() => {
-        const citePayload = payload as CitePublicationPayload | null;
-        if (!citePayload?.report) return null;
-        return (
-          <CitePublicationModal
-            report={citePayload.report}
-            isOpen={true}
-            onClose={() => closeModal('citePublication')}
-          />
-        );
-      })()}
+      {activeModal === 'citePublication' && (
+        <CitePublicationModalHost
+          payload={payload as CitePublicationPayload | null}
+          onClose={() => closeModal('citePublication')}
+        />
+      )}
 
       {activeModal === 'doiVerification' && (() => {
         const doiPayload = payload as DoiVerificationPayload | null;

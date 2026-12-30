@@ -40,6 +40,16 @@ import {
 } from 'lucide-react';
 import { useTOr, useLocaleNamespace } from '../../i18n/LanguageContext';
 
+const CE_HDR_WRAP = 'flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3';
+const CE_H3_XL = 'text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2';
+const CE_EM_ROW = 'p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between';
+const CE_ROW_B = 'flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3';
+const CE_H4_MD = 'font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display';
+const CE_BODY = 'text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed';
+const CE_FOOT_ROW = 'flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold';
+const CE_CARD = 'rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-3.5 shadow-sm';
+const CE_H4_ICO = 'font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2';
+
 export const LanguagesPillarSection: React.FC<
   PillarSectionCommonProps & { ethnicTreeRoute?: string; languagesRoute?: string }
 > = ({
@@ -60,19 +70,19 @@ export const LanguagesPillarSection: React.FC<
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+          <div className={CE_HDR_WRAP}>
             <div className="space-y-1">
               <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 {ce('lang_eyebrow')}
               </span>
-              <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+              <h3 className={CE_H3_XL}>
                 <Languages className="w-5 h-5 text-violet-600 dark:text-violet-400 shrink-0" />
                 <span>{ce('lang_title').replace('{name}', currentEntity.name)}</span>
               </h3>
             </div>
           </div>
 
-          <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className={CE_BODY}>
             {ce('lang_desc')}
           </p>
         </div>
@@ -116,7 +126,7 @@ export const LanguagesPillarSection: React.FC<
                 <span className="text-3xs font-mono uppercase tracking-wider font-bold text-violet-700 dark:text-violet-400 block">
                   {ce('lang_atlas_eyebrow')}
                 </span>
-                <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={CE_H4_MD}>
                   {ce('lang_atlas_title')}
                 </h4>
               </div>
@@ -148,7 +158,7 @@ export const LanguagesPillarSection: React.FC<
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
       <div className="lg:col-span-6 space-y-6">
         <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-7 space-y-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+          <div className={CE_ROW_B}>
             <div className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-violet-500" />
               <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
@@ -191,7 +201,7 @@ export const LanguagesPillarSection: React.FC<
 
       <div className="lg:col-span-6 space-y-6">
         <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 md:p-7 space-y-5 shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+          <div className={CE_ROW_B}>
             <div className="flex items-center gap-2">
               <FileText className="w-4 h-4 text-amber-500" />
               <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display">
@@ -241,19 +251,19 @@ export const CulturePillarSection: React.FC<
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+          <div className={CE_HDR_WRAP}>
             <div className="space-y-1">
               <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 {ce('cult_eyebrow')}
               </span>
-              <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+              <h3 className={CE_H3_XL}>
                 <Landmark className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
                 <span>{ce('cult_title').replace('{name}', currentEntity.name)}</span>
               </h3>
             </div>
           </div>
 
-          <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className={CE_BODY}>
             {ce('cult_desc').replace('{name}', currentEntity.name)}
           </p>
         </div>
@@ -287,7 +297,7 @@ export const CulturePillarSection: React.FC<
                 <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
                   {ce('cult_arch_eyebrow')}
                 </span>
-                <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={CE_H4_MD}>
                   {ce('cult_arch_title')}
                 </h4>
               </div>
@@ -379,24 +389,24 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
           className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
         >
           <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+            <div className={CE_HDR_WRAP}>
               <div className="space-y-1">
                 <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                   {ce('clim_eyebrow')}
                 </span>
-                <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+                <h3 className={CE_H3_XL}>
                   <Trees className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>{ce('clim_title').replace('{name}', currentEntity.name)}</span>
                 </h3>
               </div>
             </div>
 
-            <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+            <p className={CE_BODY}>
               {ce('clim_desc')}
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+          <div className={CE_FOOT_ROW}>
             <span className="text-emerald-800 dark:text-emerald-300">
               {baseTempDisplay}
             </span>
@@ -418,7 +428,7 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
                   <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                     {ce('clim_cons_eyebrow')}
                   </span>
-                  <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                  <h4 className={CE_H4_MD}>
                     {ce('clim_cons_title')}
                   </h4>
                 </div>
@@ -434,11 +444,11 @@ export const ClimatePillarSection: React.FC<PillarSectionCommonProps> = ({
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-            <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
+            <div className={CE_EM_ROW}>
               <span className="text-zinc-500 text-2xs">{ce('clim_carbon_sinks')}</span>
               <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">{tOr('pillars.status_documented', 'Documented')}</span>
             </div>
-            <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
+            <div className={CE_EM_ROW}>
               <span className="text-zinc-500 text-2xs">{ce('clim_weather_stream')}</span>
               <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">Open-Meteo</span>
             </div>
@@ -474,24 +484,24 @@ export const EconomyPillarSection: React.FC<
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+          <div className={CE_HDR_WRAP}>
             <div className="space-y-1">
               <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 {ce('econ_eyebrow')}
               </span>
-              <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+              <h3 className={CE_H3_XL}>
                 <TrendingUp className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>{ce('econ_title').replace('{name}', currentEntity.name)}</span>
               </h3>
             </div>
           </div>
 
-          <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className={CE_BODY}>
             {ce('econ_desc')}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+        <div className={CE_FOOT_ROW}>
           <span className="text-emerald-800 dark:text-emerald-300">
             {ce('econ_primary_bloc').replace('{bloc}', initialBlocId)}
           </span>
@@ -513,7 +523,7 @@ export const EconomyPillarSection: React.FC<
                 <span className="text-3xs font-mono uppercase tracking-wider font-bold text-emerald-700 dark:text-emerald-400 block">
                   {ce('econ_ft_eyebrow')}
                 </span>
-                <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={CE_H4_MD}>
                   {ce('econ_ft_title')}
                 </h4>
               </div>
@@ -529,11 +539,11 @@ export const EconomyPillarSection: React.FC<
         </div>
 
         <div className="grid grid-cols-2 gap-2 pt-2 border-t border-emerald-200/60 dark:border-emerald-800/40 text-xs">
-          <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
+          <div className={CE_EM_ROW}>
             <span className="text-zinc-500 text-2xs">{ce('econ_21_blocs')}</span>
             <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">{ce('econ_integrated')}</span>
           </div>
-          <div className="p-2.5 rounded-xl bg-white/90 dark:bg-zinc-900/90 border border-emerald-200/70 dark:border-emerald-900/40 flex items-center justify-between">
+          <div className={CE_EM_ROW}>
             <span className="text-zinc-500 text-2xs">{ce('econ_papss')}</span>
             <span className="font-bold font-mono text-emerald-700 dark:text-emerald-400">{ce('econ_connected')}</span>
           </div>
@@ -574,24 +584,24 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
         className={`rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 p-6 md:p-7 space-y-4 shadow-sm flex flex-col justify-between ${calmClass}`}
       >
         <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200/60 dark:border-zinc-800/60 pb-3">
+          <div className={CE_HDR_WRAP}>
             <div className="space-y-1">
               <span className={`text-3xs font-mono font-bold uppercase tracking-wider block ${tonalBadgeText}`}>
                 {ce('fut_eyebrow')}
               </span>
-              <h3 className="text-lg md:text-xl font-extrabold text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+              <h3 className={CE_H3_XL}>
                 <Zap className="w-5 h-5 text-amber-500 shrink-0" />
                 <span>{ce('fut_title').replace('{name}', currentEntity.name)}</span>
               </h3>
             </div>
           </div>
 
-          <p className="text-xs md:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+          <p className={CE_BODY}>
             {ce('fut_desc').replace('{name}', currentEntity.name)}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 pt-3 border-t border-zinc-200/60 dark:border-zinc-800/60 text-xs font-mono font-bold">
+        <div className={CE_FOOT_ROW}>
           <span className="text-amber-800 dark:text-amber-300">
             {ce('fut_au_framework')}
           </span>
@@ -613,7 +623,7 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
                 <span className="text-3xs font-mono uppercase tracking-wider font-bold text-amber-700 dark:text-amber-400 block">
                   {ce('fut_grids_eyebrow')}
                 </span>
-                <h4 className="font-bold text-sm md:text-base text-zinc-900 dark:text-zinc-100 font-display">
+                <h4 className={CE_H4_MD}>
                   {ce('fut_grids_title')}
                 </h4>
               </div>
@@ -642,9 +652,9 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
     </div>
 
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-3.5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-          <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+      <div className={CE_CARD}>
+        <div className={CE_ROW_B}>
+          <h4 className={CE_H4_ICO}>
             <Radio className="w-4 h-4 text-emerald-500" />
             {ce('fut_c1_title')}
           </h4>
@@ -658,9 +668,9 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-3.5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-          <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+      <div className={CE_CARD}>
+        <div className={CE_ROW_B}>
+          <h4 className={CE_H4_ICO}>
             <Satellite className="w-4 h-4 text-cyan-500" />
             {ce('fut_c2_title')}
           </h4>
@@ -674,9 +684,9 @@ export const FuturePillarSection: React.FC<PillarSectionCommonProps> = ({
         </div>
       </div>
 
-      <div className="rounded-3xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 space-y-3.5 shadow-sm">
-        <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-          <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100 font-display flex items-center gap-2">
+      <div className={CE_CARD}>
+        <div className={CE_ROW_B}>
+          <h4 className={CE_H4_ICO}>
             <Sparkles className="w-4 h-4 text-amber-500" />
             {ce('fut_c3_title')}
           </h4>

@@ -77,29 +77,6 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
   const [sortOrder, setSortOrder] = useState<SortOrder>(initialHashState.order || 'desc');
   const [viewLayout, setViewLayout] = useState<ExploreViewLayout>(initialHashState.view || 'grid');
 
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
-    if (!rawHash.startsWith('explore')) return;
-    const targetHash = buildExploreHash({
-      q: searchQuery,
-      region: regionFilter,
-      topology: topologyFilter,
-      savedOnly,
-      queue: compareQueue,
-      sort: sortField,
-      order: sortOrder,
-      view: viewLayout,
-    });
-    if (rawHash !== targetHash) {
-      try {
-        window.history.replaceState(null, '', `#${targetHash}`);
-      } catch {
-        // Ignore opaque-origin iframe history errors
-      }
-    }
-  }, [searchQuery, regionFilter, topologyFilter, savedOnly, compareQueue, sortField, sortOrder, viewLayout]);
-
   const savedCountrySet = useMemo(
     () => new Set(savedCountries.map((id) => id.toUpperCase())),
     [savedCountries]
@@ -117,13 +94,106 @@ export const ExploreView: React.FC<ExploreViewProps> = ({
     });
   };
 
-  // Multivariate Screener States
-  const [isScreenerOpen, setIsScreenerOpen] = useState(false);
-  const [minPopulation, setMinPopulation] = useState(0); // in millions
-  const [minGdp, setMinGdp] = useState(0); // in billions
-  const [minHdi, setMinHdi] = useState(0); // e.g. 0, 0.45, 0.55, 0.65
-  const [minIntraTrade, setMinIntraTrade] = useState(0); // %
-  const [recFilter, setRecFilter] = useState('ALL');
+  // Multivariate Screener States (URL-synced)
+  const [isScreenerOpen, setIsScreenerOpen] = useState(Boolean(initialHashState.screener));
+  const [minPopulation, setMinPopulation] = useState(initialHashState.minPop ?? 0); // in millions
+  const [minGdp, setMinGdp] = useState(initialHashState.minGdp ?? 0); // in billions
+  const [minHdi, setMinHdi] = useState(initialHashState.minHdi ?? 0); // e.g. 0, 0.45, 0.55, 0.65
+  const [minIntraTrade, setMinIntraTrade] = useState(initialHashState.minTrade ?? 0); // %
+  const [recFilter, setRecFilter] = useState(initialHashState.rec || 'ALL');
+  const fromUrlNavRef = React.useRef(false);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (fromUrlNavRef.current) {
+      fromUrlNavRef.current = false;
+      return;
+    }
+    const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+    if (!rawHash.startsWith('explore')) return;
+    let targetHash = buildExploreHash({
+      q: searchQuery,
+      region: regionFilter,
+      topology: topologyFilter,
+      savedOnly,
+      queue: compareQueue,
+      sort: sortField,
+      order: sortOrder,
+      view: viewLayout,
+      screener: isScreenerOpen,
+      minPop: minPopulation,
+      minGdp,
+      minHdi,
+      minTrade: minIntraTrade,
+      rec: recFilter,
+    });
+    const qIdx = rawHash.indexOf('?');
+    if (qIdx >= 0) {
+      const existing = new URLSearchParams(rawHash.slice(qIdx + 1));
+      const modal = existing.get('modal');
+      if (modal) {
+        const nextIdx = targetHash.indexOf('?');
+        const nextBase = nextIdx >= 0 ? targetHash.slice(0, nextIdx) : targetHash;
+        const nextParams = new URLSearchParams(nextIdx >= 0 ? targetHash.slice(nextIdx + 1) : '');
+        nextParams.set('modal', modal);
+        const report = existing.get('report');
+        if (report) nextParams.set('report', report);
+        targetHash = `${nextBase}?${nextParams.toString()}`;
+      }
+    }
+    if (rawHash !== targetHash) {
+      try {
+        window.history.replaceState(null, '', `#${targetHash}`);
+      } catch {
+        // Ignore opaque-origin iframe history errors
+      }
+    }
+  }, [
+    searchQuery,
+    regionFilter,
+    topologyFilter,
+    savedOnly,
+    compareQueue,
+    sortField,
+    sortOrder,
+    viewLayout,
+    isScreenerOpen,
+    minPopulation,
+    minGdp,
+    minHdi,
+    minIntraTrade,
+    recFilter,
+  ]);
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const syncFromHash = () => {
+      const rawHash = window.location.hash.replace(/^#\/?/, '').trim();
+      if (!rawHash.startsWith('explore')) return;
+      const parsed = parseExploreHashQuery(rawHash);
+      fromUrlNavRef.current = true;
+      setSearchQuery(parsed.q || '');
+      setRegionFilter(parsed.region || 'All');
+      setTopologyFilter(parsed.topology || 'all');
+      setSavedOnly(Boolean(parsed.savedOnly));
+      setCompareQueue(parsed.queue || []);
+      setSortField(parsed.sort || 'population');
+      setSortOrder(parsed.order || 'desc');
+      setViewLayout(parsed.view || 'grid');
+      setIsScreenerOpen(Boolean(parsed.screener));
+      setMinPopulation(parsed.minPop ?? 0);
+      setMinGdp(parsed.minGdp ?? 0);
+      setMinHdi(parsed.minHdi ?? 0);
+      setMinIntraTrade(parsed.minTrade ?? 0);
+      setRecFilter(parsed.rec || 'ALL');
+    };
+    window.addEventListener('popstate', syncFromHash);
+    window.addEventListener('hashchange', syncFromHash);
+    return () => {
+      window.removeEventListener('popstate', syncFromHash);
+      window.removeEventListener('hashchange', syncFromHash);
+    };
+  }, []);
 
   const activeScreenerCount = (minPopulation > 0 ? 1 : 0) + 
     (minGdp > 0 ? 1 : 0) + 

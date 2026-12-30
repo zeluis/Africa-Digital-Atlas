@@ -270,14 +270,29 @@ function AppContent() {
     activeMapCriticalMinerals,
     activeMapAkpCategory,
     activeIconographyPlateId,
+    activeIconographySearchQuery,
+    iconographyTab,
+    iconographyCollection,
+    iconographyLanguage,
+    iconographyView,
     activeArchivalPlateId,
     activeArchivalKingdomId,
     activeArchivalToponym,
     activeArchivalTab,
     activeLanguageId,
-    activeIconographySearchQuery,
+    langTab,
+    langFamilyId,
     compareInitialCountries,
+    compareTab,
+    provenanceSection,
+    ethnicPanelOpen,
+    ethnicMolecular,
+    ethnicTastLayer,
     selectedHeritageSiteId,
+    heritageViewMode,
+    heritageRegion,
+    heritageCategory,
+    heritageBiome,
     slaveTradeSubTab,
     activeSlaveTradePortId,
     activeEthnicGroupId,
@@ -611,7 +626,7 @@ function AppContent() {
                   <OverviewView
                     initialPerspective={overviewPerspective}
                     onPerspectiveChange={(perspective: OverviewPerspective) =>
-                      patchRoute({ overviewPerspective: perspective })
+                      patchRoute({ overviewPerspective: perspective }, { pushHistory: true })
                     }
                     onSelectCountry={handleSelectCountry}
                     onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
@@ -636,10 +651,13 @@ function AppContent() {
                     onNavigateToIconography={() => handleSelectTab('iconography')}
                     onNavigateToCartography={() => handleSelectTab('archival-cartography')}
                     onSubTabChange={(sub: SlaveTradeSubTab) =>
-                      patchRoute({
-                        slaveTradeSubTab: sub,
-                        activeSlaveTradePortId: sub !== 'ports' ? undefined : activeSlaveTradePortId,
-                      })
+                      patchRoute(
+                        {
+                          slaveTradeSubTab: sub,
+                          activeSlaveTradePortId: sub !== 'ports' ? undefined : activeSlaveTradePortId,
+                        },
+                        { pushHistory: true }
+                      )
                     }
                   />
                 )}
@@ -648,6 +666,14 @@ function AppContent() {
                   <IconographyView
                     initialPlateId={activeIconographyPlateId}
                     initialSearchQuery={activeIconographySearchQuery}
+                    initialTab={iconographyTab}
+                    initialCollection={iconographyCollection}
+                    initialLanguage={iconographyLanguage}
+                    initialViewMode={iconographyView}
+                    onTabChange={(tab) => patchRoute({ iconographyTab: tab === 'registry' ? undefined : tab }, { pushHistory: true })}
+                    onCollectionChange={(col) => patchRoute({ iconographyCollection: col === 'all' ? undefined : col }, { pushHistory: true })}
+                    onLanguageChange={(lang) => patchRoute({ iconographyLanguage: lang === 'all' ? undefined : lang }, { pushHistory: true })}
+                    onViewModeChange={(view) => patchRoute({ iconographyView: view === 'grid' ? undefined : view }, { pushHistory: true })}
                     onClearInitialPlate={() => patchRoute({ activeIconographyPlateId: undefined })}
                     onIngestionModeChange={setIsIconographyIngestion}
                   />
@@ -659,7 +685,7 @@ function AppContent() {
                     initialKingdomId={activeArchivalKingdomId}
                     initialToponym={activeArchivalToponym}
                     initialTab={activeArchivalTab}
-                    onTabChange={(tab) => patchRoute({ activeArchivalTab: tab })}
+                    onTabChange={(tab) => patchRoute({ activeArchivalTab: tab }, { pushHistory: true })}
                     onToponymChange={(toponym) => patchRoute({ activeArchivalToponym: toponym })}
                     onNavigateTab={handleSelectTab}
                     onSelectCountry={handleSelectCountry}
@@ -692,9 +718,9 @@ function AppContent() {
                     initialRegion={activeRegion}
                     initialSection={regionalSection}
                     initialViewMode={regionalMode}
-                    onSelectRegion={(region) => patchRoute({ activeRegion: region })}
-                    onSectionChange={(section) => patchRoute({ regionalSection: section })}
-                    onViewModeChange={(mode) => patchRoute({ regionalMode: mode })}
+                    onSelectRegion={(region) => patchRoute({ activeRegion: region }, { pushHistory: true })}
+                    onSectionChange={(section) => patchRoute({ regionalSection: section }, { pushHistory: true })}
+                    onViewModeChange={(mode) => patchRoute({ regionalMode: mode }, { pushHistory: true })}
                     onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
                   />
                 )}
@@ -703,7 +729,7 @@ function AppContent() {
                   <ThematicPillarsView
                     initialEntityId={selectedEntityId}
                     initialPillar={activePillar}
-                    onPillarChange={(pillar) => patchRoute({ activePillar: pillar })}
+                    onPillarChange={(pillar) => patchRoute({ activePillar: pillar }, { pushHistory: true })}
                     onSelectCountry={handleSelectCountry}
                     onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
                   />
@@ -713,7 +739,7 @@ function AppContent() {
                   <EntityBlocsBrowser
                     onSelectCountry={handleSelectCountry}
                     initialBlocId={activeBlocId || 'ECOWAS'}
-                    onSelectBloc={(blocId) => patchRoute({ activeBlocId: blocId })}
+                    onSelectBloc={(blocId) => patchRoute({ activeBlocId: blocId }, { pushHistory: true })}
                     onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
                   />
                 )}
@@ -725,8 +751,10 @@ function AppContent() {
                     initialTab={activeAnalyticsTab}
                     initialCorrX={analyticsCorrX}
                     initialCorrY={analyticsCorrY}
-                    onSelectIndicator={(indicator) => patchRoute({ selectedIndicatorForAnalytics: indicator })}
-                    onSelectTabMode={(tab) => patchRoute({ activeAnalyticsTab: tab })}
+                    onSelectIndicator={(indicator) =>
+                      patchRoute({ selectedIndicatorForAnalytics: indicator }, { pushHistory: true })
+                    }
+                    onSelectTabMode={(tab) => patchRoute({ activeAnalyticsTab: tab }, { pushHistory: true })}
                     onSelectCorrAxes={(x, y) => patchRoute({ analyticsCorrX: x, analyticsCorrY: y })}
                     onNavigateTab={handleSelectTab}
                   />
@@ -741,11 +769,13 @@ function AppContent() {
                     initialMetric={activeMapMetric}
                     onMetricChange={(metric) => patchRoute({ activeMapMetric: metric })}
                     initialMapMode={activeMapMode}
-                    onMapModeChange={(mode: MapDisplayMode) => patchRoute({ activeMapMode: mode })}
+                    onMapModeChange={(mode: MapDisplayMode) => patchRoute({ activeMapMode: mode }, { pushHistory: true })}
                     initialCartographySource={activeMapCartographySource}
-                    onCartographySourceChange={(source) => patchRoute({ activeMapCartographySource: source })}
+                    onCartographySourceChange={(source) =>
+                      patchRoute({ activeMapCartographySource: source }, { pushHistory: true })
+                    }
                     initialBlocId={activeMapBlocId}
-                    onBlocChange={(blocId) => patchRoute({ activeMapBlocId: blocId })}
+                    onBlocChange={(blocId) => patchRoute({ activeMapBlocId: blocId }, { pushHistory: true })}
                     initialYear={activeMapYear}
                     onYearChange={(year) => patchRoute({ activeMapYear: year })}
                     initialCorrX={activeMapCorrX}
@@ -754,11 +784,13 @@ function AppContent() {
                       patchRoute({ activeMapCorrX: varX, activeMapCorrY: varY })
                     }
                     initialRegionFilter={activeMapRegion}
-                    onRegionFilterChange={(region) => patchRoute({ activeMapRegion: region })}
+                    onRegionFilterChange={(region) => patchRoute({ activeMapRegion: region }, { pushHistory: true })}
                     initialShowCriticalMinerals={activeMapCriticalMinerals}
-                    onCriticalMineralsChange={(show) => patchRoute({ activeMapCriticalMinerals: show })}
+                    onCriticalMineralsChange={(show) =>
+                      patchRoute({ activeMapCriticalMinerals: show }, { pushHistory: true })
+                    }
                     initialAkpCategory={activeMapAkpCategory}
-                    onAkpCategoryChange={(category) => patchRoute({ activeMapAkpCategory: category })}
+                    onAkpCategoryChange={(category) => patchRoute({ activeMapAkpCategory: category }, { pushHistory: true })}
                     onOpenCompare={(entityId: string) => {
                       const upper = entityId.toUpperCase();
                       const merged = [upper, ...(compareInitialCountries || []).filter(id => id !== upper)].slice(0, 4);
@@ -780,7 +812,11 @@ function AppContent() {
                     onSelectCountry={handleSelectCountry}
                     onNavigateTab={handleSelectTab}
                     initialLanguageId={activeLanguageId}
-                    onSelectLanguage={(langId) => patchRoute({ activeLanguageId: langId })}
+                    initialTab={langTab}
+                    initialFamilyId={langFamilyId}
+                    onSelectLanguage={(langId) => patchRoute({ activeLanguageId: langId }, { pushHistory: true })}
+                    onTabChange={(tab) => patchRoute({ langTab: tab }, { pushHistory: true })}
+                    onFamilyChange={(familyId) => patchRoute({ langFamilyId: familyId }, { pushHistory: true })}
                   />
                 )}
 
@@ -789,7 +825,15 @@ function AppContent() {
                     onSelectCountry={handleSelectCountry}
                     onNavigateTab={handleSelectTab}
                     initialSiteId={selectedHeritageSiteId}
-                    onSelectSite={(siteId) => patchRoute({ selectedHeritageSiteId: siteId })}
+                    initialViewMode={heritageViewMode}
+                    initialRegion={heritageRegion}
+                    initialCategory={heritageCategory}
+                    initialBiome={heritageBiome}
+                    onSelectSite={(siteId) => patchRoute({ selectedHeritageSiteId: siteId }, { pushHistory: true })}
+                    onViewModeChange={(view) => patchRoute({ heritageViewMode: view }, { pushHistory: true })}
+                    onRegionChange={(region) => patchRoute({ heritageRegion: region }, { pushHistory: true })}
+                    onCategoryChange={(cat) => patchRoute({ heritageCategory: cat }, { pushHistory: true })}
+                    onBiomeChange={(biome) => patchRoute({ heritageBiome: biome }, { pushHistory: true })}
                   />
                 )}
 
@@ -797,7 +841,7 @@ function AppContent() {
                   <CountryView
                     entityId={selectedEntityId}
                     initialTab={countryActiveTab}
-                    onTabChange={(tab) => patchRoute({ countryActiveTab: tab })}
+                    onTabChange={(tab) => patchRoute({ countryActiveTab: tab }, { pushHistory: true })}
                     onSelectCountry={handleSelectCountry}
                     onSelectIndicator={handleSelectIndicator}
                     onNavigateTab={handleSelectTab}
@@ -808,13 +852,19 @@ function AppContent() {
                   <CompareView
                     onSelectCountry={handleSelectCountry}
                     initialCountries={compareInitialCountries}
-                    onCountriesChange={(countries) => patchRoute({ compareInitialCountries: countries })}
+                    initialTab={compareTab}
+                    onCountriesChange={(countries) =>
+                      patchRoute({ compareInitialCountries: countries }, { pushHistory: true })
+                    }
+                    onTabChange={(tab) => patchRoute({ compareTab: tab }, { pushHistory: true })}
                     onNavigateTab={handleSelectTab}
                   />
                 )}
 
                 {currentTab === 'provenance' && (
                   <ProvenanceQualityView
+                    initialSection={provenanceSection}
+                    onSectionChange={(section) => patchRoute({ provenanceSection: section }, { pushHistory: true })}
                     onSelectCountry={handleSelectCountry}
                     onNavigateTab={handleSelectTab}
                   />
@@ -837,6 +887,12 @@ function AppContent() {
                 {currentTab === 'ethnic-tree' && (
                   <EthnicTreeOfLifeView
                     initialEthnicGroupId={activeEthnicGroupId}
+                    initialPanelOpen={ethnicPanelOpen}
+                    initialMolecularOpen={ethnicMolecular}
+                    initialTastLayer={ethnicTastLayer}
+                    onPanelOpenChange={(open) => patchRoute({ ethnicPanelOpen: open }, { pushHistory: true })}
+                    onMolecularOpenChange={(open) => patchRoute({ ethnicMolecular: open }, { pushHistory: true })}
+                    onTastLayerChange={(layer) => patchRoute({ ethnicTastLayer: layer }, { pushHistory: true })}
                     onSelectReport={(reportId: string) => handleSelectTab(reportId as CanonicalNavTab)}
                     onNavigateToSlaveTrade={() => handleSelectTab('slave-trade')}
                     onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}

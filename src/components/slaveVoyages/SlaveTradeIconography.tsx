@@ -49,13 +49,25 @@ interface SlaveTradeIconographyProps {
   onTabChange?: (tab: 'registry' | 'ingestion') => void;
   castasCount?: number;
   initialSearchTerm?: string;
+  initialCollection?: string;
+  initialLanguage?: string;
+  initialViewMode?: 'grid' | 'list';
+  onCollectionChange?: (collection: string) => void;
+  onLanguageChange?: (language: string) => void;
+  onViewModeChange?: (view: 'grid' | 'list') => void;
 }
 
 export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
   activeTab = 'registry',
   onTabChange,
   castasCount = 32,
-  initialSearchTerm = ''
+  initialSearchTerm = '',
+  initialCollection,
+  initialLanguage,
+  initialViewMode,
+  onCollectionChange,
+  onLanguageChange,
+  onViewModeChange,
 }) => {
   const _er = useLocaleNamespace('editorial');
   const ed = (k: string, f?: string) => _er(`iconography.${k}`, f);
@@ -86,9 +98,37 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
     }
   }, [initialSearchTerm]);
 
-  const [selectedCollection, setSelectedCollection] = useState<string>('all');
-  const [selectedLanguage, setSelectedLanguage] = useState<string>('all');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const [selectedCollection, setSelectedCollection] = useState<string>(initialCollection || 'all');
+  const [selectedLanguage, setSelectedLanguage] = useState<string>(initialLanguage || 'all');
+  const [viewMode, setViewMode] = useState<'grid' | 'list'>(initialViewMode || 'grid');
+
+  useEffect(() => {
+    setSelectedCollection(initialCollection || 'all');
+  }, [initialCollection]);
+
+  useEffect(() => {
+    setSelectedLanguage(initialLanguage || 'all');
+  }, [initialLanguage]);
+
+  useEffect(() => {
+    setViewMode(initialViewMode || 'grid');
+  }, [initialViewMode]);
+
+  const handleSelectCollection = (col: string) => {
+    setSelectedCollection(col);
+    onCollectionChange?.(col);
+  };
+
+  const handleSelectLanguage = (lang: string) => {
+    setSelectedLanguage(lang);
+    onLanguageChange?.(lang);
+  };
+
+  const handleSelectViewMode = (mode: 'grid' | 'list') => {
+    setViewMode(mode);
+    onViewModeChange?.(mode);
+  };
+
   const [activeIllustration, setActiveIllustration] = useState<SlaveTradeIllustration | null>(null);
   
   // Collapsible unified theme selector state
@@ -310,7 +350,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               <AtlasSelect
                 aria-label={ed('reg_lang_aria')}
                 value={selectedLanguage}
-                onChange={(e) => setSelectedLanguage(e.target.value)}
+                onChange={(e) => handleSelectLanguage(e.target.value)}
                 accent="amber"
                 size="sm"
                 className="font-sans"
@@ -326,7 +366,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             <div className="flex items-center border border-stone-200 dark:border-stone-800 rounded-xl p-0.5 bg-white dark:bg-stone-900 overflow-hidden">
               <button
                 type="button"
-                onClick={() => setViewMode('grid')}
+                onClick={() => handleSelectViewMode('grid')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'grid' 
                     ? 'bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100' 
@@ -340,7 +380,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode('list')}
+                onClick={() => handleSelectViewMode('list')}
                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                   viewMode === 'list' 
                     ? 'bg-stone-100 dark:bg-stone-800 text-stone-900 dark:text-stone-100' 
@@ -364,7 +404,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
             <button
               type="button"
               onClick={() => {
-                setSelectedCollection('all');
+                handleSelectCollection('all');
                 setIsThemePanelOpen(false);
               }}
               className={`px-4 py-2 rounded-xl text-xs font-sans font-bold flex items-center gap-2.5 transition-all cursor-pointer whitespace-nowrap group shrink-0 border ${
@@ -432,7 +472,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
-                  setSelectedCollection('all');
+                  handleSelectCollection('all');
                 }}
                 className="px-2.5 py-2 rounded-xl bg-stone-200/70 hover:bg-stone-300/80 dark:bg-stone-800/70 dark:hover:bg-stone-700 text-2xs font-mono font-semibold text-stone-600 hover:text-stone-900 dark:text-stone-300 dark:hover:text-stone-100 transition-colors flex items-center gap-1.5 cursor-pointer border border-stone-300/70 dark:border-stone-700/70"
                 title={ed('reg_reset_theme_title')}
@@ -566,7 +606,7 @@ export const SlaveTradeIconography: React.FC<SlaveTradeIconographyProps> = ({
                         type="button"
                         key={name}
                         onClick={() => {
-                          setSelectedCollection(name);
+                          handleSelectCollection(name);
                           setIsThemePanelOpen(false);
                           setThemeSearchQuery('');
                         }}

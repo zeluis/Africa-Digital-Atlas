@@ -8,7 +8,21 @@ import type { OverviewPerspective } from '../views/OverviewView';
 import type { AfricanRegion } from '../data/types';
 import { getPageInfo, resolvePageText, type NamespaceLookupFn } from '../utils/navigationTitles';
 import { resolveAppBasePath } from '../utils/assetPath';
-import { parseAtlasHash, serializeAtlasRoute, type ParsedAtlasRoute } from '../utils/urlRouting';
+import {
+  isReportScopedModal,
+  parseAtlasHash,
+  serializeAtlasRoute,
+  VALID_APP_MODALS,
+  type ParsedAtlasRoute,
+} from '../utils/urlRouting';
+import {
+  atlasModalStore,
+  useAtlasModalStore,
+  type AtlasModalPayload,
+  type AtlasModalType,
+  type CitePublicationPayload,
+  type DoiVerificationPayload,
+} from '../stores/useAtlasModalStore';
 
 export interface AtlasRouteState {
   currentTab: CanonicalNavTab;
@@ -36,14 +50,29 @@ export interface AtlasRouteState {
   activeMapCriticalMinerals: boolean;
   activeMapAkpCategory?: string;
   activeIconographyPlateId?: string;
+  iconographyTab?: 'registry' | 'ingestion';
+  iconographyCollection?: string;
+  iconographyLanguage?: string;
+  iconographyView?: 'grid' | 'list';
   activeArchivalPlateId?: string;
   activeArchivalKingdomId?: string;
   activeArchivalToponym?: string;
   activeArchivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
   activeLanguageId?: string;
+  langTab?: 'families' | 'waveforms' | 'comparator' | 'typology' | 'lingua-francas' | 'countries';
+  langFamilyId?: string;
   activeIconographySearchQuery?: string;
   compareInitialCountries?: string[];
+  compareTab?: 'matrix' | 'afcfta';
+  provenanceSection?: 'all' | 'pipeline' | 'connectors' | 'export' | 'flags';
+  ethnicPanelOpen?: boolean;
+  ethnicMolecular?: boolean;
+  ethnicTastLayer?: 'all' | 'first' | 'second' | 'third';
   selectedHeritageSiteId?: number;
+  heritageViewMode?: 'viewer' | 'directory';
+  heritageRegion?: 'All' | 'Africa' | 'Arab States';
+  heritageCategory?: 'All' | 'Cultural' | 'Natural' | 'Mixed' | 'Danger';
+  heritageBiome?: string;
   slaveTradeSubTab: SlaveTradeSubTab;
   activeSlaveTradePortId?: string;
   activeEthnicGroupId?: string;
@@ -125,19 +154,26 @@ const TAB_QUERY_CODECS: Record<string, RouteTabCodec> = {
   iconography: ({ parsed, prev, mode, hasQuery }) =>
     mode === 'url'
       ? {
-          activeIconographyPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeIconographyPlateId,
-          activeIconographySearchQuery:
-            parsed.searchQuery !== undefined ? parsed.searchQuery : prev.activeIconographySearchQuery,
+          activeIconographyPlateId: parsed.plateId,
+          activeIconographySearchQuery: parsed.searchQuery,
+          iconographyTab: parsed.iconographyTab,
+          iconographyCollection: parsed.iconographyCollection,
+          iconographyLanguage: parsed.iconographyLanguage,
+          iconographyView: parsed.iconographyView,
         }
       : {
           activeIconographyPlateId: hasQuery ? parsed.plateId : prev.activeIconographyPlateId,
           activeIconographySearchQuery: hasQuery ? parsed.searchQuery : prev.activeIconographySearchQuery,
+          iconographyTab: hasQuery ? parsed.iconographyTab : undefined,
+          iconographyCollection: hasQuery ? parsed.iconographyCollection : undefined,
+          iconographyLanguage: hasQuery ? parsed.iconographyLanguage : undefined,
+          iconographyView: hasQuery ? parsed.iconographyView : undefined,
         },
-  'archival-cartography': ({ parsed, prev, mode, hasQuery }) =>
+  'archival-cartography': ({ parsed, mode, hasQuery }) =>
     mode === 'url'
       ? {
-          activeArchivalPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeArchivalPlateId,
-          activeArchivalKingdomId: parsed.kingdomId !== undefined ? parsed.kingdomId : prev.activeArchivalKingdomId,
+          activeArchivalPlateId: parsed.plateId,
+          activeArchivalKingdomId: parsed.kingdomId,
           activeArchivalTab: parsed.archivalTab,
           activeArchivalToponym: parsed.toponymQuery,
         }
@@ -148,22 +184,28 @@ const TAB_QUERY_CODECS: Record<string, RouteTabCodec> = {
           activeArchivalTab: hasQuery ? parsed.archivalTab : 'curtain',
         },
   languages: ({ parsed, prev, mode, hasQuery }) => ({
-    activeLanguageId:
-      mode === 'url'
-        ? parsed.langId !== undefined
-          ? parsed.langId
-          : prev.activeLanguageId
-        : hasQuery
-          ? parsed.langId
-          : prev.activeLanguageId,
+    activeLanguageId: mode === 'url' ? parsed.langId : hasQuery ? parsed.langId : prev.activeLanguageId,
+    langTab: mode === 'url' || hasQuery ? parsed.langTab : prev.langTab,
+    langFamilyId: mode === 'url' || hasQuery ? parsed.langFamilyId : prev.langFamilyId,
   }),
   heritage: ({ parsed, prev, mode, hasQuery }) => ({
-    selectedHeritageSiteId:
-      (mode === 'url' || hasQuery) && parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
+    selectedHeritageSiteId: mode === 'url' ? parsed.siteId : hasQuery && parsed.siteId !== undefined ? parsed.siteId : prev.selectedHeritageSiteId,
+    heritageViewMode: mode === 'url' || hasQuery ? parsed.heritageViewMode : prev.heritageViewMode,
+    heritageRegion: mode === 'url' || hasQuery ? parsed.heritageRegion : prev.heritageRegion,
+    heritageCategory: mode === 'url' || hasQuery ? parsed.heritageCategory : prev.heritageCategory,
+    heritageBiome: mode === 'url' || hasQuery ? parsed.heritageBiome : prev.heritageBiome,
   }),
   compare: ({ parsed, prev, mode, hasQuery }) => ({
     compareInitialCountries:
-      (mode === 'url' || hasQuery) && parsed.compareCountries ? parsed.compareCountries : prev.compareInitialCountries,
+      mode === 'url'
+        ? parsed.compareCountries
+        : hasQuery && parsed.compareCountries
+          ? parsed.compareCountries
+          : prev.compareInitialCountries,
+    compareTab: mode === 'url' || hasQuery ? parsed.compareTab : prev.compareTab,
+  }),
+  provenance: ({ parsed, mode, hasQuery }) => ({
+    provenanceSection: mode === 'url' || hasQuery ? parsed.provenanceSection : undefined,
   }),
   'slave-trade': ({ parsed, mode, hasQuery }) => ({
     slaveTradeSubTab:
@@ -172,6 +214,9 @@ const TAB_QUERY_CODECS: Record<string, RouteTabCodec> = {
   }),
   'ethnic-tree': ({ parsed, mode, hasQuery }) => ({
     activeEthnicGroupId: mode === 'url' || hasQuery ? parsed.ethnicGroupId : undefined,
+    ethnicPanelOpen: mode === 'url' || hasQuery ? Boolean(parsed.ethnicPanelOpen) : false,
+    ethnicMolecular: mode === 'url' || hasQuery ? Boolean(parsed.ethnicMolecular) : false,
+    ethnicTastLayer: mode === 'url' || hasQuery ? parsed.ethnicTastLayer : undefined,
   }),
   blocs: ({ parsed, mode, hasQuery }) => ({
     activeBlocId: mode === 'url' || hasQuery ? parsed.blocId : undefined,
@@ -246,14 +291,29 @@ export function applyParsedRouteToState(
     activeArchivalToponym: undefined,
     activeSlaveTradePortId: undefined,
     activeEthnicGroupId: undefined,
+    ethnicPanelOpen: false,
+    ethnicMolecular: false,
+    ethnicTastLayer: undefined,
+    provenanceSection: undefined,
     activeBlocId: undefined,
     ...(mode === 'tab'
       ? {
           activeIconographyPlateId: undefined,
           activeIconographySearchQuery: undefined,
+          iconographyTab: undefined,
+          iconographyCollection: undefined,
+          iconographyLanguage: undefined,
+          iconographyView: undefined,
           activeArchivalPlateId: undefined,
           activeArchivalKingdomId: undefined,
           activeLanguageId: undefined,
+          langTab: undefined,
+          langFamilyId: undefined,
+          compareTab: undefined,
+          heritageViewMode: undefined,
+          heritageRegion: undefined,
+          heritageCategory: undefined,
+          heritageBiome: undefined,
         }
       : {
           activeIconographyPlateId: parsed.plateId !== undefined ? parsed.plateId : prev.activeIconographyPlateId,
@@ -297,6 +357,24 @@ function resetViewportScroll(): void {
   }
 }
 
+function extractModalReportId(modal: string | null | undefined, modalPayload: unknown): string | null {
+  if (modal === 'citePublication') {
+    const cite = modalPayload as CitePublicationPayload | null;
+    return cite?.reportId ?? cite?.report?.id ?? null;
+  }
+  if (modal === 'doiVerification') {
+    return (modalPayload as DoiVerificationPayload | null)?.initialReportId ?? null;
+  }
+  return null;
+}
+
+function buildModalPayload(modal: string, reportId?: string): AtlasModalPayload {
+  if (!reportId) return null;
+  if (modal === 'citePublication') return { reportId };
+  if (modal === 'doiVerification') return { initialReportId: reportId };
+  return null;
+}
+
 export interface UseAtlasRouterOptions {
   preloadTabView: (tab: CanonicalNavTab | string) => void;
   ed?: NamespaceLookupFn;
@@ -305,6 +383,7 @@ export interface UseAtlasRouterOptions {
 
 export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOptions) {
   const initialRoute = useMemo(() => parseAtlasHash(), []);
+  const { activeModal, payload, modalSource } = useAtlasModalStore();
 
   const [state, setState] = useState<AtlasRouteState>(() =>
     applyParsedRouteToState(DEFAULT_ROUTE_STATE, initialRoute, { mode: 'url' })
@@ -312,43 +391,105 @@ export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOption
 
   const [navHistory, setNavHistory] = useState<AtlasRouteState[]>([]);
   const shouldPushHistoryRef = useRef<boolean>(false);
+  const fromUrlNavigationRef = useRef<boolean>(false);
+  const initialModalHydratedRef = useRef<boolean>(!initialRoute.modal);
+  const initialModalKey = initialRoute.modal
+    ? `${initialRoute.modal}:${isReportScopedModal(initialRoute.modal) ? (initialRoute.modalReportId ?? '') : ''}`
+    : null;
+  const prevSyncedModalRef = useRef<string | null>(initialModalKey);
   const stateRef = useRef<AtlasRouteState>(state);
   stateRef.current = state;
 
-  const patchState = useCallback((patch: Partial<AtlasRouteState> | ((prev: AtlasRouteState) => AtlasRouteState)) => {
-    setState((prev) => {
-      if (typeof patch === 'function') {
-        return patch(prev);
-      }
-      let changed = false;
-      for (const [key, nextVal] of Object.entries(patch) as Array<[keyof AtlasRouteState, unknown]>) {
-        const curVal = prev[key];
-        const isEqual =
-          Object.is(curVal, nextVal) ||
-          (Array.isArray(curVal) &&
-            Array.isArray(nextVal) &&
-            curVal.length === nextVal.length &&
-            curVal.every((item, idx) => Object.is(item, nextVal[idx])));
-        if (!isEqual) {
-          changed = true;
-          break;
-        }
-      }
-      return changed ? { ...prev, ...patch } : prev;
-    });
-  }, []);
+  // Hydrate modal deep-links from initial URL hash once on mount
+  useEffect(() => {
+    if (initialRoute.modal && VALID_APP_MODALS.has(initialRoute.modal)) {
+      fromUrlNavigationRef.current = true;
+      atlasModalStore.openModal(
+        initialRoute.modal as AtlasModalType,
+        buildModalPayload(initialRoute.modal, initialRoute.modalReportId),
+        'user'
+      );
+    }
+    initialModalHydratedRef.current = true;
+  }, [initialRoute.modal, initialRoute.modalReportId]);
 
-  // Synchronize active route state with browser URL hash & history
+  const patchState = useCallback(
+    (
+      patch: Partial<AtlasRouteState> | ((prev: AtlasRouteState) => AtlasRouteState),
+      options?: { pushHistory?: boolean }
+    ) => {
+      setState((prev) => {
+        if (typeof patch === 'function') {
+          const next = patch(prev);
+          if (next !== prev && options?.pushHistory) {
+            shouldPushHistoryRef.current = true;
+          }
+          return next;
+        }
+        let changed = false;
+        for (const [key, nextVal] of Object.entries(patch) as Array<[keyof AtlasRouteState, unknown]>) {
+          const curVal = prev[key];
+          const isEqual =
+            Object.is(curVal, nextVal) ||
+            (Array.isArray(curVal) &&
+              Array.isArray(nextVal) &&
+              curVal.length === nextVal.length &&
+              curVal.every((item, idx) => Object.is(item, nextVal[idx])));
+          if (!isEqual) {
+            changed = true;
+            break;
+          }
+        }
+        if (changed && options?.pushHistory) {
+          shouldPushHistoryRef.current = true;
+        }
+        return changed ? { ...prev, ...patch } : prev;
+      });
+    },
+    []
+  );
+
+  // Synchronize active route state + user-initiated modal with browser URL hash & history
   useEffect(() => {
     if (typeof window === 'undefined') return;
+    const rawModal = initialModalHydratedRef.current
+      ? activeModal
+      : (initialRoute.modal ?? activeModal);
+    const effectiveModal =
+      rawModal &&
+      VALID_APP_MODALS.has(rawModal) &&
+      (modalSource !== 'auto' || !initialModalHydratedRef.current)
+        ? rawModal
+        : null;
+
+    const activeModalReportId = isReportScopedModal(effectiveModal)
+      ? (extractModalReportId(effectiveModal, payload) ??
+          (!initialModalHydratedRef.current ? initialRoute.modalReportId : null) ??
+          null)
+      : null;
+
+    const modalKey = effectiveModal
+      ? `${effectiveModal}:${activeModalReportId ?? ''}`
+      : null;
+    const modalChanged = modalKey !== prevSyncedModalRef.current;
+    const shouldPushModal =
+      modalChanged &&
+      effectiveModal !== null &&
+      modalSource === 'user' &&
+      !fromUrlNavigationRef.current;
+    prevSyncedModalRef.current = modalKey;
+
     const currentHash = window.location.hash.replace(/^#\/?/, '').trim();
     const targetHash = serializeAtlasRoute({
       ...state,
       archivalTab: state.activeArchivalTab,
+      activeModal: effectiveModal,
+      activeModalReportId,
       currentWindowHash: currentHash,
     });
     if (targetHash === null) {
       shouldPushHistoryRef.current = false;
+      fromUrlNavigationRef.current = false;
       return;
     }
 
@@ -358,7 +499,7 @@ export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOption
     if (currentHash !== targetHash || needsPathReset) {
       const nextUrl = needsPathReset ? `${basePath}#${targetHash}` : `#${targetHash}`;
       try {
-        if (shouldPushHistoryRef.current && !needsPathReset) {
+        if ((shouldPushHistoryRef.current || shouldPushModal) && !needsPathReset && !fromUrlNavigationRef.current) {
           window.history.pushState(null, '', nextUrl);
         } else {
           window.history.replaceState(null, '', nextUrl);
@@ -368,14 +509,32 @@ export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOption
       }
     }
     shouldPushHistoryRef.current = false;
-  }, [state]);
+    fromUrlNavigationRef.current = false;
+  }, [state, activeModal, payload, modalSource, initialRoute.modal, initialRoute.modalReportId]);
 
   // Listen to browser hash & popstate navigation (Back/Forward buttons & external hash links)
   useEffect(() => {
     const handleUrlNavigation = () => {
       shouldPushHistoryRef.current = false;
+      fromUrlNavigationRef.current = true;
       const parsed = parseAtlasHash();
       preloadTabView(parsed.tab);
+
+      const currentModalState = atlasModalStore.getState();
+      if (parsed.modal && VALID_APP_MODALS.has(parsed.modal)) {
+        const currentReportId = extractModalReportId(currentModalState.activeModal, currentModalState.payload);
+        const nextReportId = isReportScopedModal(parsed.modal) ? (parsed.modalReportId ?? null) : null;
+        if (currentModalState.activeModal !== parsed.modal || currentReportId !== nextReportId) {
+          atlasModalStore.openModal(
+            parsed.modal as AtlasModalType,
+            buildModalPayload(parsed.modal, parsed.modalReportId),
+            'user'
+          );
+        }
+      } else if (currentModalState.activeModal !== null) {
+        atlasModalStore.closeAllModals();
+      }
+
       React.startTransition(() => {
         setState((prev) => applyParsedRouteToState(prev, parsed, { mode: 'url' }));
       });
@@ -480,6 +639,10 @@ export function useAtlasRouter({ preloadTabView, ed, rep }: UseAtlasRouterOption
   );
 
   const handleGoBack = useCallback(() => {
+    if (atlasModalStore.getState().activeModal !== null) {
+      atlasModalStore.closeAllModals();
+      return;
+    }
     const cur = stateRef.current;
     if (navHistory.length > 0) {
       shouldPushHistoryRef.current = false;

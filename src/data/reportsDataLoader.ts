@@ -90,9 +90,12 @@ function buildMarkdownCatalog(filterWorkingPapers: boolean): Record<string, Rese
     if (isWp !== filterWorkingPapers) continue;
     const hydrated = hydratedMarkdownReports[entry.report.id];
     const base = hydrated || (entry.report as unknown as ResearchReport);
-    catalog[entry.report.id] = manifestExtrasCache?.[entry.report.id]
-      ? ({ ...manifestExtrasCache[entry.report.id], ...base } as ResearchReport)
-      : base;
+    const extras = manifestExtrasCache?.[entry.report.id];
+    const merged = extras ? ({ ...extras, ...base } as ResearchReport) : base;
+    if (!merged.executiveSummary && typeof extras?.executiveSummary === 'string') {
+      merged.executiveSummary = extras.executiveSummary;
+    }
+    catalog[entry.report.id] = merged;
   }
   // Include any extra runtime-ingested markdown reports
   for (const [id, rep] of Object.entries(hydratedMarkdownReports)) {
@@ -351,7 +354,13 @@ export function getAllWorkingPapers(): Record<string, ResearchReport> {
 export function getUnifiedWorkingPaperEntries(): Array<WorkingPaperEntry & { reportId?: string; isIngestedMarkdown?: boolean }> {
   const markdownWps = Object.values(getAllWorkingPapers());
   const manifestKeyFindingsById = new Map(
-    MARKDOWN_REPORTS_MANIFEST.map((m) => [m.report.id, m.keyFindings])
+    MARKDOWN_REPORTS_MANIFEST.map((m) => {
+      const extraFindings = manifestExtrasCache?.[m.report.id]?.keyFindings;
+      return [
+        m.report.id,
+        Array.isArray(extraFindings) && extraFindings.length > 0 ? (extraFindings as string[]) : m.keyFindings,
+      ];
+    })
   );
 
   const convertedEntries: Array<WorkingPaperEntry & { reportId?: string; isIngestedMarkdown?: boolean }> = markdownWps.map((wp, idx) => {

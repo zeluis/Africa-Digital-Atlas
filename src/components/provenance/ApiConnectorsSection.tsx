@@ -264,16 +264,31 @@ export const ApiConnectorsSection: React.FC<ApiConnectorsSectionProps> = ({
                         </button>
                       </td>
                       <td className="py-2 px-3 text-zinc-700 dark:text-zinc-300">
-                        <button
-                          type="button"
-                          onClick={() =>
-                            navigateToAtlasRoute(`analytics?ind=${encodeURIComponent(override.indicatorId)}`, onNavigateTab)
-                          }
-                          className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline cursor-pointer font-mono text-left"
-                          title={tOr('quality.inspect_ind_title', 'Inspect {id} rankings').replace('{id}', override.indicatorId)}
-                        >
-                          {override.indicatorId}
-                        </button>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigateToAtlasRoute(`analytics?ind=${encodeURIComponent(override.indicatorId)}`, onNavigateTab)
+                            }
+                            className="hover:text-emerald-700 dark:hover:text-emerald-400 hover:underline cursor-pointer font-mono text-left"
+                            title={tOr('quality.inspect_ind_title', 'Inspect {id} rankings').replace('{id}', override.indicatorId)}
+                          >
+                            {override.indicatorId}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              navigateToAtlasRoute(
+                                `map?mode=choropleth&metric=${encodeURIComponent(override.indicatorId)}&country=${encodeURIComponent(override.entityId)}`,
+                                onNavigateTab
+                              )
+                            }
+                            className="text-3xs text-cyan-700 dark:text-cyan-400 hover:underline cursor-pointer shrink-0 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-500"
+                            title={tOr('quality.map_ind_title', 'Visualize {id} on choropleth map').replace('{id}', override.indicatorId)}
+                          >
+                            {tOr('quality.view_on_map', 'Map ↗')}
+                          </button>
+                        </div>
                       </td>
                       <td className="py-2 px-3 tabular-nums text-zinc-600 dark:text-zinc-400">{override.period}</td>
                       <td className="py-2 px-3 tabular-nums text-zinc-500 dark:text-zinc-400">

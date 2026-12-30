@@ -12,7 +12,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { RESEARCH_REPORTS, ResearchReport, useReportsBodiesLoaded } from '../data/reportsData';
-import { getAllReports, ensureReportLoaded, subscribeReportContent } from '../data/reportsDataLoader';
+import { getAllReports, ensureReportLoaded, ensureManifestExtrasLoaded, subscribeReportContent } from '../data/reportsDataLoader';
 const NotebookIngestionModal = lazyWithRetry(
   () => import('../components/NotebookIngestionModal').then(m => ({ default: m.NotebookIngestionModal })),
   'NotebookIngestionModal'
@@ -53,10 +53,15 @@ export const ResearchReportsDirectoryView: React.FC<ResearchReportsDirectoryView
   const rText = (id: string, field: string, fallback: string) => r(`rd.${id}.${field}`, fallback);
 
   useEffect(() => {
+    let cancelled = false;
+    void ensureManifestExtrasLoaded().then(() => {
+      if (!cancelled) setRefreshTick(t => t + 1);
+    });
     const handleUpdate = () => setRefreshTick(t => t + 1);
     window.addEventListener('afriata-publications-updated', handleUpdate);
     const unsubReport = subscribeReportContent(handleUpdate);
     return () => {
+      cancelled = true;
       window.removeEventListener('afriata-publications-updated', handleUpdate);
       unsubReport();
     };

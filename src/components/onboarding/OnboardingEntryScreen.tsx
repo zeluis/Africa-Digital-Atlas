@@ -202,9 +202,10 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
             {/* OPTION 1: ETHNIC TREE EXPLORER */}
-            <div
+            <button
+              type="button"
               onClick={() => onChooseDestination('ethnic-tree')}
-              className="group relative p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-amber-200 dark:border-amber-800/70 hover:border-amber-400 dark:hover:border-amber-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+              className="group relative w-full text-left p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-amber-200 dark:border-amber-800/70 hover:border-amber-400 dark:hover:border-amber-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-3">
@@ -253,23 +254,17 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onChooseDestination('ethnic-tree');
-                }}
-                className="w-full py-3 px-5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border border-amber-800/40 shadow-sm"
-              >
+              <span className="w-full py-3 px-5 rounded-2xl bg-amber-700 group-hover:bg-amber-800 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-amber-800/40 shadow-sm">
                 <span>{oe('opt1_cta')}</span>
                 <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
+              </span>
+            </button>
 
             {/* OPTION 2: DIGITAL DATA ATLAS */}
-            <div
+            <button
+              type="button"
               onClick={() => onChooseDestination('overview')}
-              className="group relative p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-400 dark:hover:border-emerald-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
+              className="group relative w-full text-left p-5 rounded-3xl bg-white dark:bg-zinc-900/95 border border-emerald-200 dark:border-emerald-800/70 hover:border-emerald-400 dark:hover:border-emerald-600 shadow-md hover:shadow-lg transition-all duration-200 cursor-pointer flex flex-col justify-between gap-4"
             >
               <div>
                 <div className="flex items-start justify-between gap-2 mb-3">
@@ -321,18 +316,11 @@ export const OnboardingEntryScreen: React.FC<OnboardingEntryScreenProps> = ({
                 </div>
               </div>
 
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  onChooseDestination('overview');
-                }}
-                className="w-full py-3 px-5 rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-all cursor-pointer flex items-center justify-center gap-2 border border-emerald-800/40 shadow-sm"
-              >
+              <span className="w-full py-3 px-5 rounded-2xl bg-emerald-700 group-hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm transition-all flex items-center justify-center gap-2 border border-emerald-800/40 shadow-sm">
                 <span>{oe('opt2_cta')}</span>
                 <ArrowRight className="w-4 h-4 text-white group-hover:translate-x-1 transition-transform" />
-              </button>
-            </div>
+              </span>
+            </button>
           </div>
         </m.div>
       )}

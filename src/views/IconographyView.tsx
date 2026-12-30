@@ -48,6 +48,14 @@ interface HeroState {
 interface IconographyViewProps {
   initialPlateId?: string | number;
   initialSearchQuery?: string;
+  initialTab?: 'registry' | 'ingestion';
+  initialCollection?: string;
+  initialLanguage?: string;
+  initialViewMode?: 'grid' | 'list';
+  onTabChange?: (tab: 'registry' | 'ingestion') => void;
+  onCollectionChange?: (collection: string) => void;
+  onLanguageChange?: (language: string) => void;
+  onViewModeChange?: (view: 'grid' | 'list') => void;
   onClearInitialPlate?: () => void;
   onIngestionModeChange?: (isIngestion: boolean) => void;
 }
@@ -69,6 +77,14 @@ const getCandidateState = (excludeId?: number): HeroState => {
 export const IconographyView: React.FC<IconographyViewProps> = ({
   initialPlateId,
   initialSearchQuery,
+  initialTab,
+  initialCollection,
+  initialLanguage,
+  initialViewMode,
+  onTabChange,
+  onCollectionChange,
+  onLanguageChange,
+  onViewModeChange,
   onIngestionModeChange
 }) => {
   const [heroState, setHeroState] = useState<HeroState>(() => getCandidateState());
@@ -111,7 +127,16 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
   );
 
   // Navigation tabs state ('registry' vs 'ingestion' / 'castas')
-  const [activeTab, setActiveTab] = useState<'registry' | 'ingestion'>('registry');
+  const [activeTab, setActiveTab] = useState<'registry' | 'ingestion'>(initialTab || 'registry');
+
+  useEffect(() => {
+    setActiveTab(initialTab || 'registry');
+  }, [initialTab]);
+
+  const handleTabSwitch = useCallback((nextTab: 'registry' | 'ingestion') => {
+    setActiveTab(nextTab);
+    onTabChange?.(nextTab);
+  }, [onTabChange]);
 
   // Report ingestion mode status up to parent
   useEffect(() => {
@@ -219,7 +244,7 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
             ariaLabel={tOr('iconography.tab_toggle_aria', 'Toggle between Archival Plates and Castas series')}
             className="relative inline-flex p-1 rounded-2xl bg-stone-100 dark:bg-stone-900 border border-stone-200/90 dark:border-stone-800 shrink-0 shadow-inner self-start sm:self-auto"
             value={activeTab}
-            onChange={setActiveTab}
+            onChange={handleTabSwitch}
             items={[
               {
                 id: 'registry',
@@ -458,9 +483,15 @@ export const IconographyView: React.FC<IconographyViewProps> = ({
       {/* Registry Grid Content */}
       <SlaveTradeIconography 
         activeTab={activeTab}
-        onTabChange={setActiveTab}
+        onTabChange={handleTabSwitch}
         castasCount={castasIllustrations.length}
         initialSearchTerm={initialSearchQuery}
+        initialCollection={initialCollection}
+        initialLanguage={initialLanguage}
+        initialViewMode={initialViewMode}
+        onCollectionChange={onCollectionChange}
+        onLanguageChange={onLanguageChange}
+        onViewModeChange={onViewModeChange}
       />
 
       {/* Fullscreen Loupe / Modal Viewer */}

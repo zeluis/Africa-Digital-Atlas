@@ -40,7 +40,8 @@ export interface AcademicExportPayload {
 }
 
 export interface CitePublicationPayload {
-  report: ResearchReport | AfriataReport;
+  report?: ResearchReport | AfriataReport;
+  reportId?: string;
 }
 
 export interface DoiVerificationPayload {
@@ -56,6 +57,7 @@ export type AtlasModalPayload =
 export interface AtlasModalState {
   activeModal: AtlasModalType | null;
   payload: AtlasModalPayload;
+  source?: 'user' | 'auto';
 }
 
 type Listener = () => void;
@@ -83,7 +85,8 @@ class AtlasModalStore {
           if (!this.hasManualInteraction && this.state.activeModal === null) {
             this.state = {
               activeModal: 'onboarding',
-              payload: null
+              payload: null,
+              source: 'auto'
             };
             this.notify();
           }
@@ -108,11 +111,12 @@ class AtlasModalStore {
     this.listeners.forEach((listener) => listener());
   };
 
-  public openModal = (modal: AtlasModalType, payload: AtlasModalPayload = null) => {
+  public openModal = (modal: AtlasModalType, payload: AtlasModalPayload = null, source: 'user' | 'auto' = 'user') => {
     this.hasManualInteraction = true;
     this.state = {
       activeModal: modal,
-      payload
+      payload,
+      source
     };
     this.notify();
   };
@@ -150,7 +154,7 @@ class AtlasModalStore {
   public openAfcftaSimulator = () => this.openModal('afcftaSimulator');
   public openMonograph = () => this.openModal('monograph');
   public openCitePublication = (report: ResearchReport | AfriataReport) =>
-    this.openModal('citePublication', { report });
+    this.openModal('citePublication', { report, reportId: report.id });
   public openDoiVerification = (initialReportId?: string) =>
     this.openModal('doiVerification', initialReportId ? { initialReportId } : null);
 }
@@ -170,6 +174,7 @@ export function useAtlasModalStore() {
   return {
     activeModal: state.activeModal,
     payload: state.payload,
+    modalSource: state.source,
     isOpen: (modal: AtlasModalType) => state.activeModal === modal,
     openModal: atlasModalStore.openModal,
     closeModal: atlasModalStore.closeModal,

@@ -34,6 +34,14 @@ interface UniversalMonographModalProps {
 
 type GuideSection = 'all' | 'identity' | 'design-system' | 'cartography' | 'assets' | 'multilateral-apis' | 'ethics-governance';
 
+const M_PROSE = 'editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed';
+const M_CELL = 'p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800';
+const M_CARD = 'density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs';
+const M_H3 = 'text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2';
+const M_H3_PT4 = 'text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4';
+const M_EYEBROW = 'text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1';
+const M_H2 = 'text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif';
+
 export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = ({
   isOpen,
   onClose
@@ -152,19 +160,19 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION I */}
             {(activeSection === 'all' || activeSection === 'identity') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec1_eyebrow', 'Section I')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec1_eyebrow', 'Section I')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec1_h2', 'Institutional Mission & Intellectual Property Charter')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s1_1_h3', '1.1 Institutional Identity & Purpose')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s1_1_h3', '1.1 Institutional Identity & Purpose')}</h3>
                   <p>{e('monograph.s1_p1')}</p>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s1_2_h3', '1.2 Dual Licensing & Creative Assets Authorship')}</h3>
+                  <h3 className={M_H3}>{tOr('monograph.s1_2_h3', '1.2 Dual Licensing & Creative Assets Authorship')}</h3>
                   <p>{e('monograph.s1_p2')}</p>
 
                   <div className="my-4 p-5 rounded-2xl bg-amber-500/[0.06] dark:bg-amber-500/[0.1] border-l-4 border-amber-600 dark:border-amber-500 text-xs sm:text-sm font-sans space-y-2">
@@ -190,19 +198,19 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION II */}
             {(activeSection === 'all' || activeSection === 'design-system') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec2_eyebrow', 'Section II')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec2_eyebrow', 'Section II')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec2_h2', 'Visual Constitution & Japandi-Sahel Design System')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s2_1_h3', '2.1 Aesthetic Philosophy')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s2_1_h3', '2.1 Aesthetic Philosophy')}</h3>
                   <p>{e('monograph.s2_p1')}</p>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s2_2_h3', '2.2 Color Constellation & Curated Palettes')}</h3>
+                  <h3 className={M_H3}>{tOr('monograph.s2_2_h3', '2.2 Color Constellation & Curated Palettes')}</h3>
                   <p><strong>{tOr('monograph.canvas_foundations', 'Canvas Foundations:')}</strong></p>
                   <ul className="list-disc pl-5 space-y-1 font-mono text-xs sm:text-sm">
                     <li><strong>{tOr('monograph.light_canvas_label', 'Light Canvas')}</strong>: <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded">#FBFBF9</code> / <code className="bg-stone-100 dark:bg-stone-800 px-1 py-0.5 rounded">#F6F4EE</code></li>
@@ -229,7 +237,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                     ))}
                   </div>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4">{tOr('monograph.s2_3_h3', '2.3 Typographic Hierarchy & Density Switching')}</h3>
+                  <h3 className={M_H3_PT4}>{tOr('monograph.s2_3_h3', '2.3 Typographic Hierarchy & Density Switching')}</h3>
                   <p>{e('monograph.s2_p3')}</p>
                 </div>
               </section>
@@ -237,16 +245,16 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION III */}
             {(activeSection === 'all' || activeSection === 'cartography') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec3_eyebrow', 'Section III')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec3_eyebrow', 'Section III')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec3_h2', 'Cartographic Engines & Geodetic Specifications')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s3_1_h3', '3.1 The 5,796 × 5,867 High-Precision Vector Engine')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s3_1_h3', '3.1 The 5,796 × 5,867 High-Precision Vector Engine')}</h3>
                   <ul className="list-disc pl-5 space-y-2">
                     <li>{e('monograph.s3_b1')}</li>
                     <li>{e('monograph.s3_b2')}</li>
@@ -254,7 +262,7 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
                     <li>{e('monograph.s3_b4')}</li>
                   </ul>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s3_2_h3', '3.2 Gesture & Scroll-Isolation Protocol')}</h3>
+                  <h3 className={M_H3}>{tOr('monograph.s3_2_h3', '3.2 Gesture & Scroll-Isolation Protocol')}</h3>
                   <p>{e('monograph.s3_p2')}</p>
                 </div>
               </section>
@@ -262,29 +270,29 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION IV */}
             {(activeSection === 'all' || activeSection === 'assets') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec4_eyebrow', 'Section IV')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec4_eyebrow', 'Section IV')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec4_h2', 'Asset Inventory & Institutional Emblem Catalog')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s4_1_h3', '4.1 Scalable Pure SVG Institutional Emblems')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s4_1_h3', '4.1 Scalable Pure SVG Institutional Emblems')}</h3>
                   <p>{e('monograph.s4_p1')}</p>
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-2 text-xs font-mono">
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">1. World Bank Group</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">2. United Nations</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">3. UNESCO</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">4. IMF</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">5. African Union</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">6. AfDB</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">7. AfCFTA Secretariat</div>
-                    <div className="p-2.5 rounded-xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800">8. WHO</div>
+                    <div className={M_CELL}>1. World Bank Group</div>
+                    <div className={M_CELL}>2. United Nations</div>
+                    <div className={M_CELL}>3. UNESCO</div>
+                    <div className={M_CELL}>4. IMF</div>
+                    <div className={M_CELL}>5. African Union</div>
+                    <div className={M_CELL}>6. AfDB</div>
+                    <div className={M_CELL}>7. AfCFTA Secretariat</div>
+                    <div className={M_CELL}>8. WHO</div>
                   </div>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4">{tOr('monograph.s4_2_h3', '4.2 Archival Iconography & Castas Series (1,252 Visual Plates)')}</h3>
+                  <h3 className={M_H3_PT4}>{tOr('monograph.s4_2_h3', '4.2 Archival Iconography & Castas Series (1,252 Visual Plates)')}</h3>
                   <p>{e('monograph.s4_p2')}</p>
                 </div>
               </section>
@@ -292,16 +300,16 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION V */}
             {(activeSection === 'all' || activeSection === 'multilateral-apis') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec5_eyebrow', 'Section V')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec5_eyebrow', 'Section V')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec5_h2', 'Multilateral Data Architecture & API Repository')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s5_1_h3', '5.1 The 17 Multilateral & Specialized Connectors')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s5_1_h3', '5.1 The 17 Multilateral & Specialized Connectors')}</h3>
                   <p>{e('monograph.s5_intro')}</p>
                   <ol className="list-decimal pl-5 space-y-1.5 text-xs sm:text-sm">
                     <li>{e('monograph.conn_1')}</li>
@@ -328,19 +336,19 @@ export const UniversalMonographModal: React.FC<UniversalMonographModalProps> = (
 
             {/* SECTION VI */}
             {(activeSection === 'all' || activeSection === 'ethics-governance') && (
-              <section className="density-card space-y-6 bg-white dark:bg-stone-900/70 p-6 sm:p-8 rounded-3xl border border-stone-200 dark:border-stone-800 shadow-xs">
+              <section className={M_CARD}>
                 <div className="border-b border-stone-200 dark:border-stone-800 pb-4">
-                  <span className="text-xs font-mono uppercase tracking-widest text-amber-600 dark:text-amber-400 font-bold block mb-1">{tOr('monograph.sec6_eyebrow', 'Section VI')}</span>
-                  <h2 className="text-xl sm:text-2xl font-bold text-stone-900 dark:text-stone-100 font-serif">
+                  <span className={M_EYEBROW}>{tOr('monograph.sec6_eyebrow', 'Section VI')}</span>
+                  <h2 className={M_H2}>
                     {tOr('monograph.sec6_h2', 'Zero-Surveillance Privacy & Fair Scholarly Charter')}
                   </h2>
                 </div>
 
-                <div className="editorial-reading-lane !mx-0 density-prose space-y-4 font-sans text-stone-700 dark:text-stone-300 text-sm sm:text-base leading-relaxed">
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-2">{tOr('monograph.s6_1_h3', '6.1 Privacy & Sovereign Data Governance')}</h3>
+                <div className={M_PROSE}>
+                  <h3 className={M_H3}>{tOr('monograph.s6_1_h3', '6.1 Privacy & Sovereign Data Governance')}</h3>
                   <p>{e('monograph.s6_p1')}</p>
 
-                  <h3 className="text-base font-bold text-stone-900 dark:text-stone-100 font-serif pt-4">{tOr('monograph.s6_2_h3', '6.2 Standardized Academic Citations')}</h3>
+                  <h3 className={M_H3_PT4}>{tOr('monograph.s6_2_h3', '6.2 Standardized Academic Citations')}</h3>
                   
                   {/* APA Citation box */}
                   <div className="p-4 rounded-2xl bg-stone-50 dark:bg-stone-950 border border-stone-200 dark:border-stone-800 space-y-2">

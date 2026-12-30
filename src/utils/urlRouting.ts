@@ -86,6 +86,76 @@ export const VALID_REGIONAL_SECTIONS = new Set<string>([
   'climate',
 ]);
 
+export const VALID_APP_MODALS = new Set<string>([
+  'search',
+  'apiHub',
+  'shortcuts',
+  'onboarding',
+  'colophon',
+  'workingPapers',
+  'academicExport',
+  'methodologyAudit',
+  'afcftaSimulator',
+  'monograph',
+  'citePublication',
+  'doiVerification',
+]);
+
+export const VALID_PROVENANCE_SECTIONS = new Set<string>([
+  'all',
+  'pipeline',
+  'connectors',
+  'export',
+  'flags',
+]);
+
+export const VALID_TAST_LAYERS = new Set<string>(['all', 'first', 'second', 'third']);
+
+export const VALID_LANGUAGE_TABS = new Set<string>([
+  'families',
+  'waveforms',
+  'comparator',
+  'typology',
+  'lingua-francas',
+  'countries',
+]);
+
+export const VALID_HERITAGE_REGIONS = new Set<string>(['All', 'Africa', 'Arab States']);
+export const VALID_HERITAGE_CATEGORIES = new Set<string>([
+  'All',
+  'Cultural',
+  'Natural',
+  'Mixed',
+  'Danger',
+]);
+
+export const isReportScopedModal = (modal?: string | null): boolean =>
+  modal === 'citePublication' || modal === 'doiVerification';
+
+function applyModalQueryParam(
+  hash: string,
+  activeModal?: string | null,
+  activeModalReportId?: string | null
+): string {
+  const qIdx = hash.indexOf('?');
+  const base = qIdx >= 0 ? hash.slice(0, qIdx) : hash;
+  const qs = qIdx >= 0 ? hash.slice(qIdx + 1) : '';
+  const params = new URLSearchParams(qs);
+  if (activeModal && VALID_APP_MODALS.has(activeModal)) {
+    params.set('modal', activeModal);
+    if (isReportScopedModal(activeModal) && activeModalReportId) {
+      params.set('report', activeModalReportId);
+    } else {
+      params.delete('report');
+    }
+  } else {
+    params.delete('modal');
+    params.delete('report');
+  }
+  const nextQs = params.toString();
+  return nextQs ? `${base}?${nextQs}` : base;
+}
+
 export type ExploreTopologyFilter = 'all' | 'coastal' | 'landlocked' | 'sids';
 export type ExploreSortField = 'name' | 'population' | 'gdp' | 'hdi' | 'area';
 export type ExploreSortOrder = 'asc' | 'desc';
@@ -100,11 +170,38 @@ export interface ParsedExploreQuery {
   order?: ExploreSortOrder;
   view?: ExploreViewLayout;
   queue?: string[];
+  screener?: boolean;
+  minPop?: number;
+  minGdp?: number;
+  minHdi?: number;
+  minTrade?: number;
+  rec?: string;
 }
 
 const VALID_EXPLORE_TOPOLOGIES = new Set<ExploreTopologyFilter>(['all', 'coastal', 'landlocked', 'sids']);
 const VALID_EXPLORE_SORT_FIELDS = new Set<ExploreSortField>(['name', 'population', 'gdp', 'hdi', 'area']);
 const VALID_EXPLORE_LAYOUTS = new Set<ExploreViewLayout>(['grid', 'table', 'matrix']);
+
+const parsePositiveNum = (raw: string | null): number | undefined => {
+  if (!raw) return undefined;
+  const n = Number(raw);
+  return Number.isFinite(n) && n > 0 ? n : undefined;
+};
+
+const pickValid = <T extends string>(raw: string | null, valid: Set<string>): T | undefined =>
+  raw && valid.has(raw) ? (raw as T) : undefined;
+
+const setIf = (p: URLSearchParams, k: string, v: string | number | boolean | undefined | null, def?: string) => {
+  if (v === undefined || v === null || v === false || v === '') return;
+  const s = v === true ? '1' : String(v);
+  if (def !== undefined && s === def) return;
+  p.set(k, s);
+};
+
+const withQs = (base: string, p: URLSearchParams): string => {
+  const qs = p.toString();
+  return qs ? `${base}?${qs}` : base;
+};
 
 export function parseExploreHashQuery(rawHashInput?: string): ParsedExploreQuery {
   const rawHash = (
@@ -123,6 +220,12 @@ export function parseExploreHashQuery(rawHashInput?: string): ParsedExploreQuery
   const orderRaw = params.get('order') as ExploreSortOrder | null;
   const viewRaw = params.get('view') as ExploreViewLayout | null;
   const queueRaw = params.get('queue');
+  const recRaw = params.get('rec')?.trim();
+  const minPop = parsePositiveNum(params.get('minPop'));
+  const minGdp = parsePositiveNum(params.get('minGdp'));
+  const minHdi = parsePositiveNum(params.get('minHdi'));
+  const minTrade = parsePositiveNum(params.get('minTrade'));
+  const screener = params.get('screener') === '1';
   return {
     q: params.get('q') || '',
     region:
@@ -141,21 +244,32 @@ export function parseExploreHashQuery(rawHashInput?: string): ParsedExploreQuery
           .filter(Boolean)
           .slice(0, 4)
       : undefined,
+    ...(screener ? { screener: true } : {}),
+    ...(minPop !== undefined ? { minPop } : {}),
+    ...(minGdp !== undefined ? { minGdp } : {}),
+    ...(minHdi !== undefined ? { minHdi } : {}),
+    ...(minTrade !== undefined ? { minTrade } : {}),
+    ...(recRaw && recRaw !== 'ALL' ? { rec: recRaw } : {}),
   };
 }
 
 export function buildExploreHash(state: ParsedExploreQuery): string {
-  const params = new URLSearchParams();
-  if (state.q && state.q.trim()) params.set('q', state.q.trim());
-  if (state.region && state.region !== 'All') params.set('region', state.region);
-  if (state.topology && state.topology !== 'all') params.set('topology', state.topology);
-  if (state.savedOnly) params.set('saved', '1');
-  if (state.queue && state.queue.length > 0) params.set('queue', state.queue.join(','));
-  if (state.sort && state.sort !== 'population') params.set('sort', state.sort);
-  if (state.order && state.order !== 'desc') params.set('order', state.order);
-  if (state.view && state.view !== 'grid') params.set('view', state.view);
-  const qs = params.toString();
-  return qs ? `explore?${qs}` : 'explore';
+  const p = new URLSearchParams();
+  setIf(p, 'q', state.q?.trim());
+  setIf(p, 'region', state.region, 'All');
+  setIf(p, 'topology', state.topology, 'all');
+  setIf(p, 'saved', state.savedOnly);
+  if (state.queue?.length) p.set('queue', state.queue.join(','));
+  setIf(p, 'sort', state.sort, 'population');
+  setIf(p, 'order', state.order, 'desc');
+  setIf(p, 'view', state.view, 'grid');
+  setIf(p, 'screener', state.screener);
+  setIf(p, 'minPop', state.minPop && state.minPop > 0 ? state.minPop : undefined);
+  setIf(p, 'minGdp', state.minGdp && state.minGdp > 0 ? state.minGdp : undefined);
+  setIf(p, 'minHdi', state.minHdi && state.minHdi > 0 ? state.minHdi : undefined);
+  setIf(p, 'minTrade', state.minTrade && state.minTrade > 0 ? state.minTrade : undefined);
+  setIf(p, 'rec', state.rec, 'ALL');
+  return withQs('explore', p);
 }
 
 export interface ParsedAtlasRoute {
@@ -182,17 +296,34 @@ export interface ParsedAtlasRoute {
   akpCategory?: string;
   plateId?: string;
   searchQuery?: string;
+  iconographyTab?: 'registry' | 'ingestion';
+  iconographyCollection?: string;
+  iconographyLanguage?: string;
+  iconographyView?: 'grid' | 'list';
   siteId?: number;
   compareCountries?: string[];
+  compareTab?: 'matrix' | 'afcfta';
+  provenanceSection?: 'all' | 'pipeline' | 'connectors' | 'export' | 'flags';
+  ethnicPanelOpen?: boolean;
+  ethnicMolecular?: boolean;
+  ethnicTastLayer?: 'all' | 'first' | 'second' | 'third';
   kingdomId?: string;
   toponymQuery?: string;
   archivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
   langId?: string;
+  langTab?: 'families' | 'waveforms' | 'comparator' | 'typology' | 'lingua-francas' | 'countries';
+  langFamilyId?: string;
+  heritageViewMode?: 'viewer' | 'directory';
+  heritageRegion?: 'All' | 'Africa' | 'Arab States';
+  heritageCategory?: 'All' | 'Cultural' | 'Natural' | 'Mixed' | 'Danger';
+  heritageBiome?: string;
   slaveTradeSubTab?: SlaveTradeSubTab;
   portId?: string;
   ethnicGroupId?: string;
   blocId?: string;
   exploreQuery?: ParsedExploreQuery;
+  modal?: string;
+  modalReportId?: string;
 }
 
 export interface SerializableAtlasRouteState {
@@ -209,6 +340,11 @@ export interface SerializableAtlasRouteState {
   analyticsCorrX?: string;
   analyticsCorrY?: string;
   compareInitialCountries?: string[];
+  compareTab?: 'matrix' | 'afcfta';
+  provenanceSection?: 'all' | 'pipeline' | 'connectors' | 'export' | 'flags';
+  ethnicPanelOpen?: boolean;
+  ethnicMolecular?: boolean;
+  ethnicTastLayer?: 'all' | 'first' | 'second' | 'third';
   activeMapFocusCountryId?: string;
   activeMapAdmin1Name?: string;
   activeMapMetric?: string;
@@ -225,12 +361,26 @@ export interface SerializableAtlasRouteState {
   activeArchivalPlateId?: string;
   activeArchivalToponym?: string;
   archivalTab?: 'curtain' | 'streamlines' | 'kingdoms';
+  activeIconographyPlateId?: string;
+  activeIconographySearchQuery?: string;
+  iconographyTab?: 'registry' | 'ingestion';
+  iconographyCollection?: string;
+  iconographyLanguage?: string;
+  iconographyView?: 'grid' | 'list';
   slaveTradeSubTab?: SlaveTradeSubTab;
   activeSlaveTradePortId?: string;
   activeEthnicGroupId?: string;
   activeBlocId?: string;
   selectedHeritageSiteId?: number;
+  heritageViewMode?: 'viewer' | 'directory';
+  heritageRegion?: 'All' | 'Africa' | 'Arab States';
+  heritageCategory?: 'All' | 'Cultural' | 'Natural' | 'Mixed' | 'Danger';
+  heritageBiome?: string;
   activeLanguageId?: string;
+  langTab?: 'families' | 'waveforms' | 'comparator' | 'typology' | 'lingua-francas' | 'countries';
+  langFamilyId?: string;
+  activeModal?: string | null;
+  activeModalReportId?: string | null;
   currentWindowHash?: string;
 }
 
@@ -255,6 +405,19 @@ export function parseAtlasHash(input?: {
   }
 
   const rawHash = winHash.replace(/^#\/?/, '').trim();
+  const qIdx = rawHash.indexOf('?');
+  const topParams = new URLSearchParams(qIdx >= 0 ? rawHash.slice(qIdx + 1) : winSearch.replace(/^\?/, ''));
+  const rawModal = topParams.get('modal');
+  const modal = rawModal && VALID_APP_MODALS.has(rawModal) ? rawModal : undefined;
+  const rawReportId = isReportScopedModal(modal) ? topParams.get('report')?.trim() : undefined;
+  const modalReportId = rawReportId || undefined;
+
+  const base = parseAtlasHashRoute(rawHash, winSearch, winPathname);
+  if (!modal) return base;
+  return modalReportId ? { ...base, modal, modalReportId } : { ...base, modal };
+}
+
+function parseAtlasHashRoute(rawHash: string, winSearch: string, winPathname: string): ParsedAtlasRoute {
   const windowParams = new URLSearchParams(winSearch);
 
   let hash = rawHash;
@@ -266,7 +429,7 @@ export function parseAtlasHash(input?: {
     const queryStr = hash.startsWith('?') ? hash.slice(1) : winSearch.replace(/^\?/, '');
     if (tabFromQuery) {
       hash = queryStr ? `${tabFromQuery}?${queryStr}` : tabFromQuery;
-    } else if (!hash) {
+    } else if (!hash || (hash.startsWith('?') && !tabFromQuery)) {
       const basePath = resolveAppBasePath();
       const pathname = winPathname || '/';
       const baseNoTrailing = basePath === '/' ? '' : basePath.slice(0, -1);
@@ -296,9 +459,20 @@ export function parseAtlasHash(input?: {
     const params = getCombinedParams();
     const idParam = params.get('id');
     const siteId = idParam ? parseInt(idParam, 10) : undefined;
+    const rawView = params.get('view');
+    const rawRegion = params.get('region');
+    const rawCat = params.get('cat') || params.get('category');
+    const rawBiome = params.get('biome');
+    const heritageViewMode = rawView === 'directory' || rawView === 'viewer' ? rawView : undefined;
+    const heritageRegion = pickValid<'All' | 'Africa' | 'Arab States'>(rawRegion, VALID_HERITAGE_REGIONS);
+    const heritageCategory = pickValid<'All' | 'Cultural' | 'Natural' | 'Mixed' | 'Danger'>(rawCat, VALID_HERITAGE_CATEGORIES);
     return {
       tab: 'heritage' as CanonicalNavTab,
       siteId: siteId && !isNaN(siteId) ? siteId : undefined,
+      ...(heritageViewMode ? { heritageViewMode } : {}),
+      ...(heritageRegion ? { heritageRegion } : {}),
+      ...(heritageCategory ? { heritageCategory } : {}),
+      ...(rawBiome && rawBiome !== 'All' ? { heritageBiome: rawBiome } : {}),
     };
   }
 
@@ -306,22 +480,14 @@ export function parseAtlasHash(input?: {
     const parts = hashRoute.split('/');
     const params = getCombinedParams();
     const code = (parts[1] || params.get('country') || 'NGA').toUpperCase();
-    const rawCountryTab = params.get('tab');
-    const countryTab =
-      rawCountryTab && VALID_COUNTRY_TABS.has(rawCountryTab)
-        ? (rawCountryTab as CountryTabType)
-        : undefined;
+    const countryTab = pickValid<CountryTabType>(params.get('tab'), VALID_COUNTRY_TABS);
     return { tab: 'countries', entityId: code, countryTab };
   }
 
   if (hashRoute.startsWith('pillars')) {
     const params = getCombinedParams();
     const country = params.get('country') || params.get('c');
-    const rawPillar = params.get('pillar');
-    const pillarId =
-      rawPillar && VALID_PILLAR_IDS.has(rawPillar)
-        ? (rawPillar as ThematicPillarId)
-        : undefined;
+    const pillarId = pickValid<ThematicPillarId>(params.get('pillar'), VALID_PILLAR_IDS);
     return {
       tab: 'pillars',
       entityId: country ? country.toUpperCase() : undefined,
@@ -332,11 +498,8 @@ export function parseAtlasHash(input?: {
   if (hashRoute.startsWith('regions/') || hashRoute.startsWith('region/') || hashRoute === 'regions') {
     const rawRegion = decodeURIComponent(hashRoute.replace(/^(regions\/|region\/|regions)/, ''));
     const params = getCombinedParams();
-    const rawSection = params.get('section');
-    const rawView = params.get('view');
-    const regionalSection =
-      rawSection && VALID_REGIONAL_SECTIONS.has(rawSection) ? rawSection : undefined;
-    const regionalMode = rawView === 'matrix' ? 'matrix' : undefined;
+    const regionalSection = pickValid(params.get('section'), VALID_REGIONAL_SECTIONS);
+    const regionalMode = params.get('view') === 'matrix' ? 'matrix' : undefined;
     return {
       tab: 'regions',
       ...(isValidAfricanRegion(rawRegion) ? { region: rawRegion } : {}),
@@ -347,10 +510,7 @@ export function parseAtlasHash(input?: {
 
   if (hashRoute.startsWith('region-')) {
     const mapped = REGION_ID_TO_NAME[hashRoute];
-    const params = getCombinedParams();
-    const rawSection = params.get('section');
-    const regionalSection =
-      rawSection && VALID_REGIONAL_SECTIONS.has(rawSection) ? rawSection : undefined;
+    const regionalSection = pickValid(getCombinedParams().get('section'), VALID_REGIONAL_SECTIONS);
     return {
       tab: hashRoute as CanonicalNavTab,
       region: mapped,
@@ -375,9 +535,31 @@ export function parseAtlasHash(input?: {
 
   if (hashRoute.startsWith('iconography')) {
     const params = getCombinedParams();
-    const plate = params.get('plate') || params.get('castas') || undefined;
+    const castasParam = params.get('castas');
+    const plate = params.get('plate') || castasParam || undefined;
     const q = params.get('q') || undefined;
-    return { tab: 'iconography', plateId: plate, searchQuery: q };
+    const rawTab = params.get('tab');
+    const iconographyTab: 'registry' | 'ingestion' | undefined =
+      rawTab === 'ingestion' || rawTab === 'castas'
+        ? 'ingestion'
+        : rawTab === 'registry'
+          ? 'registry'
+          : castasParam
+            ? 'ingestion'
+            : undefined;
+    const colRaw = params.get('col')?.trim();
+    const langRaw = params.get('lang')?.trim();
+    const viewRaw = params.get('view');
+    const iconographyView = viewRaw === 'list' || viewRaw === 'grid' ? viewRaw : undefined;
+    return {
+      tab: 'iconography',
+      plateId: plate,
+      searchQuery: q,
+      ...(iconographyTab && iconographyTab !== 'registry' ? { iconographyTab } : {}),
+      ...(colRaw && colRaw !== 'all' ? { iconographyCollection: colRaw } : {}),
+      ...(langRaw && langRaw !== 'all' ? { iconographyLanguage: langRaw } : {}),
+      ...(iconographyView && iconographyView !== 'grid' ? { iconographyView } : {}),
+    };
   }
 
   if (hashRoute.startsWith('cartography') || hashRoute.startsWith('archival-cartography')) {
@@ -406,32 +588,55 @@ export function parseAtlasHash(input?: {
   if (hashRoute.startsWith('languages')) {
     const params = getCombinedParams();
     const lang = params.get('lang') || undefined;
-    return { tab: 'languages', langId: lang };
+    const langTab =
+      pickValid<ParsedAtlasRoute['langTab'] & string>(params.get('tab'), VALID_LANGUAGE_TABS) ??
+      (lang ? 'waveforms' : undefined);
+    const langFamilyId = params.get('family') || undefined;
+    return {
+      tab: 'languages',
+      langId: lang,
+      ...(langTab ? { langTab } : {}),
+      ...(langFamilyId ? { langFamilyId } : {}),
+    };
   }
 
   if (hashRoute.startsWith('slave-trade')) {
     const params = getCombinedParams();
-    const rawSubtab = params.get('subtab') || params.get('tab');
     const portId = params.get('port') || undefined;
     const slaveTradeSubTab =
-      rawSubtab && VALID_SLAVE_TRADE_SUBTABS.has(rawSubtab)
-        ? (rawSubtab as SlaveTradeSubTab)
-        : portId
-          ? 'ports'
-          : undefined;
+      pickValid<SlaveTradeSubTab>(params.get('subtab') || params.get('tab'), VALID_SLAVE_TRADE_SUBTABS) ??
+      (portId ? 'ports' : undefined);
     return { tab: 'slave-trade', slaveTradeSubTab, portId };
   }
 
   if (hashRoute.startsWith('ethnic-tree')) {
     const params = getCombinedParams();
     const ethnicGroupId = params.get('group') || undefined;
-    return { tab: 'ethnic-tree', ethnicGroupId };
+    const ethnicPanelOpen = params.get('panel') === 'open' || params.get('panel') === '1';
+    const ethnicMolecular = params.get('molecular') === '1' || params.get('molecular') === 'true';
+    const ethnicTastLayer = pickValid<'all' | 'first' | 'second' | 'third'>(params.get('tast'), VALID_TAST_LAYERS);
+    return {
+      tab: 'ethnic-tree',
+      ethnicGroupId,
+      ...(ethnicPanelOpen ? { ethnicPanelOpen: true } : {}),
+      ...(ethnicMolecular ? { ethnicMolecular: true } : {}),
+      ...(ethnicTastLayer && ethnicTastLayer !== 'all' ? { ethnicTastLayer } : {}),
+    };
   }
 
   if (hashRoute.startsWith('blocs')) {
-    const params = getCombinedParams();
-    const blocId = params.get('bloc') || undefined;
-    return { tab: 'blocs', blocId };
+    return { tab: 'blocs', blocId: getCombinedParams().get('bloc') || undefined };
+  }
+
+  if (hashRoute.startsWith('provenance')) {
+    const provenanceSection = pickValid<ParsedAtlasRoute['provenanceSection'] & string>(
+      getCombinedParams().get('section'),
+      VALID_PROVENANCE_SECTIONS
+    );
+    return {
+      tab: 'provenance',
+      ...(provenanceSection && provenanceSection !== 'all' ? { provenanceSection } : {}),
+    };
   }
 
   if (hashRoute.startsWith('compare')) {
@@ -439,6 +644,8 @@ export function parseAtlasHash(input?: {
     const countriesParam = params.get('countries') || params.get('c');
     const left = params.get('left');
     const right = params.get('right');
+    const rawTab = params.get('tab');
+    const compareTab = rawTab === 'afcfta' || rawTab === 'matrix' ? rawTab : undefined;
     let compareCountries: string[] | undefined = undefined;
     if (countriesParam) {
       const parsed = countriesParam
@@ -450,7 +657,11 @@ export function parseAtlasHash(input?: {
       const parsed = [left, right].filter(Boolean).map((s) => s!.trim().toUpperCase());
       if (parsed.length > 0) compareCountries = parsed;
     }
-    return { tab: 'compare', compareCountries };
+    return {
+      tab: 'compare',
+      compareCountries,
+      ...(compareTab ? { compareTab } : {}),
+    };
   }
 
   if (hashRoute.startsWith('map')) {
@@ -461,11 +672,10 @@ export function parseAtlasHash(input?: {
     const rawMinerals = params.get('minerals');
     const showCriticalMinerals = rawMinerals === '1' || rawMinerals === 'true';
     const akpCategory = params.get('akp') || undefined;
-    const rawMode = params.get('mode');
     const corrX = params.get('corrX') || params.get('x') || undefined;
     const corrY = params.get('corrY') || params.get('y') || undefined;
-    const parsedMode = rawMode && VALID_MAP_MODES.has(rawMode) ? (rawMode as MapDisplayMode) : undefined;
-    const mapMode: MapDisplayMode | undefined = parsedMode || (corrX && corrY ? 'bivariate' : undefined);
+    const mapMode: MapDisplayMode | undefined =
+      pickValid<MapDisplayMode>(params.get('mode'), VALID_MAP_MODES) || (corrX && corrY ? 'bivariate' : undefined);
     const rawRegion = params.get('region');
     const mapRegion =
       rawRegion && (rawRegion === 'All' || isValidAfricanRegion(rawRegion))
@@ -497,12 +707,10 @@ export function parseAtlasHash(input?: {
   }
 
   if (hashRoute === 'overview') {
-    const params = getCombinedParams();
-    const rawView = params.get('view');
-    const overviewPerspective =
-      rawView && VALID_OVERVIEW_PERSPECTIVES.has(rawView)
-        ? (rawView as 'mosaic' | 'pulse' | 'observatories' | 'provenance')
-        : undefined;
+    const overviewPerspective = pickValid<'mosaic' | 'pulse' | 'observatories' | 'provenance'>(
+      getCombinedParams().get('view'),
+      VALID_OVERVIEW_PERSPECTIVES
+    );
     return {
       tab: 'overview',
       ...(overviewPerspective ? { overviewPerspective } : {}),
@@ -528,92 +736,57 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
   const { currentTab } = state;
   const currentHash = (state.currentWindowHash || '').replace(/^#\/?/, '').trim();
   let targetHash = currentTab as string;
+  const p = new URLSearchParams();
 
   if (currentTab === 'overview') {
-    targetHash =
-      state.overviewPerspective && state.overviewPerspective !== 'mosaic'
-        ? `overview?view=${state.overviewPerspective}`
-        : 'overview';
+    setIf(p, 'view', state.overviewPerspective, 'mosaic');
+    targetHash = withQs('overview', p);
   } else if (currentTab === 'countries' && state.selectedEntityId) {
-    targetHash =
-      state.countryActiveTab && state.countryActiveTab !== 'overview'
-        ? `countries/${state.selectedEntityId}?tab=${state.countryActiveTab}`
-        : `countries/${state.selectedEntityId}`;
+    setIf(p, 'tab', state.countryActiveTab, 'overview');
+    targetHash = withQs(`countries/${state.selectedEntityId}`, p);
   } else if (currentTab === 'pillars') {
-    const pillarParams = new URLSearchParams();
-    if (state.selectedEntityId) pillarParams.set('country', state.selectedEntityId);
-    if (state.activePillar && state.activePillar !== 'geography') {
-      pillarParams.set('pillar', state.activePillar);
-    }
-    const pillarQs = pillarParams.toString();
-    targetHash = pillarQs ? `pillars?${pillarQs}` : 'pillars';
+    setIf(p, 'country', state.selectedEntityId);
+    setIf(p, 'pillar', state.activePillar, 'geography');
+    targetHash = withQs('pillars', p);
   } else if (currentTab === 'regions' && state.activeRegion) {
-    const regParams = new URLSearchParams();
-    if (state.regionalMode === 'matrix') {
-      regParams.set('view', 'matrix');
-    } else if (state.regionalSection && state.regionalSection !== 'overview') {
-      regParams.set('section', state.regionalSection);
-    }
-    const regQs = regParams.toString();
-    const baseRegion = `regions/${encodeURIComponent(state.activeRegion)}`;
-    targetHash = regQs ? `${baseRegion}?${regQs}` : baseRegion;
+    if (state.regionalMode === 'matrix') p.set('view', 'matrix');
+    else setIf(p, 'section', state.regionalSection, 'overview');
+    targetHash = withQs(`regions/${encodeURIComponent(state.activeRegion)}`, p);
   } else if (currentTab === 'analytics' && state.selectedIndicatorForAnalytics) {
-    const analyticsParams = new URLSearchParams();
-    analyticsParams.set('ind', state.selectedIndicatorForAnalytics);
-    if (state.activeAnalyticsTab && state.activeAnalyticsTab !== 'rankings') {
-      analyticsParams.set('tab', state.activeAnalyticsTab);
-    }
+    p.set('ind', state.selectedIndicatorForAnalytics);
+    setIf(p, 'tab', state.activeAnalyticsTab, 'rankings');
     if (state.activeAnalyticsTab === 'correlation') {
-      if (state.analyticsCorrX) analyticsParams.set('x', state.analyticsCorrX);
-      if (state.analyticsCorrY) analyticsParams.set('y', state.analyticsCorrY);
+      setIf(p, 'x', state.analyticsCorrX);
+      setIf(p, 'y', state.analyticsCorrY);
     }
-    targetHash = `analytics?${analyticsParams.toString()}`;
+    targetHash = withQs('analytics', p);
   } else if (currentTab === 'compare') {
-    targetHash =
-      state.compareInitialCountries && state.compareInitialCountries.length > 0
-        ? `compare?countries=${state.compareInitialCountries.join(',')}`
-        : 'compare';
+    if (state.compareInitialCountries?.length) p.set('countries', state.compareInitialCountries.join(','));
+    setIf(p, 'tab', state.compareTab, 'matrix');
+    targetHash = withQs('compare', p);
+  } else if (currentTab === 'provenance') {
+    setIf(p, 'section', state.provenanceSection, 'all');
+    targetHash = withQs('provenance', p);
   } else if (currentTab === 'map') {
-    const mapParams = new URLSearchParams();
-    if (state.activeMapFocusCountryId) {
-      mapParams.set('country', state.activeMapFocusCountryId);
-    }
-    if (state.activeMapAdmin1Name) {
-      mapParams.set('admin1', state.activeMapAdmin1Name);
-    }
-    if (state.activeMapMetric && state.activeMapMetric !== 'NY.GDP.MKTP.CD') {
-      mapParams.set('metric', state.activeMapMetric);
-    }
-    if (state.activeMapMode && state.activeMapMode !== 'authentic_palette') {
-      mapParams.set('mode', state.activeMapMode);
-    }
-    if (state.activeMapCartographySource && state.activeMapCartographySource !== 'authentic_final') {
-      mapParams.set('source', state.activeMapCartographySource);
-    }
-    if (state.activeMapBlocId) {
-      mapParams.set('bloc', state.activeMapBlocId);
-    }
-    if (state.activeMapYear) {
-      mapParams.set('year', String(state.activeMapYear));
-    }
+    setIf(p, 'country', state.activeMapFocusCountryId);
+    setIf(p, 'admin1', state.activeMapAdmin1Name);
+    setIf(p, 'metric', state.activeMapMetric, 'NY.GDP.MKTP.CD');
+    setIf(p, 'mode', state.activeMapMode, 'authentic_palette');
+    setIf(p, 'source', state.activeMapCartographySource, 'authentic_final');
+    setIf(p, 'bloc', state.activeMapBlocId);
+    setIf(p, 'year', state.activeMapYear);
     if (state.activeMapMode === 'bivariate') {
-      if (state.activeMapCorrX) mapParams.set('corrX', state.activeMapCorrX);
-      if (state.activeMapCorrY) mapParams.set('corrY', state.activeMapCorrY);
+      setIf(p, 'corrX', state.activeMapCorrX);
+      setIf(p, 'corrY', state.activeMapCorrY);
     }
-    if (state.activeMapRegion && state.activeMapRegion !== 'All') {
-      mapParams.set('region', state.activeMapRegion);
-    }
-    if (state.activeMapCriticalMinerals) {
-      mapParams.set('minerals', '1');
-    }
-    if (state.activeMapAkpCategory && state.activeMapAkpCategory !== 'all') {
-      mapParams.set('akp', state.activeMapAkpCategory);
-    }
-    const mapQs = mapParams.toString();
-    targetHash = mapQs ? `map?${mapQs}` : 'map';
+    setIf(p, 'region', state.activeMapRegion, 'All');
+    setIf(p, 'minerals', state.activeMapCriticalMinerals);
+    setIf(p, 'akp', state.activeMapAkpCategory, 'all');
+    targetHash = withQs('map', p);
   } else if (currentTab === 'explore') {
     if (currentHash === 'explore' || currentHash.startsWith('explore?')) {
-      return null;
+      const withModal = applyModalQueryParam(currentHash, state.activeModal, state.activeModalReportId);
+      return withModal === currentHash ? null : withModal;
     }
   } else if (currentTab === 'archival-cartography') {
     if (state.activeArchivalKingdomId) {
@@ -621,11 +794,10 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
     } else if (state.archivalTab === 'kingdoms' || state.archivalTab === 'streamlines') {
       targetHash = `archival-cartography?tab=${state.archivalTab}`;
     } else if (state.activeArchivalToponym) {
-      const archParams = new URLSearchParams();
-      archParams.set('tab', 'curtain');
-      if (state.activeArchivalPlateId) archParams.set('plate', state.activeArchivalPlateId);
-      archParams.set('toponym', state.activeArchivalToponym);
-      targetHash = `archival-cartography?${archParams.toString()}`;
+      p.set('tab', 'curtain');
+      setIf(p, 'plate', state.activeArchivalPlateId);
+      p.set('toponym', state.activeArchivalToponym);
+      targetHash = withQs('archival-cartography', p);
     } else if (state.activeArchivalPlateId) {
       targetHash = `archival-cartography?plate=${state.activeArchivalPlateId}`;
     } else if (
@@ -634,7 +806,8 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
       !currentHash.includes('tab=streamlines') &&
       !currentHash.includes('toponym=')
     ) {
-      return null;
+      const withModal = applyModalQueryParam(currentHash, state.activeModal, state.activeModalReportId);
+      return withModal === currentHash ? null : withModal;
     }
   } else if (currentTab === 'slave-trade') {
     const existingQuery = currentHash.startsWith('slave-trade?')
@@ -651,22 +824,42 @@ export function serializeAtlasRoute(state: SerializableAtlasRouteState): string 
       existingParams.delete('subtab');
       existingParams.delete('tab');
       existingParams.delete('port');
-      const remaining = existingParams.toString();
-      targetHash = remaining ? `slave-trade?${remaining}` : 'slave-trade';
+      targetHash = withQs('slave-trade', existingParams);
     }
   } else if (currentTab === 'ethnic-tree') {
-    targetHash = state.activeEthnicGroupId
-      ? `ethnic-tree?group=${encodeURIComponent(state.activeEthnicGroupId)}`
-      : 'ethnic-tree';
+    setIf(p, 'group', state.activeEthnicGroupId);
+    if (state.ethnicPanelOpen) p.set('panel', 'open');
+    setIf(p, 'molecular', state.ethnicMolecular);
+    setIf(p, 'tast', state.ethnicTastLayer, 'all');
+    targetHash = withQs('ethnic-tree', p);
   } else if (currentTab === 'blocs') {
-    targetHash = state.activeBlocId ? `blocs?bloc=${encodeURIComponent(state.activeBlocId)}` : 'blocs';
+    setIf(p, 'bloc', state.activeBlocId);
+    targetHash = withQs('blocs', p);
   } else if (currentTab === 'heritage') {
-    targetHash = state.selectedHeritageSiteId ? `heritage?id=${state.selectedHeritageSiteId}` : 'heritage';
+    setIf(p, 'id', state.selectedHeritageSiteId);
+    setIf(p, 'view', state.heritageViewMode, 'viewer');
+    setIf(p, 'region', state.heritageRegion, 'All');
+    setIf(p, 'cat', state.heritageCategory, 'All');
+    setIf(p, 'biome', state.heritageBiome, 'All');
+    targetHash = withQs('heritage', p);
+  } else if (currentTab === 'iconography') {
+    setIf(p, 'tab', state.iconographyTab, 'registry');
+    setIf(p, 'plate', state.activeIconographyPlateId);
+    setIf(p, 'q', state.activeIconographySearchQuery?.trim());
+    setIf(p, 'col', state.iconographyCollection, 'all');
+    setIf(p, 'lang', state.iconographyLanguage, 'all');
+    setIf(p, 'view', state.iconographyView, 'grid');
+    targetHash = withQs('iconography', p);
   } else if (currentTab === 'languages') {
-    targetHash = state.activeLanguageId ? `languages?lang=${state.activeLanguageId}` : 'languages';
+    setIf(p, 'lang', state.activeLanguageId);
+    if (state.langTab && state.langTab !== 'families' && !(state.activeLanguageId && state.langTab === 'waveforms')) {
+      p.set('tab', state.langTab);
+    }
+    setIf(p, 'family', state.langFamilyId);
+    targetHash = withQs('languages', p);
   }
 
-  return targetHash;
+  return applyModalQueryParam(targetHash, state.activeModal, state.activeModalReportId);
 }
 
 export interface QueryTabStateResets {

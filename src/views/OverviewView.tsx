@@ -44,6 +44,11 @@ const OverviewPerspectivesTabs = lazyWithRetry(
   'OverviewPerspectivesTabs'
 );
 
+const OV_KPI = 'density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors';
+const OV_LBL_TRUNC = 'text-2xs font-mono font-semibold uppercase tracking-wider truncate';
+const OV_SUB_HIDE = 'density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400';
+const OV_VAL = 'text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100';
+
 export type OverviewPerspective = 'mosaic' | 'pulse' | 'observatories' | 'provenance';
 
 interface PerspectiveConfig {
@@ -232,14 +237,14 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
         <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800/80 bg-zinc-200/70 dark:bg-zinc-800/70 shadow-xs backdrop-blur-md overflow-hidden">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px tabular-nums">
             {/* 1. Population */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Users className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_population', 'Population')}
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+              <div className={OV_VAL}>
                 {formatPopulation(continental.totalPopulationMillion)}
               </div>
               <div className="density-compact-hide text-2xs font-mono text-emerald-700 dark:text-emerald-400 font-semibold">
@@ -248,10 +253,10 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             {/* 2. Combined GDP */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <DollarSign className="w-3.5 h-3.5 text-cyan-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_gdp', 'Combined GDP')}
                 </span>
               </div>
@@ -266,58 +271,58 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
             </div>
 
             {/* 3. GDP Per Capita */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Sparkles className="w-3.5 h-3.5 text-indigo-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_gdp_pc', 'GDP Per Capita')}
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+              <div className={OV_VAL}>
                 {continental.weightedGdpPerCapitaUsd !== null ? `$${fmtNum(continental.weightedGdpPerCapitaUsd)}` : '—'}
               </div>
-              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className={OV_SUB_HIDE}>
                 {tOr('overview.pop_weighted', 'Pop-Weighted')}
               </div>
             </div>
 
             {/* 4. Continental HDI */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <HeartHandshake className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_hdi', 'Continental HDI')}
                 </span>
               </div>
               <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-amber-700 dark:text-amber-400">
                 {formatHDI(continental.weightedHdi)}
               </div>
-              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className={OV_SUB_HIDE}>
                 {topHdi[0] ? `${tOr('overview.top_prefix', 'Top')}: ${formatHDI(topHdi[0].value)}` : 'UNDP 2024'}
               </div>
             </div>
 
             {/* 5. Electrification */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Zap className="w-3.5 h-3.5 text-emerald-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_electrification', 'Electrification')}
                 </span>
               </div>
-              <div className="text-xl sm:text-2xl font-extrabold font-mono tracking-tight text-zinc-900 dark:text-zinc-100">
+              <div className={OV_VAL}>
                 {formatPercentage(continental.averageElectricityAccessPct)}
               </div>
-              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className={OV_SUB_HIDE}>
                 {tOr('overview.access_trajectory', 'Access Trajectory')}
               </div>
             </div>
 
             {/* 6. Heritage Properties */}
-            <div className="density-kpi bg-white/95 dark:bg-zinc-900/95 p-3.5 sm:p-4 flex flex-col justify-between space-y-1.5 hover:bg-zinc-50/90 dark:hover:bg-zinc-800/70 transition-colors">
+            <div className={OV_KPI}>
               <div className="flex items-center gap-1.5 text-zinc-500 dark:text-zinc-400">
                 <Landmark className="w-3.5 h-3.5 text-rose-500 shrink-0" />
-                <span className="text-2xs font-mono font-semibold uppercase tracking-wider truncate">
+                <span className={OV_LBL_TRUNC}>
                   {tOr('overview.kpi_heritage', 'Heritage Properties')}
                 </span>
               </div>
@@ -327,7 +332,7 @@ export const OverviewView: React.FC<OverviewViewProps> = ({
               >
                 {isHeritageLoading ? tOr('overview.loading_dots', 'Loading…') : `${heritagePropertiesCount} ${tOr('overview.sites_unit', 'Sites')}`}
               </div>
-              <div className="density-compact-hide text-2xs font-mono text-zinc-500 dark:text-zinc-400">
+              <div className={OV_SUB_HIDE}>
                 {heritageNationsCount > 0 ? `${tOr('overview.across_prefix', 'across')} ${heritageNationsCount} ${tOr('overview.nations_unit', 'Nations')}` : tOr('overview.unesco_registry', 'UNESCO Registry')}
               </div>
             </div>

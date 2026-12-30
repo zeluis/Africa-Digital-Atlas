@@ -11,6 +11,7 @@ import {
   PanelRightClose,
   Crown,
   Dna,
+  Volume2,
 } from 'lucide-react';
 import { AtlasTabList } from '../common/AtlasTabList';
 import { AfricanEmbarkationPort } from '../../data/slaveVoyagesPorts';
@@ -20,9 +21,11 @@ import {
   resolveModernCountryIso3,
   getCountryToponymMatches,
   getCountryKingdomMatches,
+  getCountryMotherTongueMatches,
   buildEntityToponymsRoute,
   buildEntityKingdomsRoute,
   buildEntityEthnicTreeRoute,
+  buildEntityLanguagesRoute,
 } from '../../data/atlasCrossLinks';
 import { useLocaleNamespace, useFormatNumber } from '../../i18n/LanguageContext';
 
@@ -198,7 +201,8 @@ export const AfricanPortInspectorDrawer: React.FC<AfricanPortInspectorDrawerProp
                   const modernEntity = iso3 ? atlas.getEntity(iso3) : undefined;
                   const matchedToponyms = modernEntity ? getCountryToponymMatches(modernEntity) : [];
                   const matchedKingdoms = modernEntity ? getCountryKingdomMatches(modernEntity) : [];
-                  if (!modernEntity || (matchedToponyms.length === 0 && matchedKingdoms.length === 0)) return null;
+                  const matchedTongues = modernEntity ? getCountryMotherTongueMatches(modernEntity) : [];
+                  if (!modernEntity || (matchedToponyms.length === 0 && matchedKingdoms.length === 0 && matchedTongues.length === 0)) return null;
                   return (
                     <div className="flex flex-wrap gap-2">
                       {matchedToponyms.length > 0 && (
@@ -222,6 +226,18 @@ export const AfricanPortInspectorDrawer: React.FC<AfricanPortInspectorDrawerProp
                         >
                           <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-400" />
                           <span>{ed('port_kingdom_badge').replace('{count}', String(matchedKingdoms.length)).replace('{name}', matchedKingdoms[0].name)}</span>
+                          <ExternalLink className="w-3 h-3 opacity-75" />
+                        </button>
+                      )}
+                      {matchedTongues.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => navigateToAtlasRoute(buildEntityLanguagesRoute(modernEntity), onNavigateTab)}
+                          className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl bg-teal-50/70 dark:bg-teal-950/30 hover:bg-teal-100 dark:hover:bg-teal-900/40 text-teal-900 dark:text-teal-300 text-xs font-medium border border-teal-200/80 dark:border-teal-800/50 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-500"
+                          title={ed('port_lang_title', 'Listen to {lang} in Languages & Audio').replace('{lang}', matchedTongues[0].language)}
+                        >
+                          <Volume2 className="w-3.5 h-3.5 text-teal-700 dark:text-teal-400" />
+                          <span>{matchedTongues[0].language}</span>
                           <ExternalLink className="w-3 h-3 opacity-75" />
                         </button>
                       )}
