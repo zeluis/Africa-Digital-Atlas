@@ -29,9 +29,9 @@ export interface LiveCountryData {
     gdp?: number;
     gdpPerCapita?: number;
     lifeExp?: number;
-    [key: string]: any;
+    [key: string]: unknown;
   };
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export type RegionalBloc = 

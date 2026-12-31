@@ -1,4 +1,4 @@
-import { Observation, MediaLinks } from './types';
+import { Observation, ObservationStatus, MediaLinks } from './types';
 
 // Multi-year canonical observations seed (2015-2024)
 export const SEED_OBSERVATIONS: Observation[] = [
@@ -280,7 +280,7 @@ export function generateFullObservations(): Observation[] {
   const existingKeys = new Set(observations.map(o => `${o.entityId}_${o.indicatorId}_${o.period}`));
 
   for (const [entityId, p] of Object.entries(NATION_PROFILES_ESTIMATES)) {
-    const addObs = (indId: string, val: number | null, unit: string, source: string, dataset: string, status: any) => {
+    const addObs = (indId: string, val: number | null, unit: string, source: string, dataset: string, status: ObservationStatus) => {
       const key = `${entityId}_${indId}_2024`;
       if (!existingKeys.has(key) && val !== null) {
         observations.push({
@@ -340,6 +340,8 @@ export function generateFullObservations(): Observation[] {
   return observations;
 }
 
+const WB_COUNTRY_URL = 'https://data.worldbank.org/country/';
+
 export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
   DZA: {
     entityId: 'DZA',
@@ -349,7 +351,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Algeria',
     wikidataId: 'Q262',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q262',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/algeria',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}algeria`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/DZA',
     unProfileUrl: 'https://data.un.org/en/iso/dz.html',
     africanUnionUrl: 'https://au.int/en/member_states/algeria'
@@ -362,7 +364,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Egypt',
     wikidataId: 'Q79',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q79',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/egypt-arab-rep',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}egypt-arab-rep`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/EGY',
     unProfileUrl: 'https://data.un.org/en/iso/eg.html',
     africanUnionUrl: 'https://au.int/en/member_states/egypt'
@@ -375,7 +377,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Nigeria',
     wikidataId: 'Q1033',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1033',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/nigeria',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}nigeria`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/NGA',
     unProfileUrl: 'https://data.un.org/en/iso/ng.html',
     africanUnionUrl: 'https://au.int/en/member_states/nigeria'
@@ -388,7 +390,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/South_Africa',
     wikidataId: 'Q258',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q258',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/south-africa',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}south-africa`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/ZAF',
     unProfileUrl: 'https://data.un.org/en/iso/za.html',
     africanUnionUrl: 'https://au.int/en/member_states/south-africa'
@@ -401,7 +403,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Kenya',
     wikidataId: 'Q114',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q114',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/kenya',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}kenya`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/KEN',
     unProfileUrl: 'https://data.un.org/en/iso/ke.html',
     africanUnionUrl: 'https://au.int/en/member_states/kenya'
@@ -414,7 +416,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Ethiopia',
     wikidataId: 'Q115',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q115',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/ethiopia',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}ethiopia`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/ETH',
     unProfileUrl: 'https://data.un.org/en/iso/et.html',
     africanUnionUrl: 'https://au.int/en/member_states/ethiopia'
@@ -427,7 +429,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Morocco',
     wikidataId: 'Q1028',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1028',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/morocco',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}morocco`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/MAR',
     unProfileUrl: 'https://data.un.org/en/iso/ma.html',
     africanUnionUrl: 'https://au.int/en/member_states/morocco'
@@ -440,7 +442,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Ghana',
     wikidataId: 'Q117',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q117',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/ghana',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}ghana`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/GHA',
     unProfileUrl: 'https://data.un.org/en/iso/gh.html',
     africanUnionUrl: 'https://au.int/en/member_states/ghana'
@@ -453,7 +455,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Tanzania',
     wikidataId: 'Q924',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q924',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/tanzania',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}tanzania`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/TZA',
     unProfileUrl: 'https://data.un.org/en/iso/tz.html',
     africanUnionUrl: 'https://au.int/en/member_states/tanzania'
@@ -466,7 +468,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Democratic_Republic_of_the_Congo',
     wikidataId: 'Q974',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q974',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/congo-dem-rep',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}congo-dem-rep`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/COD',
     unProfileUrl: 'https://data.un.org/en/iso/cd.html',
     africanUnionUrl: 'https://au.int/en/member_states/democratic-republic-congo'
@@ -479,7 +481,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Rwanda',
     wikidataId: 'Q1037',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1037',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/rwanda',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}rwanda`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/RWA',
     unProfileUrl: 'https://data.un.org/en/iso/rw.html',
     africanUnionUrl: 'https://au.int/en/member_states/rwanda'
@@ -492,7 +494,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Senegal',
     wikidataId: 'Q1041',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1041',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/senegal',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}senegal`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/SEN',
     unProfileUrl: 'https://data.un.org/en/iso/sn.html',
     africanUnionUrl: 'https://au.int/en/member_states/senegal'
@@ -505,7 +507,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Ivory_Coast',
     wikidataId: 'Q1008',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1008',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/cote-divoire',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}cote-divoire`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/CIV',
     unProfileUrl: 'https://data.un.org/en/iso/ci.html',
     africanUnionUrl: 'https://au.int/en/member_states/cote-divoire'
@@ -518,7 +520,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Botswana',
     wikidataId: 'Q963',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q963',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/botswana',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}botswana`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/BWA',
     unProfileUrl: 'https://data.un.org/en/iso/bw.html',
     africanUnionUrl: 'https://au.int/en/member_states/botswana'
@@ -531,7 +533,7 @@ export const MEDIA_REGISTRY: Record<string, MediaLinks> = {
     wikipediaUrl: 'https://en.wikipedia.org/wiki/Mauritius',
     wikidataId: 'Q1027',
     wikidataUrl: 'https://www.wikidata.org/wiki/Q1027',
-    worldBankProfileUrl: 'https://data.worldbank.org/country/mauritius',
+    worldBankProfileUrl: `${WB_COUNTRY_URL}mauritius`,
     imfProfileUrl: 'https://www.imf.org/en/Countries/MUS',
     unProfileUrl: 'https://data.un.org/en/iso/mu.html',
     africanUnionUrl: 'https://au.int/en/member_states/mauritius'

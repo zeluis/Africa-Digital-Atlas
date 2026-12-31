@@ -71,9 +71,9 @@ export const DATASET_INTEGRITY_HASHES: DatasetIntegrityHash[] = [
     datasetName: 'Ethnic Tree of Life Vector Conduits & Nodes SVG',
     fileScope: 'src/data/authenticEthnicTreeSvg.ts',
     recordCount: 2000,
-    bytes: 759743,
-    sha256: 'd19cf21bb510b1a085b6f8dfea8ab8f33e8eb27acbb1666c21eb6be0c8ed7f81',
-    lastAudited: '2026-11-18T00:00:00Z',
+    bytes: 588876,
+    sha256: '07678d869d9fc619bd7d915c8ffc8723e7fcf8f9d9cbd214146bb3058af0574c',
+    lastAudited: '2026-12-31T00:00:00Z',
     verificationStatus: 'published'
   },
   {
@@ -107,18 +107,18 @@ export const DATASET_INTEGRITY_HASHES: DatasetIntegrityHash[] = [
     datasetName: 'Wikipedia Contemporary Ethnic Groups Table (310 Entries)',
     fileScope: 'src/data/wikipediaTableEntries.json',
     recordCount: 310,
-    bytes: 66785,
-    sha256: '22cf59f0827a8e9077a9866d8959697cab8d38a3048a30cdd7a1c4e95788d046',
-    lastAudited: '2026-11-18T00:00:00Z',
+    bytes: 63747,
+    sha256: '3f733d727a227fae30ad12b4d960c4bc866d81808b96fef2ec164e0caf90386c',
+    lastAudited: '2026-12-30T00:00:00Z',
     verificationStatus: 'published'
   },
   {
     datasetName: 'Socioeconomic Indicators Snapshot Seed (2015–2024)',
     fileScope: 'src/data/atlas-observations-seed.ts',
     recordCount: 54,
-    bytes: 46812,
-    sha256: 'ed18972d310f48b070395eafba990068ba22a93f2bc15f9540f18edac71637dc',
-    lastAudited: '2026-11-18T00:00:00Z',
+    bytes: 46638,
+    sha256: '2c2d4a311d3b8a5a79a8a80962dee4be69f0a0df1e02fb4046a4ba28ece81bdf',
+    lastAudited: '2026-12-30T00:00:00Z',
     verificationStatus: 'published'
   }
 ];

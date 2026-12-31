@@ -12,7 +12,7 @@ export interface WikipediaEthnicEntry {
   languages: string;
   homeland: string;
   subgroups: string;
-  religion: string;
+  religion?: string;
   extract?: string;
   thumbnail?: string | null;
   description?: string;

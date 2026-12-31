@@ -2057,4 +2057,174 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(read('src', 'utils', 'lazyWithRetry.tsx')).toContain('preload: () => Promise<unknown>');
     expect(read('server.ts')).toContain('Awaited<ReturnType<typeof import("vite").createServer>> | null');
   });
+
+  it('Wave 86: refines 3 locked datasets with re-locked SHA-256 hashes and decomposes notebookIngestionPipeline and urlRouting', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const treeSvg = read('src', 'data', 'authenticEthnicTreeSvg.ts');
+    expect(treeSvg).toContain('viewBox=\\"0 0 4331.2 4326.1\\"');
+    expect(treeSvg.length).toBeLessThan(610_000);
+
+    const seedSrc = read('src', 'data', 'atlas-observations-seed.ts');
+    expect(seedSrc).toContain('status: ObservationStatus');
+    expect(seedSrc).not.toContain('status: any');
+    expect(seedSrc).toContain("const WB_COUNTRY_URL = 'https://data.worldbank.org/country/';");
+
+    const wikiEntries = JSON.parse(read('src', 'data', 'wikipediaTableEntries.json')) as Array<Record<string, unknown>>;
+    expect(wikiEntries).toHaveLength(310);
+    expect(wikiEntries.filter((e) => e.religion === '' || e.religion === null)).toHaveLength(0);
+    expect(read('src', 'data', 'wikipediaEthnicAtlas.ts')).toContain('religion?: string;');
+
+    expect(read('src', 'data', 'notebookTaxonomy.ts')).toContain('export function normalizePillarKey');
+    expect(read('src', 'data', 'notebookIngestionPipeline.ts')).toContain("from './notebookTaxonomy'");
+    expect(read('src', 'utils', 'urlRoutingConstants.ts')).toContain('export function parseExploreHashQuery');
+    expect(read('src', 'utils', 'urlRouting.ts')).toContain("from './urlRoutingConstants'");
+  });
+
+  it('Wave 87: narrows LiveCountryData index signatures, decomposes SlaveTradeRegistriesSection & HeritageView, and verifies ethnic tree SVG parity', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const typesSrc = read('src', 'data', 'types.ts');
+    const liveBlock = typesSrc.match(/export interface LiveCountryData\s*\{[\s\S]*?\n\}/)?.[0] || '';
+    expect(liveBlock).toContain('[key: string]: unknown;');
+    expect(liveBlock).not.toMatch(/:\s*any\b/);
+
+    expect(read('src', 'components', 'slaveVoyages', 'SlaveTradeVoyagesPanel.tsx')).toContain(
+      'export const SlaveTradeVoyagesPanel'
+    );
+    expect(read('src', 'components', 'slaveVoyages', 'SlaveTradeVoyagesPanel.tsx')).toContain(
+      'export default SlaveTradeVoyagesPanel;'
+    );
+    expect(read('src', 'components', 'slaveVoyages', 'SlaveTradeRegistriesSection.tsx')).toContain(
+      "from './SlaveTradeVoyagesPanel'"
+    );
+
+    expect(read('src', 'components', 'heritage', 'HeritageWorkbenchHeader.tsx')).toContain(
+      'export const HeritageWorkbenchHeader'
+    );
+    expect(read('src', 'components', 'heritage', 'HeritageWorkbenchHeader.tsx')).toContain(
+      'export default HeritageWorkbenchHeader;'
+    );
+    expect(read('src', 'views', 'HeritageView.tsx')).toContain(
+      "from '../components/heritage/HeritageWorkbenchHeader'"
+    );
+
+    // Structural parity check between embedded ethnic tree SVG module and public asset
+    const embeddedSvg = read('src', 'data', 'authenticEthnicTreeSvg.ts').replace(/\\"/g, '"');
+    const publicSvg = read('public', 'afriata-ethnic-tree.svg');
+    for (const [label, src] of [
+      ['authenticEthnicTreeSvg.ts', embeddedSvg],
+      ['public/afriata-ethnic-tree.svg', publicSvg],
+    ] as const) {
+      expect(src, `${label} viewBox`).toContain('viewBox="0 0 4331.2 4326.1"');
+      expect((src.match(/<path\b/g) || []).length, `${label} path count`).toBe(952);
+      expect((src.match(/<text\b/g) || []).length, `${label} text count`).toBe(695);
+      expect((src.match(/\bid="/g) || []).length, `${label} id count`).toBe(1935);
+      expect((src.match(/<g\b/g) || []).length, `${label} balanced <g>`).toBe(
+        (src.match(/<\/g>/g) || []).length
+      );
+      expect(src, `${label} NaN guard`).not.toMatch(/\bNaN\b/);
+    }
+  });
+
+  it('Wave 88: decomposes ThematicPillarsView & ResearchReportArticleView and enforces strict SVG path syntax across ethnic tree SVGs', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    expect(read('src', 'components', 'thematicPillars', 'buildPillarIndicators.ts')).toContain(
+      'export function buildPillarIndicators('
+    );
+    expect(read('src', 'views', 'ThematicPillarsView.tsx')).toContain(
+      "from '../components/thematicPillars/buildPillarIndicators'"
+    );
+    expect(read('src', 'components', 'reports', 'ResearchReportArticleHeader.tsx')).toContain(
+      'export const ResearchReportArticleHeader'
+    );
+    expect(read('src', 'components', 'reports', 'ResearchReportArticleHeader.tsx')).toContain(
+      'export default ResearchReportArticleHeader;'
+    );
+    expect(read('src', 'views', 'ResearchReportArticleView.tsx')).toContain(
+      "from '../components/reports/ResearchReportArticleHeader'"
+    );
+
+    // Spec-compliant SVG 1.1/2 path syntax check to prevent decimal-fusion or arc-flag regressions
+    const ARITY: Record<string, number> = {
+      M: 2, m: 2, L: 2, l: 2, H: 1, h: 1, V: 1, v: 1,
+      C: 6, c: 6, S: 4, s: 4, Q: 4, q: 4, T: 2, t: 2, A: 7, a: 7, Z: 0, z: 0,
+    };
+    const validatePathD = (d: string): { cmds: number; arcs: number } => {
+      let i = 0;
+      const n = d.length;
+      const skipWsp = () => { while (i < n && /[\s]/.test(d[i])) i++; };
+      const skipSep = () => { skipWsp(); if (i < n && d[i] === ',') { i++; skipWsp(); } };
+      const readFlag = () => {
+        skipSep();
+        if (i >= n || (d[i] !== '0' && d[i] !== '1')) throw new Error(`Bad arc flag at ${i}: ${d.slice(Math.max(0, i - 10), i + 10)}`);
+        i++;
+      };
+      const readNum = () => {
+        skipSep();
+        const start = i;
+        if (i < n && (d[i] === '+' || d[i] === '-')) i++;
+        let digits = false;
+        while (i < n && d[i] >= '0' && d[i] <= '9') { digits = true; i++; }
+        if (i < n && d[i] === '.') { i++; while (i < n && d[i] >= '0' && d[i] <= '9') { digits = true; i++; } }
+        if (!digits) throw new Error(`Bad number at ${start}: ${d.slice(Math.max(0, start - 10), start + 10)}`);
+        if (i < n && (d[i] === 'e' || d[i] === 'E')) {
+          const ePos = i++;
+          if (i < n && (d[i] === '+' || d[i] === '-')) i++;
+          let eDig = false;
+          while (i < n && d[i] >= '0' && d[i] <= '9') { eDig = true; i++; }
+          if (!eDig) i = ePos;
+        }
+        if (!Number.isFinite(Number(d.slice(start, i)))) throw new Error(`Non-finite number at ${start}`);
+      };
+      let cmd: string | null = null;
+      let cmds = 0;
+      let arcs = 0;
+      skipWsp();
+      while (i < n) {
+        skipWsp();
+        if (i >= n) break;
+        const ch = d[i];
+        if ((ch >= 'A' && ch <= 'Z') || (ch >= 'a' && ch <= 'z')) {
+          if (!(ch in ARITY)) throw new Error(`Unknown SVG command '${ch}' at ${i}`);
+          cmd = ch;
+          i++;
+        } else if (cmd === null) {
+          throw new Error('SVG path missing leading command');
+        } else if (cmd === 'M') cmd = 'L';
+        else if (cmd === 'm') cmd = 'l';
+        else if (cmd === 'Z' || cmd === 'z') throw new Error(`Unexpected token after Z at ${i}`);
+        if (cmd === 'A' || cmd === 'a') {
+          readNum(); readNum(); readNum(); readFlag(); readFlag(); readNum(); readNum();
+          arcs++;
+        } else {
+          for (let k = 0; k < ARITY[cmd]; k++) readNum();
+        }
+        cmds++;
+      }
+      return { cmds, arcs };
+    };
+
+    const embeddedRaw = read('src', 'data', 'authenticEthnicTreeSvg.ts');
+    const embeddedMatch = embeddedRaw.match(/export const AUTHENTIC_ETHNIC_TREE_RAW_SVG = ("[\s\S]*");\s*$/);
+    expect(embeddedMatch).not.toBeNull();
+    const embeddedSvg = JSON.parse(embeddedMatch![1]) as string;
+    const publicSvg = read('public', 'afriata-ethnic-tree.svg');
+
+    for (const [label, svg, expectedCmds, expectedArcs] of [
+      ['authenticEthnicTreeSvg.ts', embeddedSvg, 13987, 5148],
+      ['public/afriata-ethnic-tree.svg', publicSvg, -1, -1],
+    ] as const) {
+      const ds = [...svg.matchAll(/\bd="([^"]+)"/g)].map((m) => m[1]);
+      expect(ds.length, `${label} path count`).toBe(952);
+      let cmds = 0;
+      let arcs = 0;
+      for (const d of ds) {
+        const res = validatePathD(d);
+        cmds += res.cmds;
+        arcs += res.arcs;
+      }
+      if (expectedCmds >= 0) expect(cmds, `${label} command count`).toBe(expectedCmds);
+      if (expectedArcs >= 0) expect(arcs, `${label} arc count`).toBe(expectedArcs);
+    }
+  });
 });
