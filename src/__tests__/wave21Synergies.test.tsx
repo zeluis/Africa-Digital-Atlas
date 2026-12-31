@@ -2,6 +2,7 @@
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
 import { render, cleanup, screen, fireEvent } from '@testing-library/react';
 import { LazyMotion, domAnimation } from 'motion/react';
+import { DollarSign } from 'lucide-react';
 import { readFileSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -377,7 +378,7 @@ describe('Wave 21 cross-view synergies & compacted atlas data', () => {
             unit: 'USD B',
             category: 'economic',
             color: '#059669',
-            icon: null,
+            icon: DollarSign,
             source: 'World Bank',
             description: 'GDP',
           }}
@@ -458,7 +459,7 @@ describe('Wave 21 cross-view synergies & compacted atlas data', () => {
                 unit: 'USD B',
                 category: 'economic',
                 color: '#059669',
-                icon: null,
+                icon: DollarSign,
                 source: 'World Bank',
                 description: 'GDP',
               }}

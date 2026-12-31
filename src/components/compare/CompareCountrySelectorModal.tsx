@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useRef, useState } from 'react';
 import { atlas } from '../../data/atlas-store';
 import { formatGDP, formatPopulation } from '../../data/atlas-formatters';
 import { CountryFlag } from '../CountryFlag';
@@ -36,6 +36,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
 }) => {
   const [selectorSearch, setSelectorSearch] = useState('');
   const [selectedRegionFilter, setSelectedRegionFilter] = useState<string>('ALL');
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const _ir = useLocaleNamespace('indicators');
   const d = (k: string) => _ir(`compare_sel.${k}`);
 
@@ -61,6 +62,7 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="country-selector-modal-title"
+      initialFocusRef={searchInputRef}
       overlayClassName="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 md:p-6 bg-black/60 backdrop-blur-md atlas-modal-backdrop"
       className="atlas-modal-panel w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
       motionProps={{
@@ -107,13 +109,13 @@ export const CompareCountrySelectorModal: React.FC<CompareCountrySelectorModalPr
         <div className="relative">
           <Search className="w-4 h-4 absolute start-3.5 top-1/2 -translate-y-1/2 text-zinc-400" />
           <input
+            ref={searchInputRef}
             type="text"
             value={selectorSearch}
             onChange={e => setSelectorSearch(e.target.value)}
             placeholder={d('search_ph')}
             aria-label={d('search_ph')}
             className="w-full ps-10 pe-10 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs md:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-hidden focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 transition-all font-sans"
-            autoFocus
           />
           {selectorSearch && (
             <button

@@ -207,7 +207,7 @@ export const formatCurrency = (num: number | null | undefined): string => {
 /**
  * Parse number string helper
  */
-export const parseNumberString = (val: any): number => {
+export const parseNumberString = (val: unknown): number => {
   if (typeof val === 'number') return val;
   if (!val) return 0;
   const str = String(val).trim().toUpperCase();

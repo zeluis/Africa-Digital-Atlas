@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import React, { Suspense } from 'react';
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest';
-import { render, cleanup, act } from '@testing-library/react';
+import { render, cleanup, act, waitFor } from '@testing-library/react';
 import { LazyMotion, MotionConfig, domAnimation } from 'motion/react';
 import { readFileSync, existsSync } from 'node:fs';
 import { resolve as pathResolve } from 'node:path';
@@ -256,6 +256,71 @@ describe('All Views and Modals Render Verification', () => {
       expect(errDetail).not.toContain('Maximum update depth exceeded');
     });
   }
+
+  it('highlights and focuses the target report card when DoiVerificationModal receives initialReportId', async () => {
+    const view = render(
+      <Harness>
+        <DoiVerificationModal isOpen={true} onClose={noop} initialReportId={firstReport.id} />
+      </Harness>
+    );
+    const highlighted = await waitFor(() => {
+      const el = document.querySelector('[data-highlighted-report="true"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    expect(highlighted.getAttribute('data-report-id')).toBe(firstReport.id);
+    expect(highlighted.getAttribute('aria-current')).toBe('true');
+    expect(highlighted.getAttribute('tabindex')).toBe('-1');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(highlighted);
+    });
+
+    // Simulate navigating Back from ?modal=doiVerification&report=<id> to ?modal=doiVerification
+    view.rerender(
+      <Harness>
+        <DoiVerificationModal isOpen={true} onClose={noop} initialReportId={undefined} />
+      </Harness>
+    );
+    await waitFor(() => {
+      expect(document.querySelector('[data-highlighted-report="true"]')).toBeNull();
+    });
+
+    // Move focus elsewhere, then simulate navigating Forward back to the same report ID
+    (document.activeElement as HTMLElement | null)?.blur?.();
+    view.rerender(
+      <Harness>
+        <DoiVerificationModal isOpen={true} onClose={noop} initialReportId={firstReport.id} />
+      </Harness>
+    );
+    const rehighlighted = await waitFor(() => {
+      const el = document.querySelector('[data-highlighted-report="true"]');
+      expect(el).not.toBeNull();
+      return el!;
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(rehighlighted);
+    });
+  });
+
+  it('focuses the search input via AtlasDialog initialFocusRef in CompareCountrySelectorModal', async () => {
+    render(
+      <Harness>
+        <CompareCountrySelectorModal
+          isOpen={true}
+          onClose={noop}
+          selectedIds={['NGA', 'ZAF']}
+          swapTargetIndex={null}
+          onSelectCountry={noop}
+          reducedMotion={true}
+        />
+      </Harness>
+    );
+    await waitFor(() => {
+      const active = document.activeElement;
+      expect(active?.tagName).toBe('INPUT');
+      expect(active?.getAttribute('type')).toBe('text');
+    });
+  });
 
   it('renders hydrated ArchivalLoupeModal, KingdomDynasticTreeModal, KingdomArtifact3DViewerModal, and UnescoSiteDetailModal cleanly', async () => {
     await ensureDetailedKingdomsLoaded();

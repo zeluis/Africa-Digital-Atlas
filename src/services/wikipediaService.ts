@@ -186,11 +186,16 @@ export function getCuratedPillarNarrative(
   entityName: string, 
   _entityId: string, 
   pillarId: ThematicPillarId, 
-  entity?: any
+  entity?: {
+    unGeoschemeRegion?: string;
+    capital?: string;
+    indicators?: { POPULATION?: { value?: number | string | null } };
+  }
 ): CuratedPillarNarrativeResult {
   const reg = entity?.unGeoschemeRegion || 'Africa';
   const capital = entity?.capital || 'Capital City';
-  const pop = entity?.indicators?.POPULATION?.value ? `${(entity.indicators.POPULATION.value / 1e6).toFixed(1)}M` : 'Documented';
+  const popVal = entity?.indicators?.POPULATION?.value;
+  const pop = typeof popVal === 'number' ? `${(popVal / 1e6).toFixed(1)}M` : 'Documented';
 
   switch (pillarId) {
     case 'geography':
@@ -355,7 +360,9 @@ const liveWikiSummaryFetcher = createCachedApiFetcher<
     // If language is not English, first attempt direct translation lookup via Wikipedia interwiki langlinks
     if (lang && lang !== 'en') {
       try {
-        const langlinkRes = await fetchJson<any>(
+        const langlinkRes = await fetchJson<{
+          query?: { pages?: Record<string, { langlinks?: Array<{ '*'?: string }> }> };
+        }>(
           `https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(cleanTitle)}&prop=langlinks&lllang=${encodeURIComponent(lang)}&format=json&origin=*`
         );
         if (langlinkRes.ok) {

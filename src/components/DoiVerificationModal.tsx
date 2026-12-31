@@ -69,6 +69,8 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   const [userOverrides, setUserOverrides] = useState<Record<string, Partial<DoiConcordanceEntry>>>({});
   const [confirmReset, setConfirmReset] = useState(false);
   const verifyDelayTimerRef = React.useRef<number | null>(null);
+  const highlightedCardRef = React.useRef<HTMLDivElement | null>(null);
+  const focusedTargetRef = React.useRef<string | null>(null);
   useDoiConcordanceLoaded();
 
   useEffect(() => {
@@ -80,12 +82,41 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
   }, []);
 
   const allReports = React.useMemo(() => Object.values(getAllReports()), []);
+  const targetCanonicalId = initialReportId ? toCanonicalReportId(initialReportId) : null;
+  const isTargetReport = (id: string) =>
+    Boolean(initialReportId && (id === initialReportId || toCanonicalReportId(id) === targetCanonicalId));
+  const highlightedReport = React.useMemo(
+    () => (initialReportId ? allReports.find((r) => isTargetReport(r.id)) ?? null : null),
+    [allReports, initialReportId, targetCanonicalId]
+  );
 
   useEffect(() => {
     if (isOpen) {
       setUserOverrides(getUserConcordanceOverrides());
+      if (initialReportId) {
+        setActiveTab('audit');
+      } else {
+        focusedTargetRef.current = null;
+      }
+    } else {
+      focusedTargetRef.current = null;
     }
   }, [isOpen, initialReportId, allReports]);
+
+  useEffect(() => {
+    if (!isOpen || !initialReportId || activeTab !== 'audit') return;
+    if (focusedTargetRef.current === initialReportId) return;
+    if (typeof window === 'undefined') return;
+    const rafId = window.requestAnimationFrame(() => {
+      const el = highlightedCardRef.current;
+      if (!el) return;
+      focusedTargetRef.current = initialReportId;
+      const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView?.({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      el.focus?.({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(rafId);
+  }, [isOpen, initialReportId, activeTab, highlightedReport]);
 
   if (!isOpen) return null;
 
@@ -116,7 +147,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
       try {
         const res = await verifyDoiWithCrossref(targetDoi, report.title, true);
         results[report.id] = res;
-      } catch (e: any) {
+      } catch (e: unknown) {
         results[report.id] = {
           doi: targetDoi,
           status: 'error',
@@ -124,7 +155,7 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
           fallbackUrls: generateAcademicFallbacks(report.title),
           verifiedAt: new Date().toISOString(),
           source: 'crossref_api',
-          errorMessage: e.message
+          errorMessage: e instanceof Error ? e.message : String(e)
         };
       }
     }
@@ -241,11 +272,15 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
       isOpen={isOpen}
       onClose={onClose}
       labelledBy="doi-verification-modal-title"
+      initialFocusRef={highlightedReport ? highlightedCardRef : undefined}
       overlayClassName="atlas-modal-backdrop fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs overflow-hidden"
       className="atlas-modal-panel w-full max-w-4xl max-h-[92dvh] flex flex-col rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl overflow-hidden"
     >
         <div className="sr-only" aria-live="polite" aria-atomic="true">
-          {uploadFeedback?.message || ''}
+          {uploadFeedback?.message ||
+            (highlightedReport
+              ? rep(`rd.${toCanonicalReportId(highlightedReport.id)}.t`, highlightedReport.title)
+              : '')}
         </div>
         {/* Modal Header */}
         <div className="p-4 sm:p-6 border-b border-zinc-200 dark:border-zinc-800 flex items-center justify-between gap-3 bg-zinc-50/50 dark:bg-zinc-900/50 shrink-0">
@@ -354,11 +389,21 @@ export const DoiVerificationModal: React.FC<DoiVerificationModalProps> = ({
                   const candidates = searchCandidates[report.id];
                   const activeDoi = concordance?.doi || report.doi;
                   const isUserOverridden = Boolean(userOverrides[report.id]);
+                  const isHighlighted = isTargetReport(report.id);
 
                   return (
-                    <div 
+                    <div
                       key={report.id}
-                      className="p-4 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80 shadow-2xs space-y-3"
+                      ref={isHighlighted ? highlightedCardRef : undefined}
+                      tabIndex={isHighlighted ? -1 : undefined}
+                      aria-current={isHighlighted ? 'true' : undefined}
+                      data-report-id={report.id}
+                      data-highlighted-report={isHighlighted ? 'true' : undefined}
+                      className={`p-4 rounded-2xl border shadow-2xs space-y-3 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-amber-500 ${
+                        isHighlighted
+                          ? 'border-amber-500 dark:border-amber-400 bg-amber-50/60 dark:bg-amber-950/25 ring-2 ring-amber-500/30 dark:ring-amber-400/25'
+                          : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/80'
+                      }`}
                     >
                       <div className="flex flex-wrap items-start justify-between gap-3">
                         <div className="space-y-1 max-w-2xl">

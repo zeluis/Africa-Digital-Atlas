@@ -20,7 +20,7 @@ import {
   MapPin,
   LucideIcon,
 } from 'lucide-react';
-import { toCanonicalReportId } from './reportLocalization';
+import { toCanonicalReportId } from './canonicalReportId';
 
 // [title, shortTitle, isWorkingPaper?]
 const KNOWN_REPORTS_META: Record<string, [string, string, true?]> = {

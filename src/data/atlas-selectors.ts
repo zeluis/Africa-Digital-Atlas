@@ -306,7 +306,10 @@ export function getCorrelationDataset(indicatorXId: string, indicatorYId: string
 }
 
 // 6. Time Series Multi-Country Chart Selector
-export function getMultiCountryTimeSeries(entityIds: string[], indicatorId: string): any[] {
+export function getMultiCountryTimeSeries(
+  entityIds: string[],
+  indicatorId: string
+): Array<{ year: string } & Record<string, string | number>> {
   const periodSet = new Set<number>();
   const obsByEntity = new Map<string, Map<number, number>>();
 
@@ -328,7 +331,7 @@ export function getMultiCountryTimeSeries(entityIds: string[], indicatorId: stri
       : [2015, 2018, 2020, 2022, 2023, 2024];
 
   return periods.map(year => {
-    const row: Record<string, any> = { year: year.toString() };
+    const row: { year: string } & Record<string, string | number> = { year: year.toString() };
     for (const id of entityIds) {
       const val = obsByEntity.get(id)?.get(year);
       if (val !== undefined) {

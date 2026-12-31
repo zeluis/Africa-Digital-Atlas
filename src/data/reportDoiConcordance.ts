@@ -262,8 +262,8 @@ export function importUserConcordanceJson(jsonContent: string): {
     writeStorageJson(LOCAL_STORAGE_KEY, merged);
 
     return { success: true, count };
-  } catch (err: any) {
-    return { success: false, count: 0, error: `Invalid JSON syntax: ${err.message}` };
+  } catch (err: unknown) {
+    return { success: false, count: 0, error: `Invalid JSON syntax: ${err instanceof Error ? err.message : String(err)}` };
   }
 }
 

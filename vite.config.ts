@@ -361,9 +361,6 @@ export default defineConfig(({ command }) => {
         workbox: {
           globPatterns: [
             'index.html',
-            'manifest.webmanifest',
-            'favicon.svg',
-            'icon.svg',
             'africa-final.svg',
             'audio/tongues/*.mp3',
             'audio/tongues/manifest.json',

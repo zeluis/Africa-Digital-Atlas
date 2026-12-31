@@ -248,7 +248,7 @@ export async function renderCountrySilhouetteToCanvas(
  * complete with regional gradient, flag, official metadata, 4 core indicator tiles,
  * and the authentic SVG country silhouette.
  */
-export async function composeCountryHeaderCanvas(country: {
+export interface CountryHeaderCanvasInput {
   id: string;
   name: string;
   officialName?: string;
@@ -259,7 +259,11 @@ export async function composeCountryHeaderCanvas(country: {
   gdpNominalUsd?: number;
   population?: number;
   hdi?: number;
-}): Promise<LoadedImageData | null> {
+}
+
+export async function composeCountryHeaderCanvas(
+  country: CountryHeaderCanvasInput
+): Promise<LoadedImageData | null> {
   if (typeof window === 'undefined') return null;
 
   const { formatGDP, formatPopulation, formatCurrency } = await loadAtlasFormatters();
@@ -427,7 +431,7 @@ export async function composeCountryHeaderCanvas(country: {
  */
 export async function captureCountryHeaderImage(
   headerElementId: string = 'country-dossier-header-card',
-  country: any
+  country: CountryHeaderCanvasInput
 ): Promise<LoadedImageData | null> {
   if (typeof window === 'undefined') return null;
 

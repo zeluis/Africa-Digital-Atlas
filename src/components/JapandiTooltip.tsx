@@ -1,18 +1,11 @@
 import React, { useState, useRef, useEffect, useId } from 'react';
-import {
-  computePosition,
-  autoUpdate,
-  offset,
-  flip,
-  shift,
-  type Placement,
-} from '@floating-ui/dom';
+import type { Placement } from '@floating-ui/dom';
 
 interface JapandiTooltipProps {
   content: React.ReactNode;
   title?: string;
   regionalAccent?: string;
-  children: React.ReactElement<any>;
+  children: React.ReactElement<{ tabIndex?: number }>;
   position?: 'top' | 'bottom' | 'left' | 'right';
   className?: string;
 }
@@ -43,28 +36,35 @@ export const JapandiTooltip: React.FC<JapandiTooltipProps> = ({
     if (!referenceEl || !floatingEl) return;
 
     let active = true;
-    const update = () => {
-      computePosition(referenceEl, floatingEl, {
-        strategy: 'fixed',
-        placement: position as Placement,
-        middleware: [
-          offset(10),
-          flip({ padding: 8 }),
-          shift({ padding: 8 }),
-        ],
-      })
-        .then(({ x, y }) => {
-          if (!active) return;
-          setCoords({ x: Math.round(x), y: Math.round(y) });
-          setPositioned(true);
-        })
-        .catch(() => {});
-    };
+    let cleanup: (() => void) | undefined;
 
-    const cleanup = autoUpdate(referenceEl, floatingEl, update);
+    void import('@floating-ui/dom')
+      .then(({ computePosition, autoUpdate, offset, flip, shift }) => {
+        if (!active) return;
+        const update = () => {
+          computePosition(referenceEl, floatingEl, {
+            strategy: 'fixed',
+            placement: position as Placement,
+            middleware: [
+              offset(10),
+              flip({ padding: 8 }),
+              shift({ padding: 8 }),
+            ],
+          })
+            .then(({ x, y }) => {
+              if (!active) return;
+              setCoords({ x: Math.round(x), y: Math.round(y) });
+              setPositioned(true);
+            })
+            .catch(() => {});
+        };
+        cleanup = autoUpdate(referenceEl, floatingEl, update);
+      })
+      .catch(() => {});
+
     return () => {
       active = false;
-      cleanup();
+      cleanup?.();
     };
   }, [isVisible, position]);
 

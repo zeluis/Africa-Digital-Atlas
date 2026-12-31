@@ -279,7 +279,7 @@ function computeDeterministicHash(content: string): string {
   return `sha256:${hashHex}${hashHex}`.slice(0, 71);
 }
 
-function parseYamlValue(valStr: string): any {
+function parseYamlValue(valStr: string): string | number | boolean | null | string[] {
   if (valStr === '' || valStr === '[' || valStr === '[]') {
     return [];
   }

@@ -91,7 +91,21 @@ export const subscribeWorldBankComprehensive = worldBankStore.subscribe;
 export const useWorldBankComprehensiveStatus = worldBankStore.useStatus;
 
 // Fallback generator for remaining nations ensuring consistent, high-fidelity data
-export function getOrCreateCountryWBProfile(entityId: string, baseEstimated?: any): CountryWBProfile {
+export function getOrCreateCountryWBProfile(
+  entityId: string,
+  baseEstimated?: Partial<{
+    gdp: number;
+    pop: number;
+    hdi: number;
+    growth: number;
+    inflation: number;
+    le: number;
+    elec: number;
+    net: number;
+    gov: number;
+    peace: number;
+  }>
+): CountryWBProfile {
   if (WB_COUNTRY_PROFILES[entityId]) {
     return WB_COUNTRY_PROFILES[entityId];
   }

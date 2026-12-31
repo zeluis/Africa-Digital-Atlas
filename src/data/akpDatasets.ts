@@ -22,7 +22,8 @@ import {
   Activity,
   Radio,
   Clock,
-  Layers
+  Layers,
+  type LucideIcon
 } from 'lucide-react';
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
 
@@ -35,13 +36,13 @@ export interface AkpMetricDef {
   unit: string;
   category: AkpCategory;
   color: string;
-  icon: any;
+  icon: LucideIcon;
   source: string;
   description: string;
   reverseScale?: boolean; // if lower is better
 }
 
-export const AKP_CATEGORIES: { id: AkpCategory; label: string; icon: any }[] = [
+export const AKP_CATEGORIES: { id: AkpCategory; label: string; icon: LucideIcon }[] = [
   { id: 'all', label: 'All Indicators', icon: Layers },
   { id: 'energy_infra', label: 'Energy & Infrastructure', icon: Zap },
   { id: 'environment', label: 'Environment & Climate', icon: Trees },

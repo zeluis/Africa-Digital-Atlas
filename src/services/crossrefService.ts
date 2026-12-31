@@ -193,8 +193,9 @@ const crossrefWorkFetcher = createCachedApiFetcher<CrossrefWorkParams, DoiVerifi
         },
         cacheable: true,
       };
-    } catch (err: any) {
-      const isAbort = err?.name === 'AbortError';
+    } catch (err: unknown) {
+      const errObj = err instanceof Error ? err : null;
+      const isAbort = errObj?.name === 'AbortError';
       return {
         value: {
           doi: cleanDoi,
@@ -204,7 +205,7 @@ const crossrefWorkFetcher = createCachedApiFetcher<CrossrefWorkParams, DoiVerifi
           fallbackUrls: fallbacks,
           verifiedAt: new Date().toISOString(),
           source: 'crossref_api',
-          errorMessage: isAbort ? 'Crossref request timed out' : (err?.message || 'Network error querying Crossref'),
+          errorMessage: isAbort ? 'Crossref request timed out' : (errObj?.message || 'Network error querying Crossref'),
         },
         cacheable: false,
       };

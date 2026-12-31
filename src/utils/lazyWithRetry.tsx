@@ -50,15 +50,15 @@ export function preloadSafely<T>(
 export function lazyWithRetry<T extends React.ComponentType<any>>(
   factory: () => Promise<{ default: T }>,
   componentName?: string
-): React.LazyExoticComponent<T> & { preload: () => Promise<any> };
+): React.LazyExoticComponent<T> & { preload: () => Promise<unknown> };
 export function lazyWithRetry<T extends React.ComponentType<any>>(
-  factory: () => Promise<{ default: T } | T | any>,
+  factory: () => Promise<{ default: T } | T | unknown>,
   componentName?: string
-): React.LazyExoticComponent<T> & { preload: () => Promise<any> };
+): React.LazyExoticComponent<T> & { preload: () => Promise<unknown> };
 export function lazyWithRetry<T extends React.ComponentType<any>>(
-  factory: () => Promise<{ default: T } | T | any>,
+  factory: () => Promise<{ default: T } | T | unknown>,
   componentName: string = 'Component'
-): React.LazyExoticComponent<T> & { preload: () => Promise<any> } {
+): React.LazyExoticComponent<T> & { preload: () => Promise<unknown> } {
   let resolvedModule: { default: T } | null = null;
   let activeLoadPromise: Promise<{ default: T }> | null = null;
   let activePreloadPromise: Promise<{ default: T }> | null = null;
@@ -151,7 +151,7 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
   let lazyEpoch = 0;
   let currentLazy = React.lazy(() => loadForRender());
 
-  const RetryableLazy: any = (props: React.ComponentProps<T>) => {
+  const RetryableLazy: React.FC<React.ComponentProps<T>> & { preload?: () => Promise<unknown> } = (props) => {
     const epoch = React.useContext(LazyRetryEpochContext);
     if (lazyEpoch !== epoch) {
       lazyEpoch = epoch;
@@ -177,7 +177,7 @@ export function lazyWithRetry<T extends React.ComponentType<any>>(
       console.debug(`[Module Preload] Idle preload completed for "${componentName}" with fallback:`, err?.message || err);
     });
   };
-  return RetryableLazy;
+  return RetryableLazy as unknown as React.LazyExoticComponent<T> & { preload: () => Promise<unknown> };
 }
 
 export interface ViewErrorBoundaryLabels {

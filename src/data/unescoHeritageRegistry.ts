@@ -22,7 +22,23 @@ export const ISO2_TO_ISO3_MAP: Record<string, string> = {
   qa: 'QAT', sa: 'SAU', sy: 'SYR', ae: 'ARE', ye: 'YEM'
 };
 
-const photoMap = new Map<number, any>();
+interface UnescoPhotoCandidate {
+  thumbUrl?: string;
+  fileUrl?: string;
+  author?: string;
+  copyright?: string;
+  attribution?: string;
+  licenseShort?: string;
+  licenseUrl?: string;
+}
+
+interface UnescoPhotoEntry {
+  whcId: number;
+  suggestedHero?: UnescoPhotoCandidate;
+  otherOpenCandidates?: UnescoPhotoCandidate[];
+}
+
+const photoMap = new Map<number, UnescoPhotoEntry>();
 
 export const UNESCO_DEFAULT_META = {
   photographer: 'UNESCO Photobank / Official Inscription Archives',
@@ -111,7 +127,7 @@ export const unescoSiteToIllustration = (site: UnescoSiteMetadata): SlaveTradeIl
   const photoData = photoMap.get(site.idNumber);
   const hero = photoData?.suggestedHero;
 
-  const imageCandidates: string[] = [site.imageUrl, hero?.fileUrl, hero?.thumbUrl, officialSiteImg];
+  const imageCandidates: Array<string | undefined> = [site.imageUrl, hero?.fileUrl, hero?.thumbUrl, officialSiteImg];
   if (photoData?.otherOpenCandidates) {
     for (const cand of photoData.otherOpenCandidates) {
       if (cand.fileUrl) imageCandidates.push(cand.fileUrl);
@@ -183,7 +199,7 @@ export const INITIAL_UNESCO_HERITAGE_SITES: UnescoSiteMetadata[] = [];
 const unescoHeritageStore = createLazyAssetStore<UnescoSiteMetadata[]>(
   [unescoSitesJsonUrl, unescoPhotoRegistryUrl],
   (payloads) => {
-    const [sitesRaw, photoRaw] = payloads as [UnescoSiteMetadata[], any];
+    const [sitesRaw, photoRaw] = payloads as [UnescoSiteMetadata[], { sites?: UnescoPhotoEntry[] } | null];
     if (photoRaw && Array.isArray(photoRaw.sites)) {
       for (const s of photoRaw.sites) {
         photoMap.set(s.whcId, s);

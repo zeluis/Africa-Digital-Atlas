@@ -2003,4 +2003,58 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(seedSrc).toContain('export const SEED_OBSERVATIONS: Observation[] = [');
     expect(seedSrc).toContain("africanUnionUrl: 'https://au.int/en/member_states/egypt'");
   });
+
+  it('Wave 83: trims entry chunk via canonicalReportId split & lazy @floating-ui/dom, drops redundant restoreFocusRef, and narrows 6 any sites', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const navTitles = read('src', 'utils', 'navigationTitles.ts');
+    expect(navTitles).toContain("from './canonicalReportId'");
+    expect(navTitles).not.toContain("from './reportLocalization'");
+    expect(read('src', 'utils', 'reportLocalization.ts')).toContain("export { toCanonicalReportId } from './canonicalReportId'");
+    const tooltipSrc = read('src', 'components', 'JapandiTooltip.tsx');
+    expect(tooltipSrc).toContain("import('@floating-ui/dom')");
+    expect(tooltipSrc).toContain("import type { Placement } from '@floating-ui/dom'");
+    expect(tooltipSrc).toContain('if (!active) return;');
+    const prefsSrc = read('src', 'components', 'PreferencesDropdown.tsx');
+    expect(prefsSrc).not.toContain('restoreFocusRef: triggerRef');
+    expect(read('src', 'services', 'crossrefService.ts')).toContain('catch (err: unknown)');
+    expect(read('src', 'data', 'externalApisIngestion.ts')).toContain('catch (err: unknown)');
+    expect(read('src', 'data', 'reportDoiConcordance.ts')).toContain('catch (err: unknown)');
+    expect(read('src', 'components', 'DoiVerificationModal.tsx')).toContain('catch (e: unknown)');
+    expect(read('src', 'utils', 'pdfSharedHelpers.ts')).toContain('export interface CountryHeaderCanvasInput');
+    expect(read('src', 'utils', 'academicExport.ts')).toContain('Parameters<typeof composeCountryHeaderCanvas>[0]');
+  });
+
+  it('Wave 84: narrows unlocked any sites across data/services/server, dedupes SW globPatterns, and tightens startup ceilings', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    expect(read('src', 'data', 'akpDatasets.ts')).toContain('icon: LucideIcon;');
+    expect(read('src', 'data', 'africaData.ts')).toContain('export const parseNumberString = (val: unknown): number');
+    expect(read('src', 'data', 'notebookIngestionPipeline.ts')).toContain('function parseYamlValue(valStr: string): string | number | boolean | null | string[]');
+    expect(read('src', 'data', 'atlas-selectors.ts')).toContain('Array<{ year: string } & Record<string, string | number>>');
+    expect(read('src', 'data', 'worldBankComprehensiveData.ts')).toContain('baseEstimated?: Partial<{');
+    expect(read('src', 'services', 'wikipediaService.ts')).toContain("langlinks?: Array<{ '*'?: string }>");
+    expect(read('server.ts')).toContain('let data: unknown = rawText;');
+    expect(read('server.ts')).toContain('catch (err: unknown)');
+    const viteCfg = read('vite.config.ts');
+    const globBlock = viteCfg.slice(viteCfg.indexOf('globPatterns:'), viteCfg.indexOf('globIgnores:'));
+    expect(globBlock).not.toContain("'manifest.webmanifest'");
+    expect(globBlock).not.toContain("'favicon.svg'");
+    expect(globBlock).not.toContain("'icon.svg'");
+    const budget = JSON.parse(read('perf', 'budget.json'));
+    expect(budget.ceilings.entryRawKB).toBeLessThanOrEqual(135);
+    expect(budget.ceilings.startupJsGzipKB).toBeLessThanOrEqual(156);
+  });
+
+  it('Wave 85: patches transitive es-toolkit, standardizes on package-lock.json, excludes dist/docs/ images in offline-audit, and narrows remaining unlocked any sites', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const pkg = JSON.parse(read('package.json'));
+    expect(pkg.overrides['es-toolkit']).toBe('^1.53.1');
+    expect(fs.existsSync(path.resolve(process.cwd(), 'package-lock.json'))).toBe(true);
+    expect(fs.existsSync(path.resolve(process.cwd(), 'bun.lock'))).toBe(false);
+    expect(read('scripts', 'offline-audit.mjs')).toContain("!f.startsWith('docs/')");
+    expect(read('src', 'data', 'slaveTradeIllustrationsExtended.ts')).toContain('): SlaveTradeIllustration');
+    expect(read('src', 'data', 'unescoHeritageRegistry.ts')).toContain('interface UnescoPhotoEntry');
+    expect(read('src', 'components', 'JapandiTooltip.tsx')).toContain('React.ReactElement<{ tabIndex?: number }>');
+    expect(read('src', 'utils', 'lazyWithRetry.tsx')).toContain('preload: () => Promise<unknown>');
+    expect(read('server.ts')).toContain('Awaited<ReturnType<typeof import("vite").createServer>> | null');
+  });
 });

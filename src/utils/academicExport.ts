@@ -352,7 +352,7 @@ export async function composeCountryHeaderCanvas(country: {
 
 export async function captureCountryHeaderImage(
   headerElementId: string = 'country-dossier-header-card',
-  country: any
+  country: Parameters<typeof composeCountryHeaderCanvas>[0]
 ): Promise<LoadedImageData | null> {
   const mod = await loadPdfExport();
   return mod.captureCountryHeaderImage(headerElementId, country);

@@ -57,9 +57,14 @@ const runtimeHosts = Array.from(
   ])
 );
 const sameOriginRule = /urlPattern:\s*\(\s*\{\s*url\s*\}\s*\)/.test(cfgTs);
-const media = files.filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f) && !precached.has(f));
+const allUncachedMedia = files.filter((f) => /\.(jpe?g|png|webp|avif)$/i.test(f) && !precached.has(f));
+const docsMedia = allUncachedMedia.filter((f) => f.startsWith('docs/'));
+const media = allUncachedMedia.filter((f) => !f.startsWith('docs/'));
 const mediaBytes = media.reduce((s, f) => s + size(f), 0);
 section(`4. Local images not precached: ${media.length} files, ${mb(mediaBytes)} MB`);
+if (docsMedia.length > 0) {
+  console.log(`   (Excluded VitePress docs media: ${docsMedia.length} file(s), ${mb(docsMedia.reduce((s, f) => s + size(f), 0))} MB under dist/docs/)`);
+}
 console.log(sameOriginRule ? '   A same-origin runtime cache rule exists: images work offline after they have been viewed.'
   : '   No same-origin runtime cache rule: these images are NOT available offline (unless a custom cache such as the archival prewarm holds them).');
 

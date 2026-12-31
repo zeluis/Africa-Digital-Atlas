@@ -431,7 +431,7 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
       }
 
       const { text: rawText, byteLength } = await readUpstreamTextCapped(upstreamRes, MAX_CONNECTOR_PROBE_BYTES);
-      let data: any = rawText;
+      let data: unknown = rawText;
       try {
         data = JSON.parse(rawText);
       } catch {
@@ -465,9 +465,10 @@ apiRouter.post("/ingest/test-connector", connectorProbeLimiter, async (req, res)
       },
       retrievedAt: new Date().toISOString()
     });
-  } catch (err: any) {
+  } catch (err: unknown) {
     const latency = Math.round(performance.now() - startTime);
-    const isTimeout = err?.name === "TimeoutError" || err?.name === "AbortError";
+    const errName = err instanceof Error ? err.name : "";
+    const isTimeout = errName === "TimeoutError" || errName === "AbortError";
     const errMsg = isTimeout ? "Upstream probe timed out (5000ms)" : "Upstream network probe unavailable";
     return res.json({
       connectorId,
@@ -566,7 +567,7 @@ async function startServer() {
 
   if (process.env.NODE_ENV !== "production") {
     const hmrDisabled = process.env.DISABLE_HMR === "true";
-    let viteInstance: any = null;
+    let viteInstance: Awaited<ReturnType<typeof import("vite").createServer>> | null = null;
     const viteReady = import("vite")
       .then(({ createServer: createViteServer }) =>
         createViteServer({

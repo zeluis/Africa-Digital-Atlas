@@ -1,4 +1,5 @@
 import { resolveLazyAssetUrl } from '../utils/lazyDataLoader';
+import type { SlaveTradeIllustration } from './slaveTradeIllustrations';
 
 export interface CompactIllustrationRecord {
   objectId: number;
@@ -14,7 +15,7 @@ export const extendedIllustrationsJsonAssetUrl = resolveLazyAssetUrl(
 
 export const EXTENDED_ILLUSTRATION_RECORDS: CompactIllustrationRecord[] = [];
 
-export function mapCompactToFullIllustration(compact: CompactIllustrationRecord): any {
+export function mapCompactToFullIllustration(compact: CompactIllustrationRecord): SlaveTradeIllustration {
   // Convert si.regeneratedidentities.org small thumb (-2.jpg) to larger image (-4.jpg) if possible
   const rawUrl = compact.thumb;
   const largeUrl = rawUrl.replace('-2.jpg', '-4.jpg');

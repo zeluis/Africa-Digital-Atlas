@@ -5,15 +5,7 @@ export type ReportLookupFn = (
 ) => string;
 import { ATLAS_DOI } from '../data/platformMetadata';
 
-const CANONICAL_REPORT_ALIASES: Record<string, string> = {
-  'report-bantu-expansion-genomics': 'rep-bantu-expansion-genomics',
-  'report-trans-saharan-jurisprudence': 'rep-trans-saharan-jurisprudence',
-  'rep-economics-europe-atlantic-2026': 'wkp-economics-europe-atlantic-2026',
-};
-
-export function toCanonicalReportId(id: string): string {
-  return CANONICAL_REPORT_ALIASES[id] || id;
-}
+export { toCanonicalReportId } from './canonicalReportId';
 
 const PUB_TYPE_KEY_MAP: Record<string, string> = {
   working_paper: 'ra.pub_type.working_paper',

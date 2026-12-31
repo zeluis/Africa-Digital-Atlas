@@ -1,9 +1,9 @@
 {
   "_readme": "ceilings = fail CI when exceeded (set from the measured build +5%: run `node scripts/perf-budget.mjs --init` after a clean build). targets = where to get to. Lower ceilings as you win; never raise one without a note in the PR.",
   "ceilings": {
-    "startupJsGzipKB": 161.7,
+    "startupJsGzipKB": 154.4,
     "startupChunkCount": 3.2,
-    "entryRawKB": 150.2,
+    "entryRawKB": 133.4,
     "cssRawKB": 244.7,
     "totalJsRawMB": 4.6,
     "precacheTransferMB": 2.4,
@@ -34,5 +34,5 @@
     "precacheTransferMB": 4.6,
     "precacheStorageMB": 13.9
   },
-  "_note": "precacheTransferMB is what a first-time visitor downloads (gzip where the server compresses). precacheStorageMB is what it occupies on disk. Do not lower either by dropping code or data from the precache; current ceilings remain conservative (~5% headroom) above the verified Wave 72 baseline (totalJsRawMB 4.4 / 4.6, startupJsGzipKB 153 / 161.7, entryRawKB 141 / 150.2, cssRawKB 233 / 244.7, precacheTransferMB 2.3 / 2.4, precacheStorageMB 6.2-6.3 / 6.6)."
+  "_note": "precacheTransferMB is what a first-time visitor downloads (gzip where the server compresses). precacheStorageMB is what it occupies on disk. Do not lower either by dropping code or data from the precache; current ceilings remain conservative (~5% headroom) above the verified Wave 83/84 baseline (totalJsRawMB 4.4 / 4.6, startupJsGzipKB 147 / 154.4, entryRawKB 127 / 133.4, cssRawKB 233 / 244.7, precacheTransferMB 2.3 / 2.4, precacheStorageMB 6.2-6.3 / 6.6)."
 }

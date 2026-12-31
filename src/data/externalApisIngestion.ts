@@ -502,10 +502,11 @@ async function executeDirectCorsProbe(
       extractedObservation,
       retrievedAt: new Date().toISOString(),
     };
-  } catch (err: any) {
+  } catch (err: unknown) {
     const latency = Math.round(performance.now() - startTime);
-    const isTimeout = err?.name === 'AbortError' || err?.name === 'TimeoutError';
-    const errMsg = isTimeout ? 'Request timed out' : (err?.message || options.fallbackCatchMsg);
+    const errObj = err instanceof Error ? err : null;
+    const isTimeout = errObj?.name === 'AbortError' || errObj?.name === 'TimeoutError';
+    const errMsg = isTimeout ? 'Request timed out' : (errObj?.message || options.fallbackCatchMsg);
     return {
       connectorId,
       url: targetUrl,

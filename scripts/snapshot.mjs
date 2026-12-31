@@ -367,7 +367,7 @@ function restoreSnapshot(args) {
   }
 
   console.log(`\n✓ Workspace restored cleanly to snapshot "${manifest.name}".`);
-  console.log(`  Note: If package-lock.json/bun.lock differed from future edits, run "npm ci" to resync dependencies.\n`);
+  console.log(`  Note: If package-lock.json differed from future edits, run "npm ci" to resync dependencies.\n`);
 }
 
 function main() {

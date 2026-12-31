@@ -89,7 +89,7 @@ export function useDialogIsolation({
         const prev = previousFocusRef.current;
         if (prev && prev.isConnected) {
           requestAnimationFrame(() => {
-            if (prev.isConnected) {
+            if (activeDialogStack.length === 0 && prev.isConnected) {
               prev.focus({ preventScroll: true });
             }
           });

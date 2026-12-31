@@ -44,7 +44,6 @@ export const PreferencesDropdown: React.FC<PreferencesDropdownProps> = ({
     isOpen,
     onDismiss: () => setIsOpen(false),
     refs: [dropdownRef],
-    restoreFocusRef: triggerRef,
     pointerEvent: 'mousedown',
   });
 
