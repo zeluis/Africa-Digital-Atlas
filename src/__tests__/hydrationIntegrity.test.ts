@@ -2607,4 +2607,25 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       .filter((x) => x.loc >= 700);
     expect(oversized).toEqual([]);
   });
+
+  it('keeps Wave 101 AGENTS.md Section 11 ceilings, shared-reuse mandate, and <=500 LOC helper compliance locked', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const agents = read('AGENTS.md');
+
+    expect(agents).toContain('## 11. Module Size Ceilings, Shared-Consolidation Reuse & Waves 76–100 Synthesis Directive');
+    expect(agents).toContain('<=700 LOC');
+    expect(agents).toContain('<=500 LOC');
+    expect(agents).toContain('explicit user approval');
+    expect(agents).toContain('### 11.2 Mandatory Reuse of Existing Shared Consolidations');
+    expect(agents).toContain('### 11.3 Consolidated Insights from Waves 76–100');
+
+    for (const helper of [
+      ['src', 'hooks', 'useAtlasKeyboardShortcuts.ts'],
+      ['src', 'components', 'AtlasRouteViewSwitch.tsx'],
+    ]) {
+      const raw = read(...helper);
+      const loc = raw.split(/\r?\n/).length - (raw.endsWith('\n') ? 1 : 0);
+      expect(loc, `${helper.join('/')} must remain <= 500 LOC`).toBeLessThanOrEqual(500);
+    }
+  });
 });
