@@ -1160,7 +1160,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
 
     for (const rel of [
       ['src', 'views', 'CountryView.tsx'],
-      ['src', 'views', 'RegionalView.tsx'],
+      ['src', 'components', 'regional', 'RegionalHeaderPanel.tsx'],
       ['src', 'views', 'CompareView.tsx'],
       ['src', 'views', 'ExploreView.tsx'],
       ['src', 'components', 'regional', 'RegionalCoreSections.tsx'],
@@ -1169,6 +1169,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       expect(src).toContain('countryMetadataI18n');
       expect(src).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
     }
+    expect(read('src', 'views', 'RegionalView.tsx')).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
   });
 
   it('Wave 58: eliminates report load waterfalls/false-positive readiness, wires DeferredDataIndicator, and pins markdown reports offline', async () => {
@@ -1707,7 +1708,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(read('src', 'components', 'cartography', 'ToponymConcordanceModal.tsx')).toContain("aria-label={e('topo_search_ph')}");
     expect(read('src', 'components', 'compare', 'CompareCountrySelectorModal.tsx')).toContain("aria-label={d('search_ph')}");
     expect(read('src', 'components', 'heritage', 'HeritageXmlModal.tsx')).toContain("aria-label={tOr('heritage.xml_upload_prompt'");
-    expect(read('src', 'components', 'slaveVoyages', 'AfricanPortsMap.tsx')).toContain('focus-visible:ring-2 focus-visible:ring-amber-500');
+    expect(read('src', 'components', 'slaveVoyages', 'PortsFloatingLegendDeck.tsx')).toContain('focus-visible:ring-2 focus-visible:ring-amber-500');
   });
 
   it('Wave 69: keeps README TOC anchor slugs aligned, labels DeckInspectorTab clear-search button, and preserves canonical seed data', () => {
@@ -2028,7 +2029,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
     expect(read('src', 'data', 'akpDatasets.ts')).toContain('icon: LucideIcon;');
     expect(read('src', 'data', 'africaData.ts')).toContain('export const parseNumberString = (val: unknown): number');
-    expect(read('src', 'data', 'notebookIngestionPipeline.ts')).toContain('function parseYamlValue(valStr: string): string | number | boolean | null | string[]');
+    expect(read('src', 'data', 'notebookFrontmatter.ts')).toContain('function parseYamlValue(valStr: string): string | number | boolean | null | string[]');
     expect(read('src', 'data', 'atlas-selectors.ts')).toContain('Array<{ year: string } & Record<string, string | number>>');
     expect(read('src', 'data', 'worldBankComprehensiveData.ts')).toContain('baseEstimated?: Partial<{');
     expect(read('src', 'services', 'wikipediaService.ts')).toContain("langlinks?: Array<{ '*'?: string }>");
@@ -2226,5 +2227,117 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       if (expectedCmds >= 0) expect(cmds, `${label} command count`).toBe(expectedCmds);
       if (expectedArcs >= 0) expect(arcs, `${label} arc count`).toBe(expectedArcs);
     }
+  });
+
+  it('keeps Wave 89 RegionalHeaderPanel and CountryDossierHeader decompositions dual-exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const regionalHeader = read('src', 'components', 'regional', 'RegionalHeaderPanel.tsx');
+    expect(regionalHeader).toContain('export const RegionalSelectorPanel');
+    expect(regionalHeader).toContain('export const RegionalHeaderPanel');
+    expect(regionalHeader).toContain('export default RegionalHeaderPanel;');
+
+    const regionalView = read('src', 'views', 'RegionalView.tsx');
+    expect(regionalView).toContain("from '../components/regional/RegionalHeaderPanel'");
+
+    const countryHeader = read('src', 'components', 'country', 'CountryDossierHeader.tsx');
+    expect(countryHeader).toContain('export const CountryDossierHeader');
+    expect(countryHeader).toContain('export default CountryDossierHeader;');
+
+    const countryView = read('src', 'views', 'CountryView.tsx');
+    expect(countryView).toContain("from '../components/country/CountryDossierHeader'");
+  });
+
+  it('keeps Wave 90 PeoplePillarSection and DoiAuditReportCard decompositions dual-exported and typed', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+    const peoplePillar = read('src', 'components', 'thematicPillars', 'PeoplePillarSection.tsx');
+    expect(peoplePillar).toContain('export const PeoplePillarSection');
+    expect(peoplePillar).toContain('export default PeoplePillarSection;');
+
+    const physPillars = read('src', 'components', 'thematicPillars', 'PhysicalHumanPillars.tsx');
+    expect(physPillars).toContain("from './PeoplePillarSection'");
+    expect(physPillars).toContain("from './pillarSectionShared'");
+
+    const doiCard = read('src', 'components', 'doi', 'DoiAuditReportCard.tsx');
+    expect(doiCard).toContain('export const DoiAuditReportCard');
+    expect(doiCard).toContain('export default DoiAuditReportCard;');
+
+    const doiModal = read('src', 'components', 'DoiVerificationModal.tsx');
+    expect(doiModal).toContain("from './doi/DoiAuditReportCard'");
+    expect(doiModal).not.toContain('Record<string, any>');
+    expect(doiModal).toContain('Record<string, DoiTemplateEntry>');
+  });
+
+  it('keeps Wave 91 PortsFloatingLegendDeck and ArchivalViewerHeader decompositions dual-exported and Record<string, any> narrowings intact', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const legendDeck = read('src', 'components', 'slaveVoyages', 'PortsFloatingLegendDeck.tsx');
+    expect(legendDeck).toContain('export const PortsFloatingLegendDeck');
+    expect(legendDeck).toContain('export default PortsFloatingLegendDeck;');
+
+    const portsMap = read('src', 'components', 'slaveVoyages', 'AfricanPortsMap.tsx');
+    expect(portsMap).toContain("from './PortsFloatingLegendDeck'");
+
+    const viewerHeader = read('src', 'components', 'common', 'ArchivalViewerHeader.tsx');
+    expect(viewerHeader).toContain('export const ArchivalViewerHeader');
+    expect(viewerHeader).toContain('export default ArchivalViewerHeader;');
+
+    const viewer = read('src', 'components', 'common', 'ArchivalImageViewer.tsx');
+    expect(viewer).toContain("from './ArchivalViewerHeader'");
+
+    for (const rel of [
+      ['src', 'utils', 'apiClient.ts'],
+      ['src', 'components', 'MultiCountryRadarMatrix.tsx'],
+      ['src', 'data', 'externalApisIngestion.ts'],
+      ['src', 'data', 'notebookIngestionPipeline.ts'],
+    ]) {
+      expect(read(...rel)).not.toContain('Record<string, any>');
+    }
+  });
+
+  it('keeps Wave 92 AtlasEntityFacts narrowing and notebookFrontmatter / ExplorerDockCohortsPanel decompositions intact', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const typesSrc = read('src', 'data', 'types.ts');
+    expect(typesSrc).toContain('export interface AtlasEntityFacts');
+    expect(typesSrc).toContain('facts: AtlasEntityFacts;');
+    expect(typesSrc).not.toContain('Record<string, any>');
+
+    const storeSrc = read('src', 'data', 'atlas-store.ts');
+    expect(storeSrc).toContain('public getFacts(entityId: string): AtlasEntityFacts');
+    expect(storeSrc).not.toContain('Record<string, any>');
+
+    const frontmatterSrc = read('src', 'data', 'notebookFrontmatter.ts');
+    expect(frontmatterSrc).toContain('export interface NotebookMetadataHeader');
+    expect(frontmatterSrc).toContain('export function parseFrontmatter');
+    expect(frontmatterSrc).not.toContain('Record<string, any>');
+
+    const pipelineSrc = read('src', 'data', 'notebookIngestionPipeline.ts');
+    expect(pipelineSrc).toContain("from './notebookFrontmatter'");
+
+    const cohortsPanel = read('src', 'components', 'ethnicTree', 'ExplorerDockCohortsPanel.tsx');
+    expect(cohortsPanel).toContain('export const ExplorerDockCohortsPanel');
+    expect(cohortsPanel).toContain('export default ExplorerDockCohortsPanel;');
+
+    const leftDock = read('src', 'components', 'ethnicTree', 'AfriataExplorerLeftDock.tsx');
+    expect(leftDock).toContain("from './ExplorerDockCohortsPanel'");
+  });
+
+  it('keeps Wave 93 MolecularStructuralSections and FuturePillarSection decompositions dual-exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const molStruct = read('src', 'components', 'slaveVoyages', 'MolecularStructuralSections.tsx');
+    expect(molStruct).toContain('export const MolecularUnderdevelopmentSection');
+    expect(molStruct).toContain('export const MolecularBioarchaeologySection');
+    expect(molStruct).toContain('export default MolecularBioarchaeologySection;');
+
+    const molView = read('src', 'components', 'slaveVoyages', 'MolecularLegaciesView.tsx');
+    expect(molView).toContain("from './MolecularStructuralSections'");
+
+    const futurePillar = read('src', 'components', 'thematicPillars', 'FuturePillarSection.tsx');
+    expect(futurePillar).toContain('export const FuturePillarSection');
+    expect(futurePillar).toContain('export default FuturePillarSection;');
+
+    const cePillars = read('src', 'components', 'thematicPillars', 'CulturalEconomicPillars.tsx');
+    expect(cePillars).toContain("from './FuturePillarSection'");
   });
 });

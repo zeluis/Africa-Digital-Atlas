@@ -9,7 +9,8 @@ import {
   QualityFlag,
   AtlasManifest,
   AfricanRegion,
-  RegionalBloc
+  RegionalBloc,
+  AtlasEntityFacts
 } from './types';
 import {
   ATLAS_MANIFEST,
@@ -712,7 +713,7 @@ class AtlasDataStore {
     }
   }
 
-  public getFacts(entityId: string): Record<string, any> {
+  public getFacts(entityId: string): AtlasEntityFacts {
     const entity = this.getEntity(entityId);
     return entity ? entity.facts : {};
   }

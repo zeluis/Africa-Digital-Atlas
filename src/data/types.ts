@@ -158,12 +158,33 @@ export interface AtlasEntity {
   geographicType: GeographicType;
   incomeLevel: IncomeLevel;
   blocs: RegionalBloc[];
-  facts: Record<string, any>;
+  facts: AtlasEntityFacts;
   summary: string;
   borders?: string[];
   callingCode?: string;
   tld?: string;
   timeZone?: string;
+}
+
+export interface AtlasEntityFacts {
+  callingCode?: string;
+  highestPoint?: string;
+  largestCity?: string;
+  mainExports?: string[];
+  majorEthnicGroups?: string[];
+  majorExports?: string[];
+  majorTradingPartners?: string[];
+  religions?: string[];
+  tld?: string;
+  forestCover?: string;
+  arableLand?: string;
+  coastline?: string;
+  population?: string;
+  hdi?: string;
+  urbanPopulation?: string;
+  lifeExpectancy?: string | number;
+  literacyRate?: string;
+  [key: string]: string | number | string[] | boolean | undefined;
 }
 
 export interface IndicatorDefinition {

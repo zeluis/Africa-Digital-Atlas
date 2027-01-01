@@ -103,7 +103,7 @@ export interface LiveApiTestResult {
   transport?: 'proxy' | 'direct-cors' | 'proxy-required';
   corsSupported?: boolean;
   errorMessage?: string;
-  sampleRecord: Record<string, any>;
+  sampleRecord: Record<string, unknown>;
   extractedObservation?: ExtractedLiveObservation;
   retrievedAt: string;
 }

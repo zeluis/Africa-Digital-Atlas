@@ -204,7 +204,7 @@ export const MultiCountryRadarMatrix: React.FC<MultiCountryRadarMatrixProps> = (
     ];
 
     return pillars.map(p => {
-      const entry: Record<string, any> = {
+      const entry: Record<string, string | number> = {
         pillar: p.short,
         pillarId: p.id,
         fullName: p.label

@@ -29,7 +29,7 @@ export function isStaticHost(hostname: string): boolean {
  * Determines whether this build or runtime host is a static-only host with no Express API backend.
  */
 export function isStaticOnlyDeployment(): boolean {
-  const env = typeof import.meta !== 'undefined' ? (import.meta.env as Record<string, any> | undefined) : undefined;
+  const env = typeof import.meta !== 'undefined' ? (import.meta.env as Record<string, unknown> | undefined) : undefined;
   if (env?.VITE_ENABLE_API === 'true' || env?.VITE_ENABLE_API === '1') {
     return false;
   }
