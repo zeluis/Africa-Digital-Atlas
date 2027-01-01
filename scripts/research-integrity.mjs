@@ -98,6 +98,63 @@ const checksums = JSON.parse(fs.readFileSync(checksumsPath, 'utf8'));
 let dossierContent = fs.readFileSync(dossierPath, 'utf8');
 
 for (const ds of datasets) {
+  const hashEntry = hashes[ds];
+  const checksumEntry = checksums.datasets?.[ds];
+
+  if (hashEntry?.composite === true && Array.isArray(hashEntry.parts)) {
+    const computedParts = [];
+    let partOk = true;
+    for (const part of hashEntry.parts) {
+      const fullPart = path.join(rootDir, part.path);
+      if (!fs.existsSync(fullPart)) {
+        fail(`Composite dataset part missing (${ds}): ${part.path}`);
+        partOk = false;
+        continue;
+      }
+      const pBuf = fs.readFileSync(fullPart);
+      const pSha = crypto.createHash('sha256').update(pBuf).digest('hex');
+      computedParts.push({ path: part.path, sha256: pSha, bytes: pBuf.length });
+      if (!updateChecksums) {
+        if (pSha !== part.sha256) {
+          fail(`Hash mismatch in research/hashes.json for composite part ${part.path} (${ds}): expected ${part.sha256}, actual ${pSha}`);
+          partOk = false;
+        }
+        const cPart = checksumEntry?.parts?.find((c) => c.path === part.path);
+        if (!cPart || cPart.sha256 !== pSha) {
+          fail(`Hash mismatch in research/checksums.json for composite part ${part.path} (${ds}): expected ${cPart?.sha256}, actual ${pSha}`);
+          partOk = false;
+        }
+      }
+    }
+    const sha256 = crypto.createHash('sha256').update(computedParts.map((p) => `${p.path}:${p.sha256}`).join('\n')).digest('hex');
+    const bytes = computedParts.reduce((sum, p) => sum + p.bytes, 0);
+
+    if (updateChecksums) {
+      const oldSha = hashEntry.sha256;
+      hashes[ds] = { ...hashEntry, sha256, bytes, parts: computedParts };
+      if (checksumEntry) {
+        checksumEntry.sha256 = sha256;
+        checksumEntry.bytes = bytes;
+        checksumEntry.parts = computedParts;
+      }
+      if (oldSha && oldSha !== sha256 && dossierContent.includes(oldSha)) {
+        dossierContent = dossierContent.replace(oldSha, sha256);
+      }
+      pass(`Updated composite ${ds} (${computedParts.length} parts): ${sha256} (${bytes.toLocaleString()} bytes)`);
+    } else if (partOk) {
+      if (hashEntry.sha256 !== sha256) {
+        fail(`Composite hash mismatch in research/hashes.json for ${ds}: expected ${hashEntry.sha256}, actual ${sha256}`);
+      } else if (checksumEntry?.sha256 !== sha256) {
+        fail(`Composite hash mismatch in research/checksums.json for ${ds}: expected ${checksumEntry?.sha256}, actual ${sha256}`);
+      } else if (!dossierContent.includes(sha256)) {
+        fail(`src/data/methodologyDossierData.ts does not contain published composite SHA-256 for ${ds} (${sha256})`);
+      } else {
+        pass(`${ds} verified [composite: ${computedParts.length} parts] (${sha256.slice(0, 16)}...)`);
+      }
+    }
+    continue;
+  }
+
   const full = path.join(rootDir, ds);
   if (!fs.existsSync(full)) {
     fail(`Dataset file missing: ${ds}`);
@@ -108,21 +165,21 @@ for (const ds of datasets) {
   const bytes = buf.length;
 
   if (updateChecksums) {
-    const oldSha = hashes[ds]?.sha256;
+    const oldSha = hashEntry?.sha256;
     hashes[ds] = { sha256, bytes };
-    if (checksums.datasets?.[ds]) {
-      checksums.datasets[ds].sha256 = sha256;
-      checksums.datasets[ds].bytes = bytes;
+    if (checksumEntry) {
+      checksumEntry.sha256 = sha256;
+      checksumEntry.bytes = bytes;
     }
     if (oldSha && oldSha !== sha256 && dossierContent.includes(oldSha)) {
       dossierContent = dossierContent.replace(oldSha, sha256);
     }
     pass(`Updated ${ds}: ${sha256} (${bytes.toLocaleString()} bytes)`);
   } else {
-    if (hashes[ds]?.sha256 !== sha256) {
-      fail(`Hash mismatch in research/hashes.json for ${ds}: expected ${hashes[ds]?.sha256}, actual ${sha256}`);
-    } else if (checksums.datasets?.[ds]?.sha256 !== sha256) {
-      fail(`Hash mismatch in research/checksums.json for ${ds}: expected ${checksums.datasets?.[ds]?.sha256}, actual ${sha256}`);
+    if (hashEntry?.sha256 !== sha256) {
+      fail(`Hash mismatch in research/hashes.json for ${ds}: expected ${hashEntry?.sha256}, actual ${sha256}`);
+    } else if (checksumEntry?.sha256 !== sha256) {
+      fail(`Hash mismatch in research/checksums.json for ${ds}: expected ${checksumEntry?.sha256}, actual ${sha256}`);
     } else if (!dossierContent.includes(sha256)) {
       fail(`src/data/methodologyDossierData.ts does not contain published SHA-256 for ${ds} (${sha256})`);
     } else {

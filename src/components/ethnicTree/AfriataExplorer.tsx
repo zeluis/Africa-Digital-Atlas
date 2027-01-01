@@ -5,13 +5,12 @@ import type { MolecularDivergenceNode } from './MolecularMigrationOverlay';
 import {
   VBW,
   VBH,
-  AFRIATA_COUNTRY_CONDUITS,
 } from '../../data/afriataMasterTreeData';
 import { getMajorLinguisticFamilies } from '../../services/wikipediaService';
-import { findWikipediaEntry, useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
+import { useWikipediaAtlasLoaded } from '../../data/wikipediaEthnicAtlas';
 import { useAfriataGeographyLoaded } from '../../data/afriataGeographyData';
 import { useFocalCanvasPanZoom } from '../../hooks/usePanZoomViewport';
-import { getCanonicalCountryForEthnic, useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
+import { useEthnicToCountryMapLoaded } from '../../data/ethnicToCountryMap';
 import {
   SelectedEntityData,
   COUNTRY_TO_GEO_ID_MAP,
@@ -31,6 +30,7 @@ import { useAfriataCameraControls } from './useAfriataCameraControls';
 import { AfriataExplorerTopBar } from './AfriataExplorerTopBar';
 import { AfriataCanvasVectorOverlays, AfriataStageScreenOverlays } from './AfriataCanvasOverlays';
 import { AfriataExplorerDossierHost } from './AfriataExplorerDossierHost';
+import { resolveInitialEthnicGroup } from './resolveInitialEthnicGroup';
 import { useLocaleNamespace } from '../../i18n/LanguageContext';
 const AfriataExplorerLeftDock = lazyWithRetry(
   () => import('./AfriataExplorerLeftDock').then(m => ({ default: m.AfriataExplorerLeftDock })),
@@ -378,81 +378,27 @@ export const AfriataExplorer: React.FC<AfriataExplorerProps> = ({
     if (!initialEthnicGroupId || !rawSvgToDisplay) return;
     if (lastAppliedGroupRef.current === initialEthnicGroupId) return;
 
-    const rawTrimmed = decodeURIComponent(initialEthnicGroupId).trim();
-    const norm = rawTrimmed.toLowerCase();
-    const normSlug = norm.replace(/[^a-z0-9]+/g, '-');
-
-    const matchedItem = searchIndex.find((item) => {
-      if (item.type !== 'ethnic') return false;
-      const itemNameLower = item.name.toLowerCase();
-      const itemIdLower = item.id.toLowerCase();
-      const itemSlug = itemNameLower.replace(/[^a-z0-9]+/g, '-');
-      return (
-        itemIdLower === norm ||
-        itemIdLower.endsWith(`-${normSlug}`) ||
-        itemNameLower === norm ||
-        itemSlug === normSlug ||
-        itemNameLower.includes(norm) ||
-        norm.includes(itemNameLower)
-      );
+    const resolution = resolveInitialEthnicGroup({
+      initialEthnicGroupId,
+      searchIndex,
+      containerEl: containerRef.current,
+      lineageFallbackDesc: e('ethnic_tree.lineage_fallback_desc'),
+      focusedAnnouncementTemplate: e('ethnic_tree.aria_focused_lineage'),
     });
+    if (!resolution) return;
 
-    if (matchedItem) {
-      lastAppliedGroupRef.current = initialEthnicGroupId;
-      const resolved = resolveEntityFromSvgElementData(
-        matchedItem.id,
-        undefined,
-        containerRef.current
-      );
-      const wiki = findWikipediaEntry(matchedItem.name);
-      const entityData: SelectedEntityData = resolved || {
-        id: matchedItem.id,
-        name: matchedItem.name,
-        type: 'ethnic',
-        country: matchedItem.country || getCanonicalCountryForEthnic(matchedItem.name) || undefined,
-        region: matchedItem.region,
-        linguisticFamily: matchedItem.languages || wiki?.languages,
-        description: wiki?.extract || e('ethnic_tree.lineage_fallback_desc').replace('{name}', matchedItem.name),
-        coords: matchedItem.x && matchedItem.y ? { x: matchedItem.x, y: matchedItem.y, r: 16 } : undefined,
-      };
-      setSearchQuery(matchedItem.name);
-      setSelectedEntity(entityData);
-      if (entityData.country && entityData.country !== 'African Continent') {
-        setSelectedCountry(entityData.country);
-        zoomToCountryRegion(entityData.country, entityData.coords);
-      } else if (entityData.coords && entityData.coords.x > 100 && entityData.coords.y > 100) {
-        panToCoordinates(entityData.coords.x, entityData.coords.y, 2.0, {
-          xOffset: isDossierCollapsed ? 0 : 380,
-        });
-      }
-      setLiveAnnouncement(e('ethnic_tree.aria_focused_lineage').replace('{name}', matchedItem.name));
-      return;
-    }
-
-    const wikiFallback = findWikipediaEntry(rawTrimmed);
-    if (wikiFallback) {
-      lastAppliedGroupRef.current = initialEthnicGroupId;
-      const canonicalCountry = getCanonicalCountryForEthnic(wikiFallback.name);
-      const conduit = AFRIATA_COUNTRY_CONDUITS.find(
-        (c) => canonicalCountry && c.name.toLowerCase() === canonicalCountry.toLowerCase()
-      );
-      setSearchQuery(wikiFallback.name);
-      setSelectedEntity({
-        id: `wiki-${wikiFallback.name.toLowerCase().replace(/\s+/g, '-')}`,
-        name: wikiFallback.name,
-        type: 'ethnic',
-        country: canonicalCountry || conduit?.name,
-        region: conduit?.region || 'African Continent',
-        linguisticFamily: wikiFallback.languages,
-        description: wikiFallback.extract,
-        coords: conduit ? { x: conduit.labelX, y: conduit.labelY, r: 16 } : undefined,
+    lastAppliedGroupRef.current = initialEthnicGroupId;
+    setSearchQuery(resolution.searchQuery);
+    setSelectedEntity(resolution.entity);
+    if (resolution.countryToSelect) {
+      setSelectedCountry(resolution.countryToSelect);
+      zoomToCountryRegion(resolution.countryToSelect, resolution.zoomCoords);
+    } else if (resolution.panCoords) {
+      panToCoordinates(resolution.panCoords.x, resolution.panCoords.y, 2.0, {
+        xOffset: isDossierCollapsed ? 0 : 380,
       });
-      if (canonicalCountry) {
-        setSelectedCountry(canonicalCountry);
-        zoomToCountryRegion(canonicalCountry);
-      }
-      setLiveAnnouncement(e('ethnic_tree.aria_focused_lineage').replace('{name}', wikiFallback.name));
     }
+    setLiveAnnouncement(resolution.announcement);
   }, [initialEthnicGroupId, rawSvgToDisplay, searchIndex, zoomToCountryRegion, panToCoordinates, isDossierCollapsed, e]);
 
   // Lookup entity by raw SVG element id or name with Wikipedia Cultural Atlas resolution

@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -1091,9 +1092,10 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(langSrc).toContain('!languagesCatalogLoaded && LANGUAGE_FAMILIES.length === 0');
     expect(langSrc).toContain('!languagesCatalogLoaded && INDIGENOUS_LINGUA_FRANCAS.length === 0');
 
+    const pinHelpersSrc = read('src', 'utils', 'offlineArchiveHelpers.ts');
+    expect(pinHelpersSrc).toContain('export async function warmDeferredJson(');
+    expect(pinHelpersSrc).toContain('if (!res.ok)');
     const pinSrc = read('src', 'utils', 'offlineArchivePin.ts');
-    expect(pinSrc).toContain('async function warmDeferredJson(');
-    expect(pinSrc).toContain('if (!res.ok)');
     expect(pinSrc).toContain('warmDeferredJson(');
   });
 
@@ -1161,7 +1163,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     for (const rel of [
       ['src', 'views', 'CountryView.tsx'],
       ['src', 'components', 'regional', 'RegionalHeaderPanel.tsx'],
-      ['src', 'views', 'CompareView.tsx'],
+      ['src', 'components', 'compare', 'CompareLineupRibbon.tsx'],
       ['src', 'views', 'ExploreView.tsx'],
       ['src', 'components', 'regional', 'RegionalCoreSections.tsx'],
     ]) {
@@ -1170,6 +1172,7 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
       expect(src).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
     }
     expect(read('src', 'views', 'RegionalView.tsx')).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
+    expect(read('src', 'views', 'CompareView.tsx')).not.toMatch(/REGION_KEY_MAP\s*[:=]/);
   });
 
   it('Wave 58: eliminates report load waterfalls/false-positive readiness, wires DeferredDataIndicator, and pins markdown reports offline', async () => {
@@ -1682,7 +1685,9 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
     expect(leftDock).toContain('focus-within:ring-2 focus-within:ring-amber-500');
 
     const treeCanvas = read('src', 'components', 'ethnicTree', 'EthnicTreeCanvas.tsx');
-    expect(treeCanvas).toContain('focus-within:ring-2 focus-within:ring-amber-400');
+    expect(treeCanvas).toContain('<EthnicTreeHudBar');
+    const treeHudBar = read('src', 'components', 'ethnicTree', 'EthnicTreeHudBar.tsx');
+    expect(treeHudBar).toContain('focus-within:ring-2 focus-within:ring-amber-400');
 
     const agentsMd = read('AGENTS.md');
     expect(agentsMd).toContain('## 10. Insights & Sustainable Implementation Techniques');
@@ -1904,7 +1909,8 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
 
     const routingSrc = read('src', 'utils', 'urlRouting.ts');
     expect(routingSrc).toContain('VALID_APP_MODALS');
-    expect(routingSrc).toContain('applyModalQueryParam');
+    const routingSerializerSrc = read('src', 'utils', 'urlRoutingSerializer.ts');
+    expect(routingSerializerSrc).toContain('applyModalQueryParam');
 
     const routerSrc = read('src', 'hooks', 'useAtlasRouter.ts');
     expect(routerSrc).toContain('pushHistory?: boolean');
@@ -2339,5 +2345,266 @@ describe('Lazy Hydration, Heritage Registry & Stylesheet Regression Guards', () 
 
     const cePillars = read('src', 'components', 'thematicPillars', 'CulturalEconomicPillars.tsx');
     expect(cePillars).toContain("from './FuturePillarSection'");
+  });
+
+  it('keeps Wave 94 IconographyThemeDrawer and executeSearchSelection decompositions exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const themeDrawer = read('src', 'components', 'slaveVoyages', 'IconographyThemeDrawer.tsx');
+    expect(themeDrawer).toContain('export const IconographyThemeDrawer');
+    expect(themeDrawer).toContain('export default IconographyThemeDrawer;');
+
+    const iconography = read('src', 'components', 'slaveVoyages', 'SlaveTradeIconography.tsx');
+    expect(iconography).toContain("from './IconographyThemeDrawer'");
+    expect(iconography).not.toContain("from 'motion/react'");
+
+    const searchExec = read('src', 'components', 'search', 'executeSearchSelection.ts');
+    expect(searchExec).toContain('export function executeSearchSelection');
+    expect(searchExec).toContain('export interface ExecuteSearchSelectionParams');
+
+    const searchModal = read('src', 'components', 'SearchModal.tsx');
+    expect(searchModal).toContain("from './search/executeSearchSelection'");
+    expect(searchModal).not.toContain("from '../utils/urlRouting'");
+    expect(searchModal).not.toContain("from '../stores/useAtlasModalStore'");
+  });
+
+  it('keeps Wave 95 NavigationRegionsSection and urlRoutingSerializer decompositions exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const regionsSec = read('src', 'components', 'navigation', 'NavigationRegionsSection.tsx');
+    expect(regionsSec).toContain('export const NavigationRegionsSection');
+    expect(regionsSec).toContain('export default NavigationRegionsSection;');
+
+    const drawer = read('src', 'components', 'NavigationDrawer.tsx');
+    expect(drawer).toContain("from './navigation/NavigationRegionsSection'");
+    expect(drawer).not.toContain("from '../data/svgGeographySystem'");
+    expect(drawer).not.toContain("from '../data/unGeoschemeColors'");
+
+    const serializer = read('src', 'utils', 'urlRoutingSerializer.ts');
+    expect(serializer).toContain('export function serializeAtlasRoute');
+    expect(serializer).toContain('export function resolveQueryTabStateResets');
+    expect(serializer).toContain('export function navigateToAtlasRoute');
+
+    const routing = read('src', 'utils', 'urlRouting.ts');
+    expect(routing).toContain("from './urlRoutingSerializer'");
+  });
+
+  it('keeps Wave 96 CompareLineupRibbon, externalApisPayloadParser, kingdomArtifactShapes, and atlasRouterCodecs decompositions exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const ribbon = read('src', 'components', 'compare', 'CompareLineupRibbon.tsx');
+    expect(ribbon).toContain('export const CompareLineupRibbon');
+    expect(ribbon).toContain('export default CompareLineupRibbon;');
+
+    const compareView = read('src', 'views', 'CompareView.tsx');
+    expect(compareView).toContain("from '../components/compare/CompareLineupRibbon'");
+
+    const payloadParser = read('src', 'data', 'externalApisPayloadParser.ts');
+    expect(payloadParser).toContain('export interface ExtractedLiveObservation');
+    expect(payloadParser).toContain('export const WbRowSchema');
+    expect(payloadParser).toContain('export function extractLiveObservationFromPayload');
+
+    const ingestion = read('src', 'data', 'externalApisIngestion.ts');
+    expect(ingestion).toContain("from './externalApisPayloadParser'");
+    expect(ingestion).toContain('export { extractLiveObservationFromPayload');
+
+    const artifactShapes = read('src', 'components', 'cartography', 'kingdomArtifactShapes.ts');
+    expect(artifactShapes).toContain('export function drawExtendedKingdomArtifactShape');
+
+    const artifactRenderer = read('src', 'components', 'cartography', 'kingdomArtifact3DRenderer.ts');
+    expect(artifactRenderer).toContain("from './kingdomArtifactShapes'");
+
+    const routerCodecs = read('src', 'hooks', 'atlasRouterCodecs.ts');
+    expect(routerCodecs).toContain('export interface AtlasRouteState');
+    expect(routerCodecs).toContain('export const TAB_QUERY_CODECS');
+
+    const router = read('src', 'hooks', 'useAtlasRouter.ts');
+    expect(router).toContain("from './atlasRouterCodecs'");
+  });
+
+  it('keeps Wave 97 MotherTonguesGreetingBanner, PrivacyStorageInspector, AfcftaOutcomesDashboard, and compareMetricGroups decompositions exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const greetingBanner = read('src', 'components', 'MotherTonguesGreetingBanner.tsx');
+    expect(greetingBanner).toContain('export const MotherTonguesGreetingBanner');
+    expect(greetingBanner).toContain('export default MotherTonguesGreetingBanner;');
+
+    const scrubber = read('src', 'components', 'MotherTonguesWaveformScrubber.tsx');
+    expect(scrubber).toContain("from './MotherTonguesGreetingBanner'");
+
+    const storageInspector = read('src', 'components', 'privacy', 'PrivacyStorageInspector.tsx');
+    expect(storageInspector).toContain('export const PrivacyStorageInspector');
+    expect(storageInspector).toContain('export default PrivacyStorageInspector;');
+
+    const privacyView = read('src', 'views', 'PrivacySectionView.tsx');
+    expect(privacyView).toContain("from '../components/privacy/PrivacyStorageInspector'");
+
+    const outcomesDash = read('src', 'components', 'afcfta', 'AfcftaOutcomesDashboard.tsx');
+    expect(outcomesDash).toContain('export const AfcftaOutcomesDashboard');
+    expect(outcomesDash).toContain('export default AfcftaOutcomesDashboard;');
+
+    const simulator = read('src', 'components', 'afcfta', 'AfcftaTradeCorridorSimulator.tsx');
+    expect(simulator).toContain("from './AfcftaOutcomesDashboard'");
+
+    const metricGroups = read('src', 'components', 'compare', 'compareMetricGroups.ts');
+    expect(metricGroups).toContain('export const PPP_PRICE_LEVEL_FACTORS');
+    expect(metricGroups).toContain('export function buildCompareMetricGroups');
+
+    const matrix = read('src', 'components', 'compare', 'CompareMetricMatrix.tsx');
+    expect(matrix).toContain("from './compareMetricGroups'");
+    expect(matrix).toContain('export { PPP_PRICE_LEVEL_FACTORS };');
+  });
+
+  it('keeps Wave 98 defaultAuthenticSvg, resolveInitialEthnicGroup, EthnicTreeHudBar, and useFocalCanvasNativeGestures decompositions exported and wired', () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const defaultSvg = read('src', 'components', 'ethnicTree', 'defaultAuthenticSvg.ts');
+    expect(defaultSvg).toContain('export const escapeSvgXml');
+    expect(defaultSvg).toContain('export function buildDefaultAuthenticSvg');
+
+    const overlayViewer = read('src', 'components', 'ethnicTree', 'ActualSvgOverlayViewer.tsx');
+    expect(overlayViewer).toContain("from './defaultAuthenticSvg'");
+
+    const initialGroup = read('src', 'components', 'ethnicTree', 'resolveInitialEthnicGroup.ts');
+    expect(initialGroup).toContain('export interface InitialEthnicGroupResolution');
+    expect(initialGroup).toContain('export function resolveInitialEthnicGroup');
+
+    const explorer = read('src', 'components', 'ethnicTree', 'AfriataExplorer.tsx');
+    expect(explorer).toContain("from './resolveInitialEthnicGroup'");
+
+    const hudBar = read('src', 'components', 'ethnicTree', 'EthnicTreeHudBar.tsx');
+    expect(hudBar).toContain('export const EthnicTreeHudBar');
+    expect(hudBar).toContain('export default EthnicTreeHudBar;');
+
+    const canvas = read('src', 'components', 'ethnicTree', 'EthnicTreeCanvas.tsx');
+    expect(canvas).toContain("from './EthnicTreeHudBar'");
+
+    const nativeGestures = read('src', 'hooks', 'useFocalCanvasNativeGestures.ts');
+    expect(nativeGestures).toContain('export function useFocalCanvasNativeGestures');
+
+    const panZoom = read('src', 'hooks', 'useFocalCanvasPanZoom.ts');
+    expect(panZoom).toContain("from './useFocalCanvasNativeGestures'");
+  });
+
+  it('keeps Wave 99 atlas-store, offlineArchivePin, AfricaMap decompositions wired and composite-lock data barrels bit-identical', async () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    expect(read('src', 'data', 'atlasStoreHelpers.ts')).toContain('export function indexObservationsIntoMaps');
+    expect(read('src', 'data', 'atlas-store.ts')).toContain("from './atlasStoreHelpers'");
+
+    expect(read('src', 'utils', 'offlineArchiveHelpers.ts')).toContain('export async function warmDeferredJson');
+    expect(read('src', 'utils', 'offlineArchivePin.ts')).toContain("from './offlineArchiveHelpers'");
+
+    const overlayPanels = read('src', 'components', 'africaMap', 'AfricaMapOverlayPanels.tsx');
+    expect(overlayPanels).toContain('export const AfricaMapOverlayPanels');
+    expect(overlayPanels).toContain('export default AfricaMapOverlayPanels;');
+    expect(read('src', 'components', 'africaMap', 'africaMapTypes.ts')).toContain('export interface AfricaMapProps');
+    expect(read('src', 'components', 'africaMap', 'useAfricaMapCursorAndTouchHud.ts')).toContain('export function useAfricaMapCursorHud');
+
+    const mapSrc = read('src', 'components', 'AfricaMap.tsx');
+    expect(mapSrc).toContain("from './africaMap/AfricaMapOverlayPanels'");
+    expect(mapSrc).toContain("from './africaMap/africaMapTypes'");
+    expect(mapSrc).toContain("from './africaMap/useAfricaMapCursorAndTouchHud'");
+
+    const datasets = JSON.parse(read('research', 'datasets.json')) as string[];
+    expect(datasets).toHaveLength(8);
+    const hashes = JSON.parse(read('research', 'hashes.json')) as Record<string, { composite?: boolean; sha256: string; parts?: Array<{ path: string; sha256: string }> }>;
+    const checksums = JSON.parse(read('research', 'checksums.json')) as { datasets: Record<string, { composite?: boolean; sha256: string; parts?: Array<{ path: string; sha256: string }> }> };
+    for (const ds of ['src/data/afriataMasterTreeData.ts', 'src/data/slaveVoyagesData.ts']) {
+      expect(hashes[ds]?.composite).toBe(true);
+      expect(checksums.datasets[ds]?.composite).toBe(true);
+      expect(hashes[ds]?.parts).toHaveLength(5);
+      expect(checksums.datasets[ds]?.sha256).toBe(hashes[ds]?.sha256);
+    }
+
+    const sv = await import('../data/slaveVoyagesData');
+    const mt = await import('../data/afriataMasterTreeData');
+    const digest = (v: unknown) => crypto.createHash('sha256').update(JSON.stringify(v)).digest('hex');
+
+    const expected: Record<string, string> = {
+      AFRICAN_ORIGINS_PEOPLE: '29cc41d1dfc82f5a0354ba1c9a5b84fca6c76f21a97970b53eec46471958ebdf',
+      CANONICAL_VOYAGES: '61efde0ad01e3f0f4f4f5d1f783add41dfd19b22744862c3756991b75d6bf422',
+      CARRIER_BREAKDOWN: '2c9aa32950ca6c60ddae1f74a2f29f2ac7d8392e4901fedf350bce99c0794131',
+      CENTURY_TIME_SERIES: 'dd7f9d4903e208ee3ad0bd87bd6e5b0a8c43a0899685b5178c9e4509eda492b3',
+      DISEMBARKATION_REGION_TOTALS: '3cf47189524218f642d67a79157eed63152058107a4b463cebfe07d3235ad86a',
+      EMBARKATION_REGION_TOTALS: '9f34e900a174748a308d79c9fe404fd02a8ce4dd7cb3381d373be2c435596ca9',
+      ENSLAVERS_REGISTRY: 'fb500a1347b6352619aea6e625ac575eb3e7ad92ea9eaeffc56d0c411a2586d5',
+      REGIONAL_ROUTE_FLOWS: 'fbc6ad89c41a8866abe82bb809a5eeb0a8a6a4be87693aab7770fc18d0ff8fdb',
+      SLAVEVOYAGES_METADATA: '0e0f74575535a750fcb19cf6bdbfed4bebff3cacb903d9a554fbd38527f1363c',
+      TIMELINE_MILESTONES: '0a078bf14f4fca83a4e823c130b90457b8e7ddcff28ffbf4f97d5e403253822d',
+      AFRIATA_COUNTRY_CONDUITS: '2ae6dfb8fe6e67e5228eabd4f08ce18b1e5e03df6429b8a6c2515a915a3730ff',
+      CENTRAL_LOBE_NODES: '93a9114285441e4a92880867fedbeda54b061565251ad454d9466e1f6c366d33',
+      CX: 'a95003b45be93384dd5ed925347c23b51c4d549800d45d4b45b45498ea97bf64',
+      CY: '7bdfc0f5426e3a8799bf691c6abee3a7cddd5784b78a5901e5b892101ee1da26',
+      TAST_COHORTS: '2e2d5270aece7c799f8a13accaf1b79f61ad9d05b901434ee96631b6be8956c9',
+      VBH: 'df05080baf2f932bff731feb5558835698b48d564ad4a6b3c9e58c36f206a851',
+      VBW: '3737bef87b956b3fc24a110ff21308293ebe5cb4f15ed5d501aac5a3bd9876c6',
+    };
+    const combined: Record<string, unknown> = { ...sv, ...mt };
+    for (const [key, expectedSha] of Object.entries(expected)) {
+      expect(digest(combined[key]), key).toBe(expectedSha);
+    }
+  });
+
+  it('keeps Wave 100 App.tsx decomposition wired, dual-exported, free of duplicate lazy imports, and maintains 0 non-test modules >=700 LOC', async () => {
+    const read = (...p: string[]) => fs.readFileSync(path.resolve(process.cwd(), ...p), 'utf8');
+
+    const shortcutsSrc = read('src', 'hooks', 'useAtlasKeyboardShortcuts.ts');
+    expect(shortcutsSrc).toContain('export interface UseAtlasKeyboardShortcutsParams');
+    expect(shortcutsSrc).toContain('export function useAtlasKeyboardShortcuts');
+    expect(shortcutsSrc).toContain('atlasModalStore.openSearch()');
+    expect(shortcutsSrc).toContain('atlasModalStore.openShortcuts()');
+    expect(shortcutsSrc).toContain('isImeComposingEvent(e)');
+    expect(shortcutsSrc).toContain('isFormOrEditableTarget(e.target)');
+
+    const switchSrc = read('src', 'components', 'AtlasRouteViewSwitch.tsx');
+    expect(switchSrc).toContain('export interface AtlasViewComponents');
+    expect(switchSrc).toContain('export interface AtlasRouteViewSwitchProps');
+    expect(switchSrc).toContain('export function isFullBleedAtlasTab');
+    expect(switchSrc).toContain('export const AtlasRouteViewSwitch');
+    expect(switchSrc).toContain('export default AtlasRouteViewSwitch;');
+    expect(switchSrc).not.toMatch(/\bimport\s*\(/);
+
+    const appSrc = read('src', 'App.tsx');
+    expect(appSrc).toContain("from './hooks/useAtlasKeyboardShortcuts'");
+    expect(appSrc).toContain("from './components/AtlasRouteViewSwitch'");
+    expect(appSrc).toContain('const ATLAS_VIEW_COMPONENTS: AtlasViewComponents');
+    expect(appSrc).toContain('useAtlasKeyboardShortcuts({');
+    expect(appSrc).toContain('isFullBleedAtlasTab(currentTab, isIconographyIngestion, slaveTradeSubTab)');
+    expect(appSrc).toContain('<AtlasRouteViewSwitch');
+
+    const { isFullBleedAtlasTab } = await import('../components/AtlasRouteViewSwitch');
+    expect(isFullBleedAtlasTab('map', false)).toBe(true);
+    expect(isFullBleedAtlasTab('ethnic-tree', false)).toBe(true);
+    expect(isFullBleedAtlasTab('archival-cartography', false)).toBe(true);
+    expect(isFullBleedAtlasTab('heritage', false)).toBe(true);
+    expect(isFullBleedAtlasTab('iconography', false)).toBe(false);
+    expect(isFullBleedAtlasTab('iconography', true)).toBe(true);
+    expect(isFullBleedAtlasTab('slave-trade', false, 'overview')).toBe(false);
+    expect(isFullBleedAtlasTab('slave-trade', false, 'flow-map')).toBe(true);
+    expect(isFullBleedAtlasTab('slave-trade', false, 'ports')).toBe(true);
+    expect(isFullBleedAtlasTab('overview', false)).toBe(false);
+
+    // Codebase-wide modularity invariant: 0 non-test .ts/.tsx modules >= 700 LOC
+    const walkSrc = (dir: string): string[] => {
+      const out: string[] = [];
+      for (const entry of fs.readdirSync(dir)) {
+        const full = path.join(dir, entry);
+        if (fs.statSync(full).isDirectory()) {
+          out.push(...walkSrc(full));
+        } else if (/\.(ts|tsx)$/.test(entry) && !full.includes(`${path.sep}__tests__${path.sep}`) && !/\.test\./.test(entry)) {
+          out.push(full);
+        }
+      }
+      return out;
+    };
+    const oversized = walkSrc(path.resolve(process.cwd(), 'src'))
+      .map((f) => {
+        const raw = fs.readFileSync(f, 'utf8');
+        const loc = raw.split(/\r?\n/).length - (raw.endsWith('\n') ? 1 : 0);
+        return { file: path.relative(process.cwd(), f), loc };
+      })
+      .filter((x) => x.loc >= 700);
+    expect(oversized).toEqual([]);
   });
 });

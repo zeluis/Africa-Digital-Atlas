@@ -42,6 +42,10 @@ export interface DatasetIntegrityHash {
   sha256: string;
   lastAudited: string;
   verificationStatus: 'published' | 'verified' | 'mismatch';
+  composite?: boolean;
+  partCount?: number;
+  originalBytes?: number;
+  originalSha256?: string;
 }
 
 import { createLazyAssetStore, resolveLazyAssetUrl } from '../utils/lazyDataLoader';
@@ -80,19 +84,27 @@ export const DATASET_INTEGRITY_HASHES: DatasetIntegrityHash[] = [
     datasetName: 'Linguistic & Ethnolinguistic Tree Hierarchy',
     fileScope: 'src/data/afriataMasterTreeData.ts',
     recordCount: 310,
-    bytes: 51729,
-    sha256: '32b3af97c6f0eecb14d4c280f5b095217f3979281bd945cfe7083597862be2b1',
-    lastAudited: '2026-11-18T00:00:00Z',
-    verificationStatus: 'published'
+    bytes: 52993,
+    sha256: '8b843ec75f063cd383a9a0ae0159780bb86539964c629eaf35099158d2317254',
+    lastAudited: '2027-01-01T00:00:00Z',
+    verificationStatus: 'published',
+    composite: true,
+    partCount: 5,
+    originalBytes: 51729,
+    originalSha256: '32b3af97c6f0eecb14d4c280f5b095217f3979281bd945cfe7083597862be2b1'
   },
   {
     datasetName: 'SlaveVoyages Summary & 18 Curated Dossiers',
     fileScope: 'src/data/slaveVoyagesData.ts',
     recordCount: 36108,
-    bytes: 65317,
-    sha256: '1796e3d21910ec261f09086cb7a72a361328c318ae303f34bbee763ac6ff7d02',
-    lastAudited: '2026-11-18T00:00:00Z',
-    verificationStatus: 'published'
+    bytes: 66280,
+    sha256: '64075502d2b349b2f6893b387aac8704345774b5c48cacd6edb0c100bfd9355b',
+    lastAudited: '2027-01-01T00:00:00Z',
+    verificationStatus: 'published',
+    composite: true,
+    partCount: 5,
+    originalBytes: 65317,
+    originalSha256: '1796e3d21910ec261f09086cb7a72a361328c318ae303f34bbee763ac6ff7d02'
   },
   {
     datasetName: 'Archival Visual Plates & Curatorial Descriptions',

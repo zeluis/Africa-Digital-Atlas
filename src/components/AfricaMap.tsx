@@ -1,9 +1,9 @@
-import React, { useState, useMemo, useRef, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { lazyWithRetry } from '../utils/lazyWithRetry';
-import { AnimatePresence } from 'motion/react';
+import { AfricaMapOverlayPanels } from './africaMap/AfricaMapOverlayPanels';
 import { atlas } from '../data/atlas-store';
 import { useAtlasExtendedLoaded, useAtlasObservationRevision } from '../hooks/useAtlasExtendedLoaded';
-import { AfricanRegion } from '../data/types';
+import type { AfricaMapProps } from './africaMap/africaMapTypes';
 import {
   AFRICA_SVG_MAP,
   useAfricaSvgMapLoaded,
@@ -36,10 +36,8 @@ const AfricaMapFloatingCards = lazyWithRetry(
   () => import('./africaMap/AfricaMapFloatingCards').then((m) => ({ default: m.AfricaMapFloatingCards })),
   'AfricaMapFloatingCards'
 );
-import {
-  computeCountryZoomTransform,
-  computeGeoCoordinatesFromPoint,
-} from './africaMap/africaMapViewport';
+import { computeCountryZoomTransform } from './africaMap/africaMapViewport';
+import { useAfricaMapTouchHud, useAfricaMapCursorHud } from './africaMap/useAfricaMapCursorAndTouchHud';
 import { useAfricaMapTooltip } from './africaMap/useAfricaMapTooltip';
 import { useAfricaMapLayerState, type MapDisplayMode } from './africaMap/useAfricaMapLayerState';
 import { AfricaMapSvgCanvas } from './africaMap/AfricaMapSvgCanvas';
@@ -54,41 +52,7 @@ import { useOptionalSavedEntities } from '../contexts/SavedEntitiesContext';
 
 const CartographicIntelligenceDeckPanel = lazyWithRetry(() => import('./CartographicIntelligenceDeckPanel').then(m => ({ default: m.CartographicIntelligenceDeckPanel })), 'CartographicIntelligenceDeckPanel');
 
-export interface AfricaMapProps {
-  onSelectCountry?: (entityId: string) => void;
-  onSelectEntity?: (entityId: string) => void;
-  selectedEntityId?: string;
-  selectedRegionFilter?: AfricanRegion | 'All';
-  regionFilter?: AfricanRegion | 'All';
-  onSelectRegionFilter?: (region: AfricanRegion | 'All') => void;
-  isFullBleed?: boolean;
-  mapMode?: MapDisplayMode;
-  onMapModeChange?: (mode: MapDisplayMode) => void;
-  activeMetric?: string;
-  onActiveMetricChange?: (metric: string) => void;
-  initialBivariateVars?: { varX: string; varY: string };
-  onBivariateVarsChange?: (varX: string, varY: string) => void;
-  initialCartographySource?: 'authentic_final' | 'schematic';
-  onCartographySourceChange?: (source: 'authentic_final' | 'schematic') => void;
-  initialBlocId?: string;
-  onBlocChange?: (blocId: string) => void;
-  initialYear?: number;
-  onYearChange?: (year: number) => void;
-  showUnescoSites?: boolean;
-  onToggleUnescoSites?: () => void;
-  onNavigateToHeritage?: (siteId: number) => void;
-  onOpenCompare?: (entityId: string) => void;
-  onOpenAnalyticsCorrelation?: (varX: string, varY: string) => void;
-  focusCountryId?: string;
-  initialAdmin1Name?: string;
-  showCriticalMinerals?: boolean;
-  onToggleCriticalMinerals?: () => void;
-  initialAkpCategory?: string;
-  onAkpCategoryChange?: (category: string) => void;
-  onNavigateRoute?: (route: string) => void;
-}
-
-export type { MapDisplayMode };
+export type { AfricaMapProps, MapDisplayMode };
 
 export { REGIONAL_BLOCS_LIST };
 
@@ -268,28 +232,8 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     handleDownloadSvg,
   } = useAfricaMapExport({ svgRef, cartographySource, mapMode });
 
-  // 2-Finger Touch HUD timer + rAF cursor cleanup
-  const [showTouchHud, setShowTouchHud] = useState<boolean>(false);
-  const touchHudTimerRef = useRef<number | null>(null);
-  const cursorHudRafRef = useRef<number | null>(null);
-  const pendingHudClientRef = useRef<{ x: number; y: number } | null>(null);
+  const { showTouchHud, triggerTouchHud } = useAfricaMapTouchHud();
   const resetZoomRef = useRef<() => void>(() => {});
-
-  const triggerTouchHud = useCallback((_message = 'Use 2 fingers to zoom & pan') => {
-    setShowTouchHud(true);
-    if (touchHudTimerRef.current !== null) window.clearTimeout(touchHudTimerRef.current);
-    touchHudTimerRef.current = window.setTimeout(() => {
-      touchHudTimerRef.current = null;
-      setShowTouchHud(false);
-    }, 2400);
-  }, []);
-
-  useEffect(() => {
-    return () => {
-      if (touchHudTimerRef.current !== null) window.clearTimeout(touchHudTimerRef.current);
-      if (cursorHudRafRef.current !== null) cancelAnimationFrame(cursorHudRafRef.current);
-    };
-  }, []);
 
   // Unified focal-cursor pan/zoom, touch, pinch, double-tap & keyboard engine
   const {
@@ -457,24 +401,14 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
     atlasModalStore.openColophon();
   }, []);
 
-  const handleMouseMove = useCallback((e: React.MouseEvent<SVGSVGElement>) => {
-    handlePanMouseMove(e);
-    pendingHudClientRef.current = { x: e.clientX, y: e.clientY };
-    if (cursorHudRafRef.current === null) {
-      cursorHudRafRef.current = requestAnimationFrame(() => {
-        cursorHudRafRef.current = null;
-        const client = pendingHudClientRef.current;
-        const rect = getContainerRect();
-        if (!client || !rect) return;
-        const clientX = client.x - rect.left;
-        const clientY = client.y - rect.top;
-        setCursorPos({ x: clientX, y: clientY });
-        setGeoCoordinatesHud(
-          computeGeoCoordinatesFromPoint(clientX, clientY, rect.width, rect.height, panOffset, zoomLevel)
-        );
-      });
-    }
-  }, [getContainerRect, handlePanMouseMove, panOffset.x, panOffset.y, setCursorPos, zoomLevel]);
+  const { handleMouseMove } = useAfricaMapCursorHud({
+    getContainerRect,
+    handlePanMouseMove,
+    panOffset,
+    zoomLevel,
+    setCursorPos,
+    setGeoCoordinatesHud,
+  });
 
   return (
     <div
@@ -565,66 +499,110 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
             : "relative w-full flex items-center justify-center bg-zinc-50 dark:bg-zinc-950 rounded-2xl overflow-hidden border border-zinc-200 dark:border-zinc-800 shadow-inner p-1.5 aspect-[890/985] max-h-[85vh] min-h-[440px]"
         }
       >
-        {/* Unified Sliding Cartographic Intelligence Deck (Lazy-loaded on demand) */}
-        <AnimatePresence>
-          {(isUnifiedDeckOpen || isAdmin1InspectorOpen) && (
-            <Suspense fallback={null}>
-              <CartographicIntelligenceDeckPanel
-                isFinalMode={isFinalMode}
-                unifiedDeckTab={unifiedDeckTab}
-                setUnifiedDeckTab={setUnifiedDeckTab}
-                setIsUnifiedDeckOpen={setIsUnifiedDeckOpen}
-                setIsAdmin1InspectorOpen={setIsAdmin1InspectorOpen}
-                visibleRegions={visibleRegions}
-                setActiveRegionHover={setActiveRegionHover}
-                handleShowAllRegions={handleShowAllRegions}
-                handleResetZoom={handleResetZoom}
-                handleIsolateRegion={handleIsolateRegion}
-                handleFocusRegion={handleFocusRegion}
-                handleToggleRegion={handleToggleRegion}
-                selectedBlocId={selectedBlocId}
-                setSelectedBlocId={setSelectedBlocId}
-                regionalBlocs={REGIONAL_BLOCS_LIST}
-                showUnescoSites={showUnescoSites}
-                handleToggleUnescoSites={handleToggleUnescoSites}
-                unescoSitesCount={unescoSites.length}
-                showAdmin1Borders={showAdmin1Borders}
-                setShowAdmin1Borders={setShowAdmin1Borders}
-                showCriticalMinerals={showCriticalMinerals}
-                handleToggleCriticalMinerals={handleToggleCriticalMinerals}
-                showGraticuleAndCompass={showGraticuleAndCompass}
-                setShowGraticuleAndCompass={setShowGraticuleAndCompass}
-                showCartouche={showCartouche}
-                setShowCartouche={setShowCartouche}
-                showItcz={showItcz}
-                setShowItcz={setShowItcz}
-                showSolarTerminator={showSolarTerminator}
-                setShowSolarTerminator={setShowSolarTerminator}
-                setIsCatalogueModalOpen={setIsCatalogueModalOpen}
-                onNavigateToHeritage={onNavigateToHeritage}
-                showPowerPlants={showPowerPlants}
-                setShowPowerPlants={setShowPowerPlants}
-                showProtectedAreas={showProtectedAreas}
-                setShowProtectedAreas={setShowProtectedAreas}
-                showThematicOverlays={showThematicOverlays}
-                setShowThematicOverlays={setShowThematicOverlays}
-                admin1SearchQuery={admin1SearchQuery}
-                setAdmin1SearchQuery={setAdmin1SearchQuery}
-                selectedEntityId={selectedEntityId}
-                filteredAdmin1List={filteredAdmin1List}
-                selectedAdmin1={selectedAdmin1}
-                hoveredAdmin1={hoveredAdmin1}
-                setHoveredAdmin1={setHoveredAdmin1}
-                setHoveredEntityId={setHoveredEntityId}
-                handleAdmin1Focus={handleAdmin1Focus}
-                handleSetAllLayers={handleSetAllLayers}
-                thematicDeckItems={THEMATIC_DECK_ITEMS}
-                layerVisibility={layerVisibility}
-                handleToggleLayer={handleToggleLayer}
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
+        {/* Unified Sliding Cartographic Intelligence Deck, Minerals Inspector & Floating Cards */}
+        <AfricaMapOverlayPanels
+          showDeck={isUnifiedDeckOpen || isAdmin1InspectorOpen}
+          DeckPanel={CartographicIntelligenceDeckPanel}
+          deckProps={{
+            isFinalMode,
+            unifiedDeckTab,
+            setUnifiedDeckTab,
+            setIsUnifiedDeckOpen,
+            setIsAdmin1InspectorOpen,
+            visibleRegions,
+            setActiveRegionHover,
+            handleShowAllRegions,
+            handleResetZoom,
+            handleIsolateRegion,
+            handleFocusRegion,
+            handleToggleRegion,
+            selectedBlocId,
+            setSelectedBlocId,
+            regionalBlocs: REGIONAL_BLOCS_LIST,
+            showUnescoSites,
+            handleToggleUnescoSites,
+            unescoSitesCount: unescoSites.length,
+            showAdmin1Borders,
+            setShowAdmin1Borders,
+            showCriticalMinerals,
+            handleToggleCriticalMinerals,
+            showGraticuleAndCompass,
+            setShowGraticuleAndCompass,
+            showCartouche,
+            setShowCartouche,
+            showItcz,
+            setShowItcz,
+            showSolarTerminator,
+            setShowSolarTerminator,
+            setIsCatalogueModalOpen,
+            onNavigateToHeritage,
+            showPowerPlants,
+            setShowPowerPlants,
+            showProtectedAreas,
+            setShowProtectedAreas,
+            showThematicOverlays,
+            setShowThematicOverlays,
+            admin1SearchQuery,
+            setAdmin1SearchQuery,
+            selectedEntityId,
+            filteredAdmin1List,
+            selectedAdmin1,
+            hoveredAdmin1,
+            setHoveredAdmin1,
+            setHoveredEntityId,
+            handleAdmin1Focus,
+            handleSetAllLayers,
+            thematicDeckItems: THEMATIC_DECK_ITEMS,
+            layerVisibility,
+            handleToggleLayer,
+          }}
+          showMineralsInspector={Boolean(showCriticalMinerals && selectedMineralNode)}
+          MineralsInspector={CriticalMineralsInspector}
+          mineralsProps={{
+            activeNode: selectedMineralNode!,
+            onClose: () => setSelectedMineralNode(null),
+            onSelectCountry: handleSelectCountry,
+            onOpenEconomyDossier: (iso3) => onNavigateRoute?.(`countries/${iso3}?tab=economy`),
+          }}
+          showFloatingCards={hasFloatingCardsOpened || isFloatingCardActive}
+          FloatingCards={AfricaMapFloatingCards}
+          floatingProps={{
+            containerRef,
+            cursorPos,
+            hoveredThematicItem,
+            selectedThematicItem,
+            setSelectedThematicItem,
+            hoveredAkpNode,
+            hoveredUnescoSite,
+            selectedUnescoSite,
+            activeTooltipEntityId,
+            setActiveTooltipEntityId,
+            setFixedTooltipCoords,
+            displayEntityId,
+            hoveredCountryData,
+            hoveredEntity,
+            hoveredAdmin1,
+            selectedAdmin1,
+            getTooltipPosition,
+            handleTooltipMouseEnter,
+            handleTooltipMouseLeave,
+            mapMode,
+            metricValues,
+            currentMetricDef,
+            choroplethYear,
+            modeledEntityIds,
+            bivariateData,
+            activeBivariateMeta,
+            isolatedCountryId,
+            setIsolatedCountryId,
+            zoomToCountry,
+            setShowAdmin1Borders,
+            handleSelectCountry,
+            onOpenCompare,
+            onNavigateRoute,
+            onOpenAkpCatalogue: () => setIsCatalogueModalOpen(true),
+          }}
+        />
 
         <AfricaMapSvgCanvas
           svgRef={svgRef}
@@ -685,60 +663,6 @@ export const AfricaMap: React.FC<AfricaMapProps> = ({
           showSavedOnly={showSavedOnly}
         />
 
-        {/* Critical Energy Transition Minerals Inspector Panel */}
-        <AnimatePresence>
-          {showCriticalMinerals && selectedMineralNode && (
-            <Suspense fallback={null}>
-              <CriticalMineralsInspector
-                activeNode={selectedMineralNode}
-                onClose={() => setSelectedMineralNode(null)}
-                onSelectCountry={handleSelectCountry}
-                onOpenEconomyDossier={(iso3) => onNavigateRoute?.(`countries/${iso3}?tab=economy`)}
-              />
-            </Suspense>
-          )}
-        </AnimatePresence>
-
-        {(hasFloatingCardsOpened || isFloatingCardActive) && (
-          <Suspense fallback={null}>
-            <AfricaMapFloatingCards
-              containerRef={containerRef}
-              cursorPos={cursorPos}
-              hoveredThematicItem={hoveredThematicItem}
-              selectedThematicItem={selectedThematicItem}
-              setSelectedThematicItem={setSelectedThematicItem}
-              hoveredAkpNode={hoveredAkpNode}
-              hoveredUnescoSite={hoveredUnescoSite}
-              selectedUnescoSite={selectedUnescoSite}
-              activeTooltipEntityId={activeTooltipEntityId}
-              setActiveTooltipEntityId={setActiveTooltipEntityId}
-              setFixedTooltipCoords={setFixedTooltipCoords}
-              displayEntityId={displayEntityId}
-              hoveredCountryData={hoveredCountryData}
-              hoveredEntity={hoveredEntity}
-              hoveredAdmin1={hoveredAdmin1}
-              selectedAdmin1={selectedAdmin1}
-              getTooltipPosition={getTooltipPosition}
-              handleTooltipMouseEnter={handleTooltipMouseEnter}
-              handleTooltipMouseLeave={handleTooltipMouseLeave}
-              mapMode={mapMode}
-              metricValues={metricValues}
-              currentMetricDef={currentMetricDef}
-              choroplethYear={choroplethYear}
-              modeledEntityIds={modeledEntityIds}
-              bivariateData={bivariateData}
-              activeBivariateMeta={activeBivariateMeta}
-              isolatedCountryId={isolatedCountryId}
-              setIsolatedCountryId={setIsolatedCountryId}
-              zoomToCountry={zoomToCountry}
-              setShowAdmin1Borders={setShowAdmin1Borders}
-              handleSelectCountry={handleSelectCountry}
-              onOpenCompare={onOpenCompare}
-              onNavigateRoute={onNavigateRoute}
-              onOpenAkpCatalogue={() => setIsCatalogueModalOpen(true)}
-            />
-          </Suspense>
-        )}
       </div>
 
       <AfricaMapModals

@@ -36,6 +36,13 @@ import {
   DIRECT_THEMATIC_INDICATOR_MAP,
   resolveThematicIndicatorAlias,
 } from './atlasVirtualIndicators';
+import {
+  indexObservationsIntoMaps,
+  upsertObservationInList,
+  reconcileObservationInList,
+  buildDefaultEntityMedia,
+  resolveFallbackIndicatorValue,
+} from './atlasStoreHelpers';
 
 export const LIVE_OBSERVATIONS_STORAGE_KEY = 'afriata_live_observations_v1';
 export const REGISTERED_API_CONNECTOR_COUNT = 17;
@@ -81,50 +88,12 @@ class AtlasDataStore {
   }
 
   private indexObservations(observations: Observation[]) {
-    const nextEnt = new Map<string, Observation[]>();
-    const nextInd = new Map<string, Observation[]>();
-    const nextPair = new Map<string, Observation[]>();
-
-    for (const obs of observations) {
-      let byEnt = nextEnt.get(obs.entityId);
-      if (!byEnt) {
-        const existingEnt = this.observationsByEntity.get(obs.entityId);
-        byEnt = existingEnt ? [...existingEnt] : [];
-        nextEnt.set(obs.entityId, byEnt);
-      }
-      byEnt.push(obs);
-
-      let byInd = nextInd.get(obs.indicatorId);
-      if (!byInd) {
-        const existingInd = this.observationsByIndicator.get(obs.indicatorId);
-        byInd = existingInd ? [...existingInd] : [];
-        nextInd.set(obs.indicatorId, byInd);
-      }
-      byInd.push(obs);
-
-      const pairKey = `${obs.entityId}_${obs.indicatorId}`;
-      let byPair = nextPair.get(pairKey);
-      if (!byPair) {
-        const existingPair = this.observationsByEntityAndIndicator.get(pairKey);
-        byPair = existingPair ? [...existingPair] : [];
-        nextPair.set(pairKey, byPair);
-      }
-      byPair.push(obs);
-    }
-
-    const byPeriodAsc = (a: Observation, b: Observation) => a.period - b.period;
-    for (const [k, list] of nextEnt) {
-      list.sort(byPeriodAsc);
-      this.observationsByEntity.set(k, list);
-    }
-    for (const [k, list] of nextInd) {
-      list.sort(byPeriodAsc);
-      this.observationsByIndicator.set(k, list);
-    }
-    for (const [k, list] of nextPair) {
-      list.sort(byPeriodAsc);
-      this.observationsByEntityAndIndicator.set(k, list);
-    }
+    indexObservationsIntoMaps(
+      observations,
+      this.observationsByEntity,
+      this.observationsByIndicator,
+      this.observationsByEntityAndIndicator
+    );
   }
 
   private initialize() {
@@ -232,26 +201,9 @@ class AtlasDataStore {
       this.baselineSnapshots.set(obsKey, existingMatch ? { ...existingMatch } : null);
     }
 
-    const matchesKey = (o: Observation) =>
-      o.entityId === normalized.entityId &&
-      o.indicatorId === normalized.indicatorId &&
-      o.period === normalized.period;
-
-    const upsertIntoList = (list: Observation[]) => {
-      const next = [...list];
-      const idx = next.findIndex(matchesKey);
-      if (idx >= 0) {
-        next[idx] = normalized;
-      } else {
-        next.push(normalized);
-      }
-      next.sort((a, b) => a.period - b.period);
-      return next;
-    };
-
-    this.observationsByEntity.set(entityId, upsertIntoList(this.observationsByEntity.get(entityId) || []));
-    this.observationsByIndicator.set(indicatorId, upsertIntoList(this.observationsByIndicator.get(indicatorId) || []));
-    this.observationsByEntityAndIndicator.set(pairKey, upsertIntoList(existingList));
+    this.observationsByEntity.set(entityId, upsertObservationInList(this.observationsByEntity.get(entityId) || [], normalized));
+    this.observationsByIndicator.set(indicatorId, upsertObservationInList(this.observationsByIndicator.get(indicatorId) || [], normalized));
+    this.observationsByEntityAndIndicator.set(pairKey, upsertObservationInList(existingList, normalized));
     this.existingObsKeys.add(obsKey);
     this.liveOverrides.set(obsKey, normalized);
     if (persist) {
@@ -306,27 +258,17 @@ class AtlasDataStore {
     period: number
   ): void {
     const pairKey = `${entityId}_${indicatorId}`;
-    const matchesKey = (o: Observation) =>
-      o.entityId === entityId && o.indicatorId === indicatorId && o.period === period;
-
-    const reconcileList = (list: Observation[]) => {
-      const next = [...list];
-      const idx = next.findIndex(matchesKey);
-      if (snapshot) {
-        if (idx >= 0) next[idx] = snapshot;
-        else next.push(snapshot);
-        next.sort((a, b) => a.period - b.period);
-      } else if (idx >= 0) {
-        next.splice(idx, 1);
-      }
-      return next;
-    };
-
-    this.observationsByEntity.set(entityId, reconcileList(this.observationsByEntity.get(entityId) || []));
-    this.observationsByIndicator.set(indicatorId, reconcileList(this.observationsByIndicator.get(indicatorId) || []));
+    this.observationsByEntity.set(
+      entityId,
+      reconcileObservationInList(this.observationsByEntity.get(entityId) || [], snapshot, entityId, indicatorId, period)
+    );
+    this.observationsByIndicator.set(
+      indicatorId,
+      reconcileObservationInList(this.observationsByIndicator.get(indicatorId) || [], snapshot, entityId, indicatorId, period)
+    );
     this.observationsByEntityAndIndicator.set(
       pairKey,
-      reconcileList(this.observationsByEntityAndIndicator.get(pairKey) || [])
+      reconcileObservationInList(this.observationsByEntityAndIndicator.get(pairKey) || [], snapshot, entityId, indicatorId, period)
     );
     if (!snapshot && !this.baselineObsKeys.has(obsKey)) {
       this.existingObsKeys.delete(obsKey);
@@ -668,49 +610,20 @@ class AtlasDataStore {
     }
 
     const entity = this.getEntity(normId);
-
-    switch (indicatorId) {
-      case 'INDEPENDENCE_YEAR':
-        return entity?.independenceYear || null;
-      case 'UN_MEMBER_DATE':
-      case 'UN_MEMBER_YEAR': {
-        if (entity?.unMemberDate) {
-          const match = entity.unMemberDate.match(/\b(19\d{2}|20\d{2})\b/);
-          if (match) return parseInt(match[0], 10);
-        }
-        return entity?.independenceYear || null;
-      }
-      case 'LAND_AREA':
-        return entity?.landAreaKm2 || null;
-      case 'FOREST_COVER': {
-        if (entity?.facts?.forestCover) {
-          const parsed = parseFloat(entity.facts.forestCover);
-          if (!isNaN(parsed)) return parsed;
-        }
-        return this.getIndicatorValue(normId, 'AG.LND.FRST.ZS');
-      }
-      case 'OFFICIAL_LANGUAGES':
-        return entity?.languages?.official?.length || 1;
-      case 'HERITAGE_SITES':
-        return this.getHeritageSites(normId).length;
-      case 'CREATIVE_EXPORTS':
-        return this.getIndicatorValue(normId, 'ST.INT.ARVL') || this.getIndicatorValue(normId, 'COMTRADE.INTRA.AFRICA.SHARE');
-      case 'CLIMATE_VULNERABILITY': {
+    return resolveFallbackIndicatorValue({
+      normId,
+      indicatorId,
+      entity,
+      getIndicatorValue: (id, ind) => this.getIndicatorValue(id, ind),
+      getHeritageSitesCount: (id) => this.getHeritageSites(id).length,
+      getBaseTempC: (id) => {
         if (!isCountryHeaderDataLoaded()) {
           void ensureCountryHeaderDataLoaded();
         }
-        const tempC = COUNTRY_HEADER_DATA[normId]?.climate?.baseTempC;
-        return typeof tempC === 'number' && !isNaN(tempC) ? tempC : null;
-      }
-      case 'INNOVATION_INDEX':
-        return this.getIndicatorValue(normId, 'EG.ELC.ACCS.ZS');
-      case 'CONFLICT_EVENTS':
-        return this.getIndicatorValue(normId, 'MO.IIAG.SCORE') || this.getIndicatorValue(normId, 'IEP.GPI.SCORE');
-      default: {
-        const directTarget = DIRECT_THEMATIC_INDICATOR_MAP[indicatorId];
-        return directTarget ? this.getIndicatorValue(normId, directTarget) : null;
-      }
-    }
+        return COUNTRY_HEADER_DATA[id]?.climate?.baseTempC;
+      },
+      directThematicMap: DIRECT_THEMATIC_INDICATOR_MAP,
+    });
   }
 
   public getFacts(entityId: string): AtlasEntityFacts {
@@ -749,23 +662,7 @@ class AtlasDataStore {
     const existing = this.mediaLinks.get(id);
     if (existing) return existing;
 
-    const entity = this.getEntity(id);
-    const iso2 = (entity?.iso2 || id.substring(0, 2)).toLowerCase();
-    const name = entity?.name || id;
-
-    return {
-      entityId: id,
-      flagSvg: `https://flagcdn.com/${iso2}.svg`,
-      flagPng: `https://flagcdn.com/w320/${iso2}.png`,
-      flagEmoji: '🌍',
-      wikipediaUrl: `https://en.wikipedia.org/wiki/${encodeURIComponent(name)}`,
-      wikidataId: 'Q000',
-      wikidataUrl: `https://www.wikidata.org/wiki/Special:Search?search=${encodeURIComponent(name)}`,
-      worldBankProfileUrl: `https://data.worldbank.org/country/${encodeURIComponent(name.toLowerCase())}`,
-      imfProfileUrl: `https://www.imf.org/en/Countries/${id}`,
-      unProfileUrl: `https://data.un.org/en/iso/${iso2}.html`,
-      africanUnionUrl: `https://au.int/en/member_states/${encodeURIComponent(name.toLowerCase())}`
-    };
+    return buildDefaultEntityMedia(id, this.getEntity(id));
   }
 
   public getSource(sourceId: string): DataSource | undefined {

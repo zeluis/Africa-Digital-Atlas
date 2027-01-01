@@ -11,9 +11,7 @@ import {
   X,
   Truck,
 } from 'lucide-react';
-import { UN_REGIONAL_SILHOUETTES, useRegionalSilhouettesLoaded } from '../data/svgGeographySystem';
 import { AfricanRegion } from '../data/types';
-import { getRegionTonalPalette } from '../data/unGeoschemeColors';
 import { getCategorizedReports, getAllReports, isReportOrPaperTab } from '../data/reportsDataLoader';
 import { DynamicIcon } from './DynamicIcon';
 import { AfricaUnLogo } from './AfricaUnLogo';
@@ -27,8 +25,6 @@ import {
   EXPLORE_SUB_ITEMS,
   HISTORICAL_LEGACIES_SUB_ITEMS,
   MD3_STANDARD_EASE,
-  REGION_ICON_COLORS,
-  REGION_ID_TO_NAME,
   buildAnalyticsSubItems,
   getActiveSubmenuFromTab,
   type CanonicalNavTab,
@@ -40,6 +36,7 @@ import {
 import { NavigationAccordionSection } from './navigation/NavigationAccordionSection';
 import { SavedWorkspaceSection } from './navigation/SavedWorkspaceSection';
 import { NavigationUtilityLinks } from './navigation/NavigationUtilityLinks';
+import { NavigationRegionsSection } from './navigation/NavigationRegionsSection';
 
 export type { MainNavId, RegionNavId, SecondaryNavId, CanonicalNavTab, SubmenuKey };
 
@@ -61,13 +58,6 @@ interface NavigationDrawerProps {
   onPreloadTab?: (tab: CanonicalNavTab) => void;
 }
 
-interface NavItemDef {
-  id: CanonicalNavTab;
-  labelKey: string;
-  defaultLabel: string;
-  renderIcon: (isActive: boolean) => React.ReactNode;
-}
-
 export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   currentTab,
   activeRegion,
@@ -87,7 +77,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   const tOr = useTOr();
   const r = useLocaleNamespace('reports');
   const prefersReducedMotion = usePrefersReducedMotion();
-  useRegionalSilhouettesLoaded();
 
   // Determine if current page triggers auto-collapse rail mode on desktop
   const isAutoCollapsePage = 
@@ -163,86 +152,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
   const isCultureExpanded = openSubmenu === 'culture' || openSubmenu === 'regions';
   const isAnalyticsExpanded = openSubmenu === 'analytics';
 
-  // Helper to render Region SVG Silhouettes with UN Geoscheme brand colors (in vein of AfricaUnLogo)
-  const renderRegionSilhouetteIcon = (regionId: RegionNavId, isActive: boolean) => {
-    const regionName = REGION_ID_TO_NAME[regionId];
-    const sil = UN_REGIONAL_SILHOUETTES[regionName];
-    const tonal = getRegionTonalPalette(regionName);
-    const colorConfig = REGION_ICON_COLORS[regionName] || { fill: tonal.warmAccent, stroke: tonal.warmAccent };
-
-    if (isActive) {
-      return (
-        <div
-          data-region={regionName}
-          className="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 transition-all duration-300 shadow-sm region-active-box"
-        >
-          {sil ? (
-            <svg
-              viewBox={sil.viewBox}
-              className="w-5 h-5 shrink-0 transition-transform duration-300 ease-out select-none scale-105 drop-shadow-xs"
-              fill={colorConfig.fill}
-              stroke={colorConfig.stroke}
-              strokeWidth={1.8}
-              strokeLinejoin="round"
-              strokeLinecap="round"
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <path d={sil.primaryPath} />
-            </svg>
-          ) : (
-            <svg
-              viewBox="0 0 24 24"
-              className="w-4 h-4 shrink-0 select-none"
-              fill={colorConfig.fill}
-              stroke={colorConfig.stroke}
-              strokeWidth={1.8}
-              xmlns="http://www.w3.org/2000/svg"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="6" />
-            </svg>
-          )}
-        </div>
-      );
-    }
-
-    // Inactive state: icon stands completely by itself (no container box or background) with smooth scale on hover
-    return (
-      <div className="w-8 h-8 flex items-center justify-center shrink-0">
-        {sil ? (
-          <svg
-            viewBox={sil.viewBox}
-            className="w-5.5 h-5.5 shrink-0 transition-transform duration-200 ease-out select-none group-hover:scale-115"
-            fill={colorConfig.fill}
-            fillOpacity={0.85}
-            stroke={colorConfig.stroke}
-            strokeWidth={1.5}
-            strokeLinejoin="round"
-            strokeLinecap="round"
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <path d={sil.primaryPath} />
-          </svg>
-        ) : (
-          <svg
-            viewBox="0 0 24 24"
-            className="w-4 h-4 shrink-0 select-none"
-            fill={colorConfig.fill}
-            fillOpacity={0.75}
-            stroke={colorConfig.stroke}
-            strokeWidth={1.5}
-            xmlns="http://www.w3.org/2000/svg"
-            aria-hidden="true"
-          >
-            <circle cx="12" cy="12" r="5" />
-          </svg>
-        )}
-      </div>
-    );
-  };
-
   const exploreSubItems = EXPLORE_SUB_ITEMS;
   const historicalLegaciesSubItems = HISTORICAL_LEGACIES_SUB_ITEMS;
   const cultureSubItems = CULTURE_SUB_ITEMS;
@@ -263,40 +172,6 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
 
   const reportsSubGroups = React.useMemo(() => getCategorizedReports(), [publicationsVersion]);
   const totalReportsCount = React.useMemo(() => Object.keys(getAllReports()).length, [publicationsVersion]);
-
-  // Section 2: Regions - Using Regional SVG Silhouettes
-  const regionNavItems: NavItemDef[] = [
-    {
-      id: 'region-northern',
-      labelKey: 'nav.northern_africa',
-      defaultLabel: 'Northern Africa',
-      renderIcon: (isActive) => renderRegionSilhouetteIcon('region-northern', isActive)
-    },
-    {
-      id: 'region-western',
-      labelKey: 'nav.western_africa',
-      defaultLabel: 'Western Africa',
-      renderIcon: (isActive) => renderRegionSilhouetteIcon('region-western', isActive)
-    },
-    {
-      id: 'region-central',
-      labelKey: 'nav.central_africa',
-      defaultLabel: 'Central Africa',
-      renderIcon: (isActive) => renderRegionSilhouetteIcon('region-central', isActive)
-    },
-    {
-      id: 'region-eastern',
-      labelKey: 'nav.eastern_africa',
-      defaultLabel: 'Eastern Africa',
-      renderIcon: (isActive) => renderRegionSilhouetteIcon('region-eastern', isActive)
-    },
-    {
-      id: 'region-southern',
-      labelKey: 'nav.southern_africa',
-      defaultLabel: 'Southern Africa',
-      renderIcon: (isActive) => renderRegionSilhouetteIcon('region-southern', isActive)
-    }
-  ];
 
   const mobileDrawerRef = React.useRef<HTMLDivElement | null>(null);
   const mobileCloseBtnRef = React.useRef<HTMLButtonElement | null>(null);
@@ -550,61 +425,15 @@ export const NavigationDrawer: React.FC<NavigationDrawerProps> = ({
           </div>
 
           {/* Section 2: REGIONS (UN GEOSCHEME) */}
-          <div>
-            {isDesktopCollapsed ? (
-              <div className="my-2 mx-auto w-6 h-px bg-zinc-200 dark:bg-zinc-800" />
-            ) : (
-              <div className="px-4 mb-2">
-                <p className="text-2xs font-mono font-bold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                  {t('nav.regions_section', 'REGIONS (UN GEOSCHEME)')}
-                </p>
-              </div>
-            )}
-            <div className="space-y-1">
-              {regionNavItems.map(item => {
-                const isRegionTab = item.id.startsWith('region-');
-                const regionName = isRegionTab ? REGION_ID_TO_NAME[item.id as RegionNavId] : undefined;
-                const regionTonal = regionName ? getRegionTonalPalette(regionName) : undefined;
-                const isRegionalTab = currentTab === 'regions' || currentTab.startsWith('region-');
-                const isMatchingActiveRegion = Boolean(activeRegion && regionName && regionName === activeRegion);
-                const isActive = currentTab === item.id || (isRegionalTab && isMatchingActiveRegion);
-
-                const regionLabel = t(item.labelKey, item.defaultLabel);
-
-                return (
-                  <button
-                    type="button"
-                    key={item.id}
-                    onClick={() => {
-                      onSelectTab(item.id);
-                      if (isMobile) onCloseMobile();
-                    }}
-                    onPointerEnter={() => onPreloadTab?.(item.id)}
-                    onFocus={() => onPreloadTab?.(item.id)}
-                    aria-label={regionLabel}
-                    title={regionLabel}
-                    className={`relative w-full flex items-center ${
-                      isDesktopCollapsed ? 'justify-center p-1.5' : 'justify-between py-2 px-3 text-sm'
-                    } text-start rounded-2xl transition-all cursor-pointer group ${
-                      isActive
-                        ? `font-bold shadow-xs border ${regionTonal?.badge.bg || 'bg-zinc-100 dark:bg-zinc-800'} ${regionTonal?.badge.border || 'border-zinc-300 dark:border-zinc-700'} ${regionTonal?.badge.text || 'text-zinc-900 dark:text-zinc-100'}`
-                        : 'text-zinc-600 dark:text-zinc-400 hover:bg-black/[0.04] dark:hover:bg-white/[0.04] hover:text-zinc-900 dark:hover:text-zinc-200'
-                    }`}
-                  >
-                    <div className={`flex items-center ${isDesktopCollapsed ? 'justify-center' : 'gap-3'}`}>
-                      {item.renderIcon(isActive)}
-                      {!isDesktopCollapsed && <span className="truncate">{regionLabel}</span>}
-                    </div>
-                    {!isDesktopCollapsed && isActive && (
-                      <span
-                        className={`w-1.5 h-1.5 rounded-full ${regionTonal?.badge.dot || 'bg-emerald-500'}`}
-                      />
-                    )}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+          <NavigationRegionsSection
+            currentTab={currentTab}
+            activeRegion={activeRegion}
+            isDesktopCollapsed={isDesktopCollapsed}
+            isMobile={isMobile}
+            onSelectTab={onSelectTab}
+            onCloseMobile={onCloseMobile}
+            onPreloadTab={onPreloadTab}
+          />
 
           {/* Section 3: Saved Workspace */}
           {!isDesktopCollapsed && (

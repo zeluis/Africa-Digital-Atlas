@@ -151,6 +151,55 @@ const dossierContent = fs.existsSync(dossierPath) ? fs.readFileSync(dossierPath,
 
 console.log(`\nVerifying SHA-256 checksums for ${datasets.length} tracked datasets...`);
 for (const ds of datasets) {
+  const hashEntry = hashes[ds];
+  const checksumEntry = checksums?.datasets?.[ds];
+  if (hashEntry?.composite === true && Array.isArray(hashEntry.parts)) {
+    let partOk = true;
+    const partLines = [];
+    let totalBytes = 0;
+    for (const part of hashEntry.parts) {
+      const fullPartPath = path.join(rootDir, part.path);
+      if (!fs.existsSync(fullPartPath)) {
+        errorCount++;
+        partOk = false;
+        console.error(`[ERROR] Composite dataset part missing (${ds}): ${part.path}`);
+        continue;
+      }
+      const pBuf = fs.readFileSync(fullPartPath);
+      const pSha = crypto.createHash('sha256').update(pBuf).digest('hex');
+      totalBytes += pBuf.length;
+      if (pSha !== part.sha256) {
+        errorCount++;
+        partOk = false;
+        console.error(`[ERROR] SHA-256 mismatch in research/hashes.json for composite part ${part.path} (${ds}): expected ${part.sha256}, computed ${pSha}`);
+      }
+      const cPart = checksumEntry?.parts?.find((c) => c.path === part.path);
+      if (cPart && cPart.sha256 !== pSha) {
+        errorCount++;
+        partOk = false;
+        console.error(`[ERROR] SHA-256 mismatch in research/checksums.json for composite part ${part.path} (${ds}): expected ${cPart.sha256}, computed ${pSha}`);
+      }
+      partLines.push(`${part.path}:${pSha}`);
+    }
+    const sha256 = crypto.createHash('sha256').update(partLines.join('\n')).digest('hex');
+    if (hashEntry.sha256 !== sha256) {
+      errorCount++;
+      partOk = false;
+      console.error(`[ERROR] Composite SHA-256 mismatch in research/hashes.json for ${ds}: expected ${hashEntry.sha256}, computed ${sha256}`);
+    } else if (checksumEntry?.sha256 && checksumEntry.sha256 !== sha256) {
+      errorCount++;
+      partOk = false;
+      console.error(`[ERROR] Composite SHA-256 mismatch in research/checksums.json for ${ds}: expected ${checksumEntry.sha256}, computed ${sha256}`);
+    } else if (partOk) {
+      console.log(`  ✓ ${ds} [composite: ${hashEntry.parts.length} parts] (${totalBytes.toLocaleString()} bytes) -> ${sha256.slice(0, 16)}...`);
+    }
+    if (dossierContent && !dossierContent.includes(sha256)) {
+      errorCount++;
+      console.error(`[ERROR] Published hash in src/data/methodologyDossierData.ts does not include ${ds} (${sha256})`);
+    }
+    continue;
+  }
+
   const fullDsPath = path.join(rootDir, ds);
   if (!fs.existsSync(fullDsPath)) {
     errorCount++;
@@ -159,8 +208,8 @@ for (const ds of datasets) {
   }
   const buf = fs.readFileSync(fullDsPath);
   const sha256 = crypto.createHash('sha256').update(buf).digest('hex');
-  const expectedHash = hashes[ds]?.sha256;
-  const expectedChecksum = checksums?.datasets?.[ds]?.sha256;
+  const expectedHash = hashEntry?.sha256;
+  const expectedChecksum = checksumEntry?.sha256;
 
   if (expectedHash && expectedHash !== sha256) {
     errorCount++;

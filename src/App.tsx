@@ -1,10 +1,7 @@
-import React, { useState, useEffect, useRef, useMemo, Suspense } from 'react';
+import React, { useState, useEffect, useMemo, Suspense } from 'react';
 import { LazyMotion, MotionConfig, domAnimation, m } from 'motion/react';
 import { Navbar } from './components/Navbar';
 import type { CanonicalNavTab } from './components/NavigationDrawer';
-import type { MapDisplayMode } from './components/AfricaMap';
-import type { SlaveTradeSubTab } from './views/SlaveTradeView';
-import type { OverviewPerspective } from './views/OverviewView';
 import { MainContentSkeleton } from './components/MainContentSkeleton';
 import { DensityProvider } from './contexts/DensityContext';
 import { SavedEntitiesProvider } from './contexts/SavedEntitiesContext';
@@ -19,8 +16,13 @@ import { MobileBottomNav } from './components/MobileBottomNav';
 import { readStorageString, writeStorageString } from './utils/storageCache';
 import { parseAtlasHash } from './utils/urlRouting';
 import { useAtlasRouter } from './hooks/useAtlasRouter';
+import { useAtlasKeyboardShortcuts } from './hooks/useAtlasKeyboardShortcuts';
 import { scheduleIdleTask } from './utils/idleSchedule';
-import { isImeComposingEvent, isFormOrEditableTarget } from './hooks/keyboardTargetGuards';
+import {
+  AtlasRouteViewSwitch,
+  isFullBleedAtlasTab,
+  type AtlasViewComponents,
+} from './components/AtlasRouteViewSwitch';
 
 const NavigationDrawer = lazyWithRetry(() => import('./components/NavigationDrawer').then(m => ({ default: m.NavigationDrawer })), 'NavigationDrawer');
 const Footer = lazyWithRetry(() => import('./components/Footer').then(m => ({ default: m.Footer })), 'Footer');
@@ -57,6 +59,31 @@ const UniversalStyleGuideView = lazyWithRetry(() => import('./views/UniversalSty
 const ResearchReportsDirectoryView = lazyWithRetry(() => import('./views/ResearchReportsDirectoryView').then(m => ({ default: m.ResearchReportsDirectoryView })), 'ResearchReportsDirectoryView');
 const ResearchReportArticleView = lazyWithRetry(() => import('./views/ResearchReportArticleView').then(m => ({ default: m.ResearchReportArticleView })), 'ResearchReportArticleView');
 const PrivacySectionView = lazyWithRetry(() => import('./views/PrivacySectionView').then(m => ({ default: m.PrivacySectionView })), 'PrivacySectionView');
+
+const ATLAS_VIEW_COMPONENTS: AtlasViewComponents = {
+  OverviewView,
+  ExploreView,
+  SlaveTradeView,
+  IconographyView,
+  ArchivalCartographyView,
+  MolecularLegaciesArticleView,
+  AfricanDevelopmentMasterReportView,
+  RegionalView,
+  ThematicPillarsView,
+  EntityBlocsBrowser,
+  AnalyticsView,
+  MapView,
+  LanguagesView,
+  HeritageView,
+  CountryView,
+  CompareView,
+  ProvenanceQualityView,
+  PrivacySectionView,
+  UniversalStyleGuideView,
+  EthnicTreeOfLifeView,
+  ResearchReportsDirectoryView,
+  ResearchReportArticleView,
+};
 
 const TAB_PRELOAD_MAP: Record<string, { preload?: () => void }> = {
   overview: OverviewView,
@@ -244,60 +271,7 @@ function AppContent() {
     [rawSelectCountry, route.currentTab, setFocusCountry]
   );
 
-  const {
-    currentTab,
-    selectedEntityId,
-    overviewPerspective,
-    countryActiveTab,
-    activePillar,
-    activeRegion,
-    regionalSection,
-    regionalMode,
-    selectedIndicatorForAnalytics,
-    activeAnalyticsTab,
-    analyticsCorrX,
-    analyticsCorrY,
-    activeMapMetric,
-    activeMapRegion,
-    activeMapMode,
-    activeMapCartographySource,
-    activeMapBlocId,
-    activeMapYear,
-    activeMapCorrX,
-    activeMapCorrY,
-    activeMapFocusCountryId,
-    activeMapAdmin1Name,
-    activeMapCriticalMinerals,
-    activeMapAkpCategory,
-    activeIconographyPlateId,
-    activeIconographySearchQuery,
-    iconographyTab,
-    iconographyCollection,
-    iconographyLanguage,
-    iconographyView,
-    activeArchivalPlateId,
-    activeArchivalKingdomId,
-    activeArchivalToponym,
-    activeArchivalTab,
-    activeLanguageId,
-    langTab,
-    langFamilyId,
-    compareInitialCountries,
-    compareTab,
-    provenanceSection,
-    ethnicPanelOpen,
-    ethnicMolecular,
-    ethnicTastLayer,
-    selectedHeritageSiteId,
-    heritageViewMode,
-    heritageRegion,
-    heritageCategory,
-    heritageBiome,
-    slaveTradeSubTab,
-    activeSlaveTradePortId,
-    activeEthnicGroupId,
-    activeBlocId,
-  } = route;
+  const { currentTab, selectedEntityId, activeRegion, slaveTradeSubTab } = route;
 
   const [isIconographyIngestion, setIsIconographyIngestion] = useState(false);
   const [isDesktopDrawerOpen, setIsDesktopDrawerOpen] = useState<boolean>(true);
@@ -336,97 +310,6 @@ function AppContent() {
     });
   };
 
-  const keyActionsRef = useRef({
-    onSelectTab: (_tab: CanonicalNavTab | string) => {},
-    onGoBack: () => {},
-    onToggleTheme: () => {},
-  });
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.defaultPrevented || isImeComposingEvent(e)) return;
-      const isInput = isFormOrEditableTarget(e.target);
-      const hasOpenDialog = Boolean(document.querySelector('[data-dialog-open="true"]'));
-
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        atlasModalStore.openSearch();
-        return;
-      }
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'b') {
-        e.preventDefault();
-        if (window.innerWidth >= 768) {
-          setIsDesktopDrawerOpen(prev => !prev);
-        } else {
-          setIsMobileNavOpen(prev => !prev);
-        }
-        return;
-      }
-      if (hasOpenDialog) return;
-
-      if (e.altKey && e.key === 'ArrowLeft') {
-        e.preventDefault();
-        keyActionsRef.current.onGoBack();
-        return;
-      }
-
-      if (!isInput) {
-        if (e.key === '?' || (e.shiftKey && e.key === '/')) {
-          e.preventDefault();
-          atlasModalStore.openShortcuts();
-          return;
-        }
-
-        if (!e.metaKey && !e.ctrlKey && !e.altKey && !e.shiftKey) {
-          if (e.key === '1') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('region-northern');
-          } else if (e.key === '2') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('region-western');
-          } else if (e.key === '3') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('region-central');
-          } else if (e.key === '4') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('region-eastern');
-          } else if (e.key === '5') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('region-southern');
-          } else if (e.key === '0') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('overview');
-          } else if (e.key === 'd' || e.key === 'D') {
-            e.preventDefault();
-            keyActionsRef.current.onToggleTheme();
-          }
-        }
-
-        if (e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey) {
-          const upper = e.key.toUpperCase();
-          if (upper === 'O') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('overview');
-          } else if (upper === 'M') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('map');
-          } else if (upper === 'C') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('compare');
-          } else if (upper === 'A') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('analytics');
-          } else if (upper === 'V') {
-            e.preventDefault();
-            keyActionsRef.current.onSelectTab('iconography');
-          }
-        }
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
-
   const handleToggleMenu = () => {
     if (window.innerWidth >= 768) {
       setIsDesktopDrawerOpen(prev => !prev);
@@ -435,11 +318,14 @@ function AppContent() {
     }
   };
 
-  keyActionsRef.current = {
+  useAtlasKeyboardShortcuts({
     onSelectTab: handleSelectTab,
     onGoBack: handleGoBack,
     onToggleTheme: toggleTheme,
-  };
+    onToggleMenu: handleToggleMenu,
+  });
+
+  const isFullBleed = isFullBleedAtlasTab(currentTab, isIconographyIngestion, slaveTradeSubTab);
 
   const localizedPageTitle = useMemo(
     () =>
@@ -578,12 +464,7 @@ function AppContent() {
           tabIndex={-1}
           data-core={activeCore}
           className={`core-${activeCore} flex-1 min-w-0 w-full min-h-[70vh] focus:outline-none ${
-            currentTab === 'map' ||
-            currentTab === 'ethnic-tree' ||
-            currentTab === 'archival-cartography' ||
-            currentTab === 'heritage' ||
-            (currentTab === 'iconography' && isIconographyIngestion) ||
-            (currentTab === 'slave-trade' && (slaveTradeSubTab === 'flow-map' || slaveTradeSubTab === 'ports'))
+            isFullBleed
               ? 'p-0 max-w-none flex flex-col safe-pb-dock lg:pb-0'
               : currentTab === 'slave-trade' || currentTab === 'molecular-legacies' || currentTab === 'african-development-foundations'
                 ? 'px-3 sm:px-5 lg:px-6 py-4 md:py-6 pb-24 lg:pb-6 max-w-none flex flex-col'
@@ -597,14 +478,7 @@ function AppContent() {
                 currentTab={currentTab}
                 onSelectCountry={handleSelectCountry}
                 onSelectTab={handleSelectTab}
-                compact={
-                  currentTab === 'map' ||
-                  currentTab === 'ethnic-tree' ||
-                  currentTab === 'archival-cartography' ||
-                  currentTab === 'heritage' ||
-                  (currentTab === 'iconography' && isIconographyIngestion) ||
-                  (currentTab === 'slave-trade' && (slaveTradeSubTab === 'flow-map' || slaveTradeSubTab === 'ports'))
-                }
+                compact={isFullBleed}
               />
             </Suspense>
           )}
@@ -622,306 +496,16 @@ function AppContent() {
               labels={errorBoundaryLabels}
             >
               <Suspense fallback={<MainContentSkeleton viewType={currentTab} />}>
-                {currentTab === 'overview' && (
-                  <OverviewView
-                    initialPerspective={overviewPerspective}
-                    onPerspectiveChange={(perspective: OverviewPerspective) =>
-                      patchRoute({ overviewPerspective: perspective }, { pushHistory: true })
-                    }
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
-                  />
-                )}
-
-                {currentTab === 'explore' && (
-                  <ExploreView
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
-                  />
-                )}
-
-                {currentTab === 'slave-trade' && (
-                  <SlaveTradeView
-                    initialSubTab={slaveTradeSubTab}
-                    initialPortId={activeSlaveTradePortId}
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={handleSelectTab}
-                    onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}
-                    onNavigateToFoundations={() => handleSelectTab('african-development-foundations')}
-                    onNavigateToIconography={() => handleSelectTab('iconography')}
-                    onNavigateToCartography={() => handleSelectTab('archival-cartography')}
-                    onSubTabChange={(sub: SlaveTradeSubTab) =>
-                      patchRoute(
-                        {
-                          slaveTradeSubTab: sub,
-                          activeSlaveTradePortId: sub !== 'ports' ? undefined : activeSlaveTradePortId,
-                        },
-                        { pushHistory: true }
-                      )
-                    }
-                  />
-                )}
-
-                {currentTab === 'iconography' && (
-                  <IconographyView
-                    initialPlateId={activeIconographyPlateId}
-                    initialSearchQuery={activeIconographySearchQuery}
-                    initialTab={iconographyTab}
-                    initialCollection={iconographyCollection}
-                    initialLanguage={iconographyLanguage}
-                    initialViewMode={iconographyView}
-                    onTabChange={(tab) => patchRoute({ iconographyTab: tab === 'registry' ? undefined : tab }, { pushHistory: true })}
-                    onCollectionChange={(col) => patchRoute({ iconographyCollection: col === 'all' ? undefined : col }, { pushHistory: true })}
-                    onLanguageChange={(lang) => patchRoute({ iconographyLanguage: lang === 'all' ? undefined : lang }, { pushHistory: true })}
-                    onViewModeChange={(view) => patchRoute({ iconographyView: view === 'grid' ? undefined : view }, { pushHistory: true })}
-                    onClearInitialPlate={() => patchRoute({ activeIconographyPlateId: undefined })}
-                    onIngestionModeChange={setIsIconographyIngestion}
-                  />
-                )}
-
-                {currentTab === 'archival-cartography' && (
-                  <ArchivalCartographyView
-                    initialPlateId={activeArchivalPlateId}
-                    initialKingdomId={activeArchivalKingdomId}
-                    initialToponym={activeArchivalToponym}
-                    initialTab={activeArchivalTab}
-                    onTabChange={(tab) => patchRoute({ activeArchivalTab: tab }, { pushHistory: true })}
-                    onToponymChange={(toponym) => patchRoute({ activeArchivalToponym: toponym })}
-                    onNavigateTab={handleSelectTab}
-                    onSelectCountry={handleSelectCountry}
-                    onOpenColophon={() => atlasModalStore.openColophon()}
-                    onOpenCitationModal={() => atlasModalStore.openAcademicExport()}
-                    onOpenWorkingPapers={() => atlasModalStore.openWorkingPapers()}
-                    onOpenMethodologyAudit={() => atlasModalStore.openMethodologyAudit()}
-                  />
-                )}
-
-                {currentTab === 'molecular-legacies' && (
-                  <MolecularLegaciesArticleView
-                    onNavigateToAtlas={() => handleSelectTab('slave-trade')}
-                    onNavigateToFoundations={() => handleSelectTab('african-development-foundations')}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'african-development-foundations' && (
-                  <AfricanDevelopmentMasterReportView
-                    onNavigateToAtlas={() => handleSelectTab('slave-trade')}
-                    onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {isRegionalTab && (
-                  <RegionalView
-                    onSelectCountry={handleSelectCountry}
-                    initialRegion={activeRegion}
-                    initialSection={regionalSection}
-                    initialViewMode={regionalMode}
-                    onSelectRegion={(region) => patchRoute({ activeRegion: region }, { pushHistory: true })}
-                    onSectionChange={(section) => patchRoute({ regionalSection: section }, { pushHistory: true })}
-                    onViewModeChange={(mode) => patchRoute({ regionalMode: mode }, { pushHistory: true })}
-                    onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
-                  />
-                )}
-
-                {currentTab === 'pillars' && (
-                  <ThematicPillarsView
-                    initialEntityId={selectedEntityId}
-                    initialPillar={activePillar}
-                    onPillarChange={(pillar) => patchRoute({ activePillar: pillar }, { pushHistory: true })}
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
-                  />
-                )}
-
-                {currentTab === 'blocs' && (
-                  <EntityBlocsBrowser
-                    onSelectCountry={handleSelectCountry}
-                    initialBlocId={activeBlocId || 'ECOWAS'}
-                    onSelectBloc={(blocId) => patchRoute({ activeBlocId: blocId }, { pushHistory: true })}
-                    onNavigateTab={(tab: string) => handleSelectTab(tab as CanonicalNavTab)}
-                  />
-                )}
-
-                {currentTab === 'analytics' && (
-                  <AnalyticsView
-                    onSelectCountry={handleSelectCountry}
-                    initialIndicatorId={selectedIndicatorForAnalytics}
-                    initialTab={activeAnalyticsTab}
-                    initialCorrX={analyticsCorrX}
-                    initialCorrY={analyticsCorrY}
-                    onSelectIndicator={(indicator) =>
-                      patchRoute({ selectedIndicatorForAnalytics: indicator }, { pushHistory: true })
-                    }
-                    onSelectTabMode={(tab) => patchRoute({ activeAnalyticsTab: tab }, { pushHistory: true })}
-                    onSelectCorrAxes={(x, y) => patchRoute({ analyticsCorrX: x, analyticsCorrY: y })}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'map' && (
-                  <MapView
-                    onSelectCountry={handleSelectCountry}
-                    selectedEntityId={selectedEntityId}
-                    focusCountryId={activeMapFocusCountryId}
-                    initialAdmin1Name={activeMapAdmin1Name}
-                    initialMetric={activeMapMetric}
-                    onMetricChange={(metric) => patchRoute({ activeMapMetric: metric })}
-                    initialMapMode={activeMapMode}
-                    onMapModeChange={(mode: MapDisplayMode) => patchRoute({ activeMapMode: mode }, { pushHistory: true })}
-                    initialCartographySource={activeMapCartographySource}
-                    onCartographySourceChange={(source) =>
-                      patchRoute({ activeMapCartographySource: source }, { pushHistory: true })
-                    }
-                    initialBlocId={activeMapBlocId}
-                    onBlocChange={(blocId) => patchRoute({ activeMapBlocId: blocId }, { pushHistory: true })}
-                    initialYear={activeMapYear}
-                    onYearChange={(year) => patchRoute({ activeMapYear: year })}
-                    initialCorrX={activeMapCorrX}
-                    initialCorrY={activeMapCorrY}
-                    onBivariateVarsChange={(varX, varY) =>
-                      patchRoute({ activeMapCorrX: varX, activeMapCorrY: varY })
-                    }
-                    initialRegionFilter={activeMapRegion}
-                    onRegionFilterChange={(region) => patchRoute({ activeMapRegion: region }, { pushHistory: true })}
-                    initialShowCriticalMinerals={activeMapCriticalMinerals}
-                    onCriticalMineralsChange={(show) =>
-                      patchRoute({ activeMapCriticalMinerals: show }, { pushHistory: true })
-                    }
-                    initialAkpCategory={activeMapAkpCategory}
-                    onAkpCategoryChange={(category) => patchRoute({ activeMapAkpCategory: category }, { pushHistory: true })}
-                    onOpenCompare={(entityId: string) => {
-                      const upper = entityId.toUpperCase();
-                      const merged = [upper, ...(compareInitialCountries || []).filter(id => id !== upper)].slice(0, 4);
-                      handleSelectTab(`compare?countries=${merged.join(',')}`);
-                    }}
-                    onNavigateToHeritage={(siteId: number) => {
-                      patchRoute({ selectedHeritageSiteId: siteId });
-                      handleSelectTab(`heritage?id=${siteId}`);
-                    }}
-                    onOpenAnalyticsCorrelation={(varX: string, varY: string) => {
-                      handleSelectTab(`analytics?tab=correlation&x=${encodeURIComponent(varX)}&y=${encodeURIComponent(varY)}`);
-                    }}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'languages' && (
-                  <LanguagesView
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={handleSelectTab}
-                    initialLanguageId={activeLanguageId}
-                    initialTab={langTab}
-                    initialFamilyId={langFamilyId}
-                    onSelectLanguage={(langId) => patchRoute({ activeLanguageId: langId }, { pushHistory: true })}
-                    onTabChange={(tab) => patchRoute({ langTab: tab }, { pushHistory: true })}
-                    onFamilyChange={(familyId) => patchRoute({ langFamilyId: familyId }, { pushHistory: true })}
-                  />
-                )}
-
-                {currentTab === 'heritage' && (
-                  <HeritageView
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={handleSelectTab}
-                    initialSiteId={selectedHeritageSiteId}
-                    initialViewMode={heritageViewMode}
-                    initialRegion={heritageRegion}
-                    initialCategory={heritageCategory}
-                    initialBiome={heritageBiome}
-                    onSelectSite={(siteId) => patchRoute({ selectedHeritageSiteId: siteId }, { pushHistory: true })}
-                    onViewModeChange={(view) => patchRoute({ heritageViewMode: view }, { pushHistory: true })}
-                    onRegionChange={(region) => patchRoute({ heritageRegion: region }, { pushHistory: true })}
-                    onCategoryChange={(cat) => patchRoute({ heritageCategory: cat }, { pushHistory: true })}
-                    onBiomeChange={(biome) => patchRoute({ heritageBiome: biome }, { pushHistory: true })}
-                  />
-                )}
-
-                {currentTab === 'countries' && (
-                  <CountryView
-                    entityId={selectedEntityId}
-                    initialTab={countryActiveTab}
-                    onTabChange={(tab) => patchRoute({ countryActiveTab: tab }, { pushHistory: true })}
-                    onSelectCountry={handleSelectCountry}
-                    onSelectIndicator={handleSelectIndicator}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'compare' && (
-                  <CompareView
-                    onSelectCountry={handleSelectCountry}
-                    initialCountries={compareInitialCountries}
-                    initialTab={compareTab}
-                    onCountriesChange={(countries) =>
-                      patchRoute({ compareInitialCountries: countries }, { pushHistory: true })
-                    }
-                    onTabChange={(tab) => patchRoute({ compareTab: tab }, { pushHistory: true })}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'provenance' && (
-                  <ProvenanceQualityView
-                    initialSection={provenanceSection}
-                    onSectionChange={(section) => patchRoute({ provenanceSection: section }, { pushHistory: true })}
-                    onSelectCountry={handleSelectCountry}
-                    onNavigateTab={handleSelectTab}
-                  />
-                )}
-
-                {currentTab === 'privacy' && (
-                  <PrivacySectionView
-                    onBackToOverview={() => handleSelectTab('overview')}
-                    onNavigateTab={(tab: CanonicalNavTab) => handleSelectTab(tab)}
-                  />
-                )}
-
-                {currentTab === 'style-guide' && (
-                  <UniversalStyleGuideView
-                    onNavigateTab={(tab: CanonicalNavTab) => handleSelectTab(tab)}
-                    onOpenMonographModal={() => atlasModalStore.openMonograph()}
-                  />
-                )}
-
-                {currentTab === 'ethnic-tree' && (
-                  <EthnicTreeOfLifeView
-                    initialEthnicGroupId={activeEthnicGroupId}
-                    initialPanelOpen={ethnicPanelOpen}
-                    initialMolecularOpen={ethnicMolecular}
-                    initialTastLayer={ethnicTastLayer}
-                    onPanelOpenChange={(open) => patchRoute({ ethnicPanelOpen: open }, { pushHistory: true })}
-                    onMolecularOpenChange={(open) => patchRoute({ ethnicMolecular: open }, { pushHistory: true })}
-                    onTastLayerChange={(layer) => patchRoute({ ethnicTastLayer: layer }, { pushHistory: true })}
-                    onSelectReport={(reportId: string) => handleSelectTab(reportId as CanonicalNavTab)}
-                    onNavigateToSlaveTrade={() => handleSelectTab('slave-trade')}
-                    onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}
-                    onNavigateToFoundations={() => handleSelectTab('african-development-foundations')}
-                    onNavigateToLanguages={(langId?: string) =>
-                      handleSelectTab(langId ? `languages?lang=${encodeURIComponent(langId)}` : 'languages')
-                    }
-                  />
-                )}
-
-                {currentTab === 'research-directory' && (
-                  <ResearchReportsDirectoryView
-                    onSelectReport={(reportId: string) => handleSelectTab(reportId as CanonicalNavTab)}
-                    onNavigateToEthnicTree={() => handleSelectTab('ethnic-tree')}
-                    onNavigateToSlaveTrade={() => handleSelectTab('slave-trade')}
-                    onNavigateToMolecular={() => handleSelectTab('molecular-legacies')}
-                    onNavigateToFoundations={() => handleSelectTab('african-development-foundations')}
-                  />
-                )}
-
-                {typeof currentTab === 'string' && isReportOrPaperTab(currentTab) && (
-                  <ResearchReportArticleView
-                    reportId={currentTab}
-                    onBackToDirectory={() => handleSelectTab('research-directory')}
-                    onNavigateToEthnicTree={() => handleSelectTab('ethnic-tree')}
-                    onNavigateToSlaveTrade={() => handleSelectTab('slave-trade')}
-                    onSelectOtherReport={(otherId: string) => handleSelectTab(otherId as CanonicalNavTab)}
-                  />
-                )}
+                <AtlasRouteViewSwitch
+                  views={ATLAS_VIEW_COMPONENTS}
+                  route={route}
+                  patchRoute={patchRoute}
+                  isRegionalTab={isRegionalTab}
+                  onSelectTab={handleSelectTab}
+                  onSelectCountry={handleSelectCountry}
+                  onSelectIndicator={handleSelectIndicator}
+                  onIngestionModeChange={setIsIconographyIngestion}
+                />
               </Suspense>
             </ViewErrorBoundary>
           </m.div>
@@ -939,12 +523,7 @@ function AppContent() {
         </Suspense>
       )}
 
-      {currentTab !== 'map' &&
-       currentTab !== 'ethnic-tree' &&
-       currentTab !== 'archival-cartography' &&
-       currentTab !== 'heritage' &&
-       !(currentTab === 'iconography' && isIconographyIngestion) &&
-       !(currentTab === 'slave-trade' && (slaveTradeSubTab === 'flow-map' || slaveTradeSubTab === 'ports')) && (
+      {!isFullBleed && (
         <ViewErrorBoundary
           compact
           fallbackTitle={ed('shell.footer_unavailable', 'Footer Unavailable')}

@@ -12,12 +12,72 @@
     "bytes": 588876
   },
   "src/data/afriataMasterTreeData.ts": {
-    "sha256": "32b3af97c6f0eecb14d4c280f5b095217f3979281bd945cfe7083597862be2b1",
-    "bytes": 51729
+    "composite": true,
+    "sha256": "8b843ec75f063cd383a9a0ae0159780bb86539964c629eaf35099158d2317254",
+    "bytes": 52993,
+    "originalSha256": "32b3af97c6f0eecb14d4c280f5b095217f3979281bd945cfe7083597862be2b1",
+    "originalBytes": 51729,
+    "parts": [
+      {
+        "path": "src/data/afriataMasterTreeData.ts",
+        "sha256": "f753c81509a82d985046f5189793e521fe73ff639727861f1f52b172fbf3906b",
+        "bytes": 896
+      },
+      {
+        "path": "src/data/afriataMasterTreeTypes.ts",
+        "sha256": "82605656af9c03be6d867e33b835969746dea344852f138f34bf4828b24d07e2",
+        "bytes": 1925
+      },
+      {
+        "path": "src/data/afriataConduitsA.ts",
+        "sha256": "1e7a2f2831fb9e76a689af572e69ae7353038d199a6d4df8faab22443d877e5c",
+        "bytes": 26512
+      },
+      {
+        "path": "src/data/afriataConduitsB.ts",
+        "sha256": "d0a156d3147b9e60f70682a586aa3bee1a4a57ae5b37ee1fd35362e274293594",
+        "bytes": 15244
+      },
+      {
+        "path": "src/data/afriataCentralLobeNodes.ts",
+        "sha256": "19cfbaaff2b749c8f8a089aa7b84f632a17d1edd6d720d4807c15912778a3cc8",
+        "bytes": 8416
+      }
+    ]
   },
   "src/data/slaveVoyagesData.ts": {
-    "sha256": "1796e3d21910ec261f09086cb7a72a361328c318ae303f34bbee763ac6ff7d02",
-    "bytes": 65317
+    "composite": true,
+    "sha256": "64075502d2b349b2f6893b387aac8704345774b5c48cacd6edb0c100bfd9355b",
+    "bytes": 66280,
+    "originalSha256": "1796e3d21910ec261f09086cb7a72a361328c318ae303f34bbee763ac6ff7d02",
+    "originalBytes": 65317,
+    "parts": [
+      {
+        "path": "src/data/slaveVoyagesData.ts",
+        "sha256": "11e5513cbdb03f867a5a1c38a0722a3565a0aa1157f94004bded5dc4ca884794",
+        "bytes": 1117
+      },
+      {
+        "path": "src/data/slaveVoyagesMetadataAndSeries.ts",
+        "sha256": "7d75cc95e8fa7f758b04b0790ca5685c470a9e1bde5157d20d6b5de911524e71",
+        "bytes": 8337
+      },
+      {
+        "path": "src/data/slaveVoyagesCanonicalA.ts",
+        "sha256": "1d01280d186ba29f471a87528d8c02b9523b4dfa27a96c3cc71cb8236133c75e",
+        "bytes": 21342
+      },
+      {
+        "path": "src/data/slaveVoyagesCanonicalB.ts",
+        "sha256": "8c953e991563d0b137153e0f5aad7fe3d120d0b0b4a6ea58dd425e217c6ee988",
+        "bytes": 21270
+      },
+      {
+        "path": "src/data/slaveVoyagesFlowsAndPeople.ts",
+        "sha256": "82e32493fe49443de37e3d7549d4a3280a5b52c014d7ca515e4024a713afe532",
+        "bytes": 14214
+      }
+    ]
   },
   "src/data/records-with-descriptions.json": {
     "sha256": "f36b014643fb0297a8d49e2974a0015e6a5fcc941313c4a8e7e45f1fbf6ba63c",
